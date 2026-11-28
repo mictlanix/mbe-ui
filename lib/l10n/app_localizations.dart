@@ -19820,6 +19820,12 @@ abstract class AppLocalizations {
   /// **'Your cash session {id} is from a previous day. Close it to record expense vouchers.'**
   String expenseVoucherBannerStaleSession(String id);
 
+  /// spec 081: detail banner: own draft, stale session
+  ///
+  /// In en, this message translates to:
+  /// **'Your cash session {id} is from a previous day. Close it to confirm this voucher.'**
+  String expenseVoucherBannerDraftStaleSession(String id);
+
   /// spec 081: link in the stale-session banner
   ///
   /// In en, this message translates to:

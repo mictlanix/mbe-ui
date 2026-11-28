@@ -11994,6 +11994,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String expenseVoucherBannerDraftStaleSession(String id) {
+    return 'Tu sesión de caja $id es de un día anterior. Ciérrala para confirmar este ticket.';
+  }
+
+  @override
   String get expenseVoucherBannerViewSession => 'Ver sesión';
 
   @override

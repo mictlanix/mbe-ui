@@ -11927,6 +11927,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String expenseVoucherBannerDraftStaleSession(String id) {
+    return 'Your cash session $id is from a previous day. Close it to confirm this voucher.';
+  }
+
+  @override
   String get expenseVoucherBannerViewSession => 'View session';
 
   @override

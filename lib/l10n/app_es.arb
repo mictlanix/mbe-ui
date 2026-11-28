@@ -4296,6 +4296,8 @@
   "@expenseVoucherBannerNoSession": {"description": "spec 081: list banner: no valid session"},
   "expenseVoucherBannerStaleSession": "Tu sesión de caja {id} es de un día anterior. Ciérrala para registrar tickets de gasto.",
   "@expenseVoucherBannerStaleSession": {"description": "spec 081: list and detail banner: stale session", "placeholders": {"id": {"type": "String"}}},
+  "expenseVoucherBannerDraftStaleSession": "Tu sesión de caja {id} es de un día anterior. Ciérrala para confirmar este ticket.",
+  "@expenseVoucherBannerDraftStaleSession": {"description": "spec 081: detail banner: own draft, stale session", "placeholders": {"id": {"type": "String"}}},
   "expenseVoucherBannerViewSession": "Ver sesión",
   "@expenseVoucherBannerViewSession": {"description": "spec 081: link in the stale-session banner"},
   "expenseVoucherBannerDraftNoSession": "Abre una sesión de caja para confirmar este ticket.",

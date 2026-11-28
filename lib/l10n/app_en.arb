@@ -6956,6 +6956,8 @@
   "@expenseVoucherBannerNoSession": {"description": "spec 081: list banner: no valid session"},
   "expenseVoucherBannerStaleSession": "Your cash session {id} is from a previous day. Close it to record expense vouchers.",
   "@expenseVoucherBannerStaleSession": {"description": "spec 081: list and detail banner: stale session", "placeholders": {"id": {"type": "String"}}},
+  "expenseVoucherBannerDraftStaleSession": "Your cash session {id} is from a previous day. Close it to confirm this voucher.",
+  "@expenseVoucherBannerDraftStaleSession": {"description": "spec 081: detail banner: own draft, stale session", "placeholders": {"id": {"type": "String"}}},
   "expenseVoucherBannerViewSession": "View session",
   "@expenseVoucherBannerViewSession": {"description": "spec 081: link in the stale-session banner"},
   "expenseVoucherBannerDraftNoSession": "Open a cash session to confirm this voucher.",
