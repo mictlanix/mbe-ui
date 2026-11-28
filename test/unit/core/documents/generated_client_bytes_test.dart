@@ -35,6 +35,10 @@ void main() {
       'printDeliveryOrderTicketApiV1DeliveryOrdersDeliveryOrderIdTicketGet',
       'printDeliveryOrderDocumentApiV1DeliveryOrdersDeliveryOrderIdDocumentGet',
     ],
+    // spec 081
+    'expense_vouchers_api.dart': [
+      'printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet',
+    ],
   };
 
   for (final entry in methods.entries) {

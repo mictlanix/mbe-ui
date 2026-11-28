@@ -67,7 +67,14 @@ enum DocumentKind {
   /// (spec 080 research R13). A draft or cancelled order is a 409
   /// `purchase_order.not_confirmed` on the server, so call sites offer it only
   /// for a confirmed one. Gated by PurchasesOrders (SystemObject 20) read.
-  purchaseOrder(SystemObject.purchasesOrders);
+  purchaseOrder(SystemObject.purchasesOrders),
+
+  /// `GET /expense-vouchers/{id}/ticket` — the expense voucher ticket the
+  /// person who takes the cash signs (spec 081 research R11). A draft,
+  /// cancelled or voided voucher is a 409 `expense_voucher.not_confirmed` on
+  /// the server, so call sites offer it only for a confirmed one. Gated by
+  /// ExpenseTicket (SystemObject 82) read.
+  expenseVoucher(SystemObject.expenseTicket);
 
   const DocumentKind(this.gateObject);
 
@@ -94,6 +101,7 @@ enum DocumentKind {
     DocumentKind.itineraryTicket => 'itinerario-$recordId.pdf',
     DocumentKind.itineraryDeliveryNotes => 'notas-entrega-$recordId.pdf',
     DocumentKind.purchaseOrder => 'orden-compra-${_pad(recordId, 8)}.pdf',
+    DocumentKind.expenseVoucher => 'ticket-gasto-${_pad(recordId, 8)}.pdf',
   };
 
   static String _pad(int id, int width) => id.toString().padLeft(width, '0');

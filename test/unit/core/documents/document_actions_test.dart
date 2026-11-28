@@ -234,6 +234,13 @@ void main() {
       expect(can(salesQuotesReader, DocumentKind.purchaseOrder), isFalse);
     });
 
+    test('an expense-vouchers reader may open the voucher ticket, and a '
+        'purchase-orders reader may not (spec 081)', () {
+      expect(can(expenseVouchersReader, DocumentKind.expenseVoucher), isTrue);
+      expect(can(expenseVouchersReader, DocumentKind.purchaseOrder), isFalse);
+      expect(can(purchaseOrdersReader, DocumentKind.expenseVoucher), isFalse);
+    });
+
     test('a user with no privileges may open nothing', () {
       for (final kind in DocumentKind.values) {
         expect(can(noPrivileges, kind), isFalse, reason: '$kind');

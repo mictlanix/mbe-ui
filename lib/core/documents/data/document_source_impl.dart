@@ -41,7 +41,8 @@ class DocumentSourceImpl implements DocumentSource {
       _deliveryOrders = api.DeliveryOrdersApi(dio, appSerializers),
       _fiscalDocuments = api.FiscalDocumentsApi(dio, appSerializers),
       _itineraries = api.DeliveryItinerariesApi(dio, appSerializers),
-      _purchaseOrders = api.PurchaseOrdersApi(dio, appSerializers);
+      _purchaseOrders = api.PurchaseOrdersApi(dio, appSerializers),
+      _expenseVouchers = api.ExpenseVouchersApi(dio, appSerializers);
 
   final api.SalesOrdersApi _salesOrders;
   final api.CashSessionsApi _cashSessions;
@@ -52,6 +53,7 @@ class DocumentSourceImpl implements DocumentSource {
   final api.FiscalDocumentsApi _fiscalDocuments;
   final api.DeliveryItinerariesApi _itineraries;
   final api.PurchaseOrdersApi _purchaseOrders;
+  final api.ExpenseVouchersApi _expenseVouchers;
 
   @override
   Future<RenderedDocument> fetch(DocumentRef ref) async {
@@ -117,6 +119,11 @@ class DocumentSourceImpl implements DocumentSource {
           _purchaseOrders
               .printPurchaseOrderDocumentApiV1PurchaseOrdersOrderIdDocumentGet(
                 orderId: ref.recordId,
+              ),
+        DocumentKind.expenseVoucher =>
+          _expenseVouchers
+              .printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet(
+                voucherId: ref.recordId,
               ),
       };
 
