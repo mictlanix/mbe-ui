@@ -3,7 +3,7 @@
   "specName": "Expense Vouchers (Tickets de gasto)",
   "branch": "081-expense-vouchers",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "plan",
@@ -39,7 +39,34 @@
       "kind": "start",
       "by": "extension",
       "at": "2026-11-28T22:17:29.577Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-28T23:07:46.582Z"
     }
   ],
-  "telemetryInstanceId": "238e5356-b8ad-4672-a284-32e737af19ae"
+  "telemetryInstanceId": "238e5356-b8ad-4672-a284-32e737af19ae",
+  "verified": [
+    {
+      "what": "flutter test (whole suite, no .env defines): 7825 passed, 87 skipped, 8 failed; all 8 in test/golden, test/screenshots and test/integration/auth_flow_test.dart, the known failures 080 recorded on a clean main (2026-11-28)"
+    },
+    {
+      "what": "flutter analyze: no issues; 53 changed or new Dart files formatted; feature + core + app tests 1250 and app/core/sales widget + unit tests 2871 pass"
+    },
+    {
+      "what": "Live repository test test/integration/expense_vouchers_live_test.dart against dev: 11 of 11 read-only checks incl. a confirmed voucher ticket PDF; write flow skipped (account session #10446 stale)"
+    },
+    {
+      "what": "macOS walkthrough integration_test/expense_vouchers_quickstart_test.dart against dev: quickstart steps 1, 2 and 10 pass; write steps 3-9 skipped (stale session)"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "Write paths (create, lines, notes, confirm, void, cancel) not yet run against a live server: the dev account's session is stale; tracked in mbe-ui#314"
+    }
+  ],
+  "currentTask": null
 }
