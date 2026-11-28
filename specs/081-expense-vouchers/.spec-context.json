@@ -1,0 +1,17 @@
+{
+  "workflow": "speckit",
+  "specName": "Expense Vouchers (Tickets de gasto)",
+  "branch": "081-expense-vouchers",
+  "currentStep": "plan",
+  "status": "planning",
+  "history": [
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-28T21:50:49.552Z"
+    }
+  ],
+  "telemetryInstanceId": "238e5356-b8ad-4672-a284-32e737af19ae"
+}

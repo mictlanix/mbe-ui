@@ -187,5 +187,5 @@ A cashier started a voucher they no longer need. They cancel it. No reason is as
 - **Void reason is not shown**: the server records it as an incidence that no current screen reads, as with payment verification rejects.
 - **Set cashier is dropped**: the legacy "set cashier" button was removed in 2025-08 and is not built. The cashier is always the creator.
 - **Currency**: vouchers are in the facility's currency. No multi-currency handling.
-- **Session state**: the screen learns whether a voucher's session is open from the existing cash-session data. A stale session (opened on an earlier day) counts as open, as the server treats it.
+- **Session state**: the screen learns whether a voucher's session is open from the existing cash-session data. A stale session (still open, but opened on an earlier day) **blocks creating and confirming**: the screen sends the cashier to close it, as POS and refunds already do, even though the server would accept it. A stale session still counts as open for voiding, as the server treats it (plan research R5).
 - **Out of scope**: a POS action to record expenses, a voucher list in the cash session detail, and supplier payments (05 §6), which is a separate roadmap issue.
