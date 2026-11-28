@@ -15,7 +15,7 @@ An expense voucher ("ticket de gasto") records cash paid out of a drawer for a s
 Server rules that shape the screens:
 
 - A voucher is created and confirmed only inside the caller's open cash session. Confirm moves the voucher into the session open at that moment, so a draft left behind in a closed session ends up in the new one.
-- Only the voucher's creator (its cashier) edits, confirms or cancels it, and only while it is a draft.
+- Only the voucher's creator (its cashier) edits, confirms or cancels it, and only while it is a draft. Editing and cancelling need no open session. Only creating and confirming do.
 - Any user with the Delete right on 82 in the voucher's facility may void a confirmed voucher, with a reason, while the voucher's own session is still open. Once that session closes, the voucher never changes.
 - A non-administrator sees and acts on their own facility's vouchers only. An administrator sees every facility.
 - The voucher number is its id: global, with no serial.
@@ -26,6 +26,8 @@ Server rules that shape the screens:
 
 - Q: Where does the screen live in the navigation? → A: In the Operación group, right after Cortes de caja. A voucher is a cash-drawer movement, and the cashier already works there. (The API docs file it under Purchases.)
 - Q: Are vouchers reachable from anywhere besides their own screen, such as a POS action or the cash session detail? → A: No. Only the dedicated list and editor are in scope.
+- Q: How does "Nuevo ticket" start a voucher? → A: It creates the draft at once and opens its detail screen. There is no create form. A stray click can leave an empty draft, which costs nothing (drafts are not in the cut) and can be cancelled.
+- Q: How does the list filter by creator, given that a picker needs read access to its catalog? → A: Both ways. Everyone gets a "Mostrar: Mis tickets / Todos" toggle, which defaults to Todos. Users with Read on Employees (6) also get an employee picker to choose a specific creator. (The question was asked about Users. The server records the creator as an employee, so the picker is over Employees.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,7 +41,7 @@ A cashier with an open cash session pays for an expense out of the drawer. They 
 
 **Acceptance Scenarios**:
 
-1. **Given** a user with Create on 82 and an open session, **When** they start a new voucher, **Then** a draft is created in their session and facility, with them as creator, and they can add, change and remove lines and edit the notes.
+1. **Given** a user with Create on 82 and an open session, **When** they choose "Nuevo ticket", **Then** a draft is created at once in their session and facility, with them as creator, its detail opens, and they can add, change and remove lines and edit the notes.
 2. **Given** a line is being added, **When** the user picks an expense category, **Then** the line's note is prefilled with that category's comment, and the user can change it.
 3. **Given** a draft with lines totalling more than 0, **When** its creator confirms it, **Then** it becomes confirmed and read-only, and its date becomes the confirmation time.
 4. **Given** a user with no open session, **When** they open Tickets de gasto, **Then** the list still works, but creating a voucher is not offered, and a note explains that they need to open a cash session first.
@@ -77,7 +79,7 @@ A cashier, supervisor or administrator looks up vouchers: today's for one cashie
 **Acceptance Scenarios**:
 
 1. **Given** the list, **When** it opens, **Then** it shows vouchers newest first, with number, date, creator, state (draft, confirmed, cancelled, voided), number of lines and total.
-2. **Given** the list, **When** the user filters by state, by date range or by creator, **Then** only matching vouchers are shown, and paging keeps working.
+2. **Given** the list, **When** the user filters by state (draft, confirmed, or cancelled-or-voided), by date range or by creator ("Mis tickets", or a chosen employee when they can read employees), **Then** only matching vouchers are shown, and paging keeps working.
 3. **Given** an administrator, **When** they open the list, **Then** they can also filter by facility. A non-administrator sees no facility filter, and the list shows only their own facility's vouchers.
 4. **Given** a voucher in the list, **When** it is selected, **Then** it opens in the editor: editable if it is the user's own draft, read-only otherwise.
 
@@ -115,8 +117,8 @@ A cashier started a voucher they no longer need. They cancel it. No reason is as
 
 ### Edge Cases
 
-- **Draft left in a closed session**: its creator can still open it, edit it (with an open session of their own) and confirm it. Before confirming, the screen says that the voucher will move into the creator's current open session.
-- **Creator without an open session opens their own draft**: they can read it, but editing and confirming are not offered, and a note says they need an open session.
+- **Draft left in a closed session**: its creator can still open it, edit it and cancel it, and confirm it once they have an open session. Before confirming, the screen says that the voucher will move into the creator's current open session.
+- **Creator without an open session opens their own draft**: they can edit and cancel it, but confirm is not offered, and a note says they need an open session to confirm.
 - **Expense category list is empty, or the user cannot read categories**: no lines can be added, and the screen says why.
 - **Voucher from another facility opened by a non-administrator** (for example, from an old link): the server's 403 is shown as a Spanish "not found or not allowed" state, not a crash.
 - **Two tabs or users act on the same voucher**: any refusal from the server (already confirmed, already voided, not a draft) is shown as a Spanish message, and the voucher is reloaded.
@@ -134,13 +136,13 @@ A cashier started a voucher they no longer need. They cancel it. No reason is as
 **List**
 
 - **FR-003**: The list MUST show vouchers newest first, with voucher number, date, creator name, state, number of lines and total, and MUST page through large result sets.
-- **FR-004**: The list MUST offer filters by state (draft, confirmed, cancelled, voided), date range and creator. Administrators MUST also get a facility filter. Non-administrators MUST NOT get one, and MUST see only their own facility's vouchers.
+- **FR-004**: The list MUST offer filters by state (draft, confirmed, and one combined cancelled-or-voided choice, because the server's state filter cannot tell them apart), date range and creator. The creator filter MUST be a "Mis tickets / Todos" toggle for every user, defaulting to Todos, plus an employee picker shown only to users with Read on Employees (6). Administrators MUST also get a facility filter. Non-administrators MUST NOT get one, and MUST see only their own facility's vouchers.
 - **FR-005**: The list MUST distinguish a voided voucher (confirmed, then voided) from a cancelled draft.
 
 **Create and edit**
 
-- **FR-006**: Creating a voucher MUST be offered only when the user has an open cash session. Otherwise the screen MUST say that a cash session must be opened first.
-- **FR-007**: A draft MUST be editable only by its creator, and only while they have an open session. Editing covers the notes (up to 500 characters) and the lines.
+- **FR-006**: Creating a voucher MUST be offered only when the user has an open cash session. Otherwise the screen MUST say that a cash session must be opened first. Creating MUST make the draft immediately and open its detail, with no create form in between.
+- **FR-007**: A draft MUST be editable only by its creator, whether or not they have an open session. Editing covers the notes (up to 500 characters) and the lines.
 - **FR-008**: Each line MUST have an expense category from the Expenses catalog (81), an amount above 0 with at most 2 decimals, and a note of up to 500 characters. Picking a category MUST prefill the note with the category's comment.
 - **FR-009**: The editor MUST show the running total of the lines.
 
@@ -162,7 +164,7 @@ A cashier started a voucher they no longer need. They cancel it. No reason is as
 
 ### Key Entities
 
-- **Expense voucher**: number (its id), state (draft, confirmed, cancelled, voided), facility, cash session, creator (the cashier), date (creation time, then confirmation time), notes, total, number of lines.
+- **Expense voucher**: number (its id), state (draft, confirmed, cancelled, voided), facility, cash session, creator (the cashier, recorded as an employee), date (creation time, then confirmation time), notes, total, number of lines.
 - **Voucher line**: expense category, amount, note.
 - **Expense category**: an entry of the existing Expenses catalog (81), with a name and a default comment.
 - **Cash session**: the caller's open session, which a voucher is created and confirmed in. Its open or closed state decides whether a confirmed voucher can still be voided.
