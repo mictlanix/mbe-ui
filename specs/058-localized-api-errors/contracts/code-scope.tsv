@@ -70,10 +70,10 @@ code	email.no_recipients	422	—	OUT
 code	email.not_configured	503	—	IN	POST /sales-quotes/{}/email	reachable from 1 UI route(s)
 code	email.send_failed	502	—	IN	POST /sales-quotes/{}/email	reachable from 1 UI route(s)
 code	email.too_many_recipients	422	max: int	OUT		
-code	expense_voucher.not_cashier	403	—	OUT		
-code	expense_voucher.not_confirmed	409	status: enum:DocumentStatus, action: str='print', action: str='void'	OUT		
-code	expense_voucher.total_not_positive	409	—	OUT		
-code	expense_voucher.unknown_category	422	expense_id: int	OUT		
+code	expense_voucher.not_cashier	403	—	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
+code	expense_voucher.not_confirmed	409	status: enum:DocumentStatus, action: str='print', action: str='void'	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
+code	expense_voucher.total_not_positive	409	—	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
+code	expense_voucher.unknown_category	422	expense_id: int	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
 code	facility.no_dispatch_warehouse	422	facility_id: int	IN	POST /delivery-orders; POST /delivery-orders/{}/lines	reachable from 2 UI route(s)
 code	facility.no_in_transit_location	422	facility_ids: list[int]	IN	POST /inventory-receipts	reachable from the Entradas de almacén screens (spec 067)
 code	facility.other_facility	403	resource: str, required?: list[{system_object: int, right: int}]	IN	GET /credit-notes; GET /customer-payments	reachable from 4 UI route(s)

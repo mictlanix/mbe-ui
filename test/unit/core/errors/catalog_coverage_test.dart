@@ -133,7 +133,7 @@ void main() {
         missing.add(cells[1]);
       }
     }
-    expect(checked, 234);
+    expect(checked, 238);
     expect(missing, isEmpty);
   });
 

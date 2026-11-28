@@ -11863,4 +11863,302 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderRequestNotApproved =>
       'La solicitud no está aprobada.';
+
+  @override
+  String get navExpenseVouchers => 'Tickets de gasto';
+
+  @override
+  String expenseVoucherTitle(String id) {
+    return 'Ticket de gasto $id';
+  }
+
+  @override
+  String get expenseVoucherColNumber => 'Número';
+
+  @override
+  String get expenseVoucherColDate => 'Fecha';
+
+  @override
+  String get expenseVoucherColCreator => 'Creó';
+
+  @override
+  String get expenseVoucherColStatus => 'Estado';
+
+  @override
+  String get expenseVoucherColFacility => 'Sucursal';
+
+  @override
+  String get expenseVoucherColLines => 'Partidas';
+
+  @override
+  String get expenseVoucherColTotal => 'Total';
+
+  @override
+  String get expenseVoucherFacetScope => 'Mostrar';
+
+  @override
+  String get expenseVoucherScopeMine => 'Mis tickets';
+
+  @override
+  String get expenseVoucherScopeAll => 'Todos';
+
+  @override
+  String get expenseVoucherFacetStatus => 'Estado';
+
+  @override
+  String get expenseVoucherStatusFilterCancelled => 'Cancelado/Anulado';
+
+  @override
+  String get expenseVoucherFacetCreator => 'Creó';
+
+  @override
+  String get expenseVoucherFacetDate => 'Fecha';
+
+  @override
+  String get expenseVoucherFacetFacility => 'Sucursal';
+
+  @override
+  String get expenseVoucherNewAction => 'Nuevo ticket';
+
+  @override
+  String get expenseVoucherEmpty => 'Aún no hay tickets de gasto.';
+
+  @override
+  String get expenseVoucherEmptyFiltered =>
+      'Ningún ticket coincide con los filtros.';
+
+  @override
+  String get expenseVoucherStatusDraft => 'Borrador';
+
+  @override
+  String get expenseVoucherStatusConfirmed => 'Confirmado';
+
+  @override
+  String get expenseVoucherStatusCancelled => 'Cancelado';
+
+  @override
+  String get expenseVoucherStatusVoided => 'Anulado';
+
+  @override
+  String get expenseVoucherFactStatus => 'Estado';
+
+  @override
+  String get expenseVoucherFactCreator => 'Creó';
+
+  @override
+  String get expenseVoucherFactDate => 'Fecha';
+
+  @override
+  String expenseVoucherFactSession(String id, String drawer) {
+    return 'Sesión $id · $drawer';
+  }
+
+  @override
+  String get expenseVoucherFactSessionClosed => '(cerrada)';
+
+  @override
+  String get expenseVoucherFactNotes => 'Notas';
+
+  @override
+  String get expenseVoucherFactFacility => 'Sucursal';
+
+  @override
+  String get expenseVoucherLineColExpense => 'Gasto';
+
+  @override
+  String get expenseVoucherLineColNote => 'Nota';
+
+  @override
+  String get expenseVoucherLineColAmount => 'Importe';
+
+  @override
+  String get expenseVoucherLineEditTooltip => 'Editar gasto';
+
+  @override
+  String get expenseVoucherLineRemoveTooltip => 'Eliminar gasto';
+
+  @override
+  String get expenseVoucherTotalLabel => 'Total';
+
+  @override
+  String get expenseVoucherLinesEmpty =>
+      'Agrega al menos un gasto para poder confirmar el ticket.';
+
+  @override
+  String get expenseVoucherBannerNoSession =>
+      'Abre una sesión de caja para registrar tickets de gasto.';
+
+  @override
+  String expenseVoucherBannerStaleSession(String id) {
+    return 'Tu sesión de caja $id es de un día anterior. Ciérrala para registrar tickets de gasto.';
+  }
+
+  @override
+  String get expenseVoucherBannerViewSession => 'Ver sesión';
+
+  @override
+  String get expenseVoucherBannerDraftNoSession =>
+      'Abre una sesión de caja para confirmar este ticket.';
+
+  @override
+  String expenseVoucherBannerDraftMoves(String id) {
+    return 'Al confirmarlo pasará a tu sesión actual $id.';
+  }
+
+  @override
+  String get expenseVoucherAddAction => 'Agregar gasto';
+
+  @override
+  String get expenseVoucherAddDisabledEmpty => 'No hay gastos en el catálogo.';
+
+  @override
+  String get expenseVoucherAddDisabledNoAccess =>
+      'No tienes acceso al catálogo de gastos.';
+
+  @override
+  String get expenseVoucherEditNotes => 'Notas';
+
+  @override
+  String get expenseVoucherConfirmAction => 'Confirmar';
+
+  @override
+  String get expenseVoucherConfirmDisabledTooltip =>
+      'Agrega al menos un gasto con importe mayor que cero.';
+
+  @override
+  String get expenseVoucherCancelAction => 'Cancelar ticket';
+
+  @override
+  String get expenseVoucherVoidAction => 'Anular ticket';
+
+  @override
+  String get expenseVoucherPrintAction => 'Imprimir';
+
+  @override
+  String get expenseVoucherRemoveAction => 'Eliminar';
+
+  @override
+  String get expenseVoucherBackAction => 'Volver';
+
+  @override
+  String get expenseVoucherAddButton => 'Agregar';
+
+  @override
+  String get expenseVoucherBackToList => 'Volver a tickets de gasto';
+
+  @override
+  String get expenseVoucherAddTitle => 'Agregar gasto';
+
+  @override
+  String get expenseVoucherEditTitle => 'Editar gasto';
+
+  @override
+  String get expenseVoucherNotesTitle => 'Notas del ticket';
+
+  @override
+  String get expenseVoucherFieldExpense => 'Gasto';
+
+  @override
+  String get expenseVoucherFieldAmount => 'Importe';
+
+  @override
+  String get expenseVoucherFieldNote => 'Nota';
+
+  @override
+  String get expenseVoucherFieldNotes => 'Notas';
+
+  @override
+  String get expenseVoucherFieldReason => 'Motivo';
+
+  @override
+  String get expenseVoucherAmountInvalid =>
+      'Escribe un importe mayor que cero, con hasta 2 decimales.';
+
+  @override
+  String get expenseVoucherRemoveTitle => '¿Eliminar gasto?';
+
+  @override
+  String expenseVoucherRemoveBody(String expense, String amount) {
+    return '$expense · $amount';
+  }
+
+  @override
+  String expenseVoucherConfirmTitle(String id) {
+    return '¿Confirmar ticket $id?';
+  }
+
+  @override
+  String expenseVoucherConfirmSummary(int n, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gastos',
+      one: '1 gasto',
+    );
+    return '$_temp0 · Total $total';
+  }
+
+  @override
+  String expenseVoucherConfirmSession(String id) {
+    return 'Se descontará del efectivo esperado de la sesión $id.';
+  }
+
+  @override
+  String get expenseVoucherConfirmIrreversible => 'Ya no se podrá editar.';
+
+  @override
+  String expenseVoucherConfirmMove(String from, String to) {
+    return 'Pasará de la sesión $from a tu sesión actual $to.';
+  }
+
+  @override
+  String get expenseVoucherConfirmedSnack => 'Ticket confirmado';
+
+  @override
+  String expenseVoucherCancelTitle(String id) {
+    return 'Cancelar ticket $id';
+  }
+
+  @override
+  String get expenseVoucherCancelBody =>
+      'El ticket queda cancelado y no cuenta en el corte.';
+
+  @override
+  String expenseVoucherVoidTitle(String id) {
+    return 'Anular ticket $id';
+  }
+
+  @override
+  String expenseVoucherVoidSummary(int n, String total, String session) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gastos',
+      one: '1 gasto',
+    );
+    return '$_temp0 · Total $total · Sesión $session';
+  }
+
+  @override
+  String get expenseVoucherVoidBody =>
+      'El importe regresará al efectivo esperado.';
+
+  @override
+  String get expenseVoucherVoidedSnack => 'Ticket anulado';
+
+  @override
+  String get apiErrorExpenseVoucherNotCashier =>
+      'Solo quien hizo el ticket de gasto puede cambiarlo.';
+
+  @override
+  String get apiErrorExpenseVoucherNotConfirmed =>
+      'El ticket de gasto no está confirmado.';
+
+  @override
+  String get apiErrorExpenseVoucherTotalNotPositive =>
+      'El total del ticket debe ser mayor que cero.';
+
+  @override
+  String get apiErrorExpenseVoucherUnknownCategory =>
+      'El gasto elegido ya no existe.';
 }

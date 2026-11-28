@@ -19579,6 +19579,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The request is not approved.'**
   String get apiErrorPurchaseOrderRequestNotApproved;
+
+  /// spec 081: navigation destination
+  ///
+  /// In en, this message translates to:
+  /// **'Expense vouchers'**
+  String get navExpenseVouchers;
+
+  /// spec 081: detail title
+  ///
+  /// In en, this message translates to:
+  /// **'Expense voucher {id}'**
+  String expenseVoucherTitle(String id);
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get expenseVoucherColNumber;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expenseVoucherColDate;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get expenseVoucherColCreator;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get expenseVoucherColStatus;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get expenseVoucherColFacility;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get expenseVoucherColLines;
+
+  /// spec 081: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get expenseVoucherColTotal;
+
+  /// spec 081: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get expenseVoucherFacetScope;
+
+  /// spec 081: list scope option
+  ///
+  /// In en, this message translates to:
+  /// **'My vouchers'**
+  String get expenseVoucherScopeMine;
+
+  /// spec 081: list scope option
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get expenseVoucherScopeAll;
+
+  /// spec 081: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get expenseVoucherFacetStatus;
+
+  /// spec 081: list status option: the server has one cancelled value for both
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled/Voided'**
+  String get expenseVoucherStatusFilterCancelled;
+
+  /// spec 081: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get expenseVoucherFacetCreator;
+
+  /// spec 081: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expenseVoucherFacetDate;
+
+  /// spec 081: list facet, administrators only
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get expenseVoucherFacetFacility;
+
+  /// spec 081: list toolbar action
+  ///
+  /// In en, this message translates to:
+  /// **'New voucher'**
+  String get expenseVoucherNewAction;
+
+  /// spec 081: list empty state
+  ///
+  /// In en, this message translates to:
+  /// **'There are no expense vouchers yet.'**
+  String get expenseVoucherEmpty;
+
+  /// spec 081: list filtered-empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No voucher matches the filters.'**
+  String get expenseVoucherEmptyFiltered;
+
+  /// spec 081: state label
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get expenseVoucherStatusDraft;
+
+  /// spec 081: state label
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get expenseVoucherStatusConfirmed;
+
+  /// spec 081: state label: a cancelled draft
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get expenseVoucherStatusCancelled;
+
+  /// spec 081: state label: a confirmed voucher that was voided
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get expenseVoucherStatusVoided;
+
+  /// spec 081: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get expenseVoucherFactStatus;
+
+  /// spec 081: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get expenseVoucherFactCreator;
+
+  /// spec 081: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expenseVoucherFactDate;
+
+  /// spec 081: detail fact: cash session and its drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Session {id} · {drawer}'**
+  String expenseVoucherFactSession(String id, String drawer);
+
+  /// spec 081: detail fact: suffix when the voucher session is closed
+  ///
+  /// In en, this message translates to:
+  /// **'(closed)'**
+  String get expenseVoucherFactSessionClosed;
+
+  /// spec 081: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get expenseVoucherFactNotes;
+
+  /// spec 081: detail fact label, administrators only
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get expenseVoucherFactFacility;
+
+  /// spec 081: lines table header
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseVoucherLineColExpense;
+
+  /// spec 081: lines table header
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get expenseVoucherLineColNote;
+
+  /// spec 081: lines table header
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expenseVoucherLineColAmount;
+
+  /// spec 081: line row icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expenseVoucherLineEditTooltip;
+
+  /// spec 081: line row icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense'**
+  String get expenseVoucherLineRemoveTooltip;
+
+  /// spec 081: totals band label
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get expenseVoucherTotalLabel;
+
+  /// spec 081: empty draft text
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one expense to be able to confirm the voucher.'**
+  String get expenseVoucherLinesEmpty;
+
+  /// spec 081: list banner: no valid session
+  ///
+  /// In en, this message translates to:
+  /// **'Open a cash session to record expense vouchers.'**
+  String get expenseVoucherBannerNoSession;
+
+  /// spec 081: list and detail banner: stale session
+  ///
+  /// In en, this message translates to:
+  /// **'Your cash session {id} is from a previous day. Close it to record expense vouchers.'**
+  String expenseVoucherBannerStaleSession(String id);
+
+  /// spec 081: link in the stale-session banner
+  ///
+  /// In en, this message translates to:
+  /// **'View session'**
+  String get expenseVoucherBannerViewSession;
+
+  /// spec 081: detail banner: own draft, no valid session
+  ///
+  /// In en, this message translates to:
+  /// **'Open a cash session to confirm this voucher.'**
+  String get expenseVoucherBannerDraftNoSession;
+
+  /// spec 081: detail banner: draft from another session
+  ///
+  /// In en, this message translates to:
+  /// **'When you confirm it, it moves to your current session {id}.'**
+  String expenseVoucherBannerDraftMoves(String id);
+
+  /// spec 081: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expenseVoucherAddAction;
+
+  /// spec 081: reason Agregar gasto is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'There are no expenses in the catalog.'**
+  String get expenseVoucherAddDisabledEmpty;
+
+  /// spec 081: reason Agregar gasto is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'You have no access to the expenses catalog.'**
+  String get expenseVoucherAddDisabledNoAccess;
+
+  /// spec 081: detail action: edit the voucher notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get expenseVoucherEditNotes;
+
+  /// spec 081: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get expenseVoucherConfirmAction;
+
+  /// spec 081: tooltip: Confirmar disabled while the total is 0
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one expense with an amount above zero.'**
+  String get expenseVoucherConfirmDisabledTooltip;
+
+  /// spec 081: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel voucher'**
+  String get expenseVoucherCancelAction;
+
+  /// spec 081: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Void voucher'**
+  String get expenseVoucherVoidAction;
+
+  /// spec 081: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get expenseVoucherPrintAction;
+
+  /// spec 081: remove-line prompt confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get expenseVoucherRemoveAction;
+
+  /// spec 081: dialog dismiss button
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get expenseVoucherBackAction;
+
+  /// spec 081: add-line dialog submit
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get expenseVoucherAddButton;
+
+  /// spec 081: not-found state link
+  ///
+  /// In en, this message translates to:
+  /// **'Back to expense vouchers'**
+  String get expenseVoucherBackToList;
+
+  /// spec 081: dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expenseVoucherAddTitle;
+
+  /// spec 081: dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expenseVoucherEditTitle;
+
+  /// spec 081: dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher notes'**
+  String get expenseVoucherNotesTitle;
+
+  /// spec 081: dialog field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseVoucherFieldExpense;
+
+  /// spec 081: dialog field label
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expenseVoucherFieldAmount;
+
+  /// spec 081: dialog field label
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get expenseVoucherFieldNote;
+
+  /// spec 081: dialog field label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get expenseVoucherFieldNotes;
+
+  /// spec 081: void dialog field label
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get expenseVoucherFieldReason;
+
+  /// spec 081: line dialog amount error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero, with up to 2 decimals.'**
+  String get expenseVoucherAmountInvalid;
+
+  /// spec 081: remove-line prompt title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense?'**
+  String get expenseVoucherRemoveTitle;
+
+  /// spec 081: remove-line prompt body
+  ///
+  /// In en, this message translates to:
+  /// **'{expense} · {amount}'**
+  String expenseVoucherRemoveBody(String expense, String amount);
+
+  /// spec 081: confirm prompt title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm voucher {id}?'**
+  String expenseVoucherConfirmTitle(String id);
+
+  /// spec 081: confirm prompt summary
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 expense} other{{n} expenses}} · Total {total}'**
+  String expenseVoucherConfirmSummary(int n, String total);
+
+  /// spec 081: confirm prompt: target session
+  ///
+  /// In en, this message translates to:
+  /// **'It will be deducted from the expected cash of session {id}.'**
+  String expenseVoucherConfirmSession(String id);
+
+  /// spec 081: confirm prompt
+  ///
+  /// In en, this message translates to:
+  /// **'It can no longer be edited.'**
+  String get expenseVoucherConfirmIrreversible;
+
+  /// spec 081: confirm prompt: draft from another session
+  ///
+  /// In en, this message translates to:
+  /// **'It moves from session {from} to your current session {to}.'**
+  String expenseVoucherConfirmMove(String from, String to);
+
+  /// spec 081: SnackBar after confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher confirmed'**
+  String get expenseVoucherConfirmedSnack;
+
+  /// spec 081: cancel prompt title
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel voucher {id}'**
+  String expenseVoucherCancelTitle(String id);
+
+  /// spec 081: cancel prompt body
+  ///
+  /// In en, this message translates to:
+  /// **'The voucher is cancelled and does not count in the cash cut.'**
+  String get expenseVoucherCancelBody;
+
+  /// spec 081: void dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Void voucher {id}'**
+  String expenseVoucherVoidTitle(String id);
+
+  /// spec 081: void dialog summary
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 expense} other{{n} expenses}} · Total {total} · Session {session}'**
+  String expenseVoucherVoidSummary(int n, String total, String session);
+
+  /// spec 081: void dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The amount goes back to the expected cash.'**
+  String get expenseVoucherVoidBody;
+
+  /// spec 081: SnackBar after void
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher voided'**
+  String get expenseVoucherVoidedSnack;
+
+  /// spec 081: mbe-api error code `expense_voucher.not_cashier`
+  ///
+  /// In en, this message translates to:
+  /// **'Only the cashier who made this expense voucher can change it.'**
+  String get apiErrorExpenseVoucherNotCashier;
+
+  /// spec 081: mbe-api error code `expense_voucher.not_confirmed`
+  ///
+  /// In en, this message translates to:
+  /// **'The expense voucher is not confirmed.'**
+  String get apiErrorExpenseVoucherNotConfirmed;
+
+  /// spec 081: mbe-api error code `expense_voucher.total_not_positive`
+  ///
+  /// In en, this message translates to:
+  /// **'The voucher total must be above zero.'**
+  String get apiErrorExpenseVoucherTotalNotPositive;
+
+  /// spec 081: mbe-api error code `expense_voucher.unknown_category`
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen expense category no longer exists.'**
+  String get apiErrorExpenseVoucherUnknownCategory;
 }
 
 class _AppLocalizationsDelegate

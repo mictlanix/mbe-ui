@@ -188,6 +188,11 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.purchaseOrderPeriodNothingPending,
   api.ErrorCode.purchaseOrderPeriodNothingToAdd,
   api.ErrorCode.purchaseOrderPeriodRequestNotApproved,
+  // Expense vouchers (spec 081).
+  api.ErrorCode.expenseVoucherPeriodNotCashier,
+  api.ErrorCode.expenseVoucherPeriodNotConfirmed,
+  api.ErrorCode.expenseVoucherPeriodTotalNotPositive,
+  api.ErrorCode.expenseVoucherPeriodUnknownCategory,
   api.ErrorCode.productPeriodNotPurchasable,
   api.ErrorCode.productPricePeriodDuplicateEntry,
   api.ErrorCode.productPricePeriodReferencesNotFound,
@@ -837,6 +842,15 @@ String? localizeProblem(
       l10n.apiErrorPurchaseOrderNothingToAdd,
     api.ErrorCode.purchaseOrderPeriodRequestNotApproved =>
       l10n.apiErrorPurchaseOrderRequestNotApproved,
+    // Expense vouchers (spec 081).
+    api.ErrorCode.expenseVoucherPeriodNotCashier =>
+      l10n.apiErrorExpenseVoucherNotCashier,
+    api.ErrorCode.expenseVoucherPeriodNotConfirmed =>
+      l10n.apiErrorExpenseVoucherNotConfirmed,
+    api.ErrorCode.expenseVoucherPeriodTotalNotPositive =>
+      l10n.apiErrorExpenseVoucherTotalNotPositive,
+    api.ErrorCode.expenseVoucherPeriodUnknownCategory =>
+      l10n.apiErrorExpenseVoucherUnknownCategory,
     api.ErrorCode.productPeriodNotPurchasable => _ap1(
       problem.stringParam('product_code'),
       l10n.apiErrorProductNotPurchasable,
