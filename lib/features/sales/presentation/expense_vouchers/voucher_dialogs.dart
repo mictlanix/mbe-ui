@@ -12,8 +12,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 // The prompts the voucher detail screen opens (spec 081 research R9, R10,
 // wireframes "Dialogs"). Each runs its own write, so a refusal shows inside
-// the dialog and the dialog stays open (FR-016). The void (T019) and cancel
-// (T024) prompts are added here, each as one more [_ActionDialog].
+// the dialog and the dialog stays open (FR-016). Void and cancel are one more
+// [_ActionDialog] each.
 
 /// A prompt that asks, runs [run] on its primary action, and either closes
 /// with `true` (after [onSuccess], when given) or keeps a refusal inline.
@@ -27,6 +27,7 @@ class _ActionDialog extends ConsumerStatefulWidget {
     required this.refusalKey,
     required this.run,
     this.onSuccess,
+    this.enabled = true,
   });
 
   final String title;
@@ -42,6 +43,9 @@ class _ActionDialog extends ConsumerStatefulWidget {
   /// the dialog closed.
   final void Function(ScaffoldMessengerState messenger, AppLocalizations l10n)?
   onSuccess;
+
+  /// `false` disables the primary action (an invalid reason).
+  final bool enabled;
 
   @override
   ConsumerState<_ActionDialog> createState() => _ActionDialogState();
@@ -96,7 +100,7 @@ class _ActionDialogState extends ConsumerState<_ActionDialog> {
         key: widget.actionKey,
         label: widget.actionLabel,
         busy: _busy,
-        onPressed: _busy ? null : _submit,
+        onPressed: _busy || !widget.enabled ? null : _submit,
       ),
     );
   }
@@ -196,6 +200,116 @@ Future<bool> showRemoveVoucherLineDialog(
                 key: const Key('voucher_line_remove_body'),
               ),
             ],
+          );
+        },
+      ),
+    ) ??
+    false;
+
+/// The longest void reason the server takes (research R10).
+const _reasonMaxLength = 500;
+
+/// Asks for the reason, then voids confirmed [voucher] (FR-013): the line
+/// count, the total, the session and that the amount goes back to the
+/// expected cash. "Anular ticket" stays disabled while the trimmed reason is
+/// empty or over 500 characters. A refusal shows inline and keeps the reason.
+/// `true` once voided (with a "Ticket anulado" SnackBar), `false` on Volver.
+Future<bool> showVoidVoucherDialog(
+  BuildContext context,
+  ExpenseVoucher voucher,
+) async =>
+    await showResponsiveDialog<bool>(
+      context,
+      builder: (_) => _VoidDialog(voucher: voucher),
+    ) ??
+    false;
+
+class _VoidDialog extends ConsumerStatefulWidget {
+  const _VoidDialog({required this.voucher});
+
+  final ExpenseVoucher voucher;
+
+  @override
+  ConsumerState<_VoidDialog> createState() => _VoidDialogState();
+}
+
+class _VoidDialogState extends ConsumerState<_VoidDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final fmt = ref.watch(formattersProvider);
+    final voucher = widget.voucher;
+    final length = _reason.text.trim().length;
+    return _ActionDialog(
+      key: const Key('voucher_void_dialog'),
+      title: l10n.expenseVoucherVoidTitle('${voucher.id}'),
+      actionLabel: l10n.expenseVoucherVoidAction,
+      actionKey: const Key('voucher_void_submit'),
+      refusalKey: const Key('voucher_void_refusal'),
+      enabled: length >= 1 && length <= _reasonMaxLength,
+      run: (ref) => ref
+          .read(expenseVoucherActionsProvider.notifier)
+          .voidVoucher(voucher.id, _reason.text),
+      onSuccess: (messenger, l10n) => messenger.showSnackBar(
+        SnackBar(content: Text(l10n.expenseVoucherVoidedSnack)),
+      ),
+      children: [
+        Text(
+          l10n.expenseVoucherVoidSummary(
+            voucher.lines.length,
+            fmt.display.currency(voucher.total.toString()),
+            '${voucher.cashSessionId}',
+          ),
+          key: const Key('voucher_void_summary'),
+        ),
+        Text(l10n.expenseVoucherVoidBody),
+        TextField(
+          key: const Key('voucher_void_reason'),
+          controller: _reason,
+          minLines: 2,
+          maxLines: 4,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: l10n.expenseVoucherFieldReason,
+            // Not enforced by maxLength: an over-long reason is allowed to
+            // be typed and disables the action instead.
+            counterText: '$length / $_reasonMaxLength',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks before cancelling draft [voucher] (FR-012); no reason. A refusal
+/// shows inline. `true` once cancelled, `false` on Volver.
+Future<bool> showCancelVoucherDialog(
+  BuildContext context,
+  ExpenseVoucher voucher,
+) async =>
+    await showResponsiveDialog<bool>(
+      context,
+      builder: (_) => Consumer(
+        builder: (context, ref, _) {
+          final l10n = AppLocalizations.of(context)!;
+          return _ActionDialog(
+            key: const Key('voucher_cancel_dialog'),
+            title: l10n.expenseVoucherCancelTitle('${voucher.id}'),
+            actionLabel: l10n.expenseVoucherCancelAction,
+            actionKey: const Key('voucher_cancel_submit'),
+            refusalKey: const Key('voucher_cancel_refusal'),
+            run: (ref) => ref
+                .read(expenseVoucherActionsProvider.notifier)
+                .cancel(voucher.id),
+            children: [Text(l10n.expenseVoucherCancelBody)],
           );
         },
       ),

@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/documents/domain/document_kind.dart';
+import 'package:mbe_ui/core/documents/domain/document_ref.dart';
+import 'package:mbe_ui/core/documents/presentation/document_actions.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
@@ -199,8 +202,30 @@ class _VoucherBody extends ConsumerWidget {
     ({int from, int to})? moveNotice,
   ) => showConfirmVoucherDialog(context, _voucher, moveNotice: moveNotice);
 
+  Future<void> _void(BuildContext context) =>
+      showVoidVoucherDialog(context, _voucher);
+
+  Future<void> _cancel(BuildContext context) =>
+      showCancelVoucherDialog(context, _voucher);
+
+  /// Opens the voucher's ticket in the shared preview (research R11).
+  Future<void> _print(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ref
+        .read(documentActionsProvider)
+        .preview(
+          context,
+          DocumentRef(
+            kind: DocumentKind.expenseVoucher,
+            recordId: _voucher.id,
+            title: l10n.expenseVoucherTitle('${_voucher.id}'),
+          ),
+        );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
     final voucher = _voucher;
     final access = ref.watch(accessControlProvider);
@@ -212,6 +237,9 @@ class _VoucherBody extends ConsumerWidget {
       voucherSession: detail.voucherSession,
     );
 
+    // ExpenseTicket (82) read plus the document gate (FR-015).
+    final canPrint =
+        can.canPrint && canOpenDocument(access, DocumentKind.expenseVoucher);
     final blocked = can.confirmBlockedReason;
     final moveNotice = can.moveNotice;
     final callerSessionId = detail.callerSession?.session?.cashSessionId;
@@ -257,12 +285,30 @@ class _VoucherBody extends ConsumerWidget {
                 : null,
           ),
           _TotalBand(voucher: voucher),
-          if (can.canEditDraft)
+          // A closed session leaves a confirmed voucher with Imprimir only.
+          if (can.canEditDraft || can.canVoid || can.canCancel || canPrint)
             _ActionArea(
-              // Anular, Imprimir and Cancelar ticket slot in as more
-              // controls here (T020, T023, T025): left, warning-styled
-              // actions; right, the primary ones.
-              leading: const [],
+              leading: [
+                // ExpenseTicket (82) delete, on a confirmed voucher whose
+                // session is open.
+                if (can.canVoid)
+                  _warningButton(
+                    context,
+                    const Key('expense_voucher_void'),
+                    l10n.expenseVoucherVoidAction,
+                    () => _void(context),
+                  ),
+                // ExpenseTicket (82) update, on the creator's own draft,
+                // with or without a session.
+                if (can.canCancel)
+                  _warningButton(
+                    context,
+                    const Key('expense_voucher_cancel'),
+                    l10n.expenseVoucherCancelAction,
+                    () => _cancel(context),
+                  ),
+              ],
+              showDraftControls: can.canEditDraft,
               onAddLine: can.canAddLine ? () => _addLine(context) : null,
               // Expenses (81) read, for the picker: the reason is shown
               // instead of the button when the user lacks it.
@@ -271,6 +317,7 @@ class _VoucherBody extends ConsumerWidget {
                   ? () => _confirm(context, moveNotice)
                   : null,
               confirmNeedsTotal: voucher.total <= Decimal.zero,
+              onPrint: canPrint ? () => _print(context, ref) : null,
             ),
         ],
       ),
@@ -286,13 +333,19 @@ class _VoucherBody extends ConsumerWidget {
 class _ActionArea extends ConsumerWidget {
   const _ActionArea({
     required this.leading,
+    required this.showDraftControls,
     required this.onAddLine,
     required this.addLineReadable,
     required this.onConfirm,
     required this.confirmNeedsTotal,
+    required this.onPrint,
   });
 
   final List<Widget> leading;
+
+  /// Agregar gasto and Confirmar belong to an own draft only.
+  final bool showDraftControls;
+  final VoidCallback? onPrint;
   final VoidCallback? onAddLine;
   final bool addLineReadable;
   final VoidCallback? onConfirm;
@@ -329,15 +382,16 @@ class _ActionArea extends ConsumerWidget {
             spacing: spacing.sm,
             runSpacing: spacing.sm,
             children: [
-              _withReason(
-                addDisabledReason,
-                OutlinedButton.icon(
-                  key: const Key('expense_voucher_add_line'),
-                  onPressed: addDisabledReason == null ? onAddLine : null,
-                  icon: Icon(CatalogAction.create.icon),
-                  label: Text(l10n.expenseVoucherAddAction),
+              if (showDraftControls)
+                _withReason(
+                  addDisabledReason,
+                  OutlinedButton.icon(
+                    key: const Key('expense_voucher_add_line'),
+                    onPressed: addDisabledReason == null ? onAddLine : null,
+                    icon: Icon(CatalogAction.create.icon),
+                    label: Text(l10n.expenseVoucherAddAction),
+                  ),
                 ),
-              ),
               // ExpenseTicket (82) update plus a valid caller session. The
               // total must be above zero: disabled with the reason.
               if (onConfirm != null)
@@ -351,6 +405,15 @@ class _ActionArea extends ConsumerWidget {
                     child: Text(l10n.expenseVoucherConfirmAction),
                   ),
                 ),
+              // ExpenseTicket (82) read and the document gate, on a
+              // confirmed voucher; kept when its session is closed.
+              if (onPrint != null)
+                OutlinedButton.icon(
+                  key: const Key('expense_voucher_print'),
+                  onPressed: onPrint,
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(l10n.expenseVoucherPrintAction),
+                ),
             ],
           ),
         ),
@@ -358,6 +421,22 @@ class _ActionArea extends ConsumerWidget {
     );
   }
 }
+
+/// A warning-styled (tertiary, as the order warnings) action: Anular and
+/// Cancelar ticket.
+Widget _warningButton(
+  BuildContext context,
+  Key key,
+  String label,
+  VoidCallback onPressed,
+) => OutlinedButton(
+  key: key,
+  onPressed: onPressed,
+  style: OutlinedButton.styleFrom(
+    foregroundColor: Theme.of(context).colorScheme.tertiary,
+  ),
+  child: Text(label),
+);
 
 /// [child] with [reason] as its tooltip, when there is one: why a control is
 /// disabled.

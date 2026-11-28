@@ -8,6 +8,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
+import 'package:mbe_ui/core/documents/domain/document_kind.dart';
+import 'package:mbe_ui/core/documents/domain/document_ref.dart';
+import 'package:mbe_ui/core/documents/presentation/document_actions.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/catalog/data/expense_repository_impl.dart';
@@ -22,11 +25,24 @@ import 'expense_vouchers_harness.dart';
 import 'voucher_dialog_harness.dart'
     show MockExpenseRepository, aVoucherRefusal;
 
-/// Spec 081 US1 (T017): a voucher's detail, own-draft editing and Confirmar.
+/// Every preview the screen asked for, answered without opening a dialog.
+class _FakeDocumentActions extends DocumentActions {
+  _FakeDocumentActions(super.ref, this.previews);
+
+  final List<DocumentRef> previews;
+
+  @override
+  Future<void> preview(BuildContext context, DocumentRef ref) async =>
+      previews.add(ref);
+}
+
+/// Spec 081 US1 (T017), US2 (T020), US4 (T023), US5 (T025): a voucher's
+/// detail, own-draft editing, Confirmar, Anular, Imprimir and Cancelar.
 void main() {
   late ExpenseVouchersHarness h;
   late MockExpenseRepository catalog;
   late AppLocalizations l10n;
+  late List<DocumentRef> previews;
 
   setUpAll(() async {
     l10n = await AppLocalizations.delegate.load(const Locale('es'));
@@ -34,6 +50,7 @@ void main() {
 
   setUp(() {
     h = ExpenseVouchersHarness();
+    previews = [];
     catalog = MockExpenseRepository();
     when(() => catalog.list(limit: any(named: 'limit'))).thenAnswer(
       (_) async => const ExpenseListResult(
@@ -73,11 +90,14 @@ void main() {
     User? who,
     CurrentSession? caller,
     bool voucherSessionClosed = false,
+    bool voucherSessionUnreadable = false,
     bool settle = true,
   }) async {
     when(() => h.vouchers.get(voucher.id)).thenAnswer((_) async => voucher);
     when(() => h.sessions.get(cashSessionId: voucher.cashSessionId)).thenAnswer(
-      (_) async => voucherSessionClosed
+      (_) async => voucherSessionUnreadable
+          ? throw const AppError.network()
+          : voucherSessionClosed
           ? aCashSession(
               voucher.cashSessionId,
             ).copyWith(end: DateTime(2026, 11, 28, 18))
@@ -90,7 +110,12 @@ void main() {
       location: '/sales/expense-vouchers/${voucher.id}',
       realDetail: true,
       settle: settle,
-      extraOverrides: [expenseRepositoryProvider.overrideWithValue(catalog)],
+      extraOverrides: [
+        expenseRepositoryProvider.overrideWithValue(catalog),
+        documentActionsProvider.overrideWith(
+          (ref) => _FakeDocumentActions(ref, previews),
+        ),
+      ],
     );
   }
 
@@ -101,6 +126,9 @@ void main() {
       'expense_voucher_add_line',
       'expense_voucher_confirm',
       'expense_voucher_edit_notes',
+      'expense_voucher_void',
+      'expense_voucher_cancel',
+      'expense_voucher_print',
     ]) {
       expect(key(k), findsNothing, reason: k);
     }
@@ -150,10 +178,10 @@ void main() {
       isNotNull,
     );
     expect(key('voucher_session_banner'), findsNothing);
-    // Anular, Imprimir and Cancelar ticket belong to later stories.
-    expect(find.text(l10n.expenseVoucherVoidAction), findsNothing);
-    expect(find.text(l10n.expenseVoucherPrintAction), findsNothing);
-    expect(find.text(l10n.expenseVoucherCancelAction), findsNothing);
+    // A draft can be cancelled, not voided or printed.
+    expect(key('expense_voucher_cancel'), findsOneWidget);
+    expect(key('expense_voucher_void'), findsNothing);
+    expect(key('expense_voucher_print'), findsNothing);
   });
 
   testWidgets('an administrator sees the facility', (tester) async {
@@ -274,7 +302,7 @@ void main() {
     await open(
       tester,
       aVoucher(state: ExpenseVoucherState.confirmed),
-      who: clerk(voucherRights: 15),
+      who: clerk(voucherRights: 4),
     );
 
     expect(find.text('Confirmado'), findsOneWidget);
@@ -361,6 +389,307 @@ void main() {
     expect(find.textContaining('SERVER TEXT'), findsNothing);
     // Loaded once on open, once after the stale refusal.
     verify(() => h.vouchers.get(410)).called(2);
+  });
+
+  group('void and the closed session (T020)', () {
+    final confirmed = aVoucher(state: ExpenseVoucherState.confirmed);
+    final voided = aVoucher(state: ExpenseVoucherState.voided);
+
+    testWidgets('Anular is shown on a confirmed voucher with an open '
+        'session', (tester) async {
+      await open(tester, confirmed, who: clerk(voucherRights: 15));
+
+      expect(key('expense_voucher_void'), findsOneWidget);
+      expect(key('expense_voucher_add_line'), findsNothing);
+      expect(key('expense_voucher_confirm'), findsNothing);
+    });
+
+    testWidgets('Anular is absent without Delete on 82', (tester) async {
+      await open(tester, confirmed, who: clerk(voucherRights: 7));
+
+      expect(key('expense_voucher_void'), findsNothing);
+    });
+
+    testWidgets('a closed session shows (cerrada) and no Anular', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        confirmed,
+        who: clerk(voucherRights: 15),
+        voucherSessionClosed: true,
+      );
+
+      expect(
+        find.textContaining(l10n.expenseVoucherFactSessionClosed),
+        findsOneWidget,
+      );
+      expect(key('expense_voucher_void'), findsNothing);
+      expect(key('expense_voucher_cancel'), findsNothing);
+    });
+
+    testWidgets('an unreadable session still offers Anular', (tester) async {
+      await open(
+        tester,
+        confirmed,
+        who: clerk(voucherRights: 15),
+        voucherSessionUnreadable: true,
+      );
+
+      expect(key('expense_voucher_void'), findsOneWidget);
+    });
+
+    testWidgets('a stale caller session still offers Anular', (tester) async {
+      await open(
+        tester,
+        confirmed,
+        who: clerk(voucherRights: 15),
+        caller: const CurrentSession(state: SessionState.stale),
+      );
+
+      expect(key('expense_voucher_void'), findsOneWidget);
+    });
+
+    testWidgets("someone else's confirmed voucher can be voided with Delete, "
+        'and needs no session of its own', (tester) async {
+      await open(
+        tester,
+        aVoucher(state: ExpenseVoucherState.confirmed, creatorId: 9),
+        who: clerk(voucherRights: 15),
+        caller: const CurrentSession(state: SessionState.none),
+      );
+
+      expect(key('expense_voucher_void'), findsOneWidget);
+    });
+
+    testWidgets('a voided voucher shows Anulado and no actions', (
+      tester,
+    ) async {
+      await open(tester, voided, who: clerk(voucherRights: 4 | 8));
+
+      expect(find.text('Anulado'), findsOneWidget);
+      expectNoControls();
+    });
+
+    testWidgets('a cancelled voucher has no Anular', (tester) async {
+      await open(
+        tester,
+        aVoucher(state: ExpenseVoucherState.cancelled),
+        who: clerk(voucherRights: 15),
+      );
+
+      expect(find.text('Cancelado'), findsOneWidget);
+      expectNoControls();
+    });
+
+    testWidgets('the full void flow ends on an Anulado voucher', (
+      tester,
+    ) async {
+      await open(tester, confirmed, who: clerk(voucherRights: 15));
+      when(
+        () => h.vouchers.voidVoucher(410, 'Error de captura'),
+      ).thenAnswer((_) async => aVoucher(state: ExpenseVoucherState.voided));
+
+      await tester.tap(key('expense_voucher_void'));
+      await tester.pumpAndSettle();
+      await tester.enterText(key('voucher_void_reason'), 'Error de captura');
+      await tester.pump();
+      await tester.tap(key('voucher_void_submit'));
+      await tester.pumpAndSettle();
+
+      verify(() => h.vouchers.voidVoucher(410, 'Error de captura')).called(1);
+      expect(key('voucher_void_dialog'), findsNothing);
+      expect(find.text('Ticket anulado'), findsOneWidget);
+      expect(find.text('Anulado'), findsOneWidget);
+      expect(key('expense_voucher_void'), findsNothing);
+    });
+
+    testWidgets('a cash_session.closed refusal shows in the dialog, reloads '
+        'the voucher and then drops Anular', (tester) async {
+      await open(tester, confirmed, who: clerk(voucherRights: 15));
+      when(() => h.vouchers.voidVoucher(410, any())).thenThrow(
+        aVoucherRefusal(
+          api.ErrorCode.cashSessionPeriodClosed,
+          'cash_session.closed',
+        ),
+      );
+      // The session closed meanwhile: the reload reads it closed.
+      when(() => h.sessions.get(cashSessionId: 77)).thenAnswer(
+        (_) async => aCashSession(77).copyWith(end: DateTime(2026, 11, 28, 18)),
+      );
+
+      await tester.tap(key('expense_voucher_void'));
+      await tester.pumpAndSettle();
+      await tester.enterText(key('voucher_void_reason'), 'Error');
+      await tester.pump();
+      await tester.tap(key('voucher_void_submit'));
+      await tester.pumpAndSettle();
+
+      expect(key('voucher_void_refusal'), findsOneWidget);
+      verify(() => h.vouchers.get(410)).called(2);
+
+      await tester.tap(find.text(l10n.expenseVoucherBackAction));
+      await tester.pumpAndSettle();
+      expect(key('expense_voucher_void'), findsNothing);
+      expect(
+        find.textContaining(l10n.expenseVoucherFactSessionClosed),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('print (T023)', () {
+    final confirmed = aVoucher(state: ExpenseVoucherState.confirmed);
+
+    testWidgets('Imprimir is shown for a confirmed voucher with an open '
+        'session', (tester) async {
+      await open(tester, confirmed);
+
+      expect(key('expense_voucher_print'), findsOneWidget);
+      expect(key('expense_voucher_void'), findsNothing);
+    });
+
+    testWidgets('Imprimir is kept when the session is closed', (tester) async {
+      await open(tester, confirmed, voucherSessionClosed: true);
+
+      expect(key('expense_voucher_print'), findsOneWidget);
+    });
+
+    for (final state in [
+      ExpenseVoucherState.draft,
+      ExpenseVoucherState.cancelled,
+      ExpenseVoucherState.voided,
+    ]) {
+      testWidgets('Imprimir is absent on a ${state.name} voucher', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          aVoucher(state: state),
+          who: clerk(voucherRights: 15),
+        );
+
+        expect(key('expense_voucher_print'), findsNothing);
+      });
+    }
+
+    testWidgets('Imprimir is absent without Read on 82', (tester) async {
+      await open(tester, confirmed, who: clerk(voucherRights: 4));
+
+      expect(key('expense_voucher_print'), findsNothing);
+    });
+
+    testWidgets('Imprimir previews the voucher ticket', (tester) async {
+      await open(tester, confirmed);
+
+      await tester.tap(key('expense_voucher_print'));
+      await tester.pumpAndSettle();
+
+      expect(previews, hasLength(1));
+      expect(previews.single.kind, DocumentKind.expenseVoucher);
+      expect(previews.single.recordId, 410);
+      expect(previews.single.title, l10n.expenseVoucherTitle('410'));
+    });
+  });
+
+  group('cancel (T025)', () {
+    for (final (name, caller) in [
+      ('a valid', null),
+      ('a stale', const CurrentSession(state: SessionState.stale)),
+      ('no', const CurrentSession(state: SessionState.none)),
+    ]) {
+      testWidgets('Cancelar ticket is shown for an own draft with $name '
+          'session', (tester) async {
+        await open(tester, aVoucher(), caller: caller);
+
+        expect(key('expense_voucher_cancel'), findsOneWidget);
+      });
+    }
+
+    testWidgets("Cancelar ticket is absent on someone else's draft", (
+      tester,
+    ) async {
+      await open(tester, aVoucher(creatorId: 9));
+
+      expect(key('expense_voucher_cancel'), findsNothing);
+    });
+
+    testWidgets('Cancelar ticket is absent without Update on 82', (
+      tester,
+    ) async {
+      await open(tester, aVoucher(), who: clerk(voucherRights: 2));
+
+      expect(key('expense_voucher_cancel'), findsNothing);
+    });
+
+    for (final state in [
+      ExpenseVoucherState.confirmed,
+      ExpenseVoucherState.cancelled,
+      ExpenseVoucherState.voided,
+    ]) {
+      testWidgets('Cancelar ticket is absent on a ${state.name} voucher', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          aVoucher(state: state),
+          who: clerk(voucherRights: 15),
+        );
+
+        expect(key('expense_voucher_cancel'), findsNothing);
+      });
+    }
+
+    testWidgets('the flow ends on a Cancelado voucher with no actions', (
+      tester,
+    ) async {
+      await open(tester, aVoucher());
+      when(
+        () => h.vouchers.cancel(410),
+      ).thenAnswer((_) async => aVoucher(state: ExpenseVoucherState.cancelled));
+
+      await tester.tap(key('expense_voucher_cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.expenseVoucherCancelTitle('410')), findsOneWidget);
+      await tester.tap(key('voucher_cancel_submit'));
+      await tester.pumpAndSettle();
+
+      verify(() => h.vouchers.cancel(410)).called(1);
+      expect(find.text('Cancelado'), findsOneWidget);
+      expectNoControls();
+    });
+
+    testWidgets('the list entry shows Cancelado after returning', (
+      tester,
+    ) async {
+      final draft = aVoucher();
+      h.serve([aVoucherSummary()]);
+      when(() => h.vouchers.get(410)).thenAnswer((_) async => draft);
+      when(
+        () => h.sessions.get(cashSessionId: 77),
+      ).thenAnswer((_) async => aCashSession(77));
+      final router = await h.pump(
+        tester,
+        who: clerk(),
+        realDetail: true,
+        extraOverrides: [expenseRepositoryProvider.overrideWithValue(catalog)],
+      );
+      await tester.tap(find.text('410'));
+      await tester.pumpAndSettle();
+      when(
+        () => h.vouchers.cancel(410),
+      ).thenAnswer((_) async => aVoucher(state: ExpenseVoucherState.cancelled));
+      h.serve([aVoucherSummary(state: ExpenseVoucherState.cancelled)]);
+
+      await tester.tap(key('expense_voucher_cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('voucher_cancel_submit'));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cancelado'), findsOneWidget);
+    });
   });
 
   testWidgets('shows a progress indicator while loading', (tester) async {

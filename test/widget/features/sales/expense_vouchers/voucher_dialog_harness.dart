@@ -56,6 +56,13 @@ class FakeVoucherActions extends ExpenseVoucherActions {
 
   @override
   Future<AppError?> confirm(int id) => _record('confirm', [id]);
+
+  @override
+  Future<AppError?> voidVoucher(int id, String reason) =>
+      _record('voidVoucher', [id, reason]);
+
+  @override
+  Future<AppError?> cancel(int id) => _record('cancel', [id]);
 }
 
 /// A coded refusal carrying English server text that must never be shown.
