@@ -3,7 +3,7 @@
   "specName": "Purchase Orders with Receipts, PDF and Email",
   "branch": "080-purchase-orders",
   "currentStep": "implement",
-  "status": "implemented",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -375,5 +375,31 @@
     }
   ],
   "telemetryInstanceId": "0b32b8cc-9fa8-4875-9b8d-f6caa3812add",
-  "currentTask": "T039"
+  "currentTask": null,
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ],
+  "verified": [
+    {
+      "what": "flutter test (whole suite, no .env defines): 7505 passed, 86 skipped, 8 failed; all 8 also fail on a clean main worktree (6 goldens mbe-ui#209, pos_screens screenshot 3.03%, auth_flow scenario 2 needs a live server) (2026-11-28)"
+    },
+    {
+      "what": "flutter analyze: no issues; the 75 changed or new Dart files formatted; after review fixes b4f1dec0 the purchases/inventory/core tests pass (1815)"
+    },
+    {
+      "what": "Live repository test test/integration/purchase_orders_live_test.dart against dev with MBE_WRITE=true: 22 of 22 steps; wire values and dates round-trip, clearing notes and date works, confirm makes one receipt per warehouse, receipts empty on reload (mbe-api#355)"
+    },
+    {
+      "what": "macOS walkthrough integration_test/purchase_orders_quickstart_test.dart against dev: quickstart steps 1-12 and 14 pass, including no-access redirect and concurrent-confirm reload"
+    },
+    {
+      "what": "Large-text widget test at 1280 px and 360 px: list, Por comprar, draft and confirmed order show no overflow"
+    },
+    {
+      "what": "PR mbe-ui#312 merged 2026-11-28 (52b69145); mictlanix/mbe-roadmap#71 closed; manual checks tracked in mbe-ui#311"
+    }
+  ]
 }
