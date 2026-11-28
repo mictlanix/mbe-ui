@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
+import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/cash_session_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/expense_voucher_repository_impl.dart';
@@ -73,12 +74,23 @@ class ExpenseVouchersHarness {
   /// Every vouchers `list` call, oldest first.
   final listCalls = <VoucherListCall>[];
 
+  /// The `(from, to)` of every vouchers `list` call, parallel to
+  /// [listCalls] (kept apart so [VoucherListCall] stays as the detail tests
+  /// know it).
+  final listRanges = <(DateTime?, DateTime?)>[];
+
   /// The last [pump]'s providers.
   late ProviderContainer container;
 
   /// The session user. [voucherRights] is the raw ExpenseTicket (82) right
   /// (15 = create, read, update and delete).
-  static User user({int voucherRights = 3, bool administrator = false}) => User(
+  static User user({
+    int voucherRights = 3,
+    bool administrator = false,
+
+    /// Read on Employees (6): the drawer's creator picker.
+    bool employeesRead = false,
+  }) => User(
     userId: 'clerk',
     email: 'clerk@example.com',
     employeeId: 5,
@@ -91,6 +103,8 @@ class ExpenseVouchersHarness {
           systemObject: SystemObject.expenseTicket,
           rawValue: voucherRights,
         ),
+      if (employeesRead)
+        const Privilege(systemObject: SystemObject.employees, rawValue: 2),
     ],
   );
 
@@ -110,6 +124,10 @@ class ExpenseVouchersHarness {
     ).thenAnswer((i) async {
       final skip = i.namedArguments[#skip] as int;
       final limit = i.namedArguments[#limit] as int;
+      listRanges.add((
+        i.namedArguments[#from] as DateTime?,
+        i.namedArguments[#to] as DateTime?,
+      ));
       listCalls.add((
         status: i.namedArguments[#status] as ExpenseVoucherStatusFilter?,
         facility: i.namedArguments[#facility] as int?,
@@ -170,6 +188,9 @@ class ExpenseVouchersHarness {
         ),
         facilityDisplayNameProvider.overrideWith(
           (ref, id) async => 'Sucursal $id',
+        ),
+        employeeDisplayNameProvider.overrideWith(
+          (ref, id) async => 'Empleado $id',
         ),
         ...extraOverrides,
       ],

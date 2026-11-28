@@ -4,16 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/access/access_right.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
+import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
 import 'package:mbe_ui/features/sales/domain/entities/expense_voucher.dart';
 import 'package:mbe_ui/features/sales/presentation/current_session_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_actions.dart';
@@ -21,6 +30,7 @@ import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouc
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_status_chip.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_filter.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_list_controller.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_current_employee.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_facility_name.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_session_banner.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -100,9 +110,31 @@ class _ExpenseVouchersListScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.fieldGapVertical,
       children: [
-        // §VI: the row holds only "Nuevo ticket" for now; the filters button
-        // joins it with the drawer (T021). No search: the API has none.
+        // §VI: the row holds the filters button and "Nuevo ticket"; every
+        // facet lives in the drawer. No search: the API has none.
         CatalogFilterBar(
+          filters: [
+            Badge.count(
+              count: filter.activeFilterCount,
+              isLabelVisible: filter.activeFilterCount > 0,
+              child: IconButton.outlined(
+                key: const Key('expense_vouchers_filter_button'),
+                icon: const Icon(Icons.tune),
+                tooltip: l10n.filtersTooltip,
+                onPressed: () => showCatalogFilterSheet(
+                  context,
+                  title: l10n.filtersButton,
+                  clearAllLabel: l10n.clearAllFilters,
+                  applyLabel: l10n.applyFilters,
+                  onClearAll: () => context.go(clearedPath),
+                  builder: (_) => CurrentListQueryBuilder(
+                    builder: (context, query) =>
+                        _ExpenseVouchersFiltersPanel(query: query),
+                  ),
+                ),
+              ),
+            ),
+          ],
           actions: [
             if (availability != CreateVoucherAvailability.absent)
               FilledButton.icon(
@@ -219,6 +251,166 @@ class _ExpenseVouchersListScreenState
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The drawer's facets (research R12): Mostrar, Estado, Creó (Employees read),
+/// Fecha and, for administrators, Sucursal. Each change writes the URL and
+/// returns to the first page. "Mis tickets" and a picked creator exclude each
+/// other ([ExpenseVouchersFilter.withMine], [ExpenseVouchersFilter.withCreator]).
+class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
+  const _ExpenseVouchersFiltersPanel({required this.query});
+
+  final ListQuery query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final access = ref.watch(accessControlProvider);
+    // Employees (6) read: the creator picker lists employees.
+    final canReadEmployees = access.can(
+      SystemObject.employees,
+      AccessRight.read,
+    );
+    final canPickFacility = access.isAdministrator;
+    final hasEmployee = ref.watch(currentEmployeeIdProvider) != null;
+    final filter = ExpenseVouchersFilter.fromQuery(query);
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final creatorId = filter.creatorId;
+    final facilityId = filter.facilityId;
+    final creatorName = creatorId == null || !canReadEmployees
+        ? null
+        : ref.watch(employeeDisplayNameProvider(creatorId)).value;
+    final facilityName = facilityId == null || !canPickFacility
+        ? null
+        : ref.watch(facilityDisplayNameProvider(facilityId)).value;
+
+    void goTo(ExpenseVouchersFilter updated) =>
+        context.go(updated.toQuery().toUri(expenseVouchersPath).toString());
+
+    Widget facet(String label, Widget child) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.sm,
+      children: [
+        Text(label, style: theme.textTheme.titleSmall),
+        child,
+      ],
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.fieldGapVertical,
+      children: [
+        // "Mis tickets" needs an employee id to filter by.
+        if (hasEmployee)
+          facet(
+            l10n.expenseVoucherFacetScope,
+            Wrap(
+              key: const Key('expense_vouchers_scope_filter'),
+              spacing: spacing.sm,
+              runSpacing: spacing.sm,
+              children: [
+                ChoiceChip(
+                  key: const Key('expense_vouchers_scope_mine'),
+                  label: Text(l10n.expenseVoucherScopeMine),
+                  selected: filter.mine,
+                  onSelected: (_) => goTo(filter.withMine(true)),
+                ),
+                ChoiceChip(
+                  key: const Key('expense_vouchers_scope_all'),
+                  label: Text(l10n.expenseVoucherScopeAll),
+                  selected: !filter.mine,
+                  onSelected: (_) => goTo(filter.withMine(false)),
+                ),
+              ],
+            ),
+          ),
+        facet(
+          l10n.expenseVoucherFacetStatus,
+          Wrap(
+            key: const Key('expense_vouchers_status_filter'),
+            spacing: spacing.sm,
+            runSpacing: spacing.sm,
+            children: [
+              for (final (status, label) in [
+                (
+                  ExpenseVoucherStatusFilter.draft,
+                  l10n.expenseVoucherStatusDraft,
+                ),
+                (
+                  ExpenseVoucherStatusFilter.completed,
+                  l10n.expenseVoucherStatusConfirmed,
+                ),
+                (
+                  ExpenseVoucherStatusFilter.cancelled,
+                  l10n.expenseVoucherStatusFilterCancelled,
+                ),
+              ])
+                ChoiceChip(
+                  key: Key('expense_vouchers_status_${status.name}'),
+                  label: Text(label),
+                  selected: filter.status == status,
+                  // Tapping the selected chip again clears the facet.
+                  onSelected: (selected) => goTo(
+                    filter.copyWith(
+                      status: selected ? status : null,
+                      pageIndex: 0,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (canReadEmployees)
+          CatalogEntityPicker<EmployeeListItem>(
+            key: const Key('expense_vouchers_creator_filter'),
+            label: l10n.expenseVoucherFacetCreator,
+            displayStringForOption: (e) => e.fullName,
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(employeeRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search);
+              return result.items;
+            },
+            onSelected: (e) => goTo(filter.withCreator(e.employeeId)),
+            initialDisplayText:
+                creatorName ?? (creatorId == null ? null : '#$creatorId'),
+          ),
+        facet(
+          l10n.expenseVoucherFacetDate,
+          DateRangeFilterChip(
+            key: const Key('expense_vouchers_date_filter'),
+            from: filter.from,
+            to: filter.to,
+            isToday: false,
+            onChanged: (range) => goTo(
+              filter.copyWith(from: range.start, to: range.end, pageIndex: 0),
+            ),
+            onClear: () =>
+                goTo(filter.copyWith(from: null, to: null, pageIndex: 0)),
+          ),
+        ),
+        // Administrators only: anyone else is scoped by the server.
+        if (canPickFacility)
+          CatalogEntityPicker<FacilityListItem>(
+            key: const Key('expense_vouchers_facility_filter'),
+            label: l10n.expenseVoucherFacetFacility,
+            displayStringForOption: (f) => f.name,
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(facilityRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search);
+              return result.items;
+            },
+            onSelected: (f) =>
+                goTo(filter.copyWith(facilityId: f.facilityId, pageIndex: 0)),
+            initialDisplayText:
+                facilityName ?? (facilityId == null ? null : '#$facilityId'),
+          ),
       ],
     );
   }
