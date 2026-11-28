@@ -145,7 +145,7 @@ description: "Task list for 081-expense-vouchers"
   - **Remove line:** names the category and amount, then calls `removeLine`.
   - Add `test/widget/features/sales/expense_vouchers/voucher_dialogs_test.dart`: both prompts, the move notice present and absent, success and refusal for each, and that Volver changes nothing.
 
-- [ ] T017 [US1] Create the detail screen v1 (wireframes detail; depends on T008, T009, T012, T014, T015, T016): `lib/features/sales/presentation/expense_vouchers/expense_voucher_detail_screen.dart`.
+- [X] T017 [US1] Create the detail screen v1 (wireframes detail; depends on T008, T009, T012, T014, T015, T016): `lib/features/sales/presentation/expense_vouchers/expense_voucher_detail_screen.dart`.
   - **AppBar:** back and the title "Ticket de gasto N", with no actions (§VI).
   - **Header:** `FactStripRow`s in a `ResponsiveFormGrid`: Estado chip, Creó, Fecha, Sesión "N · drawer" (from the voucher's session; the number alone if that read failed), Sucursal for administrators, and Notas with "✎ Notas" when editable.
   - **Banners:** `VoucherSessionBanner` for an own draft (no valid session, stale, or moves-into).
@@ -156,7 +156,7 @@ description: "Task list for 081-expense-vouchers"
   - **Loading** shows a centered progress indicator, and a 404 or 403 shows the shared not-found state with a back link.
   - Add `test/widget/features/sales/expense_vouchers/expense_voucher_detail_screen_test.dart`: own draft with lines (header, lines, totals, controls); a draft from a closed session (moves-into banner); an own draft with no valid session (Confirmar absent, edit still there, banner); a stale session (banner with link); a new draft with no lines (empty text, Confirmar disabled with its tooltip); someone else's draft (no controls); a confirmed voucher (read-only, no controls yet); a refusal in the banner followed by a reload; loading; not found; no Update right (no controls).
 
-- [ ] T018 [US1] Wire the route and the navigation (research R1, contracts/ui-contract.md, depends on T013, T017).
+- [X] T018 [US1] Wire the route and the navigation (research R1, contracts/ui-contract.md, depends on T013, T017).
   - In `lib/core/navigation/nav_destinations.dart`, add `NavBranch.expenseVouchers = 42` with the same "appended last" comment the others carry, and a `NavDestination(id: 'expense-vouchers', label: 'Tickets de gasto', route: expenseVouchersPath, branchIndex: NavBranch.expenseVouchers, gate: PrivilegeGate(SystemObject.expenseTicket, AccessRight.read))` in the `operation` group right after `cash-sessions`, with a receipt-style outlined/filled icon pair. Comment the gate "ExpenseTicket = 82".
   - In `lib/app/router/app_router.dart`, add the shell branch (index 42) for the list with `ExpenseVouchersListScreen(query: ListQuery.fromUri(state.uri))`, the top-level detail route `'$expenseVouchersPath/:voucherId'` (`int.tryParse` the id; an invalid id shows not-found), and a `_routeGate` clause `if (location.startsWith(expenseVouchersPath)) return PrivilegeGate(SystemObject.expenseTicket, AccessRight.read);`. Place the clause where no earlier `/sales/*` prefix check can catch the path first.
   - Extend `test/unit/core/navigation/nav_destinations_test.dart` (the entry sits right after Cortes de caja, gated on 82, branch 42, no duplicate branch index) and `test/unit/app/router/app_router_test.dart` (the list and detail resolve for a user with Read on 82, and redirect home without it; an invalid id is not-found).
@@ -205,7 +205,7 @@ description: "Task list for 081-expense-vouchers"
 
 **Independent Test**: Print a confirmed voucher and check that the ticket shows the facility header, number, cashier, date, lines, total and the "Entregó" and "Recibió" lines (quickstart step 7).
 
-- [ ] T022 [US4] Add the document kind (research R11, depends on T005).
+- [X] T022 [US4] Add the document kind (research R11, depends on T005).
   - In `lib/core/documents/domain/document_kind.dart`, add `expenseVoucher(SystemObject.expenseTicket)` with the fallback filename `ticket-gasto-<id padded to 8>.pdf`, following the `purchaseOrder` arm.
   - In `lib/core/documents/data/document_source_impl.dart`, add an `ExpenseVouchersApi` field and the arm that calls `printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet(voucherId: ref.recordId)`, with the same PDF check the other arms apply to the bytes.
   - Extend the tests in `test/unit/core/documents/` (the kind, its gate, the filename, the source arm calling the right endpoint, a non-PDF body refused).

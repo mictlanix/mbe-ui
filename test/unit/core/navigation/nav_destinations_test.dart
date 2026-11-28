@@ -428,9 +428,10 @@ void main() {
             items.firstWhere((i) => i is NavGroup && i.id == 'operation')
                 as NavGroup;
         final ids = [for (final d in operation.children) d.id];
+        // Tickets de gasto (spec 081) sits between them.
         expect(
           ids.indexOf('delivery-orders'),
-          ids.indexOf('cash-sessions') + 1,
+          ids.indexOf('expense-vouchers') + 1,
         );
         expect(ids.sublist(ids.indexOf('delivery-orders')), [
           'delivery-orders',
@@ -928,6 +929,50 @@ void main() {
     });
   });
 
+  group('Tickets de gasto destination (spec 081)', () {
+    test('read on ExpenseTicket (82) alone shows the entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.expenseTicket, rawValue: 2),
+        ],
+      );
+      expect(ids, contains('expense-vouchers'));
+    });
+
+    test('without read on ExpenseTicket (82) there is no entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.expenseTicket, rawValue: 1),
+          Privilege(systemObject: SystemObject.expenses, rawValue: 2),
+        ],
+      );
+      expect(ids, isNot(contains('expense-vouchers')));
+    });
+
+    test('it follows Cortes de caja in Operación, on branch 42 at '
+        '/sales/expense-vouchers', () {
+      final children = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'operation')
+          .children;
+      final entry =
+          children[children.indexWhere((d) => d.id == 'cash-sessions') + 1];
+      expect(entry.id, 'expense-vouchers');
+      expect(entry.route, '/sales/expense-vouchers');
+      expect(entry.branchIndex, NavBranch.expenseVouchers);
+      expect(NavBranch.expenseVouchers, 42);
+      expect(entry.icon, Icons.receipt_outlined);
+      expect(entry.selectedIcon, Icons.receipt);
+      final gate = entry.gate as PrivilegeGate;
+      expect(gate.object, SystemObject.expenseTicket);
+      expect(gate.right, AccessRight.read);
+    });
+  });
+
   group('Facturas destination (spec 066 C1)', () {
     test('a user without FiscalDocuments read has no Facturas entry', () {
       final ids = visibleIds(
@@ -1311,6 +1356,7 @@ void main() {
             'pricing',
             'customers',
             'cash-sessions',
+            'expense-vouchers',
             'delivery-orders',
             'delivery-order-approval',
             'for-delivery',
@@ -1363,12 +1409,12 @@ void main() {
             NavGroup() => item.children.map((d) => d.id),
           },
       ];
-      expect(all.length, 42);
-      expect(all.toSet().length, 42);
+      expect(all.length, 43);
+      expect(all.toSet().length, 43);
     },
   );
 
-  test('the branch indices are 0..41 with no gap and no repeat: a shell '
+  test('the branch indices are 0..42 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1378,6 +1424,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(42, (i) => i));
+    expect(indices, List.generate(43, (i) => i));
   });
 }

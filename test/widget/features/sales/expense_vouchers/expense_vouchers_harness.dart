@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
 import 'package:mbe_ui/features/sales/domain/entities/expense_voucher.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/cash_session_repository.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/expense_voucher_repository.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_detail_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_list_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -138,6 +139,10 @@ class ExpenseVouchersHarness {
     String location = expenseVouchersPath,
     Size surface = const Size(1400, 1000),
     bool settle = true,
+
+    /// Routes the detail address to the real [ExpenseVoucherDetailScreen]
+    /// rather than the stand-in the list tests tap through to.
+    bool realDetail = false,
     List<Override> extraOverrides = const [],
   }) async {
     serveSession(
@@ -180,16 +185,20 @@ class ExpenseVouchersHarness {
             body: ExpenseVouchersListScreen(query: ListQuery.fromUri(s.uri)),
           ),
         ),
-        // Stand-ins: the detail route arrives with T018, and the stale
+        // Stand-ins: the list tests' row tap lands on a stub, and the stale
         // banner links to the session's close screen.
         GoRoute(
           path: '$expenseVouchersPath/:id',
-          builder: (_, s) => Scaffold(
-            body: Text(
-              'voucher ${s.pathParameters['id']}',
-              key: const Key('voucher_stand_in'),
-            ),
-          ),
+          builder: (_, s) => realDetail
+              ? ExpenseVoucherDetailScreen(
+                  voucherId: int.tryParse(s.pathParameters['id'] ?? ''),
+                )
+              : Scaffold(
+                  body: Text(
+                    'voucher ${s.pathParameters['id']}',
+                    key: const Key('voucher_stand_in'),
+                  ),
+                ),
         ),
         GoRoute(
           path: '/sales/cash-sessions/:id',

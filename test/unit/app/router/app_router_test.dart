@@ -90,6 +90,7 @@ import 'package:mbe_ui/features/sales/data/delivery_order_admin_repository_impl.
 import 'package:mbe_ui/features/sales/domain/entities/delivery_itinerary.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/delivery_itinerary_repository.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/delivery_order_admin_repository.dart';
+import 'package:mbe_ui/features/sales/data/expense_voucher_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/sales_order_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/sales_quote_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
@@ -106,6 +107,8 @@ import '../../../widget/features/commissions/commission_harness.dart'
     show MockCommissionRepository;
 import '../../../widget/features/inventory/inventory_harness.dart'
     show aWarehouse;
+import '../../../widget/features/sales/expense_vouchers/expense_vouchers_harness.dart'
+    show MockExpenseVoucherRepository;
 import '../../../widget/features/purchases/purchases_harness.dart'
     show MockPurchaseOrderRepository, MockPurchaseRequestRepository;
 import '../../../widget/features/sales/pos_test_harness.dart'
@@ -476,6 +479,19 @@ const _purchaseOrdersReaderUser = User(
   sessionVersion: 1,
   privileges: [
     Privilege(systemObject: SystemObject.purchasesOrders, rawValue: 2),
+  ],
+);
+
+/// Holds read on `expenseTicket` (82) alone — the gate for spec 081's
+/// `/sales/expense-vouchers` routes.
+const _expenseVoucherReaderUser = User(
+  userId: 'expense-voucher-reader',
+  email: 'expense-voucher-reader@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [
+    Privilege(systemObject: SystemObject.expenseTicket, rawValue: 2),
   ],
 );
 
@@ -2923,9 +2939,7 @@ void main() {
     }
 
     testWidgets('a user with purchasesOrders:read reaches Órdenes de compra, '
-        'on the last shell branch NavBranch.purchaseOrders (41)', (
-      tester,
-    ) async {
+        'on shell branch NavBranch.purchaseOrders (41)', (tester) async {
       final handle = await pumpAt(
         tester,
         _purchaseOrdersReaderUser,
@@ -2939,8 +2953,8 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
-      // Positional: branch 41 is the last one, after Por comprar (40).
-      expect(shell.navigationShell.route.branches.length, 42);
+      // Positional: Tickets de gasto (42, spec 081) follows it.
+      expect(shell.navigationShell.route.branches.length, 43);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3024,6 +3038,102 @@ void main() {
 
       expect(handle.router.state.uri.path, '/purchases/orders/abc');
       expect(find.byKey(const Key('purchase_order_not_found')), findsOneWidget);
+    });
+  });
+
+  group('081-expense-vouchers — /sales/expense-vouchers gates on '
+      'expenseTicket (82) read', () {
+    List<Override> overrides() {
+      final repo = MockExpenseVoucherRepository();
+      when(() => repo.get(any())).thenThrow(const AppError.notFound());
+      when(
+        () => repo.list(
+          status: any(named: 'status'),
+          facility: any(named: 'facility'),
+          creator: any(named: 'creator'),
+          from: any(named: 'from'),
+          to: any(named: 'to'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            const CatalogPage(items: [], total: 0, pageIndex: 0, pageSize: 20),
+      );
+      return [expenseVoucherRepositoryProvider.overrideWithValue(repo)];
+    }
+
+    testWidgets('a user with expenseTicket:read reaches the list, on shell '
+        'branch NavBranch.expenseVouchers (42)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _expenseVoucherReaderUser,
+        '/sales/expense-vouchers',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/sales/expense-vouchers');
+      expect(find.byKey(const Key('list_state_empty')), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.expenseVouchers, 42);
+      expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
+      expect(shell.navigationShell.route.branches.length, 43);
+    });
+
+    testWidgets('a user without it is redirected home from the list', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/sales/expense-vouchers',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user with expenseTicket:read reaches a voucher (here not '
+        'found)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _expenseVoucherReaderUser,
+        '/sales/expense-vouchers/9',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/sales/expense-vouchers/9');
+      expect(
+        find.byKey(const Key('expense_voucher_not_found')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a user without it is redirected home from a voucher', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/sales/expense-vouchers/9',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a non-numeric id gives the not-found state', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _expenseVoucherReaderUser,
+        '/sales/expense-vouchers/abc',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/sales/expense-vouchers/abc');
+      expect(
+        find.byKey(const Key('expense_voucher_not_found')),
+        findsOneWidget,
+      );
     });
   });
 
