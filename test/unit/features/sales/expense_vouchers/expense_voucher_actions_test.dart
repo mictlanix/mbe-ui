@@ -5,7 +5,11 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/api_problem.dart';
+import 'package:mbe_ui/core/access/user.dart';
+import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
+import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/sales/data/cash_session_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/expense_voucher_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/cash_session.dart';
@@ -16,6 +20,8 @@ import 'package:mbe_ui/features/sales/domain/repositories/expense_voucher_reposi
 import 'package:mbe_ui/features/sales/presentation/cash_session_detail_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_actions.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_detail_controller.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_filter.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_list_controller.dart';
 
 import 'expense_voucher_fixtures.dart';
 
@@ -23,6 +29,21 @@ class MockExpenseVoucherRepository extends Mock
     implements ExpenseVoucherRepository {}
 
 class MockCashSessionRepository extends Mock implements CashSessionRepository {}
+
+class _FixedAuthNotifier extends AuthNotifier {
+  @override
+  Future<AuthState> build() async => AuthState.authenticated(
+    token: 't',
+    user: User(
+      userId: 'u-1',
+      email: 'user@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      privileges: const [],
+    ),
+  );
+}
 
 const _id = 410;
 
@@ -69,9 +90,11 @@ void main() {
       overrides: [
         expenseVoucherRepositoryProvider.overrideWithValue(repository),
         cashSessionRepositoryProvider.overrideWithValue(sessions),
+        authProvider.overrideWith(_FixedAuthNotifier.new),
       ],
     );
     addTearDown(container.dispose);
+    await container.read(authProvider.future);
     // The detail screen keeps it alive.
     container.listen(detail, (_, _) {});
     await container.read(detail.future);
@@ -158,6 +181,50 @@ void main() {
         expect(error, isNull);
         expect(container.read(detail).value?.voucher, written);
         verifyNever(() => repository.get(_id));
+      });
+
+      test('reloads the vouchers list on success only', () async {
+        when(
+          () => repository.list(
+            status: any(named: 'status'),
+            facility: any(named: 'facility'),
+            creator: any(named: 'creator'),
+            from: any(named: 'from'),
+            to: any(named: 'to'),
+            skip: any(named: 'skip'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer((_) async => aVoucherPage());
+        final list = expenseVouchersListControllerProvider(
+          const ExpenseVouchersFilter(),
+        );
+        container.listen(list, (_, _) {});
+        await container.read(list.future);
+        Future<ExpenseVoucherPage> listed() => repository.list(
+          status: null,
+          facility: null,
+          creator: null,
+          from: null,
+          to: null,
+          skip: 0,
+          limit: 20,
+        );
+        clearInteractions(repository);
+
+        when(c.call).thenAnswer(
+          (_) async => throw _refusal(
+            'expense_voucher.total_not_positive',
+            api.ErrorCode.expenseVoucherPeriodTotalNotPositive,
+          ),
+        );
+        await c.run(actions());
+        await Future<void>.delayed(Duration.zero);
+        verifyNever(listed);
+
+        when(c.call).thenAnswer((_) async => written);
+        await c.run(actions());
+        await container.read(list.future);
+        verify(listed).called(1);
       });
 
       test('a refusal comes back and leaves the detail', () async {

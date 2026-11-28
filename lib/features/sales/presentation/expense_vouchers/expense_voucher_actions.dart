@@ -10,6 +10,7 @@ import 'package:mbe_ui/features/sales/domain/repositories/expense_voucher_reposi
 import 'package:mbe_ui/features/sales/presentation/cash_session_detail_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/current_session_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_detail_controller.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_list_controller.dart';
 
 part 'expense_voucher_actions.g.dart';
 
@@ -164,7 +165,7 @@ class ExpenseVoucherActions extends _$ExpenseVoucherActions {
     }
     final detail = expenseVoucherDetailControllerProvider(voucher.id);
     if (ref.exists(detail)) ref.read(detail.notifier).put(voucher);
-    // TODO(T011): invalidate expenseVouchersListControllerProvider
+    ref.invalidate(expenseVouchersListControllerProvider);
     return (error: null, voucher: voucher);
   }
 }
