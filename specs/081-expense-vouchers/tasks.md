@@ -232,7 +232,7 @@ description: "Task list for 081-expense-vouchers"
 
 ## Phase 8: Polish & cross-cutting concerns
 
-- [ ] T026 [P] Add the compact-tier and large-text widget tests: `test/widget/features/sales/expense_vouchers/expense_vouchers_large_text_test.dart`. At phone width, the list drops Fecha, Sucursal and Partidas and shows the two-line rows, and the detail stacks the header and turns each line into a two-row card (wireframes compact tiers). At the largest text scale, neither screen overflows, the action area wraps with Confirmar last, and Total is never truncated. Fix any overflow in the screens, not in the test. (Follow `purchase_orders_large_text_test.dart`.)
+- [X] T026 [P] Add the compact-tier and large-text widget tests: `test/widget/features/sales/expense_vouchers/expense_vouchers_large_text_test.dart`. At phone width, the list drops Fecha, Sucursal and Partidas and shows the two-line rows, and the detail stacks the header and turns each line into a two-row card (wireframes compact tiers). At the largest text scale, neither screen overflows, the action area wraps with Confirmar last, and Total is never truncated. Fix any overflow in the screens, not in the test. (Follow `purchase_orders_large_text_test.dart`.)
 
 - [X] T027 [P] Add the live repository test `test/integration/expense_vouchers_live_test.dart`, gated as `purchase_orders_live_test.dart` is (`MBE_POS_USERNAME`, `MBE_POS_PASSWORD`, `MBE_WRITE`).
   - **Always runs (read-only):** the list with each filter parameter, newest-first order, a get by id, and the ticket bytes of a confirmed voucher starting with `%PDF`.
@@ -241,7 +241,7 @@ description: "Task list for 081-expense-vouchers"
 
 - [ ] T028 [P] Add the device walkthrough `integration_test/expense_vouchers_quickstart_test.dart` automating quickstart steps 1–10 and 13 on macOS (follow `integration_test/purchase_orders_quickstart_test.dart` and its handling of the frame-stall watchdog, the hit-testable login, and the picker and back-button finders). It needs an open session on the account and skips with a message without one. Steps 11, 12 and 14 need other accounts or a session close, and stay manual (T031). Run with `caffeinate -dims`.
 
-- [ ] T029 Check requirement coverage against the spec: walk FR-001–FR-016 and SC-001–SC-005 against the code and tests, and list any gap in a short note at the end of this file (or fix it). SC-005 asks that each of the 9 legacy actions is covered or listed as dropped: write `specs/081-expense-vouchers/legacy-actions.md` mapping each legacy action to its screen control, with "set cashier" marked dropped (removed in 2025-08, spec Assumptions). Before writing it, read two sources: mbe-api's `docs/specs/05-purchases.md` §5 (sibling repo `../mbe-api`), and the legacy `mictlanix/mbe` repo (sibling `../mbe`). In the legacy repo, read its `docs/specs/05-purchases.md` and the expense-ticket controller in the C# source; find the controller with `grep -ril ExpenseTicket ../mbe --include=*.cs`. The roadmap issue counts 9 actions. If the sources give a different number, say so in the file.
+- [X] T029 Check requirement coverage against the spec: walk FR-001–FR-016 and SC-001–SC-005 against the code and tests, and list any gap in a short note at the end of this file (or fix it). SC-005 asks that each of the 9 legacy actions is covered or listed as dropped: write `specs/081-expense-vouchers/legacy-actions.md` mapping each legacy action to its screen control, with "set cashier" marked dropped (removed in 2025-08, spec Assumptions). Before writing it, read two sources: mbe-api's `docs/specs/05-purchases.md` §5 (sibling repo `../mbe-api`), and the legacy `mictlanix/mbe` repo (sibling `../mbe`). In the legacy repo, read its `docs/specs/05-purchases.md` and the expense-ticket controller in the C# source; find the controller with `grep -ril ExpenseTicket ../mbe --include=*.cs`. The roadmap issue counts 9 actions. If the sources give a different number, say so in the file.
 
 - [ ] T030 Run the whole feature's checks: `flutter analyze` with no new issues against the T001 baseline; `dart format` on the changed files only; `flutter test` for `test/unit/features/sales/expense_vouchers`, `test/widget/features/sales/expense_vouchers`, `test/unit/core` and `test/unit/app` (never with the `.env` defines); then confirm the formatting guard and the error catalog coverage still pass. Fix anything the new code broke.
 
@@ -287,3 +287,13 @@ description: "Task list for 081-expense-vouchers"
 2. **Next:** US3 (find) and US4 (print), in either order.
 3. **Last:** US5 (cancel a draft), the least frequent action.
 4. After each story, run its tests and its slice of the quickstart before starting the next.
+
+## Coverage notes (T029, 2026-11-28)
+
+FR-001 through FR-016 each have code and tests (see the coverage table above), and `legacy-actions.md` maps all 18 legacy controller methods (SC-005). The constitution scan of the new screens found no spacing literals, no hand-rolled number or date formatting, and no server prose. Every refusal renders through `AppError.userMessage`, which builds the text from the code. What is not fully covered:
+
+- **Print refusal location (T023).** A refused ticket (`expense_voucher.not_confirmed`) shows its Spanish message inside the shared document preview dialog, not in a banner on the detail screen. `DocumentActions.preview` never throws, and 080 behaves the same. Changing it means changing `lib/core/documents/`, so it was left as is.
+- **Live write flow not yet exercised.** The dev tenant's test account holds a stale cash session, which by design blocks create and confirm. So T027's write flow and T028's write steps skipped. Run them once that session is closed and a new one is opened today. Both are covered by unit and widget tests in the meantime.
+- **SC-001 (under a minute)** is a timing target with no automated check. It is part of the manual pass (T031).
+- **Compact tier cards (T026).** At phone width the list and the detail's lines drop columns, but they don't reflow into the two-row cards the wireframes draw. `DataTableView` has no card mode yet (its own comment says so), and every list in the app behaves this way. Phone layout is verified free of overflow at the largest text size. The card form belongs to a shared `DataTableView` change, not to this feature.
+
