@@ -121,6 +121,11 @@ final User purchaseOrdersReader = _user(const [
   Privilege(systemObject: SystemObject.purchasesOrders, rawValue: _read),
 ]);
 
+/// Reads expense vouchers (SystemObject 82) and nothing else (spec 081).
+final User expenseVouchersReader = _user(const [
+  Privilege(systemObject: SystemObject.expenseTicket, rawValue: _read),
+]);
+
 /// Holds neither privilege.
 final User noPrivileges = _user(const []);
 

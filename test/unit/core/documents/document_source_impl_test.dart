@@ -224,6 +224,34 @@ void main() {
       expect(DocumentKind.purchaseOrder.gateRight, AccessRight.read);
     });
 
+    test('an expense voucher ticket uses its route, the server\'s name and a '
+        'padded fallback, gated by ExpenseTicket read (spec 081)', () async {
+      final paths = <String>[];
+      var withHeader = true;
+      final source = _sourceWith((options) async {
+        paths.add(options.path);
+        return withHeader
+            ? _pdfResponse(_pdf([1]), filename: 'TG-10233.pdf')
+            : _pdfResponse(_pdf([1]));
+      });
+
+      expect(
+        (await source.fetch(_ref(DocumentKind.expenseVoucher, 10233))).filename,
+        'TG-10233.pdf',
+      );
+      withHeader = false;
+      expect(
+        (await source.fetch(_ref(DocumentKind.expenseVoucher, 10233))).filename,
+        'ticket-gasto-00010233.pdf',
+      );
+      expect(paths.first, '/api/v1/expense-vouchers/10233/ticket');
+      expect(
+        DocumentKind.expenseVoucher.gateObject,
+        SystemObject.expenseTicket,
+      );
+      expect(DocumentKind.expenseVoucher.gateRight, AccessRight.read);
+    });
+
     test('a fiscal document PDF uses its route, the server\'s name and a '
         'padded-free fallback (spec 066)', () async {
       final paths = <String>[];

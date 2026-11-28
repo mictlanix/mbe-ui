@@ -293,6 +293,10 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
   api.ErrorCode.purchaseOrderPeriodRequestNotApproved: {
     'purchase_request_id': 7,
   },
+  api.ErrorCode.expenseVoucherPeriodNotCashier: {},
+  api.ErrorCode.expenseVoucherPeriodNotConfirmed: {},
+  api.ErrorCode.expenseVoucherPeriodTotalNotPositive: {},
+  api.ErrorCode.expenseVoucherPeriodUnknownCategory: {'expense_id': 4},
   api.ErrorCode.productPricePeriodDuplicateEntry: {
     'product_id': 7,
     'price_list_id': 2,

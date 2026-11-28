@@ -45,6 +45,8 @@ import 'package:mbe_ui/features/pricing/presentation/price_lists_list_screen.dar
 import 'package:mbe_ui/features/pricing/presentation/pricing_grid_screen.dart';
 import 'package:mbe_ui/features/pricing/presentation/pricing_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/approval/purchase_request_approval_screen.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_voucher_detail_screen.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_vouchers_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_request_detail_screen.dart';
@@ -622,6 +624,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 081-expense-vouchers: appended last (index 42), same rationale as
+          // `payments` above. Gated on SystemObject 82 (`expenseTicket`)
+          // read, see `_routeGate`. A row tap pushes the top-level
+          // `/sales/expense-vouchers/:voucherId` route.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: expenseVouchersPath,
+                builder: (context, state) => ExpenseVouchersListScreen(
+                  query: ListQuery.fromUri(state.uri),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -861,6 +877,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '$purchaseOrdersPath/:orderId',
         builder: (context, state) => PurchaseOrderDetailScreen(
           orderId: int.tryParse(state.pathParameters['orderId'] ?? ''),
+        ),
+      ),
+      // 081-expense-vouchers: a voucher's own full screen, gated on
+      // SystemObject 82 (`expenseTicket`) read by the `_routeGate` prefix. A
+      // non-numeric id parses to `null`, which the screen shows as not found.
+      GoRoute(
+        path: '$expenseVouchersPath/:voucherId',
+        builder: (context, state) => ExpenseVoucherDetailScreen(
+          voucherId: int.tryParse(state.pathParameters['voucherId'] ?? ''),
         ),
       ),
       // 067-warehouse-receipts: a receipt's own full screen, gated on
@@ -1279,6 +1304,13 @@ NavGate? _routeGate(String location) {
   // the server's GET /purchase-orders/to-purchase.
   if (location.startsWith(toPurchasePath)) {
     return PrivilegeGate(SystemObject.purchasesOrders, AccessRight.read);
+  }
+  // 081-expense-vouchers: SystemObject 82 (`expenseTicket`) read, matching
+  // the server's GET /expense-vouchers. The prefix covers the list and every
+  // `/sales/expense-vouchers/:voucherId`; it sits among the `/sales/*`
+  // clauses' siblings and no earlier one is a prefix of it.
+  if (location.startsWith(expenseVouchersPath)) {
+    return PrivilegeGate(SystemObject.expenseTicket, AccessRight.read);
   }
   // 078-commissions: SystemObject 112 (`commissionsBySalesPerson`) read,
   // matching the server's GET /commissions/periods. The prefix covers the

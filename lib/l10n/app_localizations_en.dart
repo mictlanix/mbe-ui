@@ -11797,4 +11797,307 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderRequestNotApproved =>
       'The request is not approved.';
+
+  @override
+  String get navExpenseVouchers => 'Expense vouchers';
+
+  @override
+  String expenseVoucherTitle(String id) {
+    return 'Expense voucher $id';
+  }
+
+  @override
+  String get expenseVoucherColNumber => 'Number';
+
+  @override
+  String get expenseVoucherColDate => 'Date';
+
+  @override
+  String get expenseVoucherColCreator => 'Created by';
+
+  @override
+  String get expenseVoucherColStatus => 'Status';
+
+  @override
+  String get expenseVoucherColFacility => 'Facility';
+
+  @override
+  String get expenseVoucherColLines => 'Lines';
+
+  @override
+  String get expenseVoucherColTotal => 'Total';
+
+  @override
+  String get expenseVoucherFacetScope => 'Show';
+
+  @override
+  String get expenseVoucherScopeMine => 'My vouchers';
+
+  @override
+  String get expenseVoucherScopeAll => 'All';
+
+  @override
+  String get expenseVoucherFacetStatus => 'Status';
+
+  @override
+  String get expenseVoucherStatusFilterCancelled => 'Cancelled/Voided';
+
+  @override
+  String get expenseVoucherFacetCreator => 'Created by';
+
+  @override
+  String get expenseVoucherFacetDate => 'Date';
+
+  @override
+  String get expenseVoucherFacetFacility => 'Facility';
+
+  @override
+  String get expenseVoucherNewAction => 'New voucher';
+
+  @override
+  String get expenseVoucherEmpty => 'There are no expense vouchers yet.';
+
+  @override
+  String get expenseVoucherEmptyFiltered => 'No voucher matches the filters.';
+
+  @override
+  String get expenseVoucherStatusDraft => 'Draft';
+
+  @override
+  String get expenseVoucherStatusConfirmed => 'Confirmed';
+
+  @override
+  String get expenseVoucherStatusCancelled => 'Cancelled';
+
+  @override
+  String get expenseVoucherStatusVoided => 'Voided';
+
+  @override
+  String get expenseVoucherFactStatus => 'Status';
+
+  @override
+  String get expenseVoucherFactCreator => 'Created by';
+
+  @override
+  String get expenseVoucherFactDate => 'Date';
+
+  @override
+  String expenseVoucherFactSession(String id, String drawer) {
+    return 'Session $id · $drawer';
+  }
+
+  @override
+  String get expenseVoucherFactSessionClosed => '(closed)';
+
+  @override
+  String get expenseVoucherFactNotes => 'Notes';
+
+  @override
+  String get expenseVoucherFactFacility => 'Facility';
+
+  @override
+  String get expenseVoucherLineColExpense => 'Expense';
+
+  @override
+  String get expenseVoucherLineColNote => 'Note';
+
+  @override
+  String get expenseVoucherLineColAmount => 'Amount';
+
+  @override
+  String get expenseVoucherLineEditTooltip => 'Edit expense';
+
+  @override
+  String get expenseVoucherLineRemoveTooltip => 'Delete expense';
+
+  @override
+  String get expenseVoucherTotalLabel => 'Total';
+
+  @override
+  String get expenseVoucherLinesEmpty =>
+      'Add at least one expense to be able to confirm the voucher.';
+
+  @override
+  String get expenseVoucherBannerNoSession =>
+      'Open a cash session to record expense vouchers.';
+
+  @override
+  String expenseVoucherBannerStaleSession(String id) {
+    return 'Your cash session $id is from a previous day. Close it to record expense vouchers.';
+  }
+
+  @override
+  String expenseVoucherBannerDraftStaleSession(String id) {
+    return 'Your cash session $id is from a previous day. Close it to confirm this voucher.';
+  }
+
+  @override
+  String get expenseVoucherBannerViewSession => 'View session';
+
+  @override
+  String get expenseVoucherBannerDraftNoSession =>
+      'Open a cash session to confirm this voucher.';
+
+  @override
+  String expenseVoucherBannerDraftMoves(String id) {
+    return 'When you confirm it, it moves to your current session $id.';
+  }
+
+  @override
+  String get expenseVoucherAddAction => 'Add expense';
+
+  @override
+  String get expenseVoucherAddDisabledEmpty =>
+      'There are no expenses in the catalog.';
+
+  @override
+  String get expenseVoucherAddDisabledNoAccess =>
+      'You have no access to the expenses catalog.';
+
+  @override
+  String get expenseVoucherEditNotes => 'Notes';
+
+  @override
+  String get expenseVoucherConfirmAction => 'Confirm';
+
+  @override
+  String get expenseVoucherConfirmDisabledTooltip =>
+      'Add at least one expense with an amount above zero.';
+
+  @override
+  String get expenseVoucherCancelAction => 'Cancel voucher';
+
+  @override
+  String get expenseVoucherVoidAction => 'Void voucher';
+
+  @override
+  String get expenseVoucherPrintAction => 'Print';
+
+  @override
+  String get expenseVoucherRemoveAction => 'Delete';
+
+  @override
+  String get expenseVoucherBackAction => 'Back';
+
+  @override
+  String get expenseVoucherAddButton => 'Add';
+
+  @override
+  String get expenseVoucherBackToList => 'Back to expense vouchers';
+
+  @override
+  String get expenseVoucherAddTitle => 'Add expense';
+
+  @override
+  String get expenseVoucherEditTitle => 'Edit expense';
+
+  @override
+  String get expenseVoucherNotesTitle => 'Voucher notes';
+
+  @override
+  String get expenseVoucherFieldExpense => 'Expense';
+
+  @override
+  String get expenseVoucherFieldAmount => 'Amount';
+
+  @override
+  String get expenseVoucherFieldNote => 'Note';
+
+  @override
+  String get expenseVoucherFieldNotes => 'Notes';
+
+  @override
+  String get expenseVoucherFieldReason => 'Reason';
+
+  @override
+  String get expenseVoucherAmountInvalid =>
+      'Enter an amount above zero, with up to 2 decimals.';
+
+  @override
+  String get expenseVoucherRemoveTitle => 'Delete expense?';
+
+  @override
+  String expenseVoucherRemoveBody(String expense, String amount) {
+    return '$expense · $amount';
+  }
+
+  @override
+  String expenseVoucherConfirmTitle(String id) {
+    return 'Confirm voucher $id?';
+  }
+
+  @override
+  String expenseVoucherConfirmSummary(int n, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n expenses',
+      one: '1 expense',
+    );
+    return '$_temp0 · Total $total';
+  }
+
+  @override
+  String expenseVoucherConfirmSession(String id) {
+    return 'It will be deducted from the expected cash of session $id.';
+  }
+
+  @override
+  String get expenseVoucherConfirmIrreversible => 'It can no longer be edited.';
+
+  @override
+  String expenseVoucherConfirmMove(String from, String to) {
+    return 'It moves from session $from to your current session $to.';
+  }
+
+  @override
+  String get expenseVoucherConfirmedSnack => 'Voucher confirmed';
+
+  @override
+  String expenseVoucherCancelTitle(String id) {
+    return 'Cancel voucher $id';
+  }
+
+  @override
+  String get expenseVoucherCancelBody =>
+      'The voucher is cancelled and does not count in the cash cut.';
+
+  @override
+  String expenseVoucherVoidTitle(String id) {
+    return 'Void voucher $id';
+  }
+
+  @override
+  String expenseVoucherVoidSummary(int n, String total, String session) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n expenses',
+      one: '1 expense',
+    );
+    return '$_temp0 · Total $total · Session $session';
+  }
+
+  @override
+  String get expenseVoucherVoidBody =>
+      'The amount goes back to the expected cash.';
+
+  @override
+  String get expenseVoucherVoidedSnack => 'Voucher voided';
+
+  @override
+  String get apiErrorExpenseVoucherNotCashier =>
+      'Only the cashier who made this expense voucher can change it.';
+
+  @override
+  String get apiErrorExpenseVoucherNotConfirmed =>
+      'The expense voucher is not confirmed.';
+
+  @override
+  String get apiErrorExpenseVoucherTotalNotPositive =>
+      'The voucher total must be above zero.';
+
+  @override
+  String get apiErrorExpenseVoucherUnknownCategory =>
+      'The chosen expense category no longer exists.';
 }

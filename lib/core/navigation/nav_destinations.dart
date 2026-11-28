@@ -161,6 +161,11 @@ class NavBranch {
   // `deliveryItineraries` above — the destination follows Por comprar in the
   // Compras group of `kNavigationTree`.
   static const int purchaseOrders = 41;
+
+  // 081-expense-vouchers: appended last, same rationale as
+  // `deliveryItineraries` above — the destination follows Cortes de caja in
+  // the Operación group of `kNavigationTree`.
+  static const int expenseVouchers = 42;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -239,6 +244,19 @@ const List<NavItem> kNavigationTree = [
         route: '/sales/cash-sessions',
         branchIndex: NavBranch.cashSessions,
         gate: PrivilegeGate(SystemObject.pos, AccessRight.read),
+      ),
+      // 081-expense-vouchers: right after Cortes de caja, whose expected cash
+      // it lowers. Gated on ExpenseTicket = 82 read, matching the server's
+      // GET /expense-vouchers. Nuevo ticket needs 82 create, checked on the
+      // screen.
+      NavDestination(
+        id: 'expense-vouchers',
+        label: _expenseVouchersLabel,
+        icon: Icons.receipt_outlined,
+        selectedIcon: Icons.receipt,
+        route: '/sales/expense-vouchers',
+        branchIndex: NavBranch.expenseVouchers,
+        gate: PrivilegeGate(SystemObject.expenseTicket, AccessRight.read),
       ),
       // 061-delivery-orders: in Operación, after cash sessions. Gated on SystemObject 71
       // (`deliveryOrders`) read, matching the server's GET /delivery-orders.
@@ -699,6 +717,8 @@ String _purchaseRequestsLabel(AppLocalizations l10n) =>
 String _purchaseRequestApprovalLabel(AppLocalizations l10n) =>
     l10n.navPurchaseRequestApproval;
 String _toPurchaseLabel(AppLocalizations l10n) => l10n.navToPurchase;
+String _expenseVouchersLabel(AppLocalizations l10n) => l10n.navExpenseVouchers;
+
 String _purchaseOrdersLabel(AppLocalizations l10n) => l10n.navPurchaseOrders;
 String _fiscalDocumentsLabel(AppLocalizations l10n) => l10n.navFiscalDocuments;
 String _usersLabel(AppLocalizations l10n) => l10n.usersMenuTitle;
