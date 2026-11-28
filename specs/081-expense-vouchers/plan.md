@@ -52,7 +52,7 @@ Every route is already in the generated client (`ExpenseVouchersApi`), so nothin
 
 | Principle | Result | How |
 |---|---|---|
-| **I. Feature-first layers** | Pass | Everything is inside `lib/features/sales/` (domain, data, `presentation/expense_vouchers/`). It reuses the sales cash-session repository and controller. It reads the catalog's `expenseRepositoryProvider`, `employeeRepositoryProvider` and `facilityDisplayNameProvider`, as other features do. No new cross-feature import beyond the catalog. |
+| **I. Feature-first layers** | Pass (convention recorded) | Everything is inside `lib/features/sales/` (domain, data, `presentation/expense_vouchers/`). It reuses the sales cash-session repository and controller. It reads the catalog's `expenseRepositoryProvider`, `employeeRepositoryProvider` and `facilityDisplayNameProvider`, as other features do. No new cross-feature import beyond the catalog. Those providers are declared in `data/*_impl.dart` files, so presentation imports a `data` file for the provider. This is the repo's established convention (080 and earlier), not new here, and is mentioned in the PR notes. |
 | **II. Riverpod** | Pass | The list and detail are `@riverpod` controllers. The detail state holds the voucher, its `CashSession?` and, for an own draft, the caller's `CurrentSession`. Writes live in a `keepAlive` `expenseVoucherActionsProvider` that returns `AppError?`, publishes the response into the detail and invalidates the list (080 pattern). |
 | **III. Contract-driven API** | Pass | Only the generated `ExpenseVouchersApi`. Clearing sends `''`, because the generated update models drop `null` (R8, 080 precedent). The 4 new codes are in [contracts/error-messages.md](contracts/error-messages.md), with `es` and `en`. |
 | **IV. Deny-by-default RBAC** | Pass | The route and nav entry are gated by Read on 82. Every action is absent without its right ([data-model.md](data-model.md#action-availability)). The creator picker needs Read on 6, Agregar gasto needs Read on 81, and Sucursal is for administrators only. The client mirrors creator ownership. Facility scoping is the server's. |
@@ -101,6 +101,7 @@ lib/features/sales/
     ├── expense_voucher_status_chip.dart              # StatusChip over the four states
     ├── voucher_session_banner.dart                   # no session / stale / moves-into banners
     ├── voucher_facility_name.dart                    # facilityDisplayNameProvider text
+    ├── voucher_current_employee.dart                 # currentEmployeeIdProvider (from authProvider)
     ├── expense_line_dialog.dart                      # add + edit, category prefill
     ├── voucher_notes_dialog.dart
     └── voucher_dialogs.dart                          # remove line, confirm, cancel, void prompts

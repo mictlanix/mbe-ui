@@ -3,7 +3,7 @@
   "specName": "Expense Vouchers (Tickets de gasto)",
   "branch": "081-expense-vouchers",
   "currentStep": "tasks",
-  "status": "tasking",
+  "status": "ready-to-implement",
   "history": [
     {
       "step": "plan",
@@ -25,6 +25,13 @@
       "kind": "start",
       "by": "extension",
       "at": "2026-11-28T21:57:43.290Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-28T22:00:14.375Z"
     }
   ],
   "telemetryInstanceId": "238e5356-b8ad-4672-a284-32e737af19ae"

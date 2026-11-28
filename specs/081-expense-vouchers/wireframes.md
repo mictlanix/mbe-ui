@@ -254,7 +254,7 @@ A voucher uses a **full detail screen**, not the side panel. It owns a child col
 └───────────────────────────────────────────────────┘
 ```
 
-- Confirmar always asks, because it cannot be undone (FR-010). After it succeeds, a SnackBar shows "Ticket confirmado" with an "Imprimir" action, and the detail reloads as confirmed (FR-011, US4).
+- Confirmar always asks, because it cannot be undone (FR-010). After it succeeds, a SnackBar shows "Ticket confirmado", and the detail reloads as confirmed with "Imprimir" in its action area (FR-011, US4). There is no print action in the SnackBar (research R9).
 - Cancelar asks for no reason (FR-012).
 
 ```text
@@ -273,7 +273,7 @@ A voucher uses a **full detail screen**, not the side panel. It owns a child col
 
 ## Open Questions
 
-Settled by `/speckit-clarify` (2026-11-28, see the spec's Clarifications): 2 → (c), but over **Employees**, because the server records the creator as an employee. 3 → (a), because the server has no `voided` filter. 6 → cancel and edit need no session (checked in mbe-api's service). 7 → (a). The rest are left to planning.
+Settled by `/speckit-clarify` (2026-11-28, see the spec's Clarifications): 2 → (c), but over **Employees**, because the server records the creator as an employee. 3 → (a), because the server has no `voided` filter. 6 → cancel and edit need no session (checked in mbe-api's service). 7 → (a). Settled in planning (plan.md, research.md): 1 → R3, 4 → (a), R5, 5 → (a), R8, 8 → (a), R6, 9 → as assumed, R7, 10 → no automatic print and **no print action in the SnackBar**; Imprimir is on the confirmed detail (R9).
 
 1. **Facility name.** List rows and the voucher carry a `facility` id only. `creator_name` is already sent. *Assumed:* the facility-name lookup earlier screens use (as in 067/079). It is only needed for the administrator's Sucursal column and filter.
 2. **Creator filter's picker.** `creator` is a user id. A user picker needs Read on Users, which most supervisors lack. Options: (a) a user picker, shown only with Read on Users; (b) a "Mostrar: Mis tickets / Todos" toggle; (c) both. *Assumed:* (c). The toggle is always there, and the picker appears for those who can read users.

@@ -44,9 +44,10 @@ A cashier with an open cash session pays for an expense out of the drawer. They 
 1. **Given** a user with Create on 82 and an open session, **When** they choose "Nuevo ticket", **Then** a draft is created at once in their session and facility, with them as creator, its detail opens, and they can add, change and remove lines and edit the notes.
 2. **Given** a line is being added, **When** the user picks an expense category, **Then** the line's note is prefilled with that category's comment, and the user can change it.
 3. **Given** a draft with lines totalling more than 0, **When** its creator confirms it, **Then** it becomes confirmed and read-only, and its date becomes the confirmation time.
-4. **Given** a user with no open session, **When** they open Tickets de gasto, **Then** the list still works, but creating a voucher is not offered, and a note explains that they need to open a cash session first.
+4. **Given** a user with no open session, **When** they open Tickets de gasto, **Then** the list still works, but "Nuevo ticket" is disabled, and a note explains that they need to open a cash session first.
 5. **Given** a draft with no lines, or lines totalling 0, **When** its creator tries to confirm, **Then** confirm is refused with a Spanish message saying the total must be above zero.
 6. **Given** a line amount of 0 or less, or with more than 2 decimals, **When** the user tries to save the line, **Then** the screen rejects it before sending and says why.
+7. **Given** a user whose open session was opened on an earlier day (a stale session), **When** they open Tickets de gasto or their own draft, **Then** "Nuevo ticket" and Confirmar are disabled or hidden, and a note names that session and links to it so they can close it first. Editing and cancelling a draft still work.
 
 ---
 
@@ -141,14 +142,14 @@ A cashier started a voucher they no longer need. They cancel it. No reason is as
 
 **Create and edit**
 
-- **FR-006**: Creating a voucher MUST be offered only when the user has an open cash session. Otherwise the screen MUST say that a cash session must be opened first. Creating MUST make the draft immediately and open its detail, with no create form in between.
+- **FR-006**: Creating a voucher MUST be enabled only when the user has an open cash session opened today. A session opened on an earlier day and never closed (a stale session) does not count, even though the server would accept it: the screen sends the cashier to close it first, as POS and refunds do. Otherwise "Nuevo ticket" MUST be disabled, and the screen MUST say that a cash session must be opened, or the stale one closed, first. Creating MUST make the draft immediately and open its detail, with no create form in between.
 - **FR-007**: A draft MUST be editable only by its creator, whether or not they have an open session. Editing covers the notes (up to 500 characters) and the lines.
 - **FR-008**: Each line MUST have an expense category from the Expenses catalog (81), an amount above 0 with at most 2 decimals, and a note of up to 500 characters. Picking a category MUST prefill the note with the category's comment.
 - **FR-009**: The editor MUST show the running total of the lines.
 
 **Confirm, cancel, void**
 
-- **FR-010**: Confirm MUST be offered on the creator's own draft when they have an open session, and MUST be blocked while the total is not above 0. If the draft belongs to a session other than the creator's current one, the confirm prompt MUST say that it will move into the current session.
+- **FR-010**: Confirm MUST be offered on the creator's own draft when they have an open session opened today (a stale session does not count, as in FR-006), and MUST be blocked while the total is not above 0. If the draft belongs to a session other than the creator's current one, the confirm prompt MUST say that it will move into the current session.
 - **FR-011**: After confirming, the voucher MUST be shown read-only, with its confirmation date and session.
 - **FR-012**: Cancel MUST be offered on the creator's own draft, after a confirmation prompt, without asking a reason.
 - **FR-013**: Void MUST be offered on a confirmed, non-voided voucher whose session is still open, to users with Delete on 82. It MUST require a reason of 1 to 500 characters. The user does not need an open session of their own.

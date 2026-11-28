@@ -52,7 +52,7 @@ description: "Task list for 081-expense-vouchers"
 
 **Purpose**: a known-good baseline, so later failures are attributable.
 
-- [ ] T001 Run `flutter analyze` and the existing tests this feature touches: `test/unit/core/errors/catalog_coverage_test.dart`, `test/unit/core/errors/resource_noun_test.dart`, `test/unit/app/router/app_router_test.dart`, `test/unit/core/navigation/nav_destinations_test.dart`, `test/unit/core/documents/` and `test/unit/core/formatting_guard_test.dart`. Record any failure that predates this feature, so it isn't blamed on the new code.
+- [ ] T001 Run `flutter analyze` and the existing tests this feature touches: `test/unit/core/errors/catalog_coverage_test.dart`, `test/unit/core/errors/resource_noun_test.dart`, `test/unit/app/router/app_router_test.dart`, `test/unit/core/navigation/nav_destinations_test.dart`, `test/unit/core/documents/` and `test/unit/core/formatting_guard_test.dart`. Record any failure that predates this feature, so it isn't blamed on the new code. Also check that the live-test account (`MBE_POS_*` in `.env`) has an `employeeId`: sign in through `GET /auth/me` or the app's user menu. Without one it cannot create vouchers or hold a session. If it has none, pick an account that has one from `test/integration/TEST_ACCOUNTS.md`, and update quickstart.md's prerequisites and T027/T028 to use it.
 
 ---
 
@@ -108,9 +108,9 @@ description: "Task list for 081-expense-vouchers"
 - [ ] T010 Create the write controller (contracts/repository.md, research R13, depends on T005, T008): `lib/features/sales/presentation/expense_vouchers/expense_voucher_actions.dart`, a `keepAlive` notifier with `create`, `updateNotes`, `addLine`, `updateLine`, `removeLine`, `confirm`, `cancel` and `voidVoucher`.
   - Each returns `AppError?` (null on success), except `create` (also returns the new id).
   - `create` and `confirm` first `ref.refresh(currentSessionControllerProvider.future)` and return a session-required error without calling the API when the session is not valid (research R5). A failed re-read counts as not valid.
-  - On success a method writes the returned voucher into `expenseVoucherDetailControllerProvider(id)` and invalidates the vouchers list family. `confirm` and `voidVoucher` also invalidate `currentSessionControllerProvider`'s dependents only if the existing cash-session detail providers need it (read how the refund confirm invalidates them, and do the same).
+  - On success a method writes the returned voucher into `expenseVoucherDetailControllerProvider(id)` and invalidates the vouchers list family. `confirm` and `voidVoucher` also invalidate `cashSessionDetailControllerProvider(voucher.cashSessionId)` (in `lib/features/sales/presentation/cash_session_detail_controller.dart`), so the Cortes de caja detail re-reads its expected cash (SC-002). For `confirm`, use the session id in the response, which is the caller's current session; it can differ from the draft's.
   - After a refusal with `expense_voucher.not_cashier`, `.not_confirmed`, `document.not_editable`, `cash_session.closed`, `cash_session.not_open` or `lock.busy`, the method refreshes the detail controller if it is loaded (spec edge case: two tabs).
-  - Add `test/unit/features/sales/expense_vouchers/expense_voucher_actions_test.dart`: each action's success and refusal, the invalidations, the id returned by `create`, no API call when the session is invalid, and the refresh after each of the six codes.
+  - Add `test/unit/features/sales/expense_vouchers/expense_voucher_actions_test.dart`: each action's success and refusal, the invalidations (the list on every write; `cashSessionDetailControllerProvider` for the response's session on `confirm` and `voidVoucher`, and not on the other writes), the id returned by `create`, no API call when the session is invalid, and the refresh after each of the six codes.
 
 **Checkpoint**: Run `flutter test test/unit/features/sales/expense_vouchers test/widget/features/sales/expense_vouchers test/unit/core/errors`.
 
@@ -241,7 +241,7 @@ description: "Task list for 081-expense-vouchers"
 
 - [ ] T028 [P] Add the device walkthrough `integration_test/expense_vouchers_quickstart_test.dart` automating quickstart steps 1–10 and 13 on macOS (follow `integration_test/purchase_orders_quickstart_test.dart` and its handling of the frame-stall watchdog, the hit-testable login, and the picker and back-button finders). It needs an open session on the account and skips with a message without one. Steps 11, 12 and 14 need other accounts or a session close, and stay manual (T031). Run with `caffeinate -dims`.
 
-- [ ] T029 Check requirement coverage against the spec: walk FR-001–FR-016 and SC-001–SC-005 against the code and tests, and list any gap in a short note at the end of this file (or fix it). SC-005 asks that each of the 9 legacy actions is covered or listed as dropped: write `specs/081-expense-vouchers/legacy-actions.md` mapping each legacy action to its screen control, with "set cashier" marked dropped (removed in 2025-08, spec Assumptions). Read the legacy list in mbe-api's `docs/specs/05-purchases.md` §5 and the legacy repository's expense-ticket controller before writing it.
+- [ ] T029 Check requirement coverage against the spec: walk FR-001–FR-016 and SC-001–SC-005 against the code and tests, and list any gap in a short note at the end of this file (or fix it). SC-005 asks that each of the 9 legacy actions is covered or listed as dropped: write `specs/081-expense-vouchers/legacy-actions.md` mapping each legacy action to its screen control, with "set cashier" marked dropped (removed in 2025-08, spec Assumptions). Before writing it, read two sources: mbe-api's `docs/specs/05-purchases.md` §5 (sibling repo `../mbe-api`), and the legacy `mictlanix/mbe` repo (sibling `../mbe`). In the legacy repo, read its `docs/specs/05-purchases.md` and the expense-ticket controller in the C# source; find the controller with `grep -ril ExpenseTicket ../mbe --include=*.cs`. The roadmap issue counts 9 actions. If the sources give a different number, say so in the file.
 
 - [ ] T030 Run the whole feature's checks: `flutter analyze` with no new issues against the T001 baseline; `dart format` on the changed files only; `flutter test` for `test/unit/features/sales/expense_vouchers`, `test/widget/features/sales/expense_vouchers`, `test/unit/core` and `test/unit/app` (never with the `.env` defines); then confirm the formatting guard and the error catalog coverage still pass. Fix anything the new code broke.
 
@@ -283,7 +283,7 @@ description: "Task list for 081-expense-vouchers"
 
 ### Implementation strategy
 
-1. **MVP:** Phase 1, Phase 2, US1 and US2. That records, confirms and corrects cash expenses, which is what the cut needs.
+1. **MVP:** Phase 1, Phase 2, US1 and US2. That records, confirms and corrects cash expenses, which is what the cut needs. The MVP checkpoint is a mid-branch state, not a release: §VI forbids shipping a list screen without filtering, and the list gets its filter drawer only in US3 (T021). US3 must land before the branch merges.
 2. **Next:** US3 (find) and US4 (print), in either order.
 3. **Last:** US5 (cancel a draft), the least frequent action.
 4. After each story, run its tests and its slice of the quickstart before starting the next.
