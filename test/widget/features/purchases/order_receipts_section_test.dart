@@ -7,8 +7,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import '../../../unit/features/purchases/purchase_order_fixtures.dart';
 import 'purchases_harness.dart';
 
-/// Spec 080 US2 (T021), FR-022 and research R11: the "Entradas" section on a
-/// confirmed order's detail.
+/// Spec 080 US2 (T021), FR-022: the "Entradas" section on a confirmed
+/// order's detail, every receipt with its state (mbe-api#355).
 void main() {
   late PurchasesHarness h;
   late AppLocalizations l10n;
@@ -22,10 +22,38 @@ void main() {
   final confirmed = anOrder(
     status: InventoryDocumentStatus.completed,
     receipts: [
-      aReceipt(id: 8812),
-      aReceipt(id: 8813, warehouseId: 4, facilityId: 5),
+      aReceipt(id: 8812, status: InventoryDocumentStatus.completed),
+      aReceipt(
+        id: 8813,
+        warehouseId: 4,
+        facilityId: 5,
+        status: InventoryDocumentStatus.cancelled,
+      ),
     ],
   );
+
+  testWidgets('each receipt shows its state', (tester) async {
+    await h.pumpOrder(
+      tester,
+      confirmed,
+      who: PurchasesHarness.user(orderRights: 2, receiptsRead: true),
+    );
+
+    expect(
+      find.descendant(
+        of: key('purchase_order_receipt_status_8812'),
+        matching: find.text(l10n.inventoryDocumentStatusCompleted),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: key('purchase_order_receipt_status_8813'),
+        matching: find.text(l10n.inventoryDocumentStatusCancelled),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a row per receipt: number, warehouse, facility and lines', (
     tester,

@@ -178,6 +178,46 @@ void main() {
     expect(bare.lines, isEmpty);
   });
 
+  test('the latest rejection maps on the request and on a queue row; none '
+      'when the server sends none (mbe-api#352)', () async {
+    const rejection = {
+      'rejection_reason': 'Falta la cotización',
+      'rejected_by': 9,
+      'rejection_time': '2026-11-27T16:40:00',
+    };
+    final repository = _repositoryWith(
+      (options) async => _ok(
+        options.path.endsWith('/212')
+            ? {..._requestJson(status: 'submitted'), ...rejection}
+            : {
+                'total': 1,
+                'items': [
+                  {..._summaryJson(status: 'submitted'), ...rejection},
+                ],
+              },
+      ),
+    );
+
+    final expected = (
+      reason: 'Falta la cotización',
+      rejectedById: 9,
+      rejectedAt: DateTime(2026, 11, 27, 16, 40),
+    );
+    expect((await repository.get(212)).lastRejection, expected);
+    expect(
+      (await repository.approvalQueue(
+        skip: 0,
+        limit: 20,
+      )).items.single.lastRejection,
+      expected,
+    );
+
+    final never = await _repositoryWith(
+      (options) async => _ok(_requestJson()),
+    ).get(212);
+    expect(never.lastRejection, isNull);
+  });
+
   test('a paid order status is a mapping error, never guessed', () async {
     final repository = _repositoryWith(
       (options) async =>

@@ -144,7 +144,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 - A non-administrator opens a request whose header warehouse is in another facility. They can read it, but editing, submitting and cancelling are not offered, since the server would refuse them. Approving, rejecting and marking lines are not limited by facility.
 - Two supervisors act on the same request. The second approval or rejection is refused with the server's reason, and the screen reloads the request in its new state.
 - A bulk approval mixes requests that can be approved with ones that were changed meanwhile. Each one is approved or refused on its own; the summary lists the refused ones with their reasons, and the queue reloads.
-- A request was rejected. The rejection reason is recorded on the server as an incidence, which the client has no route to read, so the requester sees the request back in Draft without the reason until mictlanix/mbe-api#352 ships. See Assumptions.
+- A request was rejected. The request is back in Draft and shows its latest rejection: the reason, who rejected it and when (mictlanix/mbe-api#352). It keeps showing after a resubmit, so the approver sees what was asked to change, and goes away once the request is approved. See FR-009.
 - A line's destination warehouse is in transit. The server refuses it, and the refusal is shown.
 - The product picker offers a product that is not purchasable. The server refuses it, and the refusal is shown.
 - A user can read requests but not update them: every request opens read-only, with no New, edit, submit or line actions.
@@ -168,7 +168,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 - **FR-006**: Users with create access MUST be able to start a request by choosing a warehouse and, optionally, entering notes. The warehouse MUST start as the user's point-of-sale warehouse when they have one and, for a non-administrator, when it belongs to their own facility; otherwise it starts empty.
 - **FR-007**: On a draft, users with update access MUST be able to change the warehouse and the notes. Notes MUST be limited to 500 characters.
 - **FR-008**: The header's warehouse picker MUST offer a non-administrator only the warehouses of their own facility, and an administrator every warehouse. A draft that already has a folio MUST accept only warehouses of its current facility; the server's refusal of any other MUST be shown.
-- **FR-009**: The request MUST show its facility, which follows its warehouse, as read-only information, and on an approved request its approver and approval time.
+- **FR-009**: The request MUST show its facility, which follows its warehouse, as read-only information, and on an approved request its approver and approval time. A request the server returns a latest rejection for MUST show it (reason, who, when) on its detail, and its approval queue row MUST mark it with the reason (mictlanix/mbe-api#352).
 
 **Lines**
 
@@ -207,7 +207,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 - **Purchase request**: Goods a store asks for. It has a warehouse and, through it, a facility, a folio once first submitted, a state, notes, its requester and date, the approver and approval time once approved, its lines and its number of lines.
 - **Request line**: A purchasable product with the name shown for it, a quantity, a destination warehouse, a purchase mark, the product's minimum order quantity, and, when it is on a purchase order, that order's number and state.
 - **Approval queue**: The submitted requests of every facility, waiting for a supervisor.
-- **Rejection**: A supervisor's reason for sending a request back to draft. It is recorded on the server and not shown on the request until mictlanix/mbe-api#352 ships.
+- **Rejection**: A supervisor's reason for sending a request back to draft, with who and when. The server returns the latest one on the request until the request is approved (mictlanix/mbe-api#352).
 - **Purchase order**: Shown only as a reference on the lines it holds. It is what keeps a line from being unmarked or a request from being cancelled.
 
 ## Success Criteria *(mandatory)*
@@ -223,7 +223,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 ## Assumptions
 
 - The back office gets a new "Compras" group in its navigation, after Inventario and before Finanzas, holding Solicitudes de compra and Aprobación de solicitudes. Purchase orders, supplier payments and accounts payable (mictlanix/mbe-roadmap#71, #75, #80) will join it. Proveedores stays where it is. The Spanish names follow the legacy system ("Solicitudes de Compra").
-- The rejection reason is stored by the server as an incidence (source 4), and the client has no route to read incidences. This spec does not show the reason to the requester. Exposing the latest rejection reason on the request is requested in mictlanix/mbe-api#352; when it ships, the request detail should show it.
+- The rejection reason is stored by the server as an incidence (source 4). The server returns the latest one on the request and its summary as `rejection_reason`, `rejected_by` and `rejection_time` (mictlanix/mbe-api#352), null once the request is approved.
 - The list and queue rows carry ids for the warehouse, facility and requester, not names. How the screens show names (client-side lookups or a server change, as was done for other documents in mbe-api#324–#330) is decided in planning.
 - The server's warnings are English text with no code, so the UI does not show them. The only warning in this scope, a quantity below the minimum order quantity, is computed by the UI in Spanish from the line figures (FR-013).
 - The list's default scope and the meaning of "everyone's requests" are decided by the server; the UI only sends the switch and the filters.
@@ -232,3 +232,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 - The product picker is the existing one, limited to purchasable products where it supports that filter.
 - Purchase requests are not printed. Turning marked lines into purchase orders, and the "to purchase by supplier" view, belong to the purchase orders spec (mictlanix/mbe-roadmap#71).
 - Live verification needs, in the dev tenant, a purchasable product with a minimum order quantity, a warehouse with a point-of-sale user, an account holding the approval right, and a non-administrator in a different facility.
+
+## Amendments
+
+- **2026-11-28**: mictlanix/mbe-api#352 shipped and is consumed (branch `fix/consume-mbe-api-352-356`). FR-009, the rejection edge case, the Rejection entity and the assumption now show the latest rejection on the detail ("Último rechazo") and mark it on the approval queue row. The clarification above keeps the original question.

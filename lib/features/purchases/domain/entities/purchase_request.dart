@@ -32,8 +32,18 @@ abstract class PurchaseRequestSummary with _$PurchaseRequestSummary {
     int? approverId,
     DateTime? approvalTime,
     required int lineCount,
+    PurchaseRequestRejection? lastRejection,
   }) = _PurchaseRequestSummary;
 }
+
+/// The latest rejection of a request (mictlanix/mbe-api#352). The server
+/// drops it once the request is approved; a draft or resubmitted request
+/// keeps it.
+typedef PurchaseRequestRejection = ({
+  String reason,
+  int rejectedById,
+  DateTime? rejectedAt,
+});
 
 /// A page of requests.
 typedef PurchaseRequestPage = CatalogPage<PurchaseRequestSummary>;
@@ -83,6 +93,7 @@ abstract class PurchaseRequest with _$PurchaseRequest {
     DateTime? approvalTime,
     required int lineCount,
     required List<PurchaseRequestLine> lines,
+    PurchaseRequestRejection? lastRejection,
   }) = _PurchaseRequest;
 }
 

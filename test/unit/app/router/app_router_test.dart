@@ -99,6 +99,7 @@ import 'package:mbe_ui/features/sales/domain/repositories/cash_session_repositor
 import 'package:mbe_ui/features/sales/domain/repositories/sales_order_repository.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/sales_quote_repository.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
+import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_request_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -2916,8 +2917,22 @@ void main() {
     List<Override> overrides() {
       final repo = MockPurchaseOrderRepository();
       when(
-        () => repo.toPurchase(facilityId: any(named: 'facilityId')),
-      ).thenAnswer((_) async => const []);
+        () => repo.toPurchase(
+          facilityId: any(named: 'facilityId'),
+          supplierId: any(named: 'supplierId'),
+          noSupplier: any(named: 'noSupplier'),
+          search: any(named: 'search'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async => const ToPurchasePage(
+          items: [],
+          total: 0,
+          pageIndex: 0,
+          pageSize: 20,
+        ),
+      );
       when(() => repo.get(any())).thenThrow(const AppError.notFound());
       when(
         () => repo.list(

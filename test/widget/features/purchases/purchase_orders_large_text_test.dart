@@ -110,8 +110,15 @@ void main() {
         ),
       ];
       when(
-        () => h.orders.toPurchase(facilityId: any(named: 'facilityId')),
-      ).thenAnswer((_) async => groups);
+        () => h.orders.toPurchase(
+          facilityId: any(named: 'facilityId'),
+          supplierId: any(named: 'supplierId'),
+          noSupplier: any(named: 'noSupplier'),
+          search: any(named: 'search'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => aToPurchasePage(groups));
       await h.pump(
         tester,
         who: everyRight,

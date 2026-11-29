@@ -386,7 +386,7 @@ void main() {
     expect(result.error, isNull);
     expect(result.id, 401);
     expect(result.lines, 1);
-    expect(result.skipped, 0);
+    expect(result.skipped, isEmpty);
     expect(
       container.exists(purchaseOrderDetailControllerProvider(401)),
       isFalse,
@@ -408,13 +408,13 @@ void main() {
     expect(result.id, isNull);
   });
 
-  test('createFromGroup answers the new id and the skipped count', () async {
+  test('createFromGroup answers the new id and the lines left out', () async {
     when(
       () => repository.createFromGroup(supplierId: 12, facilityId: 2),
     ).thenAnswer(
       (_) async => anOrder(
         id: 402,
-        skippedCount: 2,
+        skipped: skippedOnOrder(2),
         lines: [anOrderLine(), anOrderLine(id: 901), anOrderLine(id: 902)],
       ),
     );
@@ -428,7 +428,7 @@ void main() {
     expect(result.id, 402);
     // Counted on the server's answer, not on the group shown.
     expect(result.lines, 3);
-    expect(result.skipped, 2);
+    expect(result.skipped, skippedOnOrder(2));
   });
 
   test('createFromGroup passes a refusal through', () async {
@@ -448,13 +448,13 @@ void main() {
     expect(result.error, refusal);
     expect(result.id, isNull);
     expect(result.lines, 0);
-    expect(result.skipped, 0);
+    expect(result.skipped, isEmpty);
   });
 
   test('addRequestLines answers the lines added and skipped', () async {
     when(() => repository.addRequestLines(_id, requestId: 212)).thenAnswer(
       (_) async => anOrder(
-        skippedCount: 1,
+        skipped: skippedOnOrder(1),
         lines: [
           anOrderLine(),
           anOrderLine(id: 901, requestId: 212),
@@ -467,6 +467,6 @@ void main() {
 
     expect(result.error, isNull);
     expect(result.added, 2);
-    expect(result.skipped, 1);
+    expect(result.skipped, skippedOnOrder(1));
   });
 }

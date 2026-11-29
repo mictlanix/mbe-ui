@@ -8,21 +8,16 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/inventory/presentation/receipts/inventory_receipts_list_screen.dart';
+import 'package:mbe_ui/features/inventory/presentation/shared/inventory_document_status_chip.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
-/// "Entradas": the entry receipts the last confirm created (spec 080 FR-022,
-/// research R11), one row each with its number, warehouse, facility and line
-/// count. "Abrir" opens the receipt's detail and needs InventoryReceipts
-/// (SystemObject 15) read; without it the button is absent.
-///
-/// Renders nothing for an empty list, which is every plain load: `GET`
-/// returns no receipts until mictlanix/mbe-api#355.
-///
-/// simplified: no state chip per receipt, because the confirm response
-/// carries none; add `InventoryDocumentStatusChip` when mictlanix/mbe-api#355
-/// returns the receipts with their state.
+/// "Entradas": every entry receipt of the order, complementary and cancelled
+/// ones included (spec 080 FR-022, mictlanix/mbe-api#355), one row each with
+/// its number, state, warehouse, facility and line count. "Abrir" opens the
+/// receipt's detail and needs InventoryReceipts (SystemObject 15) read;
+/// without it the button is absent. Nothing for an order without receipts.
 class OrderReceiptsSection extends ConsumerWidget {
   const OrderReceiptsSection({super.key, required this.receipts});
 
@@ -62,6 +57,10 @@ class OrderReceiptsSection extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   RecordIdText(l10n.purchaseOrderReceiptItem('${receipt.id}')),
+                  InventoryDocumentStatusChip(
+                    key: Key('purchase_order_receipt_status_${receipt.id}'),
+                    status: receipt.status,
+                  ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: spacing.xs,

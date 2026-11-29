@@ -42,10 +42,11 @@ From `PurchaseOrderResponse`: every summary field, plus:
 | Field | Type | From | Notes |
 |---|---|---|---|
 | lines | List<PurchaseOrderLine> | `lines` | |
-| skippedCount | int | `skipped.length` | only the count is used (FR-018); reasons are uncoded (mbe-api#353) |
-| receipts | List<OrderReceipt> | `receipts` | filled only by the confirm response until mbe-api#355 |
+| skipped | List<SkippedRequestLine> | `skipped` | `(reason, orderId)`: the reason from `code` (`onLiveOrder`, `requestNotApproved`, `notMarked`, `other` for an unknown code), `orderId` from `params.purchase_order_id` (FR-018, mbe-api#353) |
+| supplierMismatches | List<SupplierMismatch> | `warnings` with code `purchase_order.supplier_mismatch` | `(productCode, productSupplierName?)` from `params`; only the write that raised them carries them (FR-019) |
+| receipts | List<OrderReceipt> | `receipts` | every linked receipt, oldest first, on every response (mbe-api#355) |
 
-`warnings` is not mapped (research R10).
+The other `warnings` codes are not mapped: price 0 is computed from the lines (research R10).
 
 ### PurchaseOrderLine
 
@@ -74,8 +75,7 @@ From `GeneratedReceipt`.
 | warehouseId | int | `warehouse` |
 | facilityId | int | `facility` |
 | lineCount | int | `lineCount` |
-
-When mictlanix/mbe-api#355 ships it gains `status: InventoryDocumentStatus`.
+| status | InventoryDocumentStatus | `status` (mbe-api#355) |
 
 ### ToPurchaseGroup / ToPurchaseLine
 
@@ -121,8 +121,10 @@ From `QuoteEmailResponse`: `recipients` (List<String>), `sentAt` (DateTime).
 
 | Facet | Query key | Wire param |
 |---|---|---|
+| search | `search` | `q` (trimmed; blank sends nothing) |
 | facility | `facility` | `facility` |
-| page | `page` | none: the loaded groups are paged on the client, 20 per page, until mbe-api#354 |
+| supplier | `supplier` (an id, or `none`) | `supplier`, or `no_supplier=true` for `none`; never both |
+| page | `page` | `skip`/`limit`, 20 per page (mbe-api#354) |
 
 ## State transitions
 

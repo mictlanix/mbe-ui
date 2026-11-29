@@ -7,7 +7,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/purchases/purchase_order_fixtures.dart';
 
-/// Spec 080 US1 (T012), FR-019: the price-0 band.
+/// Spec 080 US1 (T012), FR-019: the price-0 band, and the supplier
+/// mismatches of mbe-api#353.
 void main() {
   late AppLocalizations l10n;
 
@@ -15,13 +16,22 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('es'));
   });
 
-  Future<void> pump(WidgetTester tester, List<PurchaseOrderLine> lines) async {
+  Future<void> pump(
+    WidgetTester tester,
+    List<PurchaseOrderLine> lines, {
+    List<SupplierMismatch> mismatches = const [],
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('es', 'MX'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: OrderWarningsBand(zeroPriceLines: lines)),
+        home: Scaffold(
+          body: OrderWarningsBand(
+            zeroPriceLines: lines,
+            supplierMismatches: mismatches,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -41,6 +51,30 @@ void main() {
     );
     expect(
       find.text(l10n.purchaseOrderZeroPriceWarning('B-220', 'Taquete 5/16')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a line per supplier mismatch, named when the server names '
+      'the supplier', (tester) async {
+    await pump(
+      tester,
+      const [],
+      mismatches: [
+        (productCode: 'B-200', productSupplierName: 'Aceros del Bajío'),
+        (productCode: 'C-300', productSupplierName: null),
+      ],
+    );
+
+    expect(find.byKey(const Key('order_warnings_band')), findsOneWidget);
+    expect(
+      find.text(
+        l10n.purchaseOrderSupplierMismatchWarning('B-200', 'Aceros del Bajío'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(l10n.purchaseOrderSupplierMismatchWarningUnnamed('C-300')),
       findsOneWidget,
     );
   });

@@ -11020,6 +11020,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseRequestFactApprover => 'Approved by';
 
   @override
+  String get purchaseRequestFactLastRejection => 'Last rejection';
+
+  @override
+  String purchaseRequestRejectedTooltip(String reason) {
+    return 'Rejected before: $reason';
+  }
+
+  @override
   String get purchaseRequestLineColCode => 'Code';
 
   @override
@@ -11376,6 +11384,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toPurchaseFacetFacility => 'Facility';
 
   @override
+  String get toPurchaseFacetSupplier => 'Supplier';
+
+  @override
+  String get toPurchaseSearchHint => 'Product code or name';
+
+  @override
   String get toPurchaseEmpty => 'There are no lines pending purchase.';
 
   @override
@@ -11403,6 +11417,39 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 line was',
     );
     return ' $_temp0 already on another order.';
+  }
+
+  @override
+  String purchaseOrderSkippedNotApprovedSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines are from requests that are no longer approved.',
+      one: '1 line is from a request that is no longer approved.',
+    );
+    return ' $_temp0';
+  }
+
+  @override
+  String purchaseOrderSkippedNotMarkedSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines are no longer marked to purchase.',
+      one: '1 line is no longer marked to purchase.',
+    );
+    return ' $_temp0';
+  }
+
+  @override
+  String purchaseOrderSkippedOtherSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines were left out.',
+      one: '1 line was left out.',
+    );
+    return ' $_temp0';
   }
 
   @override
@@ -11730,6 +11777,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String purchaseOrderSupplierMismatchWarning(String code, String supplier) {
+    return '$code: its supplier is $supplier, not the order\'s.';
+  }
+
+  @override
+  String purchaseOrderSupplierMismatchWarningUnnamed(String code) {
+    return '$code: it belongs to another supplier, not the order\'s.';
+  }
+
+  @override
   String purchaseOrderEmailTitle(String id) {
     return 'Send order $id by email';
   }
@@ -11765,6 +11822,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get purchaseQuotationEmailAction => 'Email quotation';
+
+  @override
+  String get purchaseQuotationPrintAction => 'Print quotation';
+
+  @override
+  String get purchaseQuotationNoLinesTooltip =>
+      'Add at least one line to request a quotation.';
+
+  @override
+  String purchaseQuotationTitle(String id) {
+    return 'Quotation request $id';
+  }
+
+  @override
+  String purchaseQuotationEmailTitle(String id) {
+    return 'Email quotation request $id';
+  }
+
+  @override
+  String purchaseQuotationEmailSentSnack(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Quotation request sent to $n recipients.',
+      one: 'Quotation request sent to 1 recipient.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get apiErrorPurchaseOrderNoSupplier => 'The order has no supplier.';
 
   @override
@@ -11785,6 +11873,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderNotConfirmed =>
       'Only a confirmed order can be printed or emailed.';
+
+  @override
+  String get apiErrorPurchaseOrderNotDraft =>
+      'Only a draft order can be sent as a quotation request.';
 
   @override
   String get apiErrorPurchaseOrderNothingPending =>

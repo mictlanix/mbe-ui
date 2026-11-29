@@ -12,6 +12,7 @@ import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_request_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_actions.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/order_warnings_band.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// "Agregar partidas de una solicitud" (spec 080 FR-017, FR-018, research
@@ -37,13 +38,7 @@ Future<void> showAddRequestLinesDialog(
   if (result == null) return;
   final added = l10n.purchaseOrderAddRequestSnack(result.added);
   messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        result.skipped > 0
-            ? '$added${l10n.purchaseOrderLeftOutSnack(result.skipped)}'
-            : added,
-      ),
-    ),
+    SnackBar(content: Text('$added${skippedLinesText(l10n, result.skipped)}')),
   );
 }
 

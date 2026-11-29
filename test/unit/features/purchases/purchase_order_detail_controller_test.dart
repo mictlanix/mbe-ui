@@ -40,11 +40,14 @@ void main() {
     await container.read(provider.future);
   }
 
-  test('loads the order by id, with no receipts', () async {
-    await loaded();
+  test('loads the order by id, with its receipts', () async {
+    when(
+      () => repository.get(310),
+    ).thenAnswer((_) async => anOrder(receipts: [aReceipt()]));
+    listen();
+    await container.read(provider.future);
 
-    expect(container.read(provider).value, anOrder());
-    expect(container.read(provider).value?.receipts, isEmpty);
+    expect(container.read(provider).value?.receipts, [aReceipt()]);
     verify(() => repository.get(310)).called(1);
   });
 
@@ -61,56 +64,37 @@ void main() {
     expect(container.read(provider).error, isA<NotFoundError>());
   });
 
-  test('refresh() re-fetches the order and drops the receipts', () async {
-    await loaded();
-    container
-        .read(provider.notifier)
-        .put(
-          anOrder(
-            status: InventoryDocumentStatus.completed,
-            receipts: [aReceipt()],
-          ),
-        );
-    when(() => repository.get(310)).thenAnswer(
-      (_) async => anOrder(status: InventoryDocumentStatus.completed),
-    );
+  test(
+    'refresh() re-fetches the order and drops the write\'s mismatches',
+    () async {
+      await loaded();
+      container
+          .read(provider.notifier)
+          .put(
+            anOrder(
+              supplierMismatches: [
+                (productCode: 'B-200', productSupplierName: 'Aceros'),
+              ],
+            ),
+          );
+      when(() => repository.get(310)).thenAnswer(
+        (_) async => anOrder(
+          status: InventoryDocumentStatus.completed,
+          receipts: [aReceipt()],
+        ),
+      );
 
-    await container.read(provider.notifier).refresh();
+      await container.read(provider.notifier).refresh();
 
-    expect(
-      container.read(provider).value?.status,
-      InventoryDocumentStatus.completed,
-    );
-    expect(container.read(provider).value?.receipts, isEmpty);
-    verify(() => repository.get(310)).called(2);
-  });
+      final order = container.read(provider).value;
+      expect(order?.status, InventoryDocumentStatus.completed);
+      expect(order?.receipts, [aReceipt()]);
+      expect(order?.supplierMismatches, isEmpty);
+      verify(() => repository.get(310)).called(2);
+    },
+  );
 
-  test('put() keeps the receipts held when the response has none', () async {
-    await loaded();
-    container
-        .read(provider.notifier)
-        .put(
-          anOrder(
-            status: InventoryDocumentStatus.completed,
-            receipts: [aReceipt()],
-          ),
-        );
-
-    container
-        .read(provider.notifier)
-        .put(
-          anOrder(
-            status: InventoryDocumentStatus.completed,
-            supplierName: 'Otro',
-          ),
-        );
-
-    expect(container.read(provider).value?.supplierName, 'Otro');
-    expect(container.read(provider).value?.receipts, [aReceipt()]);
-    verify(() => repository.get(310)).called(1);
-  });
-
-  test('put() replaces the receipts when the response has some', () async {
+  test('put() shows the order the write answered, as given', () async {
     await loaded();
     container.read(provider.notifier).put(anOrder(receipts: [aReceipt()]));
 
@@ -119,5 +103,6 @@ void main() {
         .put(anOrder(receipts: [aReceipt(id: 71), aReceipt(id: 72)]));
 
     expect(container.read(provider).value?.receipts.map((r) => r.id), [71, 72]);
+    verify(() => repository.get(310)).called(1);
   });
 }

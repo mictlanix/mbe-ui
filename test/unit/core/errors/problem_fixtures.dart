@@ -285,6 +285,7 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
   api.ErrorCode.purchaseOrderPeriodAlreadyCancelled: {},
   api.ErrorCode.purchaseOrderPeriodConfirmedCannotCancel: {},
   api.ErrorCode.purchaseOrderPeriodNotConfirmed: {'purchase_order_id': 5},
+  api.ErrorCode.purchaseOrderPeriodNotDraft: {'purchase_order_id': 5},
   api.ErrorCode.purchaseOrderPeriodNothingPending: {
     'supplier_id': 3,
     'facility_id': 1,

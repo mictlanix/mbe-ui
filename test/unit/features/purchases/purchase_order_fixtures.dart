@@ -37,7 +37,8 @@ PurchaseOrder anOrder({
   String? supplierName = 'Ferretera del Norte',
   DateTime? estimatedReceiptDate,
   List<PurchaseOrderLine>? lines,
-  int skippedCount = 0,
+  List<SkippedRequestLine> skipped = const [],
+  List<SupplierMismatch> supplierMismatches = const [],
   List<OrderReceipt> receipts = const [],
 }) {
   final items = lines ?? [anOrderLine()];
@@ -56,7 +57,8 @@ PurchaseOrder anOrder({
     tax: Decimal.parse('160.00'),
     total: Decimal.parse('1160.00'),
     lines: items,
-    skippedCount: skippedCount,
+    skipped: skipped,
+    supplierMismatches: supplierMismatches,
     receipts: receipts,
   );
 }
@@ -124,11 +126,35 @@ ToPurchaseLine aToPurchaseLine({
   cost: Decimal.parse(cost),
 );
 
-/// A generated receipt for tests.
-OrderReceipt aReceipt({int id = 70, int warehouseId = 3, int facilityId = 2}) =>
-    OrderReceipt(
-      id: id,
-      warehouseId: warehouseId,
-      facilityId: facilityId,
-      lineCount: 1,
-    );
+/// A receipt of an order for tests.
+OrderReceipt aReceipt({
+  int id = 70,
+  int warehouseId = 3,
+  int facilityId = 2,
+  InventoryDocumentStatus status = InventoryDocumentStatus.draft,
+}) => OrderReceipt(
+  id: id,
+  warehouseId: warehouseId,
+  facilityId: facilityId,
+  lineCount: 1,
+  status: status,
+);
+
+/// [n] request lines left out because they are already on order [orderId].
+List<SkippedRequestLine> skippedOnOrder(int n, {int orderId = 77}) => [
+  for (var i = 0; i < n; i++)
+    (reason: SkippedLineReason.onLiveOrder, orderId: orderId),
+];
+
+/// One Por comprar page holding [groups], with [total] groups in all
+/// (default: just these).
+ToPurchasePage aToPurchasePage(
+  List<ToPurchaseGroup> groups, {
+  int? total,
+  int pageIndex = 0,
+}) => ToPurchasePage(
+  items: groups,
+  total: total ?? groups.length,
+  pageIndex: pageIndex,
+  pageSize: 20,
+);

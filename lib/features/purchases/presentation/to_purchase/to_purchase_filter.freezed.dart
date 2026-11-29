@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ToPurchaseFilter {
 
- int? get facilityId; int get pageIndex;
+ int? get facilityId;/// Never set together with [noSupplier].
+ int? get supplierId;/// "Sin proveedor": only the groups with no supplier.
+ bool get noSupplier;/// The search box text as typed.
+ String get search; int get pageIndex;
 /// Create a copy of ToPurchaseFilter
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +30,20 @@ $ToPurchaseFilterCopyWith<ToPurchaseFilter> get copyWith => _$ToPurchaseFilterCo
 @override
 bool operator ==(Object other) {
   final _this = this as ToPurchaseFilter;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToPurchaseFilter&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToPurchaseFilter&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId)&&(identical(other.noSupplier, _this.noSupplier) || other.noSupplier == _this.noSupplier)&&(identical(other.search, _this.search) || other.search == _this.search)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ToPurchaseFilter;
-  return Object.hash(runtimeType,_this.facilityId,_this.pageIndex);
+  return Object.hash(runtimeType,_this.facilityId,_this.supplierId,_this.noSupplier,_this.search,_this.pageIndex);
 }
 
 @override
 String toString() {
   final _this = this as ToPurchaseFilter;
-  return 'ToPurchaseFilter(facilityId: ${_this.facilityId}, pageIndex: ${_this.pageIndex})';
+  return 'ToPurchaseFilter(facilityId: ${_this.facilityId}, supplierId: ${_this.supplierId}, noSupplier: ${_this.noSupplier}, search: ${_this.search}, pageIndex: ${_this.pageIndex})';
 }
 
 
@@ -51,7 +54,7 @@ abstract mixin class $ToPurchaseFilterCopyWith<$Res>  {
   factory $ToPurchaseFilterCopyWith(ToPurchaseFilter value, $Res Function(ToPurchaseFilter) _then) = _$ToPurchaseFilterCopyWithImpl;
 @useResult
 $Res call({
- int? facilityId, int pageIndex
+ int? facilityId, int? supplierId, bool noSupplier, String search, int pageIndex
 });
 
 
@@ -68,10 +71,13 @@ class _$ToPurchaseFilterCopyWithImpl<$Res>
 
 /// Create a copy of ToPurchaseFilter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? facilityId = freezed,Object? pageIndex = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? facilityId = freezed,Object? supplierId = freezed,Object? noSupplier = null,Object? search = null,Object? pageIndex = null,}) {
   return _then(ToPurchaseFilter(
 facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
-as int?,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int?,supplierId: freezed == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
+as int?,noSupplier: null == noSupplier ? _self.noSupplier : noSupplier // ignore: cast_nullable_to_non_nullable
+as bool,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -157,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? facilityId,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? facilityId,  int? supplierId,  bool noSupplier,  String search,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ToPurchaseFilter() when $default != null:
-return $default(_that.facilityId,_that.pageIndex);case _:
+return $default(_that.facilityId,_that.supplierId,_that.noSupplier,_that.search,_that.pageIndex);case _:
   return orElse();
 
 }
@@ -178,10 +184,10 @@ return $default(_that.facilityId,_that.pageIndex);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? facilityId,  int pageIndex)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? facilityId,  int? supplierId,  bool noSupplier,  String search,  int pageIndex)  $default,) {final _that = this;
 switch (_that) {
 case _ToPurchaseFilter():
-return $default(_that.facilityId,_that.pageIndex);case _:
+return $default(_that.facilityId,_that.supplierId,_that.noSupplier,_that.search,_that.pageIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +204,10 @@ return $default(_that.facilityId,_that.pageIndex);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? facilityId,  int pageIndex)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? facilityId,  int? supplierId,  bool noSupplier,  String search,  int pageIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _ToPurchaseFilter() when $default != null:
-return $default(_that.facilityId,_that.pageIndex);case _:
+return $default(_that.facilityId,_that.supplierId,_that.noSupplier,_that.search,_that.pageIndex);case _:
   return null;
 
 }
@@ -213,10 +219,16 @@ return $default(_that.facilityId,_that.pageIndex);case _:
 
 
 class _ToPurchaseFilter extends ToPurchaseFilter {
-  const _ToPurchaseFilter({this.facilityId, this.pageIndex = 0}): super._();
+  const _ToPurchaseFilter({this.facilityId, this.supplierId, this.noSupplier = false, this.search = '', this.pageIndex = 0}): super._();
   
 
 @override final  int? facilityId;
+/// Never set together with [noSupplier].
+@override final  int? supplierId;
+/// "Sin proveedor": only the groups with no supplier.
+@override@JsonKey() final  bool noSupplier;
+/// The search box text as typed.
+@override@JsonKey() final  String search;
 @override@JsonKey() final  int pageIndex;
 
 /// Create a copy of ToPurchaseFilter
@@ -229,18 +241,18 @@ _$ToPurchaseFilterCopyWith<_ToPurchaseFilter> get copyWith => __$ToPurchaseFilte
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ToPurchaseFilter&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ToPurchaseFilter&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.noSupplier, noSupplier) || other.noSupplier == noSupplier)&&(identical(other.search, search) || other.search == search)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,facilityId,pageIndex);
+    return Object.hash(runtimeType,facilityId,supplierId,noSupplier,search,pageIndex);
 }
 
 @override
 String toString() {
-    return 'ToPurchaseFilter(facilityId: $facilityId, pageIndex: $pageIndex)';
+    return 'ToPurchaseFilter(facilityId: $facilityId, supplierId: $supplierId, noSupplier: $noSupplier, search: $search, pageIndex: $pageIndex)';
 }
 
 
@@ -251,7 +263,7 @@ abstract mixin class _$ToPurchaseFilterCopyWith<$Res> implements $ToPurchaseFilt
   factory _$ToPurchaseFilterCopyWith(_ToPurchaseFilter value, $Res Function(_ToPurchaseFilter) _then) = __$ToPurchaseFilterCopyWithImpl;
 @override @useResult
 $Res call({
- int? facilityId, int pageIndex
+ int? facilityId, int? supplierId, bool noSupplier, String search, int pageIndex
 });
 
 
@@ -268,10 +280,13 @@ class __$ToPurchaseFilterCopyWithImpl<$Res>
 
 /// Create a copy of ToPurchaseFilter
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? facilityId = freezed,Object? pageIndex = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? facilityId = freezed,Object? supplierId = freezed,Object? noSupplier = null,Object? search = null,Object? pageIndex = null,}) {
   return _then(_ToPurchaseFilter(
 facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
-as int?,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int?,supplierId: freezed == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
+as int?,noSupplier: null == noSupplier ? _self.noSupplier : noSupplier // ignore: cast_nullable_to_non_nullable
+as bool,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

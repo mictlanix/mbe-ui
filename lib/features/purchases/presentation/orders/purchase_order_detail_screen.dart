@@ -240,8 +240,8 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
   }
 
   /// Asks, then confirms (FR-021). On success the order on screen becomes
-  /// the confirmed one with the receipts the server created (research R11);
-  /// a stale refusal re-fetches it (`PurchaseOrderActions`).
+  /// the confirmed one with the receipts the server created; a stale refusal
+  /// re-fetches it (`PurchaseOrderActions`).
   Future<void> _confirm() async {
     setState(() => _actionError = null);
     final order = _order;
@@ -290,13 +290,34 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
     await showPurchaseOrderEmailDialog(context, _order);
   }
 
+  /// Opens the draft's "Solicitud de cotización" PDF in the shared preview
+  /// (mbe-api#356, ui#310).
+  Future<void> _printQuotation() {
+    final l10n = AppLocalizations.of(context)!;
+    return ref
+        .read(documentActionsProvider)
+        .preview(
+          context,
+          DocumentRef(
+            kind: DocumentKind.purchaseQuotation,
+            recordId: _order.id,
+            title: l10n.purchaseQuotationTitle('${_order.id}'),
+          ),
+        );
+  }
+
+  Future<void> _emailQuotation() async {
+    setState(() => _actionError = null);
+    await showPurchaseOrderEmailDialog(context, _order, quotation: true);
+  }
+
   /// The action area, left to right (ui-contract "Orden de compra detail"):
   /// Cancelar orden · Editar encabezado · Agregar solicitud · Agregar
-  /// producto · Confirmar on a draft; Enviar por correo · Imprimir on a
-  /// confirmed order. Each
-  /// follows [PurchaseOrderAvailability] and is absent, never disabled,
-  /// without its right; Confirmar alone is disabled, with the reason as a
-  /// tooltip, while the draft has no lines.
+  /// producto · Enviar cotización · Imprimir cotización · Confirmar on a
+  /// draft; Enviar por correo · Imprimir on a confirmed order. Each follows
+  /// [PurchaseOrderAvailability] and is absent, never disabled, without its
+  /// right; Confirmar and the two quotation actions are disabled, with the
+  /// reason as a tooltip, while the draft has no lines.
   List<Widget> _actionButtons(PurchaseOrderAvailability can) {
     final l10n = AppLocalizations.of(context)!;
     return [
@@ -333,6 +354,28 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           label: Text(l10n.purchaseOrderAddProduct),
         ),
       // PurchasesOrders (20) update on a draft (FR-021).
+      // PurchasesOrders (20) update, on a draft (mbe-api#356, ui#310).
+      if (can.canEmailQuotation)
+        _withReason(
+          can.quotationNeedsLines ? l10n.purchaseQuotationNoLinesTooltip : null,
+          OutlinedButton.icon(
+            key: const Key('purchase_order_quotation_email'),
+            onPressed: can.quotationNeedsLines ? null : _emailQuotation,
+            icon: const Icon(Icons.email_outlined),
+            label: Text(l10n.purchaseQuotationEmailAction),
+          ),
+        ),
+      // PurchasesOrders (20) read, on a draft (mbe-api#356, ui#310).
+      if (can.canPrintQuotation)
+        _withReason(
+          can.quotationNeedsLines ? l10n.purchaseQuotationNoLinesTooltip : null,
+          OutlinedButton.icon(
+            key: const Key('purchase_order_quotation_print'),
+            onPressed: can.quotationNeedsLines ? null : _printQuotation,
+            icon: const Icon(Icons.print_outlined),
+            label: Text(l10n.purchaseQuotationPrintAction),
+          ),
+        ),
       if (can.canConfirm)
         _withReason(
           can.confirmNeedsLines
@@ -389,8 +432,11 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           _HeaderFacts(order: order),
           if (order.receipts.isNotEmpty)
             OrderReceiptsSection(receipts: order.receipts),
-          if (zeroPrice.isNotEmpty)
-            OrderWarningsBand(zeroPriceLines: zeroPrice),
+          if (zeroPrice.isNotEmpty || order.supplierMismatches.isNotEmpty)
+            OrderWarningsBand(
+              zeroPriceLines: zeroPrice,
+              supplierMismatches: order.supplierMismatches,
+            ),
           _LinesSection(
             order: order,
             // ✎: PurchasesOrders (20) update plus Warehouses (4) read for its

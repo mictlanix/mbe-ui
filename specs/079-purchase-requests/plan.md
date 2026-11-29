@@ -123,7 +123,7 @@ Wireframe open questions settled here: 1 (names, R4), 2 (selection, R10), 3 (sco
 
 ## External dependencies
 
-- **mictlanix/mbe-api#352** (latest rejection reason on the request): not blocking. When it ships: regenerate the client and show the reason on the detail of a rejected draft.
+- **mictlanix/mbe-api#352** (latest rejection reason on the request): shipped and consumed 2026-11-28. The detail shows "Último rechazo" (reason, who, when); the approval queue marks the row with an icon whose tooltip gives the reason.
 - **mictlanix/mbe-roadmap#71** (purchase orders): not blocking. The PO reference on lines becomes a link then, and the "line on a live order" refusals become reachable in live tests.
 - No other mbe-api change is needed.
 

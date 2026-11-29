@@ -13,6 +13,7 @@ PurchaseRequestSummary aRequestSummary({
   int creatorId = 5,
   int lineCount = 1,
   String? comment,
+  PurchaseRequestRejection? lastRejection,
 }) => PurchaseRequestSummary(
   id: id,
   serial: serial,
@@ -24,6 +25,7 @@ PurchaseRequestSummary aRequestSummary({
   updaterId: creatorId,
   lineCount: lineCount,
   comment: comment,
+  lastRejection: lastRejection,
 );
 
 /// A request for tests; override what the case is about.
@@ -37,6 +39,7 @@ PurchaseRequest aRequest({
   int? approverId,
   DateTime? approvalTime,
   List<PurchaseRequestLine>? lines,
+  PurchaseRequestRejection? lastRejection,
 }) {
   final items = lines ?? [aRequestLine()];
   return PurchaseRequest(
@@ -53,6 +56,7 @@ PurchaseRequest aRequest({
     approvalTime: approvalTime,
     lineCount: items.length,
     lines: items,
+    lastRejection: lastRejection,
   );
 }
 

@@ -69,6 +69,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a request rejected before shows the reason on its icon '
+        '(mbe-api#352)', (tester) async {
+      h.serveQueue([
+        aRequestSummary(
+          id: 4,
+          serial: 600,
+          status: PurchaseRequestStatus.submitted,
+          lastRejection: (
+            reason: 'Falta la cotización',
+            rejectedById: 9,
+            rejectedAt: null,
+          ),
+        ),
+        row(1, 571),
+      ]);
+      await pumpQueue(tester);
+
+      final icon = tester.widget<Tooltip>(key('purchase_request_rejected_4'));
+      expect(
+        icon.message,
+        l10n.purchaseRequestRejectedTooltip('Falta la cotización'),
+      );
+      expect(key('purchase_request_rejected_1'), findsNothing);
+    });
+
     testWidgets('96 update and 86 read: checkboxes, ✓ and rows that open the '
         'detail', (tester) async {
       h.serveQueue(rows);

@@ -120,6 +120,11 @@ class DocumentSourceImpl implements DocumentSource {
               .printPurchaseOrderDocumentApiV1PurchaseOrdersOrderIdDocumentGet(
                 orderId: ref.recordId,
               ),
+        DocumentKind.purchaseQuotation =>
+          _purchaseOrders
+              .printPurchaseOrderQuotationApiV1PurchaseOrdersOrderIdQuotationGet(
+                orderId: ref.recordId,
+              ),
         DocumentKind.expenseVoucher =>
           _expenseVouchers
               .printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet(

@@ -299,13 +299,31 @@ class _PurchaseRequestApprovalScreenState
                     size: ColumnSize.L,
                     cellBuilder: (context, r) {
                       final comment = r.comment ?? '';
-                      return Tooltip(
-                        message: comment,
-                        child: Text(
-                          comment,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      final rejection = r.lastRejection;
+                      return Row(
+                        spacing: spacing.xs,
+                        children: [
+                          // mbe-api#352: a resubmitted request shows why it
+                          // was sent back, so the approver sees what changed.
+                          if (rejection != null)
+                            Tooltip(
+                              key: Key('purchase_request_rejected_${r.id}'),
+                              message: l10n.purchaseRequestRejectedTooltip(
+                                rejection.reason,
+                              ),
+                              child: const Icon(Icons.undo, size: 18),
+                            ),
+                          Expanded(
+                            child: Tooltip(
+                              message: comment,
+                              child: Text(
+                                comment,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),

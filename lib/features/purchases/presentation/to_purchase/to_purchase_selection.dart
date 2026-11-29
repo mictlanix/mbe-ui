@@ -19,7 +19,7 @@ typedef ToPurchaseGroupKey = ({int supplierId, int facilityId});
 class ToPurchaseSelection extends _$ToPurchaseSelection {
   @override
   ToPurchaseGroupKey? build(ToPurchaseFilter filter) {
-    ref.listen(toPurchaseControllerProvider(filter.facilityId), (_, _) {
+    ref.listen(toPurchaseControllerProvider(filter), (_, _) {
       if (state != null) state = null;
     });
     return null;

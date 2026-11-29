@@ -78,7 +78,7 @@ Sources: mbe-api `docs/specs/05-purchases.md` §1–2, `specs/031-purchase-reque
 
 - **Submit**: prompt (FilledButton "Enviar"); the text says the request gets its folio, or "Volverá a aprobación con el folio {serial}" when it already has one; it repeats the minimum warnings.
 - **Approve**: prompt naming folio, facility, warehouse and line count.
-- **Reject**: `ResponsiveDialog` with a multi-line reason, `maxLength` 500, "Rechazar" disabled while the trimmed reason is empty. The note says the request returns to draft keeping its folio. It does not promise the requester sees the reason (mbe-api#352).
+- **Reject**: `ResponsiveDialog` with a multi-line reason, `maxLength` 500, "Rechazar" disabled while the trimmed reason is empty. The note says the request returns to draft keeping its folio. The request then shows the reason as its last rejection (mbe-api#352, amended 2026-11-28); the dialog's text is unchanged.
 - **Cancel**: prompt "Cancelar la solicitud {folio}" or "Cancelar el borrador".
 - **Mark line**: a `Checkbox` cell, interactive with update on 20 and the request submitted or approved. A tap sends `PUT …/to-purchase` and disables that checkbox until the response, then shows the server's request. No prompt; it is reversible (wireframe Open Question 4).
 - **After any decision on the detail**: the detail shows the server's response, and the list and queue providers are invalidated. Back returns to where the user came from.

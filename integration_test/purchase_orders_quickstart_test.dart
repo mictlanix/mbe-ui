@@ -34,6 +34,7 @@ import 'package:mbe_ui/features/inventory/presentation/shared/inventory_document
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_request_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
+import 'package:mbe_ui/features/purchases/domain/repositories/purchase_order_repository.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_controller.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_request_detail_controller.dart';
@@ -98,6 +99,24 @@ class _Result {
 }
 
 String? _code(Object e) => e is AppError ? e.problem?.codeName : null;
+
+/// Every Por comprar group, in the server's order, paged 100 at a time
+/// (mictlanix/mbe-api#354 pages the endpoint).
+Future<List<ToPurchaseGroup>> _allToPurchase(
+  PurchaseOrderRepository orders, {
+  int? facilityId,
+}) async {
+  final groups = <ToPurchaseGroup>[];
+  while (true) {
+    final page = await orders.toPurchase(
+      facilityId: facilityId,
+      skip: groups.length,
+      limit: 100,
+    );
+    groups.addAll(page.items);
+    if (page.items.isEmpty || groups.length >= page.total) return groups;
+  }
+}
 
 bool _sameDay(DateTime? a, DateTime b) =>
     a != null && a.year == b.year && a.month == b.month && a.day == b.day;
@@ -696,7 +715,7 @@ void main() {
         final zLine = r1!.lines.singleWhere((l) => l.productId == z.productId);
         note('request #${r1!.id} folio ${r1!.serial}');
 
-        final all = await orders.toPurchase();
+        final all = await _allToPurchase(orders);
         final mine = all.singleWhere(
           (g) => g.supplierId == supplierId && g.facilityId == f1,
         );
@@ -761,7 +780,7 @@ void main() {
         );
         await tapKey('filter_sheet_apply_button');
         await waitForToPurchase();
-        final filtered = await orders.toPurchase(facilityId: f1);
+        final filtered = await _allToPurchase(orders, facilityId: f1);
         expect(filtered.every((g) => g.facilityId == f1), isTrue);
         expect(badge('to_purchase_filter_button'), '1');
         await pumpUntilTrue(
@@ -812,7 +831,7 @@ void main() {
         final r = r1 ?? (throw TestFailure('step 2 made no request'));
         await go('$_toPurchase?facility=$f1');
         await waitForToPurchase();
-        final before = await orders.toPurchase(facilityId: f1);
+        final before = await _allToPurchase(orders, facilityId: f1);
         if (before.length > 1) {
           expect(enabled('to_purchase_create_order'), isFalse);
         }
@@ -860,7 +879,7 @@ void main() {
           'back to Por comprar',
         );
         await waitForToPurchase();
-        final after = await orders.toPurchase(facilityId: f1);
+        final after = await _allToPurchase(orders, facilityId: f1);
         expect(after.any((g) => tagOf(g) == groupTag), isFalse);
         if (after.isNotEmpty) {
           expect(await summary(), paginationSummary(0, after.length));
@@ -1100,7 +1119,7 @@ void main() {
       // ---- 8: confirm ---------------------------------------------------------
       final receiptsOfA = <int>[];
       await step('8 confirm (two warehouses, a service line, a price-0 '
-          'line): Confirmada, two Entradas, gone on reload', () async {
+          'line): Confirmada, two Entradas, kept on reload', () async {
         final id = orderA ?? (throw TestFailure('step 4 created nothing'));
         // Setup: a W2 line priced 0 and a service line.
         var o = await orders.addLine(
@@ -1183,8 +1202,13 @@ void main() {
         await back();
         await pumpUntilTrue(() => location() == '$_orders/$id', 'back');
 
+        // A reload keeps Entradas, each receipt with its state
+        // (mbe-api#355).
         await openOrder(id);
-        expect(byKey('purchase_order_receipts'), findsNothing);
+        await pumpUntil(byKey('purchase_order_receipts'));
+        for (final rid in receiptsOfA) {
+          expect(byKey('purchase_order_receipt_status_$rid'), findsOneWidget);
+        }
         o = await orders.get(id);
         for (final l in o.lines) {
           final received = textOf('purchase_order_line_received_${l.id}');
@@ -1367,7 +1391,8 @@ void main() {
         for (final l in after.lines.take(3)) {
           expect(byKey('purchase_order_line_quantity_${l.id}'), findsOneWidget);
         }
-        final pending = (await orders.toPurchase(
+        final pending = (await _allToPurchase(
+          orders,
           facilityId: f1,
         )).expand((g) => g.lines).map((l) => l.requestLineId).toSet();
         expect(

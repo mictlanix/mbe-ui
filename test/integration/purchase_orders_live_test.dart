@@ -20,6 +20,7 @@ import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_sta
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_request_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
+import 'package:mbe_ui/features/purchases/domain/repositories/purchase_order_repository.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 
 /// Spec 080's repository calls against a live mbe-api (quickstart.md, task
@@ -28,7 +29,7 @@ import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart'
 /// read back as the same calendar day (spec 043), notes and date cleared
 /// (research R7's raw `dio.put`), an approved request's lines added, confirm
 /// (one receipt per destination warehouse, none for a service line), `get`
-/// (no receipts until mictlanix/mbe-api#355), print, email, and a draft
+/// (with the order's receipts, mictlanix/mbe-api#355), print, email, and a draft
 /// created from a Por comprar group, then cancelled, its lines back in Por
 /// comprar.
 ///
@@ -84,6 +85,24 @@ String? _code(Object e) => e is AppError ? e.problem?.codeName : null;
 
 bool _isPdf(List<int> bytes) =>
     bytes.length > 5 && String.fromCharCodes(bytes.take(5)) == '%PDF-';
+
+/// Every Por comprar group, in the server's order, paged 100 at a time
+/// (mictlanix/mbe-api#354 pages the endpoint).
+Future<List<ToPurchaseGroup>> _allToPurchase(
+  PurchaseOrderRepository orders, {
+  int? facilityId,
+}) async {
+  final groups = <ToPurchaseGroup>[];
+  while (true) {
+    final page = await orders.toPurchase(
+      facilityId: facilityId,
+      skip: groups.length,
+      limit: 100,
+    );
+    groups.addAll(page.items);
+    if (page.items.isEmpty || groups.length >= page.total) return groups;
+  }
+}
 
 bool _sameDay(DateTime? a, DateTime b) =>
     a != null && a.year == b.year && a.month == b.month && a.day == b.day;
@@ -161,7 +180,7 @@ void main() {
       });
 
       await step('Por comprar loads', () async {
-        final groups = await orders.toPurchase();
+        final groups = await _allToPurchase(orders);
         return '${groups.length} group(s)';
       });
 
@@ -405,7 +424,7 @@ void main() {
             expect(added, hasLength(1));
             expect(added.single.requestLineId, reqLine.id);
             expect(added.single.warehouseId, w1);
-            expect(o.skippedCount, 0);
+            expect(o.skipped, isEmpty);
             return 'request #${r1!.id} (folio ${r1!.serial}): line '
                 '${added.single.id} at ${added.single.price}';
           });
@@ -414,8 +433,13 @@ void main() {
             if (r1 == null) return 'SKIPPED: no request';
             try {
               final o = await orders.addRequestLines(id1, requestId: r1!.id);
-              expect(o.skippedCount, greaterThan(0));
-              return 'skipped ${o.skippedCount}';
+              expect(o.skipped, isNotEmpty);
+              // The lines are already on this order (mbe-api#353).
+              expect(
+                o.skipped.map((s) => s.reason),
+                everyElement(SkippedLineReason.onLiveOrder),
+              );
+              return 'skipped ${o.skipped.length}: ${o.skipped}';
             } on AppError catch (e) {
               return 'refused: ${_code(e)}';
             }
@@ -438,6 +462,49 @@ void main() {
           }
 
           // ---- Confirm (quickstart 8) ----
+          // ---- Solicitud de cotización on the draft (ui#310) ----
+          await step('quotation of the draft: PDF bytes', () async {
+            final doc = await DocumentSourceImpl(dio).fetch(
+              DocumentRef(
+                kind: DocumentKind.purchaseQuotation,
+                recordId: id1,
+                title: 't',
+              ),
+            );
+            expect(_isPdf(doc.bytes), isTrue);
+            return '${doc.bytes.length} bytes, ${doc.filename}';
+          });
+
+          await step('quotation email: only when mail is off', () async {
+            // As for the order email: the mailer is checked first, so a
+            // missing order tells mail-off from mail-on without sending.
+            String? probe;
+            try {
+              await orders.emailQuotation(
+                999999999,
+                recipients: ['qa080@example.com'],
+              );
+              probe = 'no error';
+            } on AppError catch (e) {
+              probe = _code(e) ?? e.toString();
+            }
+            if (probe != 'email.not_configured') {
+              return 'SKIPPED: mail looks configured (probe answered '
+                  '$probe); not sending to anyone';
+            }
+            try {
+              await orders.emailQuotation(
+                id1,
+                recipients: ['qa080@example.com'],
+                message: tag,
+              );
+              fail('sent with mail off');
+            } on AppError catch (e) {
+              expect(_code(e), 'email.not_configured');
+            }
+            return 'mail off: email.not_configured';
+          });
+
           await step('confirm: one receipt per destination warehouse', () async {
             final before = await orders.get(id1);
             final stockable = before.lines
@@ -470,14 +537,19 @@ void main() {
                 '$service_';
           });
 
-          await step('get after confirm: no receipts (mbe-api#355)', () async {
+          await step('get after confirm: its receipts, as drafts '
+              '(mbe-api#355)', () async {
             final o = await orders.get(id1);
             expect(o.status, InventoryDocumentStatus.completed);
-            // GET carries no receipts until mictlanix/mbe-api#355. When #355
-            // ships this fails on purpose: then assert the receipts here and
-            // drop the "empty after a plain load" rule from the detail
-            // controller (T007).
-            expect(o.receipts, isEmpty, reason: 'mbe-api#355 shipped?');
+            expect(
+              o.receipts.map((r) => r.id).toSet(),
+              receiptIds.toSet(),
+              reason: 'receipts ${o.receipts}',
+            );
+            expect(
+              o.receipts.map((r) => r.status),
+              everyElement(InventoryDocumentStatus.draft),
+            );
             final pending = o.lines
                 .map(
                   (l) =>
@@ -495,6 +567,22 @@ void main() {
             } on AppError catch (e) {
               expect(_code(e), 'purchase_order.confirmed_cannot_cancel');
               return _code(e);
+            }
+          });
+
+          await step('a confirmed order has no quotation: not_draft', () async {
+            try {
+              await DocumentSourceImpl(dio).fetch(
+                DocumentRef(
+                  kind: DocumentKind.purchaseQuotation,
+                  recordId: id1,
+                  title: 't',
+                ),
+              );
+              fail('a confirmed order printed a quotation');
+            } on AppError catch (e) {
+              expect(_code(e), 'purchase_order.not_draft');
+              return 'refused: ${_code(e)}';
             }
           });
 
@@ -546,7 +634,7 @@ void main() {
           await step('create from a Por comprar group', () async {
             r2 = await approvedRequest(product!.productId);
             final reqLine = r2!.lines.single.id;
-            final groups = await orders.toPurchase();
+            final groups = await _allToPurchase(orders);
             final group = groups.singleWhere(
               (g) => g.supplierId == supplierId && g.facilityId == facility1,
             );
@@ -561,18 +649,18 @@ void main() {
             final taken = o2!.lines.map((l) => l.requestLineId).toSet();
             expect(taken, contains(reqLine));
             expect(
-              o2!.lines.length + o2!.skippedCount,
+              o2!.lines.length + o2!.skipped.length,
               group.lines.length,
               reason: 'group had ${group.lines.length} line(s)',
             );
-            final after = await orders.toPurchase();
+            final after = await _allToPurchase(orders);
             final still = after
                 .expand((g) => g.lines)
                 .where((l) => l.requestLineId == reqLine);
             expect(still, isEmpty, reason: 'line still pending');
             return 'order #${o2!.id}: ${o2!.lines.length} line(s) of the '
                 'group\'s ${group.lines.length}, skipped '
-                '${o2!.skippedCount}';
+                '${o2!.skipped.length}';
           });
 
           await step(
@@ -587,10 +675,9 @@ void main() {
                 hasLength(o2!.lines.length),
                 reason: 'lines kept',
               );
-              final pending = (await orders.toPurchase())
-                  .expand((g) => g.lines)
-                  .map((l) => l.requestLineId)
-                  .toSet();
+              final pending = (await _allToPurchase(
+                orders,
+              )).expand((g) => g.lines).map((l) => l.requestLineId).toSet();
               expect(pending.containsAll(ids), isTrue);
               try {
                 await orders.cancel(o2!.id);

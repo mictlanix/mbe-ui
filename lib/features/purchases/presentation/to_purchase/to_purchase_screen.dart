@@ -14,15 +14,20 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
+import 'package:mbe_ui/core/navigation/list_search_submit.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_actions.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/order_warnings_band.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_availability.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/to_purchase/to_purchase_controller.dart';
@@ -51,13 +56,13 @@ ToPurchaseGroupKey? _keyOf(ToPurchaseGroup g) {
 /// research R5). Gated by PurchasesOrders (SystemObject 20) read, at the
 /// route.
 ///
-/// The filter row has no search (the endpoint has none). Its one facet,
-/// Sucursal, lives in the filter drawer (§VI), which needs Facilities read.
-/// "Crear orden" (create on 20) is the one toolbar create (§VI): it acts on
-/// the group selected by its radio or a tap on its header.
-///
-/// simplified: client-side paging, no search or supplier facet, until
-/// mictlanix/mbe-api#354.
+/// The filter row holds the product search (code or name; a group shows
+/// only its matching lines) and the filters button. The facets, Sucursal
+/// (with Facilities read) and Proveedor (with Suppliers read, plus "Sin
+/// proveedor"), live in the filter drawer (§VI). Paging is the server's
+/// (mictlanix/mbe-api#354). "Crear orden" (create on 20) is the one toolbar
+/// create (§VI): it acts on the group selected by its radio or a tap on its
+/// header.
 class ToPurchaseScreen extends ConsumerStatefulWidget {
   const ToPurchaseScreen({super.key, required this.query});
 
@@ -90,7 +95,7 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
 
   void _refresh(ToPurchaseFilter filter) {
     setState(() => _error = null);
-    ref.invalidate(toPurchaseControllerProvider(filter.facilityId));
+    ref.invalidate(toPurchaseControllerProvider(filter));
   }
 
   void _select(ToPurchaseFilter filter, ToPurchaseGroupKey key) {
@@ -124,13 +129,7 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
     ref.read(toPurchaseSelectionProvider(_filter).notifier).clear();
     final created = l10n.toPurchaseCreatedSnack('$id', lines);
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          skipped > 0
-              ? '$created${l10n.purchaseOrderLeftOutSnack(skipped)}'
-              : created,
-        ),
-      ),
+      SnackBar(content: Text('$created${skippedLinesText(l10n, skipped)}')),
     );
     context.push('$purchaseOrdersPath/$id');
   }
@@ -154,19 +153,12 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
       status: null,
       access: access,
     ).canCreateFromGroup;
-    // Facilities (29) read: the Sucursal facet. Without it there is no
-    // facet, so the filters button is left out.
-    final canPickFacility = access.can(
-      SystemObject.facilities,
-      AccessRight.read,
-    );
     final filter = _filter;
-    final groupsAsync = ref.watch(
-      toPurchaseControllerProvider(filter.facilityId),
-    );
-    final pageAsync = groupsAsync.whenData(
-      (groups) => toPurchasePage(groups, filter.pageIndex),
-    );
+    final pageAsync = ref.watch(toPurchaseControllerProvider(filter));
+    // "Limpiar todo" in the drawer empties the facets and keeps the search.
+    final facetsClearedPath = ListQuery(
+      search: filter.search,
+    ).toUri(toPurchasePath).toString();
     final pageGroups = pageAsync.value?.items ?? const <ToPurchaseGroup>[];
     final chosen = ref.watch(toPurchaseSelectionProvider(filter));
     // With one group on the page, it starts selected (research R5).
@@ -182,29 +174,43 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
       spacing: spacing.fieldGapVertical,
       children: [
         CatalogFilterBar(
-          // No search: `/purchase-orders/to-purchase` has none.
-          actions: [
-            if (canPickFacility)
-              Badge.count(
-                count: filter.activeFilterCount,
-                isLabelVisible: filter.activeFilterCount > 0,
-                child: IconButton.outlined(
-                  key: const Key('to_purchase_filter_button'),
-                  icon: const Icon(Icons.tune),
-                  tooltip: l10n.filtersTooltip,
-                  onPressed: () => showCatalogFilterSheet(
-                    context,
-                    title: l10n.filtersButton,
-                    clearAllLabel: l10n.clearAllFilters,
-                    applyLabel: l10n.applyFilters,
-                    onClearAll: () => context.go(toPurchasePath),
-                    builder: (_) => CurrentListQueryBuilder(
-                      builder: (context, query) =>
-                          _ToPurchaseFiltersPanel(query: query),
-                    ),
+          search: CatalogSearchBar(
+            key: const Key('to_purchase_search'),
+            label: l10n.toPurchaseSearchHint,
+            searchTooltip: l10n.searchButtonTooltip,
+            initialValue: filter.search,
+            onSubmitted: (value) => submitCatalogSearch(
+              context: context,
+              query: widget.query,
+              path: toPurchasePath,
+              submitted: value.trim(),
+              current: filter.search.trim(),
+              refresh: () => _refresh(filter),
+            ),
+          ),
+          filters: [
+            Badge.count(
+              count: filter.activeFilterCount,
+              isLabelVisible: filter.activeFilterCount > 0,
+              child: IconButton.outlined(
+                key: const Key('to_purchase_filter_button'),
+                icon: const Icon(Icons.tune),
+                tooltip: l10n.filtersTooltip,
+                onPressed: () => showCatalogFilterSheet(
+                  context,
+                  title: l10n.filtersButton,
+                  clearAllLabel: l10n.clearAllFilters,
+                  applyLabel: l10n.applyFilters,
+                  onClearAll: () => context.go(facetsClearedPath),
+                  builder: (_) => CurrentListQueryBuilder(
+                    builder: (context, query) =>
+                        _ToPurchaseFiltersPanel(query: query),
                   ),
                 ),
               ),
+            ),
+          ],
+          actions: [
             OutlinedButton.icon(
               key: const Key('to_purchase_refresh'),
               onPressed: () => _refresh(filter),
@@ -235,13 +241,12 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
         Expanded(
           child: CatalogListStateView<ToPurchaseGroup>(
             state: pageAsync,
-            isFiltered: filter.facilityId != null,
+            isFiltered: filter.isNarrowed,
             emptyMessage: l10n.toPurchaseEmpty,
             clearFiltersLabel: l10n.clearFiltersButton,
             onClearFilters: () => context.go(toPurchasePath),
             retryLabel: l10n.retryButton,
-            onRetry: () =>
-                ref.invalidate(toPurchaseControllerProvider(filter.facilityId)),
+            onRetry: () => ref.invalidate(toPurchaseControllerProvider(filter)),
             onData: (page) => RadioGroup<ToPurchaseGroupKey>(
               groupValue: selected,
               onChanged: (key) {
@@ -516,7 +521,8 @@ class _PaginationFooter extends ConsumerWidget {
   }
 }
 
-/// The drawer's one facet, Sucursal (shown only with Facilities read). A
+/// The drawer's facets: Sucursal (with Facilities read), then Proveedor: a
+/// "Sin proveedor" chip and, with Suppliers read, a supplier picker. Each
 /// change writes the address and returns to the first page.
 class _ToPurchaseFiltersPanel extends ConsumerWidget {
   const _ToPurchaseFiltersPanel({required this.query});
@@ -526,31 +532,95 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final facilityId = ToPurchaseFilter.fromQuery(query).facilityId;
-    final facilityName = facilityId == null
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final access = ref.watch(accessControlProvider);
+    final canReadFacilities = access.can(
+      SystemObject.facilities,
+      AccessRight.read,
+    );
+    final canReadSuppliers = access.can(
+      SystemObject.suppliers,
+      AccessRight.read,
+    );
+    final filter = ToPurchaseFilter.fromQuery(query);
+    final facilityId = filter.facilityId;
+    final supplierId = filter.supplierId;
+    final facilityName = facilityId == null || !canReadFacilities
         ? null
         : ref.watch(facilityDisplayNameProvider(facilityId)).value;
+    final supplierName = supplierId == null || !canReadSuppliers
+        ? null
+        : ref.watch(supplierDisplayNameProvider(supplierId)).value;
 
-    return CatalogEntityPicker<FacilityListItem>(
-      key: const Key('to_purchase_filter_facility'),
-      label: l10n.toPurchaseFacetFacility,
-      displayStringForOption: (f) => f.name,
-      optionsBuilder: (search) async {
-        final result = await ref
-            .read(facilityRepositoryProvider)
-            .list(search: search.isEmpty ? null : search);
-        return result.items;
-      },
-      onSelected: (f) => context.go(
-        query
-            .withFacet('facility', '${f.facilityId}')
-            .copyWith(pageIndex: 0)
-            .toUri(toPurchasePath)
-            .toString(),
-      ),
-      initialDisplayText: facilityId == null
-          ? null
-          : (facilityName ?? '$facilityId'),
+    void goTo(ListQuery updated) => context.go(
+      updated.copyWith(pageIndex: 0).toUri(toPurchasePath).toString(),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.fieldGapVertical,
+      children: [
+        if (canReadFacilities)
+          CatalogEntityPicker<FacilityListItem>(
+            key: const Key('to_purchase_filter_facility'),
+            label: l10n.toPurchaseFacetFacility,
+            displayStringForOption: (f) => f.name,
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(facilityRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search);
+              return result.items;
+            },
+            onSelected: (f) =>
+                goTo(query.withFacet('facility', '${f.facilityId}')),
+            initialDisplayText: facilityId == null
+                ? null
+                : (facilityName ?? '$facilityId'),
+          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing.sm,
+          children: [
+            Text(
+              l10n.toPurchaseFacetSupplier,
+              style: theme.textTheme.titleSmall,
+            ),
+            FilterChip(
+              key: const Key('to_purchase_filter_no_supplier'),
+              label: Text(l10n.toPurchaseNoSupplier),
+              selected: filter.noSupplier,
+              // Tapping it again clears the facet.
+              onSelected: (selected) => goTo(
+                query.withFacet(
+                  'supplier',
+                  selected ? toPurchaseNoSupplierFacet : null,
+                ),
+              ),
+            ),
+            if (canReadSuppliers)
+              CatalogEntityPicker<SupplierListItem>(
+                key: const Key('to_purchase_filter_supplier'),
+                label: l10n.toPurchaseFacetSupplier,
+                // As supplierDisplayNameProvider names it, for the initial
+                // text.
+                displayStringForOption: (s) => '${s.code} — ${s.name}',
+                optionsBuilder: (search) async {
+                  final result = await ref
+                      .read(supplierRepositoryProvider)
+                      .list(search: search.isEmpty ? null : search);
+                  return result.items;
+                },
+                onSelected: (s) =>
+                    goTo(query.withFacet('supplier', '${s.supplierId}')),
+                initialDisplayText:
+                    supplierName ??
+                    (supplierId == null ? null : '#$supplierId'),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

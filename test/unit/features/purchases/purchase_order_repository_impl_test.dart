@@ -9,6 +9,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
+import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 
 const _jsonHeaders = {
   Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -201,39 +202,107 @@ void main() {
     await expectLater(repository.get(310), throwsA(isA<AppError>()));
   });
 
-  test('a null lines, receipts and skipped are empty, warnings are dropped, '
-      'an empty note is no note', () async {
+  test('a null lines, receipts, warnings and skipped are empty, an empty '
+      'note is no note', () async {
     final repository = _repositoryWith(
-      (options) async =>
-          _ok(_orderJson(warnings: ['Some English'], comment: '')),
+      (options) async => _ok(_orderJson(comment: '')),
     );
 
     final order = await repository.get(310);
 
     expect(order.lines, isEmpty);
     expect(order.receipts, isEmpty);
-    expect(order.skippedCount, 0);
+    expect(order.skipped, isEmpty);
+    expect(order.supplierMismatches, isEmpty);
     expect(order.comment, isNull);
   });
 
-  test('skipped maps to a count only', () async {
+  test(
+    'skipped maps each code to its reason; an unknown code is other',
+    () async {
+      Map<String, Object?> skippedLine(int id, String code, [Map? params]) => {
+        'purchase_request_detail': id,
+        'code': code,
+        'reason': 'Some English',
+        'params': params ?? {},
+      };
+      final repository = _repositoryWith(
+        (options) async => _ok(
+          _orderJson(
+            skipped: [
+              skippedLine(1, 'purchase_order.skipped_on_live_order', {
+                'purchase_order_id': 77,
+              }),
+              skippedLine(2, 'purchase_order.skipped_request_not_approved'),
+              skippedLine(3, 'purchase_order.skipped_not_marked'),
+              skippedLine(4, 'purchase_order.no_lines'),
+            ],
+          ),
+        ),
+      );
+
+      final order = await repository.addRequestLines(310, requestId: 212);
+
+      expect(order.skipped, [
+        (reason: SkippedLineReason.onLiveOrder, orderId: 77),
+        (reason: SkippedLineReason.requestNotApproved, orderId: null),
+        (reason: SkippedLineReason.notMarked, orderId: null),
+        (reason: SkippedLineReason.other, orderId: null),
+      ]);
+    },
+  );
+
+  test('of the warnings, only the supplier mismatches are kept, from their '
+      'params', () async {
     final repository = _repositoryWith(
       (options) async => _ok(
         _orderJson(
-          skipped: [
-            {'purchase_request_detail': 1, 'reason': 'No product'},
-            {'purchase_request_detail': 2, 'reason': 'Already ordered'},
+          warnings: [
+            {
+              'code': 'purchase_order.product_without_cost',
+              'detail': 'A-100 has no cost; priced at 0',
+              'params': {'product_id': 7, 'product_code': 'A-100'},
+            },
+            {
+              'code': 'purchase_order.supplier_mismatch',
+              'detail': 'B-200 is supplied by another supplier',
+              'params': {
+                'product_id': 8,
+                'product_code': 'B-200',
+                'product_supplier_id': 30,
+                'product_supplier_name': 'Aceros del Bajío',
+                'supplier_id': 12,
+              },
+            },
+            {
+              'code': 'purchase_order.supplier_mismatch',
+              'detail': 'C-300 is supplied by another supplier',
+              'params': {
+                'product_id': 9,
+                'product_code': 'C-300',
+                'product_supplier_id': 31,
+                'product_supplier_name': null,
+                'supplier_id': 12,
+              },
+            },
           ],
         ),
       ),
     );
 
-    final order = await repository.addRequestLines(310, requestId: 212);
+    final order = await repository.addLine(
+      310,
+      productId: 8,
+      quantity: Decimal.one,
+    );
 
-    expect(order.skippedCount, 2);
+    expect(order.supplierMismatches, [
+      (productCode: 'B-200', productSupplierName: 'Aceros del Bajío'),
+      (productCode: 'C-300', productSupplierName: null),
+    ]);
   });
 
-  test('the receipts of a confirm map to OrderReceipt', () async {
+  test('the receipts of a load map to OrderReceipt with their state', () async {
     final repository = _repositoryWith(
       (options) async => _ok(
         _orderJson(
@@ -244,19 +313,38 @@ void main() {
               'warehouse': 3,
               'facility': 2,
               'line_count': 4,
+              'status': 'completed',
+            },
+            {
+              'inventory_receipt_id': 75,
+              'warehouse': 3,
+              'facility': 2,
+              'line_count': 1,
+              'status': 'cancelled',
             },
           ],
         ),
       ),
     );
 
-    final order = await repository.confirm(310);
+    final order = await repository.get(310);
 
-    final receipt = order.receipts.single;
-    expect(receipt.id, 70);
-    expect(receipt.warehouseId, 3);
-    expect(receipt.facilityId, 2);
-    expect(receipt.lineCount, 4);
+    expect(order.receipts, [
+      const OrderReceipt(
+        id: 70,
+        warehouseId: 3,
+        facilityId: 2,
+        lineCount: 4,
+        status: InventoryDocumentStatus.completed,
+      ),
+      const OrderReceipt(
+        id: 75,
+        warehouseId: 3,
+        facilityId: 2,
+        lineCount: 1,
+        status: InventoryDocumentStatus.cancelled,
+      ),
+    ]);
   });
 
   test(
@@ -454,13 +542,14 @@ void main() {
     expect(_decoded(sent), {'purchase_request': 212});
   });
 
-  test('toPurchase sends the facility only when given and keeps the server '
-      'order', () async {
+  test('toPurchase sends each filter only when given, the page window, and '
+      "keeps the server's order", () async {
     final requests = <RequestOptions>[];
     final repository = _repositoryWith((options) async {
       requests.add(options);
       return _ok({
-        'groups': [
+        'total': 41,
+        'items': [
           for (final (supplier, name) in [(null, null), (12, 'Ferretera')])
             {
               'supplier': supplier,
@@ -486,11 +575,26 @@ void main() {
       });
     });
 
-    final groups = await repository.toPurchase(facilityId: 2);
-    await repository.toPurchase();
+    final page = await repository.toPurchase(
+      facilityId: 2,
+      supplierId: 12,
+      search: 'tornillo',
+      skip: 20,
+      limit: 20,
+    );
+    await repository.toPurchase(skip: 0, limit: 20);
 
-    expect(requests.first.queryParameters, {'facility': 2});
-    expect(requests.last.queryParameters, isEmpty);
+    expect(requests.first.queryParameters, {
+      'facility': 2,
+      'supplier': 12,
+      'q': 'tornillo',
+      'skip': 20,
+      'limit': 20,
+    });
+    expect(requests.last.queryParameters, {'skip': 0, 'limit': 20});
+    expect(page.total, 41);
+    expect(page.pageIndex, 1);
+    final groups = page.items;
     expect(groups.map((g) => g.supplierId), [null, 12]);
     expect(groups.first.estimatedTotal, Decimal.parse('1000'));
     final line = groups.first.lines.single;
@@ -501,6 +605,28 @@ void main() {
     expect(line.cost, Decimal.zero);
   });
 
+  test('toPurchase sends "Sin proveedor" as no_supplier, never with a '
+      'supplier', () async {
+    final requests = <RequestOptions>[];
+    final repository = _repositoryWith((options) async {
+      requests.add(options);
+      return _ok({'total': 0, 'items': <Object>[]});
+    });
+
+    await repository.toPurchase(
+      supplierId: 12,
+      noSupplier: true,
+      skip: 0,
+      limit: 20,
+    );
+
+    expect(requests.single.queryParameters, {
+      'no_supplier': true,
+      'skip': 0,
+      'limit': 20,
+    });
+  });
+
   test('createFromGroup sends the supplier and the facility', () async {
     Object? sent;
     final repository = _repositoryWith((options) async {
@@ -508,7 +634,12 @@ void main() {
       return _ok(
         _orderJson(
           skipped: [
-            {'purchase_request_detail': 1, 'reason': 'x'},
+            {
+              'purchase_request_detail': 1,
+              'code': 'purchase_order.skipped_on_live_order',
+              'reason': 'x',
+              'params': {'purchase_order_id': 77},
+            },
           ],
         ),
       );
@@ -520,7 +651,9 @@ void main() {
     );
 
     expect(_decoded(sent), {'supplier': 12, 'facility': 2});
-    expect(order.skippedCount, 1);
+    expect(order.skipped, [
+      (reason: SkippedLineReason.onLiveOrder, orderId: 77),
+    ]);
   });
 
   test(
@@ -549,6 +682,31 @@ void main() {
       expect(receipt.sentAt, DateTime(2026, 11, 27, 10, 15));
     },
   );
+
+  test('emailQuotation posts to the quotation route with the same body '
+      '(ui#310)', () async {
+    final requests = <RequestOptions>[];
+    final repository = _repositoryWith((options) async {
+      requests.add(options);
+      return _ok({
+        'recipients': ['a@x.mx'],
+        'sent_at': '2026-11-28T10:15:00',
+      });
+    });
+
+    final receipt = await repository.emailQuotation(
+      310,
+      recipients: ['a@x.mx'],
+      message: 'Precios',
+    );
+
+    expect(requests.single.path, '/api/v1/purchase-orders/310/quotation/email');
+    expect(_decoded(requests.single.data), {
+      'to': ['a@x.mx'],
+      'message': 'Precios',
+    });
+    expect(receipt.recipients, ['a@x.mx']);
+  });
 
   test('a refusal becomes an AppError carrying its code', () async {
     final repository = _repositoryWith(

@@ -332,7 +332,7 @@ No checkbox column, no ✓ column and no bulk button; the queue is look-only (FR
 ```
 
 - Enviar: a resubmission says "Volverá a aprobación con el folio 569." instead (US4 #1). It repeats the minimum warnings (FR-013, FR-016).
-- Rechazar: `maxLength` 500, the button disabled while the trimmed reason is empty (FR-022). The note doesn't promise the requester will see the reason (mbe-api#352).
+- Rechazar: `maxLength` 500, the button disabled while the trimmed reason is empty (FR-022). The reason shows afterwards on the request as "Último rechazo" (mbe-api#352).
 - Every dialog disables both buttons while submitting, and a lost connection reloads the request or queue behind it, as in 062.
 
 ---

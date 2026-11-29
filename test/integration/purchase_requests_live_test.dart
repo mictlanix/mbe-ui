@@ -542,12 +542,19 @@ void main() {
             expect(rej.status, PurchaseRequestStatus.draft);
             expect(rej.serial, serial);
             expect(rej.approverId, isNull);
+            // The reason comes back on the request (mbe-api#352) and stays
+            // through the resubmit, on the request and on its queue row.
+            expect(rej.lastRejection?.reason, '$tag reason');
             final again = await requests.submit(r3!.id);
             expect(again.status, PurchaseRequestStatus.submitted);
             expect(again.serial, serial);
+            expect(again.lastRejection?.reason, '$tag reason');
             final queue = await requests.approvalQueue(skip: 0, limit: 100);
-            expect(queue.items.any((s) => s.id == r3!.id), isTrue);
-            return '#${r3!.id} folio $serial kept';
+            final row = queue.items.where((s) => s.id == r3!.id).singleOrNull;
+            expect(row, isNotNull);
+            expect(row!.lastRejection?.reason, '$tag reason');
+            return '#${r3!.id} folio $serial kept, rejection '
+                '${again.lastRejection}';
           });
 
           await step('reject a draft: not_submitted', () async {
