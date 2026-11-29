@@ -3,7 +3,7 @@
   "specName": "Accounts Receivable (Cuentas por cobrar)",
   "branch": "083-accounts-receivable",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -333,8 +333,80 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-11-29T16:12:39.849Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-29T17:26:11.631Z"
     }
   ],
   "telemetryInstanceId": "d6543ed6-25a6-4097-8f47-a3c1d4c7c14b",
-  "currentTask": "T034"
+  "currentTask": null,
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    },
+    {
+      "note": "T034 open by design: the statement PDF is fetched as raw bytes until mbe-api#364 declares the route as a PDF; switch to the generated method then",
+      "kind": "follow-up"
+    },
+    {
+      "note": "Manual checks not run (writes on the shared tenant, a real email send, printing, a by-hand scoped pass): mbe-ui#324. The local mbe-api database was unreachable, so local runs are deferred",
+      "kind": "follow-up"
+    },
+    {
+      "note": "The live repository test passed 13/13 against the test tenant on 2026-11-29 before the merge (PR #325). The rerun recorded here at completion failed only because the test server could not be reached (connection timeout; its database was down), not because of a code fault. Rerun it once the server is back, with the #324 checks.",
+      "kind": "environment"
+    }
+  ],
+  "verified": [
+    {
+      "what": "full flutter test without .env defines",
+      "result": "8354 passed, 89 skipped, 8 failed; all 8 also fail with the branch changes stashed (6 goldens mbe-ui#209, POS screenshot, auth_flow_test scenario 2)"
+    },
+    {
+      "what": "macOS walkthrough integration_test/accounts_receivable_quickstart_test.dart, read-only",
+      "result": "6/6 passed against the test tenant"
+    },
+    {
+      "what": "largest text, desktop and phone",
+      "result": "8/8 passed (receivables_large_text_test.dart)"
+    },
+    {
+      "what": "flutter analyze",
+      "command": "flutter analyze",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.5,
+      "result": "Analyzing mbe-ui...                                              · No issues found! (ran in 5.3s)",
+      "commit": "0c9efd34",
+      "tree": "1cdb473b959a88afbdf91f20d0bae53ce5384ffb"
+    },
+    {
+      "what": "083 unit and widget suites (accounts, core/email, core/documents, errors, navigation, router)",
+      "command": "flutter test test/unit/features/accounts test/widget/features/accounts test/unit/core/email test/widget/core/email test/unit/core/documents test/unit/core/errors test/unit/core/navigation test/unit/app/router",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 23.0,
+      "result": "[BrandConfig] BRAND_ID= BRAND_DISPLAY_NAME=Mictlanix Business Essentials BRAND_WELCOME_ASSET=null BRAND_SEED_COLOR= BRAND_LOCKUP_ASSET=assets/brand/login_lockup.png BRAND_MARK_ASSET=assets/brand/nav_lockup.png · [FormattingSettings] DATE_FORMAT=yyyy-MM-dd DATE_TIME_FORMAT=yyyy-MM-dd HH:mm CURRENCY_SYMBOL=$ CURRENCY_CODE=MXN CURRENCY_DECIMAL_DIGITS=2 PERCENT_DECIMAL_DIGITS=2 QUANTITY_DECIMAL_DIGITS=0 · 00:20 +858: All tests passed!",
+      "commit": "0c9efd34",
+      "tree": "1cdb473b959a88afbdf91f20d0bae53ce5384ffb"
+    },
+    {
+      "what": "live repository test, read-only, test tenant",
+      "command": "flutter test test/integration/accounts_receivable_live_test.dart --dart-define-from-file=.env.settings --dart-define-from-file=.env",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 77.2,
+      "result": "01:15 +0 -1: Some tests failed. · Failing tests: ·   /Users/augusto/development/repos/mictlanix/mbe-ui/test/integration/accounts_receivable_live_test.dart: (setUpAll)",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "0c9efd34",
+      "tree": "1cdb473b959a88afbdf91f20d0bae53ce5384ffb"
+    }
+  ]
 }
