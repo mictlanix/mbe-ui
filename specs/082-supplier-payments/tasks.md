@@ -226,7 +226,7 @@ FR-001 through FR-019 each have code and tests (see the coverage table above). S
 
 **What ran**
 - `flutter analyze`: clean. `dart format` on the 58 changed files: no change.
-- Full `flutter test` without the `.env` defines: 8,072 pass. The 7 failures are all goldens of core widgets this branch doesn't touch (DataTableView, DateRangeFilterChip, label picker, brand header, Casa Maestra logo). That is the known golden drift on this machine's Flutter version; goldens are checked in CI only (mbe-ui#209).
+- Full `flutter test` without the `.env` defines: 8,079 pass, 88 skipped. The 7 failures are all goldens of core widgets this branch doesn't touch (DataTableView, DateRangeFilterChip, label picker, brand header, Casa Maestra logo). That is the known golden drift on this machine's Flutter version; goldens are checked in CI only (mbe-ui#209).
 - Live repository test, read-only (T036): every step passes. The dev tenant has only the 5 legacy payments and **no balance cutoff**.
 - Device walkthrough on macOS, read-only (T037): steps 1, 2, 2b and 10 pass.
 - The largest-text test (T038) found a real overflow on a phone, the orders block's header row, fixed with a `Wrap`.
