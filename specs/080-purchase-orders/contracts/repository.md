@@ -5,18 +5,19 @@ Interface in `lib/features/purchases/domain/repositories/purchase_order_reposito
 | Method | Endpoint | Right (server) | Returns |
 |---|---|---|---|
 | `list(PurchaseOrdersFilter, {skip, limit})` | `GET /purchase-orders` (`all`, `status`, `supplier`, `creator`, `id`, `from`, `to`) | read 20 | `PurchaseOrderPage` |
-| `get(id)` | `GET /purchase-orders/{id}` | read 20 | `PurchaseOrder` (no receipts until mbe-api#355) |
+| `get(id)` | `GET /purchase-orders/{id}` | read 20 | `PurchaseOrder` (with every receipt, mbe-api#355) |
 | `create({supplierId, estimatedReceiptDate?, comment?})` | `POST /purchase-orders` | create 20 | `PurchaseOrder` |
 | `updateHeader(id, {supplierId?, estimatedReceiptDate?, clearDate, comment?, clearComment})` | `PUT /purchase-orders/{id}` | update 20 | `PurchaseOrder` |
 | `addLine(id, {productId, quantity})` | `POST /purchase-orders/{id}/lines` | update 20 | `PurchaseOrder` |
 | `updateLine(id, lineId, {quantity?, warehouseId?, price?, taxRate?})` | `PUT /purchase-orders/{id}/lines/{lineId}` | update 20 | `PurchaseOrder` |
 | `removeLine(id, lineId)` | `DELETE /purchase-orders/{id}/lines/{lineId}` | update 20 | `PurchaseOrder` |
-| `addRequestLines(id, {requestId})` | `POST /purchase-orders/{id}/request-lines` | update 20 | `PurchaseOrder` (with `skippedCount`) |
+| `addRequestLines(id, {requestId})` | `POST /purchase-orders/{id}/request-lines` | update 20 | `PurchaseOrder` (with `skipped` and `supplierMismatches`) |
 | `confirm(id)` | `POST /purchase-orders/{id}/confirm` | update 20 | `PurchaseOrder` (with `receipts`) |
 | `cancel(id)` | `POST /purchase-orders/{id}/cancel` | delete 20 | `PurchaseOrder` |
-| `toPurchase({facilityId?})` | `GET /purchase-orders/to-purchase` | read 20 | `List<ToPurchaseGroup>` |
-| `createFromGroup({supplierId, facilityId})` | `POST /purchase-orders/to-purchase` | create 20 | `PurchaseOrder` (with `skippedCount`) |
+| `toPurchase({facilityId?, supplierId?, noSupplier, search?, skip, limit})` | `GET /purchase-orders/to-purchase` | read 20 | `ToPurchasePage` (mbe-api#354) |
+| `createFromGroup({supplierId, facilityId})` | `POST /purchase-orders/to-purchase` | create 20 | `PurchaseOrder` (with `skipped`) |
 | `email(id, {recipients, message?})` | `POST /purchase-orders/{id}/email` (`to` 1–10, `message` ≤ 1000) | update 20 | `OrderEmailReceipt` |
+| `emailQuotation(id, {recipients, message?})` | `POST /purchase-orders/{id}/quotation/email` (same body) | update 20 | `OrderEmailReceipt` (FR-032) |
 
 Printing does not go through this repository: `DocumentKind.purchaseOrder` in `lib/core/documents/` calls `GET /purchase-orders/{id}/document` (research R13).
 

@@ -578,6 +578,7 @@ class InventoryReceiptsApi {
   /// Parameters:
   /// * [status]
   /// * [warehouse]
+  /// * [purchaseOrder]
   /// * [skip]
   /// * [limit]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -593,6 +594,7 @@ class InventoryReceiptsApi {
   listInventoryReceiptsApiV1InventoryReceiptsGet({
     String? status,
     int? warehouse,
+    int? purchaseOrder,
     int? skip = 0,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -626,6 +628,12 @@ class InventoryReceiptsApi {
         r'warehouse': encodeQueryParameter(
           _serializers,
           warehouse,
+          const FullType(int),
+        ),
+      if (purchaseOrder != null)
+        r'purchase_order': encodeQueryParameter(
+          _serializers,
+          purchaseOrder,
           const FullType(int),
         ),
       if (skip != null)

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:mbe_api_client/src/model/document_status.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -15,6 +16,7 @@ part 'generated_receipt.g.dart';
 /// * [warehouse]
 /// * [facility]
 /// * [lineCount]
+/// * [status]
 @BuiltValue()
 abstract class GeneratedReceipt
     implements Built<GeneratedReceipt, GeneratedReceiptBuilder> {
@@ -29,6 +31,10 @@ abstract class GeneratedReceipt
 
   @BuiltValueField(wireName: r'line_count')
   int get lineCount;
+
+  @BuiltValueField(wireName: r'status')
+  DocumentStatus get status;
+  // enum statusEnum {  draft,  completed,  paid,  cancelled,  };
 
   GeneratedReceipt._();
 
@@ -75,6 +81,11 @@ class _$GeneratedReceiptSerializer
     yield serializers.serialize(
       object.lineCount,
       specifiedType: const FullType(int),
+    );
+    yield r'status';
+    yield serializers.serialize(
+      object.status,
+      specifiedType: const FullType(DocumentStatus),
     );
   }
 
@@ -126,6 +137,15 @@ class _$GeneratedReceiptSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.lineCount = valueDes;
+          break;
+        case r'status':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(DocumentStatus),
+                  )
+                  as DocumentStatus;
+          result.status = valueDes;
           break;
         default:
           unhandled.add(key);

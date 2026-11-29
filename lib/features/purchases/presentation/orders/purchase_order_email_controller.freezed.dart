@@ -18,9 +18,9 @@ mixin _$PurchaseOrderEmailState {
 /// Supplier contacts first, then typed addresses.
  List<RecipientChip> get chips;/// The [RecipientChip.key]s the order will go to.
  Set<String> get selected; String get message; EmailSuggestions get suggestions; bool get sending; PurchaseOrderEmailFailure? get failure;/// The error behind [failure], for the banner.
- AppError? get failureError;/// Latches on `purchase_order.not_confirmed`, so closing the dialog tells
-/// the detail screen to reload.
- bool get sawNotConfirmed;
+ AppError? get failureError;/// Latches on `purchase_order.not_confirmed` or `purchase_order.not_draft`,
+/// so closing the dialog tells the detail screen to reload.
+ bool get sawStale;
 /// Create a copy of PurchaseOrderEmailState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +32,20 @@ $PurchaseOrderEmailStateCopyWith<PurchaseOrderEmailState> get copyWith => _$Purc
 @override
 bool operator ==(Object other) {
   final _this = this as PurchaseOrderEmailState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderEmailState&&const DeepCollectionEquality().equals(other.chips, _this.chips)&&const DeepCollectionEquality().equals(other.selected, _this.selected)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.suggestions, _this.suggestions) || other.suggestions == _this.suggestions)&&(identical(other.sending, _this.sending) || other.sending == _this.sending)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.failureError, _this.failureError) || other.failureError == _this.failureError)&&(identical(other.sawNotConfirmed, _this.sawNotConfirmed) || other.sawNotConfirmed == _this.sawNotConfirmed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderEmailState&&const DeepCollectionEquality().equals(other.chips, _this.chips)&&const DeepCollectionEquality().equals(other.selected, _this.selected)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.suggestions, _this.suggestions) || other.suggestions == _this.suggestions)&&(identical(other.sending, _this.sending) || other.sending == _this.sending)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.failureError, _this.failureError) || other.failureError == _this.failureError)&&(identical(other.sawStale, _this.sawStale) || other.sawStale == _this.sawStale));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PurchaseOrderEmailState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.chips),const DeepCollectionEquality().hash(_this.selected),_this.message,_this.suggestions,_this.sending,_this.failure,_this.failureError,_this.sawNotConfirmed);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.chips),const DeepCollectionEquality().hash(_this.selected),_this.message,_this.suggestions,_this.sending,_this.failure,_this.failureError,_this.sawStale);
 }
 
 @override
 String toString() {
   final _this = this as PurchaseOrderEmailState;
-  return 'PurchaseOrderEmailState(chips: ${_this.chips}, selected: ${_this.selected}, message: ${_this.message}, suggestions: ${_this.suggestions}, sending: ${_this.sending}, failure: ${_this.failure}, failureError: ${_this.failureError}, sawNotConfirmed: ${_this.sawNotConfirmed})';
+  return 'PurchaseOrderEmailState(chips: ${_this.chips}, selected: ${_this.selected}, message: ${_this.message}, suggestions: ${_this.suggestions}, sending: ${_this.sending}, failure: ${_this.failure}, failureError: ${_this.failureError}, sawStale: ${_this.sawStale})';
 }
 
 
@@ -56,7 +56,7 @@ abstract mixin class $PurchaseOrderEmailStateCopyWith<$Res>  {
   factory $PurchaseOrderEmailStateCopyWith(PurchaseOrderEmailState value, $Res Function(PurchaseOrderEmailState) _then) = _$PurchaseOrderEmailStateCopyWithImpl;
 @useResult
 $Res call({
- List<RecipientChip> chips, Set<String> selected, String message, EmailSuggestions suggestions, bool sending, PurchaseOrderEmailFailure? failure, AppError? failureError, bool sawNotConfirmed
+ List<RecipientChip> chips, Set<String> selected, String message, EmailSuggestions suggestions, bool sending, PurchaseOrderEmailFailure? failure, AppError? failureError, bool sawStale
 });
 
 
@@ -73,7 +73,7 @@ class _$PurchaseOrderEmailStateCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderEmailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? chips = null,Object? selected = null,Object? message = null,Object? suggestions = null,Object? sending = null,Object? failure = freezed,Object? failureError = freezed,Object? sawNotConfirmed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? chips = null,Object? selected = null,Object? message = null,Object? suggestions = null,Object? sending = null,Object? failure = freezed,Object? failureError = freezed,Object? sawStale = null,}) {
   return _then(PurchaseOrderEmailState(
 chips: null == chips ? _self.chips : chips // ignore: cast_nullable_to_non_nullable
 as List<RecipientChip>,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
@@ -82,7 +82,7 @@ as String,suggestions: null == suggestions ? _self.suggestions : suggestions // 
 as EmailSuggestions,sending: null == sending ? _self.sending : sending // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PurchaseOrderEmailFailure?,failureError: freezed == failureError ? _self.failureError : failureError // ignore: cast_nullable_to_non_nullable
-as AppError?,sawNotConfirmed: null == sawNotConfirmed ? _self.sawNotConfirmed : sawNotConfirmed // ignore: cast_nullable_to_non_nullable
+as AppError?,sawStale: null == sawStale ? _self.sawStale : sawStale // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -180,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawNotConfirmed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawStale)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PurchaseOrderEmailState() when $default != null:
-return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawNotConfirmed);case _:
+return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawStale);case _:
   return orElse();
 
 }
@@ -201,10 +201,10 @@ return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawNotConfirmed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawStale)  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrderEmailState():
-return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawNotConfirmed);case _:
+return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawStale);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -221,10 +221,10 @@ return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawNotConfirmed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<RecipientChip> chips,  Set<String> selected,  String message,  EmailSuggestions suggestions,  bool sending,  PurchaseOrderEmailFailure? failure,  AppError? failureError,  bool sawStale)?  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrderEmailState() when $default != null:
-return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawNotConfirmed);case _:
+return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that.sending,_that.failure,_that.failureError,_that.sawStale);case _:
   return null;
 
 }
@@ -236,7 +236,7 @@ return $default(_that.chips,_that.selected,_that.message,_that.suggestions,_that
 
 
 class _PurchaseOrderEmailState extends PurchaseOrderEmailState {
-  const _PurchaseOrderEmailState({ List<RecipientChip> chips = const <RecipientChip>[],  Set<String> selected = const <String>{}, this.message = '', this.suggestions = EmailSuggestions.none, this.sending = false, this.failure, this.failureError, this.sawNotConfirmed = false}): _chips = chips,_selected = selected,super._();
+  const _PurchaseOrderEmailState({ List<RecipientChip> chips = const <RecipientChip>[],  Set<String> selected = const <String>{}, this.message = '', this.suggestions = EmailSuggestions.none, this.sending = false, this.failure, this.failureError, this.sawStale = false}): _chips = chips,_selected = selected,super._();
   
 
 /// Supplier contacts first, then typed addresses.
@@ -263,9 +263,9 @@ class _PurchaseOrderEmailState extends PurchaseOrderEmailState {
 @override final  PurchaseOrderEmailFailure? failure;
 /// The error behind [failure], for the banner.
 @override final  AppError? failureError;
-/// Latches on `purchase_order.not_confirmed`, so closing the dialog tells
-/// the detail screen to reload.
-@override@JsonKey() final  bool sawNotConfirmed;
+/// Latches on `purchase_order.not_confirmed` or `purchase_order.not_draft`,
+/// so closing the dialog tells the detail screen to reload.
+@override@JsonKey() final  bool sawStale;
 
 /// Create a copy of PurchaseOrderEmailState
 /// with the given fields replaced by the non-null parameter values.
@@ -277,18 +277,18 @@ _$PurchaseOrderEmailStateCopyWith<_PurchaseOrderEmailState> get copyWith => __$P
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderEmailState&&const DeepCollectionEquality().equals(other.chips, _chips)&&const DeepCollectionEquality().equals(other.selected, _selected)&&(identical(other.message, message) || other.message == message)&&(identical(other.suggestions, suggestions) || other.suggestions == suggestions)&&(identical(other.sending, sending) || other.sending == sending)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureError, failureError) || other.failureError == failureError)&&(identical(other.sawNotConfirmed, sawNotConfirmed) || other.sawNotConfirmed == sawNotConfirmed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderEmailState&&const DeepCollectionEquality().equals(other.chips, _chips)&&const DeepCollectionEquality().equals(other.selected, _selected)&&(identical(other.message, message) || other.message == message)&&(identical(other.suggestions, suggestions) || other.suggestions == suggestions)&&(identical(other.sending, sending) || other.sending == sending)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureError, failureError) || other.failureError == failureError)&&(identical(other.sawStale, sawStale) || other.sawStale == sawStale));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_chips),const DeepCollectionEquality().hash(_selected),message,suggestions,sending,failure,failureError,sawNotConfirmed);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_chips),const DeepCollectionEquality().hash(_selected),message,suggestions,sending,failure,failureError,sawStale);
 }
 
 @override
 String toString() {
-    return 'PurchaseOrderEmailState(chips: $chips, selected: $selected, message: $message, suggestions: $suggestions, sending: $sending, failure: $failure, failureError: $failureError, sawNotConfirmed: $sawNotConfirmed)';
+    return 'PurchaseOrderEmailState(chips: $chips, selected: $selected, message: $message, suggestions: $suggestions, sending: $sending, failure: $failure, failureError: $failureError, sawStale: $sawStale)';
 }
 
 
@@ -299,7 +299,7 @@ abstract mixin class _$PurchaseOrderEmailStateCopyWith<$Res> implements $Purchas
   factory _$PurchaseOrderEmailStateCopyWith(_PurchaseOrderEmailState value, $Res Function(_PurchaseOrderEmailState) _then) = __$PurchaseOrderEmailStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<RecipientChip> chips, Set<String> selected, String message, EmailSuggestions suggestions, bool sending, PurchaseOrderEmailFailure? failure, AppError? failureError, bool sawNotConfirmed
+ List<RecipientChip> chips, Set<String> selected, String message, EmailSuggestions suggestions, bool sending, PurchaseOrderEmailFailure? failure, AppError? failureError, bool sawStale
 });
 
 
@@ -316,7 +316,7 @@ class __$PurchaseOrderEmailStateCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderEmailState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? chips = null,Object? selected = null,Object? message = null,Object? suggestions = null,Object? sending = null,Object? failure = freezed,Object? failureError = freezed,Object? sawNotConfirmed = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? chips = null,Object? selected = null,Object? message = null,Object? suggestions = null,Object? sending = null,Object? failure = freezed,Object? failureError = freezed,Object? sawStale = null,}) {
   return _then(_PurchaseOrderEmailState(
 chips: null == chips ? _self._chips : chips // ignore: cast_nullable_to_non_nullable
 as List<RecipientChip>,selected: null == selected ? _self._selected : selected // ignore: cast_nullable_to_non_nullable
@@ -325,7 +325,7 @@ as String,suggestions: null == suggestions ? _self.suggestions : suggestions // 
 as EmailSuggestions,sending: null == sending ? _self.sending : sending // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PurchaseOrderEmailFailure?,failureError: freezed == failureError ? _self.failureError : failureError // ignore: cast_nullable_to_non_nullable
-as AppError?,sawNotConfirmed: null == sawNotConfirmed ? _self.sawNotConfirmed : sawNotConfirmed // ignore: cast_nullable_to_non_nullable
+as AppError?,sawStale: null == sawStale ? _self.sawStale : sawStale // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

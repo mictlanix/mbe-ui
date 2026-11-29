@@ -613,6 +613,9 @@ class ErrorCode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'purchase_order.not_confirmed')
   static const ErrorCode purchaseOrderPeriodNotConfirmed =
       _$purchaseOrderPeriodNotConfirmed;
+  @BuiltValueEnumConst(wireName: r'purchase_order.not_draft')
+  static const ErrorCode purchaseOrderPeriodNotDraft =
+      _$purchaseOrderPeriodNotDraft;
   @BuiltValueEnumConst(wireName: r'purchase_order.nothing_pending')
   static const ErrorCode purchaseOrderPeriodNothingPending =
       _$purchaseOrderPeriodNothingPending;
@@ -622,6 +625,24 @@ class ErrorCode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'purchase_order.request_not_approved')
   static const ErrorCode purchaseOrderPeriodRequestNotApproved =
       _$purchaseOrderPeriodRequestNotApproved;
+  @BuiltValueEnumConst(wireName: r'purchase_order.product_without_cost')
+  static const ErrorCode purchaseOrderPeriodProductWithoutCost =
+      _$purchaseOrderPeriodProductWithoutCost;
+  @BuiltValueEnumConst(wireName: r'purchase_order.skipped_not_marked')
+  static const ErrorCode purchaseOrderPeriodSkippedNotMarked =
+      _$purchaseOrderPeriodSkippedNotMarked;
+  @BuiltValueEnumConst(wireName: r'purchase_order.skipped_on_live_order')
+  static const ErrorCode purchaseOrderPeriodSkippedOnLiveOrder =
+      _$purchaseOrderPeriodSkippedOnLiveOrder;
+  @BuiltValueEnumConst(wireName: r'purchase_order.skipped_request_not_approved')
+  static const ErrorCode purchaseOrderPeriodSkippedRequestNotApproved =
+      _$purchaseOrderPeriodSkippedRequestNotApproved;
+  @BuiltValueEnumConst(wireName: r'purchase_order.supplier_mismatch')
+  static const ErrorCode purchaseOrderPeriodSupplierMismatch =
+      _$purchaseOrderPeriodSupplierMismatch;
+  @BuiltValueEnumConst(wireName: r'purchase_order.zero_price')
+  static const ErrorCode purchaseOrderPeriodZeroPrice =
+      _$purchaseOrderPeriodZeroPrice;
   @BuiltValueEnumConst(wireName: r'purchase_request.already_cancelled')
   static const ErrorCode purchaseRequestPeriodAlreadyCancelled =
       _$purchaseRequestPeriodAlreadyCancelled;

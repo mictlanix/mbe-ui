@@ -1,4 +1,5 @@
 import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
 import 'package:built_value/serializer.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
@@ -214,14 +215,31 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   );
 
   @override
-  Future<List<ToPurchaseGroup>> toPurchase({int? facilityId}) async {
+  Future<ToPurchasePage> toPurchase({
+    int? facilityId,
+    int? supplierId,
+    bool noSupplier = false,
+    String? search,
+    required int skip,
+    required int limit,
+  }) async {
     try {
       final result =
           (await _api.toPurchaseBySupplierApiV1PurchaseOrdersToPurchaseGet(
             facility: facilityId,
+            supplier: noSupplier ? null : supplierId,
+            noSupplier: noSupplier ? true : null,
+            q: search,
+            skip: skip,
+            limit: limit,
           )).data;
       if (result == null) throw const AppError.server();
-      return result.groups.map(_group).toList();
+      return ToPurchasePage(
+        items: result.items.map(_group).toList(),
+        total: result.total,
+        pageIndex: skip ~/ limit,
+        pageSize: limit,
+      );
     } on DioException catch (e) {
       throw _toAppError(e);
     }
@@ -245,16 +263,39 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
     int id, {
     required List<String> recipients,
     String? message,
-  }) async {
+  }) => _emailed(
+    () => _api.emailPurchaseOrderApiV1PurchaseOrdersOrderIdEmailPost(
+      orderId: id,
+      purchaseOrderEmailRequest: _emailRequest(recipients, message),
+    ),
+  );
+
+  @override
+  Future<OrderEmailReceipt> emailQuotation(
+    int id, {
+    required List<String> recipients,
+    String? message,
+  }) => _emailed(
+    () => _api
+        .emailPurchaseOrderQuotationApiV1PurchaseOrdersOrderIdQuotationEmailPost(
+          orderId: id,
+          purchaseOrderEmailRequest: _emailRequest(recipients, message),
+        ),
+  );
+
+  api.PurchaseOrderEmailRequest _emailRequest(
+    List<String> recipients,
+    String? message,
+  ) => api.PurchaseOrderEmailRequest((b) {
+    b.to = ListBuilder(recipients);
+    b.message = message;
+  });
+
+  Future<OrderEmailReceipt> _emailed(
+    Future<Response<api.QuoteEmailResponse>> Function() call,
+  ) async {
     try {
-      final result =
-          (await _api.emailPurchaseOrderApiV1PurchaseOrdersOrderIdEmailPost(
-            orderId: id,
-            purchaseOrderEmailRequest: api.PurchaseOrderEmailRequest((b) {
-              b.to = ListBuilder(recipients);
-              b.message = message;
-            }),
-          )).data;
+      final result = (await call()).data;
       if (result == null) throw const AppError.server();
       return OrderEmailReceipt(
         recipients: result.recipients.toList(),
@@ -322,8 +363,8 @@ PurchaseOrderSummary _summary(api.PurchaseOrderSummary s) =>
       total: _decimal(s.total),
     );
 
-/// The server's `warnings` are English text with no code and are dropped;
-/// `skipped` is kept as a count (research R10).
+/// Of the coded `warnings`, only the supplier mismatches are kept: price 0
+/// is computed from the lines (research R10, mictlanix/mbe-api#353).
 PurchaseOrder _toOrder(api.PurchaseOrderResponse r) => PurchaseOrder(
   id: r.purchaseOrderId,
   status: _status(r.status),
@@ -340,9 +381,44 @@ PurchaseOrder _toOrder(api.PurchaseOrderResponse r) => PurchaseOrder(
   tax: _decimal(r.tax),
   total: _decimal(r.total),
   lines: r.lines?.map(_line).toList() ?? [],
-  skippedCount: r.skipped?.length ?? 0,
+  skipped: r.skipped?.map(_skipped).toList() ?? [],
+  supplierMismatches: [
+    for (final w in r.warnings ?? <api.WarningPart>[])
+      if (w.code == api.ErrorCode.purchaseOrderPeriodSupplierMismatch)
+        _mismatch(w),
+  ],
   receipts: r.receipts?.map(_receipt).toList() ?? [],
 );
+
+SkippedRequestLine _skipped(api.SkippedLine s) => (
+  reason: switch (s.code) {
+    api.ErrorCode.purchaseOrderPeriodSkippedOnLiveOrder =>
+      SkippedLineReason.onLiveOrder,
+    api.ErrorCode.purchaseOrderPeriodSkippedRequestNotApproved =>
+      SkippedLineReason.requestNotApproved,
+    api.ErrorCode.purchaseOrderPeriodSkippedNotMarked =>
+      SkippedLineReason.notMarked,
+    _ => SkippedLineReason.other,
+  },
+  orderId: _intParam(s.params, 'purchase_order_id'),
+);
+
+SupplierMismatch _mismatch(api.WarningPart w) => (
+  productCode:
+      _stringParam(w.params, 'product_code') ??
+      '${_intParam(w.params, 'product_id') ?? ''}',
+  productSupplierName: _stringParam(w.params, 'product_supplier_name'),
+);
+
+int? _intParam(BuiltMap<String, JsonObject?> params, String key) {
+  final value = params[key]?.value;
+  return value is int ? value : int.tryParse('${value ?? ''}');
+}
+
+String? _stringParam(BuiltMap<String, JsonObject?> params, String key) {
+  final value = params[key]?.value;
+  return value is String ? value : null;
+}
 
 PurchaseOrderLine _line(api.PurchaseOrderLine l) => PurchaseOrderLine(
   id: l.purchaseOrderDetailId,
@@ -369,6 +445,7 @@ OrderReceipt _receipt(api.GeneratedReceipt r) => OrderReceipt(
   warehouseId: r.warehouse,
   facilityId: r.facility,
   lineCount: r.lineCount,
+  status: _status(r.status),
 );
 
 ToPurchaseGroup _group(api.ToPurchaseGroup g) => ToPurchaseGroup(

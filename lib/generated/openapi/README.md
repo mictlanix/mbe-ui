@@ -363,11 +363,13 @@ Class | Method | HTTP request | Description
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**createPurchaseOrderApiV1PurchaseOrdersPost**](doc/PurchaseOrdersApi.md#createpurchaseorderapiv1purchaseorderspost) | **POST** /api/v1/purchase-orders | Create Purchase Order
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**createPurchaseOrderFromGroupApiV1PurchaseOrdersToPurchasePost**](doc/PurchaseOrdersApi.md#createpurchaseorderfromgroupapiv1purchaseorderstopurchasepost) | **POST** /api/v1/purchase-orders/to-purchase | Create Purchase Order From Group
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**emailPurchaseOrderApiV1PurchaseOrdersOrderIdEmailPost**](doc/PurchaseOrdersApi.md#emailpurchaseorderapiv1purchaseordersorderidemailpost) | **POST** /api/v1/purchase-orders/{order_id}/email | Email Purchase Order
+[*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**emailPurchaseOrderQuotationApiV1PurchaseOrdersOrderIdQuotationEmailPost**](doc/PurchaseOrdersApi.md#emailpurchaseorderquotationapiv1purchaseordersorderidquotationemailpost) | **POST** /api/v1/purchase-orders/{order_id}/quotation/email | Email Purchase Order Quotation
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**getPurchaseOrderApiV1PurchaseOrdersOrderIdGet**](doc/PurchaseOrdersApi.md#getpurchaseorderapiv1purchaseordersorderidget) | **GET** /api/v1/purchase-orders/{order_id} | Get Purchase Order
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**getPurchaseOrderPaymentsApiV1PurchaseOrdersOrderIdPaymentsGet**](doc/PurchaseOrdersApi.md#getpurchaseorderpaymentsapiv1purchaseordersorderidpaymentsget) | **GET** /api/v1/purchase-orders/{order_id}/payments | Get Purchase Order Payments
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**listCostChangesApiV1PurchaseOrdersCostChangesGet**](doc/PurchaseOrdersApi.md#listcostchangesapiv1purchaseorderscostchangesget) | **GET** /api/v1/purchase-orders/cost-changes | List Cost Changes
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**listPurchaseOrdersApiV1PurchaseOrdersGet**](doc/PurchaseOrdersApi.md#listpurchaseordersapiv1purchaseordersget) | **GET** /api/v1/purchase-orders | List Purchase Orders
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**printPurchaseOrderDocumentApiV1PurchaseOrdersOrderIdDocumentGet**](doc/PurchaseOrdersApi.md#printpurchaseorderdocumentapiv1purchaseordersorderiddocumentget) | **GET** /api/v1/purchase-orders/{order_id}/document | Print Purchase Order Document
+[*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**printPurchaseOrderQuotationApiV1PurchaseOrdersOrderIdQuotationGet**](doc/PurchaseOrdersApi.md#printpurchaseorderquotationapiv1purchaseordersorderidquotationget) | **GET** /api/v1/purchase-orders/{order_id}/quotation | Print Purchase Order Quotation
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**removePurchaseOrderLineApiV1PurchaseOrdersOrderIdLinesLineIdDelete**](doc/PurchaseOrdersApi.md#removepurchaseorderlineapiv1purchaseordersorderidlineslineiddelete) | **DELETE** /api/v1/purchase-orders/{order_id}/lines/{line_id} | Remove Purchase Order Line
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**toPurchaseBySupplierApiV1PurchaseOrdersToPurchaseGet**](doc/PurchaseOrdersApi.md#topurchasebysupplierapiv1purchaseorderstopurchaseget) | **GET** /api/v1/purchase-orders/to-purchase | To Purchase By Supplier
 [*PurchaseOrdersApi*](doc/PurchaseOrdersApi.md) | [**updatePurchaseOrderApiV1PurchaseOrdersOrderIdPut**](doc/PurchaseOrdersApi.md#updatepurchaseorderapiv1purchaseordersorderidput) | **PUT** /api/v1/purchase-orders/{order_id} | Update Purchase Order
@@ -798,6 +800,7 @@ Class | Method | HTTP request | Description
  - [ListResponseTaxpayerCertificateResponse](doc/ListResponseTaxpayerCertificateResponse.md)
  - [ListResponseTaxpayerIssuerResponse](doc/ListResponseTaxpayerIssuerResponse.md)
  - [ListResponseTaxpayerRecipientResponse](doc/ListResponseTaxpayerRecipientResponse.md)
+ - [ListResponseToPurchaseGroup](doc/ListResponseToPurchaseGroup.md)
  - [ListResponseVehicleOperatorResponse](doc/ListResponseVehicleOperatorResponse.md)
  - [ListResponseVehicleResponse](doc/ListResponseVehicleResponse.md)
  - [ListResponseWarehouseResponse](doc/ListResponseWarehouseResponse.md)
@@ -965,7 +968,6 @@ Class | Method | HTTP request | Description
  - [ToPurchaseCreate](doc/ToPurchaseCreate.md)
  - [ToPurchaseGroup](doc/ToPurchaseGroup.md)
  - [ToPurchaseLine](doc/ToPurchaseLine.md)
- - [ToPurchaseResponse](doc/ToPurchaseResponse.md)
  - [ToPurchaseSet](doc/ToPurchaseSet.md)
  - [TokenResponse](doc/TokenResponse.md)
  - [TransferCreate](doc/TransferCreate.md)

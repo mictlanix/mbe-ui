@@ -106,9 +106,9 @@ Redrawn after `/speckit-analyze` (findings C1, C2): one toolbar "Crear orden" ov
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Filter row: `CatalogFilterBar` with no search (the endpoint has none); its actions slot holds the badged filters button (Sucursal facet, only with read on facilities), "Actualizar", and the filled "Crear orden" (create on 20, disabled until a group is selected) (FR-008, FR-031). Create stays a toolbar action (§VI).
+- Filter row: `CatalogFilterBar` with the product search (mbe-api#354); the badged filters button (Sucursal with read on facilities, Proveedor with "Sin proveedor"); its actions slot holds "Actualizar", and the filled "Crear orden" (create on 20, disabled until a group is selected) (FR-008, FR-031). Create stays a toolbar action (§VI).
 - Each group is an expandable card with a `Radio` for selection (supplier groups only), supplier (or "Sin proveedor"), facility, line count and estimated total (FR-007). Its lines are a `DataTableView`. A line without cost shows "sin costo" and counts 0 in the estimate (edge case).
-- Pagination: `CatalogPagination`, 20 groups per page over the loaded response, until mbe-api#354 pages on the server (§VI).
+- Pagination: 20 groups per page, paged by the server (mbe-api#354, §VI).
 - The screen reloads when it regains focus and after any create (FR-009).
 
 ### State: after Crear orden with lines left out

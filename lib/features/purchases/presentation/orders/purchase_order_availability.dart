@@ -84,6 +84,17 @@ class PurchaseOrderAvailability {
   /// Enviar por correo: update on 20, on a confirmed order (FR-027).
   bool get canEmail => _isConfirmed && _update;
 
+  /// Imprimir cotización: read on 20, on a draft (mbe-api#356, ui#310).
+  bool get canPrintQuotation =>
+      _isDraft && _can(SystemObject.purchasesOrders, AccessRight.read);
+
+  /// Enviar cotización: update on 20, on a draft (mbe-api#356, ui#310).
+  bool get canEmailQuotation => _isDraft && _update;
+
+  /// Both quotation actions are shown but disabled, with a tooltip, while
+  /// the draft has no lines: the server refuses it (`purchase_order.no_lines`).
+  bool get quotationNeedsLines => _isDraft && lineCount == 0;
+
   /// A receipt's "Abrir": read on 15.
   bool get canOpenReceipt =>
       _isConfirmed && _can(SystemObject.inventoryReceipts, AccessRight.read);

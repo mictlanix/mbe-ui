@@ -16,6 +16,7 @@ import 'package:mbe_ui/features/purchases/presentation/requests/purchase_request
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_requests_filter.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_requests_list_controller.dart';
 import 'package:mbe_ui/features/purchases/presentation/to_purchase/to_purchase_controller.dart';
+import 'package:mbe_ui/features/purchases/presentation/to_purchase/to_purchase_filter.dart';
 
 import 'purchase_request_fixtures.dart';
 
@@ -33,9 +34,14 @@ const _changesPending = {'cancel', 'markLine', 'approve', 'reject'};
 
 class _CountingToPurchase extends ToPurchaseController {
   @override
-  Future<List<ToPurchaseGroup>> build(int? facilityId) async {
+  Future<ToPurchasePage> build(ToPurchaseFilter filter) async {
     _toPurchaseBuilds++;
-    return const [];
+    return const ToPurchasePage(
+      items: [],
+      total: 0,
+      pageIndex: 0,
+      pageSize: 20,
+    );
   }
 }
 
@@ -99,7 +105,7 @@ void main() {
           queueFilter,
         ).overrideWith(_CountingQueue.new),
         toPurchaseControllerProvider(
-          null,
+          const ToPurchaseFilter(),
         ).overrideWith(_CountingToPurchase.new),
       ],
     );
@@ -111,8 +117,13 @@ void main() {
       (_, _) {},
     );
     container.listen(approvalQueueControllerProvider(queueFilter), (_, _) {});
-    container.listen(toPurchaseControllerProvider(null), (_, _) {});
-    await container.read(toPurchaseControllerProvider(null).future);
+    container.listen(
+      toPurchaseControllerProvider(const ToPurchaseFilter()),
+      (_, _) {},
+    );
+    await container.read(
+      toPurchaseControllerProvider(const ToPurchaseFilter()).future,
+    );
     await container.read(detail.future);
     await container.read(approvalQueueControllerProvider(queueFilter).future);
     await container.read(

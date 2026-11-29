@@ -122,10 +122,13 @@ void main() {
     expect(key('purchase_order_line_request_901'), findsOneWidget);
   });
 
-  testWidgets('says how many lines were left out', (tester) async {
+  testWidgets('says how many lines were left out, and why', (tester) async {
     addAnswers(
       () async => anOrder(
-        skippedCount: 2,
+        skipped: [
+          ...skippedOnOrder(2),
+          (reason: SkippedLineReason.notMarked, orderId: null),
+        ],
         lines: [anOrderLine(), anOrderLine(id: 901, requestId: 212)],
       ),
     );
@@ -141,7 +144,8 @@ void main() {
     expect(
       find.text(
         '${l10n.purchaseOrderAddRequestSnack(1)}'
-        '${l10n.purchaseOrderLeftOutSnack(2)}',
+        '${l10n.purchaseOrderLeftOutSnack(2)}'
+        '${l10n.purchaseOrderSkippedNotMarkedSnack(1)}',
       ),
       findsOneWidget,
     );

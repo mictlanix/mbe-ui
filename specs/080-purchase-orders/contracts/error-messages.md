@@ -28,8 +28,9 @@ The codes the purchase-order endpoints can return, read from mbe-api `app/servic
 | `purchase_order.already_cancelled` | 409 | La orden ya está cancelada. | The order is already cancelled. |
 | `purchase_order.confirmed_cannot_cancel` | 409 | Una orden confirmada no se puede cancelar. | A confirmed order cannot be cancelled. |
 | `purchase_order.not_confirmed` | 409 | Solo se puede imprimir o enviar una orden confirmada. | Only a confirmed order can be printed or emailed. |
+| `purchase_order.not_draft` | 409 | Solo se puede pedir cotización de una orden en borrador. | Only a draft order can be sent as a quotation request. |
 | `purchase_order.nothing_pending` | 409 | No hay partidas pendientes por comprar para ese proveedor y sucursal. | There are no pending lines to order for that supplier and facility. |
 | `purchase_order.nothing_to_add` | 409 | La solicitud no tiene partidas pendientes por comprar. | The request has no pending lines to order. |
 | `purchase_order.request_not_approved` | 409 | La solicitud no está aprobada. | The request is not approved. |
 
-None carries params the message needs. Stale-state codes (`already_cancelled`, `confirmed_cannot_cancel`, `not_confirmed`, `document.not_editable`, `lock.busy`) also make the detail re-fetch (research R17).
+None carries params the message needs. Stale-state codes (`already_cancelled`, `confirmed_cannot_cancel`, `not_confirmed`, `not_draft` (FR-032, from the quotation email), `document.not_editable`, `lock.busy`) also make the detail re-fetch (research R17).

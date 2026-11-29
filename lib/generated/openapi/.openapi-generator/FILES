@@ -316,6 +316,7 @@ doc/ListResponseSupplierResponse.md
 doc/ListResponseTaxpayerCertificateResponse.md
 doc/ListResponseTaxpayerIssuerResponse.md
 doc/ListResponseTaxpayerRecipientResponse.md
+doc/ListResponseToPurchaseGroup.md
 doc/ListResponseVehicleOperatorResponse.md
 doc/ListResponseVehicleResponse.md
 doc/ListResponseWarehouseResponse.md
@@ -499,7 +500,6 @@ doc/TaxpayerRecipientsApi.md
 doc/ToPurchaseCreate.md
 doc/ToPurchaseGroup.md
 doc/ToPurchaseLine.md
-doc/ToPurchaseResponse.md
 doc/ToPurchaseSet.md
 doc/TokenResponse.md
 doc/TransferCreate.md
@@ -882,6 +882,7 @@ lib/src/model/list_response_supplier_response.dart
 lib/src/model/list_response_taxpayer_certificate_response.dart
 lib/src/model/list_response_taxpayer_issuer_response.dart
 lib/src/model/list_response_taxpayer_recipient_response.dart
+lib/src/model/list_response_to_purchase_group.dart
 lib/src/model/list_response_vehicle_operator_response.dart
 lib/src/model/list_response_vehicle_response.dart
 lib/src/model/list_response_warehouse_response.dart
@@ -1049,7 +1050,6 @@ lib/src/model/taxpayer_recipient_update.dart
 lib/src/model/to_purchase_create.dart
 lib/src/model/to_purchase_group.dart
 lib/src/model/to_purchase_line.dart
-lib/src/model/to_purchase_response.dart
 lib/src/model/to_purchase_set.dart
 lib/src/model/token_response.dart
 lib/src/model/transfer_create.dart

@@ -44,6 +44,10 @@ enum PurchaseOrderEmailFailure {
   /// screen behind is out of date.
   notConfirmed,
 
+  /// `purchase_order.not_draft`: the order sent as a quotation is no longer a
+  /// draft, so the screen behind is out of date (mbe-api#356).
+  notDraft,
+
   /// `email.send_failed`: the mail server refused the message.
   sendFailed,
 
@@ -59,6 +63,8 @@ PurchaseOrderEmailFailure purchaseOrderEmailFailureOf(AppError error) =>
     switch (error.problem?.code) {
       api.ErrorCode.purchaseOrderPeriodNotConfirmed =>
         PurchaseOrderEmailFailure.notConfirmed,
+      api.ErrorCode.purchaseOrderPeriodNotDraft =>
+        PurchaseOrderEmailFailure.notDraft,
       api.ErrorCode.emailPeriodSendFailed =>
         PurchaseOrderEmailFailure.sendFailed,
       api.ErrorCode.emailPeriodNotConfigured =>
@@ -66,8 +72,9 @@ PurchaseOrderEmailFailure purchaseOrderEmailFailureOf(AppError error) =>
       _ => PurchaseOrderEmailFailure.other,
     };
 
-/// The email dialog's state (research R14). Scoped to one dialog instance:
-/// auto-disposed when it closes, so each opening starts empty.
+/// The email dialog's state (research R14), for the order or for its
+/// quotation. Scoped to one dialog instance: auto-disposed when it closes, so
+/// each opening starts empty.
 @freezed
 abstract class PurchaseOrderEmailState with _$PurchaseOrderEmailState {
   const PurchaseOrderEmailState._();
@@ -86,9 +93,9 @@ abstract class PurchaseOrderEmailState with _$PurchaseOrderEmailState {
     /// The error behind [failure], for the banner.
     AppError? failureError,
 
-    /// Latches on `purchase_order.not_confirmed`, so closing the dialog tells
-    /// the detail screen to reload.
-    @Default(false) bool sawNotConfirmed,
+    /// Latches on `purchase_order.not_confirmed` or `purchase_order.not_draft`,
+    /// so closing the dialog tells the detail screen to reload.
+    @Default(false) bool sawStale,
   }) = _PurchaseOrderEmailState;
 
   bool get atLimit => selected.length >= quoteEmailMaxRecipients;
@@ -106,10 +113,13 @@ abstract class PurchaseOrderEmailState with _$PurchaseOrderEmailState {
   ];
 }
 
+/// Sends order [orderId] by email; with [quotation], its "Solicitud de
+/// cotización" instead (a draft only, mbe-api#356).
 @riverpod
 class PurchaseOrderEmailController extends _$PurchaseOrderEmailController {
   @override
-  PurchaseOrderEmailState build(int orderId) => const PurchaseOrderEmailState();
+  PurchaseOrderEmailState build(int orderId, {bool quotation = false}) =>
+      const PurchaseOrderEmailState();
 
   /// Offers [supplierId]'s contacts that have an email, with read on
   /// Suppliers (SystemObject 3); nothing otherwise. A failure leaves the
@@ -205,31 +215,32 @@ class PurchaseOrderEmailController extends _$PurchaseOrderEmailController {
 
   void setMessage(String message) => state = state.copyWith(message: message);
 
-  /// Sends the order to the selected chips with the message (none when it
-  /// is blank). Returns the server's receipt, or `null` when nothing was
+  /// Sends the order, or its quotation, to the selected chips with the
+  /// message (none when it is blank). Returns the server's receipt, or `null` when nothing was
   /// sent: [PurchaseOrderEmailState.failureError] holds the refusal and the
   /// input is kept for a retry.
   Future<OrderEmailReceipt?> send() async {
     if (!state.canSend) return null;
     state = state.copyWith(sending: true, failure: null, failureError: null);
     final message = state.message.trim();
+    final repository = ref.read(purchaseOrderRepositoryProvider);
+    final send = quotation ? repository.emailQuotation : repository.email;
     try {
-      return await ref
-          .read(purchaseOrderRepositoryProvider)
-          .email(
-            orderId,
-            recipients: state.recipients,
-            message: message.isEmpty ? null : message,
-          );
+      return await send(
+        orderId,
+        recipients: state.recipients,
+        message: message.isEmpty ? null : message,
+      );
     } on AppError catch (e) {
       if (!ref.mounted) return null;
       final failure = purchaseOrderEmailFailureOf(e);
       state = state.copyWith(
         failure: failure,
         failureError: e,
-        sawNotConfirmed:
-            state.sawNotConfirmed ||
-            failure == PurchaseOrderEmailFailure.notConfirmed,
+        sawStale:
+            state.sawStale ||
+            failure == PurchaseOrderEmailFailure.notConfirmed ||
+            failure == PurchaseOrderEmailFailure.notDraft,
       );
       return null;
     } finally {

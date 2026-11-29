@@ -19,35 +19,42 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// dialog, localized from its code, and keeps the input.
 ///
 /// Reachable only on a confirmed order with PurchasesOrders (SystemObject 20)
-/// update; the detail screen gates its button. When the server said the
-/// order is no longer confirmed, closing the dialog reloads the order.
+/// update; the detail screen gates its button. With [quotation] it sends a
+/// draft's "Solicitud de cotización" instead (mbe-api#356, ui#310), reachable
+/// only on a draft with the same right. When the server said the order is no
+/// longer in that state, closing the dialog reloads the order.
 Future<void> showPurchaseOrderEmailDialog(
   BuildContext context,
-  PurchaseOrder order,
-) async {
+  PurchaseOrder order, {
+  bool quotation = false,
+}) async {
   final container = ProviderScope.containerOf(context);
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
-  // Held for as long as the dialog is open, so a not-confirmed refusal is
+  // Held for as long as the dialog is open, so a stale-state refusal is
   // still known however the dialog is dismissed.
   final subscription = container.listen(
-    purchaseOrderEmailControllerProvider(order.id),
+    purchaseOrderEmailControllerProvider(order.id, quotation: quotation),
     (_, _) {},
   );
   try {
     final receipt = await showResponsiveDialog<OrderEmailReceipt>(
       context,
-      builder: (_) => _PurchaseOrderEmailDialog(order: order),
+      builder: (_) =>
+          _PurchaseOrderEmailDialog(order: order, quotation: quotation),
     );
     if (receipt != null) {
+      final n = receipt.recipients.length;
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            l10n.purchaseOrderEmailSentSnack(receipt.recipients.length),
+            quotation
+                ? l10n.purchaseQuotationEmailSentSnack(n)
+                : l10n.purchaseOrderEmailSentSnack(n),
           ),
         ),
       );
-    } else if (subscription.read().sawNotConfirmed) {
+    } else if (subscription.read().sawStale) {
       container.invalidate(purchaseOrderDetailControllerProvider(order.id));
     }
   } finally {
@@ -56,9 +63,13 @@ Future<void> showPurchaseOrderEmailDialog(
 }
 
 class _PurchaseOrderEmailDialog extends ConsumerStatefulWidget {
-  const _PurchaseOrderEmailDialog({required this.order});
+  const _PurchaseOrderEmailDialog({
+    required this.order,
+    required this.quotation,
+  });
 
   final PurchaseOrder order;
+  final bool quotation;
 
   @override
   ConsumerState<_PurchaseOrderEmailDialog> createState() =>
@@ -71,8 +82,13 @@ class _PurchaseOrderEmailDialogState
   final _message = TextEditingController();
   String? _fieldError;
 
-  PurchaseOrderEmailController get _controller =>
-      ref.read(purchaseOrderEmailControllerProvider(widget.order.id).notifier);
+  PurchaseOrderEmailControllerProvider get _provider =>
+      purchaseOrderEmailControllerProvider(
+        widget.order.id,
+        quotation: widget.quotation,
+      );
+
+  PurchaseOrderEmailController get _controller => ref.read(_provider.notifier);
 
   @override
   void initState() {
@@ -115,9 +131,7 @@ class _PurchaseOrderEmailDialogState
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
-    final state = ref.watch(
-      purchaseOrderEmailControllerProvider(widget.order.id),
-    );
+    final state = ref.watch(_provider);
     final hintStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -255,7 +269,9 @@ class _PurchaseOrderEmailDialogState
 
     return ResponsiveDialog(
       key: const Key('purchase_order_email_dialog'),
-      title: l10n.purchaseOrderEmailTitle('${widget.order.id}'),
+      title: widget.quotation
+          ? l10n.purchaseQuotationEmailTitle('${widget.order.id}')
+          : l10n.purchaseOrderEmailTitle('${widget.order.id}'),
       body: body,
       dismissible: !state.sending,
       primaryAction: ResponsiveDialogAction(

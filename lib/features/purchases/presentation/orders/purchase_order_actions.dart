@@ -17,18 +17,21 @@ part 'purchase_order_actions.g.dart';
 
 /// What `create` and `createFromGroup` answer: the refusal, or the new
 /// order's id to navigate to, how many lines it holds (counted on the
-/// server's answer) and how many request lines were left out because they
-/// were already on another order (FR-018).
+/// server's answer) and the request lines left out, with why (FR-018).
 typedef PurchaseOrderOpened = ({
   AppError? error,
   int? id,
   int lines,
-  int skipped,
+  List<SkippedRequestLine> skipped,
 });
 
 /// What `addRequestLines` answers: the refusal, or how many lines were added
-/// and how many were left out (FR-018).
-typedef PurchaseOrderLinesAdded = ({AppError? error, int added, int skipped});
+/// and the ones left out, with why (FR-018).
+typedef PurchaseOrderLinesAdded = ({
+  AppError? error,
+  int added,
+  List<SkippedRequestLine> skipped,
+});
 
 /// The refusals after which the order on screen is stale: someone else
 /// confirmed, cancelled or is writing it meanwhile (research R17, spec edge
@@ -103,7 +106,7 @@ class PurchaseOrderActions extends _$PurchaseOrderActions {
     error: error,
     id: order?.id,
     lines: order?.lines.length ?? 0,
-    skipped: order?.skippedCount ?? 0,
+    skipped: order?.skipped ?? const <SkippedRequestLine>[],
   );
 
   /// `PUT /purchase-orders/{id}`. See [PurchaseOrderRepository.updateHeader].
@@ -175,17 +178,18 @@ class PurchaseOrderActions extends _$PurchaseOrderActions {
       id,
       (r) => r.addRequestLines(id, requestId: requestId),
     );
-    if (order == null) return (error: error, added: 0, skipped: 0);
+    if (order == null) {
+      return (error: error, added: 0, skipped: const <SkippedRequestLine>[]);
+    }
     return (
       error: null,
       added: order.lines.length - before,
-      skipped: order.skippedCount,
+      skipped: order.skipped,
     );
   }
 
-  /// `POST /purchase-orders/{id}/confirm`. The response's receipts stay on
-  /// the detail until the next reload (research R11); confirming creates
-  /// warehouse receipts, so their list is reloaded.
+  /// `POST /purchase-orders/{id}/confirm`. Confirming creates warehouse
+  /// receipts, so their list is reloaded.
   Future<AppError?> confirm(int id) async {
     final error = (await _run(id, (r) => r.confirm(id))).error;
     if (error == null) ref.invalidate(inventoryReceiptsListControllerProvider);

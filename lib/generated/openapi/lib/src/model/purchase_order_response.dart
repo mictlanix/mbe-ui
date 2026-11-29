@@ -8,6 +8,7 @@ import 'package:mbe_api_client/src/model/generated_receipt.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/document_status.dart';
 import 'package:mbe_api_client/src/model/skipped_line.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -87,7 +88,7 @@ abstract class PurchaseOrderResponse
   BuiltList<PurchaseOrderLine>? get lines;
 
   @BuiltValueField(wireName: r'warnings')
-  BuiltList<String>? get warnings;
+  BuiltList<WarningPart>? get warnings;
 
   @BuiltValueField(wireName: r'skipped')
   BuiltList<SkippedLine>? get skipped;
@@ -218,7 +219,7 @@ class _$PurchaseOrderResponseSerializer
       yield r'warnings';
       yield serializers.serialize(
         object.warnings,
-        specifiedType: const FullType(BuiltList, [FullType(String)]),
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
       );
     }
     if (object.skipped != null) {
@@ -397,10 +398,10 @@ class _$PurchaseOrderResponseSerializer
               serializers.deserialize(
                     value,
                     specifiedType: const FullType.nullable(BuiltList, [
-                      FullType(String),
+                      FullType(WarningPart),
                     ]),
                   )
-                  as BuiltList<String>?;
+                  as BuiltList<WarningPart>?;
           if (valueDes == null) continue;
           result.warnings.replace(valueDes);
           break;
