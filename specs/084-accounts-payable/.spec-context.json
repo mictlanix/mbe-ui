@@ -1,0 +1,23 @@
+{
+  "workflow": "speckit",
+  "specName": "Accounts Payable (Cuentas por pagar)",
+  "branch": "084-accounts-payable",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-29T22:38:39.338Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-29T22:40:29.329Z"
+    }
+  ]
+}
