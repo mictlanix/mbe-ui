@@ -3,7 +3,7 @@
   "specName": "Commissions",
   "branch": "078-commissions",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -357,8 +357,21 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-11-25T18:26:24.198Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-29T11:01:45.341Z"
     }
   ],
   "telemetryInstanceId": "7649d035-69b1-4266-8d7d-beebe50d2c62",
-  "currentTask": "T038"
+  "currentTask": null,
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
 }
