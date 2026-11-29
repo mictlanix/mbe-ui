@@ -56,13 +56,13 @@ class OrderPaymentsSection extends ConsumerWidget {
           style: theme.textTheme.titleMedium,
         ),
         data.when(
-          loading: () => const Align(
+          loading: () => Align(
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox(
-              key: Key('po_payments_loading'),
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              key: const Key('po_payments_loading'),
+              width: spacing.lg,
+              height: spacing.lg,
+              child: const CircularProgressIndicator(strokeWidth: 2),
             ),
           ),
           error: (error, _) => Column(

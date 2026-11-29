@@ -87,13 +87,17 @@ class OrderApplicationsBlock extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.sm,
       children: [
-        Row(
+        // A Wrap, not a Row: at the largest text size on a phone the button
+        // drops under the title instead of overflowing.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: spacing.md,
+          runSpacing: spacing.xs,
           children: [
-            Expanded(
-              child: Text(
-                l10n.supplierPaymentOrdersTitle,
-                style: theme.textTheme.titleSmall,
-              ),
+            Text(
+              l10n.supplierPaymentOrdersTitle,
+              style: theme.textTheme.titleSmall,
             ),
             OutlinedButton(
               key: Key('${keyPrefix}orders_fill'),

@@ -20306,12 +20306,6 @@ abstract class AppLocalizations {
   /// **'There are no supplier payments yet.'**
   String get supplierPaymentEmpty;
 
-  /// spec 082: list filtered-empty state
-  ///
-  /// In en, this message translates to:
-  /// **'No payment matches the filters.'**
-  String get supplierPaymentEmptyFiltered;
-
   /// spec 082: detail fact label
   ///
   /// In en, this message translates to:
@@ -20545,12 +20539,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter an amount above zero, with at most two decimals.'**
   String get supplierPaymentAmountInvalid;
-
-  /// spec 082: validation
-  ///
-  /// In en, this message translates to:
-  /// **'The date can\'t be in the future.'**
-  String get supplierPaymentDateFuture;
 
   /// spec 082: validation
   ///

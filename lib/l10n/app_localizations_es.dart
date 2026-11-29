@@ -12325,10 +12325,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get supplierPaymentEmpty => 'Aún no hay pagos a proveedores.';
 
   @override
-  String get supplierPaymentEmptyFiltered =>
-      'Ningún pago coincide con los filtros.';
-
-  @override
   String get supplierPaymentFactAmount => 'Monto';
 
   @override
@@ -12451,9 +12447,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get supplierPaymentAmountInvalid =>
       'Escribe un monto mayor que cero, con dos decimales como máximo.';
-
-  @override
-  String get supplierPaymentDateFuture => 'La fecha no puede ser futura.';
 
   @override
   String get supplierPaymentFacilityRequired => 'Elige la sucursal del pago.';

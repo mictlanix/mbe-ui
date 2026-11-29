@@ -203,9 +203,9 @@ void main() {
     final body = _decoded(request.data)! as Map<String, Object?>;
     expect(body.containsKey('date'), isFalse);
     expect(body.containsKey('facility'), isFalse);
-    // The generated serializer may send an empty list; the server treats it
-    // as no applications.
-    expect((body['applications'] as List?) ?? const [], isEmpty);
+    // The schema's own default for `applications` is `[]`, which the generated
+    // builder sends when there are none.
+    expect(body['applications'], isEmpty);
   });
 
   test('create sends the facility an administrator named', () async {

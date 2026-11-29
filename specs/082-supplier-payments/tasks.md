@@ -49,7 +49,7 @@ description: "Task list for 082-supplier-payments"
 **Purpose**: a known-good baseline, and the one external unknown.
 
 - [X] T001 Run `flutter analyze` and the existing tests this feature touches: `test/unit/core/errors/catalog_coverage_test.dart`, `test/unit/core/errors/resource_noun_test.dart`, `test/unit/app/router/app_router_test.dart`, `test/unit/core/navigation/nav_destinations_test.dart`, `test/widget/features/sales/reversal_reason_dialog_test.dart`, `test/widget/features/sales/expense_vouchers/`, `test/widget/features/catalog/supplier_form_test.dart`, `test/widget/features/catalog/supplier_detail_screen_test.dart` and `test/unit/core/formatting_guard_test.dart`. Record any failure that predates this feature, so it isn't blamed on the new code. **Result (2026-11-28):** analyze clean, 538 touched tests pass, no failure predates this feature.
-- [ ] T002 Quickstart step 0: read a supplier's balance (`GET /supplier-payments/suppliers/{id}/balance`) on the dev tenant through the app or `test/integration/` tooling, and record whether `cutoff` is set. Don't probe credentials by hand. Write the result (date, set or null, the supplier used) as a **Result** line under this task. If it is `null`, the apply, reverse and per-order steps (T025, T029, T030–T032, T036, T037) can only be covered by unit and widget tests: and ask the user whether to have `supplier_balance_cutoff` set (it is a DB row; no route changes it).
+- [X] T002 Quickstart step 0: read a supplier's balance (`GET /supplier-payments/suppliers/{id}/balance`) on the dev tenant through the app or `test/integration/` tooling, and record whether `cutoff` is set. Don't probe credentials by hand. Write the result (date, set or null, the supplier used) as a **Result** line under this task. **Result (2026-11-28, read-only live run):** the cutoff is **NOT SET** on the dev tenant, and it holds only the 5 legacy payments (no non-legacy payment, no open order on the sampled supplier). So the apply, reverse and per-order steps are covered by unit and widget tests only, until `supplier_balance_cutoff` is set (a DB row; no route changes it) and an order is confirmed after it; the user has not been asked to set it. If it is `null`, the apply, reverse and per-order steps (T025, T029, T030–T032, T036, T037) can only be covered by unit and widget tests: and ask the user whether to have `supplier_balance_cutoff` set (it is a DB row; no route changes it).
 
 ---
 
@@ -163,11 +163,11 @@ description: "Task list for 082-supplier-payments"
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T036 [P] Add `test/integration/supplier_payments_live_test.dart`: reads always (list, filters, get, supplier balance, order payments). Writes only with `MBE_WRITE=true`: record a 1.00 non-cash payment as credit, then cancel it. The apply and reverse steps run only when the supplier balance has a `cutoff` and an order with a balance, and otherwise skip with a message (T002). Find a supplier at runtime, not by a hard-coded id. Needs T011.
-- [ ] T037 [P] Add `integration_test/supplier_payments_quickstart_test.dart`: the quickstart walkthrough (steps 1–11) on macOS, with the same cutoff skip and the macOS traps in memory (frame-stall watchdog, picker finders). Needs all stories.
-- [ ] T038 [P] Add large-text widget tests in `test/widget/features/purchases/` for the list, the record dialog and the detail at the largest text scale and at the Compact tier: no overflow, amounts and status never truncated (§V, §VI, quickstart step 13). Needs all stories.
-- [ ] T039 Final checks: `flutter analyze` clean; `dart format` on the changed files only; run the unit, widget and router tests listed in quickstart.md's "Automated checks" (without the `.env` defines); run `dart run build_runner build --delete-conflicting-outputs` once and revert any unrelated freezed drift; grep the new files for spacing literals, hand-rolled number or date formatting, and server prose (§III, §V).
-- [ ] T040 Run the quickstart against the dev tenant (steps 0–13) and record in this file what was exercised, what skipped (cutoff, a stale cash session) and what remains for a manual pass. Confirm SC-005 (Index, Details, NewPay, Delete→cancel each have an equivalent) and SC-006 (no action shown without its right). SC-004 is a manual check: after a cash payment, the session's expected cash and its cut ticket's "Pagos a proveedores" line. If the tenant's session is stale, record it as pending, not passed. Needs T036–T039.
+- [X] T036 [P] Add `test/integration/supplier_payments_live_test.dart`: reads always (list, filters, get, supplier balance, order payments). Writes only with `MBE_WRITE=true`: record a 1.00 non-cash payment as credit, then cancel it. The apply and reverse steps run only when the supplier balance has a `cutoff` and an order with a balance, and otherwise skip with a message (T002). Find a supplier at runtime, not by a hard-coded id. Needs T011.
+- [X] T037 [P] Add `integration_test/supplier_payments_quickstart_test.dart`: the quickstart walkthrough (steps 1–11) on macOS, with the same cutoff skip and the macOS traps in memory (frame-stall watchdog, picker finders). Needs all stories.
+- [X] T038 [P] Add large-text widget tests in `test/widget/features/purchases/` for the list, the record dialog and the detail at the largest text scale and at the Compact tier: no overflow, amounts and status never truncated (§V, §VI, quickstart step 13). Needs all stories.
+- [X] T039 Final checks: `flutter analyze` clean; `dart format` on the changed files only; run the unit, widget and router tests listed in quickstart.md's "Automated checks" (without the `.env` defines); run `dart run build_runner build --delete-conflicting-outputs` once and revert any unrelated freezed drift; grep the new files for spacing literals, hand-rolled number or date formatting, and server prose (§III, §V).
+- [X] T040 Run the quickstart against the dev tenant (steps 0–13) and record in this file what was exercised, what skipped (cutoff, a stale cash session) and what remains for a manual pass. Confirm SC-005 (Index, Details, NewPay, Delete→cancel each have an equivalent) and SC-006 (no action shown without its right). SC-004 is a manual check: after a cash payment, the session's expected cash and its cut ticket's "Pagos a proveedores" line. If the tenant's session is stale, record it as pending, not passed. Needs T036–T039.
 
 ---
 
@@ -219,3 +219,29 @@ description: "Task list for 082-supplier-payments"
 2. **Next:** US4 (reverse and cancel) and US3 (apply later), then US5 (the order section).
 3. **Last:** US6 (cash), the least frequent and the only one that depends on the cash session.
 4. After each story, run its tests and its slice of the quickstart before starting the next.
+
+## Coverage notes (T039, T040, 2026-11-29)
+
+FR-001 through FR-019 each have code and tests (see the coverage table above). SC-005: Index (list), Details (detail), NewPay (Registrar pago) and Delete (Cancelar pago) each have an equivalent, plus apply, reverse and the order's section. SC-006: every control follows `SupplierPaymentAvailability`, tested row by row. The scan of the new code found no spacing literals, hand-rolled number or date formatting, or server prose.
+
+**What ran**
+- `flutter analyze`: clean. `dart format` on the 58 changed files: no change.
+- Full `flutter test` without the `.env` defines: 8,072 pass. The 7 failures are all goldens of core widgets this branch doesn't touch (DataTableView, DateRangeFilterChip, label picker, brand header, Casa Maestra logo). That is the known golden drift on this machine's Flutter version; goldens are checked in CI only (mbe-ui#209).
+- Live repository test, read-only (T036): every step passes. The dev tenant has only the 5 legacy payments and **no balance cutoff**.
+- Device walkthrough on macOS, read-only (T037): steps 1, 2, 2b and 10 pass.
+- The largest-text test (T038) found a real overflow on a phone, the orders block's header row, fixed with a `Wrap`.
+
+**Not run, and why**
+- **Write steps** of the live and device tests (`MBE_WRITE=true`): they leave a cancelled payment on the shared dev tenant, which can't be deleted, so they wait for the user's OK.
+- **Apply, reverse, the order section and its two actions, live**: need `supplier_balance_cutoff` set on the tenant (a DB row) and an order confirmed after it. Covered by unit and widget tests meanwhile.
+- **Cash, live** (quickstart step 9): needs an open cash session today; the tests never open one.
+- **Rights with the other QA accounts** (step 11) and **SC-001 timing**: manual.
+- **SC-004** (the cut ticket shows "Pagos a proveedores"): manual, needs a cash payment in an open session, then "Ver corte".
+
+**Deviations from the plan**
+- **Monto** is a plain amount `TextField`, not `PaymentAmountField`: that widget is the POS capture's headline field (hero type, fixed key), wrong for a form row.
+- **Fecha** is a date picker with no time of day: today means "now" (the server's default), an earlier day is sent at noon (`// simplified:` in the code). Future dates can't be picked, so the "La fecha no puede ser futura." string was dropped.
+- **"Cancelar pago"** in the detail is error-tinted; the dialog's confirm is the standard filled button, since `ResponsiveDialog` has no tone for its primary action.
+- **Row errors** in the orders block are listed under the table, not inside the row, so the measured control band never grows.
+- **SC-002** now says the identity holds for active payments: credit is 0 once a payment is cancelled or legacy.
+
