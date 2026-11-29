@@ -102,6 +102,7 @@ import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_request_repository_impl.dart';
+import 'package:mbe_ui/features/purchases/data/supplier_payment_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../widget/features/commissions/commission_harness.dart'
@@ -112,6 +113,8 @@ import '../../../widget/features/sales/expense_vouchers/expense_vouchers_harness
     show MockExpenseVoucherRepository;
 import '../../../widget/features/purchases/purchases_harness.dart'
     show MockPurchaseOrderRepository, MockPurchaseRequestRepository;
+import '../../../widget/features/purchases/supplier_payments_harness.dart'
+    show MockSupplierPaymentRepository;
 import '../../../widget/features/sales/pos_test_harness.dart'
     show MockCustomerRefundRepository, testRefund;
 import '../../features/inventory/kardex_fixtures.dart';
@@ -493,6 +496,19 @@ const _expenseVoucherReaderUser = User(
   sessionVersion: 1,
   privileges: [
     Privilege(systemObject: SystemObject.expenseTicket, rawValue: 2),
+  ],
+);
+
+/// Holds read on `supplierPayment` (21) alone — the gate for spec 082's
+/// `/purchases/supplier-payments` routes.
+const _supplierPaymentReaderUser = User(
+  userId: 'supplier-payment-reader',
+  email: 'supplier-payment-reader@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [
+    Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
   ],
 );
 
@@ -2969,7 +2985,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 43);
+      expect(shell.navigationShell.route.branches.length, 44);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3093,7 +3109,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 43);
+      expect(shell.navigationShell.route.branches.length, 44);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3147,6 +3163,113 @@ void main() {
       expect(handle.router.state.uri.path, '/sales/expense-vouchers/abc');
       expect(
         find.byKey(const Key('expense_voucher_not_found')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('082-supplier-payments — /purchases/supplier-payments gates on '
+      'supplierPayment (21) read', () {
+    List<Override> overrides() {
+      final repo = MockSupplierPaymentRepository();
+      when(() => repo.get(any())).thenThrow(const AppError.notFound());
+      when(
+        () => repo.list(
+          supplierId: any(named: 'supplierId'),
+          facilityId: any(named: 'facilityId'),
+          method: any(named: 'method'),
+          status: any(named: 'status'),
+          from: any(named: 'from'),
+          to: any(named: 'to'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            const CatalogPage(items: [], total: 0, pageIndex: 0, pageSize: 20),
+      );
+      return [supplierPaymentRepositoryProvider.overrideWithValue(repo)];
+    }
+
+    testWidgets('a user with supplierPayment:read reaches the list, on shell '
+        'branch NavBranch.supplierPayments (43)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierPaymentReaderUser,
+        '/purchases/supplier-payments',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/supplier-payments');
+      expect(find.byKey(const Key('list_state_empty')), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.supplierPayments, 43);
+      expect(shell.navigationShell.currentIndex, NavBranch.supplierPayments);
+    });
+
+    testWidgets('a user without it is redirected home from the list', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/purchases/supplier-payments',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user with only purchasesOrders:read cannot open it', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _purchaseOrdersReaderUser,
+        '/purchases/supplier-payments',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user with supplierPayment:read reaches a payment (here not '
+        'found)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierPaymentReaderUser,
+        '/purchases/supplier-payments/9',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/supplier-payments/9');
+      expect(
+        find.byKey(const Key('supplier_payment_not_found')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a user without it is redirected home from a payment', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/purchases/supplier-payments/9',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a non-numeric id gives the not-found state', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierPaymentReaderUser,
+        '/purchases/supplier-payments/abc',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/supplier-payments/abc');
+      expect(
+        find.byKey(const Key('supplier_payment_not_found')),
         findsOneWidget,
       );
     });

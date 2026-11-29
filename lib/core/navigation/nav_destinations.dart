@@ -166,6 +166,11 @@ class NavBranch {
   // `deliveryItineraries` above — the destination follows Cortes de caja in
   // the Operación group of `kNavigationTree`.
   static const int expenseVouchers = 42;
+
+  // 082-supplier-payments: appended last, same rationale as
+  // `deliveryItineraries` above — the destination follows Órdenes de compra
+  // in the Compras group of `kNavigationTree`.
+  static const int supplierPayments = 43;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -507,6 +512,19 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.purchaseOrders,
         gate: PrivilegeGate(SystemObject.purchasesOrders, AccessRight.read),
       ),
+      // 082-supplier-payments: right after Órdenes de compra, the orders it
+      // pays. Gated on SystemObject 21 (`supplierPayment`) read, matching the
+      // server's GET /supplier-payments. Registrar pago needs 21 create,
+      // checked on the screen.
+      NavDestination(
+        id: 'supplier-payments',
+        label: _supplierPaymentsLabel,
+        icon: Icons.payments_outlined,
+        selectedIcon: Icons.payments,
+        route: '/purchases/supplier-payments',
+        branchIndex: NavBranch.supplierPayments,
+        gate: PrivilegeGate(SystemObject.supplierPayment, AccessRight.read),
+      ),
     ],
   ),
   // Finanzas: money in and out, and the fiscal documents.
@@ -720,6 +738,8 @@ String _toPurchaseLabel(AppLocalizations l10n) => l10n.navToPurchase;
 String _expenseVouchersLabel(AppLocalizations l10n) => l10n.navExpenseVouchers;
 
 String _purchaseOrdersLabel(AppLocalizations l10n) => l10n.navPurchaseOrders;
+String _supplierPaymentsLabel(AppLocalizations l10n) =>
+    l10n.navSupplierPayments;
 String _fiscalDocumentsLabel(AppLocalizations l10n) => l10n.navFiscalDocuments;
 String _usersLabel(AppLocalizations l10n) => l10n.usersMenuTitle;
 String _userProfilesLabel(AppLocalizations l10n) => l10n.userProfilesMenuTitle;

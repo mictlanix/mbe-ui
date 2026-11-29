@@ -218,7 +218,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 ### Measurable Outcomes
 
 - **SC-001**: A user can record a transfer payment and apply it to three of a supplier's orders in under 2 minutes, without leaving the record form.
-- **SC-002**: For every payment shown, amount equals applied plus credit, and for every order shown, total equals applied plus balance, to the cent.
+- **SC-002**: For every active payment shown, amount equals applied plus credit (credit is 0 once a payment is cancelled or legacy), and for every counting order shown, total equals applied plus balance, to the cent.
 - **SC-003**: Every server refusal in FR-018 shows a specific Spanish message; none shows a generic error or English text.
 - **SC-004**: After a cash supplier payment, the session's expected cash at the cut matches what the drawer should hold, and its cut ticket shows the payment as its own line.
 - **SC-005**: Each of the 4 legacy actions (Index: list and search; Details: view; NewPay: record; Delete: here, cancel with a reason) has an equivalent. Apply, reverse and the per-order view are added on top, which brings supplier payments up to the customer payments feature set.
