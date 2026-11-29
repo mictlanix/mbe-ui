@@ -299,6 +299,7 @@ import 'package:mbe_api_client/src/model/list_response_supplier_response.dart';
 import 'package:mbe_api_client/src/model/list_response_taxpayer_certificate_response.dart';
 import 'package:mbe_api_client/src/model/list_response_taxpayer_issuer_response.dart';
 import 'package:mbe_api_client/src/model/list_response_taxpayer_recipient_response.dart';
+import 'package:mbe_api_client/src/model/list_response_to_purchase_group.dart';
 import 'package:mbe_api_client/src/model/list_response_vehicle_operator_response.dart';
 import 'package:mbe_api_client/src/model/list_response_vehicle_response.dart';
 import 'package:mbe_api_client/src/model/list_response_warehouse_response.dart';
@@ -466,7 +467,6 @@ import 'package:mbe_api_client/src/model/taxpayer_recipient_update.dart';
 import 'package:mbe_api_client/src/model/to_purchase_create.dart';
 import 'package:mbe_api_client/src/model/to_purchase_group.dart';
 import 'package:mbe_api_client/src/model/to_purchase_line.dart';
-import 'package:mbe_api_client/src/model/to_purchase_response.dart';
 import 'package:mbe_api_client/src/model/to_purchase_set.dart';
 import 'package:mbe_api_client/src/model/token_response.dart';
 import 'package:mbe_api_client/src/model/transfer_create.dart';
@@ -788,6 +788,7 @@ part 'serializers.g.dart';
   ListResponseTaxpayerCertificateResponse,
   ListResponseTaxpayerIssuerResponse,
   ListResponseTaxpayerRecipientResponse,
+  ListResponseToPurchaseGroup,
   ListResponseVehicleOperatorResponse,
   ListResponseVehicleResponse,
   ListResponseWarehouseResponse,
@@ -955,7 +956,6 @@ part 'serializers.g.dart';
   ToPurchaseCreate,
   ToPurchaseGroup,
   ToPurchaseLine,
-  ToPurchaseResponse,
   ToPurchaseSet,
   TokenResponse,
   TransferCreate,

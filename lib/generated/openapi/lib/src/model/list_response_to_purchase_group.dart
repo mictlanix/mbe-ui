@@ -8,55 +8,69 @@ import 'package:mbe_api_client/src/model/to_purchase_group.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'to_purchase_response.g.dart';
+part 'list_response_to_purchase_group.g.dart';
 
-/// ToPurchaseResponse
+/// ListResponseToPurchaseGroup
 ///
 /// Properties:
-/// * [groups]
+/// * [items]
+/// * [total]
 @BuiltValue()
-abstract class ToPurchaseResponse
-    implements Built<ToPurchaseResponse, ToPurchaseResponseBuilder> {
-  @BuiltValueField(wireName: r'groups')
-  BuiltList<ToPurchaseGroup> get groups;
+abstract class ListResponseToPurchaseGroup
+    implements
+        Built<ListResponseToPurchaseGroup, ListResponseToPurchaseGroupBuilder> {
+  @BuiltValueField(wireName: r'items')
+  BuiltList<ToPurchaseGroup> get items;
 
-  ToPurchaseResponse._();
+  @BuiltValueField(wireName: r'total')
+  int get total;
 
-  factory ToPurchaseResponse([void updates(ToPurchaseResponseBuilder b)]) =
-      _$ToPurchaseResponse;
+  ListResponseToPurchaseGroup._();
+
+  factory ListResponseToPurchaseGroup([
+    void updates(ListResponseToPurchaseGroupBuilder b),
+  ]) = _$ListResponseToPurchaseGroup;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(ToPurchaseResponseBuilder b) => b;
+  static void _defaults(ListResponseToPurchaseGroupBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<ToPurchaseResponse> get serializer =>
-      _$ToPurchaseResponseSerializer();
+  static Serializer<ListResponseToPurchaseGroup> get serializer =>
+      _$ListResponseToPurchaseGroupSerializer();
 }
 
-class _$ToPurchaseResponseSerializer
-    implements PrimitiveSerializer<ToPurchaseResponse> {
+class _$ListResponseToPurchaseGroupSerializer
+    implements PrimitiveSerializer<ListResponseToPurchaseGroup> {
   @override
-  final Iterable<Type> types = const [ToPurchaseResponse, _$ToPurchaseResponse];
+  final Iterable<Type> types = const [
+    ListResponseToPurchaseGroup,
+    _$ListResponseToPurchaseGroup,
+  ];
 
   @override
-  final String wireName = r'ToPurchaseResponse';
+  final String wireName = r'ListResponseToPurchaseGroup';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    ToPurchaseResponse object, {
+    ListResponseToPurchaseGroup object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'groups';
+    yield r'items';
     yield serializers.serialize(
-      object.groups,
+      object.items,
       specifiedType: const FullType(BuiltList, [FullType(ToPurchaseGroup)]),
+    );
+    yield r'total';
+    yield serializers.serialize(
+      object.total,
+      specifiedType: const FullType(int),
     );
   }
 
   @override
   Object serialize(
     Serializers serializers,
-    ToPurchaseResponse object, {
+    ListResponseToPurchaseGroup object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(
@@ -71,14 +85,14 @@ class _$ToPurchaseResponseSerializer
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required ToPurchaseResponseBuilder result,
+    required ListResponseToPurchaseGroupBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'groups':
+        case r'items':
           final valueDes =
               serializers.deserialize(
                     value,
@@ -87,7 +101,13 @@ class _$ToPurchaseResponseSerializer
                     ]),
                   )
                   as BuiltList<ToPurchaseGroup>;
-          result.groups.replace(valueDes);
+          result.items.replace(valueDes);
+          break;
+        case r'total':
+          final valueDes =
+              serializers.deserialize(value, specifiedType: const FullType(int))
+                  as int;
+          result.total = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -98,12 +118,12 @@ class _$ToPurchaseResponseSerializer
   }
 
   @override
-  ToPurchaseResponse deserialize(
+  ListResponseToPurchaseGroup deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = ToPurchaseResponseBuilder();
+    final result = ListResponseToPurchaseGroupBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

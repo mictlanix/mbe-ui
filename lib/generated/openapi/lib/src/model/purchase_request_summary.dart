@@ -24,6 +24,9 @@ part 'purchase_request_summary.g.dart';
 /// * [approver]
 /// * [approvalTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [lineCount]
+/// * [rejectionReason]
+/// * [rejectedBy]
+/// * [rejectionTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 @BuiltValue()
 abstract class PurchaseRequestSummary
     implements Built<PurchaseRequestSummary, PurchaseRequestSummaryBuilder> {
@@ -65,6 +68,16 @@ abstract class PurchaseRequestSummary
 
   @BuiltValueField(wireName: r'line_count')
   int get lineCount;
+
+  @BuiltValueField(wireName: r'rejection_reason')
+  String? get rejectionReason;
+
+  @BuiltValueField(wireName: r'rejected_by')
+  int? get rejectedBy;
+
+  /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+  @BuiltValueField(wireName: r'rejection_time')
+  DateTime? get rejectionTime;
 
   PurchaseRequestSummary._();
 
@@ -166,6 +179,27 @@ class _$PurchaseRequestSummarySerializer
       object.lineCount,
       specifiedType: const FullType(int),
     );
+    if (object.rejectionReason != null) {
+      yield r'rejection_reason';
+      yield serializers.serialize(
+        object.rejectionReason,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.rejectedBy != null) {
+      yield r'rejected_by';
+      yield serializers.serialize(
+        object.rejectedBy,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.rejectionTime != null) {
+      yield r'rejection_time';
+      yield serializers.serialize(
+        object.rejectionTime,
+        specifiedType: const FullType.nullable(DateTime),
+      );
+    }
   }
 
   @override
@@ -290,6 +324,36 @@ class _$PurchaseRequestSummarySerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.lineCount = valueDes;
+          break;
+        case r'rejection_reason':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.rejectionReason = valueDes;
+          break;
+        case r'rejected_by':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(int),
+                  )
+                  as int?;
+          if (valueDes == null) continue;
+          result.rejectedBy = valueDes;
+          break;
+        case r'rejection_time':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(DateTime),
+                  )
+                  as DateTime?;
+          if (valueDes == null) continue;
+          result.rejectionTime = valueDes;
           break;
         default:
           unhandled.add(key);
