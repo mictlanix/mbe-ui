@@ -240,8 +240,8 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
   }
 
   /// Asks, then confirms (FR-021). On success the order on screen becomes
-  /// the confirmed one with the receipts the server created (research R11);
-  /// a stale refusal re-fetches it (`PurchaseOrderActions`).
+  /// the confirmed one with the receipts the server created; a stale refusal
+  /// re-fetches it (`PurchaseOrderActions`).
   Future<void> _confirm() async {
     setState(() => _actionError = null);
     final order = _order;
@@ -389,8 +389,11 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           _HeaderFacts(order: order),
           if (order.receipts.isNotEmpty)
             OrderReceiptsSection(receipts: order.receipts),
-          if (zeroPrice.isNotEmpty)
-            OrderWarningsBand(zeroPriceLines: zeroPrice),
+          if (zeroPrice.isNotEmpty || order.supplierMismatches.isNotEmpty)
+            OrderWarningsBand(
+              zeroPriceLines: zeroPrice,
+              supplierMismatches: order.supplierMismatches,
+            ),
           _LinesSection(
             order: order,
             // ✎: PurchasesOrders (20) update plus Warehouses (4) read for its

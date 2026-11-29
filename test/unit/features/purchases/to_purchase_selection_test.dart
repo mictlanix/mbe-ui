@@ -24,8 +24,15 @@ void main() {
   setUp(() async {
     repository = MockPurchaseOrderRepository();
     when(
-      () => repository.toPurchase(facilityId: any(named: 'facilityId')),
-    ).thenAnswer((_) async => [aToPurchaseGroup()]);
+      () => repository.toPurchase(
+        facilityId: any(named: 'facilityId'),
+        supplierId: any(named: 'supplierId'),
+        noSupplier: any(named: 'noSupplier'),
+        search: any(named: 'search'),
+        skip: any(named: 'skip'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => aToPurchasePage([aToPurchaseGroup()]));
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -35,7 +42,7 @@ void main() {
     addTearDown(container.dispose);
     // The screen keeps both alive.
     container.listen(selection, (_, _) {});
-    await container.read(toPurchaseControllerProvider(null).future);
+    await container.read(toPurchaseControllerProvider(filter).future);
   });
 
   ToPurchaseSelection notifier() => container.read(selection.notifier);
@@ -84,7 +91,7 @@ void main() {
     await container
         .read(purchaseOrderActionsProvider.notifier)
         .createFromGroup(supplierId: 12, facilityId: 2);
-    await container.read(toPurchaseControllerProvider(null).future);
+    await container.read(toPurchaseControllerProvider(filter).future);
 
     expect(container.read(selection), isNull);
   });

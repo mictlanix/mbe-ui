@@ -632,7 +632,7 @@ as Decimal?,
 /// @nodoc
 mixin _$OrderReceipt {
 
- int get id; int get warehouseId; int get facilityId; int get lineCount;
+ int get id; int get warehouseId; int get facilityId; int get lineCount; InventoryDocumentStatus get status;
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -644,20 +644,20 @@ $OrderReceiptCopyWith<OrderReceipt> get copyWith => _$OrderReceiptCopyWithImpl<O
 @override
 bool operator ==(Object other) {
   final _this = this as OrderReceipt;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&(identical(other.status, _this.status) || other.status == _this.status));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OrderReceipt;
-  return Object.hash(runtimeType,_this.id,_this.warehouseId,_this.facilityId,_this.lineCount);
+  return Object.hash(runtimeType,_this.id,_this.warehouseId,_this.facilityId,_this.lineCount,_this.status);
 }
 
 @override
 String toString() {
   final _this = this as OrderReceipt;
-  return 'OrderReceipt(id: ${_this.id}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, lineCount: ${_this.lineCount})';
+  return 'OrderReceipt(id: ${_this.id}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, lineCount: ${_this.lineCount}, status: ${_this.status})';
 }
 
 
@@ -668,7 +668,7 @@ abstract mixin class $OrderReceiptCopyWith<$Res>  {
   factory $OrderReceiptCopyWith(OrderReceipt value, $Res Function(OrderReceipt) _then) = _$OrderReceiptCopyWithImpl;
 @useResult
 $Res call({
- int id, int warehouseId, int facilityId, int lineCount
+ int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status
 });
 
 
@@ -685,13 +685,14 @@ class _$OrderReceiptCopyWithImpl<$Res>
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,}) {
   return _then(OrderReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as InventoryDocumentStatus,
   ));
 }
 
@@ -776,10 +777,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderReceipt() when $default != null:
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
   return orElse();
 
 }
@@ -797,10 +798,10 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)  $default,) {final _that = this;
 switch (_that) {
 case _OrderReceipt():
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -817,10 +818,10 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int warehouseId,  int facilityId,  int lineCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderReceipt() when $default != null:
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
   return null;
 
 }
@@ -832,13 +833,14 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount);cas
 
 
 class _OrderReceipt implements OrderReceipt {
-  const _OrderReceipt({required this.id, required this.warehouseId, required this.facilityId, required this.lineCount});
+  const _OrderReceipt({required this.id, required this.warehouseId, required this.facilityId, required this.lineCount, required this.status});
   
 
 @override final  int id;
 @override final  int warehouseId;
 @override final  int facilityId;
 @override final  int lineCount;
+@override final  InventoryDocumentStatus status;
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
@@ -850,18 +852,18 @@ _$OrderReceiptCopyWith<_OrderReceipt> get copyWith => __$OrderReceiptCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&(identical(other.status, status) || other.status == status));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,warehouseId,facilityId,lineCount);
+    return Object.hash(runtimeType,id,warehouseId,facilityId,lineCount,status);
 }
 
 @override
 String toString() {
-    return 'OrderReceipt(id: $id, warehouseId: $warehouseId, facilityId: $facilityId, lineCount: $lineCount)';
+    return 'OrderReceipt(id: $id, warehouseId: $warehouseId, facilityId: $facilityId, lineCount: $lineCount, status: $status)';
 }
 
 
@@ -872,7 +874,7 @@ abstract mixin class _$OrderReceiptCopyWith<$Res> implements $OrderReceiptCopyWi
   factory _$OrderReceiptCopyWith(_OrderReceipt value, $Res Function(_OrderReceipt) _then) = __$OrderReceiptCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int warehouseId, int facilityId, int lineCount
+ int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status
 });
 
 
@@ -889,13 +891,14 @@ class __$OrderReceiptCopyWithImpl<$Res>
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,}) {
   return _then(_OrderReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as InventoryDocumentStatus,
   ));
 }
 
@@ -905,9 +908,9 @@ as int,
 /// @nodoc
 mixin _$PurchaseOrder {
 
- int get id; InventoryDocumentStatus get status; int? get supplierId; String? get supplierName; DateTime? get estimatedReceiptDate; String? get comment; int get creatorId; int get updaterId; DateTime get createdAt; DateTime get modifiedAt; int get lineCount; Decimal get subtotal; Decimal get tax; Decimal get total; List<PurchaseOrderLine> get lines;/// Only the count of `skipped` is used; the reasons are uncoded
-/// (mictlanix/mbe-api#353).
- int get skippedCount;/// Filled only by the confirm response until mictlanix/mbe-api#355.
+ int get id; InventoryDocumentStatus get status; int? get supplierId; String? get supplierName; DateTime? get estimatedReceiptDate; String? get comment; int get creatorId; int get updaterId; DateTime get createdAt; DateTime get modifiedAt; int get lineCount; Decimal get subtotal; Decimal get tax; Decimal get total; List<PurchaseOrderLine> get lines;/// The request lines the write left out. Empty on a plain load.
+ List<SkippedRequestLine> get skipped;/// The write's supplier-mismatch warnings. Empty on a plain load.
+ List<SupplierMismatch> get supplierMismatches;/// Oldest first.
  List<OrderReceipt> get receipts;
 /// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
@@ -920,20 +923,20 @@ $PurchaseOrderCopyWith<PurchaseOrder> get copyWith => _$PurchaseOrderCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as PurchaseOrder;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrder&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId)&&(identical(other.supplierName, _this.supplierName) || other.supplierName == _this.supplierName)&&(identical(other.estimatedReceiptDate, _this.estimatedReceiptDate) || other.estimatedReceiptDate == _this.estimatedReceiptDate)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.tax, _this.tax) || other.tax == _this.tax)&&(identical(other.total, _this.total) || other.total == _this.total)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.skippedCount, _this.skippedCount) || other.skippedCount == _this.skippedCount)&&const DeepCollectionEquality().equals(other.receipts, _this.receipts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrder&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId)&&(identical(other.supplierName, _this.supplierName) || other.supplierName == _this.supplierName)&&(identical(other.estimatedReceiptDate, _this.estimatedReceiptDate) || other.estimatedReceiptDate == _this.estimatedReceiptDate)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.tax, _this.tax) || other.tax == _this.tax)&&(identical(other.total, _this.total) || other.total == _this.total)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&const DeepCollectionEquality().equals(other.skipped, _this.skipped)&&const DeepCollectionEquality().equals(other.supplierMismatches, _this.supplierMismatches)&&const DeepCollectionEquality().equals(other.receipts, _this.receipts));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PurchaseOrder;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.supplierId,_this.supplierName,_this.estimatedReceiptDate,_this.comment,_this.creatorId,_this.updaterId,_this.createdAt,_this.modifiedAt,_this.lineCount,_this.subtotal,_this.tax,_this.total,const DeepCollectionEquality().hash(_this.lines),_this.skippedCount,const DeepCollectionEquality().hash(_this.receipts));
+  return Object.hash(runtimeType,_this.id,_this.status,_this.supplierId,_this.supplierName,_this.estimatedReceiptDate,_this.comment,_this.creatorId,_this.updaterId,_this.createdAt,_this.modifiedAt,_this.lineCount,_this.subtotal,_this.tax,_this.total,const DeepCollectionEquality().hash(_this.lines),const DeepCollectionEquality().hash(_this.skipped),const DeepCollectionEquality().hash(_this.supplierMismatches),const DeepCollectionEquality().hash(_this.receipts));
 }
 
 @override
 String toString() {
   final _this = this as PurchaseOrder;
-  return 'PurchaseOrder(id: ${_this.id}, status: ${_this.status}, supplierId: ${_this.supplierId}, supplierName: ${_this.supplierName}, estimatedReceiptDate: ${_this.estimatedReceiptDate}, comment: ${_this.comment}, creatorId: ${_this.creatorId}, updaterId: ${_this.updaterId}, createdAt: ${_this.createdAt}, modifiedAt: ${_this.modifiedAt}, lineCount: ${_this.lineCount}, subtotal: ${_this.subtotal}, tax: ${_this.tax}, total: ${_this.total}, lines: ${_this.lines}, skippedCount: ${_this.skippedCount}, receipts: ${_this.receipts})';
+  return 'PurchaseOrder(id: ${_this.id}, status: ${_this.status}, supplierId: ${_this.supplierId}, supplierName: ${_this.supplierName}, estimatedReceiptDate: ${_this.estimatedReceiptDate}, comment: ${_this.comment}, creatorId: ${_this.creatorId}, updaterId: ${_this.updaterId}, createdAt: ${_this.createdAt}, modifiedAt: ${_this.modifiedAt}, lineCount: ${_this.lineCount}, subtotal: ${_this.subtotal}, tax: ${_this.tax}, total: ${_this.total}, lines: ${_this.lines}, skipped: ${_this.skipped}, supplierMismatches: ${_this.supplierMismatches}, receipts: ${_this.receipts})';
 }
 
 
@@ -944,7 +947,7 @@ abstract mixin class $PurchaseOrderCopyWith<$Res>  {
   factory $PurchaseOrderCopyWith(PurchaseOrder value, $Res Function(PurchaseOrder) _then) = _$PurchaseOrderCopyWithImpl;
 @useResult
 $Res call({
- int id, InventoryDocumentStatus status, int? supplierId, String? supplierName, DateTime? estimatedReceiptDate, String? comment, int creatorId, int updaterId, DateTime createdAt, DateTime modifiedAt, int lineCount, Decimal subtotal, Decimal tax, Decimal total, List<PurchaseOrderLine> lines, int skippedCount, List<OrderReceipt> receipts
+ int id, InventoryDocumentStatus status, int? supplierId, String? supplierName, DateTime? estimatedReceiptDate, String? comment, int creatorId, int updaterId, DateTime createdAt, DateTime modifiedAt, int lineCount, Decimal subtotal, Decimal tax, Decimal total, List<PurchaseOrderLine> lines, List<SkippedRequestLine> skipped, List<SupplierMismatch> supplierMismatches, List<OrderReceipt> receipts
 });
 
 
@@ -961,7 +964,7 @@ class _$PurchaseOrderCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? supplierId = freezed,Object? supplierName = freezed,Object? estimatedReceiptDate = freezed,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? createdAt = null,Object? modifiedAt = null,Object? lineCount = null,Object? subtotal = null,Object? tax = null,Object? total = null,Object? lines = null,Object? skippedCount = null,Object? receipts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? supplierId = freezed,Object? supplierName = freezed,Object? estimatedReceiptDate = freezed,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? createdAt = null,Object? modifiedAt = null,Object? lineCount = null,Object? subtotal = null,Object? tax = null,Object? total = null,Object? lines = null,Object? skipped = null,Object? supplierMismatches = null,Object? receipts = null,}) {
   return _then(PurchaseOrder(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -978,8 +981,9 @@ as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nu
 as Decimal,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
 as Decimal,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as Decimal,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
-as List<PurchaseOrderLine>,skippedCount: null == skippedCount ? _self.skippedCount : skippedCount // ignore: cast_nullable_to_non_nullable
-as int,receipts: null == receipts ? _self.receipts : receipts // ignore: cast_nullable_to_non_nullable
+as List<PurchaseOrderLine>,skipped: null == skipped ? _self.skipped : skipped // ignore: cast_nullable_to_non_nullable
+as List<SkippedRequestLine>,supplierMismatches: null == supplierMismatches ? _self.supplierMismatches : supplierMismatches // ignore: cast_nullable_to_non_nullable
+as List<SupplierMismatch>,receipts: null == receipts ? _self.receipts : receipts // ignore: cast_nullable_to_non_nullable
 as List<OrderReceipt>,
   ));
 }
@@ -1065,10 +1069,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  int skippedCount,  List<OrderReceipt> receipts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  List<SkippedRequestLine> skipped,  List<SupplierMismatch> supplierMismatches,  List<OrderReceipt> receipts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PurchaseOrder() when $default != null:
-return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skippedCount,_that.receipts);case _:
+return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skipped,_that.supplierMismatches,_that.receipts);case _:
   return orElse();
 
 }
@@ -1086,10 +1090,10 @@ return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  int skippedCount,  List<OrderReceipt> receipts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  List<SkippedRequestLine> skipped,  List<SupplierMismatch> supplierMismatches,  List<OrderReceipt> receipts)  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrder():
-return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skippedCount,_that.receipts);case _:
+return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skipped,_that.supplierMismatches,_that.receipts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1106,10 +1110,10 @@ return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  int skippedCount,  List<OrderReceipt> receipts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  InventoryDocumentStatus status,  int? supplierId,  String? supplierName,  DateTime? estimatedReceiptDate,  String? comment,  int creatorId,  int updaterId,  DateTime createdAt,  DateTime modifiedAt,  int lineCount,  Decimal subtotal,  Decimal tax,  Decimal total,  List<PurchaseOrderLine> lines,  List<SkippedRequestLine> skipped,  List<SupplierMismatch> supplierMismatches,  List<OrderReceipt> receipts)?  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrder() when $default != null:
-return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skippedCount,_that.receipts);case _:
+return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.estimatedReceiptDate,_that.comment,_that.creatorId,_that.updaterId,_that.createdAt,_that.modifiedAt,_that.lineCount,_that.subtotal,_that.tax,_that.total,_that.lines,_that.skipped,_that.supplierMismatches,_that.receipts);case _:
   return null;
 
 }
@@ -1121,7 +1125,7 @@ return $default(_that.id,_that.status,_that.supplierId,_that.supplierName,_that.
 
 
 class _PurchaseOrder implements PurchaseOrder {
-  const _PurchaseOrder({required this.id, required this.status, this.supplierId, this.supplierName, this.estimatedReceiptDate, this.comment, required this.creatorId, required this.updaterId, required this.createdAt, required this.modifiedAt, required this.lineCount, required this.subtotal, required this.tax, required this.total, required  List<PurchaseOrderLine> lines, this.skippedCount = 0,  List<OrderReceipt> receipts = const []}): _lines = lines,_receipts = receipts;
+  const _PurchaseOrder({required this.id, required this.status, this.supplierId, this.supplierName, this.estimatedReceiptDate, this.comment, required this.creatorId, required this.updaterId, required this.createdAt, required this.modifiedAt, required this.lineCount, required this.subtotal, required this.tax, required this.total, required  List<PurchaseOrderLine> lines,  List<SkippedRequestLine> skipped = const <SkippedRequestLine>[],  List<SupplierMismatch> supplierMismatches = const <SupplierMismatch>[],  List<OrderReceipt> receipts = const <OrderReceipt>[]}): _lines = lines,_skipped = skipped,_supplierMismatches = supplierMismatches,_receipts = receipts;
   
 
 @override final  int id;
@@ -1145,12 +1149,27 @@ class _PurchaseOrder implements PurchaseOrder {
   return EqualUnmodifiableListView(_lines);
 }
 
-/// Only the count of `skipped` is used; the reasons are uncoded
-/// (mictlanix/mbe-api#353).
-@override@JsonKey() final  int skippedCount;
-/// Filled only by the confirm response until mictlanix/mbe-api#355.
+/// The request lines the write left out. Empty on a plain load.
+ final  List<SkippedRequestLine> _skipped;
+/// The request lines the write left out. Empty on a plain load.
+@override@JsonKey() List<SkippedRequestLine> get skipped {
+  if (_skipped is EqualUnmodifiableListView) return _skipped;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_skipped);
+}
+
+/// The write's supplier-mismatch warnings. Empty on a plain load.
+ final  List<SupplierMismatch> _supplierMismatches;
+/// The write's supplier-mismatch warnings. Empty on a plain load.
+@override@JsonKey() List<SupplierMismatch> get supplierMismatches {
+  if (_supplierMismatches is EqualUnmodifiableListView) return _supplierMismatches;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_supplierMismatches);
+}
+
+/// Oldest first.
  final  List<OrderReceipt> _receipts;
-/// Filled only by the confirm response until mictlanix/mbe-api#355.
+/// Oldest first.
 @override@JsonKey() List<OrderReceipt> get receipts {
   if (_receipts is EqualUnmodifiableListView) return _receipts;
   // ignore: implicit_dynamic_type
@@ -1168,18 +1187,18 @@ _$PurchaseOrderCopyWith<_PurchaseOrder> get copyWith => __$PurchaseOrderCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrder&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.estimatedReceiptDate, estimatedReceiptDate) || other.estimatedReceiptDate == estimatedReceiptDate)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.total, total) || other.total == total)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.skippedCount, skippedCount) || other.skippedCount == skippedCount)&&const DeepCollectionEquality().equals(other.receipts, _receipts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrder&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.estimatedReceiptDate, estimatedReceiptDate) || other.estimatedReceiptDate == estimatedReceiptDate)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.total, total) || other.total == total)&&const DeepCollectionEquality().equals(other.lines, _lines)&&const DeepCollectionEquality().equals(other.skipped, _skipped)&&const DeepCollectionEquality().equals(other.supplierMismatches, _supplierMismatches)&&const DeepCollectionEquality().equals(other.receipts, _receipts));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,supplierId,supplierName,estimatedReceiptDate,comment,creatorId,updaterId,createdAt,modifiedAt,lineCount,subtotal,tax,total,const DeepCollectionEquality().hash(_lines),skippedCount,const DeepCollectionEquality().hash(_receipts));
+    return Object.hash(runtimeType,id,status,supplierId,supplierName,estimatedReceiptDate,comment,creatorId,updaterId,createdAt,modifiedAt,lineCount,subtotal,tax,total,const DeepCollectionEquality().hash(_lines),const DeepCollectionEquality().hash(_skipped),const DeepCollectionEquality().hash(_supplierMismatches),const DeepCollectionEquality().hash(_receipts));
 }
 
 @override
 String toString() {
-    return 'PurchaseOrder(id: $id, status: $status, supplierId: $supplierId, supplierName: $supplierName, estimatedReceiptDate: $estimatedReceiptDate, comment: $comment, creatorId: $creatorId, updaterId: $updaterId, createdAt: $createdAt, modifiedAt: $modifiedAt, lineCount: $lineCount, subtotal: $subtotal, tax: $tax, total: $total, lines: $lines, skippedCount: $skippedCount, receipts: $receipts)';
+    return 'PurchaseOrder(id: $id, status: $status, supplierId: $supplierId, supplierName: $supplierName, estimatedReceiptDate: $estimatedReceiptDate, comment: $comment, creatorId: $creatorId, updaterId: $updaterId, createdAt: $createdAt, modifiedAt: $modifiedAt, lineCount: $lineCount, subtotal: $subtotal, tax: $tax, total: $total, lines: $lines, skipped: $skipped, supplierMismatches: $supplierMismatches, receipts: $receipts)';
 }
 
 
@@ -1190,7 +1209,7 @@ abstract mixin class _$PurchaseOrderCopyWith<$Res> implements $PurchaseOrderCopy
   factory _$PurchaseOrderCopyWith(_PurchaseOrder value, $Res Function(_PurchaseOrder) _then) = __$PurchaseOrderCopyWithImpl;
 @override @useResult
 $Res call({
- int id, InventoryDocumentStatus status, int? supplierId, String? supplierName, DateTime? estimatedReceiptDate, String? comment, int creatorId, int updaterId, DateTime createdAt, DateTime modifiedAt, int lineCount, Decimal subtotal, Decimal tax, Decimal total, List<PurchaseOrderLine> lines, int skippedCount, List<OrderReceipt> receipts
+ int id, InventoryDocumentStatus status, int? supplierId, String? supplierName, DateTime? estimatedReceiptDate, String? comment, int creatorId, int updaterId, DateTime createdAt, DateTime modifiedAt, int lineCount, Decimal subtotal, Decimal tax, Decimal total, List<PurchaseOrderLine> lines, List<SkippedRequestLine> skipped, List<SupplierMismatch> supplierMismatches, List<OrderReceipt> receipts
 });
 
 
@@ -1207,7 +1226,7 @@ class __$PurchaseOrderCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? supplierId = freezed,Object? supplierName = freezed,Object? estimatedReceiptDate = freezed,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? createdAt = null,Object? modifiedAt = null,Object? lineCount = null,Object? subtotal = null,Object? tax = null,Object? total = null,Object? lines = null,Object? skippedCount = null,Object? receipts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? supplierId = freezed,Object? supplierName = freezed,Object? estimatedReceiptDate = freezed,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? createdAt = null,Object? modifiedAt = null,Object? lineCount = null,Object? subtotal = null,Object? tax = null,Object? total = null,Object? lines = null,Object? skipped = null,Object? supplierMismatches = null,Object? receipts = null,}) {
   return _then(_PurchaseOrder(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1224,8 +1243,9 @@ as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nu
 as Decimal,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
 as Decimal,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as Decimal,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
-as List<PurchaseOrderLine>,skippedCount: null == skippedCount ? _self.skippedCount : skippedCount // ignore: cast_nullable_to_non_nullable
-as int,receipts: null == receipts ? _self._receipts : receipts // ignore: cast_nullable_to_non_nullable
+as List<PurchaseOrderLine>,skipped: null == skipped ? _self._skipped : skipped // ignore: cast_nullable_to_non_nullable
+as List<SkippedRequestLine>,supplierMismatches: null == supplierMismatches ? _self._supplierMismatches : supplierMismatches // ignore: cast_nullable_to_non_nullable
+as List<SupplierMismatch>,receipts: null == receipts ? _self._receipts : receipts // ignore: cast_nullable_to_non_nullable
 as List<OrderReceipt>,
   ));
 }

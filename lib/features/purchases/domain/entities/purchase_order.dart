@@ -64,7 +64,8 @@ abstract class PurchaseOrderLine with _$PurchaseOrderLine {
   }) = _PurchaseOrderLine;
 }
 
-/// An entry receipt created by confirming an order.
+/// An entry receipt of an order: every one the server links to it,
+/// complementary and cancelled ones included (mictlanix/mbe-api#355).
 @freezed
 abstract class OrderReceipt with _$OrderReceipt {
   const factory OrderReceipt({
@@ -72,11 +73,24 @@ abstract class OrderReceipt with _$OrderReceipt {
     required int warehouseId,
     required int facilityId,
     required int lineCount,
+    required InventoryDocumentStatus status,
   }) = _OrderReceipt;
 }
 
-/// An order in full. The server's `warnings` are English text with no code and
-/// are dropped (research R10).
+/// Why a request line was left out of an order (mictlanix/mbe-api#353).
+/// [other] is a code this client doesn't know yet.
+enum SkippedLineReason { onLiveOrder, requestNotApproved, notMarked, other }
+
+/// A request line the server left out, with the order already holding it
+/// when [reason] is [SkippedLineReason.onLiveOrder].
+typedef SkippedRequestLine = ({SkippedLineReason reason, int? orderId});
+
+/// A product added to an order whose supplier is not the order's
+/// (`purchase_order.supplier_mismatch`, mictlanix/mbe-api#353).
+typedef SupplierMismatch = ({String productCode, String? productSupplierName});
+
+/// An order in full. Of the server's coded `warnings`, only the supplier
+/// mismatch is kept: price 0 is computed from the lines (research R10).
 @freezed
 abstract class PurchaseOrder with _$PurchaseOrder {
   const factory PurchaseOrder({
@@ -96,12 +110,14 @@ abstract class PurchaseOrder with _$PurchaseOrder {
     required Decimal total,
     required List<PurchaseOrderLine> lines,
 
-    /// Only the count of `skipped` is used; the reasons are uncoded
-    /// (mictlanix/mbe-api#353).
-    @Default(0) int skippedCount,
+    /// The request lines the write left out. Empty on a plain load.
+    @Default(<SkippedRequestLine>[]) List<SkippedRequestLine> skipped,
 
-    /// Filled only by the confirm response until mictlanix/mbe-api#355.
-    @Default([]) List<OrderReceipt> receipts,
+    /// The write's supplier-mismatch warnings. Empty on a plain load.
+    @Default(<SupplierMismatch>[]) List<SupplierMismatch> supplierMismatches,
+
+    /// Oldest first.
+    @Default(<OrderReceipt>[]) List<OrderReceipt> receipts,
   }) = _PurchaseOrder;
 }
 
@@ -136,6 +152,9 @@ abstract class ToPurchaseGroup with _$ToPurchaseGroup {
     required List<ToPurchaseLine> lines,
   }) = _ToPurchaseGroup;
 }
+
+/// A page of Por comprar groups.
+typedef ToPurchasePage = CatalogPage<ToPurchaseGroup>;
 
 /// What an order email returned.
 @freezed

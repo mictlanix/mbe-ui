@@ -24,22 +24,44 @@ void main() {
   setUp(() => h = PurchasesHarness());
 
   /// PurchasesOrders (20) read and create; Facilities read by default.
-  User buyer({int orderRights = 3, bool facilitiesRead = true}) =>
-      PurchasesHarness.user(
-        requestRights: 0,
-        orderRights: orderRights,
-        facilitiesRead: facilitiesRead,
-      );
+  User buyer({
+    int orderRights = 3,
+    bool facilitiesRead = true,
+    bool suppliersRead = false,
+  }) => PurchasesHarness.user(
+    requestRights: 0,
+    orderRights: orderRights,
+    facilitiesRead: facilitiesRead,
+    suppliersRead: suppliersRead,
+  );
 
-  /// Answers [groups] from `toPurchase`, recording each facility sent.
+  /// Answers `toPurchase` with the window of [groups] its `skip` and
+  /// `limit` ask for, as the server pages, recording each call's arguments.
   final facilities = <int?>[];
+  final calls = <Map<Symbol, Object?>>[];
   void serve(List<ToPurchaseGroup> groups) {
     facilities.clear();
+    calls.clear();
     when(
-      () => h.orders.toPurchase(facilityId: any(named: 'facilityId')),
+      () => h.orders.toPurchase(
+        facilityId: any(named: 'facilityId'),
+        supplierId: any(named: 'supplierId'),
+        noSupplier: any(named: 'noSupplier'),
+        search: any(named: 'search'),
+        skip: any(named: 'skip'),
+        limit: any(named: 'limit'),
+      ),
     ).thenAnswer((i) async {
       facilities.add(i.namedArguments[#facilityId] as int?);
-      return groups;
+      calls.add(i.namedArguments);
+      final skip = i.namedArguments[#skip] as int;
+      final limit = i.namedArguments[#limit] as int;
+      return ToPurchasePage(
+        items: groups.skip(skip).take(limit).toList(),
+        total: groups.length,
+        pageIndex: skip ~/ limit,
+        pageSize: limit,
+      );
     });
   }
 
@@ -225,7 +247,7 @@ void main() {
       serve([norte]);
       when(
         () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
-      ).thenAnswer((_) async => anOrder(id: 402, skippedCount: 1));
+      ).thenAnswer((_) async => anOrder(id: 402, skipped: skippedOnOrder(1)));
       h.stubOrder(anOrder(id: 402));
       await pumpScreen(tester);
 
@@ -370,8 +392,8 @@ void main() {
 
       expect(find.text('Proveedor 21'), findsOneWidget);
       expect(find.text('Proveedor 1'), findsNothing);
-      // One fetch: the pages slice the loaded response.
-      expect(facilities, [null]);
+      // Each page is the server's: one fetch per page.
+      expect(calls.map((c) => c[#skip]), [0, 20]);
     });
 
     testWidgets('a page change clears the selection', (tester) async {
@@ -419,14 +441,90 @@ void main() {
       expect(facilities, [4]);
     });
 
-    testWidgets('without Facilities read there is no filters button', (
+    testWidgets('without Facilities read the drawer has no Sucursal', (
       tester,
     ) async {
       serve([norte, centro]);
       await pumpScreen(tester, who: buyer(facilitiesRead: false));
 
-      expect(key('to_purchase_filter_button'), findsNothing);
-      expect(find.text('Ferretera del Norte'), findsOneWidget);
+      await tester.tap(key('to_purchase_filter_button'));
+      await tester.pumpAndSettle();
+
+      expect(key('to_purchase_filter_facility'), findsNothing);
+      expect(key('to_purchase_filter_no_supplier'), findsOneWidget);
+    });
+  });
+
+  group('search and the supplier facet (mbe-api#354)', () {
+    testWidgets('the search from the URL is sent and kept in the box', (
+      tester,
+    ) async {
+      serve([norte]);
+      await pumpScreen(tester, location: '$toPurchasePath?search=tornillo');
+
+      expect(calls.single[#search], 'tornillo');
+      expect(find.text('tornillo'), findsOneWidget);
+    });
+
+    testWidgets('submitting a search fetches page 1 with it', (tester) async {
+      serve([norte]);
+      await pumpScreen(tester, location: '$toPurchasePath?page=2');
+
+      await tester.enterText(
+        find.descendant(
+          of: key('to_purchase_search'),
+          matching: find.byType(TextField),
+        ),
+        'A-100',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(calls.last[#search], 'A-100');
+      expect(calls.last[#skip], 0);
+    });
+
+    testWidgets('supplier=none sends "Sin proveedor"', (tester) async {
+      serve([norte]);
+      await pumpScreen(tester, location: '$toPurchasePath?supplier=none');
+
+      expect(calls.single[#noSupplier], isTrue);
+      expect(calls.single[#supplierId], isNull);
+    });
+
+    testWidgets('a supplier id is sent', (tester) async {
+      serve([norte]);
+      await pumpScreen(tester, location: '$toPurchasePath?supplier=12');
+
+      expect(calls.single[#supplierId], 12);
+      expect(calls.single[#noSupplier], isFalse);
+    });
+
+    testWidgets('the "Sin proveedor" chip filters; the supplier picker needs '
+        'Suppliers read', (tester) async {
+      serve([norte]);
+      await pumpScreen(tester);
+
+      await tester.tap(key('to_purchase_filter_button'));
+      await tester.pumpAndSettle();
+      expect(key('to_purchase_filter_supplier'), findsNothing);
+
+      await tester.tap(key('to_purchase_filter_no_supplier'));
+      await tester.pumpAndSettle();
+
+      expect(calls.last[#noSupplier], isTrue);
+    });
+
+    testWidgets('with Suppliers read the drawer has the supplier picker', (
+      tester,
+    ) async {
+      serve([norte]);
+      await pumpScreen(tester, who: buyer(suppliersRead: true));
+
+      await tester.tap(key('to_purchase_filter_button'));
+      await tester.pumpAndSettle();
+
+      expect(key('to_purchase_filter_supplier'), findsOneWidget);
     });
   });
 
@@ -456,7 +554,14 @@ void main() {
 
   testWidgets('an error offers a retry', (tester) async {
     when(
-      () => h.orders.toPurchase(facilityId: any(named: 'facilityId')),
+      () => h.orders.toPurchase(
+        facilityId: any(named: 'facilityId'),
+        supplierId: any(named: 'supplierId'),
+        noSupplier: any(named: 'noSupplier'),
+        search: any(named: 'search'),
+        skip: any(named: 'skip'),
+        limit: any(named: 'limit'),
+      ),
     ).thenAnswer((_) async => throw const AppError.network());
     await pumpScreen(tester);
 

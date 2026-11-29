@@ -343,8 +343,8 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
 
 /// "Rechazar solicitud {folio}": a required reason (trimmed, up to 500
 /// characters) and the note that the request returns to draft keeping its
-/// folio (FR-022, research R11). It doesn't promise the requester sees the
-/// reason (mbe-api#352). `true` once rejected.
+/// folio (FR-022, research R11). The request then shows the reason as its
+/// last rejection (mbe-api#352). `true` once rejected.
 Future<bool> showRejectRequestDialog(
   BuildContext context,
   RequestDecisionTarget target,

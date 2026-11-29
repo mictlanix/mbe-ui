@@ -388,6 +388,39 @@ void main() {
       expect(find.textContaining('2026-11-26 12:15'), findsOneWidget);
     });
 
+    testWidgets(
+      'a rejected request shows why, by whom and when (mbe-api#352)',
+      (tester) async {
+        await h.pumpRequest(
+          tester,
+          aRequest(
+            lastRejection: (
+              reason: 'Falta la cotización',
+              rejectedById: 9,
+              rejectedAt: DateTime(2026, 11, 27, 16, 40),
+            ),
+          ),
+        );
+
+        expect(key('purchase_request_last_rejection'), findsOneWidget);
+        expect(
+          find.text(l10n.purchaseRequestFactLastRejection),
+          findsOneWidget,
+        );
+        expect(find.text('Falta la cotización'), findsOneWidget);
+        expect(find.text('Empleado 9'), findsOneWidget);
+        expect(find.textContaining('2026-11-27 16:40'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a request never rejected has no Último rechazo fact', (
+      tester,
+    ) async {
+      await h.pumpRequest(tester, draft);
+
+      expect(key('purchase_request_last_rejection'), findsNothing);
+    });
+
     testWidgets('a request with no approver has no Aprobó fact', (
       tester,
     ) async {

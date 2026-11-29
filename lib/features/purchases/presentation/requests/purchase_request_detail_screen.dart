@@ -511,6 +511,36 @@ class _HeaderFacts extends ConsumerWidget {
                   ),
                 ),
               ),
+            // mbe-api#352: why it was last sent back, by whom and when; the
+            // server drops it once the request is approved.
+            if (request.lastRejection case final rejection?)
+              FormGridChild(
+                CompactField(
+                  key: const Key('purchase_request_last_rejection'),
+                  label: l10n.purchaseRequestFactLastRejection,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: InventoryEmployeeName(
+                              employeeId: rejection.rejectedById,
+                            ),
+                          ),
+                          if (rejection.rejectedAt case final at?)
+                            Text(' · ${fmt.display.dateTime(at)}'),
+                        ],
+                      ),
+                      Text(
+                        rejection.reason,
+                        key: const Key('purchase_request_rejection_reason'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ],

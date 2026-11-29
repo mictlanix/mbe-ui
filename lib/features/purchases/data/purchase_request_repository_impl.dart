@@ -289,7 +289,19 @@ PurchaseRequestSummary _summary(api.PurchaseRequestSummary s) =>
       approverId: s.approver,
       approvalTime: s.approvalTime,
       lineCount: s.lineCount,
+      lastRejection: _rejection(
+        s.rejectionReason,
+        s.rejectedBy,
+        s.rejectionTime,
+      ),
     );
+
+/// The latest rejection, or null when the server sends none (never
+/// rejected, or approved since: mictlanix/mbe-api#352).
+PurchaseRequestRejection? _rejection(String? reason, int? by, DateTime? at) =>
+    reason == null || by == null
+    ? null
+    : (reason: reason, rejectedById: by, rejectedAt: at);
 
 /// The server's `warnings` are English text with no code and are dropped
 /// (research R7).
@@ -307,6 +319,7 @@ PurchaseRequest _toRequest(api.PurchaseRequestResponse r) => PurchaseRequest(
   approvalTime: r.approvalTime,
   lineCount: r.lineCount,
   lines: r.lines?.map(_line).toList() ?? [],
+  lastRejection: _rejection(r.rejectionReason, r.rejectedBy, r.rejectionTime),
 );
 
 PurchaseRequestLine _line(api.PurchaseRequestLine l) => PurchaseRequestLine(

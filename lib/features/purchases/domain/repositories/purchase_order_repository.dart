@@ -24,7 +24,7 @@ abstract class PurchaseOrderRepository {
     required int limit,
   });
 
-  /// `GET /purchase-orders/{id}`: no receipts until mictlanix/mbe-api#355.
+  /// `GET /purchase-orders/{id}`, with every receipt of the order.
   Future<PurchaseOrder> get(int id);
 
   /// `POST /purchase-orders`: a draft.
@@ -67,20 +67,32 @@ abstract class PurchaseOrderRepository {
   /// `DELETE /purchase-orders/{id}/lines/{lineId}`.
   Future<PurchaseOrder> removeLine(int id, int lineId);
 
-  /// `POST /purchase-orders/{id}/request-lines`; the result carries
-  /// `skippedCount`.
+  /// `POST /purchase-orders/{id}/request-lines`; the result carries the
+  /// lines left out and the supplier mismatches.
   Future<PurchaseOrder> addRequestLines(int id, {required int requestId});
 
-  /// `POST /purchase-orders/{id}/confirm`; the result carries the receipts.
+  /// `POST /purchase-orders/{id}/confirm`.
   Future<PurchaseOrder> confirm(int id);
 
   /// `POST /purchase-orders/{id}/cancel`.
   Future<PurchaseOrder> cancel(int id);
 
-  /// `GET /purchase-orders/to-purchase`: every group, in the server's order.
-  Future<List<ToPurchaseGroup>> toPurchase({int? facilityId});
+  /// `GET /purchase-orders/to-purchase`: a page of groups, in the server's
+  /// order (supplier name, no supplier last, then facility). [search] matches
+  /// product code or name, and a group keeps only its matching lines.
+  /// [noSupplier] asks for the groups with no supplier; it and [supplierId]
+  /// are never sent together (mictlanix/mbe-api#354).
+  Future<ToPurchasePage> toPurchase({
+    int? facilityId,
+    int? supplierId,
+    bool noSupplier = false,
+    String? search,
+    required int skip,
+    required int limit,
+  });
 
-  /// `POST /purchase-orders/to-purchase`; the result carries `skippedCount`.
+  /// `POST /purchase-orders/to-purchase`; the result carries the lines left
+  /// out.
   Future<PurchaseOrder> createFromGroup({
     required int supplierId,
     required int facilityId,

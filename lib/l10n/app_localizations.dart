@@ -18348,6 +18348,18 @@ abstract class AppLocalizations {
   /// **'Approved by'**
   String get purchaseRequestFactApprover;
 
+  /// spec 079 / mbe-api#352: detail fact: the latest rejection
+  ///
+  /// In en, this message translates to:
+  /// **'Last rejection'**
+  String get purchaseRequestFactLastRejection;
+
+  /// spec 079 / mbe-api#352: approval queue: tooltip on the icon of a request rejected before
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected before: {reason}'**
+  String purchaseRequestRejectedTooltip(String reason);
+
   /// spec 079: lines table header
   ///
   /// In en, this message translates to:
@@ -18918,6 +18930,18 @@ abstract class AppLocalizations {
   /// **'Facility'**
   String get toPurchaseFacetFacility;
 
+  /// spec 080 / mbe-api#354: Por comprar filter facet
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get toPurchaseFacetSupplier;
+
+  /// spec 080 / mbe-api#354: Por comprar search box
+  ///
+  /// In en, this message translates to:
+  /// **'Product code or name'**
+  String get toPurchaseSearchHint;
+
   /// spec 080: Por comprar: empty state
   ///
   /// In en, this message translates to:
@@ -18941,6 +18965,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' {k, plural, =1{1 line was} other{{k} lines were}} already on another order.'**
   String purchaseOrderLeftOutSnack(int k);
+
+  /// spec 080 / mbe-api#353: sentence appended to a SnackBar: lines left out because their request is no longer approved
+  ///
+  /// In en, this message translates to:
+  /// **' {k, plural, =1{1 line is from a request that is no longer approved.} other{{k} lines are from requests that are no longer approved.}}'**
+  String purchaseOrderSkippedNotApprovedSnack(int k);
+
+  /// spec 080 / mbe-api#353: sentence appended to a SnackBar: lines left out because they are no longer marked to purchase
+  ///
+  /// In en, this message translates to:
+  /// **' {k, plural, =1{1 line is no longer marked to purchase.} other{{k} lines are no longer marked to purchase.}}'**
+  String purchaseOrderSkippedNotMarkedSnack(int k);
+
+  /// spec 080 / mbe-api#353: sentence appended to a SnackBar: lines left out for a reason this client does not know
+  ///
+  /// In en, this message translates to:
+  /// **' {k, plural, =1{1 line was left out.} other{{k} lines were left out.}}'**
+  String purchaseOrderSkippedOtherSnack(int k);
 
   /// spec 080: list column
   ///
@@ -19483,6 +19525,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{code} {name}: price 0; it won\'t update the cost.'**
   String purchaseOrderZeroPriceWarning(String code, String name);
+
+  /// spec 080 / mbe-api#353: warning line: the product added belongs to another supplier
+  ///
+  /// In en, this message translates to:
+  /// **'{code}: its supplier is {supplier}, not the order\'s.'**
+  String purchaseOrderSupplierMismatchWarning(String code, String supplier);
+
+  /// spec 080 / mbe-api#353: warning line: the product added belongs to another supplier, whose name the server did not send
+  ///
+  /// In en, this message translates to:
+  /// **'{code}: it belongs to another supplier, not the order\'s.'**
+  String purchaseOrderSupplierMismatchWarningUnnamed(String code);
 
   /// spec 080: email dialog title
   ///

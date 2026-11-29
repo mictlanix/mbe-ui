@@ -11020,6 +11020,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseRequestFactApprover => 'Approved by';
 
   @override
+  String get purchaseRequestFactLastRejection => 'Last rejection';
+
+  @override
+  String purchaseRequestRejectedTooltip(String reason) {
+    return 'Rejected before: $reason';
+  }
+
+  @override
   String get purchaseRequestLineColCode => 'Code';
 
   @override
@@ -11376,6 +11384,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toPurchaseFacetFacility => 'Facility';
 
   @override
+  String get toPurchaseFacetSupplier => 'Supplier';
+
+  @override
+  String get toPurchaseSearchHint => 'Product code or name';
+
+  @override
   String get toPurchaseEmpty => 'There are no lines pending purchase.';
 
   @override
@@ -11403,6 +11417,39 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 line was',
     );
     return ' $_temp0 already on another order.';
+  }
+
+  @override
+  String purchaseOrderSkippedNotApprovedSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines are from requests that are no longer approved.',
+      one: '1 line is from a request that is no longer approved.',
+    );
+    return ' $_temp0';
+  }
+
+  @override
+  String purchaseOrderSkippedNotMarkedSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines are no longer marked to purchase.',
+      one: '1 line is no longer marked to purchase.',
+    );
+    return ' $_temp0';
+  }
+
+  @override
+  String purchaseOrderSkippedOtherSnack(int k) {
+    String _temp0 = intl.Intl.pluralLogic(
+      k,
+      locale: localeName,
+      other: '$k lines were left out.',
+      one: '1 line was left out.',
+    );
+    return ' $_temp0';
   }
 
   @override
@@ -11727,6 +11774,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String purchaseOrderZeroPriceWarning(String code, String name) {
     return '$code $name: price 0; it won\'t update the cost.';
+  }
+
+  @override
+  String purchaseOrderSupplierMismatchWarning(String code, String supplier) {
+    return '$code: its supplier is $supplier, not the order\'s.';
+  }
+
+  @override
+  String purchaseOrderSupplierMismatchWarningUnnamed(String code) {
+    return '$code: it belongs to another supplier, not the order\'s.';
   }
 
   @override

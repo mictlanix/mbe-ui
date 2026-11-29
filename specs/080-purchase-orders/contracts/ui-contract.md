@@ -22,19 +22,19 @@ Compras group order: Solicitudes de compra (38), Aprobación de solicitudes (39)
 
 ## Por comprar
 
-- Filter row: no search; filters button with Sucursal (only with read on facilities); "Actualizar"; filled "Crear orden" (create 20), disabled until a group is selected.
+- Filter row: product search (code or name); filters button with Sucursal (only with read on facilities) and Proveedor ("Sin proveedor" chip; supplier picker with read on suppliers); "Actualizar"; filled "Crear orden" (create 20), disabled until a group is selected.
 - One card per group: a radio (supplier groups only), supplier name or "Sin proveedor", facility, "{n} partidas", "est. {total}". "Sin proveedor" groups show "Agrégalas a mano en una orden." and can't be selected.
 - Expanded body: Solicitud, Código, Producto, Cantidad, Almacén, Costo ("sin costo" at 0).
-- Pagination: 20 groups per page over the loaded response (client-side until mbe-api#354).
+- Pagination: 20 groups per page, on the server (mbe-api#354).
 - States: loading, empty "No hay partidas pendientes de comprar.", filtered-empty with "Limpiar filtros", error with retry.
-- Crear orden → creates the selected group's order, pushes it, SnackBar with created and skipped counts (R5).
+- Crear orden → creates the selected group's order, pushes it, SnackBar with the created count and the skipped lines by reason (R5).
 
 ## Orden de compra detail
 
 - Title: "Orden de compra {id}". AppBar: back only.
 - Header facts: Estado chip, Proveedor, Entrega, Notas, Creó + date; Subtotal / IVA / Total band in every state.
 - Draft: warning band for price-0 lines (R10); lines table Código, Producto (+ "Sol. {serial}"), Almacén, Cantidad, Precio, IVA, Importe, ✎ 🗑; action area: Cancelar orden, Editar encabezado, Agregar solicitud, Agregar producto, Confirmar (filled, disabled with tooltip when no lines).
-- Confirmed: "Entradas" section when the response carries receipts (R11), each with number, warehouse, facility, line count, "Abrir" (read 15); lines table Código, Producto, Almacén, Cantidad, Recibido, Pendiente, Importe; action area: Enviar por correo (update 20), Imprimir (read 20).
+- Confirmed: "Entradas" section with every receipt of the order (R11, mbe-api#355), each with number, state chip, warehouse, facility, line count, "Abrir" (read 15); lines table Código, Producto, Almacén, Cantidad, Recibido, Pendiente, Importe; action area: Enviar por correo (update 20), Imprimir (read 20).
 - Cancelled: draft columns, read-only, no actions.
 - Every action absent without its right (data-model action table). Refusals in `ErrorBanner` above the action area; stale codes re-fetch.
 
