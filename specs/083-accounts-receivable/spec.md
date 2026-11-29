@@ -33,6 +33,8 @@ Server rules that shape the screens:
 - Q: The server gives each open order's salesperson as an id with no name. What does the salesperson column show? → A: As a workaround, the name is resolved from the employee list for users who can read Employees, and "—" for everyone else. mbe-api#363 asks for `salesperson_name` on open documents. Once it ships, the UI uses it and keeps the lookup only as a fallback.
 - Q: Where does the sales agent filter get its options? → A: The Pedidos salesperson picker (employees flagged as salespeople) is reused. The facet shows only to administrators and users with Read on Employees. Other users don't get it.
 - Q: Quotes and purchase orders each have their own copy of the email-recipients dialog. How does the statement get one? → A: A shared recipients dialog in core: the customer's contacts to tick, plus typed addresses. The statement uses it, and accounts payable (#80) will too. The quote and purchase-order dialogs stay as they are, and moving them over is mbe-ui#322.
+- Q: (Planning, research R7) The customer filter's picker searches the customer catalog, which needs Read on Customers. What does a reader of 18 without it get? → A: No customer facet. A customer id already in the URL still filters. The rule is the same as for the sales agent facet.
+- Q: (Planning, research R15) The customer's contacts are read from the customer record, which needs Read on Customers. What does the email dialog offer without it? → A: Typed addresses only, with a line saying the contacts aren't available, as the purchase-order dialog does for suppliers.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -48,7 +50,7 @@ A collections clerk opens Cuentas por cobrar. Totals across the visible faciliti
 
 1. **Given** a user with Read on 18, **When** they open Cuentas por cobrar, **Then** they see totals (owed, overdue, five buckets) and one row per customer with an open order in their scope, sorted by owed (largest first), paged.
 2. **Given** the list, **When** the user picks sort by overdue or by oldest order, **Then** the rows reorder accordingly.
-3. **Given** the list, **When** the user turns on "Solo vencidos", picks a customer, or picks a sales agent (administrators and users with Read on Employees only), **Then** only matching rows show, the totals follow the filter, and every filter can be cleared.
+3. **Given** the list, **When** the user turns on "Solo vencidos", picks a customer (users with Read on Customers only), or picks a sales agent (administrators and users with Read on Employees only), **Then** only matching rows show, the totals follow the filter, and every filter can be cleared.
 4. **Given** a user without 101 who is not an administrator, **Then** no facility filter is shown, and the screen states that it covers their facility.
 5. **Given** an administrator or a holder of 101, **Then** the screen covers every facility by default and offers a facility filter to narrow it.
 6. **Given** a customer with no credit limit (none or 0), **Then** their utilization and available credit read "Sin límite" instead of a number.
@@ -142,7 +144,7 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 **Summary**
 
 - **FR-004**: The summary MUST show totals for the current filter (owed, overdue, five aging buckets), then one row per customer with: name, owed, overdue, the five buckets, net, utilization and sales agent. The utilization cell's tooltip MUST give the available credit. Credit, credit limit, credit days, oldest order date and available credit MUST show in the customer account's header (FR-007).
-- **FR-005**: The summary MUST offer sort by owed (default), overdue, or oldest order. It MUST also offer filters for customer, sales agent, overdue only and (FR-002) facility, and it MUST be paged. The sales agent filter MUST pick from employees flagged as salespeople, as the Pedidos salesperson facet does. It MUST be shown only to administrators and users with Read on Employees.
+- **FR-005**: The summary MUST offer sort by owed (default), overdue, or oldest order. It MUST also offer filters for customer, sales agent, overdue only and (FR-002) facility, and it MUST be paged. The sales agent filter MUST pick from employees flagged as salespeople, as the Pedidos salesperson facet does. It MUST be shown only to administrators and users with Read on Employees. The customer filter MUST be shown only to users with Read on Customers, and a customer already in the address MUST still apply.
 - **FR-006**: A customer with no credit limit MUST show "Sin límite" for utilization and available credit. Utilization above 100% MUST be marked as over the limit.
 
 **Customer account (drill-down)**
@@ -162,7 +164,7 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 **Statement**
 
 - **FR-014**: The account MUST offer "Estado de cuenta", which shows the server's statement PDF in the app's document viewer with print and download.
-- **FR-015**: The account MUST offer "Enviar por correo", with the customer's contacts that have an address to tick plus typed addresses. It MUST refuse to send with no recipients, more than 10 after duplicates, or an invalid address. On success it MUST show the recipients and the time sent.
+- **FR-015**: The account MUST offer "Enviar por correo", with the customer's contacts that have an address to tick (for users with Read on Customers; others type addresses only and are told why) plus typed addresses. It MUST refuse to send with no recipients, more than 10 after duplicates, or an invalid address. On success it MUST show the recipients and the time sent.
 - **FR-016**: When the statement is opened or sent by a scoped user, the screen MUST say the statement covers every facility.
 
 **Errors and messages**
