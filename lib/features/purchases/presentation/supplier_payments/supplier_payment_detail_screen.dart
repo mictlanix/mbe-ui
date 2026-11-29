@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -19,10 +20,15 @@ import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_link.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/apply_supplier_payment_dialog.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/cancel_supplier_payment_dialog.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_actions.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_availability.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_controller.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_providers.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_status_chip.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
+import 'package:mbe_ui/features/sales/presentation/payment/reversal_reason_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_widgets.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -167,16 +173,99 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
   /// The action area, left to right: Cancelar pago, then Aplicar. Each follows
   /// [SupplierPaymentAvailability] and is absent, never disabled, without its
   /// right (§IV).
-  List<Widget> _actionButtons(SupplierPaymentAvailability can) => const [];
+  List<Widget> _actionButtons(SupplierPaymentAvailability can) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      // SupplierPayment (21) delete, on an active payment. A cash payment
+      // whose session is closed shows the note instead (FR-014).
+      if (can.canCancel)
+        OutlinedButton(
+          key: const Key('sp_cancel'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          onPressed: _cancel,
+          child: Text(l10n.supplierPaymentCancelAction),
+        ),
+      // SupplierPayment (21) update, on an active payment with credit.
+      if (can.canApply)
+        FilledButton(
+          key: const Key('sp_apply'),
+          onPressed: _apply,
+          child: Text(l10n.supplierPaymentApplyAction),
+        ),
+    ];
+  }
+
+  /// Asks why, then cancels: the payment stays on screen cancelled, with every
+  /// application reversed.
+  Future<void> _cancel() async {
+    setState(() => _actionError = null);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final cancelled = await showCancelSupplierPaymentDialog(context, _payment);
+    if (cancelled != true || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.supplierPaymentSnackCancelled)),
+    );
+  }
+
+  /// Asks why, then reverses one application. The dialog runs the write and
+  /// stays open on a refusal, so only the confirmation is shown here.
+  Future<void> _reverse(SupplierPaymentApplication application) async {
+    setState(() => _actionError = null);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final amount = ref
+        .read(formattersProvider)
+        .display
+        .currency(application.amount.toString());
+    final reason = await showReversalReasonDialog(
+      context,
+      amount: amount,
+      orderId: application.orderId,
+      targetLabel: l10n.supplierPaymentReverseTarget(
+        amount,
+        '${application.orderId}',
+      ),
+      submit: (reason) => ref
+          .read(supplierPaymentActionsProvider.notifier)
+          .reverse(_payment.id, application.id, reason: reason),
+    );
+    if (reason == null || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.supplierPaymentSnackReversed)),
+    );
+  }
+
+  /// Opens the apply dialog; the detail takes the server's answer through the
+  /// actions provider, so only the confirmation is shown here.
+  Future<void> _apply() async {
+    setState(() => _actionError = null);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final applied = await showApplySupplierPaymentDialog(context, _payment);
+    if (applied == null || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.supplierPaymentSnackApplied(applied))),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final spacing = Theme.of(context).spacing;
     final payment = _payment;
     final head = payment.head;
+    // A cash payment's session, to learn whether it has ended (research R11).
+    // Unknown, with no Read on POS or a failed read: cancel stays offered.
+    final sessionId = head.cashSessionId;
+    final session = sessionId == null
+        ? null
+        : ref.watch(paymentCashSessionProvider(sessionId)).value;
     final can = SupplierPaymentAvailability(
       access: ref.watch(accessControlProvider),
       payment: head,
+      sessionClosed: session == null ? null : session.end != null,
     );
     final buttons = _actionButtons(can);
     final actionError = _actionError;
@@ -199,7 +288,12 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
               key: const Key('supplier_payment_cancelled_banner'),
               message: l10n.supplierPaymentCancelledBanner,
             ),
-          _ApplicationsSection(payment: payment, can: can),
+          if (can.showSessionClosedNote)
+            InfoBanner(
+              key: const Key('supplier_payment_session_closed_note'),
+              message: l10n.supplierPaymentSessionClosedNote,
+            ),
+          _ApplicationsSection(payment: payment, can: can, onReverse: _reverse),
           if (actionError != null)
             ErrorBanner(
               key: const Key('supplier_payment_refusal'),
@@ -393,10 +487,17 @@ class _CashSessionFact extends StatelessWidget {
 
 /// The applications, reversed ones included and marked (FR-004).
 class _ApplicationsSection extends ConsumerWidget {
-  const _ApplicationsSection({required this.payment, required this.can});
+  const _ApplicationsSection({
+    required this.payment,
+    required this.can,
+    required this.onReverse,
+  });
 
   final SupplierPayment payment;
   final SupplierPaymentAvailability can;
+
+  /// ↶ on a live application row.
+  final void Function(SupplierPaymentApplication application) onReverse;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -431,6 +532,21 @@ class _ApplicationsSection extends ConsumerWidget {
             shrinkWrap: true,
             margin: EdgeInsets.zero,
             rows: applications,
+            // SupplierPayment (21) delete: one direct icon on a live row. The
+            // whole column is dropped without the right (§IV).
+            rowActionsBuilder: can.hasRowActions
+                ? (context, a) => can.canReverse(a)
+                      ? buildCatalogRowActions(
+                          editTooltip: l10n.supplierPaymentReverseAction,
+                          primaryAction: CatalogRowAction(
+                            key: Key('sp_reverse_${a.id}'),
+                            icon: Icons.undo,
+                            tooltip: l10n.supplierPaymentReverseAction,
+                            onPressed: () => onReverse(a),
+                          ),
+                        )
+                      : const <Widget>[]
+                : null,
             columns: [
               DataTableColumn(
                 label: l10n.supplierPaymentColOrder,
