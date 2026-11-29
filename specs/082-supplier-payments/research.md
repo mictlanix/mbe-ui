@@ -141,7 +141,7 @@
 
 ## R13. Purchase order Pagos section (FR-015)
 
-- **Widget:** `OrderPaymentsSection(orderId)`, added to `purchase_order_detail_screen.dart` after `OrderReceiptsSection`.
+- **Widget:** `OrderPaymentsSection(order)`, added to `purchase_order_detail_screen.dart` after `OrderReceiptsSection`.
   - It shows only for a `completed` order, with Read on 21.
   - It watches `purchaseOrderPaymentsProvider(orderId)` (`GET /purchase-orders/{id}/payments`).
 - **States:**

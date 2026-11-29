@@ -68,10 +68,10 @@ The summary plus `applications: List<SupplierPaymentApplication>`, in server ord
 | owed | Decimal | `owed` | |
 | credit | Decimal | `credit` | |
 | net | Decimal | `net` | |
-| orders | List\<BalanceOrder\> | `orders` | More than 0.01 left, oldest first |
+| orders | List\<SupplierBalanceOrder\> | `orders` | More than 0.01 left, oldest first |
 | payments | List\<BalancePayment\> | `payments` | Credit > 0, oldest first |
 
-- `BalanceOrder` has `orderId`, `confirmed`, `total`, `applied` and `balance`.
+- `SupplierBalanceOrder` has `orderId`, `confirmed`, `total`, `applied` and `balance`.
 - `BalancePayment` has `paymentId`, `facilityId`, `serial`, `date`, `amount` and `credit`.
 
 ### SupplierPaymentsFilter (URL ↔ request)

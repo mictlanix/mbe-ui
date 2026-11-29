@@ -33,6 +33,7 @@ Server rules that shape the screens:
 - Q: Is there an entry from the supplier's record in the catalog? → A: Yes. A "Ver pagos" link opens Pagos a proveedores filtered to that supplier, for users with Read on 21. There is no balance panel on the supplier record. That belongs to accounts payable (mictlanix/mbe-roadmap#80).
 - Q: With expense vouchers (spec 081) also covering cash paid to a supplier, should cash supplier payments stay? → A: Yes, both stay. Choosing the cash method shows a one-line hint: use a supplier payment when paying a purchase order, and a ticket de gasto for an expense with no order.
 - Q: (Planning, wireframes Open Question 8) The session's data has no supplier-payments figure, so where does "Pagos a proveedores" show? → A: On the cut ticket only, which the server already renders with that line ("Ver corte"). The session detail and close form get no new figure. Their expected cash already accounts for these payments. Showing the figure on screen would need mbe-api to add it to the session response, an optional follow-up.
+- Q: (Analysis) How is a payment identified on screens? → A: By its payment number (the id), on the list, the detail title and the order's Pagos section. The facility's serial is a fact on the detail ("—" for legacy payments). There is no `code-serial` folio, because facilities have no code to build it from.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -67,10 +68,10 @@ A user needs to know what was paid to a supplier, when, by which method, and to 
 
 **Acceptance Scenarios**:
 
-1. **Given** a user with Read on 21, **When** they open Pagos a proveedores, **Then** they see payments newest first, each with its folio (facility and serial), date, supplier name, method, reference, amount, credit and status, paged like every other list.
+1. **Given** a user with Read on 21, **When** they open Pagos a proveedores, **Then** they see payments newest first, each with its payment number, date, supplier name, method, reference, amount, credit and status, paged like every other list.
 2. **Given** the list, **When** the user sets any of supplier, date range, method, status (Vigente / Cancelado) or facility, **Then** the list shows only matching payments, and the filters can be cleared.
 3. **Given** a payment's detail, **When** it has applications, **Then** each shows the order (as a link to the order's detail), amount, date, and whether it was reversed. Reversed applications stay visible and are marked as such.
-4. **Given** a legacy payment, **When** its detail opens, **Then** it shows no folio, says it is a legacy payment, and offers no apply action.
+4. **Given** a legacy payment, **When** its detail opens, **Then** it shows no serial, says it is a legacy payment, and offers no apply action.
 5. **Given** a cash payment, **When** its detail opens, **Then** it names its cash session, with a link to the session's detail for users who can read sessions.
 6. **Given** a user without Read on 21, **Then** the Pagos a proveedores entry is not shown, and its address answers as not permitted.
 7. **Given** a supplier's record in the catalog and a user with Read on 21, **When** they choose "Ver pagos", **Then** Pagos a proveedores opens filtered to that supplier. Users without Read on 21 don't see the link.
@@ -122,7 +123,7 @@ On a confirmed purchase order, a user sees what it costs with tax, how much has 
 
 **Acceptance Scenarios**:
 
-1. **Given** a confirmed order and a user with Read on 21, **When** they open the order's detail, **Then** a Pagos section shows the order's total, applied amount and balance, and every application with its payment folio (as a link to the payment), amount, date, and reversed mark.
+1. **Given** a confirmed order and a user with Read on 21, **When** they open the order's detail, **Then** a Pagos section shows the order's total, applied amount and balance, and every application with its payment number (as a link to the payment), amount, date, and reversed mark.
 2. **Given** an order that does not count (confirmed before the cutoff, or the cutoff not set), **Then** the section says the order has no balance in the system and offers no payment actions.
 3. **Given** a confirmed order with a balance and a user with Create on 21, **When** they choose "Registrar pago" in that section, **Then** the record form opens with the supplier fixed and that order's balance prefilled as both the amount and its application.
 4. **Given** the supplier has payments with credit and the user has Update on 21, **When** they choose "Aplicar saldo a favor", **Then** they pick one of those payments and an amount up to the smaller of its credit and the order's balance, and the order's section refreshes.
@@ -170,8 +171,8 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 **List and detail**
 
-- **FR-003**: The list MUST show payments newest first, paged, with folio, date, supplier name, method, reference, amount, credit and status, and filters for supplier, date range, method, status and facility.
-- **FR-004**: The detail MUST show the payment's folio, facility, supplier, date, method, reference, notes, amount, applied total, credit, status, cash session (if any) and every application (order link, amount, date, reversed mark), including reversed ones.
+- **FR-003**: The list MUST show payments newest first, paged, with payment number, date, supplier name, method, reference, amount, credit and status, and filters for supplier, date range, method, status and facility.
+- **FR-004**: The detail MUST show the payment's number, facility, serial ("—" for a legacy payment), supplier, date, method, reference, notes, amount, applied total, credit, status, cash session (if any) and every application (order link, amount, date, reversed mark), including reversed ones.
 - **FR-005**: The detail MUST mark legacy payments (no facility or serial) and offer them no apply action.
 - **FR-005a**: A supplier's record in the catalog MUST offer, to users with Read on 21, a "Ver pagos" link that opens the list filtered to that supplier.
 
@@ -192,7 +193,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 **Purchase order integration**
 
-- **FR-015**: A confirmed purchase order's detail MUST show a Pagos section, for users with Read on 21, with the order's total, applied and balance, and every application with its payment folio (linked), amount, date and reversed mark. An order that does not count MUST say it has no balance in the system.
+- **FR-015**: A confirmed purchase order's detail MUST show a Pagos section, for users with Read on 21, with the order's total, applied and balance, and every application with its payment number (linked), amount, date and reversed mark. An order that does not count MUST say it has no balance in the system.
 - **FR-016**: From that section, users MUST be able to record a payment with the supplier fixed and the order's balance prefilled as amount and application, and to apply an existing payment's credit to the order.
 
 **Cash cut**
@@ -206,8 +207,8 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 ### Key Entities
 
-- **Supplier payment**: money paid to one supplier. Folio (facility and serial), supplier, amount, method, date, reference, notes, status (vigente or cancelado), optional cash session, applied total and credit (amount minus live applications; 0 once cancelled or legacy).
-- **Application**: part of one payment assigned to one purchase order. Amount, date, who applied it, and whether it was reversed. Never deleted.
+- **Supplier payment**: money paid to one supplier. Payment number, facility and serial (both absent on legacy payments), supplier, amount, method, date, reference, notes, status (vigente or cancelado), optional cash session, applied total and credit (amount minus live applications; 0 once cancelled or legacy).
+- **Application**: part of one payment assigned to one purchase order. Amount, date, and whether it was reversed. Who applied it is not shown (see Assumptions). Never deleted.
 - **Order balance**: for a confirmed purchase order, its total with tax, the applied total and what is left, plus its applications. Absent for an order that does not count (before the cutoff).
 - **Supplier balance**: what the company owes one supplier (sum of order balances), the credit the supplier holds (sum of payment credit), the net, and the lists of open orders and payments with credit, oldest first.
 - **Balance cutoff**: the company-wide date before which confirmed orders carry no balance. Read only.

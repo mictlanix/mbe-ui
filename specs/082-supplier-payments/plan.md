@@ -94,7 +94,7 @@ specs/082-supplier-payments/
 ```text
 lib/features/purchases/
 ├── domain/
-│   ├── entities/supplier_payment.dart                # SupplierPaymentSummary, SupplierPayment, SupplierPaymentApplication, PurchaseOrderPayments, OrderPaymentApplication, SupplierBalance, BalanceOrder, BalancePayment, SupplierPaymentPage, SupplierPaymentStatus
+│   ├── entities/supplier_payment.dart                # SupplierPaymentSummary, SupplierPayment, SupplierPaymentApplication, PurchaseOrderPayments, OrderPaymentApplication, SupplierBalance, SupplierBalanceOrder, BalancePayment, SupplierPaymentPage, SupplierPaymentStatus
 │   ├── supplier_payment_rules.dart                   # parseAmount, spreadOldestFirst, validateApplications (R8)
 │   └── repositories/supplier_payment_repository.dart
 ├── data/
