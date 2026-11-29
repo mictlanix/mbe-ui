@@ -25,11 +25,20 @@ Server rules that shape the screens:
 - **Statement**: a server-rendered PDF that always covers every facility. It lists open orders with aging, payments of the last 90 days, the limit, credit days, available credit, owed, overdue, credit and net. It can be emailed to 1–10 recipients (the customer's contacts with an address, plus typed addresses). Each send is recorded on the customer. Read on 18 is enough for both.
 - **Applying** a payment goes through the customer-payment applications built in spec 059, under its own right (Customer Payments update). Another facility's payments are offered only to administrators and Payments Editor (100) readers.
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: FR-004 lists 15 fields per summary row, but only about 11 fit without horizontal scroll. What does the row show? → A: 11 columns: customer, owed, overdue, the five buckets, net, utilization and sales agent. Credit, credit limit, credit days, oldest order and available credit move to the account header. Available credit is also the utilization cell's tooltip.
+- Q: The server gives each open order's salesperson as an id with no name. What does the salesperson column show? → A: As a workaround, the name is resolved from the employee list for users who can read Employees, and "—" for everyone else. mbe-api#363 asks for `salesperson_name` on open documents. Once it ships, the UI uses it and keeps the lookup only as a fallback.
+- Q: Where does the sales agent filter get its options? → A: The Pedidos salesperson picker (employees flagged as salespeople) is reused. The facet shows only to administrators and users with Read on Employees. Other users don't get it.
+- Q: Quotes and purchase orders each have their own copy of the email-recipients dialog. How does the statement get one? → A: A shared recipients dialog in core: the customer's contacts to tick, plus typed addresses. The statement uses it, and accounts payable (#80) will too. The quote and purchase-order dialogs stay as they are, and moving them over is mbe-ui#322.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See who owes what, and how late (Priority: P1)
 
-A collections clerk opens Cuentas por cobrar. Totals across the visible facilities sit at the top: owed, overdue, and each aging bucket. Below is one row per customer with an open credit order: owed, overdue, the five buckets, oldest order, credit, net, credit limit, utilization, available credit and sales agent. The clerk sorts by overdue to see who to call first. They also filter to overdue customers only, or to one customer, one sales agent, or (if allowed) one facility.
+A collections clerk opens Cuentas por cobrar. Totals across the visible facilities sit at the top: owed, overdue, and each aging bucket. Below is one row per customer with an open credit order: owed, overdue, the five buckets, net, utilization and sales agent. The clerk sorts by overdue to see who to call first. They also filter to overdue customers only, or to one customer, one sales agent, or (if allowed) one facility.
 
 **Why this priority**: This is the view collections works from every day, and the legacy system had no aging at all.
 
@@ -39,7 +48,7 @@ A collections clerk opens Cuentas por cobrar. Totals across the visible faciliti
 
 1. **Given** a user with Read on 18, **When** they open Cuentas por cobrar, **Then** they see totals (owed, overdue, five buckets) and one row per customer with an open order in their scope, sorted by owed (largest first), paged.
 2. **Given** the list, **When** the user picks sort by overdue or by oldest order, **Then** the rows reorder accordingly.
-3. **Given** the list, **When** the user turns on "Solo vencidos", picks a customer, or picks a sales agent, **Then** only matching rows show, the totals follow the filter, and every filter can be cleared.
+3. **Given** the list, **When** the user turns on "Solo vencidos", picks a customer, or picks a sales agent (administrators and users with Read on Employees only), **Then** only matching rows show, the totals follow the filter, and every filter can be cleared.
 4. **Given** a user without 101 who is not an administrator, **Then** no facility filter is shown, and the screen states that it covers their facility.
 5. **Given** an administrator or a holder of 101, **Then** the screen covers every facility by default and offers a facility filter to narrow it.
 6. **Given** a customer with no credit limit (none or 0), **Then** their utilization and available credit read "Sin límite" instead of a number.
@@ -115,6 +124,7 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 - **Net below zero**: when credit exceeds owed, net shows as a negative amount, not as zero.
 - **Deep link to a facility the user cannot see**: the server refuses it. The screen says the user can't view that facility and falls back to their own scope.
 - **Sales agent with no name**: the row shows "—" for the agent rather than an id.
+- **Salesperson the user can't resolve**: without Read on Employees (and before mbe-api#363), an order's salesperson shows "—". A salesperson missing from the employee list (deleted) also shows "—".
 - **Order without a due date**: it shows "—" for due date, with 0 days past due, in the bucket the server gives.
 - **Sort and paging**: changing a filter or sort goes back to the first page.
 - **Statement for a customer the summary doesn't list** (nothing open in scope): the statement can still be opened and sent, because it covers every facility.
@@ -131,15 +141,16 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 
 **Summary**
 
-- **FR-004**: The summary MUST show totals for the current filter (owed, overdue, five aging buckets), then one row per customer with: name, owed, overdue, the five buckets, oldest order date, credit, net, credit limit, credit days, utilization, available credit and sales agent.
-- **FR-005**: The summary MUST offer sort by owed (default), overdue, or oldest order. It MUST also offer filters for customer, sales agent, overdue only and (FR-002) facility, and it MUST be paged.
+- **FR-004**: The summary MUST show totals for the current filter (owed, overdue, five aging buckets), then one row per customer with: name, owed, overdue, the five buckets, net, utilization and sales agent. The utilization cell's tooltip MUST give the available credit. Credit, credit limit, credit days, oldest order date and available credit MUST show in the customer account's header (FR-007).
+- **FR-005**: The summary MUST offer sort by owed (default), overdue, or oldest order. It MUST also offer filters for customer, sales agent, overdue only and (FR-002) facility, and it MUST be paged. The sales agent filter MUST pick from employees flagged as salespeople, as the Pedidos salesperson facet does. It MUST be shown only to administrators and users with Read on Employees.
 - **FR-006**: A customer with no credit limit MUST show "Sin límite" for utilization and available credit. Utilization above 100% MUST be marked as over the limit.
 
 **Customer account (drill-down)**
 
-- **FR-007**: The account MUST show the customer's figures as in FR-004, then the open orders in scope, oldest due first, with date, folio, due date, days past due, bucket, facility, salesperson, live invoices, currency, total, deductions, applied and balance.
+- **FR-007**: The account MUST show a header with the customer's owed, overdue, five buckets, credit, net, credit limit, credit days, utilization, available credit and oldest order date, then the open orders in scope, oldest due first, with date, folio, due date, days past due, bucket, facility, salesperson, live invoices, currency, total, deductions, applied and balance.
+- **FR-007a**: An order's salesperson MUST show as a name, never a bare id. Until mbe-api#363 ships `salesperson_name`, the name comes from the employee list for users with Read on Employees, and "—" shows for everyone else. After it ships, the server's name is used first.
 - **FR-008**: The account MUST list the customer's payments that can be applied, each with its number, date, method, currency, amount and unapplied amount, linked to its view in Pagos for users with Read on Customer Payments.
-- **FR-009**: An order's folio MUST link to that order's detail only where the user can open it.
+- **FR-009**: An order's folio MUST link to that order's detail only where the user can open it, under the same rule the payment view uses for its applications' orders (spec 059). Otherwise it is plain text.
 - **FR-010**: For a scoped user, the account MUST state that utilization and available credit include every facility.
 
 **Applying a payment**
@@ -186,10 +197,10 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 - **Shared design with accounts payable**: mictlanix/mbe-roadmap#80 shows the same summary, drill-down, apply and statement from the supplier side. This spec builds the customer side so that #80 can reuse its views with supplier wording. It does not build #80.
 - **Apply entry point**: the new entry is on the order row (pick a payment). The payment-side "Aplicar a pedido" from spec 059 is reached through the payment link and is not duplicated in the account.
 - **Customer filter**: the server filters by one customer, not by a name search, so the customer filter is a customer picker.
-- **Sales agent filter**: the picker offers the sales agents that appear on the listed rows, or the employee list where the user can read it. Planning decides which, based on what the server and rights allow.
+- **Email dialog**: the statement's recipients dialog is shared, so #80 can reuse it with the supplier's contacts. The existing quote and purchase-order email dialogs are not changed here.
 - **No entry from the customer record**: the customer catalog record gets no "Estado de cuenta" link in this spec. It can be added later if collections asks for it.
 - **No export**: the summary has no CSV/Excel export. The analytics exports (mbe-api spec 037/038) cover receivables reporting.
 - **Statement period**: the statement has no date range to choose. The server decides its content (open orders, payments of the last 90 days).
-- **Order link target**: whether an order opens in Pedidos or another detail depends on what the user can open (Pedidos shows own orders only, spec 029). Planning picks the target, and when there is none the folio is plain text.
+- **Order link target**: the folio uses the payment view's existing rule for where an order opens (spec 059). Pedidos shows own orders only (spec 029), so for many collections users most folios will be plain text.
 - **Refresh**: "without a manual reload" is met by refreshing the affected data after each write in the same app session. Other users' changes appear on the next load.
 - **Test data**: live tests need credit orders past due in several buckets, a customer with a limit and one without, and a payment with unapplied credit. Planning checks the dev tenant and seeds what is missing.
