@@ -73,7 +73,7 @@ This is `showApplyPaymentToOrderDialog` from 083, with three new parameters:
 - `orderLabel`: the PO's bare id.
 - `onApply`: `(paymentId, amount) => PayablesActions.apply(...)`.
 
-Refusals render `localizeSupplierPaymentProblem(error, l10n)` through the dialog's existing `InlineErrorText`. After an accepted apply, the dialog closes and a snackbar reads `receivableApplyDone` (083's string, which is neutral).
+Refusals render `localizeSupplierPaymentProblem(error, l10n)` through the dialog's existing `InlineErrorText`. After an accepted apply, the dialog closes and a snackbar reads `receivableApplied` (083's string, which is neutral).
 
 ## Statement preview
 
