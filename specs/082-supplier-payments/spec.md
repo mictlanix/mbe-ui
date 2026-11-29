@@ -32,6 +32,7 @@ Server rules that shape the screens:
 - Q: Can a user with Create but not Update on 21 record a payment with applications? → A: Yes. The server needs only Create to record a payment with applications. Update is needed only to apply an existing payment later ("Aplicar", "Aplicar saldo a favor").
 - Q: Is there an entry from the supplier's record in the catalog? → A: Yes. A "Ver pagos" link opens Pagos a proveedores filtered to that supplier, for users with Read on 21. There is no balance panel on the supplier record. That belongs to accounts payable (mictlanix/mbe-roadmap#80).
 - Q: With expense vouchers (spec 081) also covering cash paid to a supplier, should cash supplier payments stay? → A: Yes, both stay. Choosing the cash method shows a one-line hint: use a supplier payment when paying a purchase order, and a ticket de gasto for an expense with no order.
+- Q: (Planning, wireframes Open Question 8) The session's data has no supplier-payments figure, so where does "Pagos a proveedores" show? → A: On the cut ticket only, which the server already renders with that line ("Ver corte"). The session detail and close form get no new figure. Their expected cash already accounts for these payments. Showing the figure on screen would need mbe-api to add it to the session response, an optional follow-up.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -135,14 +136,14 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 **Why this priority**: It is less common than transfers, and expense vouchers (spec 081) already cover small cash expenses. But without it, a cash payment to a supplier leaves the drawer short at the cut.
 
-**Independent Test**: With an open session, record a cash payment, and check that the session's detail shows it under "Pagos a proveedores" and that expected cash dropped by its amount.
+**Independent Test**: With an open session, record a cash payment, and check that the session's expected cash dropped by its amount and that its cut ticket lists it under "Pagos a proveedores".
 
 **Acceptance Scenarios**:
 
 1. **Given** a user with an open cash session, **When** they choose the cash method on the record form, **Then** the date field is replaced by a note that the payment is dated now and belongs to their session, and the facility is the session's. A one-line hint says to use a ticket de gasto instead for an expense with no purchase order.
 2. **Given** a user with no open session, or whose open session is stale (opened on an earlier day), **When** they choose the cash method, **Then** saving is disabled and a note explains they need to open (or close and reopen) a cash session first, with a link to it when one exists.
-3. **Given** a session with cash supplier payments, **When** the user opens that session's detail or its close form, **Then** "Pagos a proveedores" shows as its own figure, and expected cash and cash in the drawer already account for it.
-4. **Given** a session with no cash supplier payments, **Then** the figure is hidden, as for other empty figures.
+3. **Given** a session with cash supplier payments, **When** the user opens that session's detail or its close form, **Then** expected cash already accounts for them, and the cut ticket ("Ver corte") lists them as "Pagos a proveedores".
+4. **Given** a session with no cash supplier payments, **Then** the cut ticket has no such line, as the server renders it.
 
 ---
 
@@ -196,7 +197,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 **Cash cut**
 
-- **FR-017**: A cash session's detail and its close form MUST show "Pagos a proveedores" as its own figure when the session has any, with expected cash and cash in the drawer as the server gives them.
+- **FR-017**: A cash session's expected cash MUST be shown as the server gives it, already net of cash supplier payments, and its cut ticket MUST be the place "Pagos a proveedores" appears. No on-screen figure is added, because the session's data has none (Clarifications, planning).
 
 **Errors and messages**
 
@@ -218,7 +219,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 - **SC-001**: A user can record a transfer payment and apply it to three of a supplier's orders in under 2 minutes, without leaving the record form.
 - **SC-002**: For every payment shown, amount equals applied plus credit, and for every order shown, total equals applied plus balance, to the cent.
 - **SC-003**: Every server refusal in FR-018 shows a specific Spanish message; none shows a generic error or English text.
-- **SC-004**: After a cash supplier payment, the session's expected cash at the cut matches what the drawer should hold, with the payment shown as its own line.
+- **SC-004**: After a cash supplier payment, the session's expected cash at the cut matches what the drawer should hold, and its cut ticket shows the payment as its own line.
 - **SC-005**: Each of the 4 legacy actions (Index: list and search; Details: view; NewPay: record; Delete: here, cancel with a reason) has an equivalent. Apply, reverse and the per-order view are added on top, which brings supplier payments up to the customer payments feature set.
 - **SC-006**: Users never see an action they lack the right for; an action shown is never refused for lack of right.
 
