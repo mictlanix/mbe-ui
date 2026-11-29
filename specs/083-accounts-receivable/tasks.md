@@ -139,7 +139,7 @@ description: "Task list for 083-accounts-receivable"
 - [ ] T031 [P] Add `test/integration/accounts_receivable_live_test.dart`: read the summary and one account, check the invariants (buckets add up to owed, total − deductions − applied = balance, net = owed − credit) and fetch the statement as a PDF through `DocumentSourceImpl`. With `MBE_WRITE=true`, apply a small amount and, if the server has a mailer, email a typed address. Skip the steps that need data when quickstart step 0 found none, with a message. Run it on its own with the `.env` defines.
 - [ ] T032 [P] Add `integration_test/accounts_receivable_quickstart_test.dart`: walk US1–US4 on macOS (navigation, summary and filters, an account, an apply, the statement, the email dialog's validation), read-only unless `MBE_WRITE=true`. Needs `caffeinate -dims`.
 - [ ] T033 [P] Add the largest-text and compact checks in `test/widget/features/accounts/receivables_large_text_test.dart`: the summary, the account (the "Más detalles" disclosure at phone width), the apply dialog and the email dialog stay readable, and amounts are never cut (§V, §VI). Fix any overflow with a `Wrap` or a flex change, never a literal size.
-- [ ] T034 File the mbe-api issue for the statement routes (`GET /accounts-receivable/{customer_id}/statement` and `GET /accounts-payable/{supplier_id}/statement` lack `response_class=Response, responses=rendering.PDF_RESPONSE`, so the OpenAPI types them as JSON), in the format of mbe-api#363. Ask the user first if it isn't filed yet. Once it ships and the client is regenerated, switch T025's branch to the generated method and delete the raw-bytes code.
+- [ ] T034 Track mictlanix/mbe-api#364 (filed 2026-11-29: the statement routes lack `response_class=Response, responses=rendering.PDF_RESPONSE`, plus the analytics export's two success bodies). Once it ships and the client is regenerated, switch T025's branch to the generated `printStatementApiV1AccountsReceivableCustomerIdStatementGet`, delete the raw-bytes code and its `// simplified:` comment, and add the method to `test/unit/core/documents/generated_client_bytes_test.dart`. If it hasn't shipped by merge, leave the workaround and note the issue in the PR.
 - [ ] T035 Run `flutter analyze`, `dart format` on the files this feature changed (never `dart format .`), and the whole `flutter test` without the `.env` defines. Record the counts and any golden failures that predate this branch (mbe-ui#209), and scan the new code for spacing literals, hand-rolled number or date formatting, and server prose.
 - [ ] T036 Run the quickstart walkthrough (steps 1–12) against the dev tenant, as admin and as `qa083receivables`, and write a **Coverage notes** section at the end of this file: the requirement coverage table's result, what ran, and what could only be covered by unit tests because of the data (step 0). Add the manual checks that remain (the email with a real mailer, print on a device) as a GitHub issue, as earlier specs did.
 
@@ -155,7 +155,7 @@ description: "Task list for 083-accounts-receivable"
   - US3 (T021–T024): T021 needs nothing, T022 needs T007 and T016, T023 needs T021 and T022, and T024 needs T020 and T023.
   - US4 (T025–T030): T025 and T026 are independent. T027 needs T026, T028 needs T003 and T027, T029 needs T007 and T028, and T030 needs T025, T029 and T020.
 - **Shared files** (see the cross-story notes) mean the account-screen tasks T020 → T024 → T030 run in that order, and the open-orders table T019 → T024.
-- **Polish:** T031–T033 need every story. T034 is independent. T035 and T036 come last.
+- **Polish:** T031–T033 need every story. T034 waits on mbe-api#364. T035 and T036 come last.
 
 ### Parallel opportunities
 
@@ -164,7 +164,7 @@ description: "Task list for 083-accounts-receivable"
 - US2: T015, T017 and T018 together, beside T016.
 - US3: T021 runs beside any US2 task.
 - US4: T025 and T026 run beside US2 and US3 work, because `core/email/` and `core/documents/` touch no feature file.
-- Phase 7: T031, T032 and T033 together; T034 anywhere.
+- Phase 7: T031, T032 and T033 together; T034 whenever mbe-api#364 ships.
 
 ### Requirement coverage
 
@@ -191,5 +191,5 @@ description: "Task list for 083-accounts-receivable"
 
 1. **MVP:** Phase 1, Phase 2, US1 and US2. That lists customers by aging and opens a customer's account. It's a mid-branch checkpoint, not a release: the apply action (US3) is what collections acts with, so it should land before the branch merges.
 2. **Next:** US3 (apply), then US4 (statement).
-3. **Last:** Phase 7. T034 can happen any time before the PDF workaround is released.
+3. **Last:** Phase 7. T034 depends on mbe-api#364; the raw-bytes workaround is fine to merge until then.
 4. After each story, run its tests and its slice of the quickstart before starting the next.

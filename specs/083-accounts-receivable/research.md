@@ -149,7 +149,7 @@ On any refusal the dialog closes, an `ErrorBanner`/SnackBar shows the localized 
 - **Fetch**: the generated `printStatementApiV1AccountsReceivableCustomerIdStatementGet` returns `Response<JsonObject>`. On mbe-api main, `@router.get('/{customer_id}/statement')` lacks the `response_class=Response, responses=rendering.PDF_RESPONSE` that every other print route declares, so the OpenAPI says JSON. The AP statement route has the same gap.
   - Until it's fixed, `DocumentSourceImpl` fetches this one kind with the shared `Dio`: `get<Uint8List>('/api/v1/accounts-receivable/$id/statement', options: Options(responseType: ResponseType.bytes))`.
   - It then runs the same `_looksLikePdf` and `_filenameFrom` checks.
-- **mbe-api issue** (to be filed): declare the PDF response on both statement routes. After the regeneration, the call switches to the generated method, one line in the switch.
+- **mbe-api#364**: declare the PDF response on both statement routes. After the regeneration, the call switches to the generated method, one line in the switch.
 
 **Rationale**: This is the smallest change that works today and keeps every PDF on the one shared path (spec 044).
 
