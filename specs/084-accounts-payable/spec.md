@@ -161,7 +161,7 @@ A supplier asks to reconcile what the company owes them. From their account, the
 
 **Errors and messages**
 
-- **FR-017**: Every server refusal MUST be shown as a Spanish message derived from its error code (constitution §III). This covers at least: amount above the order's balance, amounts above the payment's credit, order not confirmed or cancelled, order before the cutoff, cutoff not set, order of another supplier, payment cancelled, legacy payment, currency mismatch, no mailer configured, and mail server refused.
+- **FR-017**: Every server refusal MUST be shown as a Spanish message derived from its error code (constitution §III). This covers at least: amount above the order's balance, amounts above the payment's credit, order not confirmed or cancelled, order before the cutoff, cutoff not set, order of another supplier, payment cancelled, legacy payment, no mailer configured, and mail server refused. (There is no currency refusal on this side: every purchase order and supplier payment is in MXN, spec 032. Amended at planning, research R8.)
 - **FR-018**: All amounts MUST be shown as the server gives them, formatted with the app's money format. The UI MUST NOT recompute balances, due dates, buckets, utilization or totals.
 
 ### Key Entities
