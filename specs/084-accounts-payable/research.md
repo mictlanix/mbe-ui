@@ -9,7 +9,7 @@ Each decision builds on spec 083's (`specs/083-accounts-receivable/research.md`,
 - `ReceivablesTotalsStrip`
 - `UtilizationCell`
 - `ReceivableAccountHeader`, which gains a `showScopeNote` flag (default `true`).
-- `showApplyPaymentToOrderDialog`, whose write becomes an `onApply` callback. It also gets an optional `orderLabel` for its title, which defaults to `order.folio`. Payables passes the PO's padded id (R9). And it gets an `AccountSide side` parameter (`customer` by default, or `supplier`), which picks the three strings that say "pedido" or "orden" ([contracts/error-messages.md](contracts/error-messages.md)).
+- `showApplyPaymentToOrderDialog`, whose write becomes an `onApply` callback. It also gets an optional `orderLabel` for its title, which defaults to `order.folio`. Payables passes the PO's bare id (R9). And it gets an `AccountSide side` parameter (`customer` by default, or `supplier`), which picks the three strings that say "pedido" or "orden" ([contracts/error-messages.md](contracts/error-messages.md)).
 
 The screens, controllers, tables, filter sheet and actions are written fresh for payables. They are small, and their receivables twins carry facility, agent and salesperson logic that payables must not have.
 
@@ -90,8 +90,8 @@ The account screen doesn't get the cutoff (the detail route doesn't send it), so
 There is no facility column and no salesperson column. Receipts are `linked[].label` (facility code and serial) as plain text, joined with ", ".
 
 - **Due date**: shows "Sin recepción" when `dueDate` is null (FR-009).
-- **Folio**: links to `'$purchaseOrdersPath/$id'` when `can(purchasesOrders, read)`, and is plain text otherwise. It needs no `getById` per row, because a PO's id is the route id and its gate is one right. This is simpler than 083's R10.
-- **Folio label**: POs have no serial or facility. The AP detail sends `serial` and `facility_code` as null (mbe-api `accounts_service`, supplier side), so the folio is the PO id. It renders with `RecordIdText`, as the Órdenes de compra list shows it (spec 080), not as `OpenDocument.folio`'s `#id`.
+- **Folio**: a row click opens `'$purchaseOrdersPath/$id'` when `can(purchasesOrders, read)`, as 083's order rows do. Otherwise the row isn't clickable. It needs no `getById` per row, because a PO's id is the route id and its gate is one right. This is simpler than 083's R10.
+- **Folio label**: POs have no serial or facility. The AP detail sends `serial` and `facility_code` as null (mbe-api `accounts_service`, supplier side), so the folio is the PO id. It renders as `RecordIdText('$id')`, the bare id as the Órdenes de compra list shows it (spec 080), not as `OpenDocument.folio`'s `#id`.
 
 **Alternatives considered**: linking receipts to Entradas de almacén (spec 067). Rejected for parity with 083's plain invoices (spec Assumptions).
 

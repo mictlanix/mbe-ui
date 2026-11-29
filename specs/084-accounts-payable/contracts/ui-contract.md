@@ -51,7 +51,7 @@ The compact tier works as in 083. The table scrolls sideways inside the table on
 - **AppBar**: the title is the supplier's name, and there are no actions.
 - **Header**: `ReceivableAccountHeader(summary, actions, showScopeNote: false)`. The actions are "Estado de cuenta" (`payable_statement_view`) and "Enviar por correo" (`payable_statement_email`).
 - **Section "Órdenes abiertas"**: `PayableOrdersTable`. Its columns are:
-  - Fecha, Orden (`RecordIdText`, a link only with `can(purchasesOrders, read)`), Vence (`payablesNoReceipt` when null)
+  - Fecha, Orden (`RecordIdText('$id')`; the row opens the PO only with `can(purchasesOrders, read)`), Vence (`payablesNoReceipt` when null)
   - Días vencido, Antigüedad, Recepciones (labels joined ", ")
   - Total, Deducciones, Aplicado, Saldo
   - ⊕ (`payable_order_apply_<id>`, per data-model availability)
@@ -70,7 +70,7 @@ The compact tier works as in 083. The table scrolls sideways inside the table on
 
 This is `showApplyPaymentToOrderDialog` from 083, with three new parameters:
 - `side: AccountSide.supplier`: picks the `payableApply*` twins for its three "pedido" strings.
-- `orderLabel`: the PO's padded id.
+- `orderLabel`: the PO's bare id.
 - `onApply`: `(paymentId, amount) => PayablesActions.apply(...)`.
 
 Refusals render `localizeSupplierPaymentProblem(error, l10n)` through the dialog's existing `InlineErrorText`. After an accepted apply, the dialog closes and a snackbar reads `receivableApplyDone` (083's string, which is neutral).
