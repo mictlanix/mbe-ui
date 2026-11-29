@@ -23,7 +23,7 @@ The destination sits with Pagos, Notas de crédito and Devoluciones, gated on `P
 ├──────────────────┬──────────┬──────────┬─────────┬────────┬────────┬────────┬───────┬──────┬────────┬───────┤
 │ Cliente          │   Adeudo │  Vencido │ Al corr.│   1–30 │  31–60 │  61–90 │   +90 │ Neto │    Uso │Agente │
 ├──────────────────┼──────────┼──────────┼─────────┼────────┼────────┼────────┼───────┼──────┼────────┼───────┤
-│ Constructora Ri… │ 96,400.00│ 40,200.00│56,200.00│30,000.0│10,200.0│    0.00│   0.00│ 9…   │ ⚠ 112% │ L. Paz│
+│ Constructora Ri… │ 96,400.00│ 40,200.00│56,200.00│30,000.0│10,200.0│    0.00│   0.00│ 9…   │⚠ 112.00 %│ L. Paz│
 │ Ferremat del Su… │ 51,020.00│      0.00│51,020.00│    0.00│    0.00│    0.00│   0.00│ 5…   │   34%  │ —     │
 │ Grupo Herrera    │ 22,800.00│ 22,800.00│     0.00│    0.00│    0.00│12,250.0│10,550 │ 2…   │ Sin lím│ A. Ruiz│
 │ …                                                                                                  │
@@ -37,7 +37,7 @@ The destination sits with Pagos, Notas de crédito and Devoluciones, gated on `P
 - **Totals strip**: owed, overdue and the five buckets from `totals`, for the current filter. There is no shared totals component; drawn as a `FactStripRow`-style fact strip (Open Question 2). FR-004.
 - **Table**: `DataTableView`, with money right-aligned and never ellipsized. Customer and agent may truncate, with a tooltip. Row click opens the customer's account. No Edit icon and no row icon: a receivable is not edited, and the only action (apply) lives in the account. FR-004.
 - **Columns**: 11 of the 15 fields in FR-004. Credit, oldest order, limit, credit days and available credit show in the account header instead (Open Question 1).
-- **Uso** reads "Sin límite" when there is no limit, and "⚠ 112%" with the error tone above 100%. Available credit shows in the cell's tooltip. FR-006.
+- **Uso** reads "Sin límite" when there is no limit, and "⚠ 112.00 %" with the error tone above 100%. Available credit shows in the cell's tooltip. FR-006.
 - **Pagination**: `CatalogPagination`, server paged (limit up to 200).
 
 ### State: scoped user (Read on 18, no 101, not administrator)
@@ -97,7 +97,7 @@ The destination sits with Pagos, Notas de crédito and Devoluciones, gated on `P
 │ Adeudo 482,310.00 · Vencido 131,9…   │  ← strip wraps
 ├──────────────────────────────────────┤
 │ Constructora Rivera          96,400.00│
-│ Vencido 40,200.00 · Uso ⚠ 112%       │
+│ Vencido 40,200.00 · Uso ⚠ 112.00 %   │
 ├──────────────────────────────────────┤
 │ Ferremat del Sureste         51,020.00│
 │ Vencido 0.00 · Uso 34%               │
@@ -117,7 +117,7 @@ A full detail screen: it owns two child collections and needs its own URL (§VI 
 ```text
 ┌ ← Cuentas por cobrar ▸ Constructora Rivera ────────────────────────────────────────────────┐
 │ Adeudo 96,400.00 · Vencido 40,200.00 · Saldo a favor 1,500.00 · Neto 94,900.00            │
-│ Límite 85,000.00 · 30 días · Uso ⚠ 112% · Disponible 0.00 · Más antiguo 2026-08-14        │
+│ Límite 85,000.00 · 30 días · Uso ⚠ 112.00 % · Disponible 0.00 · Más antiguo 2026-08-14   │
 │ Al corriente 56,200.00 · 1–30 30,000.00 · 31–60 10,200.00 · 61–90 0.00 · +90 0.00         │
 │                                      [Estado de cuenta]  [✉ Enviar por correo]            │
 ├─ Pedidos abiertos ─────────────────────────────────────────────────────────────────────────┤
@@ -140,14 +140,14 @@ A full detail screen: it owns two child collections and needs its own URL (§VI 
   - **Facturas** lists the live invoices' labels, truncating as "A-1290,+1" with a tooltip.
   - Row click opens the order where the user may open it (Open Question 6). Otherwise the row isn't clickable.
   - **⊕ "Aplicar pago"** is the one direct row icon (§VI: at most two icons). It shows only with Customer Payments update and a payment in the order's currency with something to apply. FR-007, FR-009, FR-011.
-- **Columns not drawn**: currency and salesperson. Currency shows as a suffix on the money cells only when it isn't MXN (multi-currency is flagged off). Salesperson was left out of the drawing, and Open Question 4 brings it back.
+- **Columns not drawn**: currency and salesperson. Currency shows as a suffix on the money cells only when it isn't MXN (multi-currency is flagged off). Salesperson was left out of the drawing. Open Question 4 brings it back as a **Vendedor** column after Suc. (name or "—"), as [contracts/ui-contract.md](contracts/ui-contract.md) lists. At the compact tier it stays out of the tile.
 - **Pagos por aplicar**: `DataTableView`. Row click opens the payment in Pagos, for Read on Customer Payments. Spec 059's "Aplicar a pedido" is reached from there. FR-008.
 
 ### State: scoped user
 
 ```text
 │ Adeudo 96,400.00 · Vencido 40,200.00 · Saldo a favor 1,500.00 · Neto 94,900.00            │
-│ Límite 85,000.00 · 30 días · Uso ⚠ 112% · Disponible 0.00 · Más antiguo 2026-08-14        │
+│ Límite 85,000.00 · 30 días · Uso ⚠ 112.00 % · Disponible 0.00 · Más antiguo 2026-08-14   │
 │ (i) Uso y disponible consideran todas las sucursales. El estado de cuenta también.         │
 ```
 
@@ -189,7 +189,7 @@ A full detail screen: it owns two child collections and needs its own URL (§VI 
 ```text
 ┌ ← Constructora Rivera ───────────────┐
 │ Adeudo 96,400.00 · Vencido 40,200.00 │
-│ Neto 94,900.00 · Uso ⚠ 112%          │
+│ Neto 94,900.00 · Uso ⚠ 112.00 %      │
 │ [Más detalles ▾]                     │  ← discloses limit, days, buckets
 │ [Estado de cuenta] [✉ Enviar]        │
 ├─ Pedidos abiertos ───────────────────┤
@@ -314,7 +314,9 @@ A full detail screen: it owns two child collections and needs its own URL (§VI 
 1. **The summary row has 15 fields (FR-004), but 11 fit without horizontal scroll.** The options are to show all 15 with ellipsis, show 11 and move credit, oldest order, limit, credit days and available credit to the account header, or make the columns configurable. The wireframe assumes 11 columns, with available credit as the "Uso" tooltip and the other four in the header. If confirmed, FR-004 should be reworded to list the row columns and the header fields separately.
    **Resolved** (spec Clarifications, 2026-11-29): 11 columns as drawn. FR-004 and FR-007 now list the row columns and the header fields separately.
 2. **No shared totals strip.** The options are to reuse `FactStripRow` (built for document headers) or add a small shared `core/widgets` totals strip that #80 also uses. The wireframe assumes `FactStripRow`-style facts. Planning should decide whether that widget's trailing-slot design fits a strip with no trailing control.
+   **Resolved** (plan, 2026-11-29): `FactStripRow` of `CompactField`s with an empty trailing slot. No new widget.
 3. **No shared server-side sort control.** `DataTableView` sorts client-side and only when it isn't paginated. The options are a "Ordenar por" group in the filter drawer, a sort dropdown in the filter row (§VI keeps that row for search and entity actions), or teaching `DataTableView` server-sort headers. The wireframe assumes the drawer, with the badge counting a non-default sort as a filter.
+   **Resolved** (plan, research R5): an "Ordenar por" radio group in the drawer, and the badge counts a non-default sort.
 4. **Order rows have a salesperson id but no name.** `OpenDocument.salesperson` is an int, and no name field comes with it. The options are to drop the column, resolve names client-side from the employee list (which needs Employees read), or ask mbe-api for `salesperson_name`, as it did for list rows in api#324–#330. The wireframe drops the column. FR-007 lists salesperson, so this either amends FR-007 or adds an mbe-api issue.
    **Resolved**: names come from the employee list for users with Read on Employees, and "—" shows for everyone else, until mbe-api#363 adds `salesperson_name` (FR-007a). Planning adds the column back to the open-orders table.
 5. **Where do sales-agent filter options come from?** The options are the agents on the loaded page (incomplete across pages), the employee list (needs Employees read), or a server-provided list. The wireframe draws a picker and leaves the source to planning, as the spec's Assumptions do.
@@ -322,5 +324,6 @@ A full detail screen: it owns two child collections and needs its own URL (§VI 
 6. **What does an order row open?** Pedidos opens the user's own orders only (spec 029), so a collections clerk usually can't open another seller's order there. The options are Pedidos where allowed and nothing otherwise, a read-only order view reachable from AR, or no link at all. The wireframe makes the row clickable only when the target allows it (FR-009). Planning has to find a target that a reader of 18 can open, or accept that most rows aren't links.
    **Resolved** without asking: the spec 059 payment view already has an order-link rule, and FR-009 reuses it.
 7. **The scope note on the statement preview.** `DocumentPreviewDialog` may not take a banner. The options are to add an optional banner slot to the shared dialog, show the note in the account beside the button (it is already there for scoped users), or both. The wireframe draws it inside the preview. The account's `InfoBanner` alone may be enough for FR-016.
+   **Resolved** (plan, research R14): the note sits in the account's `InfoBanner` and in the email dialog. `DocumentPreviewDialog` is unchanged.
 8. **A third copy of the email-recipients dialog.** Quotes and purchase orders each have a feature-local dialog with the same contact-chips-plus-typed-addresses behaviour. The options are a third copy, or extracting a shared recipients dialog that the statement uses, with #80 (supplier statement) as the fourth caller. The wireframe assumes the shared pattern. Planning should decide whether to extract it now, since #80 needs it too.
    **Resolved**: build a shared dialog now, used by the statement and later #80. Quotes and purchase orders move over in mbe-ui#322.

@@ -37,7 +37,7 @@ Invariant (server): the five add up to `owed` (SC-001). The UI asserts this only
 | creditLimit | Decimal? | `credit_limit` | Account header; null = no limit |
 | creditDays | int? | `credit_days` | Account header |
 | owedCompany | Decimal | `owed_company` | Not shown; the base of utilization |
-| utilization | Decimal? | `utilization` | Uso, a ratio (1.12 = 112%); null → "Sin límite" |
+| utilization | Decimal? | `utilization` | Uso, a ratio (1.12 shows as `112.00 %`); null → "Sin límite" |
 | availableCredit | Decimal? | `available_credit` | Uso tooltip and header; null → "Sin límite" |
 
 Derived (display only): `overLimit = utilization != null && utilization > 1`.

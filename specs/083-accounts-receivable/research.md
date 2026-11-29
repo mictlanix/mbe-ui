@@ -187,7 +187,7 @@ On any refusal the dialog closes, an `ErrorBanner`/SnackBar shows the localized 
 
 **Decision**:
 - **Parsing**: the generated client gives amounts as strings. They are parsed to `Decimal` in the mapper and shown through `formattersProvider` (`display.currency`).
-- **Utilization**: it is a ratio, `owed_company / credit_limit`, quantized by the server (`accounts_service.py:120`), so "1.12" means 112%. It shows as a percent with 0 decimals. Above 1.00, the cell uses the error tone with a ⚠ prefix (FR-006).
+- **Utilization**: it is a ratio, `owed_company / credit_limit`, quantized by the server (`accounts_service.py:120`), so "1.12" means 112%. It shows through `formattersProvider`'s `display.percent`, which takes the ratio and renders `112.00 %`. That method is deliberately not `NumberFormat.percentPattern`, and §V forbids a widget building a `NumberFormat`. Above 1.00, the cell uses the error tone with a ⚠ prefix (FR-006).
 - **No recomputing**: the UI never adds or subtracts any of these figures (FR-018).
 
 ## R17. Refresh

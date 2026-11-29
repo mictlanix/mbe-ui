@@ -5,6 +5,7 @@ This is the run guide for proving the feature works end to end. The behaviour is
 ## Prerequisites
 
 - **Server:** mbe-api with spec 033 (`/accounts-receivable`, its statement and email) on the dev tenant. A mailer is needed for step 9, and step 9b needs the server without one.
+- **Test mailbox:** `MBE_TEST_EMAIL` in `.env`, a mailbox you own. It's the only address any send in this guide may go to. Dev customers' contacts may be real people, so never send to them. Without it, the send steps are skipped.
 - **Config:** `.env` with `MBE_POS_*` (the admin account), plus `.env.settings`.
 - **Scoped account:** a non-admin with Read on AccountsReceivable (18) and Customer Payments (read, update), without SearchCreditsFromAllStores (101), with facility 51.
   - Add it to `tool/seed_test_accounts.py` as `('MBE_QA083', 'qa083receivables', {ACCOUNTS_RECEIVABLE: READ, CUSTOMER_PAYMENTS: READ | UPDATE}, True)`. It has no Customers or Employees read, so it also exercises R7, R8 and R15.
@@ -22,7 +23,7 @@ flutter test test/unit/features/accounts test/widget/features/accounts \
   test/unit/core/documents test/unit/core/navigation test/unit/app/router \
   test/unit/core/errors/catalog_coverage_test.dart
 
-# live repository test (writes, meaning one application and one email, only with MBE_WRITE=true)
+# live repository test (writes, meaning one application and one email to MBE_TEST_EMAIL, only with MBE_WRITE=true)
 flutter test test/integration/accounts_receivable_live_test.dart \
   --dart-define-from-file=.env.settings --dart-define-from-file=.env --dart-define=MBE_WRITE=true
 
@@ -62,7 +63,7 @@ A write run leaves an application behind. Reverse it from the payment in Pagos (
 7. **Refusal.** In a second window, apply the same payment's remaining credit elsewhere. Then confirm the first dialog: the Spanish "lo que queda del pago" message shows and the account reloads.
 8. **Statement.** "Estado de cuenta" opens the PDF. Print and download work, and the file is named `estado-de-cuenta-{id}.pdf`. As admin, its owed, overdue, credit and net match the header.
 9. **Email.**
-   - **As admin:** "Enviar por correo" lists the customer's contacts with an address. Tick one, type another, and send: the SnackBar lists both and the time.
+   - **As admin:** "Enviar por correo" lists the customer's contacts with an address. Ticking and unticking them works, but leave them all unticked: dev contacts may be real customers. Type `MBE_TEST_EMAIL` and send: the SnackBar lists it and the time, and the mail arrives.
    - Typing an invalid address shows the inline error. An 11th recipient is refused.
    - **As `qa083receivables`:** the dialog says contacts aren't available and accepts typed addresses only, and the scope note shows.
    - **9b:** on a server without a mailer, sending shows "El correo no está configurado…" and the recipients stay.

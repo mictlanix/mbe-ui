@@ -27,7 +27,7 @@ Layout (§VI): a filter row, the scope banner, the totals strip, the table and p
 **Columns** (FR-004):
 - Cliente: text, may truncate, with a tooltip.
 - Adeudo, Vencido, Al corriente, 1–30, 31–60, 61–90, +90 and Neto: money, right-aligned, never truncated.
-- Uso: percent with 0 decimals, or "Sin límite". Above 100% it shows ⚠ in the error tone, with "Disponible {amount}" as the tooltip.
+- Uso: `display.percent` of the ratio (`112.00 %`), or "Sin límite". Above 100% it shows ⚠ in the error tone, with "Disponible {amount}" as the tooltip.
 - Agente: text, or "—".
 
 A row click pushes `receivableAccountPath(partyId)`. Rows have no row icons.

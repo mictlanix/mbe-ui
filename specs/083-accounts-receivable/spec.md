@@ -129,6 +129,7 @@ The customer asks what they owe. From their account, the clerk chooses "Estado d
 - **Salesperson the user can't resolve**: without Read on Employees (and before mbe-api#363), an order's salesperson shows "—". A salesperson missing from the employee list (deleted) also shows "—".
 - **Order without a due date**: it shows "—" for due date, with 0 days past due, in the bucket the server gives.
 - **Sort and paging**: changing a filter or sort goes back to the first page.
+- **Scoped user with no facility**: a reader of 18 without 101, who isn't an administrator and has no facility, can't be scoped. The summary shows the same blocked state as the other facility-scoped lists, and sends no request.
 - **Statement for a customer the summary doesn't list** (nothing open in scope): the statement can still be opened and sent, because it covers every facility.
 
 ## Requirements *(mandatory)*
