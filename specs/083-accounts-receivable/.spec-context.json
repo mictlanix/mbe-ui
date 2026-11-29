@@ -1,0 +1,24 @@
+{
+  "workflow": "speckit",
+  "specName": "Accounts Receivable (Cuentas por cobrar)",
+  "branch": "083-accounts-receivable",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-29T11:05:41.018Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-29T11:08:22.126Z"
+    }
+  ],
+  "telemetryInstanceId": "d6543ed6-25a6-4097-8f47-a3c1d4c7c14b"
+}
