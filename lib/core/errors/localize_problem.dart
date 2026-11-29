@@ -194,6 +194,16 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.expenseVoucherPeriodNotConfirmed,
   api.ErrorCode.expenseVoucherPeriodTotalNotPositive,
   api.ErrorCode.expenseVoucherPeriodUnknownCategory,
+  api.ErrorCode.supplierPaymentPeriodAlreadyCancelled,
+  api.ErrorCode.supplierPaymentPeriodAmountExceedsBalance,
+  api.ErrorCode.supplierPaymentPeriodAmountsExceedCredit,
+  api.ErrorCode.supplierPaymentPeriodApplicationAlreadyReversed,
+  api.ErrorCode.supplierPaymentPeriodCancelled,
+  api.ErrorCode.supplierPaymentPeriodCutoffNotSet,
+  api.ErrorCode.supplierPaymentPeriodFacilityNotNameable,
+  api.ErrorCode.supplierPaymentPeriodLegacyNotApplicable,
+  api.ErrorCode.supplierPaymentPeriodOrderBeforeCutoff,
+  api.ErrorCode.supplierPaymentPeriodOrderOtherSupplier,
   api.ErrorCode.productPeriodNotPurchasable,
   api.ErrorCode.productPricePeriodDuplicateEntry,
   api.ErrorCode.productPricePeriodReferencesNotFound,
@@ -854,6 +864,26 @@ String? localizeProblem(
       l10n.apiErrorExpenseVoucherTotalNotPositive,
     api.ErrorCode.expenseVoucherPeriodUnknownCategory =>
       l10n.apiErrorExpenseVoucherUnknownCategory,
+    api.ErrorCode.supplierPaymentPeriodAlreadyCancelled =>
+      l10n.apiErrorSupplierPaymentAlreadyCancelled,
+    api.ErrorCode.supplierPaymentPeriodAmountExceedsBalance =>
+      l10n.apiErrorSupplierPaymentAmountExceedsBalance,
+    api.ErrorCode.supplierPaymentPeriodAmountsExceedCredit =>
+      l10n.apiErrorSupplierPaymentAmountsExceedCredit,
+    api.ErrorCode.supplierPaymentPeriodApplicationAlreadyReversed =>
+      l10n.apiErrorSupplierPaymentApplicationAlreadyReversed,
+    api.ErrorCode.supplierPaymentPeriodCancelled =>
+      l10n.apiErrorSupplierPaymentCancelled,
+    api.ErrorCode.supplierPaymentPeriodCutoffNotSet =>
+      l10n.apiErrorSupplierPaymentCutoffNotSet,
+    api.ErrorCode.supplierPaymentPeriodFacilityNotNameable =>
+      l10n.apiErrorSupplierPaymentFacilityNotNameable,
+    api.ErrorCode.supplierPaymentPeriodLegacyNotApplicable =>
+      l10n.apiErrorSupplierPaymentLegacyNotApplicable,
+    api.ErrorCode.supplierPaymentPeriodOrderBeforeCutoff =>
+      l10n.apiErrorSupplierPaymentOrderBeforeCutoff,
+    api.ErrorCode.supplierPaymentPeriodOrderOtherSupplier =>
+      l10n.apiErrorSupplierPaymentOrderOtherSupplier,
     api.ErrorCode.productPeriodNotPurchasable => _ap1(
       problem.stringParam('product_code'),
       l10n.apiErrorProductNotPurchasable,

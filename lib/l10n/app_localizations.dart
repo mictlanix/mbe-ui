@@ -20179,6 +20179,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The chosen expense category no longer exists.'**
   String get apiErrorExpenseVoucherUnknownCategory;
+
+  /// spec 082: navigation destination
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payments'**
+  String get navSupplierPayments;
+
+  /// spec 082: detail title
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payment {id}'**
+  String supplierPaymentTitle(String id);
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supplierPaymentColNumber;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get supplierPaymentColDate;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierPaymentColSupplier;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get supplierPaymentColMethod;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Ref.'**
+  String get supplierPaymentColReference;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get supplierPaymentColAmount;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get supplierPaymentColCredit;
+
+  /// spec 082: list column
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get supplierPaymentColStatus;
+
+  /// spec 082: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierPaymentFacetSupplier;
+
+  /// spec 082: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get supplierPaymentFacetDate;
+
+  /// spec 082: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get supplierPaymentFacetMethod;
+
+  /// spec 082: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get supplierPaymentFacetStatus;
+
+  /// spec 082: list facet
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get supplierPaymentFacetFacility;
+
+  /// spec 082: list facet option
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get supplierPaymentFilterAll;
+
+  /// spec 082: state label
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get supplierPaymentStatusActive;
+
+  /// spec 082: state label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get supplierPaymentStatusCancelled;
+
+  /// spec 082: list toolbar action
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get supplierPaymentRecordAction;
+
+  /// spec 082: list toolbar action at the compact tier
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supplierPaymentRecordActionShort;
+
+  /// spec 082: list empty state
+  ///
+  /// In en, this message translates to:
+  /// **'There are no supplier payments yet.'**
+  String get supplierPaymentEmpty;
+
+  /// spec 082: list filtered-empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No payment matches the filters.'**
+  String get supplierPaymentEmptyFiltered;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get supplierPaymentFactAmount;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get supplierPaymentFactApplied;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get supplierPaymentFactCredit;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierPaymentFactSupplier;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get supplierPaymentFactMethod;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get supplierPaymentFactDate;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get supplierPaymentFactFacility;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Serial'**
+  String get supplierPaymentFactSerial;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Ref.'**
+  String get supplierPaymentFactReference;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get supplierPaymentFactNotes;
+
+  /// spec 082: detail fact label
+  ///
+  /// In en, this message translates to:
+  /// **'Cash register'**
+  String get supplierPaymentFactCashSession;
+
+  /// spec 082: detail cash session fact
+  ///
+  /// In en, this message translates to:
+  /// **'Session {id}'**
+  String supplierPaymentCashSessionLink(String id);
+
+  /// spec 082: detail banner
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded in the previous system: no serial, and it can\'t be applied to orders.'**
+  String get supplierPaymentLegacyBanner;
+
+  /// spec 082: detail banner
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled. Its applications were reversed.'**
+  String get supplierPaymentCancelledBanner;
+
+  /// spec 082: detail note replacing Cancelar pago
+  ///
+  /// In en, this message translates to:
+  /// **'This payment\'s cash session is closed; it can no longer be cancelled.'**
+  String get supplierPaymentSessionClosedNote;
+
+  /// spec 082: detail not-found state
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the payment.'**
+  String get supplierPaymentNotFound;
+
+  /// spec 082: detail not-found action
+  ///
+  /// In en, this message translates to:
+  /// **'Back to payments'**
+  String get supplierPaymentNotFoundBack;
+
+  /// spec 082: detail section
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get supplierPaymentApplicationsTitle;
+
+  /// spec 082: detail empty applications
+  ///
+  /// In en, this message translates to:
+  /// **'This payment has no applications.'**
+  String get supplierPaymentApplicationsEmpty;
+
+  /// spec 082: applications column
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get supplierPaymentColOrder;
+
+  /// spec 082: applications column
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get supplierPaymentColApplied;
+
+  /// spec 082: applications column
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get supplierPaymentColApplicationDate;
+
+  /// spec 082: applications column
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get supplierPaymentColApplicationStatus;
+
+  /// spec 082: application row action tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get supplierPaymentReverseAction;
+
+  /// spec 082: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get supplierPaymentApplyAction;
+
+  /// spec 082: detail action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel payment'**
+  String get supplierPaymentCancelAction;
+
+  /// spec 082: dialog dismiss label
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get supplierPaymentBack;
+
+  /// spec 082: record dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get supplierPaymentRecordTitle;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierPaymentFieldSupplier;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get supplierPaymentFieldMethod;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get supplierPaymentFieldAmount;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get supplierPaymentFieldDate;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get supplierPaymentFieldReference;
+
+  /// spec 082: record field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get supplierPaymentFieldNotes;
+
+  /// spec 082: record field, administrators with no facility
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get supplierPaymentFieldFacility;
+
+  /// spec 082: record dialog confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get supplierPaymentRecordSubmit;
+
+  /// spec 082: validation
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a supplier.'**
+  String get supplierPaymentSupplierRequired;
+
+  /// spec 082: validation
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a payment method.'**
+  String get supplierPaymentMethodRequired;
+
+  /// spec 082: validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero, with at most two decimals.'**
+  String get supplierPaymentAmountInvalid;
+
+  /// spec 082: validation
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the future.'**
+  String get supplierPaymentDateFuture;
+
+  /// spec 082: validation
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the payment\'s facility.'**
+  String get supplierPaymentFacilityRequired;
+
+  /// spec 082: supplier balance figure
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get supplierPaymentBalanceOwed;
+
+  /// spec 082: supplier balance figure
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get supplierPaymentBalanceCredit;
+
+  /// spec 082: supplier balance figure
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get supplierPaymentBalanceNet;
+
+  /// spec 082: orders block title
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to orders'**
+  String get supplierPaymentOrdersTitle;
+
+  /// spec 082: orders block fill action
+  ///
+  /// In en, this message translates to:
+  /// **'Apply in order'**
+  String get supplierPaymentOrdersFill;
+
+  /// spec 082: orders block column
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get supplierPaymentColConfirmed;
+
+  /// spec 082: orders block column
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get supplierPaymentColOrderTotal;
+
+  /// spec 082: orders block column
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get supplierPaymentColOrderBalance;
+
+  /// spec 082: orders block column
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get supplierPaymentColToPay;
+
+  /// spec 082: row validation
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t be more than the balance, {balance}.'**
+  String supplierPaymentRowAboveBalance(String balance);
+
+  /// spec 082: orders block footer
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {applied} · Left as credit {left}'**
+  String supplierPaymentFooterNormal(String applied, String left);
+
+  /// spec 082: orders block footer error (record)
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'re applying is more than the payment amount.'**
+  String get supplierPaymentFooterAboveAmount;
+
+  /// spec 082: orders block footer error (apply)
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'re applying is more than the available credit.'**
+  String get supplierPaymentFooterAboveCredit;
+
+  /// spec 082: orders block footer error
+  ///
+  /// In en, this message translates to:
+  /// **'You can apply to at most 50 orders per payment.'**
+  String get supplierPaymentFooterTooMany;
+
+  /// spec 082: record, supplier with no open orders
+  ///
+  /// In en, this message translates to:
+  /// **'This supplier has no orders to pay. The payment will stay as credit in their favor.'**
+  String get supplierPaymentNoOpenOrders;
+
+  /// spec 082: record, cutoff not set
+  ///
+  /// In en, this message translates to:
+  /// **'There is no balance cutoff date yet, so no order accepts payments. The payment will stay as credit in the supplier\'s favor.'**
+  String get supplierPaymentCutoffNotSet;
+
+  /// spec 082: record, cash method with a valid session
+  ///
+  /// In en, this message translates to:
+  /// **'It comes out of your cash register (session {id}) with the current date and time. For an expense with no purchase order, use an expense voucher.'**
+  String supplierPaymentCashValid(String id);
+
+  /// spec 082: record, network failure
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t know whether the payment was recorded: the connection was lost. Look for it in Supplier payments before trying again.'**
+  String get supplierPaymentUnknownResult;
+
+  /// spec 082: apply dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Apply payment'**
+  String get supplierPaymentApplyTitle;
+
+  /// spec 082: apply dialog line
+  ///
+  /// In en, this message translates to:
+  /// **'Available credit: {credit}'**
+  String supplierPaymentApplyAvailable(String credit);
+
+  /// spec 082: apply dialog empty state
+  ///
+  /// In en, this message translates to:
+  /// **'This supplier has no orders to pay.'**
+  String get supplierPaymentApplyNoOrders;
+
+  /// spec 082: apply dialog confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get supplierPaymentApplySubmit;
+
+  /// spec 082: cancel dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel payment'**
+  String get supplierPaymentCancelTitle;
+
+  /// spec 082: cancel dialog body with live applications
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 application ({sum}) will be reversed. The payment will be cancelled and this can\'t be undone.} other{{count} applications ({sum}) will be reversed. The payment will be cancelled and this can\'t be undone.}}'**
+  String supplierPaymentCancelWithApplications(int count, String sum);
+
+  /// spec 082: cancel dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The payment will be cancelled and this can\'t be undone.'**
+  String get supplierPaymentCancelNoApplications;
+
+  /// spec 082: cancel dialog field
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get supplierPaymentCancelReason;
+
+  /// spec 082: cancel dialog confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel payment'**
+  String get supplierPaymentCancelConfirm;
+
+  /// spec 082: reverse dialog target line
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} applied to purchase order #{orderId}.'**
+  String supplierPaymentReverseTarget(String amount, String orderId);
+
+  /// spec 082: apply-credit dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Apply credit'**
+  String get supplierPaymentApplyCreditTitle;
+
+  /// spec 082: apply-credit dialog heading
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the payment'**
+  String get supplierPaymentApplyCreditChoose;
+
+  /// spec 082: apply-credit option
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {id} · credit {credit}'**
+  String supplierPaymentApplyCreditOption(String id, String credit);
+
+  /// spec 082: apply-credit dialog field
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to apply'**
+  String get supplierPaymentApplyCreditAmount;
+
+  /// spec 082: apply-credit dialog hint
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {max}'**
+  String supplierPaymentApplyCreditMax(String max);
+
+  /// spec 082: purchase order section title
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get supplierPaymentOrderSectionTitle;
+
+  /// spec 082: order section figure
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get supplierPaymentOrderTotal;
+
+  /// spec 082: order section figure
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get supplierPaymentOrderPaid;
+
+  /// spec 082: order section figure
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get supplierPaymentOrderBalance;
+
+  /// spec 082: order section, order does not count
+  ///
+  /// In en, this message translates to:
+  /// **'This order was confirmed before balances began; it carries no balance in the system.'**
+  String get supplierPaymentOrderBeforeCutoff;
+
+  /// spec 082: order section, no cutoff
+  ///
+  /// In en, this message translates to:
+  /// **'There is no balance cutoff date yet; this order carries no balance in the system.'**
+  String get supplierPaymentOrderNoCutoff;
+
+  /// spec 082: order section action
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get supplierPaymentOrderRecord;
+
+  /// spec 082: order section action
+  ///
+  /// In en, this message translates to:
+  /// **'Apply credit'**
+  String get supplierPaymentOrderApplyCredit;
+
+  /// spec 082: order section column
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supplierPaymentColPayment;
+
+  /// spec 082: order section empty applications
+  ///
+  /// In en, this message translates to:
+  /// **'This order has no payments applied.'**
+  String get supplierPaymentOrderNoApplications;
+
+  /// spec 082: snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded.'**
+  String get supplierPaymentSnackRecorded;
+
+  /// spec 082: snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Payment applied to 1 order.} other{Payment applied to {count} orders.}}'**
+  String supplierPaymentSnackApplied(int count);
+
+  /// spec 082: snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Application reversed.'**
+  String get supplierPaymentSnackReversed;
+
+  /// spec 082: snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled.'**
+  String get supplierPaymentSnackCancelled;
+
+  /// spec 082: supplier record action
+  ///
+  /// In en, this message translates to:
+  /// **'View payments'**
+  String get supplierViewPayments;
+
+  /// spec 082: mbe-api error code `supplier_payment.already_cancelled`
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was already cancelled.'**
+  String get apiErrorSupplierPaymentAlreadyCancelled;
+
+  /// spec 082: mbe-api error code `supplier_payment.amount_exceeds_balance`
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is more than the purchase order\'s balance. Another payment may have been applied meanwhile.'**
+  String get apiErrorSupplierPaymentAmountExceedsBalance;
+
+  /// spec 082: mbe-api error code `supplier_payment.amounts_exceed_credit`
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'re applying is more than the payment\'s available credit.'**
+  String get apiErrorSupplierPaymentAmountsExceedCredit;
+
+  /// spec 082: mbe-api error code `supplier_payment.application_already_reversed`
+  ///
+  /// In en, this message translates to:
+  /// **'This application was already reversed.'**
+  String get apiErrorSupplierPaymentApplicationAlreadyReversed;
+
+  /// spec 082: mbe-api error code `supplier_payment.cancelled`
+  ///
+  /// In en, this message translates to:
+  /// **'The payment is cancelled and can no longer be applied.'**
+  String get apiErrorSupplierPaymentCancelled;
+
+  /// spec 082: mbe-api error code `supplier_payment.cutoff_not_set`
+  ///
+  /// In en, this message translates to:
+  /// **'There is no balance cutoff date yet, so no order accepts payments.'**
+  String get apiErrorSupplierPaymentCutoffNotSet;
+
+  /// spec 082: mbe-api error code `supplier_payment.facility_not_nameable`
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t choose this payment\'s facility.'**
+  String get apiErrorSupplierPaymentFacilityNotNameable;
+
+  /// spec 082: mbe-api error code `supplier_payment.legacy_not_applicable`
+  ///
+  /// In en, this message translates to:
+  /// **'A payment from the previous system can\'t be applied to orders.'**
+  String get apiErrorSupplierPaymentLegacyNotApplicable;
+
+  /// spec 082: mbe-api error code `supplier_payment.order_before_cutoff`
+  ///
+  /// In en, this message translates to:
+  /// **'The order was confirmed before the balance cutoff and accepts no payments.'**
+  String get apiErrorSupplierPaymentOrderBeforeCutoff;
+
+  /// spec 082: mbe-api error code `supplier_payment.order_other_supplier`
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase order belongs to another supplier.'**
+  String get apiErrorSupplierPaymentOrderOtherSupplier;
+
+  /// spec 082: `purchase_order.not_confirmed` in a supplier payment context (override of 080's print text)
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase order isn\'t confirmed, or is cancelled, so it accepts no payments.'**
+  String get apiErrorSupplierPaymentOrderNotConfirmed;
 }
 
 class _AppLocalizationsDelegate
