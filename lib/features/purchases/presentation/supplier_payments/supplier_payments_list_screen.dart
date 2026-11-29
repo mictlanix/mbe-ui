@@ -25,6 +25,8 @@ import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/record_supplier_payment_dialog.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_availability.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_status_chip.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_filter.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_controller.dart';
@@ -52,6 +54,9 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
     final pageAsync = ref.watch(supplierPaymentsListControllerProvider(filter));
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
+    final canRecord = SupplierPaymentAvailability(
+      access: ref.watch(accessControlProvider),
+    ).canRecord;
     final clearedPath = const ListQuery()
         .toUri(supplierPaymentsPath)
         .toString();
@@ -83,7 +88,28 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
               ),
             ),
           ],
-          actions: const [],
+          actions: [
+            // SupplierPayment (21) create. The short label keeps the button on
+            // one line at the Compact tier.
+            if (canRecord)
+              FilledButton.icon(
+                key: const Key('supplier_payments_new'),
+                onPressed: () async {
+                  final recorded = await showRecordSupplierPaymentDialog(
+                    context,
+                  );
+                  if (recorded != null && context.mounted) {
+                    context.push(supplierPaymentPath(recorded.id));
+                  }
+                },
+                icon: const Icon(Icons.add),
+                label: Text(
+                  compact
+                      ? l10n.supplierPaymentRecordActionShort
+                      : l10n.supplierPaymentRecordAction,
+                ),
+              ),
+          ],
         ),
         Expanded(
           child: CatalogListStateView<SupplierPaymentSummary>(

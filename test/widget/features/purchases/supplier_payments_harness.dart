@@ -19,6 +19,7 @@ import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/repositories/facility_repository.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/supplier_repository.dart';
 import 'package:mbe_ui/features/purchases/data/supplier_payment_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
@@ -38,6 +39,8 @@ class MockSupplierPaymentRepository extends Mock
 class MockCashSessionRepository extends Mock implements CashSessionRepository {}
 
 class MockSupplierRepository extends Mock implements SupplierRepository {}
+
+class MockFacilityRepository extends Mock implements FacilityRepository {}
 
 class _FixedAuthNotifier extends AuthNotifier {
   _FixedAuthNotifier(this._state);
@@ -81,6 +84,7 @@ class SupplierPaymentsHarness {
   final payments = MockSupplierPaymentRepository();
   final suppliers = MockSupplierRepository();
   final sessions = MockCashSessionRepository();
+  final facilities = MockFacilityRepository();
 
   /// Every payments `list` call, oldest first.
   final listCalls = <PaymentListCall>[];
@@ -217,6 +221,7 @@ class SupplierPaymentsHarness {
         ),
         supplierPaymentRepositoryProvider.overrideWithValue(payments),
         supplierRepositoryProvider.overrideWithValue(suppliers),
+        facilityRepositoryProvider.overrideWithValue(facilities),
         cashSessionRepositoryProvider.overrideWithValue(sessions),
         inputDebounceProvider.overrideWithValue(
           const Duration(milliseconds: 100),

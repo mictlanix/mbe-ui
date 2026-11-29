@@ -1,0 +1,481 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/domain/payment_method.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
+import 'package:mbe_ui/core/widgets/compact_field.dart';
+import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/info_banner.dart';
+import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
+import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
+import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
+import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
+import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
+import 'package:mbe_ui/features/purchases/domain/supplier_payment_rules.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/localize_supplier_payment_problem.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/order_applications_block.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_actions.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_providers.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// The longest reference and note a payment takes (spec 082 FR-006).
+const _referenceMaxLength = 50;
+const _notesMaxLength = 500;
+
+/// "Registrar pago" (spec 082 FR-006–FR-011, research R6): the supplier,
+/// method, amount, date, reference and notes, and, once a supplier is chosen,
+/// that supplier's open orders to apply the payment to, all sent in one
+/// request. Returns the recorded payment, or `null` when closed.
+///
+/// [fixedSupplierId] fixes the supplier (read-only) and [prefillOrderId] with
+/// [prefillAmount] prefills the amount and that order's application: the order
+/// screen's "Registrar pago" (FR-016).
+///
+/// Reachable only with SupplierPayment (21) create; the callers gate their
+/// buttons. Create alone also applies at record time (Clarification Q1).
+Future<SupplierPayment?> showRecordSupplierPaymentDialog(
+  BuildContext context, {
+  int? fixedSupplierId,
+  int? prefillOrderId,
+  Decimal? prefillAmount,
+}) => showResponsiveDialog<SupplierPayment>(
+  context,
+  builder: (_) => RecordSupplierPaymentDialog(
+    fixedSupplierId: fixedSupplierId,
+    prefillOrderId: prefillOrderId,
+    prefillAmount: prefillAmount,
+  ),
+);
+
+class RecordSupplierPaymentDialog extends ConsumerStatefulWidget {
+  const RecordSupplierPaymentDialog({
+    super.key,
+    this.fixedSupplierId,
+    this.prefillOrderId,
+    this.prefillAmount,
+  });
+
+  final int? fixedSupplierId;
+  final int? prefillOrderId;
+  final Decimal? prefillAmount;
+
+  @override
+  ConsumerState<RecordSupplierPaymentDialog> createState() =>
+      _RecordSupplierPaymentDialogState();
+}
+
+class _RecordSupplierPaymentDialogState
+    extends ConsumerState<RecordSupplierPaymentDialog> {
+  final _amount = TextEditingController();
+  final _reference = TextEditingController();
+  final _notes = TextEditingController();
+  SupplierListItem? _supplier;
+  FacilityListItem? _facility;
+  int? _method;
+
+  /// Null is "now": the server's default, and the only choice for today.
+  DateTime? _date;
+  Map<int, String> _typed = {};
+
+  /// The user changed something: leaving asks first.
+  bool _touched = false;
+
+  /// "Registrar" was pressed once: the field errors show from then on.
+  bool _submitted = false;
+  bool _busy = false;
+  AppError? _refusal;
+
+  @override
+  void initState() {
+    super.initState();
+    final amount = widget.prefillAmount;
+    if (amount != null) _amount.text = amount.toString();
+    final order = widget.prefillOrderId;
+    if (order != null && amount != null) _typed = {order: amount.toString()};
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _reference.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  int? get _supplierId => widget.fixedSupplierId ?? _supplier?.supplierId;
+
+  Decimal? get _parsedAmount => parseAmount(_amount.text);
+
+  /// An administrator with no facility names one for a non-cash payment; the
+  /// server refuses it from anyone else (FR-010).
+  bool get _needsFacility {
+    final auth = ref.watch(authProvider).value;
+    final facilityId = auth is AuthAuthenticated
+        ? auth.user.settings?.facilityId
+        : null;
+    return ref.watch(accessControlProvider).isAdministrator &&
+        facilityId == null &&
+        _method != PaymentMethod.cash.code;
+  }
+
+  void _touch(VoidCallback change) => setState(() {
+    _touched = true;
+    _refusal = null;
+    change();
+  });
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? today,
+      firstDate: DateTime(2000),
+      // A payment is never in the future (FR-006).
+      lastDate: today,
+    );
+    if (picked == null) return;
+    // simplified: the date picker has no time of day. Today means "now" (the
+    // server's default); an earlier day is sent at noon. When a payment's
+    // exact time matters, add a time picker.
+    _touch(
+      () => _date = picked == today
+          ? null
+          : DateTime(picked.year, picked.month, picked.day, 12),
+    );
+  }
+
+  AppError _asError(AppError error, AppLocalizations l10n) {
+    // A lost connection leaves the write's outcome unknown (spec 059).
+    if (error is NetworkError) {
+      return AppError.validation([
+        FieldError(
+          loc: const [],
+          msg: l10n.supplierPaymentUnknownResult,
+          type: 'error',
+        ),
+      ]);
+    }
+    return localizeSupplierPaymentProblem(error, l10n);
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() => _submitted = true);
+    final supplierId = _supplierId;
+    final method = _method;
+    final amount = _parsedAmount;
+    if (supplierId == null || method == null || amount == null) return;
+    if (_needsFacility && _facility == null) return;
+
+    // The orders are only on offer once the balance is loaded and counting.
+    final balance = ref.read(supplierBalanceProvider(supplierId)).value;
+    final offered = balance != null && balance.cutoff != null
+        ? balance.orders
+        : const <SupplierBalanceOrder>[];
+    final check = validateApplications(
+      typed: _typed,
+      orders: offered,
+      bound: amount,
+    );
+    if (!check.isValid) return;
+
+    setState(() {
+      _busy = true;
+      _refusal = null;
+    });
+    final navigator = Navigator.of(context);
+    final result = await ref
+        .read(supplierPaymentActionsProvider.notifier)
+        .create(
+          supplierId: supplierId,
+          amount: amount,
+          method: method,
+          date: _date,
+          reference: _reference.text,
+          comment: _notes.text,
+          facilityId: _needsFacility ? _facility?.facilityId : null,
+          applications: [
+            for (final e in check.amounts.entries)
+              (orderId: e.key, amount: e.value),
+          ],
+        );
+    if (!mounted) return;
+    final error = result.error;
+    if (error != null) {
+      setState(() {
+        _busy = false;
+        _refusal = error;
+      });
+      return;
+    }
+    navigator.pop(result.payment);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = Theme.of(context).spacing;
+    final fmt = ref.watch(formattersProvider);
+    final supplierId = _supplierId;
+    final needsFacility = _needsFacility;
+    final amountInvalid = _submitted && _parsedAmount == null;
+    final refusal = _refusal;
+
+    return ResponsiveDialog(
+      key: const Key('record_supplier_payment_dialog'),
+      title: l10n.supplierPaymentRecordTitle,
+      maxWidth: 820,
+      dismissible: !_busy,
+      hasUnsavedChanges: () => _touched,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing.fieldGapVertical,
+        children: [
+          ResponsiveFormGrid(
+            maxColumns: 2,
+            spacing: spacing.fieldGapHorizontal,
+            children: [
+              FormGridChild(_supplierField(l10n, supplierId)),
+              FormGridChild(
+                DropdownButtonFormField<int>(
+                  key: const Key('sp_record_method'),
+                  initialValue: _method,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.supplierPaymentFieldMethod,
+                    errorText: _submitted && _method == null
+                        ? l10n.supplierPaymentMethodRequired
+                        : null,
+                  ),
+                  items: [
+                    for (final m in supplierPaymentMethods)
+                      DropdownMenuItem<int>(
+                        value: m.code,
+                        child: Text(paymentMethodLabel(l10n, m.code)),
+                      ),
+                  ],
+                  onChanged: _busy ? null : (m) => _touch(() => _method = m),
+                ),
+              ),
+              FormGridChild(
+                TextField(
+                  key: const Key('sp_record_amount'),
+                  controller: _amount,
+                  enabled: !_busy,
+                  textAlign: TextAlign.end,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l10n.supplierPaymentFieldAmount,
+                    errorText: amountInvalid
+                        ? l10n.supplierPaymentAmountInvalid
+                        : null,
+                  ),
+                  onChanged: (_) => _touch(() {}),
+                ),
+              ),
+              FormGridChild(
+                InkWell(
+                  key: const Key('sp_record_date'),
+                  onTap: _busy ? null : _pickDate,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.supplierPaymentFieldDate,
+                      enabled: !_busy,
+                      suffixIcon: const Icon(Icons.calendar_today_outlined),
+                    ),
+                    child: Text(fmt.display.date(_date ?? DateTime.now())),
+                  ),
+                ),
+              ),
+              FormGridChild(
+                TextField(
+                  key: const Key('sp_record_reference'),
+                  controller: _reference,
+                  enabled: !_busy,
+                  maxLength: _referenceMaxLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.supplierPaymentFieldReference,
+                  ),
+                  onChanged: (_) => _touch(() {}),
+                ),
+              ),
+              if (needsFacility)
+                FormGridChild(
+                  CatalogEntityPicker<FacilityListItem>(
+                    key: const Key('sp_record_facility'),
+                    label: l10n.supplierPaymentFieldFacility,
+                    enabled: !_busy,
+                    errorText: _submitted && _facility == null
+                        ? l10n.supplierPaymentFacilityRequired
+                        : null,
+                    displayStringForOption: (f) => f.name,
+                    optionsBuilder: (search) async {
+                      final result = await ref
+                          .read(facilityRepositoryProvider)
+                          .list(search: search.isEmpty ? null : search);
+                      return result.items;
+                    },
+                    onSelected: (f) => _touch(() => _facility = f),
+                    initialDisplayText: _facility?.name,
+                  ),
+                ),
+              FormGridChild(
+                TextField(
+                  key: const Key('sp_record_notes'),
+                  controller: _notes,
+                  enabled: !_busy,
+                  minLines: 2,
+                  maxLines: 4,
+                  maxLength: _notesMaxLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.supplierPaymentFieldNotes,
+                  ),
+                  onChanged: (_) => _touch(() {}),
+                ),
+                span: FormGridSpan.full,
+              ),
+            ],
+          ),
+          if (supplierId != null) _balanceBlock(l10n, supplierId),
+          if (refusal != null)
+            ErrorBanner(
+              key: const Key('sp_record_refusal'),
+              error: _asError(refusal, l10n),
+            ),
+        ],
+      ),
+      secondaryAction: ResponsiveDialogAction(
+        label: l10n.cancelButton,
+        onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+      ),
+      primaryAction: ResponsiveDialogAction(
+        key: const Key('sp_record_submit'),
+        label: l10n.supplierPaymentRecordSubmit,
+        busy: _busy,
+        onPressed: _submit,
+      ),
+    );
+  }
+
+  /// The supplier: a picker, or read-only when the order fixed it. Changing it
+  /// clears the typed applications, which belong to the previous supplier's
+  /// orders (edge case).
+  Widget _supplierField(AppLocalizations l10n, int? supplierId) {
+    final fixed = widget.fixedSupplierId;
+    if (fixed != null) {
+      final name = ref.watch(supplierBalanceProvider(fixed)).value;
+      return InputDecorator(
+        key: const Key('sp_record_supplier'),
+        decoration: InputDecoration(
+          labelText: l10n.supplierPaymentFieldSupplier,
+          enabled: false,
+        ),
+        child: Text(name?.supplierName ?? '#$fixed'),
+      );
+    }
+    final supplier = _supplier;
+    return CatalogEntityPicker<SupplierListItem>(
+      key: const Key('sp_record_supplier'),
+      label: l10n.supplierPaymentFieldSupplier,
+      enabled: !_busy,
+      errorText: _submitted && supplier == null
+          ? l10n.supplierPaymentSupplierRequired
+          : null,
+      displayStringForOption: (s) => '${s.code} — ${s.name}',
+      optionsBuilder: (search) async {
+        final result = await ref
+            .read(supplierRepositoryProvider)
+            .list(search: search.isEmpty ? null : search);
+        return result.items;
+      },
+      onSelected: (s) => _touch(() {
+        _supplier = s;
+        _typed = {};
+      }),
+      initialDisplayText: supplier == null
+          ? null
+          : '${supplier.code} — ${supplier.name}',
+    );
+  }
+
+  /// The supplier's owed / credit / net, then the orders to apply to (or why
+  /// there are none).
+  Widget _balanceBlock(AppLocalizations l10n, int supplierId) {
+    final fmt = ref.watch(formattersProvider);
+    final spacing = Theme.of(context).spacing;
+    final balance = ref.watch(supplierBalanceProvider(supplierId));
+    return balance.when(
+      loading: () => const Center(
+        key: Key('sp_record_balance_loading'),
+        child: CircularProgressIndicator(),
+      ),
+      error: (error, _) => ErrorBanner(
+        key: const Key('sp_record_balance_error'),
+        error: error is AppError ? error : const AppError.server(),
+      ),
+      data: (b) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing.fieldGapVertical,
+        children: [
+          FactStripRow(
+            key: const Key('sp_record_balance'),
+            facts: [
+              CompactField(
+                label: l10n.supplierPaymentBalanceOwed,
+                child: Text(fmt.display.currency(b.owed.toString())),
+              ),
+              CompactField(
+                label: l10n.supplierPaymentBalanceCredit,
+                child: Text(fmt.display.currency(b.credit.toString())),
+              ),
+              CompactField(
+                label: l10n.supplierPaymentBalanceNet,
+                child: Text(fmt.display.currency(b.net.toString())),
+              ),
+            ],
+            trailing: const SizedBox.shrink(),
+          ),
+          if (b.cutoff == null)
+            InfoBanner(
+              key: const Key('sp_record_cutoff_banner'),
+              message: l10n.supplierPaymentCutoffNotSet,
+            )
+          else if (b.orders.isEmpty)
+            InfoBanner(
+              key: const Key('sp_record_no_orders'),
+              message: l10n.supplierPaymentNoOpenOrders,
+            )
+          else
+            OrderApplicationsBlock(
+              orders: b.orders,
+              typed: _typed,
+              onTypedChanged: (t) => _touch(() => _typed = t),
+              bound: _parsedAmount,
+              boundIsCredit: false,
+              keyPrefix: 'sp_',
+              enabled: !_busy,
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -60,6 +60,39 @@ void main() {
     expect(find.text('Pago a proveedor 501'), findsOneWidget);
   });
 
+  testWidgets('"Registrar pago" shows with Create on 21 and opens the dialog', (
+    tester,
+  ) async {
+    h.serve([paymentSummary()]);
+
+    await h.pump(tester);
+
+    expect(key('supplier_payments_new'), findsOneWidget);
+    expect(find.text('Registrar pago'), findsOneWidget);
+    await tester.tap(key('supplier_payments_new'));
+    await tester.pumpAndSettle();
+    expect(key('record_supplier_payment_dialog'), findsOneWidget);
+  });
+
+  testWidgets('"Registrar pago" is absent without Create on 21', (
+    tester,
+  ) async {
+    h.serve([paymentSummary()]);
+
+    await h.pump(tester, who: SupplierPaymentsHarness.user(paymentRights: 2));
+
+    expect(key('supplier_payments_new'), findsNothing);
+  });
+
+  testWidgets('at the Compact tier the button says "Pago"', (tester) async {
+    h.serve([paymentSummary()]);
+
+    await h.pump(tester, surface: const Size(400, 900));
+
+    expect(find.text('Pago'), findsWidgets);
+    expect(find.text('Registrar pago'), findsNothing);
+  });
+
   testWidgets('a legacy payment still lists, with its name and amount', (
     tester,
   ) async {
