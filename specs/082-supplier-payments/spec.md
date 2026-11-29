@@ -25,6 +25,14 @@ Server rules that shape the screens:
 - An order's balance is its total with tax minus its live applications. It is fixed once the order is confirmed: receipts do not change it.
 - Five legacy payments have no facility, no serial and no applications, and cannot be applied.
 
+## Clarifications
+
+### Session 2026-11-28
+
+- Q: Can a user with Create but not Update on 21 record a payment with applications? → A: Yes. The server needs only Create to record a payment with applications. Update is needed only to apply an existing payment later ("Aplicar", "Aplicar saldo a favor").
+- Q: Is there an entry from the supplier's record in the catalog? → A: Yes. A "Ver pagos" link opens Pagos a proveedores filtered to that supplier, for users with Read on 21. There is no balance panel on the supplier record. That belongs to accounts payable (mictlanix/mbe-roadmap#80).
+- Q: With expense vouchers (spec 081) also covering cash paid to a supplier, should cash supplier payments stay? → A: Yes, both stay. Choosing the cash method shows a one-line hint: use a supplier payment when paying a purchase order, and a ticket de gasto for an expense with no order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record a payment and apply it to the supplier's orders (Priority: P1)
@@ -41,7 +49,7 @@ A purchasing or accounts user paid a supplier by transfer. They open Pagos a pro
 2. **Given** the form, **When** the user fills an order's amount, **Then** the form shows the running total applied and the credit left, and refuses (before sending) an amount above that order's balance or a total applied above the payment amount.
 3. **Given** the form, **When** the user chooses "Aplicar en orden" (or an equivalent fill action), **Then** the payment is spread over the orders oldest first, each up to its balance, until the payment is used up.
 4. **Given** a valid form, **When** the user saves, **Then** the payment is recorded with its applications in one step, and its detail screen opens showing its facility and serial, the amount, the applied total, the credit left and each application.
-5. **Given** a user with Create on 21 but no Update on 21, **When** they record a payment, **Then** the form records it without applications (the orders list is shown read-only or hidden) and the whole amount stays as credit.
+5. **Given** a user with Create on 21 but no Update on 21, **When** they record a payment, **Then** the form still lets them apply it to orders, because recording with applications needs only Create. Applying the payment's credit later is not offered to them.
 6. **Given** an amount of 0 or less, with more than 2 decimals, a date in the future, a reference over 50 characters or notes over 500, **When** the user tries to save, **Then** the form says why before sending.
 7. **Given** the balance cutoff is not set, **When** the user picks a supplier, **Then** the form explains that no order accepts payments yet and the payment will stay as credit, and it offers no applications.
 8. **Given** the server refuses the request (for example, an order's balance changed meanwhile), **When** the refusal arrives, **Then** nothing is recorded, the form keeps what the user typed, and a Spanish message says which rule failed.
@@ -64,6 +72,7 @@ A user needs to know what was paid to a supplier, when, by which method, and to 
 4. **Given** a legacy payment, **When** its detail opens, **Then** it shows no folio, says it is a legacy payment, and offers no apply action.
 5. **Given** a cash payment, **When** its detail opens, **Then** it names its cash session, with a link to the session's detail for users who can read sessions.
 6. **Given** a user without Read on 21, **Then** the Pagos a proveedores entry is not shown, and its address answers as not permitted.
+7. **Given** a supplier's record in the catalog and a user with Read on 21, **When** they choose "Ver pagos", **Then** Pagos a proveedores opens filtered to that supplier. Users without Read on 21 don't see the link.
 
 ---
 
@@ -130,7 +139,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 
 **Acceptance Scenarios**:
 
-1. **Given** a user with an open cash session, **When** they choose the cash method on the record form, **Then** the date field is replaced by a note that the payment is dated now and belongs to their session, and the facility is the session's.
+1. **Given** a user with an open cash session, **When** they choose the cash method on the record form, **Then** the date field is replaced by a note that the payment is dated now and belongs to their session, and the facility is the session's. A one-line hint says to use a ticket de gasto instead for an expense with no purchase order.
 2. **Given** a user with no open session, or whose open session is stale (opened on an earlier day), **When** they choose the cash method, **Then** saving is disabled and a note explains they need to open (or close and reopen) a cash session first, with a link to it when one exists.
 3. **Given** a session with cash supplier payments, **When** the user opens that session's detail or its close form, **Then** "Pagos a proveedores" shows as its own figure, and expected cash and cash in the drawer already account for it.
 4. **Given** a session with no cash supplier payments, **Then** the figure is hidden, as for other empty figures.
@@ -156,20 +165,21 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 **Navigation and rights**
 
 - **FR-001**: The back office MUST offer a "Pagos a proveedores" destination in the Compras group, after Órdenes de compra, shown only to users with Read on SupplierPayment (21) or administrators.
-- **FR-002**: Every action MUST be shown only to users with its right on 21: Create for "Registrar pago", Update for "Aplicar" and "Aplicar saldo a favor", Delete for "Revertir" and "Cancelar pago". The screens MUST NOT add a facility restriction the server does not have.
+- **FR-002**: Every action MUST be shown only to users with its right on 21: Create for "Registrar pago", including its applications; Update for "Aplicar" and "Aplicar saldo a favor" on an existing payment; Delete for "Revertir" and "Cancelar pago". The screens MUST NOT add a facility restriction the server does not have.
 
 **List and detail**
 
 - **FR-003**: The list MUST show payments newest first, paged, with folio, date, supplier name, method, reference, amount, credit and status, and filters for supplier, date range, method, status and facility.
 - **FR-004**: The detail MUST show the payment's folio, facility, supplier, date, method, reference, notes, amount, applied total, credit, status, cash session (if any) and every application (order link, amount, date, reversed mark), including reversed ones.
 - **FR-005**: The detail MUST mark legacy payments (no facility or serial) and offer them no apply action.
+- **FR-005a**: A supplier's record in the catalog MUST offer, to users with Read on 21, a "Ver pagos" link that opens the list filtered to that supplier.
 
 **Recording**
 
 - **FR-006**: Users MUST be able to record a payment with supplier, amount, method, date (default now, never in the future), reference (up to 50 characters) and notes (up to 500 characters), and optionally applications to that supplier's orders, in a single request.
 - **FR-007**: After a supplier is picked, the form MUST show the supplier's owed, credit and net balance, and list the orders with more than 0.01 left, oldest first, with total, applied and balance.
 - **FR-008**: The form MUST show the running applied total and remaining credit, offer an oldest-first fill, and refuse before sending any application above its order's balance, an applied total above the payment amount, an amount of 0 or less or with more than 2 decimals, and more than 50 applications.
-- **FR-009**: For a cash payment, the form MUST require the caller's open, non-stale cash session, hide the date (the payment is dated now) and state that the payment belongs to that session.
+- **FR-009**: For a cash payment, the form MUST require the caller's open, non-stale cash session, hide the date (the payment is dated now), state that the payment belongs to that session, and show a hint that an expense with no purchase order goes on a ticket de gasto instead.
 - **FR-010**: For an administrator with no facility, the form MUST ask for the facility of a non-cash payment.
 - **FR-011**: When the balance cutoff is not set, the form MUST say that no order accepts payments yet and record the payment as credit only.
 
@@ -215,7 +225,7 @@ A cashier pays a supplier's delivery driver in cash. With their cash session ope
 ## Assumptions
 
 - **Placement**: the destination lives in Compras, beside the purchase orders it pays. A cashier paying in cash reaches it there too; there is no POS or Operación entry (unlike expense vouchers, spec 081).
-- **Accounts payable is separate**: aging, due dates, statements and per-supplier summaries across all suppliers belong to mictlanix/mbe-roadmap#80. This spec shows a supplier's balance only where a payment is recorded or applied.
+- **Accounts payable is separate**: aging, due dates, statements and per-supplier summaries across all suppliers belong to mictlanix/mbe-roadmap#80. This spec shows a supplier's balance only where a payment is recorded or applied. The supplier record links to the filtered list, but has no balance panel.
 - **No print**: the server has no supplier-payment ticket or PDF, so there is no Print action.
 - **No edit**: there is no edit form; a wrong payment is cancelled and recorded again, as the server requires.
 - **Methods**: the method picker offers the same SAT payment methods as customer payments.
