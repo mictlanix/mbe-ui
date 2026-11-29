@@ -7,3 +7,5 @@
 {"at":"2026-11-29T03:06:59.535Z","tool":"write-context","op":"unknown","ok":true,"reason":null,"spec":"specs/082-supplier-payments","files":[".spec-context.json"],"bytes":1301,"in_bytes":25,"ms":69}
 {"at":"2026-11-29T03:07:05.809Z","tool":"write-context","op":"unknown","ok":true,"reason":null,"spec":"specs/082-supplier-payments","files":[".spec-context.json"],"bytes":1301,"in_bytes":26,"ms":72}
 {"at":"2026-11-29T10:52:31.057Z","tool":"write-context","op":"unknown","ok":true,"reason":null,"spec":"specs/082-supplier-payments","files":[".spec-context.json"],"bytes":8478,"in_bytes":27,"ms":123}
+{"at":"2026-11-29T11:00:57.746Z","tool":"write-context","op":"advance","ok":true,"reason":null,"spec":"specs/082-supplier-payments","files":[".spec-context.json"],"bytes":8478,"in_bytes":24,"ms":59}
+{"at":"2026-11-29T11:00:57.846Z","tool":"write-context","op":"mark-complete","ok":true,"reason":null,"spec":"specs/082-supplier-payments","files":[".spec-context.json"],"bytes":8571,"in_bytes":15,"ms":57}

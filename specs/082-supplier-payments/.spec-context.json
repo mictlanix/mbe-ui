@@ -3,7 +3,7 @@
   "specName": "Supplier Payments (Pagos a proveedores)",
   "branch": "082-supplier-payments",
   "currentStep": "implement",
-  "status": "implemented",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -383,5 +383,11 @@
     }
   ],
   "telemetryInstanceId": "a5911210-7184-4699-b2cf-5797803b222f",
-  "currentTask": "T040"
+  "currentTask": null,
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
 }
