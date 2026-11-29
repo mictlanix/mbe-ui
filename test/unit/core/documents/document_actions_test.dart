@@ -230,8 +230,10 @@ void main() {
     test('a purchase-orders reader may open the purchase order, and a '
         'sales-quotes reader may not (spec 080)', () {
       expect(can(purchaseOrdersReader, DocumentKind.purchaseOrder), isTrue);
+      expect(can(purchaseOrdersReader, DocumentKind.purchaseQuotation), isTrue);
       expect(can(purchaseOrdersReader, DocumentKind.salesQuote), isFalse);
       expect(can(salesQuotesReader, DocumentKind.purchaseOrder), isFalse);
+      expect(can(salesQuotesReader, DocumentKind.purchaseQuotation), isFalse);
     });
 
     test('an expense-vouchers reader may open the voucher ticket, and a '

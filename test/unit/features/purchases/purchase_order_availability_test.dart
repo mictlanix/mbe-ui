@@ -134,6 +134,16 @@ void main() {
           states: {confirmed},
           needs: [(SystemObject.purchasesOrders, _update)],
         ),
+        'canPrintQuotation': (
+          get: (a) => a.canPrintQuotation,
+          states: {draft},
+          needs: [(SystemObject.purchasesOrders, _read)],
+        ),
+        'canEmailQuotation': (
+          get: (a) => a.canEmailQuotation,
+          states: {draft},
+          needs: [(SystemObject.purchasesOrders, _update)],
+        ),
         'canOpenReceipt': (
           get: (a) => a.canOpenReceipt,
           states: {confirmed},
@@ -196,6 +206,17 @@ void main() {
         ).canCreateFromGroup,
         isFalse,
       );
+    });
+  });
+
+  group('quotationNeedsLines (ui#310)', () {
+    test('a draft with no lines', () {
+      expect(_of(draft, _all, lineCount: 0).quotationNeedsLines, isTrue);
+    });
+
+    test('not with lines, nor on a confirmed order', () {
+      expect(_of(draft, _all).quotationNeedsLines, isFalse);
+      expect(_of(confirmed, _all, lineCount: 0).quotationNeedsLines, isFalse);
     });
   });
 

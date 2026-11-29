@@ -17,6 +17,7 @@ Interface in `lib/features/purchases/domain/repositories/purchase_order_reposito
 | `toPurchase({facilityId?, supplierId?, noSupplier, search?, skip, limit})` | `GET /purchase-orders/to-purchase` | read 20 | `ToPurchasePage` (mbe-api#354) |
 | `createFromGroup({supplierId, facilityId})` | `POST /purchase-orders/to-purchase` | create 20 | `PurchaseOrder` (with `skipped`) |
 | `email(id, {recipients, message?})` | `POST /purchase-orders/{id}/email` (`to` 1–10, `message` ≤ 1000) | update 20 | `OrderEmailReceipt` |
+| `emailQuotation(id, {recipients, message?})` | `POST /purchase-orders/{id}/quotation/email` (same body) | update 20 | `OrderEmailReceipt` (FR-032) |
 
 Printing does not go through this repository: `DocumentKind.purchaseOrder` in `lib/core/documents/` calls `GET /purchase-orders/{id}/document` (research R13).
 

@@ -271,14 +271,18 @@ void main() {
       expect(tester.widget<FilledButton>(key(confirm)).onPressed, isNotNull);
     });
 
-    testWidgets('without update on 20 there are no actions', (tester) async {
+    testWidgets('without update on 20 only the quotation print remains', (
+      tester,
+    ) async {
       await h.pumpOrder(
         tester,
         anOrder(),
         who: PurchasesHarness.user(requestRights: 2, orderRights: 2),
       );
 
-      expect(key('purchase_order_actions'), findsNothing);
+      // Read on 20 prints the quotation (ui#310); every write is absent.
+      expect(key('purchase_order_quotation_print'), findsOneWidget);
+      expect(key('purchase_order_quotation_email'), findsNothing);
       expect(key(addRequest), findsNothing);
       expect(key(addProduct), findsNothing);
       expect(key(confirm), findsNothing);
@@ -598,6 +602,121 @@ void main() {
 
       expect(key('purchase_order_email_dialog'), findsOneWidget);
       expect(find.text(l10n.purchaseOrderEmailTitle('310')), findsOneWidget);
+    });
+  });
+
+  group('Solicitud de cotización (ui#310)', () {
+    late FakeDocumentSource source;
+
+    setUp(() => source = FakeDocumentSource());
+
+    List<Override> documents() => [
+      documentSourceProvider.overrideWithValue(source),
+      documentOutputProvider.overrideWithValue(FakeDocumentOutput()),
+    ];
+
+    const print = 'purchase_order_quotation_print';
+    const email = 'purchase_order_quotation_email';
+
+    testWidgets('a draft offers both with read and update on 20, before '
+        'Confirmar', (tester) async {
+      await h.pumpOrder(tester, anOrder(), who: buyer);
+
+      expect(key(email), findsOneWidget);
+      expect(key(print), findsOneWidget);
+      final keys = tester
+          .widget<Wrap>(
+            find.descendant(
+              of: key('purchase_order_actions'),
+              matching: find.byType(Wrap),
+            ),
+          )
+          .children
+          .map((w) => w.key)
+          .toList();
+      expect(
+        keys.indexOf(const Key(email)),
+        lessThan(keys.indexOf(const Key(print))),
+      );
+      expect(keys.last, const Key('purchase_order_confirm'));
+    });
+
+    testWidgets('with read only on 20 there is the print, not the email', (
+      tester,
+    ) async {
+      await h.pumpOrder(
+        tester,
+        anOrder(),
+        who: PurchasesHarness.user(requestRights: 0, orderRights: 2),
+      );
+
+      expect(key(print), findsOneWidget);
+      expect(key(email), findsNothing);
+    });
+
+    for (final status in [
+      InventoryDocumentStatus.completed,
+      InventoryDocumentStatus.cancelled,
+    ]) {
+      testWidgets('a ${status.name} order has neither', (tester) async {
+        await h.pumpOrder(tester, anOrder(status: status), who: buyer);
+
+        expect(key(print), findsNothing);
+        expect(key(email), findsNothing);
+      });
+    }
+
+    testWidgets('an empty draft disables both, saying why', (tester) async {
+      await h.pumpOrder(tester, anOrder(lines: const []), who: buyer);
+
+      for (final action in [print, email]) {
+        expect(
+          tester.widget<ButtonStyleButton>(key(action)).onPressed,
+          isNull,
+          reason: action,
+        );
+      }
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Tooltip && w.message == l10n.purchaseQuotationNoLinesTooltip,
+        ),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('Imprimir cotización opens the quotation in the preview', (
+      tester,
+    ) async {
+      await h.pumpOrder(
+        tester,
+        anOrder(),
+        who: buyer,
+        extraOverrides: documents(),
+      );
+
+      await tester.tap(key(print));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentPreviewDialog), findsOneWidget);
+      expect(source.fetched.single.kind, DocumentKind.purchaseQuotation);
+      expect(source.fetched.single.recordId, 310);
+      expect(source.fetched.single.title, l10n.purchaseQuotationTitle('310'));
+    });
+
+    testWidgets('Enviar cotización opens the email dialog for the quotation', (
+      tester,
+    ) async {
+      await h.pumpOrder(tester, anOrder(), who: buyer);
+
+      await tester.tap(key(email));
+      await tester.pumpAndSettle();
+
+      expect(key('purchase_order_email_dialog'), findsOneWidget);
+      expect(
+        find.text(l10n.purchaseQuotationEmailTitle('310')),
+        findsOneWidget,
+      );
     });
   });
 

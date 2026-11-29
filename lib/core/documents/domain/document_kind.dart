@@ -69,6 +69,14 @@ enum DocumentKind {
   /// for a confirmed one. Gated by PurchasesOrders (SystemObject 20) read.
   purchaseOrder(SystemObject.purchasesOrders),
 
+  /// `GET /purchase-orders/{id}/quotation` — the Letter-size "Solicitud de
+  /// cotización" of a draft purchase order, without prices (mbe-api#356,
+  /// mbe-ui#310). A confirmed or cancelled order is a 409
+  /// `purchase_order.not_draft`, and a draft without lines a 409
+  /// `purchase_order.no_lines`, so call sites offer it only on a draft with
+  /// lines. Gated by PurchasesOrders (SystemObject 20) read.
+  purchaseQuotation(SystemObject.purchasesOrders),
+
   /// `GET /expense-vouchers/{id}/ticket` — the expense voucher ticket the
   /// person who takes the cash signs (spec 081 research R11). A draft,
   /// cancelled or voided voucher is a 409 `expense_voucher.not_confirmed` on
@@ -101,6 +109,8 @@ enum DocumentKind {
     DocumentKind.itineraryTicket => 'itinerario-$recordId.pdf',
     DocumentKind.itineraryDeliveryNotes => 'notas-entrega-$recordId.pdf',
     DocumentKind.purchaseOrder => 'orden-compra-${_pad(recordId, 8)}.pdf',
+    DocumentKind.purchaseQuotation =>
+      'solicitud-cotizacion-${_pad(recordId, 8)}.pdf',
     DocumentKind.expenseVoucher => 'ticket-gasto-${_pad(recordId, 8)}.pdf',
   };
 

@@ -683,6 +683,31 @@ void main() {
     },
   );
 
+  test('emailQuotation posts to the quotation route with the same body '
+      '(ui#310)', () async {
+    final requests = <RequestOptions>[];
+    final repository = _repositoryWith((options) async {
+      requests.add(options);
+      return _ok({
+        'recipients': ['a@x.mx'],
+        'sent_at': '2026-11-28T10:15:00',
+      });
+    });
+
+    final receipt = await repository.emailQuotation(
+      310,
+      recipients: ['a@x.mx'],
+      message: 'Precios',
+    );
+
+    expect(requests.single.path, '/api/v1/purchase-orders/310/quotation/email');
+    expect(_decoded(requests.single.data), {
+      'to': ['a@x.mx'],
+      'message': 'Precios',
+    });
+    expect(receipt.recipients, ['a@x.mx']);
+  });
+
   test('a refusal becomes an AppError carrying its code', () async {
     final repository = _repositoryWith(
       (options) async => _ok({

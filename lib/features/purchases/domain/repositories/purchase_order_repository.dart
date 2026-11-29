@@ -105,4 +105,13 @@ abstract class PurchaseOrderRepository {
     required List<String> recipients,
     String? message,
   });
+
+  /// `POST /purchase-orders/{id}/quotation/email`: a draft's "Solicitud de
+  /// cotización", with the same recipients and message rules as [email]
+  /// (mbe-api#356).
+  Future<OrderEmailReceipt> emailQuotation(
+    int id, {
+    required List<String> recipients,
+    String? message,
+  });
 }

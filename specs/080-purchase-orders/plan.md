@@ -138,7 +138,7 @@ All three shipped on 2026-11-28 and are consumed on `fix/consume-mbe-api-352-356
 - **mictlanix/mbe-api#353** (coded warnings and skip reasons): the supplier-mismatch warning joins the warning band; skip reasons are reported per reason. `zeroPriceLines` stays: the server's `purchase_order.zero_price` comes only on confirm, the band shows on every load.
 - **mictlanix/mbe-api#354** (Por comprar supplier filter, search, paging): search slot, supplier facet (`supplier=none` for "Sin proveedor"), server paging.
 - **mictlanix/mbe-api#355** (linked receipts with state on every order response): Entradas on every load with `InventoryDocumentStatusChip`; the detail controller no longer holds the confirm's receipts.
-- **mictlanix/mbe-api#356** (draft quotation PDF and email): open in mictlanix/mbe-ui#310.
+- **mictlanix/mbe-api#356** (draft quotation PDF and email): shipped; consumed on `feat/purchase-quotation` for mictlanix/mbe-ui#310 (FR-032): `DocumentKind.purchaseQuotation`, `emailQuotation`, and the email dialog in quotation mode.
 
 ## Complexity Tracking
 

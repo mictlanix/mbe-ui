@@ -224,6 +224,38 @@ void main() {
       expect(DocumentKind.purchaseOrder.gateRight, AccessRight.read);
     });
 
+    test('a purchase quotation uses its route, the server\'s name and a '
+        'padded fallback, gated by PurchasesOrders read (ui#310)', () async {
+      final paths = <String>[];
+      var withHeader = true;
+      final source = _sourceWith((options) async {
+        paths.add(options.path);
+        return withHeader
+            ? _pdfResponse(_pdf([1]), filename: 'SC-5531.pdf')
+            : _pdfResponse(_pdf([1]));
+      });
+
+      expect(
+        (await source.fetch(
+          _ref(DocumentKind.purchaseQuotation, 5531),
+        )).filename,
+        'SC-5531.pdf',
+      );
+      withHeader = false;
+      expect(
+        (await source.fetch(
+          _ref(DocumentKind.purchaseQuotation, 5531),
+        )).filename,
+        'solicitud-cotizacion-00005531.pdf',
+      );
+      expect(paths.first, '/api/v1/purchase-orders/5531/quotation');
+      expect(
+        DocumentKind.purchaseQuotation.gateObject,
+        SystemObject.purchasesOrders,
+      );
+      expect(DocumentKind.purchaseQuotation.gateRight, AccessRight.read);
+    });
+
     test('an expense voucher ticket uses its route, the server\'s name and a '
         'padded fallback, gated by ExpenseTicket read (spec 081)', () async {
       final paths = <String>[];

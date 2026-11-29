@@ -19580,6 +19580,42 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{Order sent to 1 recipient.} other{Order sent to {n} recipients.}}'**
   String purchaseOrderEmailSentSnack(int n);
 
+  /// ui#310: draft action: email the quotation request
+  ///
+  /// In en, this message translates to:
+  /// **'Email quotation'**
+  String get purchaseQuotationEmailAction;
+
+  /// ui#310: draft action: preview and print the quotation request
+  ///
+  /// In en, this message translates to:
+  /// **'Print quotation'**
+  String get purchaseQuotationPrintAction;
+
+  /// ui#310: tooltip on the quotation actions of a draft without lines
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one line to request a quotation.'**
+  String get purchaseQuotationNoLinesTooltip;
+
+  /// ui#310: document preview title
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation request {id}'**
+  String purchaseQuotationTitle(String id);
+
+  /// ui#310: email dialog title for a quotation request
+  ///
+  /// In en, this message translates to:
+  /// **'Email quotation request {id}'**
+  String purchaseQuotationEmailTitle(String id);
+
+  /// ui#310: SnackBar after sending a quotation request
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Quotation request sent to 1 recipient.} other{Quotation request sent to {n} recipients.}}'**
+  String purchaseQuotationEmailSentSnack(int n);
+
   /// spec 080: mbe-api error code `purchase_order.no_supplier`
   ///
   /// In en, this message translates to:
@@ -19615,6 +19651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only a confirmed order can be printed or emailed.'**
   String get apiErrorPurchaseOrderNotConfirmed;
+
+  /// ui#310: mbe-api error code `purchase_order.not_draft`
+  ///
+  /// In en, this message translates to:
+  /// **'Only a draft order can be sent as a quotation request.'**
+  String get apiErrorPurchaseOrderNotDraft;
 
   /// spec 080: mbe-api error code `purchase_order.nothing_pending`
   ///
