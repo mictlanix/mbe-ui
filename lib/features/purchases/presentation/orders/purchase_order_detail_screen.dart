@@ -31,6 +31,7 @@ import 'package:mbe_ui/features/purchases/presentation/orders/add_request_lines_
 import 'package:mbe_ui/features/purchases/presentation/orders/order_dialogs.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/order_header_dialog.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/order_line_dialog.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/order_payments_section.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/order_receipts_section.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/order_warnings_band.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_actions.dart';
@@ -432,6 +433,10 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           _HeaderFacts(order: order),
           if (order.receipts.isNotEmpty)
             OrderReceiptsSection(receipts: order.receipts),
+          // Spec 082 FR-015: a confirmed order's payments. The section shows
+          // nothing without SupplierPayment (21) read.
+          if (order.status == InventoryDocumentStatus.completed)
+            OrderPaymentsSection(order: order),
           if (zeroPrice.isNotEmpty || order.supplierMismatches.isNotEmpty)
             OrderWarningsBand(
               zeroPriceLines: zeroPrice,
