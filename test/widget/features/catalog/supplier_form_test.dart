@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,6 +106,7 @@ void main() {
   late MockAddressRepository addressRepository;
   late MockContactRepository contactRepository;
   late MockBankAccountRepository bankAccountRepository;
+  late GoRouter pushedRouter;
 
   setUp(() {
     repository = MockSupplierRepository();
@@ -120,6 +122,9 @@ void main() {
     bool forceReadOnly = false,
     Supplier supplier = _existing,
     GlobalKey<SupplierFormPanelState>? formKey,
+
+    /// Spec 082: shows the form under a router, so "Ver pagos" can push.
+    bool withRouter = false,
   }) async {
     if (supplierId != null) {
       when(
@@ -148,17 +153,41 @@ void main() {
           ),
           accessControlProvider.overrideWithValue(_accessFor(signedInAs)),
         ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SupplierForm(
-              key: formKey,
-              supplierId: supplierId,
-              forceReadOnly: forceReadOnly,
-            ),
-          ),
-        ),
+        child: withRouter
+            ? MaterialApp.router(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: pushedRouter = GoRouter(
+                  routes: [
+                    GoRoute(
+                      path: '/',
+                      builder: (_, _) => Scaffold(
+                        body: SupplierForm(
+                          key: formKey,
+                          supplierId: supplierId,
+                          forceReadOnly: forceReadOnly,
+                        ),
+                      ),
+                    ),
+                    GoRoute(
+                      path: '/purchases/supplier-payments',
+                      builder: (_, _) =>
+                          const Scaffold(body: Text('payments list')),
+                    ),
+                  ],
+                ),
+              )
+            : MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: SupplierForm(
+                    key: formKey,
+                    supplierId: supplierId,
+                    forceReadOnly: forceReadOnly,
+                  ),
+                ),
+              ),
       ),
     );
     await tester.pumpAndSettle();
@@ -694,6 +723,59 @@ void main() {
         expect(find.byKey(Key('linked_new_$section')), findsNothing);
         expect(find.byKey(Key('linked_picker_${section}_0')), findsNothing);
       }
+    });
+  });
+
+  group('Ver pagos (spec 082 FR-005a)', () {
+    const readPayments = User(
+      userId: 'payer',
+      email: 'payer@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      privileges: [
+        Privilege(systemObject: SystemObject.suppliers, rawValue: 15),
+        Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+      ],
+    );
+
+    testWidgets('shows in view mode with Read on 21 and opens the list '
+        'filtered to the supplier', (tester) async {
+      await pumpScreen(
+        tester,
+        signedInAs: readPayments,
+        supplierId: 1,
+        forceReadOnly: true,
+        withRouter: true,
+      );
+
+      expect(find.byKey(const Key('supplier_view_payments')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('supplier_view_payments')));
+      await tester.pumpAndSettle();
+
+      expect(
+        pushedRouter.state.uri.toString(),
+        '/purchases/supplier-payments?supplier=1',
+      );
+    });
+
+    testWidgets('is absent without Read on 21', (tester) async {
+      await pumpScreen(
+        tester,
+        signedInAs: _fullAccessUser,
+        supplierId: 1,
+        forceReadOnly: true,
+      );
+
+      expect(find.byKey(const Key('supplier_view_payments')), findsNothing);
+    });
+
+    testWidgets('is absent while editing and while creating', (tester) async {
+      await pumpScreen(tester, signedInAs: readPayments, supplierId: 1);
+      expect(find.byKey(const Key('supplier_view_payments')), findsNothing);
+
+      await pumpScreen(tester, signedInAs: readPayments);
+      expect(find.byKey(const Key('supplier_view_payments')), findsNothing);
     });
   });
 

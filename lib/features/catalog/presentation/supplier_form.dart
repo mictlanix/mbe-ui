@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -19,6 +20,7 @@ import 'package:mbe_ui/features/catalog/presentation/contact_inline_create.dart'
 import 'package:mbe_ui/features/catalog/presentation/supplier_agreements_section.dart';
 import 'package:mbe_ui/features/catalog/presentation/supplier_form_controller.dart';
 import 'package:mbe_ui/features/catalog/presentation/widgets/linked_records_section.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 
@@ -378,6 +380,22 @@ class SupplierFormPanelState extends ConsumerState<SupplierForm> {
             editKey: const Key('edit_supplier_button'),
             saveKey: const Key('save_button'),
             deleteKey: const Key('delete_supplier_button'),
+            leading: [
+              // Spec 082 FR-005a: only while read-only, for an existing
+              // supplier, with SupplierPayment (SystemObject 21) read. It
+              // opens Pagos a proveedores filtered to this supplier.
+              if (mode == RecordFormMode.view &&
+                  widget.supplierId != null &&
+                  access.can(SystemObject.supplierPayment, AccessRight.read))
+                OutlinedButton.icon(
+                  key: const Key('supplier_view_payments'),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: Text(l10n.supplierViewPayments),
+                  onPressed: () => context.push(
+                    '$supplierPaymentsPath?supplier=${widget.supplierId}',
+                  ),
+                ),
+            ],
             onEdit: (canUpdate && widget.supplierId != null)
                 ? (widget.onEditRequested ??
                       () => setState(() => _readOnlyOverride = false))

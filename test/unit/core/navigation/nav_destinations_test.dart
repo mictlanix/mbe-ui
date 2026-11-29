@@ -973,6 +973,50 @@ void main() {
     });
   });
 
+  group('Pagos a proveedores destination (spec 082)', () {
+    test('read on SupplierPayment (21) alone shows the entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+        ],
+      );
+      expect(ids, contains('supplier-payments'));
+    });
+
+    test('without read on SupplierPayment (21) there is no entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.supplierPayment, rawValue: 1),
+          Privilege(systemObject: SystemObject.purchasesOrders, rawValue: 2),
+        ],
+      );
+      expect(ids, isNot(contains('supplier-payments')));
+    });
+
+    test('it follows Órdenes de compra in Compras, on branch 43 at '
+        '/purchases/supplier-payments', () {
+      final children = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'purchases')
+          .children;
+      final entry =
+          children[children.indexWhere((d) => d.id == 'purchase-orders') + 1];
+      expect(entry.id, 'supplier-payments');
+      expect(entry.route, '/purchases/supplier-payments');
+      expect(entry.branchIndex, NavBranch.supplierPayments);
+      expect(NavBranch.supplierPayments, 43);
+      expect(entry.icon, Icons.payments_outlined);
+      expect(entry.selectedIcon, Icons.payments);
+      final gate = entry.gate as PrivilegeGate;
+      expect(gate.object, SystemObject.supplierPayment);
+      expect(gate.right, AccessRight.read);
+    });
+  });
+
   group('Facturas destination (spec 066 C1)', () {
     test('a user without FiscalDocuments read has no Facturas entry', () {
       final ids = visibleIds(
@@ -1381,6 +1425,7 @@ void main() {
             'purchase-request-approval',
             'to-purchase',
             'purchase-orders',
+            'supplier-payments',
           ],
           'finance': [
             'payments',
@@ -1409,12 +1454,12 @@ void main() {
             NavGroup() => item.children.map((d) => d.id),
           },
       ];
-      expect(all.length, 43);
-      expect(all.toSet().length, 43);
+      expect(all.length, 44);
+      expect(all.toSet().length, 44);
     },
   );
 
-  test('the branch indices are 0..42 with no gap and no repeat: a shell '
+  test('the branch indices are 0..43 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1424,6 +1469,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(43, (i) => i));
+    expect(indices, List.generate(44, (i) => i));
   });
 }

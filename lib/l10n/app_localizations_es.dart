@@ -12258,4 +12258,439 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorExpenseVoucherUnknownCategory =>
       'El gasto elegido ya no existe.';
+
+  @override
+  String get navSupplierPayments => 'Pagos a proveedores';
+
+  @override
+  String supplierPaymentTitle(String id) {
+    return 'Pago a proveedor $id';
+  }
+
+  @override
+  String get supplierPaymentColNumber => 'Pago';
+
+  @override
+  String get supplierPaymentColDate => 'Fecha';
+
+  @override
+  String get supplierPaymentColSupplier => 'Proveedor';
+
+  @override
+  String get supplierPaymentColMethod => 'Método';
+
+  @override
+  String get supplierPaymentColReference => 'Ref.';
+
+  @override
+  String get supplierPaymentColAmount => 'Monto';
+
+  @override
+  String get supplierPaymentColCredit => 'Crédito';
+
+  @override
+  String get supplierPaymentColStatus => 'Estado';
+
+  @override
+  String get supplierPaymentFacetSupplier => 'Proveedor';
+
+  @override
+  String get supplierPaymentFacetDate => 'Fecha';
+
+  @override
+  String get supplierPaymentFacetMethod => 'Método';
+
+  @override
+  String get supplierPaymentFacetStatus => 'Estado';
+
+  @override
+  String get supplierPaymentFacetFacility => 'Sucursal';
+
+  @override
+  String get supplierPaymentFilterAll => 'Todos';
+
+  @override
+  String get supplierPaymentStatusActive => 'Vigente';
+
+  @override
+  String get supplierPaymentStatusCancelled => 'Cancelado';
+
+  @override
+  String get supplierPaymentRecordAction => 'Registrar pago';
+
+  @override
+  String get supplierPaymentRecordActionShort => 'Pago';
+
+  @override
+  String get supplierPaymentEmpty => 'Aún no hay pagos a proveedores.';
+
+  @override
+  String get supplierPaymentFactAmount => 'Monto';
+
+  @override
+  String get supplierPaymentFactApplied => 'Aplicado';
+
+  @override
+  String get supplierPaymentFactCredit => 'Crédito';
+
+  @override
+  String get supplierPaymentFactSupplier => 'Proveedor';
+
+  @override
+  String get supplierPaymentFactMethod => 'Método';
+
+  @override
+  String get supplierPaymentFactDate => 'Fecha';
+
+  @override
+  String get supplierPaymentFactFacility => 'Sucursal';
+
+  @override
+  String get supplierPaymentFactSerial => 'Folio';
+
+  @override
+  String get supplierPaymentFactReference => 'Ref.';
+
+  @override
+  String get supplierPaymentFactNotes => 'Notas';
+
+  @override
+  String get supplierPaymentFactCashSession => 'Caja';
+
+  @override
+  String supplierPaymentCashSessionLink(String id) {
+    return 'Sesión $id';
+  }
+
+  @override
+  String get supplierPaymentLegacyBanner =>
+      'Pago registrado en el sistema anterior: sin folio y no se aplica a órdenes.';
+
+  @override
+  String get supplierPaymentCancelledBanner =>
+      'Pago cancelado. Sus aplicaciones se revirtieron.';
+
+  @override
+  String get supplierPaymentSessionClosedNote =>
+      'La caja de este pago ya se cerró; ya no se puede cancelar.';
+
+  @override
+  String get supplierPaymentNotFound => 'No encontramos el pago.';
+
+  @override
+  String get supplierPaymentNotFoundBack => 'Volver a pagos';
+
+  @override
+  String get supplierPaymentApplicationsTitle => 'Aplicaciones';
+
+  @override
+  String get supplierPaymentApplicationsEmpty =>
+      'Este pago no tiene aplicaciones.';
+
+  @override
+  String get supplierPaymentColOrder => 'Orden';
+
+  @override
+  String get supplierPaymentColApplied => 'Aplicado';
+
+  @override
+  String get supplierPaymentColApplicationDate => 'Fecha';
+
+  @override
+  String get supplierPaymentColApplicationStatus => 'Estado';
+
+  @override
+  String get supplierPaymentReverseAction => 'Revertir';
+
+  @override
+  String get supplierPaymentApplyAction => 'Aplicar';
+
+  @override
+  String get supplierPaymentCancelAction => 'Cancelar pago';
+
+  @override
+  String get supplierPaymentBack => 'Volver';
+
+  @override
+  String get supplierPaymentRecordTitle => 'Registrar pago';
+
+  @override
+  String get supplierPaymentFieldSupplier => 'Proveedor';
+
+  @override
+  String get supplierPaymentFieldMethod => 'Método de pago';
+
+  @override
+  String get supplierPaymentFieldAmount => 'Monto';
+
+  @override
+  String get supplierPaymentFieldDate => 'Fecha';
+
+  @override
+  String get supplierPaymentFieldReference => 'Referencia';
+
+  @override
+  String get supplierPaymentFieldNotes => 'Notas';
+
+  @override
+  String get supplierPaymentFieldFacility => 'Sucursal';
+
+  @override
+  String get supplierPaymentRecordSubmit => 'Registrar';
+
+  @override
+  String get supplierPaymentSupplierRequired => 'Elige un proveedor.';
+
+  @override
+  String get supplierPaymentMethodRequired => 'Elige un método de pago.';
+
+  @override
+  String get supplierPaymentAmountInvalid =>
+      'Escribe un monto mayor que cero, con dos decimales como máximo.';
+
+  @override
+  String get supplierPaymentFacilityRequired => 'Elige la sucursal del pago.';
+
+  @override
+  String get supplierPaymentBalanceOwed => 'Se le debe';
+
+  @override
+  String get supplierPaymentBalanceCredit => 'Crédito a favor';
+
+  @override
+  String get supplierPaymentBalanceNet => 'Neto';
+
+  @override
+  String get supplierPaymentOrdersTitle => 'Aplicar a órdenes';
+
+  @override
+  String get supplierPaymentOrdersFill => 'Aplicar en orden';
+
+  @override
+  String get supplierPaymentColConfirmed => 'Confirmada';
+
+  @override
+  String get supplierPaymentColOrderTotal => 'Total';
+
+  @override
+  String get supplierPaymentColOrderBalance => 'Saldo';
+
+  @override
+  String get supplierPaymentColToPay => 'A pagar';
+
+  @override
+  String supplierPaymentRowAboveBalance(String balance) {
+    return 'No puede ser más que el saldo, $balance.';
+  }
+
+  @override
+  String supplierPaymentFooterNormal(String applied, String left) {
+    return 'Aplicado $applied · Queda como crédito $left';
+  }
+
+  @override
+  String get supplierPaymentFooterAboveAmount =>
+      'Lo aplicado supera el monto del pago.';
+
+  @override
+  String get supplierPaymentFooterAboveCredit =>
+      'Lo aplicado supera el crédito disponible.';
+
+  @override
+  String get supplierPaymentFooterTooMany =>
+      'Puedes aplicar a 50 órdenes como máximo por pago.';
+
+  @override
+  String get supplierPaymentNoOpenOrders =>
+      'Este proveedor no tiene órdenes por pagar. El pago quedará como crédito a su favor.';
+
+  @override
+  String get supplierPaymentCutoffNotSet =>
+      'Aún no hay fecha de corte de saldos: ninguna orden acepta pagos. El pago quedará como crédito a favor del proveedor.';
+
+  @override
+  String supplierPaymentCashValid(String id) {
+    return 'Sale de tu caja (sesión $id) con la fecha y hora actuales. Para un gasto sin orden de compra, usa un ticket de gasto.';
+  }
+
+  @override
+  String get supplierPaymentUnknownResult =>
+      'No sabemos si el pago se registró: se perdió la conexión. Búscalo en Pagos a proveedores antes de reintentar.';
+
+  @override
+  String get supplierPaymentApplyTitle => 'Aplicar pago';
+
+  @override
+  String supplierPaymentApplyAvailable(String credit) {
+    return 'Crédito disponible: $credit';
+  }
+
+  @override
+  String get supplierPaymentApplyNoOrders =>
+      'Este proveedor no tiene órdenes por pagar.';
+
+  @override
+  String get supplierPaymentApplySubmit => 'Aplicar';
+
+  @override
+  String get supplierPaymentCancelTitle => 'Cancelar pago';
+
+  @override
+  String supplierPaymentCancelWithApplications(int count, String sum) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se revertirán $count aplicaciones ($sum). El pago quedará cancelado y no se puede deshacer.',
+      one:
+          'Se revertirá 1 aplicación ($sum). El pago quedará cancelado y no se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierPaymentCancelNoApplications =>
+      'El pago quedará cancelado y no se puede deshacer.';
+
+  @override
+  String get supplierPaymentCancelReason => 'Motivo';
+
+  @override
+  String get supplierPaymentCancelConfirm => 'Cancelar pago';
+
+  @override
+  String supplierPaymentReverseTarget(String amount, String orderId) {
+    return '$amount aplicados a la orden de compra #$orderId.';
+  }
+
+  @override
+  String get supplierPaymentApplyCreditTitle => 'Aplicar saldo a favor';
+
+  @override
+  String get supplierPaymentApplyCreditChoose => 'Elige el pago';
+
+  @override
+  String supplierPaymentApplyCreditOption(String id, String credit) {
+    return 'Pago $id · crédito $credit';
+  }
+
+  @override
+  String get supplierPaymentApplyCreditAmount => 'Monto a aplicar';
+
+  @override
+  String supplierPaymentApplyCreditMax(String max) {
+    return 'Máximo $max';
+  }
+
+  @override
+  String get supplierPaymentOrderSectionTitle => 'Pagos';
+
+  @override
+  String get supplierPaymentOrderTotal => 'Total';
+
+  @override
+  String get supplierPaymentOrderPaid => 'Pagado';
+
+  @override
+  String get supplierPaymentOrderBalance => 'Saldo';
+
+  @override
+  String get supplierPaymentOrderBeforeCutoff =>
+      'Esta orden se confirmó antes del inicio de saldos; no lleva saldo en el sistema.';
+
+  @override
+  String get supplierPaymentOrderNoCutoff =>
+      'Aún no hay fecha de corte de saldos; esta orden no lleva saldo en el sistema.';
+
+  @override
+  String get supplierPaymentOrderRecord => 'Registrar pago';
+
+  @override
+  String get supplierPaymentOrderApplyCredit => 'Aplicar saldo a favor';
+
+  @override
+  String get supplierPaymentColPayment => 'Pago';
+
+  @override
+  String get supplierPaymentOrderNoApplications =>
+      'Esta orden no tiene pagos aplicados.';
+
+  @override
+  String get supplierPaymentSnackRecorded => 'Pago registrado.';
+
+  @override
+  String supplierPaymentSnackApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pago aplicado a $count órdenes.',
+      one: 'Pago aplicado a 1 orden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierPaymentSnackReversed => 'Aplicación revertida.';
+
+  @override
+  String get supplierPaymentSnackCancelled => 'Pago cancelado.';
+
+  @override
+  String get supplierViewPayments => 'Ver pagos';
+
+  @override
+  String get apiErrorSupplierPaymentAlreadyCancelled =>
+      'Este pago ya estaba cancelado.';
+
+  @override
+  String get apiErrorSupplierPaymentAmountExceedsBalance =>
+      'El monto supera el saldo de la orden de compra. Puede que otro pago se haya aplicado mientras tanto.';
+
+  @override
+  String get apiErrorSupplierPaymentAmountsExceedCredit =>
+      'Lo que quieres aplicar supera el crédito disponible del pago.';
+
+  @override
+  String get apiErrorSupplierPaymentApplicationAlreadyReversed =>
+      'Esta aplicación ya estaba revertida.';
+
+  @override
+  String get apiErrorSupplierPaymentCancelled =>
+      'El pago está cancelado; ya no se puede aplicar.';
+
+  @override
+  String get apiErrorSupplierPaymentCutoffNotSet =>
+      'Aún no hay fecha de corte de saldos: ninguna orden acepta pagos.';
+
+  @override
+  String get apiErrorSupplierPaymentFacilityNotNameable =>
+      'No puedes elegir la sucursal de este pago.';
+
+  @override
+  String get apiErrorSupplierPaymentLegacyNotApplicable =>
+      'Un pago del sistema anterior no se puede aplicar a órdenes.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderBeforeCutoff =>
+      'La orden se confirmó antes del inicio de saldos; no acepta pagos.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderOtherSupplier =>
+      'La orden de compra es de otro proveedor.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderNotConfirmed =>
+      'La orden de compra no está confirmada o está cancelada; no acepta pagos.';
+
+  @override
+  String get supplierPaymentCashNoSession =>
+      'Para pagar en efectivo necesitas una sesión de caja abierta hoy.';
+
+  @override
+  String get supplierPaymentCashNoSessionLink => 'Ir a cajas';
+
+  @override
+  String supplierPaymentCashStale(String id) {
+    return 'Tu sesión de caja $id es de un día anterior. Ciérrala para pagar en efectivo.';
+  }
 }

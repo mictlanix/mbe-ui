@@ -14,6 +14,11 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// [amount] is the application's amount already formatted for display, and
 /// [orderId] the order it was applied to.
 ///
+/// [targetLabel] replaces the subject line when given: spec 082 reverses a
+/// supplier payment's application to a purchase order, which the customer
+/// payment wording ("applied to sales order") would misname. Without it, every
+/// existing call site keeps its text.
+///
 /// Returns the trimmed reason, or `null` when the user cancels.
 ///
 /// With [submit] the dialog runs the reversal itself: confirm calls it behind
@@ -25,6 +30,7 @@ Future<String?> showReversalReasonDialog(
   required String amount,
   required int orderId,
   bool orderHasRefunds = false,
+  String? targetLabel,
   Future<AppError?> Function(String reason)? submit,
 }) {
   return showDialog<String>(
@@ -33,6 +39,7 @@ Future<String?> showReversalReasonDialog(
       amount: amount,
       orderId: orderId,
       orderHasRefunds: orderHasRefunds,
+      targetLabel: targetLabel,
       submit: submit,
     ),
   );
@@ -43,12 +50,14 @@ class _ReversalReasonDialog extends StatefulWidget {
     required this.amount,
     required this.orderId,
     required this.orderHasRefunds,
+    required this.targetLabel,
     required this.submit,
   });
 
   final String amount;
   final int orderId;
   final bool orderHasRefunds;
+  final String? targetLabel;
   final Future<AppError?> Function(String reason)? submit;
 
   @override
@@ -106,7 +115,8 @@ class _ReversalReasonDialogState extends State<_ReversalReasonDialog> {
         spacing: spacing.fieldGapVertical,
         children: [
           Text(
-            l10n.paymentReverseSubject(widget.amount, '${widget.orderId}'),
+            widget.targetLabel ??
+                l10n.paymentReverseSubject(widget.amount, '${widget.orderId}'),
             key: const Key('reversal_subject'),
           ),
           if (widget.orderHasRefunds)

@@ -12192,4 +12192,440 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorExpenseVoucherUnknownCategory =>
       'The chosen expense category no longer exists.';
+
+  @override
+  String get navSupplierPayments => 'Supplier payments';
+
+  @override
+  String supplierPaymentTitle(String id) {
+    return 'Supplier payment $id';
+  }
+
+  @override
+  String get supplierPaymentColNumber => 'Payment';
+
+  @override
+  String get supplierPaymentColDate => 'Date';
+
+  @override
+  String get supplierPaymentColSupplier => 'Supplier';
+
+  @override
+  String get supplierPaymentColMethod => 'Method';
+
+  @override
+  String get supplierPaymentColReference => 'Ref.';
+
+  @override
+  String get supplierPaymentColAmount => 'Amount';
+
+  @override
+  String get supplierPaymentColCredit => 'Credit';
+
+  @override
+  String get supplierPaymentColStatus => 'Status';
+
+  @override
+  String get supplierPaymentFacetSupplier => 'Supplier';
+
+  @override
+  String get supplierPaymentFacetDate => 'Date';
+
+  @override
+  String get supplierPaymentFacetMethod => 'Method';
+
+  @override
+  String get supplierPaymentFacetStatus => 'Status';
+
+  @override
+  String get supplierPaymentFacetFacility => 'Facility';
+
+  @override
+  String get supplierPaymentFilterAll => 'All';
+
+  @override
+  String get supplierPaymentStatusActive => 'Active';
+
+  @override
+  String get supplierPaymentStatusCancelled => 'Cancelled';
+
+  @override
+  String get supplierPaymentRecordAction => 'Record payment';
+
+  @override
+  String get supplierPaymentRecordActionShort => 'Payment';
+
+  @override
+  String get supplierPaymentEmpty => 'There are no supplier payments yet.';
+
+  @override
+  String get supplierPaymentFactAmount => 'Amount';
+
+  @override
+  String get supplierPaymentFactApplied => 'Applied';
+
+  @override
+  String get supplierPaymentFactCredit => 'Credit';
+
+  @override
+  String get supplierPaymentFactSupplier => 'Supplier';
+
+  @override
+  String get supplierPaymentFactMethod => 'Method';
+
+  @override
+  String get supplierPaymentFactDate => 'Date';
+
+  @override
+  String get supplierPaymentFactFacility => 'Facility';
+
+  @override
+  String get supplierPaymentFactSerial => 'Serial';
+
+  @override
+  String get supplierPaymentFactReference => 'Ref.';
+
+  @override
+  String get supplierPaymentFactNotes => 'Notes';
+
+  @override
+  String get supplierPaymentFactCashSession => 'Cash register';
+
+  @override
+  String supplierPaymentCashSessionLink(String id) {
+    return 'Session $id';
+  }
+
+  @override
+  String get supplierPaymentLegacyBanner =>
+      'Payment recorded in the previous system: no serial, and it can\'t be applied to orders.';
+
+  @override
+  String get supplierPaymentCancelledBanner =>
+      'Payment cancelled. Its applications were reversed.';
+
+  @override
+  String get supplierPaymentSessionClosedNote =>
+      'This payment\'s cash session is closed; it can no longer be cancelled.';
+
+  @override
+  String get supplierPaymentNotFound => 'We couldn\'t find the payment.';
+
+  @override
+  String get supplierPaymentNotFoundBack => 'Back to payments';
+
+  @override
+  String get supplierPaymentApplicationsTitle => 'Applications';
+
+  @override
+  String get supplierPaymentApplicationsEmpty =>
+      'This payment has no applications.';
+
+  @override
+  String get supplierPaymentColOrder => 'Order';
+
+  @override
+  String get supplierPaymentColApplied => 'Applied';
+
+  @override
+  String get supplierPaymentColApplicationDate => 'Date';
+
+  @override
+  String get supplierPaymentColApplicationStatus => 'Status';
+
+  @override
+  String get supplierPaymentReverseAction => 'Reverse';
+
+  @override
+  String get supplierPaymentApplyAction => 'Apply';
+
+  @override
+  String get supplierPaymentCancelAction => 'Cancel payment';
+
+  @override
+  String get supplierPaymentBack => 'Back';
+
+  @override
+  String get supplierPaymentRecordTitle => 'Record payment';
+
+  @override
+  String get supplierPaymentFieldSupplier => 'Supplier';
+
+  @override
+  String get supplierPaymentFieldMethod => 'Payment method';
+
+  @override
+  String get supplierPaymentFieldAmount => 'Amount';
+
+  @override
+  String get supplierPaymentFieldDate => 'Date';
+
+  @override
+  String get supplierPaymentFieldReference => 'Reference';
+
+  @override
+  String get supplierPaymentFieldNotes => 'Notes';
+
+  @override
+  String get supplierPaymentFieldFacility => 'Facility';
+
+  @override
+  String get supplierPaymentRecordSubmit => 'Record';
+
+  @override
+  String get supplierPaymentSupplierRequired => 'Choose a supplier.';
+
+  @override
+  String get supplierPaymentMethodRequired => 'Choose a payment method.';
+
+  @override
+  String get supplierPaymentAmountInvalid =>
+      'Enter an amount above zero, with at most two decimals.';
+
+  @override
+  String get supplierPaymentFacilityRequired =>
+      'Choose the payment\'s facility.';
+
+  @override
+  String get supplierPaymentBalanceOwed => 'Owed';
+
+  @override
+  String get supplierPaymentBalanceCredit => 'Credit';
+
+  @override
+  String get supplierPaymentBalanceNet => 'Net';
+
+  @override
+  String get supplierPaymentOrdersTitle => 'Apply to orders';
+
+  @override
+  String get supplierPaymentOrdersFill => 'Apply in order';
+
+  @override
+  String get supplierPaymentColConfirmed => 'Confirmed';
+
+  @override
+  String get supplierPaymentColOrderTotal => 'Total';
+
+  @override
+  String get supplierPaymentColOrderBalance => 'Balance';
+
+  @override
+  String get supplierPaymentColToPay => 'To pay';
+
+  @override
+  String supplierPaymentRowAboveBalance(String balance) {
+    return 'It can\'t be more than the balance, $balance.';
+  }
+
+  @override
+  String supplierPaymentFooterNormal(String applied, String left) {
+    return 'Applied $applied · Left as credit $left';
+  }
+
+  @override
+  String get supplierPaymentFooterAboveAmount =>
+      'What you\'re applying is more than the payment amount.';
+
+  @override
+  String get supplierPaymentFooterAboveCredit =>
+      'What you\'re applying is more than the available credit.';
+
+  @override
+  String get supplierPaymentFooterTooMany =>
+      'You can apply to at most 50 orders per payment.';
+
+  @override
+  String get supplierPaymentNoOpenOrders =>
+      'This supplier has no orders to pay. The payment will stay as credit in their favor.';
+
+  @override
+  String get supplierPaymentCutoffNotSet =>
+      'There is no balance cutoff date yet, so no order accepts payments. The payment will stay as credit in the supplier\'s favor.';
+
+  @override
+  String supplierPaymentCashValid(String id) {
+    return 'It comes out of your cash register (session $id) with the current date and time. For an expense with no purchase order, use an expense voucher.';
+  }
+
+  @override
+  String get supplierPaymentUnknownResult =>
+      'We don\'t know whether the payment was recorded: the connection was lost. Look for it in Supplier payments before trying again.';
+
+  @override
+  String get supplierPaymentApplyTitle => 'Apply payment';
+
+  @override
+  String supplierPaymentApplyAvailable(String credit) {
+    return 'Available credit: $credit';
+  }
+
+  @override
+  String get supplierPaymentApplyNoOrders =>
+      'This supplier has no orders to pay.';
+
+  @override
+  String get supplierPaymentApplySubmit => 'Apply';
+
+  @override
+  String get supplierPaymentCancelTitle => 'Cancel payment';
+
+  @override
+  String supplierPaymentCancelWithApplications(int count, String sum) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count applications ($sum) will be reversed. The payment will be cancelled and this can\'t be undone.',
+      one:
+          '1 application ($sum) will be reversed. The payment will be cancelled and this can\'t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierPaymentCancelNoApplications =>
+      'The payment will be cancelled and this can\'t be undone.';
+
+  @override
+  String get supplierPaymentCancelReason => 'Reason';
+
+  @override
+  String get supplierPaymentCancelConfirm => 'Cancel payment';
+
+  @override
+  String supplierPaymentReverseTarget(String amount, String orderId) {
+    return '$amount applied to purchase order #$orderId.';
+  }
+
+  @override
+  String get supplierPaymentApplyCreditTitle => 'Apply credit';
+
+  @override
+  String get supplierPaymentApplyCreditChoose => 'Choose the payment';
+
+  @override
+  String supplierPaymentApplyCreditOption(String id, String credit) {
+    return 'Payment $id · credit $credit';
+  }
+
+  @override
+  String get supplierPaymentApplyCreditAmount => 'Amount to apply';
+
+  @override
+  String supplierPaymentApplyCreditMax(String max) {
+    return 'Maximum $max';
+  }
+
+  @override
+  String get supplierPaymentOrderSectionTitle => 'Payments';
+
+  @override
+  String get supplierPaymentOrderTotal => 'Total';
+
+  @override
+  String get supplierPaymentOrderPaid => 'Paid';
+
+  @override
+  String get supplierPaymentOrderBalance => 'Balance';
+
+  @override
+  String get supplierPaymentOrderBeforeCutoff =>
+      'This order was confirmed before balances began; it carries no balance in the system.';
+
+  @override
+  String get supplierPaymentOrderNoCutoff =>
+      'There is no balance cutoff date yet; this order carries no balance in the system.';
+
+  @override
+  String get supplierPaymentOrderRecord => 'Record payment';
+
+  @override
+  String get supplierPaymentOrderApplyCredit => 'Apply credit';
+
+  @override
+  String get supplierPaymentColPayment => 'Payment';
+
+  @override
+  String get supplierPaymentOrderNoApplications =>
+      'This order has no payments applied.';
+
+  @override
+  String get supplierPaymentSnackRecorded => 'Payment recorded.';
+
+  @override
+  String supplierPaymentSnackApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Payment applied to $count orders.',
+      one: 'Payment applied to 1 order.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierPaymentSnackReversed => 'Application reversed.';
+
+  @override
+  String get supplierPaymentSnackCancelled => 'Payment cancelled.';
+
+  @override
+  String get supplierViewPayments => 'View payments';
+
+  @override
+  String get apiErrorSupplierPaymentAlreadyCancelled =>
+      'This payment was already cancelled.';
+
+  @override
+  String get apiErrorSupplierPaymentAmountExceedsBalance =>
+      'The amount is more than the purchase order\'s balance. Another payment may have been applied meanwhile.';
+
+  @override
+  String get apiErrorSupplierPaymentAmountsExceedCredit =>
+      'What you\'re applying is more than the payment\'s available credit.';
+
+  @override
+  String get apiErrorSupplierPaymentApplicationAlreadyReversed =>
+      'This application was already reversed.';
+
+  @override
+  String get apiErrorSupplierPaymentCancelled =>
+      'The payment is cancelled and can no longer be applied.';
+
+  @override
+  String get apiErrorSupplierPaymentCutoffNotSet =>
+      'There is no balance cutoff date yet, so no order accepts payments.';
+
+  @override
+  String get apiErrorSupplierPaymentFacilityNotNameable =>
+      'You can\'t choose this payment\'s facility.';
+
+  @override
+  String get apiErrorSupplierPaymentLegacyNotApplicable =>
+      'A payment from the previous system can\'t be applied to orders.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderBeforeCutoff =>
+      'The order was confirmed before the balance cutoff and accepts no payments.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderOtherSupplier =>
+      'The purchase order belongs to another supplier.';
+
+  @override
+  String get apiErrorSupplierPaymentOrderNotConfirmed =>
+      'The purchase order isn\'t confirmed, or is cancelled, so it accepts no payments.';
+
+  @override
+  String get supplierPaymentCashNoSession =>
+      'To pay in cash you need a cash session opened today.';
+
+  @override
+  String get supplierPaymentCashNoSessionLink => 'Go to cash sessions';
+
+  @override
+  String supplierPaymentCashStale(String id) {
+    return 'Your cash session $id is from an earlier day. Close it to pay in cash.';
+  }
 }

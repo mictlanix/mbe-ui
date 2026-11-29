@@ -18,6 +18,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     bool orderHasRefunds = false,
+    String? targetLabel,
     Future<AppError?> Function(String reason)? submit,
   }) async {
     result = null;
@@ -42,6 +43,7 @@ void main() {
                       amount: r'$1,500.00',
                       orderId: 1041,
                       orderHasRefunds: orderHasRefunds,
+                      targetLabel: targetLabel,
                       submit: submit,
                     );
                     closed = true;
@@ -88,6 +90,21 @@ void main() {
     await open(tester);
 
     expect(find.text(r'$1,500.00 aplicados al pedido #1041.'), findsOneWidget);
+  });
+
+  testWidgets('a targetLabel replaces the subject line (spec 082)', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      targetLabel: r'$400.00 aplicados a la orden de compra #11080.',
+    );
+
+    expect(
+      find.text(r'$400.00 aplicados a la orden de compra #11080.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('al pedido'), findsNothing);
   });
 
   testWidgets('warns about refunds only when asked', (tester) async {

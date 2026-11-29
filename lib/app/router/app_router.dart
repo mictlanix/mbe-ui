@@ -51,6 +51,9 @@ import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_det
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_request_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_requests_list_screen.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
+import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
 import 'package:mbe_ui/features/purchases/presentation/to_purchase/to_purchase_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/advanced_search_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/cash_session_detail_screen.dart';
@@ -638,6 +641,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 082-supplier-payments: appended last (index 43), same rationale as
+          // `payments` above. Gated on SystemObject 21 (`supplierPayment`)
+          // read, see `_routeGate`. A row tap pushes the top-level
+          // `/purchases/supplier-payments/:paymentId` route.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: supplierPaymentsPath,
+                builder: (context, state) => SupplierPaymentsListScreen(
+                  query: ListQuery.fromUri(state.uri),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -886,6 +903,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '$expenseVouchersPath/:voucherId',
         builder: (context, state) => ExpenseVoucherDetailScreen(
           voucherId: int.tryParse(state.pathParameters['voucherId'] ?? ''),
+        ),
+      ),
+      // 082-supplier-payments: a payment's own full screen, gated on
+      // SystemObject 21 (`supplierPayment`) read by the `_routeGate` prefix. A
+      // non-numeric id parses to `null`, which the screen shows as not found.
+      GoRoute(
+        path: '$supplierPaymentsPath/:paymentId',
+        builder: (context, state) => SupplierPaymentDetailScreen(
+          paymentId: int.tryParse(state.pathParameters['paymentId'] ?? ''),
         ),
       ),
       // 067-warehouse-receipts: a receipt's own full screen, gated on
@@ -1304,6 +1330,13 @@ NavGate? _routeGate(String location) {
   // the server's GET /purchase-orders/to-purchase.
   if (location.startsWith(toPurchasePath)) {
     return PrivilegeGate(SystemObject.purchasesOrders, AccessRight.read);
+  }
+  // 082-supplier-payments: SystemObject 21 (`supplierPayment`) read, matching
+  // the server's GET /supplier-payments. The prefix covers the list and every
+  // `/purchases/supplier-payments/:paymentId`; it shares no prefix with
+  // `/purchases/orders`, and 20 read must not open it.
+  if (location.startsWith(supplierPaymentsPath)) {
+    return PrivilegeGate(SystemObject.supplierPayment, AccessRight.read);
   }
   // 081-expense-vouchers: SystemObject 82 (`expenseTicket`) read, matching
   // the server's GET /expense-vouchers. The prefix covers the list and every
