@@ -284,6 +284,87 @@ void main() {
       expect(DocumentKind.expenseVoucher.gateRight, AccessRight.read);
     });
 
+    test('a customer statement is fetched as bytes from its route, with the '
+        'server\'s name and a fallback, gated by AccountsReceivable read '
+        '(spec 083)', () async {
+      final requests = <RequestOptions>[];
+      var withHeader = true;
+      final bytes = _pdf([200, 201, 202, 0, 255]);
+      final source = _sourceWith((options) async {
+        requests.add(options);
+        return withHeader
+            ? _pdfResponse(bytes, filename: 'estado-de-cuenta-7.pdf')
+            : _pdfResponse(bytes);
+      });
+
+      final named = await source.fetch(_ref(DocumentKind.customerStatement, 7));
+      withHeader = false;
+      final fallback = await source.fetch(
+        _ref(DocumentKind.customerStatement, 7),
+      );
+
+      expect(requests.first.path, '/api/v1/accounts-receivable/7/statement');
+      expect(requests.first.method, 'GET');
+      expect(requests.first.responseType, ResponseType.bytes);
+      // Bytes above 0x7F are what a UTF-8 decode would have corrupted.
+      expect(named.bytes, orderedEquals(bytes));
+      expect(named.filename, 'estado-de-cuenta-7.pdf');
+      expect(fallback.filename, 'estado-de-cuenta-7.pdf');
+      expect(
+        DocumentKind.customerStatement.gateObject,
+        SystemObject.accountsReceivable,
+      );
+      expect(DocumentKind.customerStatement.gateRight, AccessRight.read);
+    });
+
+    test(
+      'a statement that is not a PDF is a ServerError, never shown',
+      () async {
+        final source = _sourceWith(
+          (options) async => _pdfResponse(
+            Uint8List.fromList(utf8.encode('<html>proxy login</html>')),
+          ),
+        );
+
+        await expectLater(
+          source.fetch(_ref(DocumentKind.customerStatement, 7)),
+          throwsA(isA<ServerError>()),
+        );
+      },
+    );
+
+    test(
+      'a statement the server refuses keeps its code (403 facility)',
+      () async {
+        final source = _sourceWith(
+          (options) async => ResponseBody.fromString(
+            jsonEncode({
+              'type': 'about:blank',
+              'title': 'Forbidden',
+              'status': 403,
+              'code': 'facility.other_facility',
+              'params': {'resource': 'receivable'},
+            }),
+            403,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          ),
+        );
+
+        await expectLater(
+          source.fetch(_ref(DocumentKind.customerStatement, 7)),
+          throwsA(
+            isA<AppError>().having(
+              (e) => e.problem?.code?.name,
+              'code',
+              'facilityPeriodOtherFacility',
+            ),
+          ),
+        );
+      },
+    );
+
     test('a fiscal document PDF uses its route, the server\'s name and a '
         'padded-free fallback (spec 066)', () async {
       final paths = <String>[];

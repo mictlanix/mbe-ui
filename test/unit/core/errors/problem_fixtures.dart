@@ -97,8 +97,12 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
   api.ErrorCode.deliveryOrderPeriodSalesOrderUnpaid: {},
   api.ErrorCode.deliveryOrderPeriodUnknownWarehouse: {'warehouse_id': 99},
   api.ErrorCode.documentPeriodNotEditable: {'status': 'COMPLETED'},
+  api.ErrorCode.emailPeriodContactNoAddress: {'contact_id': 7},
+  api.ErrorCode.emailPeriodContactNotOfParty: {'contact_id': 7},
+  api.ErrorCode.emailPeriodNoRecipients: {},
   api.ErrorCode.emailPeriodNotConfigured: {},
   api.ErrorCode.emailPeriodSendFailed: {},
+  api.ErrorCode.emailPeriodTooManyRecipients: {'max': 10},
   api.ErrorCode.facilityPeriodNoDispatchWarehouse: {'facility_id': 2},
   api.ErrorCode.facilityPeriodNoInTransitLocation: {
     'facility_ids': [2],

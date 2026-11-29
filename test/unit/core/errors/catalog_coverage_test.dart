@@ -38,6 +38,7 @@ void main() {
     'delivery_order.insufficient_notice',
     'delivery_order.quantity_exceeds_remaining',
     'delivery_order_line.quantity_unavailable',
+    'email.too_many_recipients',
     'facility.other_facility',
     'fiscal_document.amount_exceeds_balance',
     'fiscal_document.credit_exceeds_invoice',
@@ -133,7 +134,7 @@ void main() {
         missing.add(cells[1]);
       }
     }
-    expect(checked, 238);
+    expect(checked, 242);
     expect(missing, isEmpty);
   });
 

@@ -171,6 +171,11 @@ class NavBranch {
   // `deliveryItineraries` above — the destination follows Órdenes de compra
   // in the Compras group of `kNavigationTree`.
   static const int supplierPayments = 43;
+
+  // 083-accounts-receivable: appended last, same rationale as
+  // `deliveryItineraries` above — the destination follows Devoluciones in the
+  // Finanzas group of `kNavigationTree`.
+  static const int accountsReceivable = 44;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -582,6 +587,19 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.customerRefunds,
         gate: PrivilegeGate(SystemObject.customerRefunds, AccessRight.read),
       ),
+      // 083-accounts-receivable: next to the documents that move its balances.
+      // Gated on SystemObject 18 (`accountsReceivable`) read, matching the
+      // server's GET /accounts-receivable. SearchCreditsFromAllStores (101)
+      // only widens the facility scope, so it is not a gate.
+      NavDestination(
+        id: 'receivables',
+        label: _receivablesLabel,
+        icon: Icons.account_balance_wallet_outlined,
+        selectedIcon: Icons.account_balance_wallet,
+        route: '/sales/receivables',
+        branchIndex: NavBranch.accountsReceivable,
+        gate: PrivilegeGate(SystemObject.accountsReceivable, AccessRight.read),
+      ),
       // Gated on SystemObject 23 (`fiscalDocuments`) read, matching the
       // server's GET /fiscal-documents. Creating and editing need 23 create
       // and update, checked on the screens.
@@ -779,6 +797,7 @@ String _paymentVerificationLabel(AppLocalizations l10n) =>
     l10n.paymentVerificationMenuTitle;
 String _creditNotesLabel(AppLocalizations l10n) => l10n.creditNotesMenuTitle;
 String _refundsLabel(AppLocalizations l10n) => l10n.refundsMenuTitle;
+String _receivablesLabel(AppLocalizations l10n) => l10n.receivablesMenuTitle;
 
 /// The navigation tree filtered by the current user's access (constitution
 /// §IV, FR-005/FR-006): destinations the user cannot read are removed, and a

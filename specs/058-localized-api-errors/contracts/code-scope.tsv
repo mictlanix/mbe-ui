@@ -64,12 +64,12 @@ code	delivery_order.unknown_warehouse	422	warehouse_id: int	IN
 code	delivery_order_line.nothing_to_load	422	—	IN	POST /delivery-itineraries/{}/stops/{}/lines	reachable from the Itinerarios screens (spec 075)
 code	delivery_order_line.quantity_unavailable	422	available: decimal, requested: decimal	IN	POST /delivery-itineraries/{}/stops/{}/lines; PUT /delivery-itineraries/{}/stops/{}/lines/{}	reachable from the Itinerarios screens (spec 075)
 code	document.not_editable	409	status: enum:DocumentStatus	IN	DELETE /sales-orders/{}/lines/{}; DELETE /sales-quotes/{}/lines/{}	reachable from 11 UI route(s)
-code	email.contact_no_address	422	contact_id: int	OUT		
-code	email.contact_not_of_party	422	contact_id: int	OUT		
-code	email.no_recipients	422	—	OUT		
+code	email.contact_no_address	422	contact_id: int	IN	POST /accounts-receivable/{}/statement/email	reachable from 1 UI route(s)
+code	email.contact_not_of_party	422	contact_id: int	IN	POST /accounts-receivable/{}/statement/email	reachable from 1 UI route(s)
+code	email.no_recipients	422	—	IN	POST /accounts-receivable/{}/statement/email	reachable from 1 UI route(s)
 code	email.not_configured	503	—	IN	POST /sales-quotes/{}/email	reachable from 1 UI route(s)
 code	email.send_failed	502	—	IN	POST /sales-quotes/{}/email	reachable from 1 UI route(s)
-code	email.too_many_recipients	422	max: int	OUT		
+code	email.too_many_recipients	422	max: int	IN	POST /accounts-receivable/{}/statement/email	reachable from 1 UI route(s)
 code	expense_voucher.not_cashier	403	—	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
 code	expense_voucher.not_confirmed	409	status: enum:DocumentStatus, action: str='print', action: str='void'	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
 code	expense_voucher.total_not_positive	409	—	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
@@ -332,6 +332,7 @@ resource	warehouse		lock.busy	IN	POST /customer-refunds/{}/confirm; POST /sales-
 resource	credit_note		facility.other_facility	IN	GET /credit-notes	
 resource	customer_payment		facility.other_facility	IN	GET /customer-payments	
 resource	customer_refund		facility.other_facility	IN	GET /customer-refunds	
+resource	receivable		facility.other_facility	IN	GET /accounts-receivable	
 resource	sales_order		facility.other_facility	IN	GET /sales-orders	
 resource	cash_drawer		resource.still_referenced (references[].resource)	IN	DELETE /facilities/{}	blocker name, computed from FK metadata of the deleted model
 resource	cash_session		resource.still_referenced (references[].resource)	IN	DELETE /cash-drawers/{}; DELETE /employees/{}	blocker name, computed from FK metadata of the deleted model

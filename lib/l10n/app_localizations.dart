@@ -20917,6 +20917,587 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your cash session {id} is from an earlier day. Close it to pay in cash.'**
   String supplierPaymentCashStale(String id);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one contact or type an address.'**
+  String get apiErrorEmailNoRecipients;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'You can send to at most {max} recipients.'**
+  String apiErrorEmailTooManyRecipients(int max);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'One of the chosen contacts no longer belongs to this customer. Open the dialog again.'**
+  String get apiErrorEmailContactNotOfParty;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'One of the chosen contacts no longer has an email address. Open the dialog again.'**
+  String get apiErrorEmailContactNoAddress;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{receivable} other{receivables}}'**
+  String apiResourceReceivable(int count);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'feminine'**
+  String get apiResourceGenderReceivable;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts receivable'**
+  String get receivablesMenuTitle;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Accounts receivable'**
+  String get receivablesBackToList;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found.'**
+  String get receivableAccountNotFound;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'All facilities'**
+  String get receivablesScopeAll;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Facility {name}'**
+  String receivablesScopeFacility(String name);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Utilization, available credit and the statement include every facility.'**
+  String get receivablesScopeNoteScoped;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to that facility. Showing yours.'**
+  String get receivablesFacilityRefused;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Your user has no facility assigned, so receivables can\'t be shown.'**
+  String get receivablesNoFacility;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'There are no open receivables.'**
+  String get receivablesEmpty;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no open orders in your scope.'**
+  String get receivablesNoOpenOrders;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'No payments to apply.'**
+  String get receivablesNoPayments;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get receivablesFilterSort;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Highest owed'**
+  String get receivablesSortOwed;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Highest overdue'**
+  String get receivablesSortOverdue;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest order'**
+  String get receivablesSortOldest;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue only'**
+  String get receivablesFilterOverdueOnly;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get receivablesFilterCustomer;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get receivablesFilterAgent;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get receivablesFilterFacility;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get receivablesFilterEveryone;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get receivablesColCustomer;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get receivablesColOwed;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get receivablesColOverdue;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get receivablesColCurrent;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'1–30'**
+  String get receivablesColBucket1;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'31–60'**
+  String get receivablesColBucket2;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'61–90'**
+  String get receivablesColBucket3;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'90+'**
+  String get receivablesColBucket4;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get receivablesColNet;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get receivablesColUtilization;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get receivablesColAgent;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get receivablesNoLimit;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit'**
+  String get receivablesOverLimit;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Available {amount}'**
+  String receivablesAvailableTooltip(String amount);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get receivableCredit;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get receivableCreditLimit;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Credit days'**
+  String get receivableCreditDays;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get receivableAvailable;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get receivableOldest;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get receivableMoreDetails;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer details'**
+  String get receivableLessDetails;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get receivableOrdersTitle;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Payments to apply'**
+  String get receivablePaymentsTitle;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Folio'**
+  String get receivableColFolio;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get receivableColDate;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get receivableColDue;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get receivableColDays;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Fac.'**
+  String get receivableColFacility;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get receivableColSalesperson;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get receivableColInvoices;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get receivableColTotal;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions'**
+  String get receivableColDeductions;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get receivableColApplied;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get receivableColBalance;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get receivableColPayment;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get receivableColMethod;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get receivableColCurrency;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get receivableColAmount;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'To apply'**
+  String get receivableColUnapplied;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'{days} ({bucket})'**
+  String receivableDaysCell(int days, String bucket);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Apply payment'**
+  String get receivableApplyPayment;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Apply payment to {folio}'**
+  String receivableApplyTitle(String folio);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Order balance {amount}'**
+  String receivableApplyOrderBalance(String amount);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'#{id} · {date} · {method} · to apply {unapplied}'**
+  String receivableApplyPaymentOption(
+    String id,
+    String date,
+    String method,
+    String unapplied,
+  );
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get receivableApplyAmount;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'max {amount}'**
+  String receivableApplyMax(String amount);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get receivableApplySubmit;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Payment applied'**
+  String get receivableApplied;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no payment in the order\'s currency with anything left to apply.'**
+  String get receivableApplyNoPayments;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount.'**
+  String get receivableApplyAmountEmpty;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be more than zero.'**
+  String get receivableApplyAmountNotPositive;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most two decimals.'**
+  String get receivableApplyAmountDecimals;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t exceed the order\'s balance ({balance}).'**
+  String receivableApplyAmountAboveBalance(String balance);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t exceed what is left of the payment ({unapplied}).'**
+  String receivableApplyAmountAboveUnapplied(String unapplied);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get receivableStatement;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Statement · {name}'**
+  String receivableStatementTitle(String name);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get receivableEmailAction;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Send statement'**
+  String get statementEmailTitle;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no contacts with an email address.'**
+  String get statementEmailNoContacts;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t see the customer\'s contacts; type the address.'**
+  String get statementEmailContactsUnavailable;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {recipients} · {time}'**
+  String statementEmailSent(String recipients, String time);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get emailRecipientsContacts;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Other recipients'**
+  String get emailRecipientsTyped;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'type an address…'**
+  String get emailRecipientsTypedHint;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get emailRecipientsAdd;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} recipients'**
+  String emailRecipientsCount(int count, int max);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get emailRecipientsSend;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one recipient.'**
+  String get emailRecipientsNone;
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} recipients.'**
+  String emailRecipientsTooMany(int max);
+
+  /// spec 083: accounts receivable
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid address.'**
+  String get emailRecipientsInvalid;
 }
 
 class _AppLocalizationsDelegate

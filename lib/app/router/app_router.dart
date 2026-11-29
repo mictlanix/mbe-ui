@@ -51,6 +51,9 @@ import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_det
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_request_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/requests/purchase_requests_list_screen.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_screen.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
@@ -655,6 +658,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 083-accounts-receivable: appended last (index 44), same rationale as
+          // `payments` above. Gated on SystemObject 18 (`accountsReceivable`)
+          // read, see `_routeGate`. A row tap pushes the top-level
+          // `/sales/receivables/:customerId` route.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: receivablesPath,
+                builder: (context, state) => ReceivablesSummaryScreen(
+                  query: ListQuery.fromUri(state.uri),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -912,6 +929,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '$supplierPaymentsPath/:paymentId',
         builder: (context, state) => SupplierPaymentDetailScreen(
           paymentId: int.tryParse(state.pathParameters['paymentId'] ?? ''),
+        ),
+      ),
+      // 083-accounts-receivable: a customer's own full screen, gated on
+      // SystemObject 18 (`accountsReceivable`) read by the `_routeGate` prefix.
+      // A non-numeric id parses to `null`, which the screen shows as not found.
+      GoRoute(
+        path: '$receivablesPath/:customerId',
+        builder: (context, state) => ReceivableAccountScreen(
+          customerId: int.tryParse(state.pathParameters['customerId'] ?? ''),
         ),
       ),
       // 067-warehouse-receipts: a receipt's own full screen, gated on
@@ -1337,6 +1363,13 @@ NavGate? _routeGate(String location) {
   // `/purchases/orders`, and 20 read must not open it.
   if (location.startsWith(supplierPaymentsPath)) {
     return PrivilegeGate(SystemObject.supplierPayment, AccessRight.read);
+  }
+  // 083-accounts-receivable: SystemObject 18 (`accountsReceivable`) read,
+  // matching the server's GET /accounts-receivable. The prefix covers the
+  // summary and every `/sales/receivables/:customerId`. It shares no prefix
+  // with the other `/sales/*` destinations, and no earlier clause matches it.
+  if (location.startsWith(receivablesPath)) {
+    return PrivilegeGate(SystemObject.accountsReceivable, AccessRight.read);
   }
   // 081-expense-vouchers: SystemObject 82 (`expenseTicket`) read, matching
   // the server's GET /expense-vouchers. The prefix covers the list and every

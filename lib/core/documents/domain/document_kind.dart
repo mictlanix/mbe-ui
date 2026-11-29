@@ -82,7 +82,15 @@ enum DocumentKind {
   /// cancelled or voided voucher is a 409 `expense_voucher.not_confirmed` on
   /// the server, so call sites offer it only for a confirmed one. Gated by
   /// ExpenseTicket (SystemObject 82) read.
-  expenseVoucher(SystemObject.expenseTicket);
+  expenseVoucher(SystemObject.expenseTicket),
+
+  /// `GET /accounts-receivable/{customer_id}/statement` — the customer's
+  /// account statement, always covering every facility (spec 083 FR-014,
+  /// FR-016). [DocumentRef.recordId] is the **customer** id. Gated by
+  /// AccountsReceivable (SystemObject 18) read; SearchCreditsFromAllStores is
+  /// not needed. mbe-api declares the route as JSON, so the generated method
+  /// cannot read it and the source fetches it as bytes until mbe-api#364.
+  customerStatement(SystemObject.accountsReceivable);
 
   const DocumentKind(this.gateObject);
 
@@ -112,6 +120,7 @@ enum DocumentKind {
     DocumentKind.purchaseQuotation =>
       'solicitud-cotizacion-${_pad(recordId, 8)}.pdf',
     DocumentKind.expenseVoucher => 'ticket-gasto-${_pad(recordId, 8)}.pdf',
+    DocumentKind.customerStatement => 'estado-de-cuenta-$recordId.pdf',
   };
 
   static String _pad(int id, int width) => id.toString().padLeft(width, '0');
