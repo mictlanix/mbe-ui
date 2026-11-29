@@ -33,7 +33,7 @@ Compras group order: Solicitudes de compra (38), Aprobación de solicitudes (39)
 
 - Title: "Orden de compra {id}". AppBar: back only.
 - Header facts: Estado chip, Proveedor, Entrega, Notas, Creó + date; Subtotal / IVA / Total band in every state.
-- Draft: warning band for price-0 lines (R10); lines table Código, Producto (+ "Sol. {serial}"), Almacén, Cantidad, Precio, IVA, Importe, ✎ 🗑; action area: Cancelar orden, Editar encabezado, Agregar solicitud, Agregar producto, Confirmar (filled, disabled with tooltip when no lines).
+- Draft: warning band for price-0 lines (R10); lines table Código, Producto (+ "Sol. {serial}"), Almacén, Cantidad, Precio, IVA, Importe, ✎ 🗑; action area: Cancelar orden, Editar encabezado, Agregar solicitud, Agregar producto, Enviar cotización (update 20), Imprimir cotización (read 20), Confirmar (filled); Confirmar and both quotation actions disabled with a tooltip when no lines (FR-032).
 - Confirmed: "Entradas" section with every receipt of the order (R11, mbe-api#355), each with number, state chip, warehouse, facility, line count, "Abrir" (read 15); lines table Código, Producto, Almacén, Cantidad, Recibido, Pendiente, Importe; action area: Enviar por correo (update 20), Imprimir (read 20).
 - Cancelled: draft columns, read-only, no actions.
 - Every action absent without its right (data-model action table). Refusals in `ErrorBanner` above the action area; stale codes re-fetch.

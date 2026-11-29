@@ -298,7 +298,7 @@ void main() {
         expect(state().message, 'Hola');
         expect(state().sending, isFalse);
         expect(
-          state().sawNotConfirmed,
+          state().sawStale,
           failure == PurchaseOrderEmailFailure.notConfirmed,
         );
       });
@@ -315,6 +315,80 @@ void main() {
       controller().clearFailure();
       expect(state().failure, isNull);
       expect(state().failureError, isNull);
+    });
+  });
+
+  group('quotation (mbe-api#356)', () {
+    final quotation = purchaseOrderEmailControllerProvider(
+      5531,
+      quotation: true,
+    );
+    final receipt = OrderEmailReceipt(
+      recipients: const ['ventas@fn.mx'],
+      sentAt: DateTime(2026, 11, 28, 10),
+    );
+
+    PurchaseOrderEmailController quotationController() =>
+        container.read(quotation.notifier);
+    PurchaseOrderEmailState quotationState() => container.read(quotation);
+
+    void stubQuotation(Future<OrderEmailReceipt> Function() answer) => when(
+      () => orders.emailQuotation(
+        5531,
+        recipients: any(named: 'recipients'),
+        message: any(named: 'message'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    test('sends the quotation, never the order', () async {
+      stubQuotation(() async => receipt);
+      boot();
+      quotationController().addTyped('ventas@fn.mx');
+      quotationController().setMessage(' Precios, por favor ');
+
+      expect(await quotationController().send(), receipt);
+
+      verify(
+        () => orders.emailQuotation(
+          5531,
+          recipients: ['ventas@fn.mx'],
+          message: 'Precios, por favor',
+        ),
+      ).called(1);
+      verifyNever(
+        () => orders.email(
+          any(),
+          recipients: any(named: 'recipients'),
+          message: any(named: 'message'),
+        ),
+      );
+    });
+
+    test(
+      'purchase_order.not_draft is recognized and marks the screen stale',
+      () async {
+        final error = _coded(
+          api.ErrorCode.purchaseOrderPeriodNotDraft,
+          'purchase_order.not_draft',
+        );
+        stubQuotation(() async => throw error);
+        boot();
+        quotationController().addTyped('ventas@fn.mx');
+
+        expect(await quotationController().send(), isNull);
+
+        expect(quotationState().failure, PurchaseOrderEmailFailure.notDraft);
+        expect(quotationState().failureError, error);
+        expect(quotationState().sawStale, isTrue);
+      },
+    );
+
+    test('is a separate dialog state from the order email', () {
+      boot();
+      quotationController().addTyped('ventas@fn.mx');
+
+      expect(state().recipients, isEmpty);
+      expect(quotationState().recipients, ['ventas@fn.mx']);
     });
   });
 }

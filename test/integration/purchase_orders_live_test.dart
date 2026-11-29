@@ -462,6 +462,49 @@ void main() {
           }
 
           // ---- Confirm (quickstart 8) ----
+          // ---- Solicitud de cotización on the draft (ui#310) ----
+          await step('quotation of the draft: PDF bytes', () async {
+            final doc = await DocumentSourceImpl(dio).fetch(
+              DocumentRef(
+                kind: DocumentKind.purchaseQuotation,
+                recordId: id1,
+                title: 't',
+              ),
+            );
+            expect(_isPdf(doc.bytes), isTrue);
+            return '${doc.bytes.length} bytes, ${doc.filename}';
+          });
+
+          await step('quotation email: only when mail is off', () async {
+            // As for the order email: the mailer is checked first, so a
+            // missing order tells mail-off from mail-on without sending.
+            String? probe;
+            try {
+              await orders.emailQuotation(
+                999999999,
+                recipients: ['qa080@example.com'],
+              );
+              probe = 'no error';
+            } on AppError catch (e) {
+              probe = _code(e) ?? e.toString();
+            }
+            if (probe != 'email.not_configured') {
+              return 'SKIPPED: mail looks configured (probe answered '
+                  '$probe); not sending to anyone';
+            }
+            try {
+              await orders.emailQuotation(
+                id1,
+                recipients: ['qa080@example.com'],
+                message: tag,
+              );
+              fail('sent with mail off');
+            } on AppError catch (e) {
+              expect(_code(e), 'email.not_configured');
+            }
+            return 'mail off: email.not_configured';
+          });
+
           await step('confirm: one receipt per destination warehouse', () async {
             final before = await orders.get(id1);
             final stockable = before.lines
@@ -524,6 +567,22 @@ void main() {
             } on AppError catch (e) {
               expect(_code(e), 'purchase_order.confirmed_cannot_cancel');
               return _code(e);
+            }
+          });
+
+          await step('a confirmed order has no quotation: not_draft', () async {
+            try {
+              await DocumentSourceImpl(dio).fetch(
+                DocumentRef(
+                  kind: DocumentKind.purchaseQuotation,
+                  recordId: id1,
+                  title: 't',
+                ),
+              );
+              fail('a confirmed order printed a quotation');
+            } on AppError catch (e) {
+              expect(_code(e), 'purchase_order.not_draft');
+              return 'refused: ${_code(e)}';
             }
           });
 

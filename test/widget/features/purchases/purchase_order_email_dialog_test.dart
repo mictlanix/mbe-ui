@@ -275,4 +275,84 @@ void main() {
 
     verify(() => h.orders.get(5531)).called(1);
   });
+
+  group('quotation (ui#310)', () {
+    final draft = anOrder(id: 5531);
+
+    Future<void> openQuotation(WidgetTester tester) async {
+      await h.pumpOrder(tester, draft, who: buyer);
+      final context = tester.element(find.byType(Scaffold).first);
+      showPurchaseOrderEmailDialog(context, draft, quotation: true);
+      await tester.pumpAndSettle();
+    }
+
+    void stubQuotation(Future<OrderEmailReceipt> Function() answer) => when(
+      () => h.orders.emailQuotation(
+        5531,
+        recipients: any(named: 'recipients'),
+        message: any(named: 'message'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    testWidgets('sends the quotation with its own title and SnackBar, '
+        'suggesting the supplier contacts', (tester) async {
+      serveSupplier();
+      stubQuotation(
+        () async => OrderEmailReceipt(
+          recipients: const ['ventas@fn.mx'],
+          sentAt: DateTime(2026, 11, 28, 10),
+        ),
+      );
+      await openQuotation(tester);
+
+      expect(
+        find.text(l10n.purchaseQuotationEmailTitle('5531')),
+        findsOneWidget,
+      );
+      await tester.tap(key('purchase_order_email_chip_ventas@fn.mx'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('purchase_order_email_send'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => h.orders.emailQuotation(
+          5531,
+          recipients: ['ventas@fn.mx'],
+          message: null,
+        ),
+      ).called(1);
+      expect(key('purchase_order_email_dialog'), findsNothing);
+      expect(
+        find.text(l10n.purchaseQuotationEmailSentSnack(1)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('purchase_order.not_draft shows its message, and closing '
+        'reloads the order', (tester) async {
+      serveSupplier();
+      stubQuotation(
+        () async => throw aRefusal(
+          api.ErrorCode.purchaseOrderPeriodNotDraft,
+          'purchase_order.not_draft',
+        ),
+      );
+      await openQuotation(tester);
+      clearInteractions(h.orders);
+
+      await tester.tap(key('purchase_order_email_chip_ventas@fn.mx'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('purchase_order_email_send'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(l10n.apiErrorPurchaseOrderNotDraft),
+        findsOneWidget,
+      );
+      await tester.tap(key('purchase_order_email_cancel'));
+      await tester.pumpAndSettle();
+
+      verify(() => h.orders.get(5531)).called(1);
+    });
+  });
 }

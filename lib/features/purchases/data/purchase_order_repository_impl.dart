@@ -263,16 +263,39 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
     int id, {
     required List<String> recipients,
     String? message,
-  }) async {
+  }) => _emailed(
+    () => _api.emailPurchaseOrderApiV1PurchaseOrdersOrderIdEmailPost(
+      orderId: id,
+      purchaseOrderEmailRequest: _emailRequest(recipients, message),
+    ),
+  );
+
+  @override
+  Future<OrderEmailReceipt> emailQuotation(
+    int id, {
+    required List<String> recipients,
+    String? message,
+  }) => _emailed(
+    () => _api
+        .emailPurchaseOrderQuotationApiV1PurchaseOrdersOrderIdQuotationEmailPost(
+          orderId: id,
+          purchaseOrderEmailRequest: _emailRequest(recipients, message),
+        ),
+  );
+
+  api.PurchaseOrderEmailRequest _emailRequest(
+    List<String> recipients,
+    String? message,
+  ) => api.PurchaseOrderEmailRequest((b) {
+    b.to = ListBuilder(recipients);
+    b.message = message;
+  });
+
+  Future<OrderEmailReceipt> _emailed(
+    Future<Response<api.QuoteEmailResponse>> Function() call,
+  ) async {
     try {
-      final result =
-          (await _api.emailPurchaseOrderApiV1PurchaseOrdersOrderIdEmailPost(
-            orderId: id,
-            purchaseOrderEmailRequest: api.PurchaseOrderEmailRequest((b) {
-              b.to = ListBuilder(recipients);
-              b.message = message;
-            }),
-          )).data;
+      final result = (await call()).data;
       if (result == null) throw const AppError.server();
       return OrderEmailReceipt(
         recipients: result.recipients.toList(),

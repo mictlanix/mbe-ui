@@ -11888,6 +11888,37 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get purchaseQuotationEmailAction => 'Enviar cotización';
+
+  @override
+  String get purchaseQuotationPrintAction => 'Imprimir cotización';
+
+  @override
+  String get purchaseQuotationNoLinesTooltip =>
+      'Agrega al menos una partida para pedir cotización.';
+
+  @override
+  String purchaseQuotationTitle(String id) {
+    return 'Solicitud de cotización $id';
+  }
+
+  @override
+  String purchaseQuotationEmailTitle(String id) {
+    return 'Enviar solicitud de cotización $id por correo';
+  }
+
+  @override
+  String purchaseQuotationEmailSentSnack(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Solicitud de cotización enviada a $n destinatarios.',
+      one: 'Solicitud de cotización enviada a 1 destinatario.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get apiErrorPurchaseOrderNoSupplier => 'La orden no tiene proveedor.';
 
   @override
@@ -11908,6 +11939,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderNotConfirmed =>
       'Solo se puede imprimir o enviar una orden confirmada.';
+
+  @override
+  String get apiErrorPurchaseOrderNotDraft =>
+      'Solo se puede pedir cotización de una orden en borrador.';
 
   @override
   String get apiErrorPurchaseOrderNothingPending =>

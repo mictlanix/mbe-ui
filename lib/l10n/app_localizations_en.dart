@@ -11822,6 +11822,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get purchaseQuotationEmailAction => 'Email quotation';
+
+  @override
+  String get purchaseQuotationPrintAction => 'Print quotation';
+
+  @override
+  String get purchaseQuotationNoLinesTooltip =>
+      'Add at least one line to request a quotation.';
+
+  @override
+  String purchaseQuotationTitle(String id) {
+    return 'Quotation request $id';
+  }
+
+  @override
+  String purchaseQuotationEmailTitle(String id) {
+    return 'Email quotation request $id';
+  }
+
+  @override
+  String purchaseQuotationEmailSentSnack(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Quotation request sent to $n recipients.',
+      one: 'Quotation request sent to 1 recipient.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get apiErrorPurchaseOrderNoSupplier => 'The order has no supplier.';
 
   @override
@@ -11842,6 +11873,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderNotConfirmed =>
       'Only a confirmed order can be printed or emailed.';
+
+  @override
+  String get apiErrorPurchaseOrderNotDraft =>
+      'Only a draft order can be sent as a quotation request.';
 
   @override
   String get apiErrorPurchaseOrderNothingPending =>

@@ -189,6 +189,7 @@ A buyer edits a draft's header and lines, removes lines, or cancels the draft. C
 - **FR-026**: Users with read access MUST be able to print a confirmed order's PDF; draft and cancelled orders MUST NOT offer print.
 - **FR-027**: Users with update access MUST be able to email a confirmed order's PDF to 1 to 10 addresses with an optional message of up to 1,000 characters. The addresses MUST start as the supplier's contacts' email addresses, editable.
 - **FR-028**: A successful send MUST show a confirmation. A refused send and mail not being configured MUST each show their own Spanish message and keep the dialog's input.
+- **FR-032**: On a draft order, users with read access MUST be able to preview and print its "Solicitud de cotización" (the server's quotation PDF, without prices), and users with update access MUST be able to email it to 1 to 10 addresses with the same dialog, suggestions and limits as FR-027. Both actions MUST be absent on a confirmed or cancelled order, and disabled with the reason while the draft has no lines. A `purchase_order.not_draft` refusal MUST show its Spanish message and reload the order (mictlanix/mbe-api#356, mictlanix/mbe-ui#310).
 
 **Errors**
 
@@ -233,3 +234,4 @@ A buyer edits a draft's header and lines, removes lines, or cancels the draft. C
 ## Amendments
 
 - **2026-11-28**: mictlanix/mbe-api#353, #354 and #355 shipped and are consumed (branch `fix/consume-mbe-api-352-356`). FR-018, FR-019, FR-022, FR-031, SC-003 and the assumptions now state the coded skip reasons and supplier-mismatch warning, Por comprar's server-side search, supplier facet and paging, and receipts with state on every load. The clarifications above keep the original questions. The draft quotation (mictlanix/mbe-api#356) is left to mictlanix/mbe-ui#310.
+- **2026-11-28**: mictlanix/mbe-api#356 shipped; FR-032 adds the draft's "Solicitud de cotización" (print and email), built on branch `feat/purchase-quotation` for mictlanix/mbe-ui#310. It restores legacy `Purchases.Export` as a PDF instead of an Excel file.
