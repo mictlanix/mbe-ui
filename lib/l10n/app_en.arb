@@ -7319,5 +7319,11 @@
   "apiErrorSupplierPaymentOrderOtherSupplier": "The purchase order belongs to another supplier.",
   "@apiErrorSupplierPaymentOrderOtherSupplier": {"description": "spec 082: mbe-api error code `supplier_payment.order_other_supplier`"},
   "apiErrorSupplierPaymentOrderNotConfirmed": "The purchase order isn't confirmed, or is cancelled, so it accepts no payments.",
-  "@apiErrorSupplierPaymentOrderNotConfirmed": {"description": "spec 082: `purchase_order.not_confirmed` in a supplier payment context (override of 080's print text)"}
+  "@apiErrorSupplierPaymentOrderNotConfirmed": {"description": "spec 082: `purchase_order.not_confirmed` in a supplier payment context (override of 080's print text)"},
+  "supplierPaymentCashNoSession": "To pay in cash you need a cash session opened today.",
+  "@supplierPaymentCashNoSession": {"description": "spec 082: record, cash method with no session"},
+  "supplierPaymentCashNoSessionLink": "Go to cash sessions",
+  "@supplierPaymentCashNoSessionLink": {"description": "spec 082: record, link beside the no-session notice"},
+  "supplierPaymentCashStale": "Your cash session {id} is from an earlier day. Close it to pay in cash.",
+  "@supplierPaymentCashStale": {"description": "spec 082: record, cash method with a stale session", "placeholders": {"id": {"type": "String"}}}
 }

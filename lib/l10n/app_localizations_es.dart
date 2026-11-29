@@ -12688,4 +12688,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorSupplierPaymentOrderNotConfirmed =>
       'La orden de compra no está confirmada o está cancelada; no acepta pagos.';
+
+  @override
+  String get supplierPaymentCashNoSession =>
+      'Para pagar en efectivo necesitas una sesión de caja abierta hoy.';
+
+  @override
+  String get supplierPaymentCashNoSessionLink => 'Ir a cajas';
+
+  @override
+  String supplierPaymentCashStale(String id) {
+    return 'Tu sesión de caja $id es de un día anterior. Ciérrala para pagar en efectivo.';
+  }
 }

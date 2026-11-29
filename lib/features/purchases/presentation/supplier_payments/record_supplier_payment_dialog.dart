@@ -27,6 +27,9 @@ import 'package:mbe_ui/features/purchases/presentation/supplier_payments/localiz
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/order_applications_block.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_actions.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_providers.dart';
+import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
+import 'package:mbe_ui/features/sales/presentation/current_session_controller.dart';
+import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_session_banner.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The longest reference and note a payment takes (spec 082 FR-006).
@@ -115,6 +118,10 @@ class _RecordSupplierPaymentDialogState
 
   int? get _supplierId => widget.fixedSupplierId ?? _supplier?.supplierId;
 
+  /// A cash payment comes out of the caller's open session and is dated now
+  /// (FR-009): the server refuses a date, so none is sent.
+  bool get _isCash => _method == PaymentMethod.cash.code;
+
   Decimal? get _parsedAmount => parseAmount(_amount.text);
 
   /// An administrator with no facility names one for a non-cash payment; the
@@ -170,6 +177,14 @@ class _RecordSupplierPaymentDialogState
     return localizeSupplierPaymentProblem(error, l10n);
   }
 
+  Future<CurrentSession?> _freshSession() async {
+    try {
+      return await ref.refresh(currentSessionControllerProvider.future);
+    } on Object {
+      return null;
+    }
+  }
+
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _submitted = true);
@@ -178,6 +193,13 @@ class _RecordSupplierPaymentDialogState
     final amount = _parsedAmount;
     if (supplierId == null || method == null || amount == null) return;
     if (_needsFacility && _facility == null) return;
+
+    // A cash payment needs the caller's session open today; re-read it right
+    // before posting, as the refunds do, so a stale one is caught (spec 047).
+    if (_isCash) {
+      final fresh = await _freshSession();
+      if (!mounted || fresh == null || !fresh.isValid) return;
+    }
 
     // The orders are only on offer once the balance is loaded and counting.
     final balance = ref.read(supplierBalanceProvider(supplierId)).value;
@@ -202,7 +224,7 @@ class _RecordSupplierPaymentDialogState
           supplierId: supplierId,
           amount: amount,
           method: method,
-          date: _date,
+          date: _isCash ? null : _date,
           reference: _reference.text,
           comment: _notes.text,
           facilityId: _needsFacility ? _facility?.facilityId : null,
@@ -232,6 +254,12 @@ class _RecordSupplierPaymentDialogState
     final needsFacility = _needsFacility;
     final amountInvalid = _submitted && _parsedAmount == null;
     final refusal = _refusal;
+    // Only a cash payment needs the caller's session.
+    final current = _isCash
+        ? ref.watch(currentSessionControllerProvider)
+        : null;
+    final session = current?.value;
+    final cashBlocked = _isCash && !(session?.isValid ?? false);
 
     return ResponsiveDialog(
       key: const Key('record_supplier_payment_dialog'),
@@ -292,20 +320,22 @@ class _RecordSupplierPaymentDialogState
                   onChanged: (_) => _touch(() {}),
                 ),
               ),
-              FormGridChild(
-                InkWell(
-                  key: const Key('sp_record_date'),
-                  onTap: _busy ? null : _pickDate,
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l10n.supplierPaymentFieldDate,
-                      enabled: !_busy,
-                      suffixIcon: const Icon(Icons.calendar_today_outlined),
+              // A cash payment is dated now: no date to pick (FR-009).
+              if (!_isCash)
+                FormGridChild(
+                  InkWell(
+                    key: const Key('sp_record_date'),
+                    onTap: _busy ? null : _pickDate,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.supplierPaymentFieldDate,
+                        enabled: !_busy,
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                      ),
+                      child: Text(fmt.display.date(_date ?? DateTime.now())),
                     ),
-                    child: Text(fmt.display.date(_date ?? DateTime.now())),
                   ),
                 ),
-              ),
               FormGridChild(
                 TextField(
                   key: const Key('sp_record_reference'),
@@ -355,6 +385,7 @@ class _RecordSupplierPaymentDialogState
               ),
             ],
           ),
+          if (_isCash && session != null) _cashNotice(l10n, session),
           if (supplierId != null) _balanceBlock(l10n, supplierId),
           if (refusal != null)
             ErrorBanner(
@@ -371,8 +402,29 @@ class _RecordSupplierPaymentDialogState
         key: const Key('sp_record_submit'),
         label: l10n.supplierPaymentRecordSubmit,
         busy: _busy,
-        onPressed: _submit,
+        // The one disabled control: a cash payment with no valid session. That
+        // is state, not a right (§IV); the notice above says why.
+        onPressed: cashBlocked ? null : _submit,
       ),
+    );
+  }
+
+  /// Where a cash payment comes from, or why it can't be made yet.
+  Widget _cashNotice(AppLocalizations l10n, CurrentSession session) {
+    if (session.isValid) {
+      return InfoBanner(
+        key: const Key('sp_record_cash_banner'),
+        message: l10n.supplierPaymentCashValid(
+          '${session.session!.cashSessionId}',
+        ),
+      );
+    }
+    return VoucherSessionBanner(
+      kind: session.state == SessionState.stale
+          ? VoucherSessionBannerKind.stale
+          : VoucherSessionBannerKind.noSession,
+      sessionId: session.session?.cashSessionId,
+      purpose: VoucherSessionPurpose.supplierPayment,
     );
   }
 

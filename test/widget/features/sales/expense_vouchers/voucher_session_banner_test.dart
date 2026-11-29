@@ -134,4 +134,75 @@ void main() {
     );
     expect(find.byKey(const Key('voucher_session_banner_view')), findsNothing);
   });
+
+  group('for a supplier payment (spec 082)', () {
+    testWidgets(
+      'no session: the cash wording and a link to the cash sessions',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            const VoucherSessionBanner(
+              kind: VoucherSessionBannerKind.noSession,
+              purpose: VoucherSessionPurpose.supplierPayment,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Para pagar en efectivo necesitas una sesión de caja abierta hoy.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Ir a cajas'), findsOneWidget);
+        expect(find.textContaining('tickets de gasto'), findsNothing);
+      },
+    );
+
+    testWidgets('stale: names the session, says to close it, links to it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const VoucherSessionBanner(
+            kind: VoucherSessionBannerKind.stale,
+            sessionId: 881,
+            purpose: VoucherSessionPurpose.supplierPayment,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Tu sesión de caja 881 es de un día anterior. Ciérrala para pagar '
+          'en efectivo.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('voucher_session_banner_view')));
+      await tester.pumpAndSettle();
+      expect(find.text('session 881'), findsOneWidget);
+    });
+
+    testWidgets(
+      'the default purpose keeps the voucher texts and no cash link',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            const VoucherSessionBanner(
+              kind: VoucherSessionBannerKind.noSession,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('voucher_session_banner_open')),
+          findsNothing,
+        );
+      },
+    );
+  });
 }

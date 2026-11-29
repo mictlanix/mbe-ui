@@ -4659,5 +4659,11 @@
   "apiErrorSupplierPaymentOrderOtherSupplier": "La orden de compra es de otro proveedor.",
   "@apiErrorSupplierPaymentOrderOtherSupplier": {"description": "spec 082: mbe-api error code `supplier_payment.order_other_supplier`"},
   "apiErrorSupplierPaymentOrderNotConfirmed": "La orden de compra no está confirmada o está cancelada; no acepta pagos.",
-  "@apiErrorSupplierPaymentOrderNotConfirmed": {"description": "spec 082: `purchase_order.not_confirmed` in a supplier payment context (override of 080's print text)"}
+  "@apiErrorSupplierPaymentOrderNotConfirmed": {"description": "spec 082: `purchase_order.not_confirmed` in a supplier payment context (override of 080's print text)"},
+  "supplierPaymentCashNoSession": "Para pagar en efectivo necesitas una sesión de caja abierta hoy.",
+  "@supplierPaymentCashNoSession": {"description": "spec 082: record, cash method with no session"},
+  "supplierPaymentCashNoSessionLink": "Ir a cajas",
+  "@supplierPaymentCashNoSessionLink": {"description": "spec 082: record, link beside the no-session notice"},
+  "supplierPaymentCashStale": "Tu sesión de caja {id} es de un día anterior. Ciérrala para pagar en efectivo.",
+  "@supplierPaymentCashStale": {"description": "spec 082: record, cash method with a stale session", "placeholders": {"id": {"type": "String"}}}
 }

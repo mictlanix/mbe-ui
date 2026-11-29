@@ -20911,6 +20911,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The purchase order isn\'t confirmed, or is cancelled, so it accepts no payments.'**
   String get apiErrorSupplierPaymentOrderNotConfirmed;
+
+  /// spec 082: record, cash method with no session
+  ///
+  /// In en, this message translates to:
+  /// **'To pay in cash you need a cash session opened today.'**
+  String get supplierPaymentCashNoSession;
+
+  /// spec 082: record, link beside the no-session notice
+  ///
+  /// In en, this message translates to:
+  /// **'Go to cash sessions'**
+  String get supplierPaymentCashNoSessionLink;
+
+  /// spec 082: record, cash method with a stale session
+  ///
+  /// In en, this message translates to:
+  /// **'Your cash session {id} is from an earlier day. Close it to pay in cash.'**
+  String supplierPaymentCashStale(String id);
 }
 
 class _AppLocalizationsDelegate

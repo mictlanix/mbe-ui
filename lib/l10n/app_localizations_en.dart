@@ -12622,4 +12622,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorSupplierPaymentOrderNotConfirmed =>
       'The purchase order isn\'t confirmed, or is cancelled, so it accepts no payments.';
+
+  @override
+  String get supplierPaymentCashNoSession =>
+      'To pay in cash you need a cash session opened today.';
+
+  @override
+  String get supplierPaymentCashNoSessionLink => 'Go to cash sessions';
+
+  @override
+  String supplierPaymentCashStale(String id) {
+    return 'Your cash session $id is from an earlier day. Close it to pay in cash.';
+  }
 }

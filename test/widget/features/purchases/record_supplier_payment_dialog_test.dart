@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/domain/facility_type.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/facility_repository.dart';
@@ -16,6 +17,7 @@ import 'package:mbe_ui/features/catalog/domain/repositories/supplier_repository.
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
 import 'package:mbe_ui/features/purchases/domain/repositories/supplier_payment_repository.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/record_supplier_payment_dialog.dart';
+import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
 
 import '../../../unit/features/purchases/supplier_payment_fixtures.dart';
 import 'purchases_harness.dart' show aRefusal;
@@ -126,10 +128,12 @@ void main() {
     int paymentRights = 15,
     bool administrator = false,
     int? facilityId = 2,
+    CurrentSession? session,
   }) async {
     h.stubPayment(payment());
     await h.pump(
       tester,
+      session: session,
       who: SupplierPaymentsHarness.user(
         paymentRights: paymentRights,
         administrator: administrator,
@@ -462,6 +466,159 @@ void main() {
       await chooseMethod(tester, 'Efectivo');
 
       expect(key('sp_record_facility'), findsNothing);
+    });
+  });
+
+  group('a cash payment (spec 082 FR-009, US6)', () {
+    CurrentSession openSession() =>
+        CurrentSession(state: SessionState.open, session: aCashSession(77));
+
+    Future<void> startCash(
+      WidgetTester tester, {
+      CurrentSession? session,
+      bool administrator = false,
+      int? facilityId = 2,
+    }) async {
+      await open(
+        tester,
+        session: session ?? openSession(),
+        administrator: administrator,
+        facilityId: facilityId,
+      );
+      await pickSupplier(tester);
+      await chooseMethod(tester, 'Efectivo');
+      await typeAmount(tester, '50');
+    }
+
+    testWidgets('with an open session: no date, a notice naming the session '
+        'and the expense-voucher hint', (tester) async {
+      await startCash(tester);
+
+      expect(key('sp_record_date'), findsNothing);
+      expect(
+        tester.widget<InfoBanner>(key('sp_record_cash_banner')).message,
+        'Sale de tu caja (sesión 77) con la fecha y hora actuales. Para un '
+        'gasto sin orden de compra, usa un ticket de gasto.',
+      );
+      expect(
+        tester.widget<FilledButton>(key('sp_record_submit')).onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('is sent with no date and no facility, from the session', (
+      tester,
+    ) async {
+      await startCash(tester);
+
+      await submit(tester);
+
+      final c = creates.single;
+      expect(c.method, 1);
+      expect(c.date, isNull);
+      expect(c.facilityId, isNull);
+      expect(c.amount, Decimal.parse('50'));
+    });
+
+    testWidgets('an administrator with no facility needs a session, not a '
+        'facility', (tester) async {
+      await startCash(tester, administrator: true, facilityId: null);
+
+      expect(key('sp_record_facility'), findsNothing);
+      await submit(tester);
+
+      expect(creates.single.facilityId, isNull);
+    });
+
+    testWidgets('with no session: the cash wording, a link to the cash '
+        'sessions, and Registrar disabled', (tester) async {
+      await startCash(
+        tester,
+        session: const CurrentSession(state: SessionState.none),
+      );
+
+      expect(
+        find.text(
+          'Para pagar en efectivo necesitas una sesión de caja abierta hoy.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Ir a cajas'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(key('sp_record_submit')).onPressed,
+        isNull,
+      );
+      expect(key('sp_record_date'), findsNothing);
+    });
+
+    testWidgets('with a stale session: names it, says to close it, and '
+        'Registrar is disabled', (tester) async {
+      await startCash(
+        tester,
+        session: CurrentSession(
+          state: SessionState.stale,
+          session: aCashSession(66),
+        ),
+      );
+
+      expect(
+        find.text(
+          'Tu sesión de caja 66 es de un día anterior. Ciérrala para pagar '
+          'en efectivo.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Ver sesión'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(key('sp_record_submit')).onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('a session that went stale before posting sends nothing', (
+      tester,
+    ) async {
+      await startCash(tester);
+      h.serveSession(
+        CurrentSession(state: SessionState.stale, session: aCashSession(77)),
+      );
+
+      await submit(tester);
+
+      expect(creates, isEmpty);
+      expect(key('record_supplier_payment_dialog'), findsOneWidget);
+      expect(
+        find.textContaining('es de un día anterior'),
+        findsOneWidget,
+        reason: 'the notice follows the fresh read',
+      );
+    });
+
+    testWidgets('choosing another method brings the date back and enables '
+        'Registrar', (tester) async {
+      await startCash(
+        tester,
+        session: const CurrentSession(state: SessionState.none),
+      );
+
+      await chooseMethod(tester);
+
+      expect(key('sp_record_date'), findsOneWidget);
+      expect(key('sp_record_cash_banner'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(key('sp_record_submit')).onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('a non-cash payment never reads the caller session', (
+      tester,
+    ) async {
+      await open(tester);
+      await pickSupplier(tester);
+      await chooseMethod(tester);
+
+      verifyNever(() => h.sessions.getCurrent());
     });
   });
 
