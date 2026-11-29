@@ -1,0 +1,24 @@
+{
+  "workflow": "speckit",
+  "specName": "Supplier Payments (Pagos a proveedores)",
+  "branch": "082-supplier-payments",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-29T00:15:44.698Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-29T00:18:28.087Z"
+    }
+  ],
+  "telemetryInstanceId": "a5911210-7184-4699-b2cf-5797803b222f"
+}
