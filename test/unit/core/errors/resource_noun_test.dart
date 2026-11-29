@@ -36,6 +36,17 @@ void main() {
       expect(resourceGender('taxpayer_batch', env.es), 'feminine');
     });
 
+    test('a receivable is a feminine noun (spec 083)', () {
+      expect(resourceNoun('receivable', env.es), 'cuenta por cobrar');
+      expect(
+        resourceNoun('receivable', env.es, count: 2),
+        'cuentas por cobrar',
+      );
+      expect(resourceNoun('receivable', env.en), 'receivable');
+      expect(resourceNoun('receivable', env.en, count: 2), 'receivables');
+      expect(resourceGender('receivable', env.es), 'feminine');
+    });
+
     test('invoice lines and related documents (spec 066)', () {
       expect(
         resourceNoun('fiscal_document_line', env.es),

@@ -10,6 +10,8 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
+import 'package:mbe_ui/core/access/user_settings.dart';
+import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/navigation/nav_destination.dart';
@@ -119,6 +121,8 @@ import '../../../widget/features/sales/pos_test_harness.dart'
     show MockCustomerRefundRepository, testRefund;
 import '../../features/inventory/kardex_fixtures.dart';
 import '../../features/inventory/stock_fixtures.dart';
+
+import '../../features/accounts/fake_receivables_repository.dart';
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
@@ -509,6 +513,21 @@ const _supplierPaymentReaderUser = User(
   sessionVersion: 1,
   privileges: [
     Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+  ],
+);
+
+/// Holds read on `accountsReceivable` (18) alone, with a facility — the gate
+/// for spec 083's `/sales/receivables` routes. It has no 101, so it is scoped
+/// to its own facility.
+const _receivablesReaderUser = User(
+  userId: 'receivables-reader',
+  email: 'receivables-reader@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  settings: UserSettings(facilityId: 51),
+  privileges: [
+    Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 2),
   ],
 );
 
@@ -2985,7 +3004,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 44);
+      expect(shell.navigationShell.route.branches.length, 45);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3109,7 +3128,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 44);
+      expect(shell.navigationShell.route.branches.length, 45);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3164,6 +3183,121 @@ void main() {
       expect(
         find.byKey(const Key('expense_voucher_not_found')),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('083-accounts-receivable — /sales/receivables gates on '
+      'accountsReceivable (18) read', () {
+    List<Override> overrides() => [
+      receivablesRepositoryProvider.overrideWithValue(
+        FakeReceivablesRepository(page: defaultPage(items: const [], total: 0)),
+      ),
+    ];
+
+    testWidgets('a user with accountsReceivable:read reaches the summary, on '
+        'shell branch NavBranch.accountsReceivable (44)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _receivablesReaderUser,
+        '/sales/receivables',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/sales/receivables');
+      expect(find.byKey(const Key('list_state_empty')), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.accountsReceivable, 44);
+      expect(shell.navigationShell.currentIndex, NavBranch.accountsReceivable);
+    });
+
+    testWidgets('a user without it is redirected home', (tester) async {
+      final handle = await pumpAt(tester, _noAccessUser, '/sales/receivables');
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('payments:read and 101 alone cannot open it', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        const User(
+          userId: 'payments-reader',
+          email: 'payments-reader@example.com',
+          administrator: false,
+          status: EntityStatus.active,
+          sessionVersion: 1,
+          privileges: [
+            Privilege(systemObject: SystemObject.customerPayments, rawValue: 2),
+            Privilege(
+              systemObject: SystemObject.searchCreditsFromAllStores,
+              rawValue: 2,
+            ),
+          ],
+        ),
+        '/sales/receivables',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets(
+      'a user with accountsReceivable:read reaches a customer account '
+      'by its address',
+      (tester) async {
+        final handle = await pumpAt(
+          tester,
+          _receivablesReaderUser,
+          '/sales/receivables/7',
+          extraOverrides: overrides(),
+        );
+        await tester.pumpAndSettle();
+
+        expect(handle.router.state.uri.path, '/sales/receivables/7');
+        expect(
+          find.byKey(const Key('receivable_account_figures')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('a user without it is redirected home from an account', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/sales/receivables/7',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('an address that is not a number is not found', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _receivablesReaderUser,
+        '/sales/receivables/abc',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/sales/receivables/abc');
+      expect(
+        find.byKey(const Key('receivable_account_not_found')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the summary keeps its filters in the address', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _receivablesReaderUser,
+        '/sales/receivables?sort=overdue&overdue=1',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        handle.router.state.uri.toString(),
+        '/sales/receivables?sort=overdue&overdue=1',
       );
     });
   });

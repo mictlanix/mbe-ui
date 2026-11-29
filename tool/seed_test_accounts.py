@@ -35,7 +35,8 @@ ENV_PATH = '.env'
 PRODUCTS, LABELS, CUSTOMERS, SUPPLIERS, PRICE_LISTS = 0, 1, 2, 3, 5
 EMPLOYEES, SALES_ORDERS, CUSTOMER_PAYMENTS = 6, 7, 8
 FACILITIES, PAYMENT_METHOD_OPTIONS, USERS, PRICING = 29, 84, 92, 106
-READ = 2
+ACCOUNTS_RECEIVABLE = 18
+READ, UPDATE = 2, 4
 
 # (.env prefix, username, {system object: privileges}, needs a facility)
 ACCOUNTS = [
@@ -50,6 +51,13 @@ ACCOUNTS = [
     ('MBE_QA033', 'qa033pricingro', {
         PRICING: READ, PRODUCTS: READ, LABELS: READ, SUPPLIERS: READ,
         PRICE_LISTS: READ,
+    }, True),
+    # Spec 083: reads receivables (18) without 101, so it sees its own
+    # facility only; holds no Customers, Employees or Sales Orders read, so
+    # the customer and agent facets, salesperson names, folio links and the
+    # statement's contacts are all absent for it.
+    ('MBE_QA083', 'qa083receivables', {
+        ACCOUNTS_RECEIVABLE: READ, CUSTOMER_PAYMENTS: READ | UPDATE,
     }, True),
 ]
 

@@ -25,15 +25,18 @@ final documentSourceProvider = Provider<DocumentSource>((ref) {
 /// plus the fiscal document PDF mbe-api spec 020 added (spec 066 research R9),
 /// plus the itinerary ticket and delivery notes mbe-api spec 026 added (spec
 /// 075 research R11), plus the purchase order document (spec 080 research
-/// R13).
+/// R13), plus the customer statement (spec 083 research R13).
 ///
 /// A PDF has no DTO, so there is no mapping: the bytes are returned exactly as
 /// the server sent them (FR-020). The generated methods already ask dio for
 /// `ResponseType.bytes`, which is why no raw-dio bypass is needed
-/// (`generated_client_bytes_test.dart` guards that).
+/// (`generated_client_bytes_test.dart` guards that), with one exception: the
+/// statement, which mbe-api declares as JSON (mbe-api#364) and is fetched with
+/// dio directly until that is fixed.
 class DocumentSourceImpl implements DocumentSource {
   DocumentSourceImpl(Dio dio)
-    : _salesOrders = api.SalesOrdersApi(dio, appSerializers),
+    : _dio = dio,
+      _salesOrders = api.SalesOrdersApi(dio, appSerializers),
       _cashSessions = api.CashSessionsApi(dio, appSerializers),
       _salesQuotes = api.SalesQuotesApi(dio, appSerializers),
       _customerPayments = api.CustomerPaymentsApi(dio, appSerializers),
@@ -44,6 +47,7 @@ class DocumentSourceImpl implements DocumentSource {
       _purchaseOrders = api.PurchaseOrdersApi(dio, appSerializers),
       _expenseVouchers = api.ExpenseVouchersApi(dio, appSerializers);
 
+  final Dio _dio;
   final api.SalesOrdersApi _salesOrders;
   final api.CashSessionsApi _cashSessions;
   final api.SalesQuotesApi _salesQuotes;
@@ -130,6 +134,17 @@ class DocumentSourceImpl implements DocumentSource {
               .printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet(
                 voucherId: ref.recordId,
               ),
+        // simplified: mbe-api declares this route's 200 as JSON (it lacks
+        // `response_class=Response, responses=PDF_RESPONSE`), so the generated
+        // method is typed `JsonObject` and would decode the PDF as text. Fetch
+        // the bytes directly, with the same body and error handling as the
+        // rest. Once mbe-api#364 ships and the client is regenerated, switch to
+        // the generated `AccountsReceivableApi` statement method and delete
+        // this branch (and `_dio`).
+        DocumentKind.customerStatement => _dio.get<Uint8List>(
+          '/api/v1/accounts-receivable/${ref.recordId}/statement',
+          options: Options(responseType: ResponseType.bytes),
+        ),
       };
 
       // A 200 that is not a PDF (an HTML login page from a proxy, an empty

@@ -973,6 +973,61 @@ void main() {
     });
   });
 
+  group('Cuentas por cobrar destination (spec 083)', () {
+    test('read on AccountsReceivable (18) alone shows the entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 2),
+        ],
+      );
+      expect(ids, contains('receivables'));
+    });
+
+    test('without read on AccountsReceivable (18) there is no entry, and '
+        'neither payments nor 101 stand in for it', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 1),
+          Privilege(systemObject: SystemObject.customerPayments, rawValue: 2),
+          Privilege(
+            systemObject: SystemObject.searchCreditsFromAllStores,
+            rawValue: 2,
+          ),
+        ],
+      );
+      expect(ids, isNot(contains('receivables')));
+    });
+
+    test('an administrator sees it', () {
+      expect(
+        visibleIds(multiCurrency: false, administrator: true),
+        contains('receivables'),
+      );
+    });
+
+    test('it follows Devoluciones in Finanzas, on branch 44 at '
+        '/sales/receivables', () {
+      final children = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'finance')
+          .children;
+      final entry = children[children.indexWhere((d) => d.id == 'refunds') + 1];
+      expect(entry.id, 'receivables');
+      expect(entry.route, '/sales/receivables');
+      expect(entry.branchIndex, NavBranch.accountsReceivable);
+      expect(NavBranch.accountsReceivable, 44);
+      expect(entry.icon, Icons.account_balance_wallet_outlined);
+      expect(entry.selectedIcon, Icons.account_balance_wallet);
+      final gate = entry.gate as PrivilegeGate;
+      expect(gate.object, SystemObject.accountsReceivable);
+      expect(gate.right, AccessRight.read);
+    });
+  });
+
   group('Pagos a proveedores destination (spec 082)', () {
     test('read on SupplierPayment (21) alone shows the entry', () {
       final ids = visibleIds(
@@ -1029,30 +1084,34 @@ void main() {
       expect(ids, isNot(contains('fiscal-documents')));
     });
 
-    test('a user with FiscalDocuments read has the entry, on branch 29 at '
-        '/invoicing/fiscal-documents, in Finanzas, after Devoluciones', () {
-      final privileges = const [
-        Privilege(systemObject: SystemObject.fiscalDocuments, rawValue: 2),
-      ];
-      expect(
-        visibleIds(
-          multiCurrency: false,
-          administrator: false,
-          privileges: privileges,
-        ),
-        contains('fiscal-documents'),
-      );
-      final children = kNavigationTree
-          .whereType<NavGroup>()
-          .firstWhere((g) => g.id == 'finance')
-          .children;
-      final ids = [for (final d in children) d.id];
-      expect(ids.indexOf('fiscal-documents'), ids.indexOf('refunds') + 1);
-      final entry = children.firstWhere((d) => d.id == 'fiscal-documents');
-      expect(entry.route, '/invoicing/fiscal-documents');
-      expect(entry.branchIndex, NavBranch.fiscalDocuments);
-      expect(NavBranch.fiscalDocuments, 29);
-    });
+    test(
+      'a user with FiscalDocuments read has the entry, on branch 29 at '
+      '/invoicing/fiscal-documents, in Finanzas, after Cuentas por cobrar',
+      () {
+        final privileges = const [
+          Privilege(systemObject: SystemObject.fiscalDocuments, rawValue: 2),
+        ];
+        expect(
+          visibleIds(
+            multiCurrency: false,
+            administrator: false,
+            privileges: privileges,
+          ),
+          contains('fiscal-documents'),
+        );
+        final children = kNavigationTree
+            .whereType<NavGroup>()
+            .firstWhere((g) => g.id == 'finance')
+            .children;
+        final ids = [for (final d in children) d.id];
+        // Spec 083 put Cuentas por cobrar between Devoluciones and Facturas.
+        expect(ids.indexOf('fiscal-documents'), ids.indexOf('receivables') + 1);
+        final entry = children.firstWhere((d) => d.id == 'fiscal-documents');
+        expect(entry.route, '/invoicing/fiscal-documents');
+        expect(entry.branchIndex, NavBranch.fiscalDocuments);
+        expect(NavBranch.fiscalDocuments, 29);
+      },
+    );
   });
 
   group('Entradas de almacén destination (spec 067 ui-contract)', () {
@@ -1432,6 +1491,7 @@ void main() {
             'payment-verification',
             'credit-notes',
             'refunds',
+            'receivables',
             'fiscal-documents',
             'taxpayer-issuers',
             'taxpayer-recipients',
@@ -1454,12 +1514,12 @@ void main() {
             NavGroup() => item.children.map((d) => d.id),
           },
       ];
-      expect(all.length, 44);
-      expect(all.toSet().length, 44);
+      expect(all.length, 45);
+      expect(all.toSet().length, 45);
     },
   );
 
-  test('the branch indices are 0..43 with no gap and no repeat: a shell '
+  test('the branch indices are 0..44 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1469,6 +1529,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(44, (i) => i));
+    expect(indices, List.generate(45, (i) => i));
   });
 }

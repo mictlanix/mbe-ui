@@ -66,8 +66,12 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.deliveryOrderPeriodSalesOrderUnpaid,
   api.ErrorCode.deliveryOrderPeriodUnknownWarehouse,
   api.ErrorCode.documentPeriodNotEditable,
+  api.ErrorCode.emailPeriodContactNoAddress,
+  api.ErrorCode.emailPeriodContactNotOfParty,
+  api.ErrorCode.emailPeriodNoRecipients,
   api.ErrorCode.emailPeriodNotConfigured,
   api.ErrorCode.emailPeriodSendFailed,
+  api.ErrorCode.emailPeriodTooManyRecipients,
   api.ErrorCode.facilityPeriodNoDispatchWarehouse,
   api.ErrorCode.facilityPeriodNoInTransitLocation,
   api.ErrorCode.facilityPeriodOtherFacility,
@@ -525,8 +529,17 @@ String? localizeProblem(
       (id) => l10n.apiErrorVehicleOpenItineraryExists('$id'),
     ),
     api.ErrorCode.documentPeriodNotEditable => l10n.apiErrorDocumentNotEditable,
+    api.ErrorCode.emailPeriodContactNoAddress =>
+      l10n.apiErrorEmailContactNoAddress,
+    api.ErrorCode.emailPeriodContactNotOfParty =>
+      l10n.apiErrorEmailContactNotOfParty,
+    api.ErrorCode.emailPeriodNoRecipients => l10n.apiErrorEmailNoRecipients,
     api.ErrorCode.emailPeriodNotConfigured => l10n.apiErrorEmailNotConfigured,
     api.ErrorCode.emailPeriodSendFailed => l10n.apiErrorEmailSendFailed,
+    api.ErrorCode.emailPeriodTooManyRecipients => _ap1(
+      problem.intParam('max'),
+      (max) => l10n.apiErrorEmailTooManyRecipients(max),
+    ),
     api.ErrorCode.facilityPeriodNoDispatchWarehouse =>
       l10n.apiErrorFacilityNoDispatchWarehouse,
     api.ErrorCode.facilityPeriodNoInTransitLocation =>
@@ -1071,6 +1084,7 @@ String resourceNoun(
   'product' => l10n.apiResourceProduct(count),
   'product_price' => l10n.apiResourceProductPrice(count),
   'purchase_order' => l10n.apiResourcePurchaseOrder(count),
+  'receivable' => l10n.apiResourceReceivable(count),
   'sales_order' => l10n.apiResourceSalesOrder(count),
   'sales_order_line' => l10n.apiResourceSalesOrderLine(count),
   'sales_order_payment' => l10n.apiResourceSalesOrderPayment(count),
@@ -1142,6 +1156,7 @@ String resourceGender(
   'product' => l10n.apiResourceGenderProduct,
   'product_price' => l10n.apiResourceGenderProductPrice,
   'purchase_order' => l10n.apiResourceGenderPurchaseOrder,
+  'receivable' => l10n.apiResourceGenderReceivable,
   'sales_order' => l10n.apiResourceGenderSalesOrder,
   'sales_order_line' => l10n.apiResourceGenderSalesOrderLine,
   'sales_order_payment' => l10n.apiResourceGenderSalesOrderPayment,

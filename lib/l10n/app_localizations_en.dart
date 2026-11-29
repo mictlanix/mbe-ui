@@ -12628,4 +12628,344 @@ class AppLocalizationsEn extends AppLocalizations {
   String supplierPaymentCashStale(String id) {
     return 'Your cash session $id is from an earlier day. Close it to pay in cash.';
   }
+
+  @override
+  String get apiErrorEmailNoRecipients =>
+      'Choose at least one contact or type an address.';
+
+  @override
+  String apiErrorEmailTooManyRecipients(int max) {
+    return 'You can send to at most $max recipients.';
+  }
+
+  @override
+  String get apiErrorEmailContactNotOfParty =>
+      'One of the chosen contacts no longer belongs to this customer. Open the dialog again.';
+
+  @override
+  String get apiErrorEmailContactNoAddress =>
+      'One of the chosen contacts no longer has an email address. Open the dialog again.';
+
+  @override
+  String apiResourceReceivable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'receivables',
+      one: 'receivable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderReceivable => 'feminine';
+
+  @override
+  String get receivablesMenuTitle => 'Accounts receivable';
+
+  @override
+  String get receivablesBackToList => 'Back to Accounts receivable';
+
+  @override
+  String get receivableAccountNotFound => 'Customer not found.';
+
+  @override
+  String get receivablesScopeAll => 'All facilities';
+
+  @override
+  String receivablesScopeFacility(String name) {
+    return 'Facility $name';
+  }
+
+  @override
+  String get receivablesScopeNoteScoped =>
+      'Utilization, available credit and the statement include every facility.';
+
+  @override
+  String get receivablesFacilityRefused =>
+      'You don\'t have access to that facility. Showing yours.';
+
+  @override
+  String get receivablesNoFacility =>
+      'Your user has no facility assigned, so receivables can\'t be shown.';
+
+  @override
+  String get receivablesEmpty => 'There are no open receivables.';
+
+  @override
+  String get receivablesNoOpenOrders =>
+      'This customer has no open orders in your scope.';
+
+  @override
+  String get receivablesNoPayments => 'No payments to apply.';
+
+  @override
+  String get receivablesFilterSort => 'Sort by';
+
+  @override
+  String get receivablesSortOwed => 'Highest owed';
+
+  @override
+  String get receivablesSortOverdue => 'Highest overdue';
+
+  @override
+  String get receivablesSortOldest => 'Oldest order';
+
+  @override
+  String get receivablesFilterOverdueOnly => 'Overdue only';
+
+  @override
+  String get receivablesFilterCustomer => 'Customer';
+
+  @override
+  String get receivablesFilterAgent => 'Agent';
+
+  @override
+  String get receivablesFilterFacility => 'Facility';
+
+  @override
+  String get receivablesFilterEveryone => 'Everyone';
+
+  @override
+  String get receivablesColCustomer => 'Customer';
+
+  @override
+  String get receivablesColOwed => 'Owed';
+
+  @override
+  String get receivablesColOverdue => 'Overdue';
+
+  @override
+  String get receivablesColCurrent => 'Current';
+
+  @override
+  String get receivablesColBucket1 => '1–30';
+
+  @override
+  String get receivablesColBucket2 => '31–60';
+
+  @override
+  String get receivablesColBucket3 => '61–90';
+
+  @override
+  String get receivablesColBucket4 => '90+';
+
+  @override
+  String get receivablesColNet => 'Net';
+
+  @override
+  String get receivablesColUtilization => 'Used';
+
+  @override
+  String get receivablesColAgent => 'Agent';
+
+  @override
+  String get receivablesNoLimit => 'No limit';
+
+  @override
+  String get receivablesOverLimit => 'Over the limit';
+
+  @override
+  String receivablesAvailableTooltip(String amount) {
+    return 'Available $amount';
+  }
+
+  @override
+  String get receivableCredit => 'Credit';
+
+  @override
+  String get receivableCreditLimit => 'Limit';
+
+  @override
+  String get receivableCreditDays => 'Credit days';
+
+  @override
+  String get receivableAvailable => 'Available';
+
+  @override
+  String get receivableOldest => 'Oldest';
+
+  @override
+  String get receivableMoreDetails => 'More details';
+
+  @override
+  String get receivableLessDetails => 'Fewer details';
+
+  @override
+  String get receivableOrdersTitle => 'Open orders';
+
+  @override
+  String get receivablePaymentsTitle => 'Payments to apply';
+
+  @override
+  String get receivableColFolio => 'Folio';
+
+  @override
+  String get receivableColDate => 'Date';
+
+  @override
+  String get receivableColDue => 'Due';
+
+  @override
+  String get receivableColDays => 'Days';
+
+  @override
+  String get receivableColFacility => 'Fac.';
+
+  @override
+  String get receivableColSalesperson => 'Salesperson';
+
+  @override
+  String get receivableColInvoices => 'Invoices';
+
+  @override
+  String get receivableColTotal => 'Total';
+
+  @override
+  String get receivableColDeductions => 'Deductions';
+
+  @override
+  String get receivableColApplied => 'Applied';
+
+  @override
+  String get receivableColBalance => 'Balance';
+
+  @override
+  String get receivableColPayment => 'Payment';
+
+  @override
+  String get receivableColMethod => 'Method';
+
+  @override
+  String get receivableColCurrency => 'Currency';
+
+  @override
+  String get receivableColAmount => 'Amount';
+
+  @override
+  String get receivableColUnapplied => 'To apply';
+
+  @override
+  String receivableDaysCell(int days, String bucket) {
+    return '$days ($bucket)';
+  }
+
+  @override
+  String get receivableApplyPayment => 'Apply payment';
+
+  @override
+  String receivableApplyTitle(String folio) {
+    return 'Apply payment to $folio';
+  }
+
+  @override
+  String receivableApplyOrderBalance(String amount) {
+    return 'Order balance $amount';
+  }
+
+  @override
+  String receivableApplyPaymentOption(
+    String id,
+    String date,
+    String method,
+    String unapplied,
+  ) {
+    return '#$id · $date · $method · to apply $unapplied';
+  }
+
+  @override
+  String get receivableApplyAmount => 'Amount';
+
+  @override
+  String receivableApplyMax(String amount) {
+    return 'max $amount';
+  }
+
+  @override
+  String get receivableApplySubmit => 'Apply';
+
+  @override
+  String get receivableApplied => 'Payment applied';
+
+  @override
+  String get receivableApplyNoPayments =>
+      'There\'s no payment in the order\'s currency with anything left to apply.';
+
+  @override
+  String get receivableApplyAmountEmpty => 'Enter an amount.';
+
+  @override
+  String get receivableApplyAmountNotPositive =>
+      'The amount must be more than zero.';
+
+  @override
+  String get receivableApplyAmountDecimals => 'Use at most two decimals.';
+
+  @override
+  String receivableApplyAmountAboveBalance(String balance) {
+    return 'It can\'t exceed the order\'s balance ($balance).';
+  }
+
+  @override
+  String receivableApplyAmountAboveUnapplied(String unapplied) {
+    return 'It can\'t exceed what is left of the payment ($unapplied).';
+  }
+
+  @override
+  String get receivableStatement => 'Statement';
+
+  @override
+  String receivableStatementTitle(String name) {
+    return 'Statement · $name';
+  }
+
+  @override
+  String get receivableEmailAction => 'Send by email';
+
+  @override
+  String get statementEmailTitle => 'Send statement';
+
+  @override
+  String get statementEmailNoContacts =>
+      'This customer has no contacts with an email address.';
+
+  @override
+  String get statementEmailContactsUnavailable =>
+      'You can\'t see the customer\'s contacts; type the address.';
+
+  @override
+  String statementEmailSent(String recipients, String time) {
+    return 'Sent to $recipients · $time';
+  }
+
+  @override
+  String get emailRecipientsContacts => 'Contacts';
+
+  @override
+  String get emailRecipientsTyped => 'Other recipients';
+
+  @override
+  String get emailRecipientsTypedHint => 'type an address…';
+
+  @override
+  String get emailRecipientsAdd => 'Add';
+
+  @override
+  String emailRecipientsCount(int count, int max) {
+    return '$count of $max recipients';
+  }
+
+  @override
+  String get emailRecipientsSend => 'Send';
+
+  @override
+  String get emailRecipientsNone => 'Choose at least one recipient.';
+
+  @override
+  String emailRecipientsTooMany(int max) {
+    return 'At most $max recipients.';
+  }
+
+  @override
+  String get emailRecipientsInvalid => 'Not a valid address.';
 }

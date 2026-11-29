@@ -1,0 +1,85 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import 'package:mbe_ui/core/navigation/list_query.dart';
+
+part 'accounts_filter.freezed.dart';
+
+/// How the receivables summary is ordered. The enum name is the wire value of
+/// the server's `sort` parameter (spec 083 research R5).
+enum AccountsSort { owed, overdue, oldest }
+
+/// The receivables summary's addressable view state (spec 083 research R4,
+/// data-model). Every field lives in the URL, so Back from an account returns
+/// to the same page and filters. URL keys: `sort`, `overdue`, `party`,
+/// `agent`, `facility`, `page`. There is no search box: the endpoint has no
+/// free-text parameter.
+///
+/// Defaults are never written: the default sort (`owed`) and "overdue only"
+/// off leave the URL bare.
+@freezed
+abstract class AccountsFilter with _$AccountsFilter {
+  const AccountsFilter._();
+
+  const factory AccountsFilter({
+    @Default(AccountsSort.owed) AccountsSort sort,
+    @Default(false) bool overdueOnly,
+
+    /// The customer id the server filters by.
+    int? partyId,
+
+    /// The customer's sales agent (an employee id).
+    int? salesAgentId,
+
+    /// Honoured only in the wide scope; a scoped user's own facility is always
+    /// sent instead (research R6).
+    int? facilityId,
+    @Default(0) int pageIndex,
+  }) = _AccountsFilter;
+
+  /// A non-numeric `party`, `agent` or `facility`, or an unknown `sort`, is
+  /// ignored.
+  factory AccountsFilter.fromQuery(ListQuery query) {
+    final sort = query.facet('sort');
+    return AccountsFilter(
+      sort:
+          AccountsSort.values.where((s) => s.name == sort).firstOrNull ??
+          AccountsSort.owed,
+      overdueOnly: query.facet('overdue') == '1',
+      partyId: int.tryParse(query.facet('party') ?? ''),
+      salesAgentId: int.tryParse(query.facet('agent') ?? ''),
+      facilityId: int.tryParse(query.facet('facility') ?? ''),
+      pageIndex: query.pageIndex,
+    );
+  }
+
+  /// This filter as a URL query, facets in their canonical order.
+  ListQuery toQuery() => ListQuery(pageIndex: pageIndex)
+      .withFacet('sort', sort == AccountsSort.owed ? null : sort.name)
+      .withFacet('overdue', overdueOnly ? '1' : null)
+      .withFacet('party', partyId?.toString())
+      .withFacet('agent', salesAgentId?.toString())
+      .withFacet('facility', facilityId?.toString());
+
+  /// What the drawer badge counts: one per control in use, a non-default sort
+  /// included (research R5). Not the page.
+  int get activeFilterCount =>
+      (sort != AccountsSort.owed ? 1 : 0) +
+      (overdueOnly ? 1 : 0) +
+      (partyId != null ? 1 : 0) +
+      (salesAgentId != null ? 1 : 0) +
+      (facilityId != null ? 1 : 0);
+
+  /// Anything narrows the list, which tells an empty list from an
+  /// over-filtered one. A sort only reorders it.
+  bool get isNarrowed =>
+      overdueOnly ||
+      partyId != null ||
+      salesAgentId != null ||
+      facilityId != null;
+
+  /// A changed filter or sort returns to the first page.
+  AccountsFilter onFirstPage() => copyWith(pageIndex: 0);
+
+  /// "Limpiar": everything emptied, back to page 1.
+  AccountsFilter cleared() => const AccountsFilter();
+}

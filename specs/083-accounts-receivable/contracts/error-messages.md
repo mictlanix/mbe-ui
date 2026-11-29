@@ -44,7 +44,6 @@ The message reads "Esta cuenta por cobrar pertenece a otra sucursal, y no tienes
 | `receivablesScopeFacility` | Sucursal {name} | Facility {name} | Summary scope banner |
 | `receivablesScopeNoteScoped` | Uso, disponible y el estado de cuenta consideran todas las sucursales. | Utilization, available credit and the statement include every facility. | Account banner, email dialog (FR-010, FR-016) |
 | `receivablesEmpty` | No hay cuentas por cobrar abiertas. | There are no open receivables. | Summary |
-| `receivablesFilteredEmpty` | Ningún cliente coincide con los filtros. | No customer matches the filters. | Summary |
 | `receivablesNoOpenOrders` | Este cliente no tiene pedidos abiertos en tu alcance. | This customer has no open orders in your scope. | Account |
 | `receivablesNoPayments` | Sin pagos por aplicar. | No payments to apply. | Account |
 | `receivablesNoLimit` | Sin límite | No limit | Uso, Disponible |
@@ -53,4 +52,4 @@ The message reads "Esta cuenta por cobrar pertenece a otra sucursal, y no tienes
 | `statementEmailContactsUnavailable` | No tienes acceso a los contactos del cliente; escribe el correo. | You can't see the customer's contacts; type the address. | Email dialog, without Customers read |
 | `statementEmailSent` | Enviado a {recipients} · {time} | Sent to {recipients} · {time} | SnackBar (US4 #5) |
 
-The apply-dialog validation texts are listed in [data-model.md](../data-model.md#validation-apply-amount-fr-012).
+The filtered-empty, clear-filters and retry texts are the shared list strings (`filteredEmptyTitle`, `clearFiltersButton`, `retryButton`), not new keys. The apply-dialog validation texts are listed in [data-model.md](../data-model.md#validation-apply-amount-fr-012).
