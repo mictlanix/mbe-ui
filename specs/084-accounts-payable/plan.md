@@ -47,7 +47,7 @@ Planning changed one requirement. **FR-017** drops "currency mismatch": every PO
 **Scale/Scope**:
 - 2 new screens, 2 new tables, 1 new filter sheet, 1 actions provider, 1 repository (3 methods).
 - 1 nav destination (branch 45), 1 new `DocumentKind`.
-- 19 new strings.
+- 22 new strings.
 - 4 small changes to 083 code: a rename, a header flag, and two parameters plus a callback on the apply dialog.
 - No new error codes.
 
@@ -83,7 +83,7 @@ specs/084-accounts-payable/
 ├── contracts/
 │   ├── ui-contract.md       # routes, nav, screens, dialogs, keys, changed shared code
 │   ├── repository.md        # PayablesRepository ↔ endpoints, providers, reuse
-│   └── error-messages.md    # no new codes; 19 screen strings
+│   └── error-messages.md    # no new codes; 22 screen strings
 └── tasks.md             # Phase 2 (/speckit-tasks)
 ```
 
@@ -162,5 +162,6 @@ integration_test/accounts_payable_quickstart_test.dart
 | §VI row rules read as catalog-only. Rows have no Edit icon or View toggle, and order rows carry one ⊕. | A payable is a server-computed view, not a record. This is the document reading of specs 056–083. | An Edit icon would open a form with nothing to change. |
 | §I: accounts imports purchases (`supplierPaymentActionsProvider`, `localizeSupplierPaymentProblem`, the PO and supplier-payment paths) and catalog (`supplierRepositoryProvider`, `SupplierListItem`). | Applying is 082's write and refresh, and the refusal override is 082's. The picker and contacts are the supplier catalog's. | **Copies** drift from 082's invalidation list. **Moving them to `core/`** relocates shipped code for one consumer. |
 | `payables/` imports four widgets from `receivables/` (totals strip, utilization cell, account header, apply dialog) instead of a `shared/` folder. | They're party-neutral already, and need only additive parameters. | Moving and renaming four shipped files and their tests changes no behaviour. It's left until a third consumer appears (R1). |
+| §I: payables imports `purchaseOrdersPath` from `purchases/presentation/orders/purchase_order_detail_screen.dart`, a screen file, with `show purchaseOrdersPath`. | The constant is declared only there, and the order rows link to it (R9). | A new `purchase_orders_paths.dart` would move shipped code (the screen, the router and their imports) for one consumer. The `show` import brings in no symbol but the constant. |
 | §III: the statement PDF is fetched with raw `Dio`. | The server declares the route as JSON (mbe-api#364), so the generated method can't read a PDF. | Hand-patching the generated client is lost on regeneration. |
 | §VI "a filter row, a list, and pagination": the summary adds a cutoff band and a totals strip. | Before go-live, the band is the only thing that explains an empty view (FR-007, SC-008). The totals are what treasury reads first (FR-004). | A footer total hides on long pages. An empty list with no reason looks broken. |

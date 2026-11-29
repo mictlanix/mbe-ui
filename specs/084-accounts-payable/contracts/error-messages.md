@@ -33,6 +33,9 @@ The tsv's example-routes column names only AR and quotes for the email codes. It
 | `payableApplyOrderBalance(amount)` | Saldo de la orden {amount} | Order balance {amount} |
 | `payableApplyNoPayments` | No hay un pago con saldo a favor por aplicar. | No payment has credit left to apply. |
 | `payableApplyAmountAboveBalance(balance)` | No puede exceder el saldo de la orden ({balance}). | Can't exceed the order's balance ({balance}). |
+| `payablesFilteredEmpty` | Ningún proveedor coincide con los filtros. | No supplier matches the filters. |
+| `payableAccountNoPayments` | Sin pagos con saldo a favor. | No payments with credit. |
+| `payableAccountBackToList` | Volver a Cuentas por pagar | Back to Accounts payable |
 | `payableStatementEmailNoContacts` | El proveedor no tiene contactos con correo. Escribe una dirección. | The supplier has no contacts with an email. Type an address. |
 | `payableStatementEmailContactsUnavailable` | Los contactos del proveedor no están disponibles. Escribe una dirección. | The supplier's contacts aren't available. Type an address. |
 

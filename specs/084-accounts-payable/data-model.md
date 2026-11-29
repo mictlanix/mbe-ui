@@ -35,7 +35,7 @@ The entities are spec 083's, in `lib/features/accounts/domain/entities/party_acc
 
 ## Filter (`AccountsFilter`, unchanged)
 
-The payables side uses `sort`, `overdueOnly`, `partyId` and `pageIndex`. On read, `salesAgentId` and `facilityId` are reset to null: the payables screen calls `copyWith(salesAgentId: null, facilityId: null)` after `fromQuery`. So a stray `agent=` or `facility=` in the URL changes nothing, and the badge never counts them.
+The payables side uses `sort`, `overdueOnly`, `partyId` and `pageIndex`. On read, `salesAgentId` and `facilityId` are reset to null in one place: the payables summary screen builds its filter as `AccountsFilter.fromQuery(query).copyWith(salesAgentId: null, facilityId: null)` (tasks T010). The badge, the drawer's URLs (`filter.toQuery()`) and the controller all get that clean filter. So a stray `agent=` or `facility=` in the URL changes nothing, the badge never counts them, and the next URL the drawer writes drops them.
 
 ## Validation (unchanged, `apply_amount_rules.dart`)
 

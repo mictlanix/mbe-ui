@@ -280,7 +280,10 @@ Layout is indicative, not prescriptive. Every dimension, colour and spacing come
 2. **Is the whole order row the link, or only the number?** 083 makes the row clickable when the target allows it. The plan's R9 speaks of the folio link. The wireframe assumed a row click, for parity with 083. **→ The plan's wording should say row.**
    **Resolved**: a row click, as in 083. research R9 and the UI contract now say so.
 3. **Utilization against placeholder limits.** Production data has one supplier limit of $10.0B (mbe-api spec 033 research), so its utilization reads ~0 %, which is true but meaningless. The options are to show it as is, or hide utilization on this side. The wireframe assumed showing it as is, because the spec says the same views and cleaning up data is not the UI's job.
+   **Resolved**: recorded in the spec's Assumptions ("Placeholder credit limits").
 4. **A cutoff band with filters, when narrowed to nothing.** The wireframe keeps the band above the filtered-empty text. Assumed. It matches 083 keeping its scope line.
+   **Resolved**: recorded in the spec's Assumptions ("Cutoff band when filtered").
 5. **Cutoff on the account screen.** The detail route doesn't send it, so the account can't say "balances start at go-live". The options are to accept that, read the summary's cutoff from cache when it's there, or ask mbe-api to add `cutoff` to the detail. The wireframe assumed accepting it, as the plan's R7 does. The "nothing open" text is true either way.
+   **Resolved**: recorded in the spec's Assumptions ("Cutoff on the account").
 6. **PO number format.** The wireframe drew `RecordIdText` as a zero-padded number, assuming the PO list pads it. The plan's R9 says it renders like the Órdenes de compra list. Implementation should confirm `RecordIdText`'s actual format there.
    **Resolved** (checked 2026-11-29): the Órdenes de compra list renders `RecordIdText('${o.id}')`, the bare id with no padding. The wireframe now draws `412`. The apply dialog's `orderLabel` is the bare id.

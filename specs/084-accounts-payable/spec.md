@@ -116,7 +116,7 @@ A supplier asks to reconcile what the company owes them. From their account, the
 - **Order confirmed before the cutoff**: it never appears, whatever its payments, because the server doesn't count it.
 - **Several receipts on one order**: the first confirmed receipt dates it. If that receipt is cancelled, the server moves the date to the next confirmed one or removes it, and the screen shows whatever the server gives.
 - **Supplier with no credit days**: an order is due on its first confirmed receipt's date.
-- **Mixed currencies**: the summary shows base-currency figures only. An order in another currency shows its own currency in the drill-down, and "Aplicar pago" offers only payments in that currency.
+- **Currencies**: every purchase order and supplier payment is in MXN (spec 032), so the summary, the drill-down and "Aplicar pago" all work in pesos. The screens still show each order's and payment's currency as the server gives it, and "Aplicar pago" offers only payments in the order's currency. That filter changes nothing today, and keeps the shared rule should other currencies arrive.
 - **Order paid off by an application**: it leaves the account's open orders after refresh. If it was the supplier's last open order, the account says nothing is open and the supplier leaves the summary.
 - **Supplier with credit but nothing owed**: the supplier doesn't appear in the summary. Their credit is visible in Pagos a proveedores.
 - **Net below zero**: when credit exceeds owed, net shows as a negative amount, not as zero.
@@ -197,5 +197,8 @@ A supplier asks to reconcile what the company owes them. From their account, the
 - **No export, no statement period**: as in 083. The analytics exports cover payables reporting, and the server decides the statement's content.
 - **Credit limit not enforced**: utilization and "over the limit" are informational. Nothing blocks a purchase order or a payment.
 - **Statement PDF typing**: the statement route is typed as JSON in the generated client, the same defect as on the customer side (mbe-api#364). Planning uses 083's workaround until it is fixed.
+- **Placeholder credit limits**: some suppliers carry placeholder limits (one is $10.0B), so their utilization reads near 0 %. It's shown as the server gives it; cleaning up the limits isn't the UI's job.
+- **Cutoff band when filtered**: when filters leave no supplier, the cutoff band stays above the no-match text, as 083 keeps its scope line.
+- **Cutoff on the account**: the supplier account doesn't say "balances start at go-live", because its data doesn't include the cutoff. Its "no open orders" text is true either way. FR-007 covers the summary only.
 - **Refresh**: "without a manual reload" is met by refreshing the affected data after each write in the same app session. Other users' changes appear on the next load.
 - **Test data**: the dev tenant's cutoff may not be set (spec 082 found it unset). Live tests need a cutoff, confirmed orders with receipts at known dates in several buckets, one without a receipt, a supplier with a limit and one without, and a payment with credit. Planning checks the tenant and seeds or asks for what is missing. Setting the cutoff on a shared tenant is a company-wide change, so it is agreed before any live write test.
