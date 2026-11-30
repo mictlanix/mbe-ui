@@ -19,6 +19,7 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/apply_payment_
 import 'package:mbe_ui/features/accounts/presentation/receivables/open_orders_table.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_header.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_provider.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_actions.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/statement_email.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -166,8 +167,15 @@ class _AccountBodyState extends ConsumerState<_AccountBody> {
     final result = await showApplyPaymentToOrderDialog(
       context,
       order: order,
-      customerId: _account.summary.partyId,
       payments: _account.payments,
+      onApply: (paymentId, amount) => ref
+          .read(receivablesActionsProvider.notifier)
+          .apply(
+            paymentId: paymentId,
+            saleId: order.id,
+            customerId: _account.summary.partyId,
+            amount: amount,
+          ),
     );
     if (result == null || !mounted) return;
     setState(() => _refusal = result.refusal);

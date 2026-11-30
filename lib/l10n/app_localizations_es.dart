@@ -13033,4 +13033,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emailRecipientsInvalid => 'Correo no válido.';
+
+  @override
+  String get payablesMenuTitle => 'Cuentas por pagar';
+
+  @override
+  String get payablesEmpty => 'No hay cuentas por pagar.';
+
+  @override
+  String get payablesCutoffNotSet =>
+      'Los saldos con proveedores comienzan con la puesta en marcha. Aún no hay saldos.';
+
+  @override
+  String payablesCutoffSince(String date) {
+    return 'Saldos desde el $date.';
+  }
+
+  @override
+  String get payablesColSupplier => 'Proveedor';
+
+  @override
+  String get payablesColOrder => 'Orden';
+
+  @override
+  String get payablesColReceipts => 'Recepciones';
+
+  @override
+  String get payablesNoReceipt => 'Sin recepción';
+
+  @override
+  String get payablesFilterSupplier => 'Proveedor';
+
+  @override
+  String get payablesSortOldest => 'Orden más antigua';
+
+  @override
+  String get payableAccountOrdersTitle => 'Órdenes abiertas';
+
+  @override
+  String get payableAccountPaymentsTitle => 'Pagos con saldo a favor';
+
+  @override
+  String get payableAccountNoPayments => 'Sin pagos con saldo a favor.';
+
+  @override
+  String get payableAccountNothingOpen =>
+      'Este proveedor no tiene órdenes abiertas.';
+
+  @override
+  String get payableAccountNotFound => 'No se encontró el proveedor.';
+
+  @override
+  String get payableAccountBackToList => 'Volver a Cuentas por pagar';
+
+  @override
+  String payableApplyOrderBalance(String amount) {
+    return 'Saldo de la orden $amount';
+  }
+
+  @override
+  String get payableApplyNoPayments =>
+      'No hay un pago con saldo a favor por aplicar.';
+
+  @override
+  String payableApplyAmountAboveBalance(String balance) {
+    return 'No puede exceder el saldo de la orden ($balance).';
+  }
+
+  @override
+  String get payableStatementEmailNoContacts =>
+      'El proveedor no tiene contactos con correo. Escribe una dirección.';
+
+  @override
+  String get payableStatementEmailContactsUnavailable =>
+      'Los contactos del proveedor no están disponibles. Escribe una dirección.';
 }

@@ -28,6 +28,7 @@ class ReceivableAccountHeader extends ConsumerStatefulWidget {
     super.key,
     required this.summary,
     this.actions,
+    this.showScopeNote = true,
   });
 
   final PartyAccountSummary summary;
@@ -35,6 +36,11 @@ class ReceivableAccountHeader extends ConsumerStatefulWidget {
   /// The statement buttons. Filled by the screen; absent here when the user
   /// can't act (it never is: Read on 18 is the screen's own gate).
   final Widget? actions;
+
+  /// The facility-scope line under the figures. Payables are company-wide, so
+  /// spec 084 turns it off, and the scope provider is then never read (a user
+  /// with no facility would otherwise be in a state that means nothing there).
+  final bool showScopeNote;
 
   @override
   ConsumerState<ReceivableAccountHeader> createState() =>
@@ -50,7 +56,6 @@ class _ReceivableAccountHeaderState
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
     final fmt = ref.watch(formattersProvider);
-    final scope = ref.watch(accountsScopeProvider);
     final compact = LayoutBreakpoints.isCompact(context);
     final s = widget.summary;
     final showDetails = !compact || _expanded;
@@ -176,15 +181,16 @@ class _ReceivableAccountHeaderState
         // Compact, folded: the actions still need a home.
         if (!showDetails && widget.actions != null)
           Align(alignment: Alignment.centerLeft, child: widget.actions),
-        InfoBanner(
-          key: const Key('receivable_account_scope'),
-          // Utilization, available credit and the statement count every
-          // facility whatever the viewer's scope (FR-010, FR-016). A wide user
-          // sees every facility anyway, so the line just says so.
-          message: scope is WideAccountsScope
-              ? l10n.receivablesScopeAll
-              : l10n.receivablesScopeNoteScoped,
-        ),
+        if (widget.showScopeNote)
+          InfoBanner(
+            key: const Key('receivable_account_scope'),
+            // Utilization, available credit and the statement count every
+            // facility whatever the viewer's scope (FR-010, FR-016). A wide user
+            // sees every facility anyway, so the line just says so.
+            message: ref.watch(accountsScopeProvider) is WideAccountsScope
+                ? l10n.receivablesScopeAll
+                : l10n.receivablesScopeNoteScoped,
+          ),
       ],
     );
   }

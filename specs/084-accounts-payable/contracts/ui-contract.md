@@ -51,7 +51,7 @@ The compact tier works as in 083. The table scrolls sideways inside the table on
 - **AppBar**: the title is the supplier's name, and there are no actions.
 - **Header**: `ReceivableAccountHeader(summary, actions, showScopeNote: false)`. The actions are "Estado de cuenta" (`payable_statement_view`) and "Enviar por correo" (`payable_statement_email`).
 - **Section "Órdenes abiertas"**: `PayableOrdersTable`. Its columns are:
-  - Fecha, Orden (`RecordIdText('$id')`; the row opens the PO only with `can(purchasesOrders, read)`), Vence (`payablesNoReceipt` when null)
+  - Fecha, Orden (`RecordIdText('$id')`; the number is a link to the PO only with `can(purchasesOrders, read)`), Vence (`payablesNoReceipt` when null)
   - Días vencido, Antigüedad, Recepciones (labels joined ", ")
   - Total, Deducciones, Aplicado, Saldo
   - ⊕ (`payable_order_apply_<id>`, per data-model availability)

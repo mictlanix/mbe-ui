@@ -73,7 +73,7 @@ class ReceivablesSummaryController extends _$ReceivablesSummaryController {
     int? facilityId, {
     bool facilityRefused = false,
   }) async {
-    ReceivablesPage? last;
+    AccountsPage? last;
     final page = await fetchClampedPage<PartyAccountSummary>(
       pageIndex: filter.pageIndex,
       pageSize: receivablesPageSize,

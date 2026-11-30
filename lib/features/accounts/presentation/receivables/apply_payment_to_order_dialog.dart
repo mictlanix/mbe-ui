@@ -10,9 +10,9 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
+import 'package:mbe_ui/features/accounts/domain/account_side.dart';
 import 'package:mbe_ui/features/accounts/domain/apply_amount_rules.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
-import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_actions.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Payments that can be applied to [order]: in its currency, with something
@@ -38,37 +38,50 @@ class ApplyToOrderResult {
   bool get applied => refusal == null;
 }
 
-/// "Aplicar pago a {folio}": picks one of the customer's payments and an
-/// amount, and applies it to [order] (spec 083 US3, FR-011, FR-012).
+/// "Aplicar pago a {folio}": picks one of the party's payments and an amount,
+/// and applies it to [order] (spec 083 US3, FR-011, FR-012; spec 084 US3).
 ///
-/// The write is spec 059's, through [ReceivablesActions], which also refreshes
-/// the account and the summary. On a refusal the dialog closes and the screen
-/// says why (US3 #5): the account was out of date, and it has already been read
-/// again.
+/// The write is [onApply]'s: spec 059's through `ReceivablesActions` for a
+/// customer, spec 082's through `PayablesActions` for a supplier. Both also
+/// refresh the account and the summary. On a refusal the dialog closes and the
+/// screen says why (US3 #5): the account was out of date, and it has already
+/// been read again.
+///
+/// [orderLabel] is the title's order, [order]'s folio by default: a purchase
+/// order has no folio, so payables passes its number. [side] picks the three
+/// strings that name the order ("pedido" or "orden").
 Future<ApplyToOrderResult?> showApplyPaymentToOrderDialog(
   BuildContext context, {
   required OpenDocument order,
-  required int customerId,
   required List<ApplicablePayment> payments,
+  required Future<AppError?> Function(int paymentId, Decimal amount) onApply,
+  String? orderLabel,
+  AccountSide side = AccountSide.customer,
 }) => showDialog<ApplyToOrderResult>(
   context: context,
   builder: (_) => _ApplyDialog(
     order: order,
-    customerId: customerId,
     payments: paymentsFor(order, payments),
+    onApply: onApply,
+    orderLabel: orderLabel ?? order.folio,
+    side: side,
   ),
 );
 
 class _ApplyDialog extends ConsumerStatefulWidget {
   const _ApplyDialog({
     required this.order,
-    required this.customerId,
     required this.payments,
+    required this.onApply,
+    required this.orderLabel,
+    required this.side,
   });
 
   final OpenDocument order;
-  final int customerId;
   final List<ApplicablePayment> payments;
+  final Future<AppError?> Function(int paymentId, Decimal amount) onApply;
+  final String orderLabel;
+  final AccountSide side;
 
   @override
   ConsumerState<_ApplyDialog> createState() => _ApplyDialogState();
@@ -122,14 +135,7 @@ class _ApplyDialogState extends ConsumerState<_ApplyDialog> {
     if (!_canConfirm || payment == null || amount == null) return;
     final navigator = Navigator.of(context);
     setState(() => _busy = true);
-    final refusal = await ref
-        .read(receivablesActionsProvider.notifier)
-        .apply(
-          paymentId: payment.id,
-          saleId: widget.order.id,
-          customerId: widget.customerId,
-          amount: amount,
-        );
+    final refusal = await widget.onApply(payment.id, amount);
     if (!mounted) return;
     navigator.pop(ApplyToOrderResult(refusal: refusal));
   }
@@ -141,6 +147,7 @@ class _ApplyDialogState extends ConsumerState<_ApplyDialog> {
     final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
     final order = widget.order;
+    final supplier = widget.side == AccountSide.supplier;
     final currency = currencyCodeLabel(order.currency);
     String money(Decimal value) =>
         '${fmt.display.currency(value.toString())} $currency';
@@ -153,7 +160,7 @@ class _ApplyDialogState extends ConsumerState<_ApplyDialog> {
 
     return ResponsiveDialog(
       key: const Key('apply_to_order_dialog'),
-      title: l10n.receivableApplyTitle(order.folio),
+      title: l10n.receivableApplyTitle(widget.orderLabel),
       maxWidth: 560,
       dismissible: !_busy,
       body: Column(
@@ -161,13 +168,17 @@ class _ApplyDialogState extends ConsumerState<_ApplyDialog> {
         spacing: spacing.fieldGapVertical,
         children: [
           Text(
-            l10n.receivableApplyOrderBalance(money(order.balance)),
+            supplier
+                ? l10n.payableApplyOrderBalance(money(order.balance))
+                : l10n.receivableApplyOrderBalance(money(order.balance)),
             key: const Key('apply_to_order_balance'),
             style: theme.textTheme.titleMedium,
           ),
           if (widget.payments.isEmpty)
             Text(
-              l10n.receivableApplyNoPayments,
+              supplier
+                  ? l10n.payableApplyNoPayments
+                  : l10n.receivableApplyNoPayments,
               key: const Key('apply_to_order_none'),
             )
           else ...[
@@ -228,7 +239,13 @@ class _ApplyDialogState extends ConsumerState<_ApplyDialog> {
                 ApplyAmountError.tooManyDecimals =>
                   l10n.receivableApplyAmountDecimals,
                 ApplyAmountError.aboveBalance =>
-                  l10n.receivableApplyAmountAboveBalance(money(order.balance)),
+                  supplier
+                      ? l10n.payableApplyAmountAboveBalance(
+                          money(order.balance),
+                        )
+                      : l10n.receivableApplyAmountAboveBalance(
+                          money(order.balance),
+                        ),
                 ApplyAmountError.aboveUnapplied =>
                   l10n.receivableApplyAmountAboveUnapplied(
                     money(payment!.unapplied),

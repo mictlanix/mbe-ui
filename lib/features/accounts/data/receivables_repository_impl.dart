@@ -28,7 +28,7 @@ class ReceivablesRepositoryImpl implements ReceivablesRepository {
   static const maxLimit = 200;
 
   @override
-  Future<ReceivablesPage> list({
+  Future<AccountsPage> list({
     required AccountsSort sort,
     required bool overdueOnly,
     int? partyId,

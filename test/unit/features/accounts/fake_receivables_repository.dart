@@ -30,15 +30,15 @@ class ListCall {
 /// A scriptable [ReceivablesRepository] for controller, widget and action
 /// tests. Set the `*Result`s, or the `*Handler`s to throw or branch.
 class FakeReceivablesRepository implements ReceivablesRepository {
-  FakeReceivablesRepository({ReceivablesPage? page, PartyAccount? account})
+  FakeReceivablesRepository({AccountsPage? page, PartyAccount? account})
     : pageResult = page ?? defaultPage(),
       accountResult = account ?? domainAccount();
 
-  ReceivablesPage pageResult;
+  AccountsPage pageResult;
   PartyAccount accountResult;
 
   /// When set, decides the result of each `list` call (it may throw).
-  Future<ReceivablesPage> Function(ListCall call)? listHandler;
+  Future<AccountsPage> Function(ListCall call)? listHandler;
 
   /// When set, decides the result of each `account` call (it may throw).
   Future<PartyAccount> Function(int customerId)? accountHandler;
@@ -57,7 +57,7 @@ class FakeReceivablesRepository implements ReceivablesRepository {
       <({int customerId, List<int> contacts, List<String> to})>[];
 
   @override
-  Future<ReceivablesPage> list({
+  Future<AccountsPage> list({
     required AccountsSort sort,
     required bool overdueOnly,
     int? partyId,
@@ -104,7 +104,7 @@ class FakeReceivablesRepository implements ReceivablesRepository {
 }
 
 /// A page of two customers: one over its limit, one with no limit.
-ReceivablesPage defaultPage({
+AccountsPage defaultPage({
   List<PartyAccountSummary>? items,
   int? total,
   bool allFacilities = true,
@@ -127,7 +127,7 @@ ReceivablesPage defaultPage({
           salesAgentName: null,
         ),
       ];
-  return ReceivablesPage(
+  return AccountsPage(
     items: rows,
     total: total ?? rows.length,
     scope: AccountScope(facilityId: facilityId, allFacilities: allFacilities),

@@ -148,7 +148,7 @@ Layout is indicative, not prescriptive. Every dimension, colour and spacing come
 
 - **Header**: `ReceivableAccountHeader(showScopeNote: false)`, three `FactStripRow` strips. The statement actions sit in its trailing slot. FR-008, FR-015, FR-016.
 - **Open orders**: the new `PayableOrdersTable` (`DataTableView`), oldest due first, not paginated. FR-008.
-  - **Orden**: `RecordIdText` of the PO id. A row click opens `/purchases/orders/:id` with Read on 20. FR-011.
+  - **Orden**: `RecordIdText` of the PO id. The number is a link to `/purchases/orders/:id` with Read on 20, as 083's folio is; the row has no tap. FR-011.
   - **Vence**: "Sin recepción" when there's no confirmed receipt. That row is 0 days, "Al corriente". FR-009.
   - **Recepciones**: receipt labels as text, truncating to "CEN-95,+1" with a tooltip when narrow. FR-011.
   - **Deduc.**: always 0.00 (returns aren't modelled), but kept for parity with the statement.
@@ -165,7 +165,7 @@ Layout is indicative, not prescriptive. Every dimension, colour and spacing come
 │ #212   │ 2027-02-01 │ Transferencia │ MXN    │    25,000.00 │    25,000.00 │               │
 ```
 
-- The rows aren't clickable, and there's no ⊕. The statement actions stay, because they only need Read 19. SC-007.
+- The numbers and payments aren't links, and there's no ⊕. The statement actions stay, because they only need Read 19. SC-007.
 
 ### State: nothing open (deep link before go-live, or the last order just paid off)
 
@@ -278,7 +278,7 @@ Layout is indicative, not prescriptive. Every dimension, colour and spacing come
 1. **The contacts section heading says "cliente".** The core dialog's section label may be hard-coded as "Contactos del cliente" in 083. The options are a `contactsLabel` parameter on the core dialog, or a neutral "Contactos". The wireframe assumed "Contactos del proveedor", which the plan's string list doesn't include. **→ Feed back into the plan**: check `email_recipients_dialog.dart`, and add a parameter plus a `payableStatementEmailContactsLabel` string if needed.
    **Resolved** (checked 2026-11-29): the core dialog's heading is the neutral `emailRecipientsContacts` ("Contactos"). No parameter or string is needed, and the wireframe now reads "Contactos".
 2. **Is the whole order row the link, or only the number?** 083 makes the row clickable when the target allows it. The plan's R9 speaks of the folio link. The wireframe assumed a row click, for parity with 083. **→ The plan's wording should say row.**
-   **Resolved**: a row click, as in 083. research R9 and the UI contract now say so.
+   **Resolved** (corrected during implementation): the number is the link, not the row. 083's `OpenOrdersTable` makes the folio a `TextButton` and gives the row no tap, so the payables table does the same. research R9 and the UI contract say so.
 3. **Utilization against placeholder limits.** Production data has one supplier limit of $10.0B (mbe-api spec 033 research), so its utilization reads ~0 %, which is true but meaningless. The options are to show it as is, or hide utilization on this side. The wireframe assumed showing it as is, because the spec says the same views and cleaning up data is not the UI's job.
    **Resolved**: recorded in the spec's Assumptions ("Placeholder credit limits").
 4. **A cutoff band with filters, when narrowed to nothing.** The wireframe keeps the band above the filtered-empty text. Assumed. It matches 083 keeping its scope line.

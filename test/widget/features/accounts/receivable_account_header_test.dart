@@ -166,4 +166,30 @@ void main() {
 
     expect(key('receivable_account_details_toggle'), findsNothing);
   });
+
+  group('the scope line (spec 084 showScopeNote)', () {
+    testWidgets('is shown by default, so receivables keep their note', (
+      tester,
+    ) async {
+      await pumpHeader(tester);
+
+      expect(key('receivable_account_scope'), findsOneWidget);
+    });
+
+    testWidgets('showScopeNote: false leaves it out, and still shows the '
+        'figures and the actions', (tester) async {
+      await harness.pumpChild(
+        tester,
+        ReceivableAccountHeader(
+          summary: domainSummary(),
+          actions: actions,
+          showScopeNote: false,
+        ),
+      );
+
+      expect(key('receivable_account_scope'), findsNothing);
+      expect(key('receivable_account_owed'), findsOneWidget);
+      expect(key('header_actions'), findsOneWidget);
+    });
+  });
 }

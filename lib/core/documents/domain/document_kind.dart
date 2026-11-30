@@ -90,7 +90,14 @@ enum DocumentKind {
   /// AccountsReceivable (SystemObject 18) read; SearchCreditsFromAllStores is
   /// not needed. mbe-api declares the route as JSON, so the generated method
   /// cannot read it and the source fetches it as bytes until mbe-api#364.
-  customerStatement(SystemObject.accountsReceivable);
+  customerStatement(SystemObject.accountsReceivable),
+
+  /// `GET /accounts-payable/{supplier_id}/statement` — the supplier's account
+  /// statement, in supplier wording ("Proveedor", "Recepciones"; spec 084
+  /// FR-015). [DocumentRef.recordId] is the **supplier** id. Gated by AccountsPayable
+  /// (SystemObject 19) read. mbe-api declares the route as JSON like the
+  /// customer one, so the source fetches it as bytes until mbe-api#364.
+  supplierStatement(SystemObject.accountsPayable);
 
   const DocumentKind(this.gateObject);
 
@@ -120,7 +127,8 @@ enum DocumentKind {
     DocumentKind.purchaseQuotation =>
       'solicitud-cotizacion-${_pad(recordId, 8)}.pdf',
     DocumentKind.expenseVoucher => 'ticket-gasto-${_pad(recordId, 8)}.pdf',
-    DocumentKind.customerStatement => 'estado-de-cuenta-$recordId.pdf',
+    DocumentKind.customerStatement ||
+    DocumentKind.supplierStatement => 'estado-de-cuenta-$recordId.pdf',
   };
 
   static String _pad(int id, int width) => id.toString().padLeft(width, '0');

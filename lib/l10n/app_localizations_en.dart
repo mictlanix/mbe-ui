@@ -12968,4 +12968,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailRecipientsInvalid => 'Not a valid address.';
+
+  @override
+  String get payablesMenuTitle => 'Accounts payable';
+
+  @override
+  String get payablesEmpty => 'Nothing is owed to suppliers.';
+
+  @override
+  String get payablesCutoffNotSet =>
+      'Supplier balances start at go-live. There are none yet.';
+
+  @override
+  String payablesCutoffSince(String date) {
+    return 'Balances since $date.';
+  }
+
+  @override
+  String get payablesColSupplier => 'Supplier';
+
+  @override
+  String get payablesColOrder => 'Order';
+
+  @override
+  String get payablesColReceipts => 'Receipts';
+
+  @override
+  String get payablesNoReceipt => 'No receipt';
+
+  @override
+  String get payablesFilterSupplier => 'Supplier';
+
+  @override
+  String get payablesSortOldest => 'Oldest order';
+
+  @override
+  String get payableAccountOrdersTitle => 'Open orders';
+
+  @override
+  String get payableAccountPaymentsTitle => 'Payments with credit';
+
+  @override
+  String get payableAccountNoPayments => 'No payments with credit.';
+
+  @override
+  String get payableAccountNothingOpen => 'This supplier has no open orders.';
+
+  @override
+  String get payableAccountNotFound => 'Supplier not found.';
+
+  @override
+  String get payableAccountBackToList => 'Back to Accounts payable';
+
+  @override
+  String payableApplyOrderBalance(String amount) {
+    return 'Order balance $amount';
+  }
+
+  @override
+  String get payableApplyNoPayments => 'No payment has credit left to apply.';
+
+  @override
+  String payableApplyAmountAboveBalance(String balance) {
+    return 'It can\'t exceed the order\'s balance ($balance).';
+  }
+
+  @override
+  String get payableStatementEmailNoContacts =>
+      'The supplier has no contacts with an email. Type an address.';
+
+  @override
+  String get payableStatementEmailContactsUnavailable =>
+      'The supplier\'s contacts aren\'t available. Type an address.';
 }

@@ -102,17 +102,22 @@ abstract class AccountTotals with _$AccountTotals {
   }) = _AccountTotals;
 }
 
-/// One page of the receivables summary.
+/// One page of the receivables or payables summary (spec 084 research R2).
 @freezed
-abstract class ReceivablesPage with _$ReceivablesPage {
-  const factory ReceivablesPage({
+abstract class AccountsPage with _$AccountsPage {
+  const factory AccountsPage({
     required List<PartyAccountSummary> items,
 
     /// Rows across every page.
     required int total,
     required AccountScope scope,
     required AccountTotals totals,
-  }) = _ReceivablesPage;
+
+    /// The supplier-balance cutoff (spec 032): only orders confirmed on or
+    /// after it count. Always null on receivables. Null on payables means
+    /// balances start at go-live, so there is nothing to list yet.
+    DateTime? cutoff,
+  }) = _AccountsPage;
 }
 
 /// An invoice (or other document) linked to an open order.

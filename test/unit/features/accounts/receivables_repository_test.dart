@@ -47,6 +47,21 @@ void main() {
       expect(first.overLimit, isTrue);
     });
 
+    test(
+      'maps the cutoff, and leaves it null when absent (spec 084)',
+      () async {
+        Future<AccountsPage> read(Map<String, Object?> json) => _repositoryWith(
+          (_) async => okJson(json),
+        ).list(sort: AccountsSort.owed, overdueOnly: false, skip: 0, limit: 50);
+
+        expect((await read(pageJson())).cutoff, isNull);
+        expect(
+          (await read(pageJson(cutoff: '2027-01-04T00:00:00'))).cutoff,
+          DateTime(2027, 1, 4),
+        );
+      },
+    );
+
     test('maps every aging bucket from its wire key', () async {
       final repository = _repositoryWith(
         (_) async => okJson(

@@ -47,7 +47,7 @@ Planning changed one requirement. **FR-017** drops "currency mismatch": every PO
 **Scale/Scope**:
 - 2 new screens, 2 new tables, 1 new filter sheet, 1 actions provider, 1 repository (3 methods).
 - 1 nav destination (branch 45), 1 new `DocumentKind`.
-- 22 new strings.
+- 21 new strings.
 - 4 small changes to 083 code: a rename, a header flag, and two parameters plus a callback on the apply dialog.
 - No new error codes.
 
@@ -83,7 +83,7 @@ specs/084-accounts-payable/
 ├── contracts/
 │   ├── ui-contract.md       # routes, nav, screens, dialogs, keys, changed shared code
 │   ├── repository.md        # PayablesRepository ↔ endpoints, providers, reuse
-│   └── error-messages.md    # no new codes; 22 screen strings
+│   └── error-messages.md    # no new codes; 21 screen strings
 └── tasks.md             # Phase 2 (/speckit-tasks)
 ```
 

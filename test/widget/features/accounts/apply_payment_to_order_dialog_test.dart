@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/domain/currency.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/apply_payment_to_order_dialog.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_actions.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_editor_controller.dart';
 
 import '../../../unit/features/accounts/fake_payment_editor.dart';
@@ -46,11 +48,19 @@ void main() {
         builder: (context) => FilledButton(
           key: const Key('open_dialog'),
           onPressed: () async {
+            final shown = order ?? domainDocument();
             result = await showApplyPaymentToOrderDialog(
               context,
-              order: order ?? domainDocument(),
-              customerId: 7,
+              order: shown,
               payments: withPayments ?? payments,
+              onApply: (paymentId, amount) => ProviderScope.containerOf(context)
+                  .read(receivablesActionsProvider.notifier)
+                  .apply(
+                    paymentId: paymentId,
+                    saleId: shown.id,
+                    customerId: 7,
+                    amount: amount,
+                  ),
             );
             closed = true;
           },

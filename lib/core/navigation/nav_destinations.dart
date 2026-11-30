@@ -176,6 +176,11 @@ class NavBranch {
   // `deliveryItineraries` above — the destination follows Devoluciones in the
   // Finanzas group of `kNavigationTree`.
   static const int accountsReceivable = 44;
+
+  // 084-accounts-payable: appended last, same rationale as
+  // `deliveryItineraries` above — the destination follows Pagos a proveedores
+  // in the Compras group of `kNavigationTree`.
+  static const int accountsPayable = 45;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -530,6 +535,19 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.supplierPayments,
         gate: PrivilegeGate(SystemObject.supplierPayment, AccessRight.read),
       ),
+      // 084-accounts-payable: right after Pagos a proveedores, the documents
+      // that move its balances. Gated on SystemObject 19 (`accountsPayable`)
+      // read, matching the server's GET /accounts-payable. Company-wide: no
+      // facility right applies.
+      NavDestination(
+        id: 'accounts-payable',
+        label: _accountsPayableLabel,
+        icon: Icons.account_balance_wallet_outlined,
+        selectedIcon: Icons.account_balance_wallet,
+        route: '/purchases/payables',
+        branchIndex: NavBranch.accountsPayable,
+        gate: PrivilegeGate(SystemObject.accountsPayable, AccessRight.read),
+      ),
     ],
   ),
   // Finanzas: money in and out, and the fiscal documents.
@@ -758,6 +776,7 @@ String _expenseVouchersLabel(AppLocalizations l10n) => l10n.navExpenseVouchers;
 String _purchaseOrdersLabel(AppLocalizations l10n) => l10n.navPurchaseOrders;
 String _supplierPaymentsLabel(AppLocalizations l10n) =>
     l10n.navSupplierPayments;
+String _accountsPayableLabel(AppLocalizations l10n) => l10n.payablesMenuTitle;
 String _fiscalDocumentsLabel(AppLocalizations l10n) => l10n.navFiscalDocuments;
 String _usersLabel(AppLocalizations l10n) => l10n.usersMenuTitle;
 String _userProfilesLabel(AppLocalizations l10n) => l10n.userProfilesMenuTitle;
