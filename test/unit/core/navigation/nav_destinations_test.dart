@@ -973,6 +973,63 @@ void main() {
     });
   });
 
+  group('Cuentas por pagar destination (spec 084)', () {
+    test('read on AccountsPayable (19) alone shows the entry', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.accountsPayable, rawValue: 2),
+        ],
+      );
+      expect(ids, contains('accounts-payable'));
+    });
+
+    test('without read on AccountsPayable (19) there is no entry, and '
+        'neither receivables, supplier payments nor 101 stand in for it', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(systemObject: SystemObject.accountsPayable, rawValue: 1),
+          Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 2),
+          Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+          Privilege(
+            systemObject: SystemObject.searchCreditsFromAllStores,
+            rawValue: 2,
+          ),
+        ],
+      );
+      expect(ids, isNot(contains('accounts-payable')));
+    });
+
+    test('an administrator sees it', () {
+      expect(
+        visibleIds(multiCurrency: false, administrator: true),
+        contains('accounts-payable'),
+      );
+    });
+
+    test('it follows Pagos a proveedores in Compras, on branch 45 at '
+        '/purchases/payables', () {
+      final children = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'purchases')
+          .children;
+      final entry =
+          children[children.indexWhere((d) => d.id == 'supplier-payments') + 1];
+      expect(entry.id, 'accounts-payable');
+      expect(entry.route, '/purchases/payables');
+      expect(entry.branchIndex, NavBranch.accountsPayable);
+      expect(NavBranch.accountsPayable, 45);
+      expect(entry.icon, Icons.account_balance_wallet_outlined);
+      expect(entry.selectedIcon, Icons.account_balance_wallet);
+      final gate = entry.gate as PrivilegeGate;
+      expect(gate.object, SystemObject.accountsPayable);
+      expect(gate.right, AccessRight.read);
+    });
+  });
+
   group('Cuentas por cobrar destination (spec 083)', () {
     test('read on AccountsReceivable (18) alone shows the entry', () {
       final ids = visibleIds(
@@ -1485,6 +1542,7 @@ void main() {
             'to-purchase',
             'purchase-orders',
             'supplier-payments',
+            'accounts-payable',
           ],
           'finance': [
             'payments',
@@ -1514,12 +1572,12 @@ void main() {
             NavGroup() => item.children.map((d) => d.id),
           },
       ];
-      expect(all.length, 45);
-      expect(all.toSet().length, 45);
+      expect(all.length, 46);
+      expect(all.toSet().length, 46);
     },
   );
 
-  test('the branch indices are 0..44 with no gap and no repeat: a shell '
+  test('the branch indices are 0..45 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1529,6 +1587,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(45, (i) => i));
+    expect(indices, List.generate(46, (i) => i));
   });
 }

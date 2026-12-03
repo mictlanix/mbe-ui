@@ -95,7 +95,7 @@ void main() {
     'Cuentas por cobrar against a live mbe-api',
     () async {
       // ---- Read-only: the summary ----
-      ReceivablesPage? page;
+      AccountsPage? page;
       await step('summary, default sort', () async {
         page = await receivables.list(
           sort: AccountsSort.owed,

@@ -35,7 +35,7 @@ ENV_PATH = '.env'
 PRODUCTS, LABELS, CUSTOMERS, SUPPLIERS, PRICE_LISTS = 0, 1, 2, 3, 5
 EMPLOYEES, SALES_ORDERS, CUSTOMER_PAYMENTS = 6, 7, 8
 FACILITIES, PAYMENT_METHOD_OPTIONS, USERS, PRICING = 29, 84, 92, 106
-ACCOUNTS_RECEIVABLE = 18
+ACCOUNTS_RECEIVABLE, ACCOUNTS_PAYABLE = 18, 19
 READ, UPDATE = 2, 4
 
 # (.env prefix, username, {system object: privileges}, needs a facility)
@@ -59,6 +59,14 @@ ACCOUNTS = [
     ('MBE_QA083', 'qa083receivables', {
         ACCOUNTS_RECEIVABLE: READ, CUSTOMER_PAYMENTS: READ | UPDATE,
     }, True),
+    # Spec 084: reads payables (19) and nothing else. Payables are
+    # company-wide, so it needs no facility, and it holds no Suppliers,
+    # PurchasesOrders or SupplierPayment right, so the supplier facet, the
+    # order and payment links, the apply action and the statement's contacts
+    # are all absent for it.
+    ('MBE_QA084', 'qa084payables', {
+        ACCOUNTS_PAYABLE: READ,
+    }, False),
 ]
 
 

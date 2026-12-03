@@ -25,14 +25,15 @@ final documentSourceProvider = Provider<DocumentSource>((ref) {
 /// plus the fiscal document PDF mbe-api spec 020 added (spec 066 research R9),
 /// plus the itinerary ticket and delivery notes mbe-api spec 026 added (spec
 /// 075 research R11), plus the purchase order document (spec 080 research
-/// R13), plus the customer statement (spec 083 research R13).
+/// R13), plus the customer statement (spec 083 research R13) and the supplier
+/// statement (spec 084 research R12).
 ///
 /// A PDF has no DTO, so there is no mapping: the bytes are returned exactly as
 /// the server sent them (FR-020). The generated methods already ask dio for
 /// `ResponseType.bytes`, which is why no raw-dio bypass is needed
 /// (`generated_client_bytes_test.dart` guards that), with one exception: the
-/// statement, which mbe-api declares as JSON (mbe-api#364) and is fetched with
-/// dio directly until that is fixed.
+/// statements, which mbe-api declares as JSON (mbe-api#364) and are fetched
+/// with dio directly until that is fixed.
 class DocumentSourceImpl implements DocumentSource {
   DocumentSourceImpl(Dio dio)
     : _dio = dio,
@@ -143,6 +144,14 @@ class DocumentSourceImpl implements DocumentSource {
         // this branch (and `_dio`).
         DocumentKind.customerStatement => _dio.get<Uint8List>(
           '/api/v1/accounts-receivable/${ref.recordId}/statement',
+          options: Options(responseType: ResponseType.bytes),
+        ),
+        // simplified: the supplier statement has the same gap (mbe-api#364),
+        // so it is fetched the same way. Switch it to the generated
+        // `AccountsPayableApi` statement method with the customer one, and
+        // delete both branches (and `_dio`).
+        DocumentKind.supplierStatement => _dio.get<Uint8List>(
+          '/api/v1/accounts-payable/${ref.recordId}/statement',
           options: Options(responseType: ResponseType.bytes),
         ),
       };

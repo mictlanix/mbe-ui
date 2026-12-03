@@ -86,6 +86,7 @@ Map<String, Object?> pageJson({
   int total = 2,
   int? facility,
   bool allFacilities = true,
+  String? cutoff,
 }) => {
   'items': items ?? [summaryJson(), noLimitSummaryJson()],
   'total': total,
@@ -99,7 +100,7 @@ Map<String, Object?> pageJson({
       d2: '10200.00',
     ),
   },
-  'cutoff': null,
+  'cutoff': cutoff,
 };
 
 Map<String, Object?> documentJson({

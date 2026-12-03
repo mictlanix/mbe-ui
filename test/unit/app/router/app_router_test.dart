@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
+import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
@@ -122,7 +123,9 @@ import '../../../widget/features/sales/pos_test_harness.dart'
 import '../../features/inventory/kardex_fixtures.dart';
 import '../../features/inventory/stock_fixtures.dart';
 
+import '../../features/accounts/fake_payables_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
+import '../../features/accounts/payables_fixtures.dart';
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
@@ -528,6 +531,20 @@ const _receivablesReaderUser = User(
   settings: UserSettings(facilityId: 51),
   privileges: [
     Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 2),
+  ],
+);
+
+/// Holds read on `accountsPayable` (19) alone — the gate for spec 084's
+/// `/purchases/payables` routes. Payables are company-wide, so it needs no
+/// facility.
+const _payablesReaderUser = User(
+  userId: 'payables-reader',
+  email: 'payables-reader@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [
+    Privilege(systemObject: SystemObject.accountsPayable, rawValue: 2),
   ],
 );
 
@@ -3004,7 +3021,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 45);
+      expect(shell.navigationShell.route.branches.length, 46);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3128,7 +3145,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 45);
+      expect(shell.navigationShell.route.branches.length, 46);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3183,6 +3200,121 @@ void main() {
       expect(
         find.byKey(const Key('expense_voucher_not_found')),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('084-accounts-payable — /purchases/payables gates on '
+      'accountsPayable (19) read', () {
+    List<Override> overrides() => [
+      payablesRepositoryProvider.overrideWithValue(
+        FakePayablesRepository(
+          page: defaultPayablesPage(items: const [], total: 0),
+        ),
+      ),
+    ];
+
+    testWidgets('a user with accountsPayable:read reaches the summary, on '
+        'shell branch NavBranch.accountsPayable (45)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _payablesReaderUser,
+        '/purchases/payables',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/payables');
+      expect(find.byKey(const Key('list_state_empty')), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.accountsPayable, 45);
+      expect(shell.navigationShell.currentIndex, NavBranch.accountsPayable);
+    });
+
+    testWidgets('a user without it is redirected home', (tester) async {
+      final handle = await pumpAt(tester, _noAccessUser, '/purchases/payables');
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('receivables, supplier payments and purchase orders read '
+        'cannot open it', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        const User(
+          userId: 'purchasing-reader',
+          email: 'purchasing-reader@example.com',
+          administrator: false,
+          status: EntityStatus.active,
+          sessionVersion: 1,
+          privileges: [
+            Privilege(
+              systemObject: SystemObject.accountsReceivable,
+              rawValue: 2,
+            ),
+            Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+            Privilege(systemObject: SystemObject.purchasesOrders, rawValue: 2),
+          ],
+        ),
+        '/purchases/payables',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user with accountsPayable:read reaches a supplier account '
+        'by its address', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _payablesReaderUser,
+        '/purchases/payables/318',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/payables/318');
+      expect(
+        find.byKey(const Key('receivable_account_figures')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an address that is not a number is not found', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _payablesReaderUser,
+        '/purchases/payables/abc',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/purchases/payables/abc');
+      expect(
+        find.byKey(const Key('payable_account_not_found')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a user without it is redirected home from a supplier '
+        'account', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/purchases/payables/318',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('the summary keeps its filters in the address', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _payablesReaderUser,
+        '/purchases/payables?sort=oldest&overdue=1',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        handle.router.state.uri.toString(),
+        '/purchases/payables?sort=oldest&overdue=1',
       );
     });
   });

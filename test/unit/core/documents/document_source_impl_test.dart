@@ -317,6 +317,54 @@ void main() {
       expect(DocumentKind.customerStatement.gateRight, AccessRight.read);
     });
 
+    test('a supplier statement is fetched as bytes from its route, with the '
+        'server\'s name and a fallback, gated by AccountsPayable read '
+        '(spec 084)', () async {
+      final requests = <RequestOptions>[];
+      var withHeader = true;
+      final bytes = _pdf([200, 201, 202, 0, 255]);
+      final source = _sourceWith((options) async {
+        requests.add(options);
+        return withHeader
+            ? _pdfResponse(bytes, filename: 'estado-de-cuenta-318.pdf')
+            : _pdfResponse(bytes);
+      });
+
+      final named = await source.fetch(
+        _ref(DocumentKind.supplierStatement, 318),
+      );
+      withHeader = false;
+      final fallback = await source.fetch(
+        _ref(DocumentKind.supplierStatement, 318),
+      );
+
+      expect(requests.first.path, '/api/v1/accounts-payable/318/statement');
+      expect(requests.first.method, 'GET');
+      expect(requests.first.responseType, ResponseType.bytes);
+      expect(named.bytes, orderedEquals(bytes));
+      expect(named.filename, 'estado-de-cuenta-318.pdf');
+      expect(fallback.filename, 'estado-de-cuenta-318.pdf');
+      expect(
+        DocumentKind.supplierStatement.gateObject,
+        SystemObject.accountsPayable,
+      );
+      expect(DocumentKind.supplierStatement.gateRight, AccessRight.read);
+    });
+
+    test('a supplier statement that is not a PDF is a ServerError, never '
+        'shown', () async {
+      final source = _sourceWith(
+        (options) async => _pdfResponse(
+          Uint8List.fromList(utf8.encode('<html>proxy login</html>')),
+        ),
+      );
+
+      await expectLater(
+        source.fetch(_ref(DocumentKind.supplierStatement, 318)),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
     test(
       'a statement that is not a PDF is a ServerError, never shown',
       () async {

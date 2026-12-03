@@ -11,7 +11,7 @@ abstract interface class ReceivablesRepository {
   /// means every facility, which only a wide-scope caller may ask for (the
   /// controller always passes a scoped user's own facility, research R6).
   /// [limit] is at most 200.
-  Future<ReceivablesPage> list({
+  Future<AccountsPage> list({
     required AccountsSort sort,
     required bool overdueOnly,
     int? partyId,

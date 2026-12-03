@@ -42,7 +42,7 @@ PartyAccountSummary mapSummary(api.PartySummary s) => PartyAccountSummary(
   availableCredit: _amountOrNull(s.availableCredit),
 );
 
-ReceivablesPage mapPage(api.AccountsSummaryResponse r) => ReceivablesPage(
+AccountsPage mapPage(api.AccountsSummaryResponse r) => AccountsPage(
   items: r.items.map(mapSummary).toList(),
   total: r.total,
   scope: AccountScope(
@@ -54,6 +54,7 @@ ReceivablesPage mapPage(api.AccountsSummaryResponse r) => ReceivablesPage(
     overdue: _amount(r.totals.overdue),
     buckets: mapBuckets(r.totals.buckets),
   ),
+  cutoff: r.cutoff,
 );
 
 /// `CurrencyCode` is generated with members named after their wire numbers.

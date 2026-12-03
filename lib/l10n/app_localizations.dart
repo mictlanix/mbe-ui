@@ -21498,6 +21498,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a valid address.'**
   String get emailRecipientsInvalid;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts payable'**
+  String get payablesMenuTitle;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is owed to suppliers.'**
+  String get payablesEmpty;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier balances start at go-live. There are none yet.'**
+  String get payablesCutoffNotSet;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Balances since {date}.'**
+  String payablesCutoffSince(String date);
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get payablesColSupplier;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get payablesColOrder;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get payablesColReceipts;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'No receipt'**
+  String get payablesNoReceipt;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get payablesFilterSupplier;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest order'**
+  String get payablesSortOldest;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get payableAccountOrdersTitle;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Payments with credit'**
+  String get payableAccountPaymentsTitle;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'No payments with credit.'**
+  String get payableAccountNoPayments;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'This supplier has no open orders.'**
+  String get payableAccountNothingOpen;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier not found.'**
+  String get payableAccountNotFound;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Accounts payable'**
+  String get payableAccountBackToList;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'Order balance {amount}'**
+  String payableApplyOrderBalance(String amount);
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'No payment has credit left to apply.'**
+  String get payableApplyNoPayments;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t exceed the order\'s balance ({balance}).'**
+  String payableApplyAmountAboveBalance(String balance);
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier has no contacts with an email. Type an address.'**
+  String get payableStatementEmailNoContacts;
+
+  /// spec 084: accounts payable
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier\'s contacts aren\'t available. Type an address.'**
+  String get payableStatementEmailContactsUnavailable;
 }
 
 class _AppLocalizationsDelegate
