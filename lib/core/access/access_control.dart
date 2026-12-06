@@ -48,3 +48,16 @@ final accessControlProvider = Provider<AccessControlService>((ref) {
       ref.watch(authProvider).value ?? const AuthState.unauthenticated();
   return AccessControlService(authState);
 });
+
+/// Changes with each sign-in and is `null` when signed out. A per-user cache,
+/// such as an id-to-name lookup, watches it so nothing it holds, including a
+/// cached refusal, carries over from one session to the next (#339). Keyed on
+/// the token rather than the user id, so signing in again as the same user
+/// after a rights change also starts fresh; a settings update keeps the token
+/// and so keeps the cache.
+final sessionKeyProvider = Provider<String?>((ref) {
+  return switch (ref.watch(authProvider).value) {
+    AuthAuthenticated(:final token) => token,
+    _ => null,
+  };
+});
