@@ -325,11 +325,12 @@ The text is in contracts/ui-contract.md and wireframes.md:
   - Search `lib/features/inventory/` for literal colours, sizes and spacing (§V), for `NumberFormat` and `toStringAsFixed`, and for any display of `enum.name` or server message text (§III).
   - Check that no `core/widgets/` file was added, that nothing under `presentation/shared/`, `presentation/issues/` or `presentation/receipts/` changed (`git diff --stat main -- lib/features/inventory/presentation/{shared,issues,receipts}` is empty), and that no generated file was hand-edited.
 
-- [ ] T042 Validate against the quickstart (depends on T041). Run the walkthrough in quickstart.md against the dev mbe-api. Then check FR-025 by opening Salidas de almacén and Traspasos side by side. These must match, apart from the documented differences (two warehouses, four states, the received and outstanding columns, and the extra actions):
+- [x] T042 Validate against the quickstart (depends on T041). Run the walkthrough in quickstart.md against the dev mbe-api. Then check FR-025 by opening Salidas de almacén and Traspasos side by side. These must match, apart from the documented differences (two warehouses, four states, the received and outstanding columns, and the extra actions):
   - the filter drawer;
   - the facts strip;
   - the button order in the action area;
   - the wording and shape of the prompts.
+  - Walked by hand 2026-12-06: results in mictlanix/mbe-ui#267. Checks that failed are tracked in #336, #337, #338, mictlanix/mbe-api#367.
 
   Step 9's non-administrator parts need an account with rights on 17 that isn't seeded, so list them as manual checks to track in a GitHub issue after merge, as 067 and 068 did (ui#262, ui#263). Record the result and any deviation in the PR description, with `Closes mictlanix/mbe-roadmap#63` under "Roadmap".
 

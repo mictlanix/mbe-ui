@@ -180,7 +180,8 @@ description: "Task list for 071-stock-kardex"
   - Search `lib/features/inventory/presentation/stock/` and `kardex/` for literal colours, sizes and spacing (§V), for `NumberFormat` and `toStringAsFixed`, for any display of `enum.name`, `sourceName` or server message text (§III), and for `.clamp` or `max(0` on a quantity.
   - Check the diff against main: `lib/core/widgets/` changes only `record_form_actions.dart`, `lib/generated/` is untouched, and no shipped receipts, issues, transfers or counts file changed.
 
-- [ ] T027 Validate against the quickstart (depends on T026). Run the walkthrough in quickstart.md against the dev mbe-api. Step 13's rights checks need two accounts that aren't seeded (67 without 32, and 32 without 67), so list them as manual checks to track in a GitHub issue after merge, as 067–070 did, together with a real-device largest-text check, SC-001 (a supervisor finds a product's available stock in their warehouse in under 15 seconds) and a hands-on confirmation of SC-003 (two actions from a stock row to its kardex). Record the result and any deviation in the PR description, with `Closes mictlanix/mbe-roadmap#67` under "Roadmap".
+- [x] T027 Validate against the quickstart (depends on T026). Run the walkthrough in quickstart.md against the dev mbe-api. Step 13's rights checks need two accounts that aren't seeded (67 without 32, and 32 without 67), so list them as manual checks to track in a GitHub issue after merge, as 067–070 did, together with a real-device largest-text check, SC-001 (a supervisor finds a product's available stock in their warehouse in under 15 seconds) and a hands-on confirmation of SC-003 (two actions from a stock row to its kardex). Record the result and any deviation in the PR description, with `Closes mictlanix/mbe-roadmap#67` under "Roadmap".
+  - Walked by hand 2026-12-06: results in mictlanix/mbe-ui#275. Checks that failed are tracked in #340, #341, #342, #343, #344, #345.
 
 ---
 
