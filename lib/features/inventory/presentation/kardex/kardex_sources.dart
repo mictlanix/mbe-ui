@@ -28,6 +28,10 @@ String kardexSourceLabel(AppLocalizations l10n, int type) => switch (type) {
 /// or the user lacks the read right that screen's route is gated on, so a
 /// link never leads to a redirect (FR-011, research R5).
 ///
+/// A sales order (type 1) isn't resolved here: a register sale opens in the
+/// register and anything else in Pedidos, which takes fetching the order, so
+/// the screen asks `orderLinkTargetProvider` for it ([isKardexSalesOrder]).
+///
 /// The sales paths are written out rather than imported, so inventory does
 /// not depend on the sales presentation layer; each matches its route in
 /// `app_router.dart`.
@@ -37,8 +41,6 @@ String? kardexDocumentRoute(
 ) {
   if (ref == null) return null;
   final (object, path) = switch (ref.type) {
-    // SalesOrders (7): the back-office order workspace, `/sales/orders/:orderId`.
-    1 => (SystemObject.salesOrders, '/sales/orders'),
     // CustomerRefunds (22): `/sales/refunds/:refundId`.
     2 => (SystemObject.customerRefunds, '/sales/refunds'),
     // InventoryIssues (16).
@@ -53,9 +55,14 @@ String? kardexDocumentRoute(
     // DeliveryOrders (71): `/sales/delivery-orders/:deliveryOrderId`. Type
     // 13, a counter delivery, resolves to the delivery order.
     13 => (SystemObject.deliveryOrders, '/sales/delivery-orders'),
-    // 6 (purchase order), 10 (itinerary) and any other: no screen.
+    // 1 (sales order): see [isKardexSalesOrder]. 6 (purchase order), 10
+    // (itinerary) and any other: no screen.
     _ => (null, null),
   };
   if (object == null || !access.can(object, AccessRight.read)) return null;
   return '$path/${ref.id}';
 }
+
+/// Whether a movement's document is a sales order, whose destination comes
+/// from `orderLinkTargetProvider` rather than [kardexDocumentRoute] (#344).
+bool isKardexSalesOrder(KardexDocumentRef? ref) => ref?.type == 1;

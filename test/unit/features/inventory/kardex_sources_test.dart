@@ -58,7 +58,6 @@ void main() {
   });
 
   const linked = {
-    1: (SystemObject.salesOrders, '/sales/orders/57'),
     2: (SystemObject.customerRefunds, '/sales/refunds/57'),
     3: (SystemObject.inventoryIssues, '/inventory/issues/57'),
     4: (SystemObject.inventoryReceipts, '/inventory/receipts/57'),
@@ -79,6 +78,19 @@ void main() {
       expect(kardexDocumentRoute(_ref(type), _access(others)), isNull);
     });
   }
+
+  test('a sales order (type 1) is left to orderLinkTargetProvider (#344)', () {
+    final everything = _access([
+      SystemObject.salesOrders,
+      SystemObject.pos,
+      for (final (o, _) in linked.values) o,
+    ]);
+
+    expect(kardexDocumentRoute(_ref(1), everything), isNull);
+    expect(isKardexSalesOrder(_ref(1)), isTrue);
+    expect(isKardexSalesOrder(_ref(13)), isFalse);
+    expect(isKardexSalesOrder(null), isFalse);
+  });
 
   test('types 6, 10 and an unknown type never link, nor does a missing '
       'document', () {
