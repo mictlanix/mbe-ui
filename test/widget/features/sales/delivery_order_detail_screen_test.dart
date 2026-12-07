@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -325,6 +326,9 @@ void main() {
                 ]
               : throw const AppError.server(statusCode: 403),
         ),
+        // A warehouse outside the facility's list is looked up by id (#332);
+        // none is known here, so it reads "#id".
+        warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
       ],
     );
     addTearDown(container.dispose);

@@ -7,6 +7,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -292,6 +293,25 @@ void main() {
       expect(key('refund_needs_confirmer_hint'), findsNothing);
       expect(key('refund_confirm_button'), findsNothing);
       expect(find.text('Almacén Central'), findsOneWidget);
+    });
+
+    testWidgets('a line from another facility\'s warehouse shows its name '
+        '(#332)', (tester) async {
+      stubGet(
+        testRefund(lines: [testRefundLine(quantity: '2', warehouseId: 8)]),
+      );
+      await pumpDetail(
+        tester,
+        access: _access(update: false, confirm: false),
+        extraOverrides: [
+          warehouseDisplayNameProvider.overrideWith(
+            (ref, id) async => id == 8 ? 'Concreto 1' : null,
+          ),
+        ],
+      );
+
+      expect(find.text('Concreto 1'), findsOneWidget);
+      expect(find.text('#8'), findsNothing);
     });
 
     testWidgets('no cash session: the banner shows and nothing is sent', (

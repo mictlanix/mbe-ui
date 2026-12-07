@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -647,10 +648,14 @@ class _WarehouseCell extends ConsumerWidget {
       data: (list) {
         String name = l10n.refundNoValue;
         if (warehouseId != null) {
-          name = '#$warehouseId';
-          for (final w in list) {
-            if (w.warehouseId == warehouseId) name = w.name;
-          }
+          name =
+              list
+                  .where((w) => w.warehouseId == warehouseId)
+                  .firstOrNull
+                  ?.name ??
+              // A line can come from another facility's stock (#332).
+              ref.watch(warehouseDisplayNameProvider(warehouseId!)).value ??
+              '#$warehouseId';
         }
         final text = Text(name, overflow: TextOverflow.ellipsis);
         if (onTap == null) return text;
