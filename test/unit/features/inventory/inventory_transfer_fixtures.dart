@@ -51,10 +51,11 @@ InventoryTransferLine aTransferLine({
   String quantity = '8',
   String received = '0',
   String outstanding = '0',
+  String productCode = 'A-100',
 }) => InventoryTransferLine(
   id: id,
   productId: productId,
-  productCode: 'A-100',
+  productCode: productCode,
   productName: 'Tornillo 1/4 caja',
   quantity: Decimal.parse(quantity),
   quantityReceived: Decimal.parse(received),

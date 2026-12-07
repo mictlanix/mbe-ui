@@ -1,9 +1,11 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_transfer.dart';
@@ -317,5 +319,52 @@ void main() {
         '0',
       );
     });
+  });
+
+  testWidgets('at the largest text size, every product code reads whole '
+      '(#337)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        TextSizeLevel.extraLarge.factor;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const codes = ['0425039406340', '0147084008590PZ'];
+    await h.pumpTransfer(
+      tester,
+      aTransfer(
+        serial: 77,
+        status: InventoryTransferStatus.inTransit,
+        lines: [
+          aTransferLine(outstanding: '3', productCode: codes[0]),
+          aTransferLine(
+            id: 901,
+            productId: 8,
+            outstanding: '3',
+            productCode: codes[1],
+          ),
+        ],
+      ),
+      surface: const Size(1280, 800),
+    );
+    await tester.tap(key('inventory_transfer_receive'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final code in codes) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.descendant(
+            of: find.byType(Dialog),
+            matching: find.text(code),
+          ),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        paragraph.size.width,
+        greaterThanOrEqualTo(
+          paragraph.getMaxIntrinsicWidth(double.infinity) - 1,
+        ),
+        reason: '"$code" is cut',
+      );
+    }
   });
 }

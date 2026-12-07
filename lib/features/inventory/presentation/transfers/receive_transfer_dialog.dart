@@ -177,7 +177,14 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
             columns: [
               DataTableColumn.text(
                 label: l10n.inventoryTransferLineColCode,
-                size: ColumnSize.S,
+                // The code is what the receiver checks against the goods, so
+                // it is sized to the longest one and never cut (#337); the
+                // product name gives way instead.
+                fixedWidth: textColumnWidth(context, [
+                  l10n.inventoryTransferLineColCode,
+                  for (final line in _lines)
+                    line.productCode ?? emptyValuePlaceholder,
+                ]),
                 text: (line) => line.productCode ?? emptyValuePlaceholder,
               ),
               DataTableColumn.text(
