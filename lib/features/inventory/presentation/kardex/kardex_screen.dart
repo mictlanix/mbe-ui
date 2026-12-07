@@ -32,6 +32,8 @@ import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dar
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_warehouse_options.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
 
 const kardexPath = '/inventory/kardex';
 
@@ -313,7 +315,11 @@ class _KardexBody extends ConsumerWidget {
     final page = math.min(pageIndex, lastPage);
     final rows = movements.skip(page * _pageSize).take(_pageSize).toList();
 
-    String? route(KardexMovement m) => kardexDocumentRoute(m.document, access);
+    // A sales order's destination is fetched; its cell watches it, so by the
+    // time a row can be tapped it's here.
+    String? route(KardexMovement m) => isKardexSalesOrder(m.document)
+        ? ref.read(orderLinkTargetProvider(m.document!.id)).value
+        : kardexDocumentRoute(m.document, access);
 
     final linkStyle = TextStyle(
       color: theme.colorScheme.primary,
@@ -383,7 +389,13 @@ class _KardexBody extends ConsumerWidget {
                     DataTableColumn(
                       label: l10n.inventoryKardexColumnDocument,
                       size: ColumnSize.S,
-                      cellBuilder: (context, m) => route(m) == null
+                      cellBuilder: (context, m) =>
+                          isKardexSalesOrder(m.document)
+                          ? _SalesOrderDocumentCell(
+                              movement: m,
+                              linkStyle: linkStyle,
+                            )
+                          : route(m) == null
                           ? Text(_documentLabel(m))
                           : Text(
                               _documentLabel(m),
@@ -413,6 +425,33 @@ class _KardexBody extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// A sales order's folio: a link once `orderLinkTargetProvider` finds where
+/// the user can open it (the register for a register sale, else Pedidos),
+/// plain text otherwise (#344).
+class _SalesOrderDocumentCell extends ConsumerWidget {
+  const _SalesOrderDocumentCell({
+    required this.movement,
+    required this.linkStyle,
+  });
+
+  final KardexMovement movement;
+  final TextStyle linkStyle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final target = ref
+        .watch(orderLinkTargetProvider(movement.document!.id))
+        .value;
+    return target == null
+        ? Text(_documentLabel(movement))
+        : Text(
+            _documentLabel(movement),
+            key: Key('kardex_doc_${movement.id}'),
+            style: linkStyle,
+          );
   }
 }
 

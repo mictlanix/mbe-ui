@@ -63,6 +63,7 @@ import 'package:mbe_ui/features/inventory/presentation/transfers/in_transit_scre
 import 'package:mbe_ui/features/inventory/presentation/transfers/inventory_transfer_detail_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/transfers/inventory_transfers_list_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart';
 
 class MockInventoryReceiptRepository extends Mock
     implements InventoryReceiptRepository {}
@@ -175,6 +176,11 @@ class InventoryHarness {
   final facilities = MockFacilityRepository();
   final products = MockProductRepository();
   final pointSales = MockPointSaleRepository();
+
+  /// Where each sales order opens, by id, standing in for
+  /// `orderLinkTargetProvider` (it fetches the order to learn its origin).
+  /// A missing id reads as no destination.
+  final orderLinks = <int, String>{};
 
   /// Every `list` call, oldest first.
   final requests = <ReceiptListRequest>[];
@@ -787,6 +793,7 @@ class InventoryHarness {
         employeeDisplayNameProvider.overrideWith(
           (ref, id) async => namesFail ? null : 'Empleado $id',
         ),
+        orderLinkTargetProvider.overrideWith((ref, id) async => orderLinks[id]),
       ],
     );
     addTearDown(container.dispose);
@@ -868,6 +875,7 @@ class InventoryHarness {
         // Kardex tests only check where a row goes.
         for (final path in const [
           '/sales/orders',
+          '/sales/pos',
           '/sales/refunds',
           '/sales/delivery-orders',
         ])

@@ -503,6 +503,7 @@ void main() {
         tester,
       ) async {
         h.serveKardex(aKardex(movements: linked));
+        h.orderLinks[88] = '/sales/orders/88';
         final router = await h.pumpKardex(
           tester,
           who: readerOf(readsAll),
@@ -521,6 +522,40 @@ void main() {
         expect(router.state.uri.path, path);
       });
     }
+
+    // #344: a register sale opens in the register, not in Pedidos' dead end.
+    testWidgets('a Pedido row from a register sale opens the register', (
+      tester,
+    ) async {
+      h.serveKardex(aKardex(movements: linked));
+      h.orderLinks[88] = '/sales/pos/88';
+      final router = await h.pumpKardex(
+        tester,
+        who: readerOf(readsAll),
+        location: ready,
+      );
+
+      await tester.tap(key('kardex_doc_3'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/sales/pos/88');
+    });
+
+    testWidgets('a Pedido row with no destination for the user is plain and '
+        'does nothing', (tester) async {
+      h.serveKardex(aKardex(movements: linked));
+      final router = await h.pumpKardex(
+        tester,
+        who: readerOf(readsAll),
+        location: ready,
+      );
+
+      expect(key('kardex_doc_3'), findsNothing);
+      await tester.tap(inTable('1023'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, kardexPath);
+    });
 
     testWidgets('without the read right the row is plain and does nothing', (
       tester,
