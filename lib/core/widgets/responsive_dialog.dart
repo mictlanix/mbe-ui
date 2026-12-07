@@ -163,7 +163,10 @@ class ResponsiveDialog extends StatelessWidget {
                     title,
                     key: const Key('responsive_dialog_title'),
                     style: theme.textTheme.titleLarge,
-                    maxLines: 1,
+                    // Two lines before the ellipsis: a title often ends in
+                    // the record's folio, which one line cut off on a phone
+                    // at a large text size (#330).
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

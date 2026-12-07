@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +28,7 @@ Future<void> _open(
   bool busy = false,
   VoidCallback? onPrimary,
   bool withSecondary = true,
+  String title = 'Send quote',
 }) async {
   await pumpGoldenScenario(
     tester,
@@ -35,7 +37,7 @@ Future<void> _open(
         onPressed: () => showResponsiveDialog<void>(
           context,
           builder: (_) => ResponsiveDialog(
-            title: 'Send quote',
+            title: title,
             body: const Text('Dialog body'),
             dismissible: dismissible,
             primaryAction: ResponsiveDialogAction(
@@ -90,6 +92,30 @@ void main() {
   });
 
   group('compact surface', () {
+    testWidgets('a long title wraps to a second line instead of cutting the '
+        'folio at its end, at the largest text size (#330)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const title = '¿Aprobar orden de entrega 12005?';
+      await _open(tester, width: 360, title: title);
+
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find
+            .descendant(
+              of: find.byKey(const Key('responsive_dialog_title')),
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      // It needed the second line: one line would have cut it.
+      expect(
+        paragraph.size.height,
+        greaterThan(paragraph.getMinIntrinsicHeight(double.infinity) * 1.5),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders full screen with the primary action in the top bar', (
       tester,
     ) async {

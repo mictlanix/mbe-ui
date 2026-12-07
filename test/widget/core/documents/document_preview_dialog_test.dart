@@ -349,6 +349,27 @@ void main() {
   });
 
   group('the dialog surface (FR-010)', () {
+    testWidgets('on a phone, a long title takes two lines instead of '
+        'cutting the folio at its end (#330)', (tester) async {
+      await openPreview(
+        tester,
+        surface: _compact,
+        document: const DocumentRef(
+          kind: DocumentKind.saleTicket,
+          recordId: 12025,
+          title: 'Orden de entrega 12025 · ZUMPANGO 1',
+        ),
+      );
+
+      expect(tester.widget<Text>(title).maxLines, 2);
+    });
+
+    testWidgets('on a wide screen the title stays on one line', (tester) async {
+      await openPreview(tester);
+
+      expect(tester.widget<Text>(title).maxLines, 1);
+    });
+
     testWidgets('is a constrained dialog on the expanded tier', (tester) async {
       await openPreview(tester);
 
