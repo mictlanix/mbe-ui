@@ -13581,11 +13581,11 @@ abstract class AppLocalizations {
   /// **'Cancel issue'**
   String get inventoryIssueCancelTitle;
 
-  /// spec 068: cancel prompt body for a draft
+  /// spec 068: cancel prompt body for a draft (#338)
   ///
   /// In en, this message translates to:
-  /// **'Cancel the draft'**
-  String get inventoryIssueCancelDraftBody;
+  /// **'Cancelling the draft takes no stock out of {warehouse}.'**
+  String inventoryIssueCancelDraftBody(String warehouse);
 
   /// spec 068: cancel prompt body for a confirmed issue
   ///
@@ -14161,10 +14161,10 @@ abstract class AppLocalizations {
   /// **'Cancel transfer'**
   String get inventoryTransferCancelTitle;
 
-  /// spec 069: cancel prompt body for a draft
+  /// spec 069: cancel prompt body for a draft (#338)
   ///
   /// In en, this message translates to:
-  /// **'Cancel the draft'**
+  /// **'Cancelling the draft moves no stock.'**
   String get inventoryTransferCancelDraftBody;
 
   /// spec 069: cancel prompt body for a dispatched transfer with nothing received

@@ -190,14 +190,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('a draft reads "Cancelar el borrador"', (tester) async {
+    testWidgets('a draft says no stock is taken out of its warehouse (#338)', (
+      tester,
+    ) async {
       await open(tester, anIssue());
 
       expect(
         tester.widget<Text>(key('inventory_issue_cancel_body')).data,
-        l10n.inventoryIssueCancelDraftBody,
+        'Cancelar el borrador no retira existencias de Almacén 3.',
       );
-      expect(l10n.inventoryIssueCancelDraftBody, 'Cancelar el borrador');
     });
 
     testWidgets('a completed issue names the folio and the warehouse and '

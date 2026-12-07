@@ -371,7 +371,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
       dismissible: !_busy,
       body: Text(
         issue.isDraft
-            ? l10n.inventoryIssueCancelDraftBody
+            ? l10n.inventoryIssueCancelDraftBody(warehouse)
             : l10n.inventoryIssueCancelCompletedBody(
                 '${issue.serial ?? issue.id}',
                 warehouse,
