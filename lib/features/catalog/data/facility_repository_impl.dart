@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart'
     hide EntityStatus, FacilityType;
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/domain/facility_type.dart' as domain;
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -29,6 +30,8 @@ final facilityDisplayNameProvider = FutureProvider.family<String?, int>((
   ref,
   facilityId,
 ) async {
+  // A new sign-in starts a fresh cache (#339).
+  ref.watch(sessionKeyProvider);
   try {
     final facility = await ref
         .watch(facilityRepositoryProvider)

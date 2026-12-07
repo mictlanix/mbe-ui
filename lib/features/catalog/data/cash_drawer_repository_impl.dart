@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' hide EntityStatus;
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
@@ -23,6 +24,8 @@ final cashDrawerDisplayNameProvider = FutureProvider.family<String?, int>((
   ref,
   cashDrawerId,
 ) async {
+  // A new sign-in starts a fresh cache (#339).
+  ref.watch(sessionKeyProvider);
   try {
     final drawer = await ref
         .watch(cashDrawerRepositoryProvider)
