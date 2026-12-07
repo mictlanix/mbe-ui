@@ -140,6 +140,28 @@ double statusColumnWidth(BuildContext context, Iterable<String> labels) =>
     _columnSpacing / 2 +
     _horizontalMargin;
 
+/// The [DataTableColumn.fixedWidth] of a column of short identifiers that
+/// must not be cut (a product code the user checks against the goods): the
+/// widest of [texts] in the table's cell font plus the cell's padding
+/// (constitution §VI, #337). Measured at the normal text size; the table
+/// scales it.
+double textColumnWidth(BuildContext context, Iterable<String> texts) {
+  final theme = Theme.of(context);
+  final style =
+      theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium;
+  var widest = 0.0;
+  for (final text in texts) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    if (painter.width > widest) widest = painter.width;
+    painter.dispose();
+  }
+  return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
+}
+
 /// Shared sortable/paginated data table for list screens (constitution
 /// §VI — shared data tables MUST live in `core/widgets/`, not be
 /// reimplemented per module). Backed by `data_table_2`: renders a plain
