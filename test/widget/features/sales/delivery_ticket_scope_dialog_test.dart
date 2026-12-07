@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_ticket_scope_dialog.dart';
@@ -43,6 +44,7 @@ void main() {
     bool namesReadable = true,
     Size surface = const Size(1400, 1000),
     List<int> ids = const [3, 5],
+    Map<int, String> otherFacilities = const {},
   }) async {
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 1;
@@ -57,6 +59,10 @@ void main() {
             (ref, facilityId) async => namesReadable
                 ? warehouses
                 : throw const AppError.server(statusCode: 403),
+          ),
+          // A warehouse outside the order's facility, looked up by id.
+          warehouseDisplayNameProvider.overrideWith(
+            (ref, id) async => otherFacilities[id],
           ),
         ],
         child: MaterialApp(
@@ -134,6 +140,27 @@ void main() {
 
     expect(find.text('#3'), findsOneWidget);
     expect(find.text('#5'), findsOneWidget);
+  });
+
+  testWidgets('a warehouse from another facility shows its name and '
+      'resolves to it (#332)', (tester) async {
+    final run = await pump(
+      tester,
+      ids: const [3, 8],
+      otherFacilities: const {8: 'Concreto 1'},
+    );
+
+    expect(find.text('Bodega 1'), findsOneWidget);
+    expect(find.text('Concreto 1'), findsOneWidget);
+    expect(find.text('#8'), findsNothing);
+
+    await tester.tap(key('delivery_ticket_scope_8'));
+    await tester.pump();
+    await tester.tap(key('delivery_ticket_scope_confirm'));
+    await tester.pumpAndSettle();
+
+    expect(run.results.single!.warehouseId, 8);
+    expect(run.results.single!.warehouseName, 'Concreto 1');
   });
 
   testWidgets('confirming with nothing picked resolves to every line', (

@@ -122,6 +122,8 @@ class DeliveryOrderEmployeeName extends ConsumerWidget {
 
 /// A line's dispatch warehouse, from the order facility's warehouses
 /// (Warehouses read), as `_WarehouseCell` in `refund_detail_screen.dart`.
+/// A line can come from another facility's stock, so a warehouse missing
+/// from that list is looked up by id (#332).
 class DeliveryOrderWarehouseName extends ConsumerWidget {
   const DeliveryOrderWarehouseName({
     super.key,
@@ -140,7 +142,10 @@ class DeliveryOrderWarehouseName extends ConsumerWidget {
     final name = warehouses.when(
       data: (list) =>
           list.where((w) => w.warehouseId == warehouseId).firstOrNull?.name ??
-          '#$warehouseId',
+          _resolved(
+            ref.watch(warehouseDisplayNameProvider(warehouseId)),
+            warehouseId,
+          ),
       loading: () => '…',
       error: (_, _) => '#$warehouseId',
     );

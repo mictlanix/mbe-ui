@@ -12,6 +12,8 @@ import 'package:mbe_ui/features/catalog/domain/entities/address_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer.dart';
 import 'package:mbe_ui/features/sales/domain/entities/destination.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/sale_customer_controller.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
+import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_order_name_cells.dart';
 
 Customer _customer(int id) => Customer(
@@ -106,6 +108,71 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('#3'), findsOneWidget);
+    });
+  });
+
+  group('DeliveryOrderWarehouseName', () {
+    final facilityWarehouses = facilityWarehousesControllerProvider
+        .overrideWith(
+          (ref, facilityId) async => const [
+            Warehouse(
+              warehouseId: 3,
+              facilityId: 51,
+              facilityName: 'Zumpango',
+              code: 'Z1',
+              name: 'Zumpango 1',
+              status: EntityStatus.active,
+            ),
+          ],
+        );
+
+    testWidgets("names a warehouse of the order's facility", (tester) async {
+      await pump(
+        tester,
+        const DeliveryOrderWarehouseName(facilityId: 51, warehouseId: 3),
+        [
+          facilityWarehouses,
+          warehouseDisplayNameProvider.overrideWith(
+            (ref, id) async => fail('warehouse $id looked up'),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Zumpango 1'), findsOneWidget);
+    });
+
+    testWidgets("names another facility's warehouse by id (#332)", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const DeliveryOrderWarehouseName(facilityId: 51, warehouseId: 8),
+        [
+          facilityWarehouses,
+          warehouseDisplayNameProvider.overrideWith(
+            (ref, id) async => id == 8 ? 'Concreto 1' : null,
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Concreto 1'), findsOneWidget);
+      expect(find.text('#8'), findsNothing);
+    });
+
+    testWidgets('falls back to #id when neither lookup has it', (tester) async {
+      await pump(
+        tester,
+        const DeliveryOrderWarehouseName(facilityId: 51, warehouseId: 8),
+        [
+          facilityWarehouses,
+          warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('#8'), findsOneWidget);
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_order_name_cells.dart';
@@ -76,6 +77,8 @@ class _DeliveryTicketScopeDialogState
             ?.where((w) => w.warehouseId == warehouseId)
             .firstOrNull
             ?.name ??
+        // Another facility's warehouse (#332), already fetched by its option.
+        ref.read(warehouseDisplayNameProvider(warehouseId)).value ??
         '#$warehouseId';
   }
 
