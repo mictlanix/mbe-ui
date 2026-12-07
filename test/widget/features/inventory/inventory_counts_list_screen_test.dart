@@ -46,8 +46,8 @@ void main() {
     aCountSummary(id: 414, status: InventoryDocumentStatus.cancelled),
   ];
 
-  testWidgets('a row per count: a draft and a cancelled count read '
-      '"Borrador #id", a confirmed one its folio, with names and a chip', (
+  testWidgets('a row per count: a draft reads "Borrador #id", a cancelled '
+      'one "#id" (#334), a confirmed one its folio, with names and a chip', (
     tester,
   ) async {
     h.serveCounts(rows);
@@ -64,7 +64,8 @@ void main() {
       expect(find.text(header), findsWidgets, reason: header);
     }
     expect(find.text(l10n.inventoryCountDraftFolio('412')), findsOneWidget);
-    expect(find.text(l10n.inventoryCountDraftFolio('414')), findsOneWidget);
+    expect(find.text('#414'), findsOneWidget);
+    expect(find.text(l10n.inventoryCountDraftFolio('414')), findsNothing);
     expect(find.text('77'), findsOneWidget);
     // Summaries carry ids only: the names come from the id lookup.
     expect(find.text('Almacén 3'), findsNWidgets(3));

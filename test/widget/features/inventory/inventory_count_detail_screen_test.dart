@@ -210,15 +210,14 @@ void main() {
     expect(key('inventory_count_line_edit_1200'), findsNothing);
   });
 
-  testWidgets('a cancelled count keeps the draft title and has no actions', (
-    tester,
-  ) async {
+  testWidgets('a cancelled count is titled by its id, without "Borrador" '
+      '(#334), and has no actions', (tester) async {
     await h.pumpCount(
       tester,
       aCount(status: InventoryDocumentStatus.cancelled),
     );
 
-    expect(title(tester), l10n.inventoryCountTitleDraft('412'));
+    expect(title(tester), l10n.inventoryCountTitleUnnumbered('412'));
     expect(find.text(l10n.inventoryCountStatusCancelled), findsOneWidget);
     expect(find.text(l10n.inventoryCountLineColExpected), findsNothing);
     expect(key('inventory_count_actions'), findsNothing);

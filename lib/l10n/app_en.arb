@@ -5191,6 +5191,8 @@
   "inventoryCountDraftFolio": "Draft #{id}",
   "@inventoryCountDraftFolio": {"description": "spec 070: list folio of a count with no serial", "placeholders": {"id": {"type": "String"}}},
   "inventoryCountTitleDraft": "Count · Draft #{id}",
+  "inventoryCountTitleUnnumbered": "Count · #{id}",
+  "@inventoryCountTitleUnnumbered": {"description": "detail title of a cancelled count, which never has a folio (#334)", "placeholders": {"id": {"type": "String"}}},
   "@inventoryCountTitleDraft": {"description": "spec 070: detail title of a draft", "placeholders": {"id": {"type": "String"}}},
   "inventoryCountTitle": "Count {folio}",
   "@inventoryCountTitle": {"description": "spec 070: detail title, completed", "placeholders": {"folio": {"type": "String"}}},

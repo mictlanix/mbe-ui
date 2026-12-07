@@ -2676,6 +2676,8 @@
   "inventoryCountDraftFolio": "Borrador #{id}",
   "@inventoryCountDraftFolio": {"description": "spec 070: list folio of a count with no serial", "placeholders": {"id": {"type": "String"}}},
   "inventoryCountTitleDraft": "Conteo · Borrador #{id}",
+  "inventoryCountTitleUnnumbered": "Conteo · #{id}",
+  "@inventoryCountTitleUnnumbered": {"placeholders": {"id": {"type": "String"}}},
   "@inventoryCountTitleDraft": {"description": "spec 070: detail title of a draft", "placeholders": {"id": {"type": "String"}}},
   "inventoryCountTitle": "Conteo {folio}",
   "@inventoryCountTitle": {"description": "spec 070: detail title, completed", "placeholders": {"folio": {"type": "String"}}},

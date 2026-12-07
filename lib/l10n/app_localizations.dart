@@ -14478,6 +14478,12 @@ abstract class AppLocalizations {
   /// **'Count · Draft #{id}'**
   String inventoryCountTitleDraft(String id);
 
+  /// detail title of a cancelled count, which never has a folio (#334)
+  ///
+  /// In en, this message translates to:
+  /// **'Count · #{id}'**
+  String inventoryCountTitleUnnumbered(String id);
+
   /// spec 070: detail title, completed
   ///
   /// In en, this message translates to:

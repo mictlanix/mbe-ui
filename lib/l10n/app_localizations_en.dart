@@ -8659,6 +8659,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String inventoryCountTitleUnnumbered(String id) {
+    return 'Count · #$id';
+  }
+
+  @override
   String inventoryCountTitle(String folio) {
     return 'Count $folio';
   }

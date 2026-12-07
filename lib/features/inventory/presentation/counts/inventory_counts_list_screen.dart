@@ -124,9 +124,12 @@ class InventoryCountsListScreen extends ConsumerWidget {
                   size: ColumnSize.S,
                   numeric: true,
                   cellBuilder: (context, r) => RecordIdText(
-                    r.serial == null
+                    r.serial != null
+                        ? '${r.serial}'
+                        // A cancelled count never got a folio (#334).
+                        : r.status == InventoryDocumentStatus.draft
                         ? l10n.inventoryCountDraftFolio('${r.id}')
-                        : '${r.serial}',
+                        : '#${r.id}',
                     key: Key('inventory_count_folio_${r.id}'),
                     textAlign: TextAlign.end,
                   ),
