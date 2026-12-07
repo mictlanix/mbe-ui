@@ -203,7 +203,9 @@ class _TitleBar extends StatelessWidget {
                 title,
                 key: const Key('document_preview_title'),
                 style: theme.textTheme.titleLarge,
-                maxLines: 1,
+                // Full screen on a phone, two lines keep the folio at the end
+                // of the title in view (#330).
+                maxLines: compact ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
