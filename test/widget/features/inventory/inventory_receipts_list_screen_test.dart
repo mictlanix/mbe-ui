@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -14,6 +16,20 @@ import 'inventory_harness.dart';
 /// Spec 067 US1 (T014): the Entradas de almacén list. The route gate is
 /// covered in `app_router_test.dart`.
 void main() {
+  /// The folio cell of row [id]: its text, and whether it carries the draft
+  /// marker (#337).
+  (String, bool) folioOf(WidgetTester tester, String keyPrefix, int id) {
+    final text = find.byKey(Key('${keyPrefix}_$id'));
+    final cell = find.ancestor(of: text, matching: find.byType(DocumentFolio));
+    return (
+      tester.widget<RecordIdText>(text).text,
+      find
+          .descendant(of: cell, matching: find.byIcon(Icons.edit_note))
+          .evaluate()
+          .isNotEmpty,
+    );
+  }
+
   late InventoryHarness h;
   late AppLocalizations l10n;
 
@@ -45,44 +61,44 @@ void main() {
     ),
   ];
 
-  testWidgets('a row per receipt: a draft reads "Borrador #id", a confirmed '
-      'one its folio and purchase order, with names and a chip', (
-    tester,
-  ) async {
-    h.serve(rows);
-    await h.pump(tester);
+  testWidgets(
+    'a row per receipt: a draft reads its marker and #id, a confirmed '
+    'one its folio and purchase order, with names and a chip',
+    (tester) async {
+      h.serve(rows);
+      await h.pump(tester);
 
-    for (final header in [
-      l10n.inventoryReceiptColFolio,
-      l10n.inventoryReceiptColWarehouse,
-      l10n.inventoryReceiptColFacility,
-      l10n.inventoryReceiptColPurchaseOrder,
-      l10n.inventoryReceiptColStatus,
-      l10n.inventoryReceiptColCreator,
-      l10n.inventoryReceiptColDate,
-    ]) {
-      expect(find.text(header), findsWidgets, reason: header);
-    }
-    expect(find.text(l10n.inventoryDocumentDraftFolio('318')), findsOneWidget);
-    expect(find.text('1043'), findsOneWidget);
-    expect(find.text('5512'), findsOneWidget);
-    expect(find.text('Almacén 3'), findsNWidgets(2));
-    expect(find.text('Sucursal 2'), findsNWidgets(2));
-    expect(find.text('Empleado 5'), findsNWidgets(2));
-    expect(find.text(l10n.inventoryDocumentStatusDraft), findsOneWidget);
-    expect(find.text(l10n.inventoryDocumentStatusCompleted), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      for (final header in [
+        l10n.inventoryReceiptColFolio,
+        l10n.inventoryReceiptColWarehouse,
+        l10n.inventoryReceiptColFacility,
+        l10n.inventoryReceiptColPurchaseOrder,
+        l10n.inventoryReceiptColStatus,
+        l10n.inventoryReceiptColCreator,
+        l10n.inventoryReceiptColDate,
+      ]) {
+        expect(find.text(header), findsWidgets, reason: header);
+      }
+      expect(folioOf(tester, 'inventory_receipt_folio', 318), ('#318', true));
+      expect(find.text('1043'), findsOneWidget);
+      expect(find.text('5512'), findsOneWidget);
+      expect(find.text('Almacén 3'), findsNWidgets(2));
+      expect(find.text('Sucursal 2'), findsNWidgets(2));
+      expect(find.text('Empleado 5'), findsNWidgets(2));
+      expect(find.text(l10n.inventoryDocumentStatusDraft), findsOneWidget);
+      expect(find.text(l10n.inventoryDocumentStatusCompleted), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('a draft cancelled before it got a folio reads "#id", not '
-      '"Borrador #id" (#334)', (tester) async {
+      'the draft marker (#334, #337)', (tester) async {
     h.serve([
       aReceiptSummary(id: 330, status: InventoryDocumentStatus.cancelled),
     ]);
     await h.pump(tester);
 
-    expect(find.text('#330'), findsOneWidget);
-    expect(find.text(l10n.inventoryDocumentDraftFolio('330')), findsNothing);
+    expect(folioOf(tester, 'inventory_receipt_folio', 330), ('#330', false));
   });
 
   testWidgets('rows carry no icons (§VI document reading)', (tester) async {

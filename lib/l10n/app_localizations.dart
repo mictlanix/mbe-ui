@@ -12838,17 +12838,17 @@ abstract class AppLocalizations {
   /// **'Receipt · #{id}'**
   String inventoryReceiptTitleUnnumbered(String id);
 
-  /// spec 067: list folio of a draft
-  ///
-  /// In en, this message translates to:
-  /// **'Draft #{id}'**
-  String inventoryDocumentDraftFolio(String id);
-
   /// spec 067: status label
   ///
   /// In en, this message translates to:
   /// **'Draft'**
   String get inventoryDocumentStatusDraft;
+
+  /// tooltip and screen-reader label of the draft icon before a draft's #id in list Folio columns (#337)
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get documentDraftMarker;
 
   /// spec 067: status label
   ///

@@ -7751,12 +7751,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String inventoryDocumentDraftFolio(String id) {
-    return 'Borrador #$id';
-  }
+  String get inventoryDocumentStatusDraft => 'Borrador';
 
   @override
-  String get inventoryDocumentStatusDraft => 'Borrador';
+  String get documentDraftMarker => 'Borrador';
 
   @override
   String get inventoryDocumentStatusCompleted => 'Confirmada';

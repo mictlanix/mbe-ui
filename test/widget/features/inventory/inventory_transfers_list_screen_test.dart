@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -15,6 +17,20 @@ import 'inventory_harness.dart';
 /// Spec 069 US1 (T015): the Traspasos list. The route gate is
 /// covered in `app_router_test.dart`.
 void main() {
+  /// The folio cell of row [id]: its text, and whether it carries the draft
+  /// marker (#337).
+  (String, bool) folioOf(WidgetTester tester, String keyPrefix, int id) {
+    final text = find.byKey(Key('${keyPrefix}_$id'));
+    final cell = find.ancestor(of: text, matching: find.byType(DocumentFolio));
+    return (
+      tester.widget<RecordIdText>(text).text,
+      find
+          .descendant(of: cell, matching: find.byIcon(Icons.edit_note))
+          .evaluate()
+          .isNotEmpty,
+    );
+  }
+
   late InventoryHarness h;
   late AppLocalizations l10n;
 
@@ -51,47 +67,49 @@ void main() {
     aTransferSummary(id: 322, status: InventoryTransferStatus.cancelled),
   ];
 
-  testWidgets('a row per transfer: a draft reads "Borrador #id", a dispatched '
-      'one its folio, with both warehouses and a chip', (tester) async {
-    h.serveTransfers(rows);
-    await h.pumpTransfers(tester);
+  testWidgets(
+    'a row per transfer: a draft reads its marker and #id, a dispatched '
+    'one its folio, with both warehouses and a chip',
+    (tester) async {
+      h.serveTransfers(rows);
+      await h.pumpTransfers(tester);
 
-    for (final header in [
-      l10n.inventoryTransferColFolio,
-      l10n.inventoryTransferColSource,
-      l10n.inventoryTransferColDestination,
-      l10n.inventoryTransferColFacility,
-      l10n.inventoryTransferColStatus,
-      l10n.inventoryTransferColCreator,
-      l10n.inventoryTransferColDate,
-    ]) {
-      expect(find.text(header), findsWidgets, reason: header);
-    }
-    expect(find.text(l10n.inventoryDocumentDraftFolio('412')), findsOneWidget);
-    // Cancelled before dispatch: no folio, and not a draft (#334).
-    expect(find.text('#322'), findsOneWidget);
-    expect(find.text(l10n.inventoryDocumentDraftFolio('322')), findsNothing);
-    expect(find.text('1043'), findsOneWidget);
-    expect(find.text('1044'), findsOneWidget);
-    // The draft shows no folio: its id appears only as "Borrador #id".
-    expect(find.text('412'), findsNothing);
-    expect(find.text('Almacén 3'), findsNWidgets(4));
-    expect(find.text('Almacén 4'), findsNWidgets(4));
-    expect(find.text('Sucursal 2'), findsNWidgets(4));
-    expect(find.text('Empleado 5'), findsNWidgets(4));
-    expect(find.text(l10n.inventoryTransferStatusDraft), findsOneWidget);
-    // The En tránsito button shares the status's label.
-    expect(
-      find.descendant(
-        of: find.byType(InventoryTransferStatusChip),
-        matching: find.text(l10n.inventoryTransferStatusInTransit),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text(l10n.inventoryTransferStatusReceived), findsOneWidget);
-    expect(find.text(l10n.inventoryTransferStatusCancelled), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      for (final header in [
+        l10n.inventoryTransferColFolio,
+        l10n.inventoryTransferColSource,
+        l10n.inventoryTransferColDestination,
+        l10n.inventoryTransferColFacility,
+        l10n.inventoryTransferColStatus,
+        l10n.inventoryTransferColCreator,
+        l10n.inventoryTransferColDate,
+      ]) {
+        expect(find.text(header), findsWidgets, reason: header);
+      }
+      expect(folioOf(tester, 'inventory_transfer_folio', 412), ('#412', true));
+      // Cancelled before dispatch: no folio, and not a draft (#334).
+      expect(folioOf(tester, 'inventory_transfer_folio', 322), ('#322', false));
+      expect(find.text('1043'), findsOneWidget);
+      expect(find.text('1044'), findsOneWidget);
+      // The draft shows no folio: its id appears only as "#id".
+      expect(find.text('412'), findsNothing);
+      expect(find.text('Almacén 3'), findsNWidgets(4));
+      expect(find.text('Almacén 4'), findsNWidgets(4));
+      expect(find.text('Sucursal 2'), findsNWidgets(4));
+      expect(find.text('Empleado 5'), findsNWidgets(4));
+      expect(find.text(l10n.inventoryTransferStatusDraft), findsOneWidget);
+      // The En tránsito button shares the status's label.
+      expect(
+        find.descendant(
+          of: find.byType(InventoryTransferStatusChip),
+          matching: find.text(l10n.inventoryTransferStatusInTransit),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.inventoryTransferStatusReceived), findsOneWidget);
+      expect(find.text(l10n.inventoryTransferStatusCancelled), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('rows carry no icons (§VI document reading)', (tester) async {
     h.serveTransfers(rows);
