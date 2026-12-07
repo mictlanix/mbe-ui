@@ -8,7 +8,7 @@ import 'package:built_value/json_object.dart';
 import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
-import 'package:built_value/json_object.dart';
+import 'dart:typed_data';
 import 'package:mbe_api_client/src/api_util.dart';
 import 'package:mbe_api_client/src/model/accounts_summary_response.dart';
 import 'package:mbe_api_client/src/model/party_detail.dart';
@@ -363,9 +363,9 @@ class AccountsReceivableApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [JsonObject] as data
+  /// Returns a [Future] containing a [Response] with a [Uint8List] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<JsonObject>>
+  Future<Response<Uint8List>>
   printStatementApiV1AccountsReceivableCustomerIdStatementGet({
     required int customerId,
     CancelToken? cancelToken,
@@ -388,6 +388,7 @@ class AccountsReceivableApi {
         );
     final _options = Options(
       method: r'GET',
+      responseType: ResponseType.bytes,
       headers: <String, dynamic>{...?headers},
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
@@ -406,17 +407,11 @@ class AccountsReceivableApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    JsonObject? _responseData;
+    Uint8List? _responseData;
 
     try {
       final rawResponse = _response.data;
-      _responseData = rawResponse == null
-          ? null
-          : _serializers.deserialize(
-                  rawResponse,
-                  specifiedType: const FullType(JsonObject),
-                )
-                as JsonObject;
+      _responseData = rawResponse == null ? null : rawResponse as Uint8List;
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -427,7 +422,7 @@ class AccountsReceivableApi {
       );
     }
 
-    return Response<JsonObject>(
+    return Response<Uint8List>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
