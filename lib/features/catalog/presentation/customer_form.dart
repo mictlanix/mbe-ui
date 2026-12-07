@@ -157,23 +157,31 @@ class CustomerFormPanelState extends ConsumerState<CustomerForm> {
       );
     }
 
+    // Close once, when the save or delete finishes: a listener fires on the
+    // change only, so a rebuild while closing can't pop the route underneath
+    // as well, or open the created record twice (#350).
+    //
     // `_snapshot` is still null while an edit form has not finished loading:
     // the controller's state may then be the previous form's leftover (the
     // create form this one replaced, FR-007a), so its `saved` is not ours.
-    if (_snapshot != null && (formState.saved || formState.deleted)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final createdId = formState.customerId;
-        if (formState.saved &&
-            !_isEdit &&
-            createdId != null &&
-            widget.onCreated != null) {
-          widget.onCreated!(createdId);
-        } else {
-          Navigator.of(context).pop();
-        }
-      });
-    }
+    ref.listen(customerFormControllerProvider(widget.customerId), (
+      previous,
+      next,
+    ) {
+      final closing = next.saved || next.deleted;
+      final wasClosing =
+          previous != null && (previous.saved || previous.deleted);
+      if (_snapshot == null || !closing || wasClosing) return;
+      final createdId = next.customerId;
+      if (next.saved &&
+          !_isEdit &&
+          createdId != null &&
+          widget.onCreated != null) {
+        widget.onCreated!(createdId);
+      } else {
+        Navigator.of(context).pop();
+      }
+    });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
     final canSave = !readOnly && (_isEdit ? canUpdate : canCreate);

@@ -91,11 +91,14 @@ class PriceListFormPanelState extends ConsumerState<PriceListForm> {
       );
     }
 
-    if (formState.saved) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop();
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(priceListFormControllerProvider, (previous, next) {
+      final closing = next.saved;
+      final wasClosing = previous != null && (previous.saved);
+      if (!closing || wasClosing) return;
+      Navigator.of(context).pop();
+    });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
     final canSave = !readOnly && (_isEdit ? canUpdate : canCreate);

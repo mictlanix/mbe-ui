@@ -119,23 +119,37 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The dialog opens over a pushed page, so a second pop would close
+          // that page too and show 'home' (#350).
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                key: const Key('open'),
-                onPressed: () => showCustomerDiscountDialog(
-                  context,
-                  customerId: 1,
-                  takenProductIds: takenProductIds,
-                  existing: existing,
+                key: const Key('home'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => Scaffold(
+                      body: TextButton(
+                        key: const Key('open'),
+                        onPressed: () => showCustomerDiscountDialog(
+                          context,
+                          customerId: 1,
+                          takenProductIds: takenProductIds,
+                          existing: existing,
+                        ),
+                        child: const Text('open'),
+                      ),
+                    ),
+                  ),
                 ),
-                child: const Text('open'),
+                child: const Text('home'),
               ),
             ),
           ),
         ),
       ),
     );
+    await tester.tap(find.byKey(const Key('home')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
   }
@@ -293,6 +307,36 @@ void main() {
       ),
     ).called(1);
     expect(find.byKey(_saveButton), findsNothing);
+  });
+
+  testWidgets('a rebuild while closing after a save pops only the dialog '
+      '(#350)', (tester) async {
+    when(
+      () => customerRepository.createDiscount(
+        customerId: 1,
+        productId: 101,
+        discount: any(named: 'discount'),
+      ),
+    ).thenAnswer((_) async => _created);
+    await pumpDialog(tester);
+    await pickProduct(tester, 'Clavo para concreto');
+    await typePercent(tester, '10');
+    final percent = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(_percentField),
+        matching: find.byType(TextField),
+      ),
+    );
+
+    await tester.tap(find.byKey(_saveButton));
+    await tester.pump(); // the save answers and the dialog starts closing
+    await tester.pump(const Duration(milliseconds: 50));
+    percent.onChanged!('11'); // a state change rebuilds the closing dialog
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(_saveButton), findsNothing);
+    expect(find.byKey(const Key('open')), findsOneWidget);
   });
 
   testWidgets('a duplicate refusal shows its banner and keeps the input '

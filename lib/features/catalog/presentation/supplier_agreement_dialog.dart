@@ -46,11 +46,14 @@ class _SupplierAgreementDialog extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final current = existing;
 
-    if (state.done) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.of(context).pop();
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(provider, (previous, next) {
+      final closing = next.done;
+      final wasClosing = previous != null && (previous.done);
+      if (!closing || wasClosing) return;
+      Navigator.of(context).pop();
+    });
 
     final fieldsEnabled = !state.submitting;
 

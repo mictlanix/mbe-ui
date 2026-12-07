@@ -246,4 +246,72 @@ void main() {
       expect(key.currentState!.isDirty(), isTrue);
     });
   });
+
+  testWidgets('a rebuild while closing after a save pops only the form '
+      '(#350)', (tester) async {
+    when(
+      () => repository.create(
+        name: any(named: 'name'),
+        comment: any(named: 'comment'),
+      ),
+    ).thenAnswer((_) async => _existing);
+    // home → a page → the form, so a second pop would also close the page.
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          labelRepositoryProvider.overrideWithValue(repository),
+          accessControlProvider.overrideWithValue(_accessFor(_fullAccessUser)),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => Scaffold(
+                      body: TextButton(
+                        key: const Key('underneath'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const Scaffold(body: LabelForm()),
+                          ),
+                        ),
+                        child: const Text('underneath'),
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('home'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('underneath')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('label_name_field')), 'Nueva');
+    await tester.pump();
+    final name = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('label_name_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('save_button')));
+    await tester.pump(); // the save answers and the form starts closing
+    await tester.pump(const Duration(milliseconds: 50));
+    name.onChanged!('Nueva 2'); // a state change rebuilds the closing form
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LabelForm), findsNothing);
+    expect(find.byKey(const Key('underneath')), findsOneWidget);
+  });
 }
