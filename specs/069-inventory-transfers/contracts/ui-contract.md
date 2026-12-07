@@ -68,7 +68,7 @@ Wherever this contract says "as 068", the [issues UI contract](../../068-warehou
 | Recibir traspaso {folio} | a row per outstanding line: Código, Producto, Pendiente, Recibir (prefilled) | Recibir | research R7. Hint: "Deja en 0 lo que no llegó. Lo pendiente se puede recibir después." |
 | Despachar traspaso | "Despachar asigna un folio y retira las existencias de {origen}. Quedan en tránsito hasta que {destino} las reciba. Después ya no se puede editar." | Despachar | |
 | Cerrar pendiente | "Lo pendiente ({n} partidas) regresa a {origen} y el traspaso queda como Recibido. Si se perdió, regístralo después con una salida de almacén." | Cerrar pendiente | |
-| Cancelar traspaso | Draft: "Cancelar el borrador." Dispatched: "Cancelar el traspaso {folio} regresa a {origen} lo que está en tránsito[ y lo que {destino} ya recibió]." The bracketed part is shown only when any line has `quantityReceived > 0`. | Cancelar traspaso | |
+| Cancelar traspaso | Draft: "Cancelar el borrador no mueve existencias." (#338). Dispatched: "Cancelar el traspaso {folio} regresa a {origen} lo que está en tránsito[ y lo que {destino} ya recibió]." The bracketed part is shown only when any line has `quantityReceived > 0`. | Cancelar traspaso | |
 
 ## In-transit screen
 

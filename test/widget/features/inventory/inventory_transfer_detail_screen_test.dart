@@ -460,13 +460,16 @@ void main() {
   });
 
   group('cancel (Cancelar)', () {
-    testWidgets('a draft reads "Cancelar el borrador"', (tester) async {
+    testWidgets('a draft says no stock moves (#338)', (tester) async {
       await h.pumpTransfer(tester, aTransfer());
 
       await tester.tap(key('inventory_transfer_cancel'));
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.inventoryTransferCancelDraftBody), findsOneWidget);
+      expect(
+        find.text('Cancelar el borrador no mueve existencias.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('an in-transit transfer with nothing received names the folio '

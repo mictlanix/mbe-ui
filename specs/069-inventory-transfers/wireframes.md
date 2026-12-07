@@ -305,7 +305,7 @@ What 069 adds to 068: a second warehouse (Destino) on the list, header and dialo
 └─────────────────────────────────────────────────────────────┘
 ```
 
-- Prompts name the warehouses involved (FR-013, FR-015, FR-016). A draft's cancel prompt reads "Cancelar el borrador" and mentions no stock. A cancel with nothing received yet omits "y lo que … ya recibió".
+- Prompts name the warehouses involved (FR-013, FR-015, FR-016). A draft's cancel prompt reads "Cancelar el borrador no mueve existencias." (mictlanix/mbe-ui#338). A cancel with nothing received yet omits "y lo que … ya recibió".
 
 ---
 

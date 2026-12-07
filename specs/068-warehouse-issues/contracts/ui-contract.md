@@ -58,7 +58,7 @@ SystemObject: **InventoryIssues (16)**. Related reads: Warehouses (4) for the wa
 | Cantidad de la partida | Cantidad (> 0), prefilled | "Guardar" | `hasUnsavedChanges` |
 | Quitar partida | — | "Quitar" | — |
 | Confirmar salida | "Confirmar asigna un folio y retira las existencias de {almacén}. Después ya no se puede editar." | "Confirmar" | — |
-| Cancelar salida | Draft: "Cancelar el borrador". Completed: "Cancelar la salida {folio} regresa a {almacén} las existencias que retiró." | "Cancelar salida" | — |
+| Cancelar salida | Draft: "Cancelar el borrador no retira existencias de {almacén}." (#338). Completed: "Cancelar la salida {folio} regresa a {almacén} las existencias que retiró." | "Cancelar salida" | — |
 
 Refusals inside a dialog show in an `ErrorBanner` inside the dialog, and the dialog stays open.
 

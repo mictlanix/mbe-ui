@@ -225,7 +225,7 @@ What 068 drops from 067: the Orden de compra column and fact, the Ordenado and O
 ```
 
 - Agregar producto: the picker offers only active, stockable products. Quantity must be > 0 (FR-008, FR-011). Adding an existing product merges on the server (FR-009). The dialog does not show available stock (spec assumption).
-- Confirmar salida says the stock is taken out (FR-012). Cancelar salida says it is put back (FR-013). For a draft, the cancel prompt reads "Cancelar el borrador" and mentions no stock.
+- Confirmar salida says the stock is taken out (FR-012). Cancelar salida says it is put back (FR-013). For a draft, the cancel prompt reads "Cancelar el borrador no retira existencias de {almacén}." (mictlanix/mbe-ui#338).
 
 ---
 

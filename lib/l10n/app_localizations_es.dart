@@ -8160,7 +8160,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryIssueCancelTitle => 'Cancelar salida';
 
   @override
-  String get inventoryIssueCancelDraftBody => 'Cancelar el borrador';
+  String inventoryIssueCancelDraftBody(String warehouse) {
+    return 'Cancelar el borrador no retira existencias de $warehouse.';
+  }
 
   @override
   String inventoryIssueCancelCompletedBody(String folio, String warehouse) {
@@ -8509,7 +8511,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryTransferCancelTitle => 'Cancelar traspaso';
 
   @override
-  String get inventoryTransferCancelDraftBody => 'Cancelar el borrador';
+  String get inventoryTransferCancelDraftBody =>
+      'Cancelar el borrador no mueve existencias.';
 
   @override
   String inventoryTransferCancelDispatchedBody(String folio, String source) {
