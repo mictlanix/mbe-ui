@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -12,6 +14,20 @@ import 'purchases_harness.dart';
 /// view; US3 (T026, T028): the folio search and the filter drawer. The route
 /// gate is covered in `app_router_test.dart`.
 void main() {
+  /// The folio cell of row [id]: its text, and whether it carries the draft
+  /// marker (#337).
+  (String, bool) folioOf(WidgetTester tester, String keyPrefix, int id) {
+    final text = find.byKey(Key('${keyPrefix}_$id'));
+    final cell = find.ancestor(of: text, matching: find.byType(DocumentFolio));
+    return (
+      tester.widget<RecordIdText>(text).text,
+      find
+          .descendant(of: cell, matching: find.byIcon(Icons.edit_note))
+          .evaluate()
+          .isNotEmpty,
+    );
+  }
+
   late PurchasesHarness h;
   late AppLocalizations l10n;
 
@@ -33,35 +49,36 @@ void main() {
     aRequestSummary(id: 228, serial: 569, lineCount: 3),
   ];
 
-  testWidgets('a row per request: a never-submitted draft reads "Borrador '
-      '#id", a numbered one its folio, with names, chips and line counts', (
-    tester,
-  ) async {
-    h.serve(rows);
-    await h.pump(tester);
+  testWidgets(
+    'a row per request: a never-submitted draft reads its marker '
+    'and #id (#337), a numbered one its folio, with names, chips and line counts',
+    (tester) async {
+      h.serve(rows);
+      await h.pump(tester);
 
-    for (final header in [
-      l10n.purchaseRequestColFolio,
-      l10n.purchaseRequestColFacility,
-      l10n.purchaseRequestColWarehouse,
-      l10n.purchaseRequestColStatus,
-      l10n.purchaseRequestColCreator,
-      l10n.purchaseRequestColDate,
-      l10n.purchaseRequestColLines,
-    ]) {
-      expect(find.text(header), findsWidgets, reason: header);
-    }
-    expect(find.text(l10n.purchaseRequestDraftFolio('212')), findsOneWidget);
-    expect(find.text('571'), findsOneWidget);
-    expect(find.text('569'), findsOneWidget);
-    expect(find.text('Almacén 3'), findsNWidgets(3));
-    expect(find.text('Sucursal 2'), findsNWidgets(3));
-    expect(find.text('Empleado 5'), findsNWidgets(3));
-    expect(find.text(l10n.purchaseRequestStatusDraft), findsNWidgets(2));
-    expect(find.text(l10n.purchaseRequestStatusSubmitted), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      for (final header in [
+        l10n.purchaseRequestColFolio,
+        l10n.purchaseRequestColFacility,
+        l10n.purchaseRequestColWarehouse,
+        l10n.purchaseRequestColStatus,
+        l10n.purchaseRequestColCreator,
+        l10n.purchaseRequestColDate,
+        l10n.purchaseRequestColLines,
+      ]) {
+        expect(find.text(header), findsWidgets, reason: header);
+      }
+      expect(folioOf(tester, 'purchase_request_folio', 212), ('#212', true));
+      expect(find.text('571'), findsOneWidget);
+      expect(find.text('569'), findsOneWidget);
+      expect(find.text('Almacén 3'), findsNWidgets(3));
+      expect(find.text('Sucursal 2'), findsNWidgets(3));
+      expect(find.text('Empleado 5'), findsNWidgets(3));
+      expect(find.text(l10n.purchaseRequestStatusDraft), findsNWidgets(2));
+      expect(find.text(l10n.purchaseRequestStatusSubmitted), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the default view sends no scope widening (FR-002)', (
     tester,

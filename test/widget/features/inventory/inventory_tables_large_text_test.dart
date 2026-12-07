@@ -42,7 +42,9 @@ void main() {
     );
   }
 
-  testWidgets('Entradas: every status chip reads whole', (tester) async {
+  testWidgets('Entradas: every folio and status chip reads whole', (
+    tester,
+  ) async {
     useExtraLargeText(tester);
     final h = InventoryHarness()
       ..serve([
@@ -57,6 +59,11 @@ void main() {
     await h.pump(tester, surface: const Size(1500, 900));
 
     expect(tester.takeException(), isNull);
+    // The draft's folio is one line and whole: the marker and "#318", not
+    // "Borrador #318" cut in half by the row (#337).
+    expectWhole(tester, '#318');
+    expectWhole(tester, '#321');
+    expectWhole(tester, '1043');
     expectWhole(tester, l10n.inventoryDocumentStatusDraft);
     expectWhole(tester, l10n.inventoryDocumentStatusCompleted);
     expectWhole(tester, l10n.inventoryDocumentStatusCancelled);

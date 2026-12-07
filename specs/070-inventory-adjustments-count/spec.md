@@ -164,7 +164,7 @@ Before confirming, the supervisor notices that the wrong warehouse was chosen, o
 - **FR-001**: The back office MUST offer a Conteos físicos list to users with read access to counts (system object 74), newest first and paginated, in the Inventario navigation group after Traspasos.
 - **FR-002**: The list MUST show the counts the server returns for the user's scope. The UI MUST NOT widen or narrow that scope itself.
 - **FR-003**: The list MUST filter by state (draft, completed, cancelled) and by warehouse, through the shared filter drawer.
-- **FR-004**: Each row MUST show the folio, warehouse, facility, state, creator and creation date. A draft, which has no folio, MUST show "Borrador #{internal number}" in the Folio column instead, and a cancelled count, which never has one either, "#{internal number}".
+- **FR-004**: Each row MUST show the folio, warehouse, facility, state, creator and creation date. A draft, which has no folio, MUST show the draft marker (an `edit_note` icon, "Borrador" on hover) and "#{internal number}" in the Folio column (mictlanix/mbe-ui#337) instead, and a cancelled count, which never has one either, "#{internal number}".
 - **FR-004a**: The detail screen's title MUST be "Conteo {folio}" for a completed count, "Conteo · Borrador #{internal number}" for a draft, and "Conteo · #{internal number}" with the Cancelled state for a cancelled one (a cancelled count was never confirmed, so it never has a folio; "Borrador" only ever appears on a draft, mictlanix/mbe-ui#334).
 
 **Header**

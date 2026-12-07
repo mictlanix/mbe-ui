@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
@@ -15,6 +17,20 @@ import 'inventory_harness.dart';
 /// Spec 070 US1 (T013): the Conteos físicos list. The route gate is covered
 /// in `app_router_test.dart`.
 void main() {
+  /// The folio cell of row [id]: its text, and whether it carries the draft
+  /// marker (#337).
+  (String, bool) folioOf(WidgetTester tester, String keyPrefix, int id) {
+    final text = find.byKey(Key('${keyPrefix}_$id'));
+    final cell = find.ancestor(of: text, matching: find.byType(DocumentFolio));
+    return (
+      tester.widget<RecordIdText>(text).text,
+      find
+          .descendant(of: cell, matching: find.byIcon(Icons.edit_note))
+          .evaluate()
+          .isNotEmpty,
+    );
+  }
+
   late InventoryHarness h;
   late AppLocalizations l10n;
 
@@ -46,7 +62,7 @@ void main() {
     aCountSummary(id: 414, status: InventoryDocumentStatus.cancelled),
   ];
 
-  testWidgets('a row per count: a draft reads "Borrador #id", a cancelled '
+  testWidgets('a row per count: a draft reads its marker and #id, a cancelled '
       'one "#id" (#334), a confirmed one its folio, with names and a chip', (
     tester,
   ) async {
@@ -63,9 +79,8 @@ void main() {
     ]) {
       expect(find.text(header), findsWidgets, reason: header);
     }
-    expect(find.text(l10n.inventoryCountDraftFolio('412')), findsOneWidget);
-    expect(find.text('#414'), findsOneWidget);
-    expect(find.text(l10n.inventoryCountDraftFolio('414')), findsNothing);
+    expect(folioOf(tester, 'inventory_count_folio', 412), ('#412', true));
+    expect(folioOf(tester, 'inventory_count_folio', 414), ('#414', false));
     expect(find.text('77'), findsOneWidget);
     // Summaries carry ids only: the names come from the id lookup.
     expect(find.text('Almacén 3'), findsNWidgets(3));

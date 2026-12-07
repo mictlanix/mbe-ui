@@ -160,7 +160,7 @@ A request is no longer needed. Its requester or a supervisor cancels it from dra
 - **FR-001**: The back office MUST offer a Solicitudes de compra list to users with read access to purchase requests (system object 86), newest first and paginated.
 - **FR-002**: The list MUST show by default the requests the server returns for the user (those they created or last changed, without cancelled), and MUST let the user switch to everyone's requests. The UI MUST NOT widen or narrow either scope itself.
 - **FR-003**: The list MUST filter by state (draft, submitted, approved, cancelled), facility, warehouse, requester and date range, and search by folio, through the shared filter drawer.
-- **FR-004**: Each row MUST show the folio, facility, warehouse, state, requester, date and number of lines. A draft that has never been submitted MUST show "Borrador #{internal number}" in the Folio column instead.
+- **FR-004**: Each row MUST show the folio, facility, warehouse, state, requester, date and number of lines. A draft that has never been submitted MUST show the draft marker (an `edit_note` icon, "Borrador" on hover) and "#{internal number}" in the Folio column (mictlanix/mbe-ui#337) instead.
 - **FR-005**: The detail screen's title MUST be "Solicitud {folio}" for a request with a folio and "Solicitud · Borrador #{internal number}" for one without.
 
 **Header**

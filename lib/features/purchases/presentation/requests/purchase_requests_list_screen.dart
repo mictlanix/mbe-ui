@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -19,7 +20,6 @@ import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
@@ -151,14 +151,14 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
               columns: [
                 DataTableColumn(
                   label: l10n.purchaseRequestColFolio,
-                  size: ColumnSize.S,
+                  fixedWidth: DocumentFolio.columnWidth,
                   numeric: true,
-                  cellBuilder: (context, r) => RecordIdText(
-                    r.serial == null
-                        ? l10n.purchaseRequestDraftFolio('${r.id}')
-                        : '${r.serial}',
-                    key: Key('purchase_request_folio_${r.id}'),
-                    textAlign: TextAlign.end,
+                  // The draft marker, not the word "Borrador" (#337).
+                  cellBuilder: (context, r) => DocumentFolio(
+                    id: r.id,
+                    serial: r.serial,
+                    isDraft: r.status == PurchaseRequestStatus.draft,
+                    textKey: Key('purchase_request_folio_${r.id}'),
                   ),
                 ),
                 if (!compact)
