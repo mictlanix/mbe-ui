@@ -107,14 +107,17 @@ class TaxpayerRecipientFormPanelState
       );
     }
 
-    if (formState.saved || formState.deleted) {
-      // Pops with the created recipient (null after an update or delete),
-      // which the customer form's inline-create dialog returns to its caller.
-      final created = formState.created;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop(created);
-      });
-    }
+    // Pops with the created recipient (null after an update or delete),
+    // which the customer form's inline-create dialog returns to its caller.
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(taxpayerRecipientFormControllerProvider, (previous, next) {
+      final closing = next.saved || next.deleted;
+      final wasClosing =
+          previous != null && (previous.saved || previous.deleted);
+      if (!closing || wasClosing) return;
+      Navigator.of(context).pop(next.created);
+    });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
     final canSave = !readOnly && (_isEdit ? canUpdate : canCreate);

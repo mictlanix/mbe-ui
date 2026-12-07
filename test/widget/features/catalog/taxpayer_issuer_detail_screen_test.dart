@@ -22,6 +22,7 @@ import 'package:mbe_ui/features/catalog/data/taxpayer_issuer_repository_impl.dar
 import 'package:mbe_ui/features/catalog/domain/entities/fiscal_document_kind.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_batch.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_certificate.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/sat_catalog_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_issuer.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/sat_catalog_repository.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/taxpayer_batch_repository.dart';
@@ -450,5 +451,98 @@ void main() {
 
     expect(find.text('Duplicate'), findsOneWidget);
     expect(find.text('Taxpayer issuer already exists'), findsOneWidget);
+  });
+
+  testWidgets('a rebuild while closing after a save pops only the detail '
+      'screen (#350)', (tester) async {
+    // A regime, so the save passes validation.
+    when(() => repository.getDetail('XAXX010101000')).thenAnswer(
+      (_) async => _issuer.copyWith(
+        regime: const SatCatalogItem(
+          code: '601',
+          description: 'General de Ley',
+        ),
+      ),
+    );
+    when(
+      () => repository.update(
+        rfc: any(named: 'rfc'),
+        name: any(named: 'name'),
+        regime: any(named: 'regime'),
+        provider: any(named: 'provider'),
+        postalCode: any(named: 'postalCode'),
+        comment: any(named: 'comment'),
+      ),
+    ).thenAnswer((_) async => _issuer);
+
+    // home → the list → the detail, so a second pop would also close the
+    // list.
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('home')),
+        ),
+        GoRoute(
+          path: '/taxpayer-issuers',
+          builder: (_, _) =>
+              const Scaffold(body: Text('taxpayer issuers list')),
+        ),
+        GoRoute(
+          path: '/taxpayer-issuers/:rfc',
+          builder: (_, state) => Scaffold(
+            body: TaxpayerIssuerDetailScreen(rfc: state.pathParameters['rfc']),
+          ),
+        ),
+      ],
+    );
+
+    SharedPreferences.setMockInitialValues({});
+    final sharedPreferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+          taxpayerIssuerRepositoryProvider.overrideWithValue(repository),
+          satCatalogRepositoryProvider.overrideWithValue(satRepository),
+          taxpayerCertificateRepositoryProvider.overrideWithValue(
+            certificateRepository,
+          ),
+          taxpayerBatchRepositoryProvider.overrideWithValue(batchRepository),
+          accessControlProvider.overrideWithValue(_accessFor(_fullAccessUser)),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.push('/taxpayer-issuers');
+    await tester.pumpAndSettle();
+    router.push('/taxpayer-issuers/XAXX010101000');
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('name_field')), 'Acme SA');
+    await tester.pump();
+    final name = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('name_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('save_button')));
+    await tester.pump(); // the save answers and the screen starts closing
+    await tester.pump(const Duration(milliseconds: 50));
+    name.onChanged!('Acme SA de CV'); // a state change rebuilds the screen
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TaxpayerIssuerDetailScreen), findsNothing);
+    expect(find.text('taxpayer issuers list'), findsOneWidget);
   });
 }

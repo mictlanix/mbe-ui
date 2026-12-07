@@ -91,11 +91,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     // A saved product whose photo upload failed stays open so the error shows
     // and the next save retries the upload.
-    if ((formState.saved && formState.error == null) || formState.deleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.pop();
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(productFormControllerProvider, (previous, next) {
+      final closing = (next.saved && next.error == null) || next.deleted;
+      final wasClosing =
+          previous != null &&
+          ((previous.saved && previous.error == null) || previous.deleted);
+      if (!closing || wasClosing) return;
+      context.pop();
+    });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
     final canSave = !widget.forceReadOnly && (_isEdit ? canUpdate : canCreate);

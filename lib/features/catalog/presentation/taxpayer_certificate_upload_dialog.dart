@@ -36,11 +36,17 @@ class _TaxpayerCertificateUploadDialog extends ConsumerWidget {
     );
     final l10n = AppLocalizations.of(context)!;
 
-    if (state.uploaded != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.of(context).pop(state.uploaded);
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(taxpayerCertificateUploadControllerProvider(rfc), (
+      previous,
+      next,
+    ) {
+      final closing = next.uploaded != null;
+      final wasClosing = previous != null && (previous.uploaded != null);
+      if (!closing || wasClosing) return;
+      Navigator.of(context).pop(next.uploaded);
+    });
 
     final fieldsEnabled = !state.submitting;
 

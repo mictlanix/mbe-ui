@@ -89,11 +89,15 @@ class _TaxpayerIssuerDetailScreenState
       );
     }
 
-    if (formState.saved || formState.deleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.pop();
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(taxpayerIssuerFormControllerProvider, (previous, next) {
+      final closing = next.saved || next.deleted;
+      final wasClosing =
+          previous != null && (previous.saved || previous.deleted);
+      if (!closing || wasClosing) return;
+      context.pop();
+    });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
     final canSave = !widget.forceReadOnly && (_isEdit ? canUpdate : canCreate);

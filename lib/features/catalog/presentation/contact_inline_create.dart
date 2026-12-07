@@ -28,11 +28,14 @@ class _ContactInlineCreateDialog extends ConsumerWidget {
     final controller = ref.read(contactInlineCreateControllerProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
 
-    if (state.created != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.of(context).pop(state.created);
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(contactInlineCreateControllerProvider, (previous, next) {
+      final closing = next.created != null;
+      final wasClosing = previous != null && (previous.created != null);
+      if (!closing || wasClosing) return;
+      Navigator.of(context).pop(next.created);
+    });
 
     final fieldsEnabled = !state.submitting;
 

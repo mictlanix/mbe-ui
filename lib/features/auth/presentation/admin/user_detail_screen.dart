@@ -102,11 +102,15 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
       );
     }
 
-    if (formState.saved || formState.deleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.pop();
-      });
-    }
+    // Close once, when the work finishes: a rebuild while closing can't pop
+    // the route underneath as well (#350).
+    ref.listen(userFormControllerProvider, (previous, next) {
+      final closing = next.saved || next.deleted;
+      final wasClosing =
+          previous != null && (previous.saved || previous.deleted);
+      if (!closing || wasClosing) return;
+      context.pop();
+    });
 
     final mode = !_isEdit
         ? RecordFormMode.create
