@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -406,6 +408,61 @@ void main() {
       );
       expect(find.text('1541'), findsNothing);
       expect(find.text('1536'), findsOneWidget);
+    });
+
+    testWidgets('while the queue reloads after an approval, the old page '
+        "can't be acted on (#331)", (tester) async {
+      final queue = [_row(31, serial: 1541), _row(32, serial: 1536)];
+      final reload = Completer<void>();
+      var loads = 0;
+      when(
+        () => repository.approvalQueue(
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async {
+        if (loads++ > 0) await reload.future;
+        return DeliveryOrderPage(items: List.of(queue), total: queue.length);
+      });
+      when(() => repository.approve(31)).thenAnswer((_) async {
+        queue.removeWhere((o) => o.id == 31);
+        return _approved(31, DeliveryOrderStatus.inPreparation);
+      });
+      final router = await pump(tester, who: access(orders: true));
+
+      await tester.tap(key('approve_delivery_order_31'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('delivery_order_approve_submit'));
+      // Not pumpAndSettle: the reload's spinner never settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // The old page is still shown, the order just approved included...
+      expect(find.text('1541'), findsOneWidget);
+      // ...but none of its rows can be decided or opened.
+      for (final id in [31, 32]) {
+        for (final action in ['approve', 'reject']) {
+          expect(
+            tester
+                .widget<IconButton>(key('${action}_delivery_order_$id'))
+                .onPressed,
+            isNull,
+            reason: '$action on $id',
+          );
+        }
+      }
+      await tester.tap(find.text('1541'));
+      await tester.pump();
+      expect(router.state.uri.path, deliveryOrderApprovalPath);
+
+      reload.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('1541'), findsNothing);
+      expect(
+        tester.widget<IconButton>(key('approve_delivery_order_32')).onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('backing out writes nothing and keeps the row', (tester) async {

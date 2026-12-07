@@ -88,6 +88,11 @@ class DeliveryOrderApprovalScreen extends ConsumerWidget {
     // read (spec 061). Without that right a tap would only be redirected, so
     // the rows aren't tappable at all (FR-006, Clarification Q1).
     final canOpen = access.can(SystemObject.deliveryOrders, AccessRight.read);
+    // After an approval or rejection the queue reloads while the old page
+    // stays on screen. Its rows can't be acted on until the new page lands:
+    // the order just decided would still offer ✓/✕, and a second click only
+    // earns the server's "no longer pending" refusal (#331).
+    final reloading = pageAsync.isLoading;
 
     // A refusal is not a failure: the user isn't allowed this list, and
     // asking again won't change that.
@@ -167,7 +172,7 @@ class DeliveryOrderApprovalScreen extends ConsumerWidget {
               .toString(),
         ),
         // Push, not go, so back returns to the queue (spec 062 R4).
-        onRowTap: canOpen
+        onRowTap: canOpen && !reloading
             ? (o) => context.push('$deliveryOrdersPath/${o.id}')
             : null,
         // An order here isn't editable, so the primary slot is the queue's
@@ -181,14 +186,14 @@ class DeliveryOrderApprovalScreen extends ConsumerWidget {
                   key: Key('approve_delivery_order_${o.id}'),
                   icon: Icons.check_circle_outline,
                   tooltip: l10n.deliveryOrderApproveAction,
-                  onPressed: () => _approve(context, o),
+                  onPressed: reloading ? null : () => _approve(context, o),
                 ),
                 extraActions: [
                   CatalogRowAction(
                     key: Key('reject_delivery_order_${o.id}'),
                     icon: Icons.block,
                     tooltip: l10n.deliveryOrderRejectAction,
-                    onPressed: () => _reject(context, o),
+                    onPressed: reloading ? null : () => _reject(context, o),
                   ),
                 ],
               )
