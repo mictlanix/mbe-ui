@@ -36,6 +36,7 @@ PRODUCTS, LABELS, CUSTOMERS, SUPPLIERS, PRICE_LISTS = 0, 1, 2, 3, 5
 EMPLOYEES, SALES_ORDERS, CUSTOMER_PAYMENTS = 6, 7, 8
 FACILITIES, PAYMENT_METHOD_OPTIONS, USERS, PRICING = 29, 84, 92, 106
 ACCOUNTS_RECEIVABLE, ACCOUNTS_PAYABLE = 18, 19
+DELIVERY_ORDERS = 71
 READ, UPDATE = 2, 4
 
 # (.env prefix, username, {system object: privileges}, needs a facility)
@@ -67,6 +68,11 @@ ACCOUNTS = [
     ('MBE_QA084', 'qa084payables', {
         ACCOUNTS_PAYABLE: READ,
     }, False),
+    # Spec 061 step 10 (FR-015): reads delivery orders (71) without update,
+    # so a draft shows no edit control and no action button.
+    ('MBE_QA061', 'qa061deliveryro', {
+        DELIVERY_ORDERS: READ,
+    }, True),
 ]
 
 
