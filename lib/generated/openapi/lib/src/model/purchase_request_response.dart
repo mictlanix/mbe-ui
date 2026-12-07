@@ -6,6 +6,7 @@
 import 'package:mbe_api_client/src/model/request_status.dart';
 import 'package:mbe_api_client/src/model/purchase_request_line.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -84,7 +85,7 @@ abstract class PurchaseRequestResponse
   DateTime? get rejectionTime;
 
   @BuiltValueField(wireName: r'warnings')
-  BuiltList<String>? get warnings;
+  BuiltList<WarningPart>? get warnings;
 
   @BuiltValueField(wireName: r'lines')
   BuiltList<PurchaseRequestLine>? get lines;
@@ -216,7 +217,7 @@ class _$PurchaseRequestResponseSerializer
       yield r'warnings';
       yield serializers.serialize(
         object.warnings,
-        specifiedType: const FullType(BuiltList, [FullType(String)]),
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
       );
     }
     if (object.lines != null) {
@@ -388,10 +389,10 @@ class _$PurchaseRequestResponseSerializer
               serializers.deserialize(
                     value,
                     specifiedType: const FullType.nullable(BuiltList, [
-                      FullType(String),
+                      FullType(WarningPart),
                     ]),
                   )
-                  as BuiltList<String>?;
+                  as BuiltList<WarningPart>?;
           if (valueDes == null) continue;
           result.warnings.replace(valueDes);
           break;

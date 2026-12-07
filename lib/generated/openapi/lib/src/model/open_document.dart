@@ -23,6 +23,7 @@ part 'open_document.g.dart';
 /// * [facility]
 /// * [facilityCode]
 /// * [salesperson]
+/// * [salespersonName]
 /// * [linked]
 /// * [currency]
 /// * [exchangeRate]
@@ -61,6 +62,9 @@ abstract class OpenDocument
 
   @BuiltValueField(wireName: r'salesperson')
   int? get salesperson;
+
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
 
   @BuiltValueField(wireName: r'linked')
   BuiltList<LinkedDocument> get linked;
@@ -157,6 +161,13 @@ class _$OpenDocumentSerializer implements PrimitiveSerializer<OpenDocument> {
       yield serializers.serialize(
         object.salesperson,
         specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
       );
     }
     yield r'linked';
@@ -300,6 +311,16 @@ class _$OpenDocumentSerializer implements PrimitiveSerializer<OpenDocument> {
                   as int?;
           if (valueDes == null) continue;
           result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'linked':
           final valueDes =

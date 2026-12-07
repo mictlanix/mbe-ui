@@ -42,7 +42,7 @@ class AnalyticsApi {
   const AnalyticsApi(this._dio, this._serializers);
 
   /// Create Export
-  /// Export a query, the dashboard, a detail, a kardex or a customer 360 as XLSX, PDF or CSV (FR-050–FR-055), from the same definition the screen ran. Up to 10,000 rows the file comes back at once; above, an XLSX or CSV runs in the background and is downloaded by its owner for 24 hours. Bulk detail downloads (FR-055) need Download CSV files (113).
+  /// Export a query, the dashboard, a detail, a kardex or a customer 360 as XLSX, PDF or CSV (FR-050–FR-055), from the same definition the screen ran. Always 202 with the export (#364): up to 10,000 rows it is written at once and comes back &#x60;ready&#x60;; above, an XLSX or CSV runs in the background, to poll on &#x60;GET /exports/{id}&#x60;. Either way its owner downloads the file from &#x60;GET /exports/{id}/file&#x60; for 24 hours. Bulk detail downloads (FR-055) need Download CSV files (113).
   ///
   /// Parameters:
   /// * [analyticsExportRequest]
@@ -53,9 +53,10 @@ class AnalyticsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [Uint8List] as data
+  /// Returns a [Future] containing a [Response] with a [AnalyticsExportResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Uint8List>> createExportApiV1AnalyticsExportsPost({
+  Future<Response<AnalyticsExportResponse>>
+  createExportApiV1AnalyticsExportsPost({
     required AnalyticsExportRequest analyticsExportRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -67,7 +68,6 @@ class AnalyticsApi {
     final _path = r'/api/v1/analytics/exports';
     final _options = Options(
       method: r'POST',
-      responseType: ResponseType.bytes,
       headers: <String, dynamic>{...?headers},
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
@@ -105,11 +105,17 @@ class AnalyticsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    Uint8List? _responseData;
+    AnalyticsExportResponse? _responseData;
 
     try {
       final rawResponse = _response.data;
-      _responseData = rawResponse == null ? null : rawResponse as Uint8List;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+                  rawResponse,
+                  specifiedType: const FullType(AnalyticsExportResponse),
+                )
+                as AnalyticsExportResponse;
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -120,7 +126,7 @@ class AnalyticsApi {
       );
     }
 
-    return Response<Uint8List>(
+    return Response<AnalyticsExportResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

@@ -673,6 +673,9 @@ class ErrorCode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'purchase_request.warehouse_facility_changed')
   static const ErrorCode purchaseRequestPeriodWarehouseFacilityChanged =
       _$purchaseRequestPeriodWarehouseFacilityChanged;
+  @BuiltValueEnumConst(wireName: r'purchase_request.below_minimum')
+  static const ErrorCode purchaseRequestPeriodBelowMinimum =
+      _$purchaseRequestPeriodBelowMinimum;
   @BuiltValueEnumConst(wireName: r'quote.already_cancelled')
   static const ErrorCode quotePeriodAlreadyCancelled =
       _$quotePeriodAlreadyCancelled;
