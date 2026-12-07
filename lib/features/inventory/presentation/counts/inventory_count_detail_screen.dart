@@ -67,14 +67,16 @@ class InventoryCountDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        // Only a completed count has a folio; a cancelled one was a draft
-        // and keeps the draft title (FR-004a).
+        // Only a completed count has a folio; a cancelled one never got
+        // one and is titled by its id, without "Borrador" (FR-004a, #334).
         title: Text(
           count == null
               ? l10n.navInventoryCounts
               : count.isCompleted && count.serial != null
               ? l10n.inventoryCountTitle('${count.serial}')
-              : l10n.inventoryCountTitleDraft('${count.id}'),
+              : count.isDraft
+              ? l10n.inventoryCountTitleDraft('${count.id}')
+              : l10n.inventoryCountTitleUnnumbered('${count.id}'),
         ),
       ),
       body: detail.when(

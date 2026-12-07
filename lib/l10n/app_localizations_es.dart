@@ -8717,6 +8717,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String inventoryCountTitleUnnumbered(String id) {
+    return 'Conteo · #$id';
+  }
+
+  @override
   String inventoryCountTitle(String folio) {
     return 'Conteo $folio';
   }
