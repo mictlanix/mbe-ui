@@ -16,8 +16,8 @@ void main() {
     DataTableColumn<int>.text(label: 'B', text: (i) => 'b' * 40),
   ];
 
-  testWidgets('never pins a column during horizontal scroll, unpaginated '
-      '(FR-001)', (tester) async {
+  testWidgets('pins no column while the table fits, unpaginated '
+      '(#330)', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -30,8 +30,8 @@ void main() {
     expect(table.fixedLeftColumns, 0);
   });
 
-  testWidgets('never pins a column during horizontal scroll, paginated '
-      '(FR-001)', (tester) async {
+  testWidgets('pins no column while the table fits, paginated '
+      '(#330)', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -195,8 +195,8 @@ void main() {
   });
 
   testWidgets(
-    'omitting minWidth leaves both tables at their default (null) — no '
-    'behaviour change for every existing caller',
+    'omitting minWidth floors the table at its columns\' narrowest: the '
+    'margins, each flexible column\'s minimum and the spacing (#330)',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -207,7 +207,8 @@ void main() {
       );
 
       final table = tester.widget<DataTable2>(find.byType(DataTable2));
-      expect(table.minWidth, isNull);
+      // 2 × 24 margin + 3 × (56 for a medium column + 24 spacing).
+      expect(table.minWidth, 288);
     },
   );
 
@@ -445,6 +446,139 @@ void main() {
       expect(text.maxLines, 1);
       expect(text.textAlign, TextAlign.end);
       expect(find.byTooltip('ABC-1'), findsOneWidget);
+    });
+  });
+
+  group('one line, nothing clipped (#330)', () {
+    /// Pumps [columns] at [width] × 600 and the text size [scale].
+    Future<void> pumpAt(
+      WidgetTester tester, {
+      required List<DataTableColumn<int>> columns,
+      double width = 1400,
+      double scale = 1,
+      int frozenColumns = 1,
+      bool paginated = false,
+    }) async {
+      tester.view.physicalSize = Size(width, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: DataTableView<int>(
+              columns: columns,
+              rows: const [1, 2],
+              frozenColumns: frozenColumns,
+              pagination: paginated
+                  ? const CatalogPage(
+                      items: [1, 2],
+                      total: 2,
+                      pageIndex: 0,
+                      pageSize: 20,
+                    )
+                  : null,
+              onPageChanged: paginated ? (_) {} : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('a bare Text cell stays on one line with an ellipsis', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        columns: [
+          DataTableColumn<int>(
+            label: 'Producto',
+            cellBuilder: (context, i) =>
+                Text('MANGO DE REPUESTO PARA HACHA TRUPER $i'),
+          ),
+        ],
+        width: 300,
+      );
+
+      final text = tester.widget<RichText>(
+        find.descendant(
+          of: find.byType(Text).at(1),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(text.maxLines, 1);
+      expect(text.softWrap, isFalse);
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a header is one line, with its label as a tooltip', (
+      tester,
+    ) async {
+      await pumpAt(tester, columns: columns());
+
+      expect(find.byTooltip('ID'), findsOneWidget);
+      final header = tester.widget<Text>(find.text('ID'));
+      expect(header.maxLines, 1);
+      expect(header.overflow, TextOverflow.ellipsis);
+    });
+
+    testWidgets('rows and fixed widths grow with the text size', (
+      tester,
+    ) async {
+      final cols = [
+        ...columns(),
+        DataTableColumn<int>(
+          label: 'Estado',
+          fixedWidth: 100,
+          cellBuilder: (context, i) => const Text('Confirmada'),
+        ),
+      ];
+      await pumpAt(tester, columns: cols, scale: 1.3);
+
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      expect(table.dataRowHeight, closeTo(44 * 1.3, 0.01));
+      expect(table.headingRowHeight, closeTo(48 * 1.3, 0.01));
+      expect(
+        (table.columns.last as DataColumn2).fixedWidth,
+        closeTo(130, 0.01),
+      );
+    });
+
+    testWidgets('a smaller text size keeps the normal layout', (tester) async {
+      await pumpAt(tester, columns: columns(), scale: 0.9);
+
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      expect(table.dataRowHeight, 44);
+    });
+
+    testWidgets('too narrow to fit, the identifying columns freeze while the '
+        'rest scrolls sideways', (tester) async {
+      await pumpAt(tester, columns: columns(), width: 200, frozenColumns: 2);
+
+      expect(
+        tester.widget<DataTable2>(find.byType(DataTable2)).fixedLeftColumns,
+        2,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('paginated and too narrow, the first column freezes', (
+      tester,
+    ) async {
+      await pumpAt(tester, columns: columns(), width: 200, paginated: true);
+
+      expect(
+        tester
+            .widget<PaginatedDataTable2>(find.byType(PaginatedDataTable2))
+            .fixedLeftColumns,
+        1,
+      );
     });
   });
 }

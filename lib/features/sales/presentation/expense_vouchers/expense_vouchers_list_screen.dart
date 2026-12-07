@@ -205,7 +205,10 @@ class _ExpenseVouchersListScreenState
                 ),
                 DataTableColumn(
                   label: l10n.expenseVoucherColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in ExpenseVoucherState.values)
+                      expenseVoucherStateLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, v) =>
                       ExpenseVoucherStatusChip(state: v.state),
                 ),

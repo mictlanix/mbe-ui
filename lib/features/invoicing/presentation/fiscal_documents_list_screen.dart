@@ -190,7 +190,10 @@ class FiscalDocumentsListScreen extends ConsumerWidget {
                   ),
                 DataTableColumn(
                   label: l10n.fiscalDocumentColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in FiscalDocumentStatus.values)
+                      fiscalDocumentStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, d) =>
                       FiscalDocumentStatusChip(status: d.status),
                 ),

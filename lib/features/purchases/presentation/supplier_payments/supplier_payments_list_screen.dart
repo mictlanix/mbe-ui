@@ -187,7 +187,10 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.supplierPaymentColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in SupplierPaymentStatus.values)
+                      supplierPaymentStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, p) =>
                       SupplierPaymentStatusChip(status: p.status),
                 ),

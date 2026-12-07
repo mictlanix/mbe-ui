@@ -235,10 +235,12 @@ class PosSalesListScreen extends ConsumerWidget {
                   label: l10n.posSalesColumnStatus,
                   // A status badge is never truncated (constitution §VI);
                   // a proportional width clipped "Pagada" to "Pagac"
-                  // (#192). Fits the widest label ("En captura") plus the
-                  // table's column spacing, grown with the text size
-                  // setting (spec 027).
-                  fixedWidth: MediaQuery.textScalerOf(context).scale(160),
+                  // (#192). Fits the widest label plus the cell padding; the
+                  // table grows it with the text size (spec 027, #330).
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in SaleStatus.values)
+                      posSaleStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, sale) =>
                       PosSaleStatusChip(status: sale.status),
                 ),

@@ -131,6 +131,18 @@ void main() {
 
       expect(key('to_purchase_group_lines_12_2'), findsOneWidget);
       expect(key('to_purchase_group_total_12_2'), findsOneWidget);
+      // Rows grow with the text size (#330), so the next group may be below
+      // the fold.
+      await tester.scrollUntilVisible(
+        key('to_purchase_group_radio_13_5'),
+        100,
+        scrollable: find
+            .descendant(
+              of: key('to_purchase_groups'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(key('to_purchase_group_radio_13_5'), findsOneWidget);
       expect(key('to_purchase_create_order'), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -88,6 +88,31 @@ class StatusChip<T> extends StatelessWidget {
   /// Overrides the tone's default icon with one that fits this status.
   final IconData? icon;
 
+  /// The width a [StatusChip] needs to show the widest of [labels] in full,
+  /// at the normal text size: its label in the chip font plus the chip's own
+  /// icon and padding (measured: 54 at the normal size). A table scales it
+  /// with the text size (`DataTableView`), so a status never truncates
+  /// (constitution §VI, #337).
+  static double widthFor(BuildContext context, Iterable<String> labels) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelLarge?.merge(theme.chipTheme.labelStyle);
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    return (widest + _chrome).ceilToDouble();
+  }
+
+  /// The chip's avatar, gaps and padding around its label, at the compact
+  /// visual density every [StatusChip] uses.
+  static const _chrome = 54.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

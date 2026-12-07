@@ -168,7 +168,10 @@ class PurchaseOrdersListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.purchaseOrderColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in InventoryDocumentStatus.values)
+                      inventoryDocumentStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, o) =>
                       InventoryDocumentStatusChip(status: o.status),
                 ),

@@ -135,7 +135,7 @@ A user building a downstream form (e.g., an order) needs a product's code and cu
 
 ### Functional Requirements
 
-- **FR-001**: The products list, the users list, and any other screen built on the shared catalog table/row-action components MUST NOT render any column as frozen/pinned; all columns MUST participate in normal (non-scrolling) layout.
+- **FR-001**: The products list, the users list, and any other screen built on the shared catalog table/row-action components MUST NOT render any column as frozen/pinned; all columns MUST participate in normal (non-scrolling) layout. *(Superseded 2026-12-07 by constitution v1.16.0 §VI: a table too narrow for its non-truncatable columns scrolls sideways with its identifying leading columns frozen; mictlanix/mbe-ui#330.)*
 - **FR-002**: The shared catalog row-actions component MUST offer only an Edit action per row; the View and Delete row-level icons MUST be removed from that shared vocabulary.
 - **FR-003**: Clicking anywhere on a catalog table row (outside the row's action icon) MUST open that record's detail screen in read-only mode, replacing today's behavior of opening the editable form.
 - **FR-004**: The Edit row-action icon MUST continue to open the record's detail screen in editable mode, and MUST only be shown to users holding update rights on that record (existing permission gating preserved).

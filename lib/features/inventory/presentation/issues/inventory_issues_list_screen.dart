@@ -152,7 +152,10 @@ class InventoryIssuesListScreen extends ConsumerWidget {
                   ),
                 DataTableColumn(
                   label: l10n.inventoryIssueColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in InventoryDocumentStatus.values)
+                      inventoryDocumentStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, r) =>
                       InventoryDocumentStatusChip(status: r.status),
                 ),

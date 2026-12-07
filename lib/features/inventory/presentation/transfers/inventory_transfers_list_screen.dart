@@ -172,7 +172,10 @@ class InventoryTransfersListScreen extends ConsumerWidget {
                   ),
                 DataTableColumn(
                   label: l10n.inventoryTransferColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in InventoryTransferStatus.values)
+                      inventoryTransferStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, r) =>
                       InventoryTransferStatusChip(status: r.status),
                 ),

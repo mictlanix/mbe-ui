@@ -208,6 +208,8 @@ class ProductsListScreen extends ConsumerWidget {
               ),
               onRowTap: (p) =>
                   context.push('/products/${p.productId}?view=true'),
+              // The photo and the code identify a product (#330).
+              frozenColumns: 2,
               rowActionsBuilder: (context, p) => buildCatalogRowActions(
                 editTooltip: l10n.editActionTooltip,
                 onEdit: canUpdate

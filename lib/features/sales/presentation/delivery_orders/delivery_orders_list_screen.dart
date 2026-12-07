@@ -205,7 +205,10 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
                   ),
                 DataTableColumn(
                   label: l10n.deliveryOrderColumnStatus,
-                  size: ColumnSize.M,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in DeliveryOrderStatus.values)
+                      deliveryOrderStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, o) =>
                       DeliveryOrderStatusChip(status: o.status),
                 ),

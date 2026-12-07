@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mbe_ui/core/design/design.dart';
 
 import 'catalog_pagination.dart';
+import 'status_chip.dart';
 
 /// A column in a [DataTableView]. If [comparator] is provided, the column
 /// header is sortable (only when the table is unpaginated — see
@@ -114,9 +115,12 @@ class DataTableColumn<T> {
   /// Ignored when [fixedWidth] is set.
   final ColumnSize size;
 
-  /// Absolute column width in pixels, for short, bounded content (e.g. a
-  /// code or status badge) that shouldn't grow with the table's relative
-  /// `size` distribution. Takes precedence over [size] when set.
+  /// Absolute column width in pixels at the normal text size, for short,
+  /// bounded content (e.g. a code or status badge) that shouldn't grow with
+  /// the table's relative `size` distribution. Takes precedence over [size]
+  /// when set. [DataTableView] scales it with the text size, so content that
+  /// fits at the normal size still fits at the largest (#330): use it for the
+  /// columns that must never truncate (status, folio, amounts).
   final double? fixedWidth;
 
   /// Optional custom header content, replacing the default `Text(label)`
@@ -125,6 +129,16 @@ class DataTableColumn<T> {
   /// is still required for accessibility/semantics purposes when this is set.
   final Widget? header;
 }
+
+/// The [DataTableColumn.fixedWidth] of a status column whose chips can read
+/// any of [labels] (each status family's label function over its values):
+/// the widest chip plus the cell's padding, so no status is ever cut
+/// (constitution §VI, #337). Measured at the normal text size; the table
+/// scales it.
+double statusColumnWidth(BuildContext context, Iterable<String> labels) =>
+    StatusChip.widthFor(context, labels) +
+    _columnSpacing / 2 +
+    _horizontalMargin;
 
 /// Shared sortable/paginated data table for list screens (constitution
 /// §VI — shared data tables MUST live in `core/widgets/`, not be
@@ -146,6 +160,7 @@ class DataTableView<T> extends StatefulWidget {
     this.minWidth,
     this.shrinkWrap = false,
     this.margin,
+    this.frozenColumns = 1,
   }) : assert(
          pagination == null || onPageChanged != null,
          'onPageChanged is required when pagination is supplied',
@@ -191,6 +206,12 @@ class DataTableView<T> extends StatefulWidget {
   /// paginated path it applies only together with [shrinkWrap].
   final EdgeInsetsGeometry? margin;
 
+  /// How many leading columns identify a row (its folio, code or name) and
+  /// stay in view when the table is too narrow and scrolls sideways (#330).
+  /// The first by default; e.g. 2 when a photo comes before the code. Has no
+  /// effect while the table fits.
+  final int frozenColumns;
+
   @override
   State<DataTableView<T>> createState() => _DataTableViewState<T>();
 }
@@ -215,6 +236,17 @@ const _rowActionWidth = 40.0;
 /// (`_getFooter`), not themable.
 const _paginatorHeight = 56.0;
 
+/// The narrowest a truncatable column gets, by [ColumnSize], at the normal
+/// text size, before the table scrolls sideways instead (#330): a few
+/// characters and the ellipsis. Kept small, because truncating a text column
+/// is preferred to scrolling (constitution §VI); what forces the scroll is
+/// mostly the fixed-width columns that must not truncate.
+const _minFlexibleWidth = {
+  ColumnSize.S: 40.0,
+  ColumnSize.M: 56.0,
+  ColumnSize.L: 72.0,
+};
+
 class _DataTableViewState<T> extends State<DataTableView<T>> {
   int? _sortColumnIndex;
   bool _sortAscending = true;
@@ -232,14 +264,35 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     super.dispose();
   }
 
+  /// The text-size factor widths and heights grow by, never below 1: the
+  /// small level keeps the normal layout rather than tightening it.
+  double _scale(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(100) / 100 < 1
+      ? 1
+      : MediaQuery.textScalerOf(context).scale(100) / 100;
+
   List<DataColumn> _buildColumns({required bool sortable}) {
+    final scale = _scale(context);
     return [
       for (final column in widget.columns)
         DataColumn2(
-          label: column.header ?? Text(column.label),
+          // One line, ellipsized, with the full label on hover (#330).
+          label:
+              column.header ??
+              Tooltip(
+                message: column.label,
+                child: Text(
+                  column.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
           numeric: column.numeric,
           size: column.size,
-          fixedWidth: column.fixedWidth,
+          fixedWidth: column.fixedWidth == null
+              ? null
+              : column.fixedWidth! * scale,
           onSort: !sortable || column.comparator == null
               ? null
               : (columnIndex, ascending) {
@@ -268,6 +321,22 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     return most * _rowActionWidth + _columnSpacing / 2 + _horizontalMargin;
   }
 
+  /// The narrowest the table can be without truncating a fixed-width column
+  /// or squeezing a flexible one below [_minFlexibleWidth]; past it the table
+  /// scrolls sideways (constitution §VI). Never below the caller's
+  /// [DataTableView.minWidth].
+  double _minTableWidth(double scale) {
+    var width = 2 * _horizontalMargin;
+    for (final column in widget.columns) {
+      width +=
+          (column.fixedWidth ?? _minFlexibleWidth[column.size]!) * scale +
+          _columnSpacing;
+    }
+    if (widget.rowActionsBuilder != null) width += _actionsColumnWidth();
+    final own = widget.minWidth;
+    return own != null && own > width ? own : width;
+  }
+
   DataRow _buildRow(T item) {
     return DataRow(
       onSelectChanged: widget.onRowTap == null
@@ -275,7 +344,17 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           : (_) => widget.onRowTap!(item),
       cells: [
         for (final column in widget.columns)
-          DataCell(column.cellBuilder(context, item)),
+          // A cell's text stays on one line and ellipsizes rather than
+          // wrapping under the fixed row height and being cut off (#330,
+          // #340). A cell that sets its own maxLines keeps it.
+          DataCell(
+            DefaultTextStyle.merge(
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              child: column.cellBuilder(context, item),
+            ),
+          ),
         if (widget.rowActionsBuilder != null)
           DataCell(
             Row(
@@ -300,48 +379,57 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     // transformation isn't built yet, so a concrete fallback is required;
     // the pointer-density values are the correct fallback until it lands.
     final density = Theme.of(context).density;
-    final headingRowHeight = density.tableHeadingRowHeight ?? 48;
-    final dataRowHeight = density.tableDataRowHeight ?? 44;
+    // Heights grow with the text size, so one line of text never clips
+    // (#330); at the normal size they are the density's own.
+    final scale = _scale(context);
+    final headingRowHeight = (density.tableHeadingRowHeight ?? 48) * scale;
+    final dataRowHeight = (density.tableDataRowHeight ?? 44) * scale;
+    final minWidth = _minTableWidth(scale);
     final pagination = widget.pagination;
     if (pagination != null) {
       _source ??= _CatalogDataTableSource<T>(widget, _buildRow);
-      final table = PaginatedDataTable2(
-        // PaginatedDataTable2 only reads `initialFirstRowIndex` once, at
-        // first mount — it never re-seeds its internal row cursor from a
-        // changed value on rebuild (the same "initialValue only seeds once"
-        // Flutter behavior seen elsewhere in this codebase). Without this
-        // key, invalidating the underlying provider after a create/update/
-        // delete while viewing any page other than the first resets
-        // `pagination.pageIndex` back to 0, but this widget's own cursor
-        // stays on the old page — so it renders rows past the end of the
-        // freshly-fetched page-0 data and the table appears empty. Keying
-        // by pageIndex forces a fresh element (and a fresh
-        // `initialFirstRowIndex`) whenever the page actually changes,
-        // whether from user navigation or from a post-mutation reset.
-        key: ValueKey(pagination.pageIndex),
-        columns: _buildColumns(sortable: false),
-        headingRowHeight: headingRowHeight,
-        dataRowHeight: dataRowHeight,
-        dividerThickness: _dividerThickness,
-        columnSpacing: _columnSpacing,
-        horizontalMargin: _horizontalMargin,
-        minWidth: widget.minWidth,
-        source: _source!,
-        showCheckboxColumn: false,
-        rowsPerPage: pagination.pageSize,
-        availableRowsPerPage: [pagination.pageSize],
-        onRowsPerPageChanged: null,
-        initialFirstRowIndex: pagination.pageIndex * pagination.pageSize,
-        onPageChanged: (firstRowIndex) =>
-            widget.onPageChanged!(firstRowIndex ~/ pagination.pageSize),
-        // Otherwise a result set smaller than one page (e.g. 3 price lists
-        // on a 20-row page) renders 17 invisible blank rows, leaving a large
-        // empty gap below the real data — this is what made a short
-        // catalog's table look like it had "extra padding" compared to a
-        // longer one that always fills its page.
-        renderEmptyRowsInTheEnd: false,
-        // Shrink-wrapped, the Card is ours (below), so [margin] can apply.
-        wrapInCard: !widget.shrinkWrap,
+      final table = _scrollable(
+        minWidth,
+        (frozen) => PaginatedDataTable2(
+          // PaginatedDataTable2 only reads `initialFirstRowIndex` once, at
+          // first mount — it never re-seeds its internal row cursor from a
+          // changed value on rebuild (the same "initialValue only seeds once"
+          // Flutter behavior seen elsewhere in this codebase). Without this
+          // key, invalidating the underlying provider after a create/update/
+          // delete while viewing any page other than the first resets
+          // `pagination.pageIndex` back to 0, but this widget's own cursor
+          // stays on the old page — so it renders rows past the end of the
+          // freshly-fetched page-0 data and the table appears empty. Keying
+          // by pageIndex forces a fresh element (and a fresh
+          // `initialFirstRowIndex`) whenever the page actually changes,
+          // whether from user navigation or from a post-mutation reset.
+          key: ValueKey(pagination.pageIndex),
+          columns: _buildColumns(sortable: false),
+          headingRowHeight: headingRowHeight,
+          dataRowHeight: dataRowHeight,
+          dividerThickness: _dividerThickness,
+          columnSpacing: _columnSpacing,
+          horizontalMargin: _horizontalMargin,
+          minWidth: minWidth,
+          fixedLeftColumns: frozen,
+          fixedColumnsColor: frozen == 0 ? null : _surface(context),
+          source: _source!,
+          showCheckboxColumn: false,
+          rowsPerPage: pagination.pageSize,
+          availableRowsPerPage: [pagination.pageSize],
+          onRowsPerPageChanged: null,
+          initialFirstRowIndex: pagination.pageIndex * pagination.pageSize,
+          onPageChanged: (firstRowIndex) =>
+              widget.onPageChanged!(firstRowIndex ~/ pagination.pageSize),
+          // Otherwise a result set smaller than one page (e.g. 3 price lists
+          // on a 20-row page) renders 17 invisible blank rows, leaving a large
+          // empty gap below the real data — this is what made a short
+          // catalog's table look like it had "extra padding" compared to a
+          // longer one that always fills its page.
+          renderEmptyRowsInTheEnd: false,
+          // Shrink-wrapped, the Card is ours (below), so [margin] can apply.
+          wrapInCard: !widget.shrinkWrap,
+        ),
       );
       if (!widget.shrinkWrap) return table;
 
@@ -381,18 +469,23 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     final card = Card(
       margin: widget.margin,
       semanticContainer: false,
-      child: DataTable2(
-        showCheckboxColumn: false,
-        sortColumnIndex: _sortColumnIndex,
-        sortAscending: _sortAscending,
-        columns: _buildColumns(sortable: true),
-        headingRowHeight: headingRowHeight,
-        dataRowHeight: dataRowHeight,
-        dividerThickness: dividerThickness,
-        columnSpacing: _columnSpacing,
-        horizontalMargin: _horizontalMargin,
-        minWidth: widget.minWidth,
-        rows: [for (final item in rows) _buildRow(item)],
+      child: _scrollable(
+        minWidth,
+        (frozen) => DataTable2(
+          showCheckboxColumn: false,
+          sortColumnIndex: _sortColumnIndex,
+          sortAscending: _sortAscending,
+          columns: _buildColumns(sortable: true),
+          headingRowHeight: headingRowHeight,
+          dataRowHeight: dataRowHeight,
+          dividerThickness: dividerThickness,
+          columnSpacing: _columnSpacing,
+          horizontalMargin: _horizontalMargin,
+          minWidth: minWidth,
+          fixedLeftColumns: frozen,
+          fixedColumnsColor: frozen == 0 ? null : _surface(context),
+          rows: [for (final item in rows) _buildRow(item)],
+        ),
       ),
     );
     if (!widget.shrinkWrap) return card;
@@ -405,6 +498,28 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           _cardChrome(context),
       child: card,
     );
+  }
+
+  /// Builds the table with [DataTableView.frozenColumns] frozen only when it is narrower
+  /// than [minWidth] and so scrolls sideways (#330): a table that fits keeps
+  /// the single-table layout, and one that scrolls keeps the column that
+  /// identifies each row in view. The table keeps its own single vertical
+  /// scroll either way (constitution §VI).
+  Widget _scrollable(double minWidth, Widget Function(int frozen) table) =>
+      LayoutBuilder(
+        builder: (context, constraints) => table(
+          constraints.maxWidth < minWidth &&
+                  widget.columns.length > widget.frozenColumns
+              ? widget.frozenColumns
+              : 0,
+        ),
+      );
+
+  /// The frozen columns' background: the table card's, so the columns that
+  /// scroll under them don't show through.
+  Color _surface(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow;
   }
 
   /// The vertical space the surrounding `Card` adds: its margin (ours, or

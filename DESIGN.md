@@ -490,6 +490,37 @@ Customers moved with about 11, because of its sections. So field count
 was never what decided it. The ceiling exists so that a future
 long-but-flat form does not get crammed into a 640 px panel.
 
+### 4.2.4 Data tables — one line per cell, one vertical scroll
+
+**Decision** (product owner, 2026-12-07, mbe-ui #330, #337, #340): a table
+cell never wraps under the fixed row height and gets cut off. Manual checks
+at the largest text size found folios cut in half ("Borrador #32086" on two
+lines), status chips clipped to "Borrad", and product names in Existencias
+losing their last word even at the normal size.
+
+- **One line.** Every cell and header holds one line and ends in "…" when it
+  doesn't fit, with the full text on hover. Rows and fixed column widths
+  grow with the text size, so one line never clips.
+- **What must not truncate gets its width.** Status chips, folios and
+  amounts get a column that fits their content at the current text size.
+  A status column is sized from the chip's longest label, not a guess.
+- **Sideways scrolling is the last resort, not forbidden.** Truncating a
+  descriptive column is still preferred. When the columns that must not
+  truncate, plus a few characters for each of the others, can't fit the
+  window, the table scrolls sideways rather than cutting a status or a
+  folio.
+- **One vertical scroll per screen.** The product owner's concern with
+  sideways scrolling was the user having to work out which area of the
+  screen scrolls. A table either fills the screen and scrolls itself, or
+  sits in a scrolling page sized to its rows (`shrinkWrap`); never a
+  scrolling table inside a scrolling page. The horizontal scrollbar sits at
+  the bottom of the visible table.
+- **The columns that identify a row stay put.** When a table scrolls
+  sideways, its leading identifying columns (the folio, or the photo and
+  code of a product) freeze, so a row stays recognisable while the rest
+  scrolls. This reverses spec 007 FR-001 ("no column frozen"), which was
+  written when tables never scrolled.
+
 ### 4.3 Shared component library
 
 Build a small `core/widgets/` library early for things every module needs:
