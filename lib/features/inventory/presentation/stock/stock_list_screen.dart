@@ -167,7 +167,12 @@ class StockListScreen extends ConsumerWidget {
                       DataTableColumn(
                         label: l10n.inventoryStockColumnProduct,
                         size: ColumnSize.L,
-                        cellBuilder: (context, r) => Text(r.productName),
+                        // One line with the full name on hover, not a
+                        // second line the row height cuts off (#340).
+                        cellBuilder: (context, r) => Tooltip(
+                          message: r.productName,
+                          child: Text(r.productName),
+                        ),
                       ),
                       _quantityColumn(
                         l10n.inventoryStockColumnOnHand,

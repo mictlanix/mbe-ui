@@ -223,7 +223,10 @@ class SalesOrdersListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.salesOrdersColumnStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in SaleStatus.values)
+                      posSaleStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, sale) =>
                       PosSaleStatusChip(status: sale.status),
                 ),

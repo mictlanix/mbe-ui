@@ -158,7 +158,10 @@ class CommissionPeriodsScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.columnStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in CommissionPeriodStatus.values)
+                      commissionPeriodStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, r) =>
                       CommissionPeriodStatusChip(status: r.status),
                 ),

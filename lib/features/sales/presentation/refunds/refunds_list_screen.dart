@@ -177,7 +177,10 @@ class RefundsListScreen extends ConsumerWidget {
                       if (!compact)
                         DataTableColumn(
                           label: l10n.refundsColumnStatus,
-                          size: ColumnSize.M,
+                          fixedWidth: statusColumnWidth(context, [
+                            for (final s in RefundStatus.values)
+                              refundStatusLabel(l10n, s),
+                          ]),
                           cellBuilder: (context, r) =>
                               RefundStatusChip(status: r.status),
                         ),

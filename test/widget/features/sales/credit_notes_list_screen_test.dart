@@ -109,8 +109,11 @@ void main() {
     User? who,
     String location = '/sales/credit-notes',
     bool ordersOpenable = false,
+    // The origin cell is one line (#330); in the test font every glyph is
+    // 14 px wide, so a link at its end needs more room than in the app's.
+    double width = 1400,
   }) async {
-    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.physicalSize = Size(width, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -350,7 +353,7 @@ void main() {
   group('the origin\'s order', () {
     testWidgets('is a link when the user can open it', (tester) async {
       serve([note(1)]);
-      final router = await pumpList(tester, ordersOpenable: true);
+      final router = await pumpList(tester, ordersOpenable: true, width: 2000);
 
       final link = find.byKey(const Key('credit_note_order_link_3001'));
       expect(link, findsOneWidget);
@@ -405,6 +408,7 @@ void main() {
       serve([note(1)]);
       final router = await pumpList(
         tester,
+        width: 2000,
         who: user(refundsRead: true),
         ordersOpenable: true,
       );

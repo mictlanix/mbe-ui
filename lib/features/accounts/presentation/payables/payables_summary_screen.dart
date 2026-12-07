@@ -177,7 +177,7 @@ class _SummaryTable extends ConsumerWidget {
         DataTableColumn<PartyAccountSummary>(
           label: l10n.receivablesColUtilization,
           // Bounded content: ⚠ and `128.00 %` must never be cut (FR-006).
-          fixedWidth: MediaQuery.textScalerOf(context).scale(128),
+          fixedWidth: 128,
           numeric: true,
           cellBuilder: (context, s) => UtilizationCell(
             key: Key('payables_use_${s.partyId}'),

@@ -155,7 +155,10 @@ class InventoryCountsListScreen extends ConsumerWidget {
                   ),
                 DataTableColumn(
                   label: l10n.inventoryCountColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in InventoryDocumentStatus.values)
+                      inventoryCountStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, r) =>
                       InventoryCountStatusChip(status: r.status),
                 ),

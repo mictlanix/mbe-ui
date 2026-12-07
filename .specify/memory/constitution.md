@@ -1,7 +1,19 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.15.0
+Version change: 1.0.0 → 1.16.0
 Modified principles:
+  - VI. Desktop/Web-First, Compact-Ready Layout — the data-table rule is
+    materially expanded [1.16.0, MINOR]. Cells and headers hold one line
+    and row heights and fixed widths grow with the text size; columns that
+    must not truncate get a width that fits their content; sideways
+    scrolling is allowed as a last resort, with the identifying leading
+    columns frozen while it scrolls; and a screen never stacks a scrolling
+    table inside a scrolling page. Requested by the product owner,
+    2026-12-07, after the manual checks behind mbe-ui #330, #337 and #340.
+    This reverses spec 007 FR-001 ("no column frozen"), written when tables
+    never scrolled. DESIGN.md §4.2.4 was updated first, per Governance.
+    Templates: plan-template.md's Constitution Check reads this file;
+    spec-template.md and tasks-template.md restate no table rule.
   - III. Contract-Driven API Integration — materially expanded with an
     **API error text** rule [1.15.0, MINOR]. What the user reads about a
     server refusal comes from the app's own translations, built from the
@@ -575,6 +587,9 @@ multi-column forms.
   delete action MUST live in the shared form-body action area. A module
   MUST NOT render a delete action a user lacks the RBAC delete privilege
   for (see Principle IV) rather than hiding it.
+- A data table cell MUST NOT wrap under the row height and be cut off: the
+  shared table component holds every cell and header to one line, and row
+  heights and fixed column widths MUST grow with the user's text size.
 - Horizontal scrolling on data tables MUST be avoided wherever possible.
   When a column's content would otherwise force horizontal scroll, the
   shared table component MUST truncate that cell's text with an ellipsis
@@ -586,7 +601,18 @@ multi-column forms.
     the task at hand — totals, monetary amounts, error/validation
     messages, status badges, and primary navigation/identifier links —
     MUST NOT be ellipsized; only secondary/descriptive text columns may
-    be truncated.
+    be truncated. Such a column MUST be given a width that fits its
+    content at the current text size (a status column from its chip's
+    longest label).
+  - **Last resort**: when the columns that MUST NOT truncate, plus a
+    minimal width for each truncatable column, cannot fit the viewport,
+    the table scrolls sideways within its own region. While it does, the
+    leading columns that identify a row (its folio, code or name) MUST stay
+    frozen in view.
+  - **One vertical scroll**: a screen MUST NOT stack a vertically scrolling
+    table inside a vertically scrolling page. A table either fills its
+    area and scrolls itself, or is sized to its rows inside a scrolling
+    page; the horizontal scrollbar sits at the bottom of the visible table.
 - Multi-field forms (create/edit/detail screens) MUST use the shared
   responsive multi-column form layout from `core/widgets/` rather than a
   full-width single-column stack: one column on the Compact tier and two or
@@ -744,4 +770,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.15.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-11-09
+**Version**: 1.16.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-07

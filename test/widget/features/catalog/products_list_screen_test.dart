@@ -216,6 +216,11 @@ void main() {
     required User signedInAs,
     List<ProductListItem> products = _testProducts,
   }) async {
+    // Desktop width, so the row actions are on screen rather than past the
+    // sideways scroll a narrow table now gets (#330).
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     when(() => authRepository.me()).thenAnswer((_) async => signedInAs);
     when(
       () => productRepository.list(
@@ -1113,20 +1118,34 @@ void main() {
     },
   );
 
-  testWidgets('no column is frozen/pinned (FR-001)', (tester) async {
+  int frozen(WidgetTester tester) => tester
+      .widget<DataTable2>(
+        find.descendant(
+          of: find.byKey(const Key('products_table')),
+          matching: find.byType(DataTable2),
+        ),
+      )
+      .fixedLeftColumns;
+
+  testWidgets('no column is frozen while the table fits (#330)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await pumpScreen(tester, signedInAs: _readOnlyUser);
 
-    expect(
-      tester
-          .widget<DataTable2>(
-            find.descendant(
-              of: find.byKey(const Key('products_table')),
-              matching: find.byType(DataTable2),
-            ),
-          )
-          .fixedLeftColumns,
-      0,
-    );
+    expect(frozen(tester), 0);
+  });
+
+  testWidgets('too narrow to fit, the photo and the code stay in view while '
+      'the rest scrolls sideways (#330)', (tester) async {
+    tester.view.physicalSize = const Size(800, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await pumpScreen(tester, signedInAs: _readOnlyUser);
+
+    expect(frozen(tester), 2);
   });
 
   testWidgets(
@@ -1140,8 +1159,15 @@ void main() {
           matching: find.byType(DataTable2),
         ),
       );
+      // A header is its label in one line, with a tooltip (#330).
       final labels = headerRow.columns
-          .map((c) => (c.label as Text).data ?? '')
+          .map(
+            (c) => switch (c.label) {
+              Tooltip(:final message) => message ?? '',
+              Text(:final data) => data ?? '',
+              _ => '',
+            },
+          )
           .toList();
 
       expect(labels.first, '');

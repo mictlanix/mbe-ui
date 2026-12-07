@@ -180,7 +180,10 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.purchaseRequestColStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in PurchaseRequestStatus.values)
+                      purchaseRequestStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, r) =>
                       PurchaseRequestStatusChip(status: r.status),
                 ),

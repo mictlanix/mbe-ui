@@ -124,8 +124,8 @@ class DeliveryItinerariesListScreen extends ConsumerWidget {
             onData: (page) => DataTableView<ItinerarySummary>(
               key: const Key('delivery_itineraries_table'),
               columns: compact
-                  ? _compactColumns(l10n, fmt)
-                  : _wideColumns(l10n, fmt),
+                  ? _compactColumns(context, l10n, fmt)
+                  : _wideColumns(context, l10n, fmt),
               rows: page.items,
               pagination: page,
               onPageChanged: (pageIndex) => context.go(
@@ -150,6 +150,7 @@ String _name(String? name, int? id) =>
     name ?? (id == null ? emptyValuePlaceholder : '#$id');
 
 List<DataTableColumn<ItinerarySummary>> _wideColumns(
+  BuildContext context,
   AppLocalizations l10n,
   AppFormatters fmt,
 ) => [
@@ -181,7 +182,9 @@ List<DataTableColumn<ItinerarySummary>> _wideColumns(
   ),
   DataTableColumn(
     label: l10n.itineraryColumnStatus,
-    size: ColumnSize.M,
+    fixedWidth: statusColumnWidth(context, [
+      for (final s in ItineraryStatus.values) itineraryStatusLabel(l10n, s),
+    ]),
     cellBuilder: (context, t) => ItineraryStatusChip(status: t.status),
   ),
   DataTableColumn.timestamp(
@@ -200,6 +203,7 @@ List<DataTableColumn<ItinerarySummary>> _wideColumns(
 /// date, then the vehicle and operator. The warehouse and the return time are
 /// dropped; the trip screen shows them. The status is never truncated.
 List<DataTableColumn<ItinerarySummary>> _compactColumns(
+  BuildContext context,
   AppLocalizations l10n,
   AppFormatters fmt,
 ) => [
@@ -228,7 +232,9 @@ List<DataTableColumn<ItinerarySummary>> _compactColumns(
   ),
   DataTableColumn(
     label: l10n.itineraryColumnStatus,
-    size: ColumnSize.M,
+    fixedWidth: statusColumnWidth(context, [
+      for (final s in ItineraryStatus.values) itineraryStatusLabel(l10n, s),
+    ]),
     cellBuilder: (context, t) => ItineraryStatusChip(status: t.status),
   ),
 ];

@@ -167,7 +167,10 @@ class SalesQuotesListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.salesQuotesColumnStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in SaleStatus.values)
+                      salesQuoteStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (context, quote) =>
                       SalesQuoteStatusChip(status: quote.status),
                 ),

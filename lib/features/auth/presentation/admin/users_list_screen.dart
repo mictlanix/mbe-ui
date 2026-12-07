@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -138,7 +139,10 @@ class UsersListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.columnStatus,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    for (final s in EntityStatus.values)
+                      entityStatusLabel(l10n, s),
+                  ]),
                   cellBuilder: (_, u) => EntityStatusCell(status: u.status),
                 ),
               ],

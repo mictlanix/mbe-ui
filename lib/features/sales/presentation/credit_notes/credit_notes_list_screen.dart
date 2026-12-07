@@ -259,25 +259,33 @@ class _OriginCell extends ConsumerWidget {
       );
     }
 
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: text.substring(0, refundCut)),
-          link(
-            Key('credit_note_refund_link_${note.customerRefundId}'),
-            refundLabel,
-            refundTarget,
-          ),
-          TextSpan(
-            text: text.substring(refundCut + refundLabel.length, orderCut),
-          ),
-          link(
-            Key('credit_note_order_link_${note.salesOrderId}'),
-            orderLabel,
-            orderTarget,
-          ),
-          TextSpan(text: text.substring(orderCut + orderLabel.length)),
-        ],
+    // One line, clipped rather than ellipsized: with an ellipsis, Flutter
+    // never positions the links' WidgetSpans, so they can't be tapped
+    // (#330). The tooltip carries the full text.
+    return Tooltip(
+      message: text,
+      child: Text.rich(
+        softWrap: false,
+        overflow: TextOverflow.clip,
+        TextSpan(
+          children: [
+            TextSpan(text: text.substring(0, refundCut)),
+            link(
+              Key('credit_note_refund_link_${note.customerRefundId}'),
+              refundLabel,
+              refundTarget,
+            ),
+            TextSpan(
+              text: text.substring(refundCut + refundLabel.length, orderCut),
+            ),
+            link(
+              Key('credit_note_order_link_${note.salesOrderId}'),
+              orderLabel,
+              orderTarget,
+            ),
+            TextSpan(text: text.substring(orderCut + orderLabel.length)),
+          ],
+        ),
       ),
     );
   }
