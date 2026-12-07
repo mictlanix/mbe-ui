@@ -118,6 +118,16 @@ void main() {
     });
   });
 
+  testWidgets('a draft cancelled before it got a folio is titled by its id, '
+      'without "Borrador" (#334)', (tester) async {
+    await h.pumpIssue(
+      tester,
+      anIssue(id: 330, status: InventoryDocumentStatus.cancelled),
+    );
+
+    expect(title(tester), l10n.inventoryIssueTitleUnnumbered('330'));
+  });
+
   testWidgets('a confirmed issue is titled with its folio and shows no edit '
       'actions or line icons', (tester) async {
     await h.pumpIssue(tester, completed);

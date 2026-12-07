@@ -74,6 +74,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a draft cancelled before it got a folio reads "#id", not '
+      '"Borrador #id" (#334)', (tester) async {
+    h.serve([
+      aReceiptSummary(id: 330, status: InventoryDocumentStatus.cancelled),
+    ]);
+    await h.pump(tester);
+
+    expect(find.text('#330'), findsOneWidget);
+    expect(find.text(l10n.inventoryDocumentDraftFolio('330')), findsNothing);
+  });
+
   testWidgets('rows carry no icons (§VI document reading)', (tester) async {
     h.serve(rows);
     await h.pump(tester);

@@ -142,6 +142,16 @@ void main() {
     });
   });
 
+  testWidgets('a draft cancelled before it got a folio is titled by its id, '
+      'without "Borrador" (#334)', (tester) async {
+    await h.pumpReceipt(
+      tester,
+      aReceipt(id: 330, status: InventoryDocumentStatus.cancelled),
+    );
+
+    expect(title(tester), l10n.inventoryReceiptTitleUnnumbered('330'));
+  });
+
   testWidgets('a confirmed receipt is titled with its folio and shows no '
       'edit actions or line icons', (tester) async {
     await h.pumpReceipt(tester, completed);

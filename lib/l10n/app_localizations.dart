@@ -12832,6 +12832,12 @@ abstract class AppLocalizations {
   /// **'Receipt · Draft #{id}'**
   String inventoryReceiptTitleDraft(String id);
 
+  /// detail title of a receipt cancelled before it got a folio (#334)
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt · #{id}'**
+  String inventoryReceiptTitleUnnumbered(String id);
+
   /// spec 067: list folio of a draft
   ///
   /// In en, this message translates to:
@@ -13274,6 +13280,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Issue · Draft #{id}'**
   String inventoryIssueTitleDraft(String id);
+
+  /// detail title of an issue cancelled before it got a folio (#334)
+  ///
+  /// In en, this message translates to:
+  /// **'Issue · #{id}'**
+  String inventoryIssueTitleUnnumbered(String id);
 
   /// spec 068: list column
   ///
@@ -13752,6 +13764,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer · Draft #{id}'**
   String inventoryTransferTitleDraft(String id);
+
+  /// detail title of a transfer cancelled before it got a folio (#334)
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer · #{id}'**
+  String inventoryTransferTitleUnnumbered(String id);
 
   /// spec 069: status label (masculine in es, so not the shared inventoryDocumentStatusDraft)
   ///

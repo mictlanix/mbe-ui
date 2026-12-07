@@ -64,9 +64,12 @@ class InventoryIssueDetailScreen extends ConsumerWidget {
         title: Text(
           issue == null
               ? l10n.navInventoryIssues
-              : issue.serial == null
+              : issue.serial != null
+              ? l10n.inventoryIssueTitle('${issue.serial}')
+              : issue.isDraft
               ? l10n.inventoryIssueTitleDraft('${issue.id}')
-              : l10n.inventoryIssueTitle('${issue.serial}'),
+              // Cancelled before it got a folio (#334).
+              : l10n.inventoryIssueTitleUnnumbered('${issue.id}'),
         ),
       ),
       body: detail.when(

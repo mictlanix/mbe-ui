@@ -113,6 +113,16 @@ void main() {
     });
   });
 
+  testWidgets('a draft cancelled before it got a folio is titled by its id, '
+      'without "Borrador" (#334)', (tester) async {
+    await h.pumpTransfer(
+      tester,
+      aTransfer(id: 330, status: InventoryTransferStatus.cancelled),
+    );
+
+    expect(title(tester), l10n.inventoryTransferTitleUnnumbered('330'));
+  });
+
   testWidgets('a dispatched transfer shows its folio and the three-quantity '
       'table with no row icons or edit actions', (tester) async {
     await h.pumpTransfer(tester, dispatched);
@@ -508,8 +518,10 @@ void main() {
       expect(find.textContaining('ya recibió'), findsOneWidget);
     });
 
-    testWidgets('cancelling a draft shows Cancelado, keeps the draft title '
-        'and the simple table, and leaves no actions', (tester) async {
+    testWidgets('cancelling a draft shows Cancelado, a title without '
+        '"Borrador" (#334), the simple table, and leaves no actions', (
+      tester,
+    ) async {
       when(() => h.transfers.cancel(412)).thenAnswer(
         (_) async => aTransfer(status: InventoryTransferStatus.cancelled),
       );
@@ -521,7 +533,7 @@ void main() {
         'inventory_transfer_cancel_submit',
       );
 
-      expect(title(tester), l10n.inventoryTransferTitleDraft('412'));
+      expect(title(tester), l10n.inventoryTransferTitleUnnumbered('412'));
       expect(find.text(l10n.inventoryTransferStatusCancelled), findsOneWidget);
       expect(find.text(l10n.inventoryTransferLineColQuantity), findsOneWidget);
       expect(key('inventory_transfer_actions'), findsNothing);
