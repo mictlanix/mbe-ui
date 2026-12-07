@@ -68,6 +68,11 @@ class PaymentVerificationScreen extends ConsumerWidget {
     );
     final filter = PaymentVerificationFilter.fromQuery(query);
     final pageAsync = ref.watch(verificationQueueControllerProvider(filter));
+    // After a verification or rejection the queue reloads while the old page
+    // stays on screen. Its rows can't be acted on until the new page lands:
+    // the payment just verified would still offer ✓/✕, and a second click
+    // only earns a refusal from the server (#331).
+    final reloading = pageAsync.isLoading;
     final fmt = ref.watch(formattersProvider);
     final spacing = Theme.of(context).spacing;
 
@@ -203,7 +208,9 @@ class PaymentVerificationScreen extends ConsumerWidget {
                               key: Key('verify_payment_${p.customerPaymentId}'),
                               icon: Icons.check_circle_outline,
                               tooltip: l10n.paymentVerifyAction,
-                              onPressed: () => _verify(context, p),
+                              onPressed: reloading
+                                  ? null
+                                  : () => _verify(context, p),
                             ),
                             extraActions: [
                               CatalogRowAction(
@@ -212,12 +219,16 @@ class PaymentVerificationScreen extends ConsumerWidget {
                                 ),
                                 icon: Icons.block,
                                 tooltip: l10n.paymentRejectAction,
-                                onPressed: () => _reject(context, p),
+                                onPressed: reloading
+                                    ? null
+                                    : () => _reject(context, p),
                               ),
                             ],
                           )
                         : null,
-                    onRowTap: (p) => showVerificationPaymentPanel(context, p),
+                    onRowTap: reloading
+                        ? null
+                        : (p) => showVerificationPaymentPanel(context, p),
                   ),
                 ),
         ),

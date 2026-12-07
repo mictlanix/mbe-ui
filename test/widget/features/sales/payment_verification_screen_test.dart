@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -467,6 +469,70 @@ void main() {
       expect(find.text('Pago 1 verificado.'), findsOneWidget);
       expect(find.byKey(const Key('verify_payment_1')), findsNothing);
       expect(find.byKey(const Key('verify_payment_2')), findsOneWidget);
+    });
+
+    testWidgets('while the queue reloads after a verification, the old page '
+        "can't be acted on (#331)", (tester) async {
+      var rows = [_row(1), _row(2, customer: 'Materiales Ríos')];
+      final reload = Completer<void>();
+      var loads = 0;
+      when(
+        () => mocks.payments.listUnverified(
+          facilityId: any(named: 'facilityId'),
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+          methodCode: any(named: 'methodCode'),
+          rejected: any(named: 'rejected'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async {
+        if (loads++ > 0) await reload.future;
+        return CustomerPaymentListResult(items: [...rows], total: rows.length);
+      });
+      when(() => mocks.payments.verify(customerPaymentId: 1)).thenAnswer((
+        _,
+      ) async {
+        rows = [rows[1]];
+        return _row(1);
+      });
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('verify_payment_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('verify_payment_confirm')));
+      // Not pumpAndSettle: the reload's spinner never settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // The old page is still shown, the payment just verified included...
+      expect(find.byKey(const Key('verify_payment_1')), findsOneWidget);
+      // ...but none of its rows can be acted on or opened.
+      for (final id in [1, 2]) {
+        for (final action in ['verify', 'reject']) {
+          expect(
+            tester
+                .widget<IconButton>(find.byKey(Key('${action}_payment_$id')))
+                .onPressed,
+            isNull,
+            reason: '$action on $id',
+          );
+        }
+      }
+      await tester.tap(find.text('Materiales Ríos'));
+      await tester.pump();
+      expect(find.byKey(const Key('verification_panel_2')), findsNothing);
+
+      reload.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('verify_payment_1')), findsNothing);
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('verify_payment_2')))
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('rejecting sends the trimmed reason, says it stays in the '

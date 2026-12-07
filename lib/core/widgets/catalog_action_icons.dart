@@ -29,7 +29,10 @@ class CatalogRowAction {
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+
+  /// `null` shows the action disabled: it belongs on the row, but can't be
+  /// taken right now (a queue reloading after an action, #331).
+  final VoidCallback? onPressed;
   final Key? key;
 }
 
@@ -104,6 +107,7 @@ List<Widget> buildCatalogRowActions({
             PopupMenuItem<VoidCallback>(
               key: action.key,
               value: action.onPressed,
+              enabled: action.onPressed != null,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 12,

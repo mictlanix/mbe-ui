@@ -218,4 +218,49 @@ void main() {
       );
     });
   });
+
+  testWidgets('an action with no callback shows disabled, as a direct icon '
+      'and in the overflow menu (#331)', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        buildCatalogRowActions(
+          editTooltip: 'Edit',
+          primaryAction: const CatalogRowAction(
+            key: Key('primary'),
+            icon: Icons.check_circle_outline,
+            tooltip: 'Approve',
+            onPressed: null,
+          ),
+          moreActionsTooltip: 'More actions',
+          extraActions: const [
+            CatalogRowAction(
+              key: Key('reject'),
+              icon: Icons.block,
+              tooltip: 'Reject',
+              onPressed: null,
+            ),
+            CatalogRowAction(
+              key: Key('history'),
+              icon: Icons.history,
+              tooltip: 'History',
+              onPressed: null,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<IconButton>(find.byKey(const Key('primary'))).onPressed,
+      isNull,
+    );
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<PopupMenuItem<VoidCallback>>(find.byKey(const Key('reject')))
+          .enabled,
+      isFalse,
+    );
+  });
 }
