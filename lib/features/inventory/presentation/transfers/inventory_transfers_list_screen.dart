@@ -135,9 +135,12 @@ class InventoryTransfersListScreen extends ConsumerWidget {
                   size: ColumnSize.S,
                   numeric: true,
                   cellBuilder: (context, r) => RecordIdText(
-                    r.serial == null
+                    r.serial != null
+                        ? '${r.serial}'
+                        // A draft cancelled before it got a folio (#334).
+                        : r.status == InventoryTransferStatus.draft
                         ? l10n.inventoryDocumentDraftFolio('${r.id}')
-                        : '${r.serial}',
+                        : '#${r.id}',
                     key: Key('inventory_transfer_folio_${r.id}'),
                     textAlign: TextAlign.end,
                   ),

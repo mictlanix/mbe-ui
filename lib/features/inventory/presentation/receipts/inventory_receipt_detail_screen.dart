@@ -68,9 +68,12 @@ class InventoryReceiptDetailScreen extends ConsumerWidget {
         title: Text(
           receipt == null
               ? l10n.navInventoryReceipts
-              : receipt.serial == null
+              : receipt.serial != null
+              ? l10n.inventoryReceiptTitle('${receipt.serial}')
+              : receipt.isDraft
               ? l10n.inventoryReceiptTitleDraft('${receipt.id}')
-              : l10n.inventoryReceiptTitle('${receipt.serial}'),
+              // Cancelled before it got a folio (#334).
+              : l10n.inventoryReceiptTitleUnnumbered('${receipt.id}'),
         ),
       ),
       body: detail.when(

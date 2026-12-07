@@ -68,7 +68,9 @@ void main() {
       expect(find.text(header), findsWidgets, reason: header);
     }
     expect(find.text(l10n.inventoryDocumentDraftFolio('412')), findsOneWidget);
-    expect(find.text(l10n.inventoryDocumentDraftFolio('322')), findsOneWidget);
+    // Cancelled before dispatch: no folio, and not a draft (#334).
+    expect(find.text('#322'), findsOneWidget);
+    expect(find.text(l10n.inventoryDocumentDraftFolio('322')), findsNothing);
     expect(find.text('1043'), findsOneWidget);
     expect(find.text('1044'), findsOneWidget);
     // The draft shows no folio: its id appears only as "Borrador #id".

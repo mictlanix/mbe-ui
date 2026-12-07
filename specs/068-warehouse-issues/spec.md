@@ -136,7 +136,7 @@ An issue was recorded by mistake, or the goods turned out to be fine. The clerk 
 - **FR-002**: The list MUST show the issues the server returns for the user's scope. The UI MUST NOT widen or narrow that scope itself.
 - **FR-003**: The list MUST filter by state (draft, completed, cancelled) and by warehouse, through the shared filter drawer.
 - **FR-004**: Each row MUST show the folio, warehouse, facility, state, creator and creation date. A draft, which has no folio, MUST show "Borrador #{internal number}" in the Folio column instead.
-- **FR-004a**: The detail screen's title MUST be "Salida {folio}" for a confirmed or cancelled issue, and "Salida · Borrador #{internal number}" for a draft.
+- **FR-004a**: The detail screen's title MUST be "Salida {folio}" for a confirmed or cancelled issue, and "Salida · Borrador #{internal number}" for a draft. An issue cancelled while still a draft has no folio: it shows "#{internal number}" in the Folio column and "Salida · #{internal number}" as its title, so "Borrador" only ever appears on a draft (mictlanix/mbe-ui#334).
 
 **Header**
 

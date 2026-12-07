@@ -66,9 +66,12 @@ class InventoryTransferDetailScreen extends ConsumerWidget {
         title: Text(
           transfer == null
               ? l10n.navInventoryTransfers
-              : transfer.serial == null
+              : transfer.serial != null
+              ? l10n.inventoryTransferTitle('${transfer.serial}')
+              : transfer.isDraft
               ? l10n.inventoryTransferTitleDraft('${transfer.id}')
-              : l10n.inventoryTransferTitle('${transfer.serial}'),
+              // Cancelled before it got a folio (#334).
+              : l10n.inventoryTransferTitleUnnumbered('${transfer.id}'),
         ),
       ),
       body: detail.when(

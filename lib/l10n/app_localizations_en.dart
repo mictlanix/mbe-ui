@@ -7690,6 +7690,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String inventoryReceiptTitleUnnumbered(String id) {
+    return 'Receipt · #$id';
+  }
+
+  @override
   String inventoryDocumentDraftFolio(String id) {
     return 'Draft #$id';
   }
@@ -7934,6 +7939,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String inventoryIssueTitleDraft(String id) {
     return 'Issue · Draft #$id';
+  }
+
+  @override
+  String inventoryIssueTitleUnnumbered(String id) {
+    return 'Issue · #$id';
   }
 
   @override
@@ -8228,6 +8238,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String inventoryTransferTitleDraft(String id) {
     return 'Transfer · Draft #$id';
+  }
+
+  @override
+  String inventoryTransferTitleUnnumbered(String id) {
+    return 'Transfer · #$id';
   }
 
   @override

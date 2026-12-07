@@ -149,7 +149,7 @@ When a supplier delivers a purchase order in parts, the clerk opens a receipt of
 - **FR-002**: The list MUST show the receipts the server returns for the user's scope. The UI MUST NOT widen or narrow that scope itself.
 - **FR-003**: The list MUST filter by state (draft, completed, cancelled) and by warehouse, through the shared filter drawer.
 - **FR-004**: Each row MUST show the folio, warehouse, facility, linked purchase order when present, state, creator and creation date. A draft, which has no folio, MUST show "Borrador #{internal number}" in the Folio column instead.
-- **FR-004a**: The detail screen's title MUST be "Entrada {folio}" for a confirmed or cancelled receipt, and "Entrada · Borrador #{internal number}" for a draft, so two open drafts can always be told apart.
+- **FR-004a**: The detail screen's title MUST be "Entrada {folio}" for a confirmed or cancelled receipt, and "Entrada · Borrador #{internal number}" for a draft, so two open drafts can always be told apart. A receipt cancelled while still a draft has no folio: it shows "#{internal number}" in the Folio column and "Entrada · #{internal number}" as its title, so "Borrador" only ever appears on a draft (mictlanix/mbe-ui#334).
 
 **Header**
 

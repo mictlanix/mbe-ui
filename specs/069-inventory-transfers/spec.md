@@ -217,7 +217,7 @@ A branch sold goods it does not have, and the order will be served from another 
 - **FR-002**: The list MUST show the transfers the server returns for the user's scope. The UI MUST NOT widen or narrow that scope itself.
 - **FR-003**: The list MUST filter by state (draft, in transit, received, cancelled) and by warehouse, through the shared filter drawer.
 - **FR-004**: Each row MUST show the folio, origin, destination, facility, state, creator and creation date. A draft, which has no folio, MUST show "Borrador #{internal number}" in the Folio column.
-- **FR-004a**: The detail screen's title MUST be "Traspaso {folio}" when the transfer has a folio, and "Traspaso · Borrador #{internal number}" when it does not (a draft, or a draft that was cancelled).
+- **FR-004a**: The detail screen's title MUST be "Traspaso {folio}" when the transfer has a folio, and "Traspaso · Borrador #{internal number}" for a draft. A transfer cancelled before dispatch has no folio: it shows "#{internal number}" in the Folio column and "Traspaso · #{internal number}" as its title, so "Borrador" only ever appears on a draft (mictlanix/mbe-ui#334).
 
 **Header**
 
