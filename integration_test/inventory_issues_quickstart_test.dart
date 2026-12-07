@@ -12,6 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/app/app.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
@@ -519,9 +520,12 @@ void main() {
         expect(r.comment, tag);
         await go(_list);
         await waitForList();
+        // The draft marker and its number (#337).
         expect(
-          tester.widget<Text>(byKey('inventory_issue_folio_$draftId')).data,
-          l10n.inventoryDocumentDraftFolio('$draftId'),
+          tester
+              .widget<RecordIdText>(byKey('inventory_issue_folio_$draftId'))
+              .text,
+          '#$draftId',
         );
       });
 
