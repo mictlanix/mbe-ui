@@ -156,7 +156,14 @@ void main() {
       (options) async => _ok(
         _requestJson(
           lines: [_lineJson(orderStatus: 'completed', order: 77)],
-          warnings: ['A-100 is below the minimum'],
+          // The coded shape the client reads since mbe-api#361 (shown in #351).
+          warnings: [
+            {
+              'code': 'purchase_request.below_minimum',
+              'detail': 'A-100 is below the minimum',
+              'params': {'product': 'A-100'},
+            },
+          ],
           comment: '',
         ),
       ),
