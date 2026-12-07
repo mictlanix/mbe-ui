@@ -436,6 +436,59 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'FAC'), findsOneWidget);
     });
 
+    // #333: a rebuild while the dialog animates out (on a phone, the
+    // keyboard closing) must not pop the screen underneath.
+    Future<void> saveThenRebuildWhileClosing(WidgetTester tester) async {
+      final series = fieldOf(tester, 'taxpayer_batch_series_field');
+      await tester.tap(find.byKey(const Key('taxpayer_batch_save_button')));
+      await tester.pump(); // the save answers and the dialog starts closing
+      await tester.pump(const Duration(milliseconds: 50));
+      series.onChanged!('FAC2'); // a state change rebuilds the closing dialog
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a rebuild while closing after a save pops only the dialog', (
+      tester,
+    ) async {
+      when(
+        () => repository.create(any(), any()),
+      ).thenAnswer((_) async => aBatch(series: 'FAC'));
+      await openCreate(tester);
+      await fillBasics(tester);
+
+      await saveThenRebuildWhileClosing(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.taxpayerBatchDialogCreateTitle), findsNothing);
+      expect(
+        find.byKey(const Key('add_taxpayer_batch_button')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a rebuild while closing after the issuer was deleted pops '
+        'only the dialog', (tester) async {
+      when(() => repository.create(any(), any())).thenAnswer(
+        (_) async => throw _refusal(
+          api.ErrorCode.resourcePeriodNotFound,
+          'resource.not_found',
+          {'resource': 'taxpayer_issuer'},
+          status: 404,
+        ),
+      );
+      await openCreate(tester);
+      await fillBasics(tester);
+
+      await saveThenRebuildWhileClosing(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.taxpayerBatchDialogCreateTitle), findsNothing);
+      expect(
+        find.byKey(const Key('add_taxpayer_batch_button')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Cancelar closes without a call', (tester) async {
       await openCreate(tester);
       await fillBasics(tester);

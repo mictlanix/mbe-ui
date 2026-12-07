@@ -77,15 +77,20 @@ class _TaxpayerBatchDialog extends ConsumerWidget {
     final spacing = Theme.of(context).spacing;
     final current = existing;
 
-    if (state.done || state.issuerGone) {
+    // Close once, when the save finishes or the issuer turns out to be gone.
+    // A listener fires on the change only, so a rebuild while the dialog
+    // animates out (the keyboard closing, for one) can't pop the screen
+    // underneath as well (#333).
+    ref.listen(provider, (previous, next) {
+      final closing = next.done || next.issuerGone;
+      final wasClosing =
+          previous != null && (previous.done || previous.issuerGone);
+      if (!closing || wasClosing) return;
       final router = GoRouter.maybeOf(context);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted) return;
-        Navigator.of(context).pop();
-        // The issuer is gone: back to the issuer list (research R8).
-        if (state.issuerGone) router?.go('/taxpayer-issuers');
-      });
-    }
+      Navigator.of(context).pop();
+      // The issuer is gone: back to the issuer list (research R8).
+      if (next.issuerGone) router?.go('/taxpayer-issuers');
+    });
 
     final viewOnly = state.mode == RecordFormMode.view;
     final canEdit =
