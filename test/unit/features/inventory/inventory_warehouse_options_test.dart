@@ -27,16 +27,24 @@ class _FixedAuthNotifier extends AuthNotifier {
   Future<AuthState> build() async => _state;
 }
 
-User _user({required bool administrator, int? facilityId, int? pointSaleId}) =>
-    User(
-      userId: 'user-1',
-      email: 'user@example.com',
-      administrator: administrator,
-      status: EntityStatus.active,
-      sessionVersion: 1,
-      settings: UserSettings(facilityId: facilityId, pointSaleId: pointSaleId),
-      privileges: const [],
-    );
+User _user({
+  required bool administrator,
+  int? facilityId,
+  int? pointSaleId,
+  int? pointSaleWarehouseId,
+}) => User(
+  userId: 'user-1',
+  email: 'user@example.com',
+  administrator: administrator,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  settings: UserSettings(
+    facilityId: facilityId,
+    pointSaleId: pointSaleId,
+    pointSaleWarehouseId: pointSaleWarehouseId,
+  ),
+  privileges: const [],
+);
 
 Warehouse _warehouse(int id, {int facilityId = 2}) => Warehouse(
   warehouseId: id,
@@ -157,27 +165,45 @@ void main() {
   });
 
   group('starting warehouse', () {
+    // The point of sale's warehouse comes with the session (mbe-api#369):
+    // the point of sale itself is never read, since a clerk may not hold
+    // Points of Sale read (#336).
+    void verifyNoPointSaleRead() => verifyNever(
+      () => pointSales.get(pointSaleId: any(named: 'pointSaleId')),
+    );
+
     test("is the point of sale's warehouse in the user's facility", () async {
       final c = await container(
-        _user(administrator: false, facilityId: 2, pointSaleId: 11),
+        _user(
+          administrator: false,
+          facilityId: 2,
+          pointSaleId: 11,
+          pointSaleWarehouseId: 3,
+        ),
       );
 
       expect(await c.read(inventoryStartingWarehouseProvider.future), 3);
+      verifyNoPointSaleRead();
     });
 
     test('is null with no point of sale', () async {
       final c = await container(_user(administrator: false, facilityId: 2));
 
       expect(await c.read(inventoryStartingWarehouseProvider.future), isNull);
-      verifyNever(() => pointSales.get(pointSaleId: any(named: 'pointSaleId')));
+      verifyNoPointSaleRead();
     });
 
-    test('is null when the point-of-sale lookup fails', () async {
+    test('is null when the warehouse lookup fails', () async {
       when(
-        () => pointSales.get(pointSaleId: 11),
+        () => warehouses.get(warehouseId: 3),
       ).thenAnswer((_) async => throw const AppError.auth());
       final c = await container(
-        _user(administrator: false, facilityId: 2, pointSaleId: 11),
+        _user(
+          administrator: false,
+          facilityId: 2,
+          pointSaleId: 11,
+          pointSaleWarehouseId: 3,
+        ),
       );
 
       expect(await c.read(inventoryStartingWarehouseProvider.future), isNull);
@@ -190,7 +216,12 @@ void main() {
       ).thenAnswer((_) async => _warehouse(3, facilityId: 9));
 
       final user = await container(
-        _user(administrator: false, facilityId: 2, pointSaleId: 11),
+        _user(
+          administrator: false,
+          facilityId: 2,
+          pointSaleId: 11,
+          pointSaleWarehouseId: 3,
+        ),
       );
       expect(
         await user.read(inventoryStartingWarehouseProvider.future),
@@ -198,9 +229,15 @@ void main() {
       );
 
       final admin = await container(
-        _user(administrator: true, facilityId: 2, pointSaleId: 11),
+        _user(
+          administrator: true,
+          facilityId: 2,
+          pointSaleId: 11,
+          pointSaleWarehouseId: 3,
+        ),
       );
       expect(await admin.read(inventoryStartingWarehouseProvider.future), 3);
+      verifyNoPointSaleRead();
     });
   });
 }

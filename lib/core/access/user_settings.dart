@@ -19,6 +19,10 @@ abstract class UserSettings with _$UserSettings {
     int? pointSaleId,
     String? pointSaleCode,
     String? pointSaleName,
+    // The point of sale's warehouse (mbe-api#369), so a default warehouse
+    // needs no Points of Sale read (#336).
+    int? pointSaleWarehouseId,
+    String? pointSaleWarehouseName,
     int? cashDrawerId,
     String? cashDrawerCode,
     String? cashDrawerName,
@@ -32,6 +36,8 @@ abstract class UserSettings with _$UserSettings {
       pointSaleId: response.pointSaleId,
       pointSaleCode: response.pointSaleCode,
       pointSaleName: response.pointSaleName,
+      pointSaleWarehouseId: response.pointSaleWarehouseId,
+      pointSaleWarehouseName: response.pointSaleWarehouseName,
       cashDrawerId: response.cashDrawerId,
       cashDrawerCode: response.cashDrawerCode,
       cashDrawerName: response.cashDrawerName,

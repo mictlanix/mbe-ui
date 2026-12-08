@@ -5,7 +5,6 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/catalog/data/point_sale_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/warehouse_repository.dart';
@@ -74,22 +73,19 @@ Future<List<Warehouse>> inventoryFilterWarehouseOptions(
 );
 
 /// The warehouse Nueva entrada starts with (FR-005): the user's point-of-sale
-/// warehouse. `null` when the user has no point of sale, when a lookup fails,
-/// or, for a non-administrator, when that warehouse is outside their own
-/// facility, so the starting value is always one the picker would offer.
-/// Its name comes from `warehouseDisplayNameProvider`.
+/// warehouse, from the session settings (mbe-api#369), so it needs no Points
+/// of Sale read (#336). `null` when the user has no point of sale, when the
+/// lookup fails, or, for a non-administrator, when that warehouse is outside
+/// their own facility, so the starting value is always one the picker would
+/// offer. Its name comes from `warehouseDisplayNameProvider`.
 @riverpod
 Future<int?> inventoryStartingWarehouse(Ref ref) async {
-  final pointSaleId = _settings(ref)?.pointSaleId;
-  if (pointSaleId == null) return null;
+  final warehouseId = _settings(ref)?.pointSaleWarehouseId;
+  if (warehouseId == null) return null;
   final scope = ref.watch(inventoryWarehouseScopeProvider);
   if (scope.noFacility) return null;
+  if (scope.facilityId == null) return warehouseId;
   try {
-    final pointSale = await ref
-        .watch(pointSaleRepositoryProvider)
-        .get(pointSaleId: pointSaleId);
-    final warehouseId = pointSale.warehouseId;
-    if (scope.facilityId == null) return warehouseId;
     // The warehouse's own facility, not the point of sale's: the picker
     // filters on the warehouse's.
     final warehouse = await ref

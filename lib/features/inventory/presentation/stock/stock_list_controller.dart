@@ -5,7 +5,6 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/catalog/data/point_sale_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
 
@@ -110,23 +109,13 @@ class StockListController extends _$StockListController {
 }
 
 /// The warehouse Existencias starts on (FR-002, research R7): the user's
-/// point-of-sale warehouse, from the same session setting
-/// `inventoryStartingWarehouse` reads, but with no facility rule, since
-/// stock has no facility scope. `null` when the user has no point of sale or
-/// the lookup fails.
+/// point-of-sale warehouse, from the session settings (mbe-api#369), so it
+/// needs no Points of Sale read (#336). No facility rule, since stock has no
+/// facility scope. `null` when the user has no point of sale.
 @riverpod
 Future<int?> stockStartingWarehouse(Ref ref) async {
   final state = ref.watch(authProvider).value;
-  final pointSaleId = state is AuthAuthenticated
-      ? state.user.settings?.pointSaleId
+  return state is AuthAuthenticated
+      ? state.user.settings?.pointSaleWarehouseId
       : null;
-  if (pointSaleId == null) return null;
-  try {
-    final pointSale = await ref
-        .watch(pointSaleRepositoryProvider)
-        .get(pointSaleId: pointSaleId);
-    return pointSale.warehouseId;
-  } catch (_) {
-    return null;
-  }
 }

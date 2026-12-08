@@ -218,13 +218,18 @@ class InventoryHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => User(
     userId: 'clerk',
     email: 'clerk@example.com',
     administrator: administrator,
     status: EntityStatus.active,
     sessionVersion: 1,
-    settings: UserSettings(facilityId: facilityId, pointSaleId: pointSaleId),
+    settings: UserSettings(
+      facilityId: facilityId,
+      pointSaleId: pointSaleId,
+      pointSaleWarehouseId: pointSaleWarehouseId,
+    ),
     privileges: [
       if (receipts != 0)
         Privilege(
@@ -271,6 +276,7 @@ class InventoryHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => user(
     receipts: 0,
     issues: issues,
@@ -279,6 +285,7 @@ class InventoryHarness {
     administrator: administrator,
     facilityId: facilityId,
     pointSaleId: pointSaleId,
+    pointSaleWarehouseId: pointSaleWarehouseId,
   );
 
   /// A session user holding only InventoryTransfers (17): [transfers] is its
@@ -290,6 +297,7 @@ class InventoryHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => user(
     receipts: 0,
     transfers: transfers,
@@ -298,6 +306,7 @@ class InventoryHarness {
     administrator: administrator,
     facilityId: facilityId,
     pointSaleId: pointSaleId,
+    pointSaleWarehouseId: pointSaleWarehouseId,
   );
 
   /// A session user holding only PhysicalCountAdjustment (74): [counts] is
@@ -309,6 +318,7 @@ class InventoryHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => user(
     receipts: 0,
     counts: counts,
@@ -317,6 +327,7 @@ class InventoryHarness {
     administrator: administrator,
     facilityId: facilityId,
     pointSaleId: pointSaleId,
+    pointSaleWarehouseId: pointSaleWarehouseId,
   );
 
   /// A session user holding only WarehouseStockReport (67): [stock] is its
@@ -329,6 +340,7 @@ class InventoryHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => user(
     receipts: 0,
     stock: stock,
@@ -338,6 +350,7 @@ class InventoryHarness {
     administrator: administrator,
     facilityId: facilityId,
     pointSaleId: pointSaleId,
+    pointSaleWarehouseId: pointSaleWarehouseId,
   );
 
   /// A session user holding only Kardex (32): [kardex] is its raw right
