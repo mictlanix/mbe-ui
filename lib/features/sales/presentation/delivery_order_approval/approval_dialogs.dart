@@ -68,8 +68,12 @@ Future<DeliveryOrderStatus?> showRejectDeliveryOrderDialog(
     title: (l10n) => l10n.deliveryOrderRejectTitle(target.folio),
     actionLabel: (l10n) => l10n.deliveryOrderRejectAction,
     reasonLabel: (l10n) => l10n.deliveryOrderRejectReasonLabel,
+    destructive: true,
     run: (actions, reason) => actions.reject(target.id, reason: reason),
-    body: (context, l10n) => [_RejectSummary(target: target)],
+    body: (context, l10n) => [
+      _FolioFact(target: target, key: const Key('delivery_order_reject_folio')),
+      _RejectSummary(target: target),
+    ],
     footer: (context, l10n) => [
       Text(
         l10n.deliveryOrderRejectNote,
@@ -96,6 +100,7 @@ class _DecisionDialog extends ConsumerStatefulWidget {
     required this.body,
     this.footer,
     this.reasonLabel,
+    this.destructive = false,
   });
 
   final String keyPrefix;
@@ -120,6 +125,9 @@ class _DecisionDialog extends ConsumerStatefulWidget {
 
   /// When set, the dialog asks for a reason and refuses to submit without one.
   final String Function(AppLocalizations l10n)? reasonLabel;
+
+  /// Styles the confirm button as destructive (rejecting).
+  final bool destructive;
 
   @override
   ConsumerState<_DecisionDialog> createState() => _DecisionDialogState();
@@ -173,6 +181,9 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
       key: Key('${prefix}_dialog'),
       title: widget.title(l10n),
       dismissible: !_busy,
+      // A confirmation: the button goes under the text on a phone, so the
+      // title has the whole bar for the folio (#330).
+      compactActionBelow: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
@@ -210,6 +221,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
               key: Key('${prefix}_submit'),
               label: widget.actionLabel(l10n),
               busy: _busy,
+              destructive: widget.destructive,
               onPressed: _canSubmit ? _submit : null,
             ),
     );
@@ -233,41 +245,68 @@ class _ApproveFacts extends ConsumerWidget {
     final spacing = Theme.of(context).spacing;
     final fmt = ref.watch(formattersProvider);
 
-    Widget fact(String label, Widget value) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.md,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Text(label, style: Theme.of(context).textTheme.labelMedium),
-        ),
-        Expanded(child: value),
-      ],
-    );
-
     return Column(
       key: const Key('delivery_order_approve_facts'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.sm,
       children: [
-        fact(
-          l10n.deliveryOrderColumnCustomer,
-          DeliveryOrderCustomerName(
+        _FolioFact(
+          target: target,
+          key: const Key('delivery_order_approve_folio'),
+        ),
+        _Fact(
+          label: l10n.deliveryOrderColumnCustomer,
+          value: DeliveryOrderCustomerName(
             customerId: target.customerId,
             name: target.customerName,
           ),
         ),
-        fact(
-          l10n.deliveryOrderColumnType,
-          Text(deliveryOrderTypeLabel(l10n, target.type)),
+        _Fact(
+          label: l10n.deliveryOrderColumnType,
+          value: Text(deliveryOrderTypeLabel(l10n, target.type)),
         ),
-        fact(
-          l10n.deliveryOrderColumnScheduled,
-          Text(fmt.display.date(target.date)),
+        _Fact(
+          label: l10n.deliveryOrderColumnScheduled,
+          value: Text(fmt.display.date(target.date)),
         ),
       ],
     );
   }
+}
+
+/// One labelled fact: the label in a fixed column, the value beside it.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+
+  final String label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Theme.of(context).spacing.md,
+    children: [
+      SizedBox(
+        width: 96,
+        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+      ),
+      Expanded(child: value),
+    ],
+  );
+}
+
+/// The folio of the order being decided. The title ends in it too, but a
+/// phone at a large text size can cut the title; the body never does (#330).
+class _FolioFact extends StatelessWidget {
+  const _FolioFact({required this.target, super.key});
+
+  final ApprovalTarget target;
+
+  @override
+  Widget build(BuildContext context) => _Fact(
+    label: AppLocalizations.of(context)!.deliveryOrderColumnSerial,
+    value: Text(target.folio),
+  );
 }
 
 /// The customer and scheduled date of the order being rejected (C4).

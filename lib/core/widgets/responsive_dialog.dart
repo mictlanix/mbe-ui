@@ -12,6 +12,7 @@ class ResponsiveDialogAction {
     required this.label,
     required this.onPressed,
     this.busy = false,
+    this.destructive = false,
     this.key,
   });
 
@@ -24,6 +25,10 @@ class ResponsiveDialogAction {
   /// cannot start the same work twice.
   final bool busy;
 
+  /// Styles the action as the product's other destructive actions (an
+  /// outlined button in the error colour), such as rejecting an order.
+  final bool destructive;
+
   final Key? key;
 }
 
@@ -35,7 +40,9 @@ class ResponsiveDialogAction {
 /// `[secondaryAction] [primaryAction]`. Compact: a top bar with the close
 /// control (leading), the title and the primary action (trailing), over a
 /// scrollable body. [secondaryAction] is not shown on compact — the close
-/// control takes its place.
+/// control takes its place. A confirmation sets [compactActionBelow] to
+/// move the primary action under its text instead, which leaves the title
+/// the whole bar.
 ///
 /// While [dismissible] is false (work in flight), the dialog cannot be left:
 /// back, Escape and a tap on the barrier all do nothing — `PopScope` blocks
@@ -51,6 +58,7 @@ class ResponsiveDialog extends StatelessWidget {
     this.dismissible = true,
     this.maxWidth = 560,
     this.hasUnsavedChanges,
+    this.compactActionBelow = false,
   });
 
   final String title;
@@ -69,6 +77,11 @@ class ResponsiveDialog extends StatelessWidget {
   /// changes?" first (spec 066). A caller's own Cancel button should use
   /// `Navigator.maybePop` so it asks too. `null` never asks.
   final bool Function()? hasUnsavedChanges;
+
+  /// On compact, puts the primary action as a full-width button under
+  /// [body] instead of in the top bar. For short confirmations, whose titles
+  /// end in the folio being acted on (#330). Forms keep it in the bar.
+  final bool compactActionBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -122,11 +135,7 @@ class ResponsiveDialog extends StatelessWidget {
                 ),
                 SizedBox(width: spacing.xs),
               ],
-              FilledButton(
-                key: primaryAction.key,
-                onPressed: primaryAction.busy ? null : primaryAction.onPressed,
-                child: _label(context, primaryAction),
-              ),
+              _primaryButton(context),
             ],
           ),
         ],
@@ -163,19 +172,25 @@ class ResponsiveDialog extends StatelessWidget {
                     title,
                     key: const Key('responsive_dialog_title'),
                     style: theme.textTheme.titleLarge,
-                    // Two lines before the ellipsis: a title often ends in
-                    // the record's folio, which one line cut off on a phone
-                    // at a large text size (#330).
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    // No line limit: a title often ends in the record's
+                    // folio, which a phone at a large text size cut off even
+                    // with two lines (#330).
                   ),
                 ),
               ),
-              TextButton(
-                key: primaryAction.key,
-                onPressed: primaryAction.busy ? null : primaryAction.onPressed,
-                child: _label(context, primaryAction),
-              ),
+              if (!compactActionBelow)
+                TextButton(
+                  key: primaryAction.key,
+                  style: primaryAction.destructive
+                      ? TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.error,
+                        )
+                      : null,
+                  onPressed: primaryAction.busy
+                      ? null
+                      : primaryAction.onPressed,
+                  child: _label(context, primaryAction),
+                ),
             ],
           ),
         ),
@@ -189,10 +204,45 @@ class ResponsiveDialog extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(spacing.md),
-            child: body,
+            child: compactActionBelow
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      body,
+                      SizedBox(height: spacing.lg),
+                      _primaryButton(context),
+                    ],
+                  )
+                : body,
           ),
         ),
       ],
+    );
+  }
+
+  /// The primary action as a button of its own: filled, or outlined in the
+  /// error colour when [ResponsiveDialogAction.destructive].
+  Widget _primaryButton(BuildContext context) {
+    final action = primaryAction;
+    final onPressed = action.busy ? null : action.onPressed;
+    if (!action.destructive) {
+      return FilledButton(
+        key: action.key,
+        onPressed: onPressed,
+        child: _label(context, action),
+      );
+    }
+    final error = Theme.of(context).colorScheme.error;
+    return OutlinedButton(
+      key: action.key,
+      // The red border only while it can fire: a disabled button keeps the
+      // theme's muted one rather than advertising danger.
+      style: OutlinedButton.styleFrom(
+        foregroundColor: error,
+        side: onPressed == null ? null : BorderSide(color: error),
+      ),
+      onPressed: onPressed,
+      child: _label(context, action),
     );
   }
 

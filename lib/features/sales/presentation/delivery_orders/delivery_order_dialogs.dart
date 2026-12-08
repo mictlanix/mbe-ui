@@ -116,6 +116,8 @@ class _ConfirmDialogState extends ConsumerState<_ConfirmDialog> {
       key: const Key('delivery_order_confirm_dialog'),
       title: l10n.deliveryOrderConfirmTitle,
       dismissible: !_busy,
+      // A confirmation: on a phone the button goes under the text (#330).
+      compactActionBelow: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
@@ -212,10 +214,28 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
       key: const Key('delivery_order_cancel_dialog'),
       title: l10n.deliveryOrderCancelTitle(_serial(l10n, order)),
       dismissible: !_busy,
+      // A confirmation, laid out like approve and reject: on a phone the
+      // button goes under the text and the folio leads the body (#330).
+      compactActionBelow: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
         children: [
+          Row(
+            key: const Key('delivery_order_cancel_folio'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing.md,
+            children: [
+              SizedBox(
+                width: 96,
+                child: Text(
+                  l10n.deliveryOrderColumnSerial,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              Expanded(child: Text(_serial(l10n, order))),
+            ],
+          ),
           Text(
             l10n.deliveryOrderCancelSummary(
               _customerName(ref, order.customerId),
@@ -245,6 +265,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
         key: const Key('delivery_order_cancel_submit'),
         label: l10n.deliveryOrderCancelAction,
         busy: _busy,
+        destructive: true,
         onPressed: _canCancel ? _cancel : null,
       ),
     );
@@ -338,6 +359,8 @@ class _StatusActionDialogState extends ConsumerState<_StatusActionDialog> {
       key: Key('${widget.keyPrefix}_dialog'),
       title: widget.title(l10n),
       dismissible: !_busy,
+      // A confirmation: on a phone the button goes under the text (#330).
+      compactActionBelow: true,
       body: Text(
         widget.body(l10n, _customerName(ref, widget.order.customerId)),
         key: Key('${widget.keyPrefix}_body'),
@@ -588,6 +611,8 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
       key: const Key('delivery_order_line_remove_dialog'),
       title: l10n.deliveryOrderLineRemoveTitle(widget.line.productName),
       dismissible: !_busy,
+      // A confirmation: on a phone the button goes under the text (#330).
+      compactActionBelow: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
@@ -604,6 +629,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
         key: const Key('delivery_order_line_remove_submit'),
         label: l10n.deliveryOrderLineRemoveAction,
         busy: _busy,
+        destructive: true,
         onPressed: _remove,
       ),
     );

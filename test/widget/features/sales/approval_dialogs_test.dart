@@ -78,8 +78,9 @@ void main() {
     WidgetTester tester, {
     required Future<DeliveryOrderStatus?> Function(BuildContext context) open,
     required _FakeActions actions,
+    Size size = const Size(1200, 1000),
   }) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
@@ -136,6 +137,13 @@ void main() {
       );
 
       expect(find.text(l10n.deliveryOrderApproveTitle('1541')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: key('delivery_order_approve_folio'),
+          matching: find.text('1541'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Ferretería López'), findsOneWidget);
       expect(find.text('Entrega'), findsOneWidget);
       expect(find.text('2026-11-16'), findsOneWidget);
@@ -273,8 +281,8 @@ void main() {
   });
 
   group('reject', () {
-    FilledButton submit(WidgetTester tester) =>
-        tester.widget<FilledButton>(key('delivery_order_reject_submit'));
+    ButtonStyleButton submit(WidgetTester tester) =>
+        tester.widget<ButtonStyleButton>(key('delivery_order_reject_submit'));
 
     Future<List<DeliveryOrderStatus?>> open(
       WidgetTester tester,
@@ -290,6 +298,13 @@ void main() {
       await open(tester, _FakeActions());
 
       expect(find.text(l10n.deliveryOrderRejectTitle('1536')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: key('delivery_order_reject_folio'),
+          matching: find.text('1536'),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.widget<Text>(key('delivery_order_reject_summary')).data,
         l10n.deliveryOrderRejectSummary('Ferretería López', '2026-11-15'),
@@ -398,5 +413,51 @@ void main() {
       expect(actions.calls, isEmpty);
       expect(results.single, isNull);
     });
+  });
+
+  group('on a phone at the largest text size (#330)', () {
+    for (final (name, prefix, open, button) in [
+      (
+        'approve',
+        'delivery_order_approve',
+        (BuildContext c) => showApproveDeliveryOrderDialog(c, _pickup),
+        isA<FilledButton>(),
+      ),
+      (
+        'reject',
+        'delivery_order_reject',
+        (BuildContext c) => showRejectDeliveryOrderDialog(c, _pickup),
+        // Rejecting is destructive: outlined, in the error colour.
+        isA<OutlinedButton>(),
+      ),
+    ]) {
+      testWidgets('$name: the folio shows in the body and the button sits '
+          'under the text', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpOpener(
+          tester,
+          actions: _FakeActions(),
+          size: const Size(375, 667),
+          open: open,
+        );
+
+        expect(
+          find.descendant(
+            of: key('${prefix}_folio'),
+            matching: find.text('1536'),
+          ),
+          findsOneWidget,
+        );
+        // On a phone the confirm button used to be a TextButton in the top
+        // bar, squeezing the title; it is now a full button under the text.
+        expect(tester.widget(key('${prefix}_submit')), button);
+        expect(
+          tester.getTopLeft(key('${prefix}_submit')).dy,
+          greaterThan(tester.getBottomLeft(key('${prefix}_folio')).dy),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }
