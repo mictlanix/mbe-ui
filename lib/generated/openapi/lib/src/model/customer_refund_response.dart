@@ -22,6 +22,7 @@ part 'customer_refund_response.g.dart';
 /// * [customerDisplayName] - The customer's own name, joined from the customer record. This is the field to render in a list. Null only if the customer row is missing.
 /// * [salesPerson]
 /// * [facility]
+/// * [facilityName]
 /// * [serial]
 /// * [date] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [currency]
@@ -55,6 +56,9 @@ abstract class CustomerRefundResponse
 
   @BuiltValueField(wireName: r'facility')
   int get facility;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'serial')
   int? get serial;
@@ -161,6 +165,13 @@ class _$CustomerRefundResponseSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'serial';
     yield object.serial == null
         ? null
@@ -305,6 +316,16 @@ class _$CustomerRefundResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.facility = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'serial':
           final valueDes =

@@ -25,6 +25,7 @@ part 'customer_payment_response.g.dart';
 /// * [reference]
 /// * [date] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [facility]
+/// * [facilityName]
 /// * [serial]
 /// * [cashSession]
 /// * [paymentType]
@@ -67,6 +68,9 @@ abstract class CustomerPaymentResponse
 
   @BuiltValueField(wireName: r'facility')
   int get facility;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'serial')
   int get serial;
@@ -173,6 +177,13 @@ class _$CustomerPaymentResponseSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'serial';
     yield serializers.serialize(
       object.serial,
@@ -319,6 +330,16 @@ class _$CustomerPaymentResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.facility = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'serial':
           final valueDes =

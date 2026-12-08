@@ -47,7 +47,9 @@ part 'fiscal_document_response.g.dart';
 /// * [cancellationDate] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [cancellationReason]
 /// * [customer]
+/// * [customerDisplayName] - The customer's own name, joined from the customer record. This is the field to render in a list. Null only if the customer row is missing.
 /// * [facility]
+/// * [facilityName]
 /// * [paymentDate]
 /// * [paymentAmount]
 /// * [paymentReference]
@@ -153,8 +155,15 @@ abstract class FiscalDocumentResponse
   @BuiltValueField(wireName: r'customer')
   int? get customer;
 
+  /// The customer's own name, joined from the customer record. This is the field to render in a list. Null only if the customer row is missing.
+  @BuiltValueField(wireName: r'customer_display_name')
+  String? get customerDisplayName;
+
   @BuiltValueField(wireName: r'facility')
   int? get facility;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'payment_date')
   Date? get paymentDate;
@@ -406,11 +415,25 @@ class _$FiscalDocumentResponseSerializer
         specifiedType: const FullType.nullable(int),
       );
     }
+    if (object.customerDisplayName != null) {
+      yield r'customer_display_name';
+      yield serializers.serialize(
+        object.customerDisplayName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     if (object.facility != null) {
       yield r'facility';
       yield serializers.serialize(
         object.facility,
         specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
       );
     }
     if (object.paymentDate != null) {
@@ -788,6 +811,16 @@ class _$FiscalDocumentResponseSerializer
           if (valueDes == null) continue;
           result.customer = valueDes;
           break;
+        case r'customer_display_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.customerDisplayName = valueDes;
+          break;
         case r'facility':
           final valueDes =
               serializers.deserialize(
@@ -797,6 +830,16 @@ class _$FiscalDocumentResponseSerializer
                   as int?;
           if (valueDes == null) continue;
           result.facility = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'payment_date':
           final valueDes =

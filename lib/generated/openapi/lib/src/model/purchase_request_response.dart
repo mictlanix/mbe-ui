@@ -30,6 +30,11 @@ part 'purchase_request_response.g.dart';
 /// * [rejectionReason]
 /// * [rejectedBy]
 /// * [rejectionTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+/// * [warehouseName]
+/// * [facilityName]
+/// * [creatorName]
+/// * [updaterName]
+/// * [rejectedByName]
 /// * [warnings]
 /// * [lines]
 @BuiltValue()
@@ -83,6 +88,21 @@ abstract class PurchaseRequestResponse
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'rejection_time')
   DateTime? get rejectionTime;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
+
+  @BuiltValueField(wireName: r'creator_name')
+  String? get creatorName;
+
+  @BuiltValueField(wireName: r'updater_name')
+  String? get updaterName;
+
+  @BuiltValueField(wireName: r'rejected_by_name')
+  String? get rejectedByName;
 
   @BuiltValueField(wireName: r'warnings')
   BuiltList<WarningPart>? get warnings;
@@ -211,6 +231,41 @@ class _$PurchaseRequestResponseSerializer
       yield serializers.serialize(
         object.rejectionTime,
         specifiedType: const FullType.nullable(DateTime),
+      );
+    }
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.creatorName != null) {
+      yield r'creator_name';
+      yield serializers.serialize(
+        object.creatorName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.updaterName != null) {
+      yield r'updater_name';
+      yield serializers.serialize(
+        object.updaterName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.rejectedByName != null) {
+      yield r'rejected_by_name';
+      yield serializers.serialize(
+        object.rejectedByName,
+        specifiedType: const FullType.nullable(String),
       );
     }
     if (object.warnings != null) {
@@ -383,6 +438,56 @@ class _$PurchaseRequestResponseSerializer
                   as DateTime?;
           if (valueDes == null) continue;
           result.rejectionTime = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
+          break;
+        case r'creator_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.creatorName = valueDes;
+          break;
+        case r'updater_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.updaterName = valueDes;
+          break;
+        case r'rejected_by_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.rejectedByName = valueDes;
           break;
         case r'warnings':
           final valueDes =

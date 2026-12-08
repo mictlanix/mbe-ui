@@ -28,6 +28,7 @@ part 'sales_order_line_response.g.dart';
 /// * [currency]
 /// * [exchangeRate]
 /// * [warehouse]
+/// * [warehouseName]
 /// * [comment]
 /// * [subtotal]
 /// * [taxTotal]
@@ -80,6 +81,9 @@ abstract class SalesOrderLineResponse
 
   @BuiltValueField(wireName: r'warehouse')
   int? get warehouse;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
 
   @BuiltValueField(wireName: r'comment')
   String? get comment;
@@ -204,6 +208,13 @@ class _$SalesOrderLineResponseSerializer
             object.warehouse,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'comment';
     yield object.comment == null
         ? null
@@ -386,6 +397,16 @@ class _$SalesOrderLineResponseSerializer
                   as int?;
           if (valueDes == null) continue;
           result.warehouse = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
           break;
         case r'comment':
           final valueDes =

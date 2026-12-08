@@ -18,6 +18,7 @@ part 'inventory_count_lines_changed.g.dart';
 /// * [status]
 /// * [updater]
 /// * [modificationTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+/// * [updaterName]
 /// * [lineCount]
 /// * [lines]
 /// * [removedLineId]
@@ -38,6 +39,9 @@ abstract class InventoryCountLinesChanged
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'modification_time')
   DateTime get modificationTime;
+
+  @BuiltValueField(wireName: r'updater_name')
+  String? get updaterName;
 
   @BuiltValueField(wireName: r'line_count')
   int get lineCount;
@@ -99,6 +103,13 @@ class _$InventoryCountLinesChangedSerializer
       object.modificationTime,
       specifiedType: const FullType(DateTime),
     );
+    if (object.updaterName != null) {
+      yield r'updater_name';
+      yield serializers.serialize(
+        object.updaterName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'line_count';
     yield serializers.serialize(
       object.lineCount,
@@ -176,6 +187,16 @@ class _$InventoryCountLinesChangedSerializer
                   )
                   as DateTime;
           result.modificationTime = valueDes;
+          break;
+        case r'updater_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.updaterName = valueDes;
           break;
         case r'line_count':
           final valueDes =

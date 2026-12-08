@@ -16,6 +16,7 @@ part 'delivery_order_event_response.g.dart';
 /// * [fromStatus]
 /// * [toStatus]
 /// * [employee]
+/// * [employeeName]
 /// * [eventTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [reason]
 @BuiltValue()
@@ -35,6 +36,9 @@ abstract class DeliveryOrderEventResponse
 
   @BuiltValueField(wireName: r'employee')
   int get employee;
+
+  @BuiltValueField(wireName: r'employee_name')
+  String? get employeeName;
 
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'event_time')
@@ -95,6 +99,13 @@ class _$DeliveryOrderEventResponseSerializer
       object.employee,
       specifiedType: const FullType(int),
     );
+    if (object.employeeName != null) {
+      yield r'employee_name';
+      yield serializers.serialize(
+        object.employeeName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'event_time';
     yield serializers.serialize(
       object.eventTime,
@@ -164,6 +175,16 @@ class _$DeliveryOrderEventResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.employee = valueDes;
+          break;
+        case r'employee_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.employeeName = valueDes;
           break;
         case r'event_time':
           final valueDes =

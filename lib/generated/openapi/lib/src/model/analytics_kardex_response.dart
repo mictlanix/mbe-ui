@@ -17,6 +17,7 @@ part 'analytics_kardex_response.g.dart';
 /// * [asOf] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [product]
 /// * [warehouse]
+/// * [warehouseName]
 /// * [start]
 /// * [end]
 /// * [opening] - The balance before start.
@@ -36,6 +37,9 @@ abstract class AnalyticsKardexResponse
 
   @BuiltValueField(wireName: r'warehouse')
   int get warehouse;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
 
   @BuiltValueField(wireName: r'start')
   Date get start;
@@ -106,6 +110,13 @@ class _$AnalyticsKardexResponseSerializer
       object.warehouse,
       specifiedType: const FullType(int),
     );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'start';
     yield serializers.serialize(
       object.start,
@@ -190,6 +201,16 @@ class _$AnalyticsKardexResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.warehouse = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
           break;
         case r'start':
           final valueDes =

@@ -24,6 +24,7 @@ part 'customer_refund_line_response.g.dart';
 /// * [taxIncluded]
 /// * [currency]
 /// * [warehouse]
+/// * [warehouseName]
 /// * [refundableQuantity]
 /// * [subtotal]
 /// * [taxTotal]
@@ -68,6 +69,9 @@ abstract class CustomerRefundLineResponse
 
   @BuiltValueField(wireName: r'warehouse')
   int? get warehouse;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
 
   @BuiltValueField(wireName: r'refundable_quantity')
   String get refundableQuantity;
@@ -173,6 +177,13 @@ class _$CustomerRefundLineResponseSerializer
             object.warehouse,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'refundable_quantity';
     yield serializers.serialize(
       object.refundableQuantity,
@@ -319,6 +330,16 @@ class _$CustomerRefundLineResponseSerializer
                   as int?;
           if (valueDes == null) continue;
           result.warehouse = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
           break;
         case r'refundable_quantity':
           final valueDes =

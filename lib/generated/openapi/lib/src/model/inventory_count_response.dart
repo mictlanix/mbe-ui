@@ -24,6 +24,10 @@ part 'inventory_count_response.g.dart';
 /// * [updater]
 /// * [creationTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [modificationTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+/// * [warehouseName]
+/// * [facilityName]
+/// * [creatorName]
+/// * [updaterName]
 /// * [lines]
 @BuiltValue()
 abstract class InventoryCountResponse
@@ -60,6 +64,18 @@ abstract class InventoryCountResponse
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'modification_time')
   DateTime get modificationTime;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
+
+  @BuiltValueField(wireName: r'creator_name')
+  String? get creatorName;
+
+  @BuiltValueField(wireName: r'updater_name')
+  String? get updaterName;
 
   @BuiltValueField(wireName: r'lines')
   BuiltList<InventoryCountLineResponse>? get lines;
@@ -149,6 +165,34 @@ class _$InventoryCountResponseSerializer
       object.modificationTime,
       specifiedType: const FullType(DateTime),
     );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.creatorName != null) {
+      yield r'creator_name';
+      yield serializers.serialize(
+        object.creatorName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.updaterName != null) {
+      yield r'updater_name';
+      yield serializers.serialize(
+        object.updaterName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     if (object.lines != null) {
       yield r'lines';
       yield serializers.serialize(
@@ -261,6 +305,46 @@ class _$InventoryCountResponseSerializer
                   )
                   as DateTime;
           result.modificationTime = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
+          break;
+        case r'creator_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.creatorName = valueDes;
+          break;
+        case r'updater_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.updaterName = valueDes;
           break;
         case r'lines':
           final valueDes =

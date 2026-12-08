@@ -18,6 +18,7 @@ part 'credit_note_response.g.dart';
 /// * [customerRefund]
 /// * [customerPayment]
 /// * [facility]
+/// * [facilityName]
 /// * [amount]
 /// * [remaining]
 /// * [refunded]
@@ -48,6 +49,9 @@ abstract class CreditNoteResponse
 
   @BuiltValueField(wireName: r'facility')
   int get facility;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'amount')
   String get amount;
@@ -131,6 +135,13 @@ class _$CreditNoteResponseSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'amount';
     yield serializers.serialize(
       object.amount,
@@ -237,6 +248,16 @@ class _$CreditNoteResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.facility = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'amount':
           final valueDes =

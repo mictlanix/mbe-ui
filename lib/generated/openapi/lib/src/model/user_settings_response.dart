@@ -17,6 +17,8 @@ part 'user_settings_response.g.dart';
 /// * [pointSaleId]
 /// * [pointSaleCode]
 /// * [pointSaleName]
+/// * [pointSaleWarehouseId]
+/// * [pointSaleWarehouseName]
 /// * [cashDrawerId]
 /// * [cashDrawerCode]
 /// * [cashDrawerName]
@@ -40,6 +42,12 @@ abstract class UserSettingsResponse
 
   @BuiltValueField(wireName: r'point_sale_name')
   String? get pointSaleName;
+
+  @BuiltValueField(wireName: r'point_sale_warehouse_id')
+  int? get pointSaleWarehouseId;
+
+  @BuiltValueField(wireName: r'point_sale_warehouse_name')
+  String? get pointSaleWarehouseName;
 
   @BuiltValueField(wireName: r'cash_drawer_id')
   int? get cashDrawerId;
@@ -118,6 +126,20 @@ class _$UserSettingsResponseSerializer
       yield r'point_sale_name';
       yield serializers.serialize(
         object.pointSaleName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.pointSaleWarehouseId != null) {
+      yield r'point_sale_warehouse_id';
+      yield serializers.serialize(
+        object.pointSaleWarehouseId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.pointSaleWarehouseName != null) {
+      yield r'point_sale_warehouse_name';
+      yield serializers.serialize(
+        object.pointSaleWarehouseName,
         specifiedType: const FullType.nullable(String),
       );
     }
@@ -228,6 +250,26 @@ class _$UserSettingsResponseSerializer
                   as String?;
           if (valueDes == null) continue;
           result.pointSaleName = valueDes;
+          break;
+        case r'point_sale_warehouse_id':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(int),
+                  )
+                  as int?;
+          if (valueDes == null) continue;
+          result.pointSaleWarehouseId = valueDes;
+          break;
+        case r'point_sale_warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.pointSaleWarehouseName = valueDes;
           break;
         case r'cash_drawer_id':
           final valueDes =
