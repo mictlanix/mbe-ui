@@ -12,6 +12,7 @@ part 'commission_total_response.g.dart';
 ///
 /// Properties:
 /// * [salesperson]
+/// * [salespersonName]
 /// * [label]
 /// * [labelName]
 /// * [lines]
@@ -21,6 +22,9 @@ abstract class CommissionTotalResponse
     implements Built<CommissionTotalResponse, CommissionTotalResponseBuilder> {
   @BuiltValueField(wireName: r'salesperson')
   int get salesperson;
+
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
 
   @BuiltValueField(wireName: r'label')
   int? get label;
@@ -69,6 +73,13 @@ class _$CommissionTotalResponseSerializer
       object.salesperson,
       specifiedType: const FullType(int),
     );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'label';
     yield object.label == null
         ? null
@@ -125,6 +136,16 @@ class _$CommissionTotalResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'label':
           final valueDes =

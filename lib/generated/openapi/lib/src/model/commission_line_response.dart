@@ -27,8 +27,11 @@ part 'commission_line_response.g.dart';
 /// * [labelName]
 /// * [labelRate]
 /// * [salesperson]
+/// * [salespersonName]
 /// * [orderSalesperson]
+/// * [orderSalespersonName]
 /// * [customerSalesperson]
+/// * [customerSalespersonName]
 /// * [participation]
 /// * [participationName]
 /// * [participationRate]
@@ -90,11 +93,20 @@ abstract class CommissionLineResponse
   @BuiltValueField(wireName: r'salesperson')
   int get salesperson;
 
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
+
   @BuiltValueField(wireName: r'order_salesperson')
   int get orderSalesperson;
 
+  @BuiltValueField(wireName: r'order_salesperson_name')
+  String? get orderSalespersonName;
+
   @BuiltValueField(wireName: r'customer_salesperson')
   int get customerSalesperson;
+
+  @BuiltValueField(wireName: r'customer_salesperson_name')
+  String? get customerSalespersonName;
 
   @BuiltValueField(wireName: r'participation')
   int get participation;
@@ -237,16 +249,37 @@ class _$CommissionLineResponseSerializer
       object.salesperson,
       specifiedType: const FullType(int),
     );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'order_salesperson';
     yield serializers.serialize(
       object.orderSalesperson,
       specifiedType: const FullType(int),
     );
+    if (object.orderSalespersonName != null) {
+      yield r'order_salesperson_name';
+      yield serializers.serialize(
+        object.orderSalespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'customer_salesperson';
     yield serializers.serialize(
       object.customerSalesperson,
       specifiedType: const FullType(int),
     );
+    if (object.customerSalespersonName != null) {
+      yield r'customer_salesperson_name';
+      yield serializers.serialize(
+        object.customerSalespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'participation';
     yield serializers.serialize(
       object.participation,
@@ -448,17 +481,47 @@ class _$CommissionLineResponseSerializer
                   as int;
           result.salesperson = valueDes;
           break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
+          break;
         case r'order_salesperson':
           final valueDes =
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.orderSalesperson = valueDes;
           break;
+        case r'order_salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.orderSalespersonName = valueDes;
+          break;
         case r'customer_salesperson':
           final valueDes =
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.customerSalesperson = valueDes;
+          break;
+        case r'customer_salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.customerSalespersonName = valueDes;
           break;
         case r'participation':
           final valueDes =

@@ -25,6 +25,7 @@ part 'expense_voucher_response.g.dart';
 /// * [comment]
 /// * [total]
 /// * [lineCount]
+/// * [facilityName]
 /// * [lines]
 @BuiltValue()
 abstract class ExpenseVoucherResponse
@@ -63,6 +64,9 @@ abstract class ExpenseVoucherResponse
 
   @BuiltValueField(wireName: r'line_count')
   int get lineCount;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'lines')
   BuiltList<ExpenseVoucherLine>? get lines;
@@ -157,6 +161,13 @@ class _$ExpenseVoucherResponseSerializer
       object.lineCount,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     if (object.lines != null) {
       yield r'lines';
       yield serializers.serialize(
@@ -278,6 +289,16 @@ class _$ExpenseVoucherResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.lineCount = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'lines':
           final valueDes =

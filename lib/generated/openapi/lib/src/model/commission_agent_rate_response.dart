@@ -13,6 +13,7 @@ part 'commission_agent_rate_response.g.dart';
 /// Properties:
 /// * [commissionSalespersonId]
 /// * [salesperson]
+/// * [salespersonName]
 /// * [commission]
 /// * [commissionParticipation]
 /// * [participationRate]
@@ -25,6 +26,9 @@ abstract class CommissionAgentRateResponse
 
   @BuiltValueField(wireName: r'salesperson')
   int get salesperson;
+
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
 
   @BuiltValueField(wireName: r'commission')
   int get commission;
@@ -75,6 +79,13 @@ class _$CommissionAgentRateResponseSerializer
       object.salesperson,
       specifiedType: const FullType(int),
     );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'commission';
     yield serializers.serialize(
       object.commission,
@@ -128,6 +139,16 @@ class _$CommissionAgentRateResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'commission':
           final valueDes =

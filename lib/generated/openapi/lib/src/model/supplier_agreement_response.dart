@@ -14,6 +14,7 @@ part 'supplier_agreement_response.g.dart';
 /// Properties:
 /// * [supplierAgreementId]
 /// * [supplier]
+/// * [supplierName]
 /// * [start]
 /// * [end]
 /// * [comment]
@@ -26,6 +27,9 @@ abstract class SupplierAgreementResponse
 
   @BuiltValueField(wireName: r'supplier')
   int get supplier;
+
+  @BuiltValueField(wireName: r'supplier_name')
+  String? get supplierName;
 
   @BuiltValueField(wireName: r'start')
   Date get start;
@@ -76,6 +80,13 @@ class _$SupplierAgreementResponseSerializer
       object.supplier,
       specifiedType: const FullType(int),
     );
+    if (object.supplierName != null) {
+      yield r'supplier_name';
+      yield serializers.serialize(
+        object.supplierName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'start';
     yield serializers.serialize(
       object.start,
@@ -131,6 +142,16 @@ class _$SupplierAgreementResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.supplier = valueDes;
+          break;
+        case r'supplier_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.supplierName = valueDes;
           break;
         case r'start':
           final valueDes =

@@ -21,9 +21,12 @@ part 'sales_order_response.g.dart';
 /// Properties:
 /// * [salesOrderId]
 /// * [facility]
+/// * [facilityName]
 /// * [serial]
 /// * [pointSale]
+/// * [pointSaleName]
 /// * [salesperson]
+/// * [salespersonName]
 /// * [customer]
 /// * [customerName]
 /// * [salesQuote]
@@ -57,14 +60,23 @@ abstract class SalesOrderResponse
   @BuiltValueField(wireName: r'facility')
   int get facility;
 
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
+
   @BuiltValueField(wireName: r'serial')
   int? get serial;
 
   @BuiltValueField(wireName: r'point_sale')
   int get pointSale;
 
+  @BuiltValueField(wireName: r'point_sale_name')
+  String? get pointSaleName;
+
   @BuiltValueField(wireName: r'salesperson')
   int get salesperson;
+
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
 
   @BuiltValueField(wireName: r'customer')
   int get customer;
@@ -187,6 +199,13 @@ class _$SalesOrderResponseSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'serial';
     yield object.serial == null
         ? null
@@ -199,11 +218,25 @@ class _$SalesOrderResponseSerializer
       object.pointSale,
       specifiedType: const FullType(int),
     );
+    if (object.pointSaleName != null) {
+      yield r'point_sale_name';
+      yield serializers.serialize(
+        object.pointSaleName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'salesperson';
     yield serializers.serialize(
       object.salesperson,
       specifiedType: const FullType(int),
     );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'customer';
     yield serializers.serialize(
       object.customer,
@@ -387,6 +420,16 @@ class _$SalesOrderResponseSerializer
                   as int;
           result.facility = valueDes;
           break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
+          break;
         case r'serial':
           final valueDes =
               serializers.deserialize(
@@ -403,11 +446,31 @@ class _$SalesOrderResponseSerializer
                   as int;
           result.pointSale = valueDes;
           break;
+        case r'point_sale_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.pointSaleName = valueDes;
+          break;
         case r'salesperson':
           final valueDes =
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'customer':
           final valueDes =

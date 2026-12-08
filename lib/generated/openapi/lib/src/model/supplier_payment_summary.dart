@@ -25,6 +25,8 @@ part 'supplier_payment_summary.g.dart';
 /// * [comment]
 /// * [cashSession]
 /// * [creator]
+/// * [facilityName]
+/// * [creatorName]
 /// * [applied]
 /// * [credit]
 @BuiltValue()
@@ -70,6 +72,12 @@ abstract class SupplierPaymentSummary
 
   @BuiltValueField(wireName: r'creator')
   int get creator;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
+
+  @BuiltValueField(wireName: r'creator_name')
+  String? get creatorName;
 
   @BuiltValueField(wireName: r'applied')
   String get applied;
@@ -184,6 +192,20 @@ class _$SupplierPaymentSummarySerializer
       object.creator,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.creatorName != null) {
+      yield r'creator_name';
+      yield serializers.serialize(
+        object.creatorName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'applied';
     yield serializers.serialize(
       object.applied,
@@ -331,6 +353,26 @@ class _$SupplierPaymentSummarySerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.creator = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
+          break;
+        case r'creator_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.creatorName = valueDes;
           break;
         case r'applied':
           final valueDes =

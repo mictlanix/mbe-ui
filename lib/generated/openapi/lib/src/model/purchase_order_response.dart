@@ -31,6 +31,8 @@ part 'purchase_order_response.g.dart';
 /// * [subtotal]
 /// * [tax]
 /// * [total]
+/// * [creatorName]
+/// * [updaterName]
 /// * [lines]
 /// * [warnings]
 /// * [skipped]
@@ -83,6 +85,12 @@ abstract class PurchaseOrderResponse
 
   @BuiltValueField(wireName: r'total')
   String get total;
+
+  @BuiltValueField(wireName: r'creator_name')
+  String? get creatorName;
+
+  @BuiltValueField(wireName: r'updater_name')
+  String? get updaterName;
 
   @BuiltValueField(wireName: r'lines')
   BuiltList<PurchaseOrderLine>? get lines;
@@ -208,6 +216,20 @@ class _$PurchaseOrderResponseSerializer
       object.total,
       specifiedType: const FullType(String),
     );
+    if (object.creatorName != null) {
+      yield r'creator_name';
+      yield serializers.serialize(
+        object.creatorName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.updaterName != null) {
+      yield r'updater_name';
+      yield serializers.serialize(
+        object.updaterName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     if (object.lines != null) {
       yield r'lines';
       yield serializers.serialize(
@@ -380,6 +402,26 @@ class _$PurchaseOrderResponseSerializer
                   )
                   as String;
           result.total = valueDes;
+          break;
+        case r'creator_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.creatorName = valueDes;
+          break;
+        case r'updater_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.updaterName = valueDes;
           break;
         case r'lines':
           final valueDes =

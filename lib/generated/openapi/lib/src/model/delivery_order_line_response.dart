@@ -17,6 +17,7 @@ part 'delivery_order_line_response.g.dart';
 /// * [productCode]
 /// * [productName]
 /// * [warehouse]
+/// * [warehouseName]
 /// * [quantity]
 /// * [committedQuantity]
 /// * [deliveredQuantity]
@@ -43,6 +44,9 @@ abstract class DeliveryOrderLineResponse
 
   @BuiltValueField(wireName: r'warehouse')
   int get warehouse;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
 
   @BuiltValueField(wireName: r'quantity')
   String get quantity;
@@ -122,6 +126,13 @@ class _$DeliveryOrderLineResponseSerializer
       object.warehouse,
       specifiedType: const FullType(int),
     );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'quantity';
     yield serializers.serialize(
       object.quantity,
@@ -219,6 +230,16 @@ class _$DeliveryOrderLineResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.warehouse = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
           break;
         case r'quantity':
           final valueDes =

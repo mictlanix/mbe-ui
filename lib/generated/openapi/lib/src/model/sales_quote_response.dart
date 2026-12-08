@@ -18,9 +18,12 @@ part 'sales_quote_response.g.dart';
 /// Properties:
 /// * [salesQuoteId]
 /// * [facility]
+/// * [facilityName]
 /// * [serial]
 /// * [salesperson]
+/// * [salespersonName]
 /// * [customer]
+/// * [customerDisplayName] - The customer's own name, joined from the customer record. This is the field to render in a list. Null only if the customer row is missing.
 /// * [paymentTerms]
 /// * [date] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [dueDate] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
@@ -44,14 +47,24 @@ abstract class SalesQuoteResponse
   @BuiltValueField(wireName: r'facility')
   int get facility;
 
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
+
   @BuiltValueField(wireName: r'serial')
   int? get serial;
 
   @BuiltValueField(wireName: r'salesperson')
   int get salesperson;
 
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
+
   @BuiltValueField(wireName: r'customer')
   int get customer;
+
+  /// The customer's own name, joined from the customer record. This is the field to render in a list. Null only if the customer row is missing.
+  @BuiltValueField(wireName: r'customer_display_name')
+  String? get customerDisplayName;
 
   @BuiltValueField(wireName: r'payment_terms')
   PaymentTerms get paymentTerms;
@@ -137,6 +150,13 @@ class _$SalesQuoteResponseSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'serial';
     yield object.serial == null
         ? null
@@ -149,11 +169,25 @@ class _$SalesQuoteResponseSerializer
       object.salesperson,
       specifiedType: const FullType(int),
     );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'customer';
     yield serializers.serialize(
       object.customer,
       specifiedType: const FullType(int),
     );
+    if (object.customerDisplayName != null) {
+      yield r'customer_display_name';
+      yield serializers.serialize(
+        object.customerDisplayName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'payment_terms';
     yield serializers.serialize(
       object.paymentTerms,
@@ -273,6 +307,16 @@ class _$SalesQuoteResponseSerializer
                   as int;
           result.facility = valueDes;
           break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
+          break;
         case r'serial':
           final valueDes =
               serializers.deserialize(
@@ -289,11 +333,31 @@ class _$SalesQuoteResponseSerializer
                   as int;
           result.salesperson = valueDes;
           break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
+          break;
         case r'customer':
           final valueDes =
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.customer = valueDes;
+          break;
+        case r'customer_display_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.customerDisplayName = valueDes;
           break;
         case r'payment_terms':
           final valueDes =
