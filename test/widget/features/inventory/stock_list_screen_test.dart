@@ -3,26 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
-import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
-import 'package:mbe_ui/features/catalog/domain/entities/point_sale.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/inventory/stock_fixtures.dart';
 import 'inventory_harness.dart';
-
-const _pointSale = PointSale(
-  pointSaleId: 11,
-  facilityId: 2,
-  facilityName: 'Matriz',
-  code: 'POS1',
-  name: 'Caja 1',
-  warehouseId: 3,
-  warehouseName: 'Almacén 3',
-  status: EntityStatus.active,
-);
 
 /// Spec 071 US1 (T010): Existencias. The route gate is covered in
 /// `app_router_test.dart`.
@@ -36,9 +23,6 @@ void main() {
 
   setUp(() {
     h = InventoryHarness();
-    when(
-      () => h.pointSales.get(pointSaleId: 11),
-    ).thenAnswer((_) async => _pointSale);
   });
 
   const atWarehouse = '/inventory/stock?warehouse=3';
@@ -148,18 +132,23 @@ void main() {
   group('starting warehouse', () {
     testWidgets('the point-of-sale warehouse is the start, written to the '
         'URL, even outside the user\'s facility', (tester) async {
-      when(() => h.pointSales.get(pointSaleId: 11)).thenAnswer(
-        (_) async => _pointSale.copyWith(warehouseId: 30, facilityId: 9),
-      );
+      // Warehouse 30 is in another facility (9), and comes with the session:
+      // the point of sale itself is never read (#336).
       h.serveStock(rows);
       final router = await h.pumpStock(
         tester,
-        who: InventoryHarness.stockUser(pointSaleId: 11),
+        who: InventoryHarness.stockUser(
+          pointSaleId: 11,
+          pointSaleWarehouseId: 30,
+        ),
       );
 
       expect(router.state.uri.queryParameters['warehouse'], '30');
       expect(h.stockRequests.single.warehouseId, 30);
       expect(find.text('A-100'), findsOneWidget);
+      verifyNever(
+        () => h.pointSales.get(pointSaleId: any(named: 'pointSaleId')),
+      );
     });
 
     testWidgets('a warehouse in the URL wins over the point of sale', (
@@ -168,7 +157,10 @@ void main() {
       h.serveStock(rows);
       final router = await h.pumpStock(
         tester,
-        who: InventoryHarness.stockUser(pointSaleId: 11),
+        who: InventoryHarness.stockUser(
+          pointSaleId: 11,
+          pointSaleWarehouseId: 3,
+        ),
         location: '/inventory/stock?warehouse=5',
       );
 
@@ -203,12 +195,8 @@ void main() {
       expect(find.text(l10n.inventoryStockPickWarehouseButton), findsNothing);
     });
 
-    testWidgets('a failed point-of-sale lookup falls back to the prompt', (
-      tester,
-    ) async {
-      when(
-        () => h.pointSales.get(pointSaleId: 11),
-      ).thenAnswer((_) async => throw const AppError.network());
+    testWidgets('a point of sale whose warehouse the session lacks falls '
+        'back to the prompt', (tester) async {
       await h.pumpStock(
         tester,
         who: InventoryHarness.stockUser(pointSaleId: 11),

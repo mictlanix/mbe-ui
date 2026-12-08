@@ -4,22 +4,10 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/domain/entity_status.dart';
-import 'package:mbe_ui/features/catalog/domain/entities/point_sale.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/inventory/inventory_count_fixtures.dart';
 import 'inventory_harness.dart';
-
-const _pointSale = PointSale(
-  pointSaleId: 11,
-  facilityId: 2,
-  facilityName: 'Sucursal 2',
-  code: 'POS1',
-  name: 'Caja 1',
-  warehouseId: 3,
-  warehouseName: 'Almacén 3',
-  status: EntityStatus.active,
-);
 
 /// Spec 070 US2 (T019), FR-005: "Nuevo conteo", opened from the list's
 /// button.
@@ -37,9 +25,6 @@ void main() {
     h.serveCounts(const []);
     h.serveWarehouses([aWarehouse(3), aWarehouse(4)]);
     when(
-      () => h.pointSales.get(pointSaleId: 11),
-    ).thenAnswer((_) async => _pointSale);
-    when(
       () => h.warehouses.get(warehouseId: 3),
     ).thenAnswer((_) async => aWarehouse(3));
   });
@@ -50,6 +35,7 @@ void main() {
       who: InventoryHarness.countUser(
         administrator: administrator,
         pointSaleId: 11,
+        pointSaleWarehouseId: 3,
       ),
     );
     await tester.tap(key('inventory_counts_new_button'));

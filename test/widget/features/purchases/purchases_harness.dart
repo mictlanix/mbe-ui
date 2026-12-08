@@ -130,13 +130,18 @@ class PurchasesHarness {
     bool administrator = false,
     int? facilityId = 2,
     int? pointSaleId,
+    int? pointSaleWarehouseId,
   }) => User(
     userId: 'clerk',
     email: 'clerk@example.com',
     administrator: administrator,
     status: EntityStatus.active,
     sessionVersion: 1,
-    settings: UserSettings(facilityId: facilityId, pointSaleId: pointSaleId),
+    settings: UserSettings(
+      facilityId: facilityId,
+      pointSaleId: pointSaleId,
+      pointSaleWarehouseId: pointSaleWarehouseId,
+    ),
     privileges: [
       if (requestRights != 0)
         Privilege(
