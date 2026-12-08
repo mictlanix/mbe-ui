@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,7 +11,11 @@ import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/close_st
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/delivery_itineraries_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/delivery_itinerary_detail_screen.dart';
 
+import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/itinerary_status_chip.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
 import '../../../unit/features/sales/delivery_itinerary_fixtures.dart';
+
 import 'delivery_itinerary_harness.dart';
 
 /// Spec 075 T037, quickstart step 13 (constitution §V): at the largest text
@@ -190,10 +195,27 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('itinerary_close_reason_7001')),
-      findsOneWidget,
-    );
+    final reason = find.byKey(const Key('itinerary_close_reason_7001'));
+    expect(reason, findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    // Whichever reason is chosen reads whole in the field (#369).
+    final l10n = AppLocalizations.of(tester.element(reason))!;
+    for (final r in ShortfallReason.values) {
+      await tester.tap(reason);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(shortfallReasonLabel(l10n, r)).last);
+      await tester.pumpAndSettle();
+      final label = find.descendant(
+        of: reason,
+        matching: find.text(shortfallReasonLabel(l10n, r)),
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(label);
+      expect(
+        paragraph.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(paragraph.size.width + 0.01),
+        reason: shortfallReasonLabel(l10n, r),
+      );
+    }
   });
 }

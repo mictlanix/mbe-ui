@@ -262,13 +262,12 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
     final unit = line.unitSymbol == null ? '' : ' ${line.unitSymbol}';
 
     final product = Text('${line.productCode}  ${line.productName}');
-    final sent = Text(
-      l10n.itineraryCloseSentLabel(
-        '${fmt.display.quantity(line.sent.toString())}$unit',
-      ),
+    final sentLabel = l10n.itineraryCloseSentLabel(
+      '${fmt.display.quantity(line.sent.toString())}$unit',
     );
+    final sent = Text(sentLabel);
     final field = SizedBox(
-      width: 120,
+      width: _deliveredFieldWidth,
       child: TextField(
         key: Key('itinerary_close_delivered_${line.id}'),
         controller: _delivered[line.id],
@@ -287,59 +286,101 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
       ),
     );
     final reason = _isShort(line)
-        ? SizedBox(
-            width: 200,
-            child: DropdownButtonFormField<ShortfallReason>(
-              key: Key('itinerary_close_reason_${line.id}'),
-              initialValue: _reasons[line.id],
-              isExpanded: true,
-              decoration: InputDecoration(
-                isDense: true,
-                labelText: l10n.itineraryCloseReasonField,
-              ),
-              items: [
-                for (final r in ShortfallReason.values)
-                  DropdownMenuItem(
-                    value: r,
-                    child: Text(shortfallReasonLabel(l10n, r)),
-                  ),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (r) => setState(() => _reasons[line.id] = r),
+        ? DropdownButtonFormField<ShortfallReason>(
+            key: Key('itinerary_close_reason_${line.id}'),
+            initialValue: _reasons[line.id],
+            isExpanded: true,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: l10n.itineraryCloseReasonField,
             ),
+            items: [
+              for (final r in ShortfallReason.values)
+                DropdownMenuItem(
+                  value: r,
+                  child: Text(
+                    shortfallReasonLabel(l10n, r),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: _busy
+                ? null
+                : (r) => setState(() => _reasons[line.id] = r),
           )
         : null;
+    final reasonWidth = _reasonWidth(context, l10n);
 
-    if (compact) {
-      // Each line is two rows: what it is and was sent, then the inputs.
-      return Column(
-        key: Key('itinerary_close_line_${line.id}'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: spacing.xs,
-        children: [
-          product,
-          sent,
-          Wrap(
-            spacing: spacing.sm,
-            runSpacing: spacing.sm,
-            children: [field, ?reason],
-          ),
-        ],
-      );
-    }
-    return Row(
+    // Each line is two rows: what it is and was sent, then the inputs.
+    final twoRows = Column(
       key: Key('itinerary_close_line_${line.id}'),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: spacing.md,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.xs,
       children: [
-        Expanded(child: product),
+        product,
         sent,
-        field,
-        // The reason column keeps its width, so rows don't jump.
-        SizedBox(width: 200, child: reason),
+        Wrap(
+          spacing: spacing.sm,
+          runSpacing: spacing.sm,
+          children: [
+            field,
+            if (reason != null) SizedBox(width: reasonWidth, child: reason),
+          ],
+        ),
       ],
     );
+    if (compact) return twoRows;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // One row, unless the inputs would leave the product too little room
+        // (a large text size): then two rows, like a compact screen.
+        final inputs =
+            _textWidth(context, sentLabel, DefaultTextStyle.of(context).style) +
+            _deliveredFieldWidth +
+            reasonWidth +
+            3 * spacing.md;
+        if (constraints.maxWidth - inputs < _minProductWidth) return twoRows;
+        return Row(
+          key: Key('itinerary_close_line_${line.id}'),
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: spacing.md,
+          children: [
+            Expanded(child: product),
+            sent,
+            field,
+            // The reason column keeps its width, so rows don't jump.
+            SizedBox(width: reasonWidth, child: reason),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The reason field's width: its widest reason in the field's text style,
+  /// locale and text size, plus the field's padding and arrow, so the chosen
+  /// reason always reads whole (#369).
+  double _reasonWidth(BuildContext context, AppLocalizations l10n) {
+    final style = Theme.of(context).textTheme.titleMedium;
+    var widest = 0.0;
+    for (final r in ShortfallReason.values) {
+      final width = _textWidth(context, shortfallReasonLabel(l10n, r), style);
+      if (width > widest) widest = width;
+    }
+    return widest.ceilToDouble() + _reasonFieldChrome;
+  }
+
+  /// [text]'s width on one line in [style], at the current text size.
+  double _textWidth(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 
   @override
@@ -511,3 +552,13 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
     );
   }
 }
+
+/// The reason field's horizontal padding (16 each side) and its 24 px arrow,
+/// with a little room so the label never touches the arrow.
+const _reasonFieldChrome = 16.0 * 2 + 24 + 8;
+
+/// The delivered-quantity field's width.
+const _deliveredFieldWidth = 120.0;
+
+/// The least room a line's product keeps beside its inputs on one row.
+const _minProductWidth = 160.0;

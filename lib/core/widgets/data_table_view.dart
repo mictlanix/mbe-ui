@@ -18,7 +18,20 @@ class DataTableColumn<T> {
     this.size = ColumnSize.M,
     this.fixedWidth,
     this.header,
-  });
+  }) : _fitText = null;
+
+  /// A column sized to its content: [DataTableView] measures [fitText] of
+  /// each shown row, and the label, so every value reads whole (#368).
+  const DataTableColumn._fitted({
+    required this.label,
+    required this.cellBuilder,
+    required String Function(T item) fitText,
+    this.comparator,
+    this.numeric = false,
+    this.size = ColumnSize.M,
+  }) : fixedWidth = null,
+       header = null,
+       _fitText = fitText;
 
   /// Convenience for a plain-text cell: wraps [text] in an ellipsis-on-
   /// overflow [Text] with a hover-tooltip fallback showing the full value
@@ -75,6 +88,10 @@ class DataTableColumn<T> {
   /// A plain-text cell for a date and/or time, set in the mono `timestamp`
   /// role (spec 077 FR-019). The caller formats the value through
   /// `formattersProvider`, as everywhere else.
+  ///
+  /// Unless [fixedWidth] is set, the column is as wide as its widest shown
+  /// value (and its label), so a date or date-time is never cut (#368);
+  /// [size] then doesn't apply.
   factory DataTableColumn.timestamp({
     required String label,
     required String Function(T item) text,
@@ -82,15 +99,28 @@ class DataTableColumn<T> {
     bool numeric = false,
     ColumnSize size = ColumnSize.M,
     double? fixedWidth,
-  }) => DataTableColumn<T>(
-    label: label,
-    numeric: numeric,
-    comparator: comparator,
-    size: size,
-    fixedWidth: fixedWidth,
-    cellBuilder: (context, item) =>
-        _monoCell(text(item), Theme.of(context).typeRoles.timestamp, numeric),
-  );
+  }) {
+    Widget cell(BuildContext context, T item) =>
+        _monoCell(text(item), Theme.of(context).typeRoles.timestamp, numeric);
+    if (fixedWidth != null) {
+      return DataTableColumn<T>(
+        label: label,
+        numeric: numeric,
+        comparator: comparator,
+        size: size,
+        fixedWidth: fixedWidth,
+        cellBuilder: cell,
+      );
+    }
+    return DataTableColumn<T>._fitted(
+      label: label,
+      numeric: numeric,
+      comparator: comparator,
+      size: size,
+      cellBuilder: cell,
+      fitText: text,
+    );
+  }
 
   static Widget _monoCell(String value, TextStyle style, bool numeric) =>
       Tooltip(
@@ -128,6 +158,9 @@ class DataTableColumn<T> {
   /// (e.g. several tooltip-wrapped sub-labels for a merged column). [label]
   /// is still required for accessibility/semantics purposes when this is set.
   final Widget? header;
+
+  /// The text a content-sized column is measured by (#368), or `null`.
+  final String Function(T item)? _fitText;
 }
 
 /// The [DataTableColumn.fixedWidth] of a status column whose chips can read
@@ -151,15 +184,22 @@ double textColumnWidth(BuildContext context, Iterable<String> texts) {
       theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium;
   var widest = 0.0;
   for (final text in texts) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      maxLines: 1,
-    )..layout();
-    if (painter.width > widest) widest = painter.width;
-    painter.dispose();
+    final width = _textWidth(context, text, style);
+    if (width > widest) widest = width;
   }
   return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
+}
+
+/// [text]'s width on one line in [style], at the normal text size.
+double _textWidth(BuildContext context, String text, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
 
 /// Shared sortable/paginated data table for list screens (constitution
@@ -312,9 +352,10 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
               ),
           numeric: column.numeric,
           size: column.size,
-          fixedWidth: column.fixedWidth == null
-              ? null
-              : column.fixedWidth! * scale,
+          fixedWidth: switch (_widthOf(column)) {
+            final width? => width * scale,
+            null => null,
+          },
           onSort: !sortable || column.comparator == null
               ? null
               : (columnIndex, ascending) {
@@ -327,6 +368,27 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       if (widget.rowActionsBuilder != null)
         DataColumn2(label: const Text(''), fixedWidth: _actionsColumnWidth()),
     ];
+  }
+
+  /// A column's width at the normal text size: its [DataTableColumn.fixedWidth],
+  /// or, for a content-sized column, its widest shown value or label plus the
+  /// cell's padding (#368). `null` for a flexible column.
+  double? _widthOf(DataTableColumn<T> column) {
+    final fitText = column._fitText;
+    if (fitText == null) return column.fixedWidth;
+    final theme = Theme.of(context);
+    final heading =
+        theme.dataTableTheme.headingTextStyle ?? theme.textTheme.titleSmall;
+    var widest = _textWidth(context, column.label, heading);
+    for (final item in widget.rows) {
+      final width = _textWidth(
+        context,
+        fitText(item),
+        theme.typeRoles.timestamp,
+      );
+      if (width > widest) widest = width;
+    }
+    return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
   }
 
   /// The row-actions column, sized to the most icons any shown row has
@@ -351,7 +413,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     var width = 2 * _horizontalMargin;
     for (final column in widget.columns) {
       width +=
-          (column.fixedWidth ?? _minFlexibleWidth[column.size]!) * scale +
+          (_widthOf(column) ?? _minFlexibleWidth[column.size]!) * scale +
           _columnSpacing;
     }
     if (widget.rowActionsBuilder != null) width += _actionsColumnWidth();
