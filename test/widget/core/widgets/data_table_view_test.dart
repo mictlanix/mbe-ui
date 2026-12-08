@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/app/theme/app_theme.dart';
@@ -548,6 +549,62 @@ void main() {
         (table.columns.last as DataColumn2).fixedWidth,
         closeTo(130, 0.01),
       );
+    });
+
+    /// Whether [finder]'s text is laid out whole: on one line, no ellipsis.
+    void expectWhole(WidgetTester tester, Finder finder) {
+      final paragraph = tester.renderObject<RenderParagraph>(finder);
+      expect(
+        paragraph.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(paragraph.size.width + 0.01),
+      );
+    }
+
+    testWidgets('a timestamp column fits its widest value and its label, '
+        'beside wide text columns and at a larger text size (#368)', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        width: 1280,
+        scale: 1.3,
+        columns: [
+          ...columns(),
+          DataTableColumn<int>.timestamp(
+            label: 'Departure',
+            size: ColumnSize.S,
+            text: (i) => i == 1 ? '2026-12-08 12:43' : '—',
+          ),
+          DataTableColumn<int>.timestamp(
+            label: 'Date',
+            size: ColumnSize.S,
+            text: (i) => '2026-12-08',
+          ),
+        ],
+      );
+
+      expectWhole(tester, find.text('2026-12-08 12:43'));
+      expectWhole(tester, find.text('2026-12-08').first);
+      expectWhole(tester, find.text('Departure'));
+    });
+
+    testWidgets('a timestamp column with its own fixedWidth keeps it', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        columns: [
+          ...columns(),
+          DataTableColumn<int>.timestamp(
+            label: 'Date',
+            fixedWidth: 90,
+            text: (i) => '2026-12-08 12:43',
+          ),
+        ],
+      );
+
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      expect((table.columns.last as DataColumn2).fixedWidth, 90);
     });
 
     testWidgets('a smaller text size keeps the normal layout', (tester) async {

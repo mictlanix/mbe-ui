@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
@@ -112,6 +113,28 @@ void main() {
     expect(call.captured[0], [DeliveryOrderStatus.inPreparation]);
     expect(call.captured[1], FulfillmentType.delivery);
     expect(find.text('Ferretería Soto'), findsOneWidget);
+  });
+
+  testWidgets('the table sits flush with the search box and its date reads '
+      'whole (#366)', (tester) async {
+    listReturns([
+      _order(1544, 'Ferretería Soto y Hermanos de la Construcción'),
+    ]);
+
+    await open(tester, FakeItineraryActions());
+
+    final search = tester.getRect(
+      find.byKey(const Key('itinerary_add_stop_search')),
+    );
+    final table = tester.getRect(find.byType(Card).last);
+    expect(table.left, search.left);
+    expect(table.right, search.right);
+
+    final date = tester.renderObject<RenderParagraph>(find.text('2026-11-18'));
+    expect(
+      date.getMaxIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(date.size.width + 0.01),
+    );
   });
 
   testWidgets('orders already on the trip are hidden', (tester) async {

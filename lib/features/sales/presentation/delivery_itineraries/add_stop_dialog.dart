@@ -259,6 +259,9 @@ class _OrderPickerState extends ConsumerState<_OrderPicker> {
         height: 360,
         child: DataTableView<DeliveryOrderSummary>(
           key: const Key('itinerary_add_stop_table'),
+          // Flush with the search box and the actions, like every table
+          // embedded in a dialog (#366).
+          margin: EdgeInsets.zero,
           columns: [
             DataTableColumn(
               label: '',
@@ -284,9 +287,8 @@ class _OrderPickerState extends ConsumerState<_OrderPicker> {
               size: ColumnSize.L,
               text: (o) => o.shipToLabel ?? '—',
             ),
-            DataTableColumn.text(
+            DataTableColumn.timestamp(
               label: l10n.itineraryAddStopColumnDate,
-              size: ColumnSize.S,
               text: (o) => fmt.display.date(o.date),
             ),
           ],
