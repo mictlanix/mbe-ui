@@ -29,6 +29,8 @@ Future<void> _open(
   VoidCallback? onPrimary,
   bool withSecondary = true,
   String title = 'Send quote',
+  bool compactActionBelow = false,
+  bool destructive = false,
 }) async {
   await pumpGoldenScenario(
     tester,
@@ -40,10 +42,12 @@ Future<void> _open(
             title: title,
             body: const Text('Dialog body'),
             dismissible: dismissible,
+            compactActionBelow: compactActionBelow,
             primaryAction: ResponsiveDialogAction(
               key: _primaryKey,
               label: 'Send',
               busy: busy,
+              destructive: destructive,
               onPressed: onPrimary,
             ),
             secondaryAction: withSecondary
@@ -92,11 +96,14 @@ void main() {
   });
 
   group('compact surface', () {
-    testWidgets('a long title wraps to a second line instead of cutting the '
-        'folio at its end, at the largest text size (#330)', (tester) async {
+    testWidgets('a long title wraps over as many lines as it needs instead '
+        'of cutting the folio at its end, at the largest text size (#330)', (
+      tester,
+    ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      const title = '¿Aprobar orden de entrega 12005?';
+      // Too long for two lines beside the action at 360 px.
+      const title = 'Rechazar orden de entrega 12005 · CASA MAESTRA ZUMPANGO';
       await _open(tester, width: 360, title: title);
 
       final paragraph = tester.renderObject<RenderParagraph>(
@@ -114,6 +121,62 @@ void main() {
         greaterThan(paragraph.getMinIntrinsicHeight(double.infinity) * 1.5),
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('compactActionBelow puts the primary action under the body '
+        'as a full-width button, and leaves the bar to the title', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _open(
+        tester,
+        width: 500,
+        compactActionBelow: true,
+        onPrimary: () => taps++,
+      );
+
+      expect(tester.widget(find.byKey(_primaryKey)), isA<FilledButton>());
+      expect(find.byType(TextButton), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(_primaryKey)).dy,
+        greaterThan(tester.getBottomLeft(find.text('Dialog body')).dy),
+      );
+      expect(
+        tester.getSize(find.byKey(_primaryKey)).width,
+        tester.getSize(find.text('Dialog body')).width,
+      );
+      await tester.tap(find.byKey(_primaryKey));
+      expect(taps, 1);
+    });
+
+    testWidgets('a destructive primary action is outlined in the error '
+        'colour', (tester) async {
+      await _open(
+        tester,
+        width: 500,
+        compactActionBelow: true,
+        destructive: true,
+        onPrimary: () {},
+      );
+      final context = tester.element(find.byKey(_primaryKey));
+      final error = Theme.of(context).colorScheme.error;
+      final button = tester.widget<OutlinedButton>(find.byKey(_primaryKey));
+      expect(button.style!.foregroundColor!.resolve({}), error);
+      expect(button.style!.side!.resolve({})!.color, error);
+    });
+
+    testWidgets('a disabled destructive action drops the red border', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        width: 500,
+        compactActionBelow: true,
+        destructive: true,
+      );
+      final disabled = tester.widget<OutlinedButton>(find.byKey(_primaryKey));
+      expect(disabled.onPressed, isNull);
+      expect(disabled.style!.side, isNull);
     });
 
     testWidgets('renders full screen with the primary action in the top bar', (

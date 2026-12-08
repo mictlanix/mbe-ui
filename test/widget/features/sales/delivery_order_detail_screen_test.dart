@@ -1732,7 +1732,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<FilledButton>(key('delivery_order_reject_submit'))
+            .widget<ButtonStyleButton>(key('delivery_order_reject_submit'))
             .onPressed,
         isNull,
       );

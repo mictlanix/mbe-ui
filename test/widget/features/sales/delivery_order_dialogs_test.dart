@@ -141,8 +141,9 @@ void main() {
     required Future<Object?> Function(BuildContext context) open,
     required _FakeActions actions,
     SalesOrderRepository? sales,
+    Size size = const Size(1200, 1000),
   }) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
@@ -356,8 +357,8 @@ void main() {
       status: DeliveryOrderStatus.inPreparation,
     );
 
-    FilledButton submit(WidgetTester tester) =>
-        tester.widget<FilledButton>(key('delivery_order_cancel_submit'));
+    ButtonStyleButton submit(WidgetTester tester) =>
+        tester.widget<ButtonStyleButton>(key('delivery_order_cancel_submit'));
 
     testWidgets('names the folio, customer and date', (tester) async {
       await pumpOpener(
@@ -368,9 +369,37 @@ void main() {
 
       expect(find.text(l10n.deliveryOrderCancelTitle('1532')), findsOneWidget);
       expect(
+        find.descendant(
+          of: key('delivery_order_cancel_folio'),
+          matching: find.text('1532'),
+        ),
+        findsOneWidget,
+      );
+      expect(
         tester.widget<Text>(key('delivery_order_cancel_summary')).data,
         l10n.deliveryOrderCancelSummary('Ferretería López', '2026-11-15'),
       );
+    });
+
+    testWidgets('on a phone at the largest text size, the button sits under '
+        'the text, outlined in the error colour (#330)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpOpener(
+        tester,
+        actions: _FakeActions(),
+        size: const Size(375, 667),
+        open: (context) => showCancelDeliveryOrderDialog(context, confirmed),
+      );
+
+      expect(submit(tester), isA<OutlinedButton>());
+      expect(
+        tester.getTopLeft(key('delivery_order_cancel_submit')).dy,
+        greaterThan(
+          tester.getBottomLeft(key('delivery_order_cancel_reason')).dy,
+        ),
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('stays disabled for a blank or whitespace reason', (
@@ -531,5 +560,67 @@ void main() {
       expect(actions.calls, ['ready']);
       expect(results.single, (error: null));
     });
+  });
+
+  group('confirmations on a phone at the largest text size (#330)', () {
+    final failed = _order.copyWith(
+      serial: 1532,
+      status: DeliveryOrderStatus.failed,
+    );
+    final approved = _order.copyWith(
+      serial: 1529,
+      status: DeliveryOrderStatus.approved,
+      type: FulfillmentType.counterPickup,
+    );
+    for (final (name, submit, open, button) in [
+      (
+        'Confirmar',
+        'delivery_order_confirm_submit',
+        (BuildContext c) => showConfirmDeliveryOrderDialog(c, _order),
+        isA<FilledButton>(),
+      ),
+      (
+        'Reprogramar',
+        'delivery_order_requeue_submit',
+        (BuildContext c) => showRequeueDeliveryOrderDialog(c, failed),
+        isA<FilledButton>(),
+      ),
+      (
+        'Lista para recoger',
+        'delivery_order_ready_submit',
+        (BuildContext c) => showReadyDeliveryOrderDialog(c, approved),
+        isA<FilledButton>(),
+      ),
+      (
+        'Quitar línea',
+        'delivery_order_line_remove_submit',
+        (BuildContext c) =>
+            showRemoveDeliveryOrderLineDialog(c, orderId: 1, line: _line),
+        // Removing is destructive: outlined, in the error colour.
+        isA<OutlinedButton>(),
+      ),
+    ]) {
+      testWidgets('$name: the button sits under the text, not in the bar', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpOpener(
+          tester,
+          actions: _FakeActions(),
+          size: const Size(375, 667),
+          open: open,
+        );
+
+        expect(tester.widget(key(submit)), button);
+        expect(
+          tester.getTopLeft(key(submit)).dy,
+          greaterThan(
+            tester.getBottomLeft(key('responsive_dialog_header_rule')).dy,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }
