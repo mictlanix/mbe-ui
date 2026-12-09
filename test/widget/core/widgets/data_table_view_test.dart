@@ -625,6 +625,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('frozen columns get a band of their own: the heading tint, a '
+        'darker corner and a divider on their right edge', (tester) async {
+      await pumpAt(tester, columns: columns(), width: 200);
+
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      final scheme = Theme.of(
+        tester.element(find.byType(DataTable2)),
+      ).colorScheme;
+      expect(table.fixedColumnsColor, scheme.surfaceContainer);
+      expect(table.fixedCornerColor, scheme.surfaceContainerHigh);
+      expect(table.border?.right.color, scheme.outlineVariant);
+      expect(table.border?.right.style, BorderStyle.solid);
+      expect(table.border?.verticalInside, BorderSide.none);
+      expect(table.border?.horizontalInside, BorderSide.none);
+    });
+
+    testWidgets('a table that fits has no frozen band or divider', (
+      tester,
+    ) async {
+      await pumpAt(tester, columns: columns());
+
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      expect(table.fixedLeftColumns, 0);
+      expect(table.fixedColumnsColor, isNull);
+      expect(table.fixedCornerColor, isNull);
+      expect(table.border, isNull);
+    });
+
     testWidgets('paginated and too narrow, the first column freezes', (
       tester,
     ) async {
@@ -636,6 +664,15 @@ void main() {
             .fixedLeftColumns,
         1,
       );
+      final table = tester.widget<PaginatedDataTable2>(
+        find.byType(PaginatedDataTable2),
+      );
+      final scheme = Theme.of(
+        tester.element(find.byType(PaginatedDataTable2)),
+      ).colorScheme;
+      expect(table.fixedColumnsColor, scheme.surfaceContainer);
+      expect(table.fixedCornerColor, scheme.surfaceContainerHigh);
+      expect(table.border?.right.color, scheme.outlineVariant);
     });
   });
 }
