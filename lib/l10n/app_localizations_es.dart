@@ -8408,6 +8408,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Agrega los productos que se van a traspasar.';
 
   @override
+  String get inventoryDocumentNoLines => 'Sin partidas.';
+
+  @override
   String get inventoryTransferEditHeader => 'Editar encabezado';
 
   @override

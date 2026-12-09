@@ -8351,6 +8351,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the products to be transferred.';
 
   @override
+  String get inventoryDocumentNoLines => 'No lines.';
+
+  @override
   String get inventoryTransferEditHeader => 'Edit header';
 
   @override

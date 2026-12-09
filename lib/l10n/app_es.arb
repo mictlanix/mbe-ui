@@ -2560,6 +2560,7 @@
   "inventoryTransferLineColReceived": "Recibido",
   "inventoryTransferLineColOutstanding": "Pendiente",
   "inventoryTransferLinesEmpty": "Agrega los productos que se van a traspasar.",
+  "inventoryDocumentNoLines": "Sin partidas.",
   "inventoryTransferEditHeader": "Editar encabezado",
   "inventoryTransferAddProduct": "Agregar producto",
   "inventoryTransferAddFromOrder": "Agregar desde pedido",

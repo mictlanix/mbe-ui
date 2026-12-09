@@ -13975,6 +13975,12 @@ abstract class AppLocalizations {
   /// **'Add the products to be transferred.'**
   String get inventoryTransferLinesEmpty;
 
+  /// #376: read-only inventory document (receipt, issue, transfer, count) past draft that has no lines
+  ///
+  /// In en, this message translates to:
+  /// **'No lines.'**
+  String get inventoryDocumentNoLines;
+
   /// spec 069: detail action
   ///
   /// In en, this message translates to:
