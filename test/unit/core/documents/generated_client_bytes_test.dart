@@ -39,6 +39,13 @@ void main() {
     'expense_vouchers_api.dart': [
       'printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet',
     ],
+    // mbe-api#364
+    'accounts_receivable_api.dart': [
+      'printStatementApiV1AccountsReceivableCustomerIdStatementGet',
+    ],
+    'accounts_payable_api.dart': [
+      'printStatementApiV1AccountsPayableSupplierIdStatementGet',
+    ],
   };
 
   for (final entry in methods.entries) {

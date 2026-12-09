@@ -113,6 +113,7 @@ Map<String, Object?> documentJson({
   int? facility = 51,
   String? facilityCode = 'CEN',
   int? salesperson = 3,
+  String? salespersonName,
   List<Map<String, Object?>>? linked,
   int currency = 0,
   String exchangeRate = '1.000000',
@@ -130,6 +131,7 @@ Map<String, Object?> documentJson({
   'facility': facility,
   'facility_code': facilityCode,
   'salesperson': salesperson,
+  'salesperson_name': salespersonName,
   'linked':
       linked ??
       [

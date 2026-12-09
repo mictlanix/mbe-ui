@@ -20,8 +20,9 @@ String belowMinimumText(
 );
 
 /// A warning-toned band listing one line per [belowMinimum] entry (spec 079
-/// FR-013, research R7), in the look of 067's over-receipt band. Computed by
-/// the UI; the server's English `warnings` are never shown. Never blocking.
+/// FR-013, research R7), in the look of 067's over-receipt band. Built from
+/// the last write's coded warning and the lines' figures; the server's
+/// English `detail` is never shown. Never blocking.
 /// Nothing when the list is empty.
 class RequestMinimumBand extends ConsumerWidget {
   const RequestMinimumBand({super.key, required this.belowMinimum});

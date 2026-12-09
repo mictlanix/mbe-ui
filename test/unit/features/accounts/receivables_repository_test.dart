@@ -280,6 +280,28 @@ void main() {
       },
     );
 
+    test(
+      'maps the server\'s salesperson name, and null from an older server',
+      () async {
+        final repository = _repositoryWith(
+          (_) async => okJson(
+            detailJson(
+              documents: [
+                documentJson(id: 5, salespersonName: 'Ana López'),
+                documentJson(id: 6),
+              ],
+            ),
+          ),
+        );
+
+        final documents = (await repository.account(customerId: 7)).documents;
+
+        expect(documents.first.salespersonName, 'Ana López');
+        expect(documents.last.salespersonName, isNull);
+        expect(documents.last.salespersonId, 3);
+      },
+    );
+
     test('an unknown bucket is kept raw instead of guessed', () async {
       final repository = _repositoryWith(
         (_) async =>

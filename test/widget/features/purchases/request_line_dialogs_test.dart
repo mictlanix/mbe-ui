@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/product_repository.dart';
+import 'package:mbe_ui/features/purchases/domain/below_minimum.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/purchases/purchase_request_fixtures.dart';
@@ -201,6 +202,50 @@ void main() {
         () => h.requests.updateLine(212, 900, quantity: Decimal.fromInt(12)),
       ).called(1);
       expect(key('request_line_dialog'), findsNothing);
+    });
+
+    testWidgets('a save below the minimum shows the server\'s coded warning '
+        'in the minimum band (mbe-api#361)', (tester) async {
+      when(
+        () => h.requests.updateLine(
+          212,
+          900,
+          quantity: any(named: 'quantity'),
+          productName: any(named: 'productName'),
+          warehouseId: any(named: 'warehouseId'),
+        ),
+      ).thenAnswer(
+        // The line carries no minimum, so only the coded warning can raise
+        // the band.
+        (_) async => aRequest(lines: [aRequestLine(quantity: '5')]).copyWith(
+          belowMinimumWarnings: [
+            BelowMinimum(
+              productCode: 'A-100',
+              quantity: Decimal.fromInt(5),
+              minimum: 12,
+            ),
+          ],
+        ),
+      );
+      await h.pumpRequest(
+        tester,
+        aRequest(lines: [aRequestLine(quantity: '12', minOrderQty: 12)]),
+      );
+      expect(key('request_minimum_band'), findsNothing);
+      await tester.tap(key('purchase_request_line_edit_900'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(key('request_line_quantity'), '5');
+      await tester.pumpAndSettle();
+      await tester.tap(key('request_line_submit'));
+      await tester.pumpAndSettle();
+
+      expect(key('request_line_dialog'), findsNothing);
+      expect(key('request_minimum_band'), findsOneWidget);
+      expect(
+        find.text(l10n.purchaseRequestBelowMinimum('A-100', '5', '12')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('sends only the changed name', (tester) async {

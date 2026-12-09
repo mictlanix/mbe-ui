@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/network/auth_interceptor.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
+import 'package:mbe_ui/features/purchases/domain/below_minimum.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 import 'package:mbe_ui/features/purchases/domain/repositories/purchase_request_repository.dart';
 
@@ -317,8 +318,9 @@ PurchaseRequestRejection? _rejection(
         rejectedByName: byName,
       );
 
-/// The server's `warnings` are English text with no code and are dropped
-/// (research R7).
+/// Of the coded `warnings`, only the below-minimum one is kept
+/// (mbe-api#361); it is built from its code and params, never from the
+/// server's English `detail`.
 PurchaseRequest _toRequest(api.PurchaseRequestResponse r) => PurchaseRequest(
   id: r.purchaseRequestId,
   serial: r.serial,
@@ -343,7 +345,25 @@ PurchaseRequest _toRequest(api.PurchaseRequestResponse r) => PurchaseRequest(
   facilityName: r.facilityName,
   creatorName: r.creatorName,
   updaterName: r.updaterName,
+  belowMinimumWarnings: [
+    for (final w in r.warnings ?? <api.WarningPart>[])
+      if (w.code == api.ErrorCode.purchaseRequestPeriodBelowMinimum)
+        ?_belowMinimum(w),
+  ],
 );
+
+/// Null when the params lack the figures the message needs.
+BelowMinimum? _belowMinimum(api.WarningPart w) {
+  String? param(String key) => w.params[key]?.value.toString();
+  final quantity = Decimal.tryParse(param('quantity') ?? '');
+  final minimum = int.tryParse(param('min_order_qty') ?? '');
+  if (quantity == null || minimum == null) return null;
+  return BelowMinimum(
+    productCode: param('product_code') ?? param('product_id') ?? '',
+    quantity: quantity,
+    minimum: minimum,
+  );
+}
 
 PurchaseRequestLine _line(api.PurchaseRequestLine l) => PurchaseRequestLine(
   id: l.purchaseRequestDetailId,

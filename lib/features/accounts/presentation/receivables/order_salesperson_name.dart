@@ -9,9 +9,9 @@ import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 
 /// The name of an order's salesperson, for a user allowed to look it up (spec
-/// 083 FR-007a, research R8). mbe-api sends only the employee id; until
-/// `salesperson_name` ships on open documents (mbe-api#363), the name comes
-/// from the employee list.
+/// 083 FR-007a, research R8). mbe-api sends `salesperson_name` on open
+/// documents (mbe-api#363); this employee-list lookup is the fallback for an
+/// older server that sends only the employee id.
 ///
 /// Null, with no request, for a user who is neither an administrator nor a
 /// reader of Employees (6): the lookup would be refused. Null too for an
@@ -30,7 +30,8 @@ final orderSalespersonNameProvider = FutureProvider.family<String?, int>((
 });
 
 /// An open order's salesperson as a name, or "—": the server's own name when
-/// it sends one (mbe-api#363), else the lookup above. Never a bare id.
+/// it sends one (mbe-api#363), else the lookup above (older servers). Never a
+/// bare id.
 class OrderSalespersonName extends ConsumerWidget {
   const OrderSalespersonName({super.key, required this.document});
 

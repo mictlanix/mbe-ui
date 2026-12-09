@@ -150,8 +150,8 @@ void main() {
   });
 
   test('get maps lines to Decimal quantities, the order status to the shared '
-      'chip status, drops warnings, and reads a null lines and an empty note '
-      'as none', () async {
+      'chip status, drops a warning without its figures, and reads a null '
+      'lines and an empty note as none', () async {
     final repository = _repositoryWith(
       (options) async => _ok(
         _requestJson(
@@ -178,12 +178,57 @@ void main() {
     expect(line.minOrderQty, 12);
     expect(line.purchaseOrderId, 77);
     expect(line.purchaseOrderStatus, InventoryDocumentStatus.completed);
+    expect(request.belowMinimumWarnings, isEmpty);
 
     final bare = await _repositoryWith(
       (options) async => _ok(_requestJson()),
     ).get(212);
     expect(bare.lines, isEmpty);
+    expect(bare.belowMinimumWarnings, isEmpty);
   });
+
+  test(
+    'a line write maps the coded below-minimum warning from its params, '
+    'never the English detail, and ignores other codes (mbe-api#361)',
+    () async {
+      final repository = _repositoryWith(
+        (options) async => _ok(
+          _requestJson(
+            warnings: [
+              {
+                'code': 'purchase_request.below_minimum',
+                'detail':
+                    'A-100: quantity 5 is below the minimum order quantity '
+                    'of 12',
+                'params': {
+                  'product_id': 9,
+                  'product_code': 'A-100',
+                  'quantity': '5.0000',
+                  'min_order_qty': 12,
+                },
+              },
+              {
+                'code': 'purchase_order.supplier_mismatch',
+                'detail': 'not ours',
+                'params': {'product_code': 'B-200'},
+              },
+            ],
+          ),
+        ),
+      );
+
+      final request = await repository.updateLine(
+        212,
+        5,
+        quantity: Decimal.parse('5'),
+      );
+
+      final warning = request.belowMinimumWarnings.single;
+      expect(warning.productCode, 'A-100');
+      expect(warning.quantity, Decimal.parse('5'));
+      expect(warning.minimum, 12);
+    },
+  );
 
   test('the latest rejection maps on the request and on a queue row; none '
       'when the server sends none (mbe-api#352)', () async {

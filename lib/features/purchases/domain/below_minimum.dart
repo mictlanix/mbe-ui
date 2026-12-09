@@ -18,7 +18,8 @@ class BelowMinimum {
 
 /// One entry per line with `minOrderQty > 1` and a quantity under it, in line
 /// order. This is the server's own `below_minimum_warning` rule: a minimum of
-/// 0 or 1 never warns.
+/// 0 or 1 never warns. The server only reports it on the write that touched
+/// the line, so this still covers a plain load and the submit prompt.
 List<BelowMinimum> belowMinimum(List<PurchaseRequestLine> lines) => [
   for (final line in lines)
     if (line.minOrderQty != null &&
@@ -29,4 +30,19 @@ List<BelowMinimum> belowMinimum(List<PurchaseRequestLine> lines) => [
         quantity: line.quantity,
         minimum: line.minOrderQty!,
       ),
+];
+
+/// [server]'s entries (a write's coded `purchase_request.below_minimum`
+/// warnings, mbe-api#361), then each [computed] entry the server did not
+/// already report for the same product and quantity.
+List<BelowMinimum> withServerWarnings(
+  List<BelowMinimum> server,
+  List<BelowMinimum> computed,
+) => [
+  ...server,
+  for (final entry in computed)
+    if (!server.any(
+      (s) => s.productCode == entry.productCode && s.quantity == entry.quantity,
+    ))
+      entry,
 ];
