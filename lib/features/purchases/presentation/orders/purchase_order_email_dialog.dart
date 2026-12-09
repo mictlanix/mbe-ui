@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_controller.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_email_controller.dart';
-import 'package:mbe_ui/features/sales/presentation/quotes/quote_email_controller.dart'
-    show AddTypedResult, RecipientChip, RecipientOrigin;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// "Enviar orden {id} por correo" (spec 080 FR-027, FR-028, research R14):

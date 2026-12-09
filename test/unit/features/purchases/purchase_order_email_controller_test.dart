@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
@@ -20,8 +21,6 @@ import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.da
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/domain/repositories/purchase_order_repository.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_email_controller.dart';
-import 'package:mbe_ui/features/sales/presentation/quotes/quote_email_controller.dart'
-    show AddTypedResult, RecipientOrigin, RecipientToggleResult;
 
 class MockPurchaseOrderRepository extends Mock
     implements PurchaseOrderRepository {}

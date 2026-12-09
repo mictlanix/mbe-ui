@@ -13,6 +13,7 @@ import 'package:mbe_ui/app/router/app_router.dart';
 import 'package:mbe_ui/core/documents/data/document_source_impl.dart';
 import 'package:mbe_ui/core/documents/domain/document_kind.dart';
 import 'package:mbe_ui/core/documents/domain/document_ref.dart';
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
@@ -21,7 +22,6 @@ import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/sales_quote_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
-import 'package:mbe_ui/features/sales/domain/quote_email.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Automates specs/053-quote-pdf-email/quickstart.md §2 against the REAL app

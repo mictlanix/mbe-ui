@@ -5,19 +5,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/contact.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
-import 'package:mbe_ui/features/sales/domain/quote_email.dart';
-import 'package:mbe_ui/features/sales/presentation/quotes/quote_email_controller.dart'
-    show
-        AddTypedResult,
-        RecipientChip,
-        RecipientOrigin,
-        RecipientToggleResult,
-        quoteEmailMaxRecipients;
 
 part 'purchase_order_email_controller.freezed.dart';
 part 'purchase_order_email_controller.g.dart';
@@ -98,12 +91,12 @@ abstract class PurchaseOrderEmailState with _$PurchaseOrderEmailState {
     @Default(false) bool sawStale,
   }) = _PurchaseOrderEmailState;
 
-  bool get atLimit => selected.length >= quoteEmailMaxRecipients;
+  bool get atLimit => selected.length >= emailMaxRecipients;
 
   bool get canSend =>
       !sending &&
       selected.isNotEmpty &&
-      selected.length <= quoteEmailMaxRecipients &&
+      selected.length <= emailMaxRecipients &&
       message.length <= purchaseOrderEmailMessageMaxLength;
 
   /// The addresses to send to, in chip order.
@@ -173,44 +166,32 @@ class PurchaseOrderEmailController extends _$PurchaseOrderEmailController {
   /// Selects or deselects the chip with [key]; an eleventh selection is
   /// refused.
   RecipientToggleResult toggle(String key) {
-    if (state.sending || !state.chips.any((c) => c.key == key)) {
-      return RecipientToggleResult.ignored;
+    final r = toggleRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      key: key,
+    );
+    if (r.result == RecipientToggleResult.toggled) {
+      state = state.copyWith(selected: r.selected);
     }
-    if (state.selected.contains(key)) {
-      state = state.copyWith(selected: {...state.selected}..remove(key));
-      return RecipientToggleResult.toggled;
-    }
-    if (state.atLimit) return RecipientToggleResult.limitReached;
-    state = state.copyWith(selected: {...state.selected, key});
-    return RecipientToggleResult.toggled;
+    return r.result;
   }
 
   /// Adds [text] as a new selected chip, or selects the chip already showing
   /// it (any letter case).
   AddTypedResult addTyped(String text) {
-    if (state.sending) return AddTypedResult.ignored;
-    final address = text.trim();
-    if (!isPlausibleEmail(address)) return AddTypedResult.invalid;
-    final key = address.toLowerCase();
-    if (!state.selected.contains(key) && state.atLimit) {
-      return AddTypedResult.limitReached;
-    }
-    if (state.chips.any((c) => c.key == key)) {
-      state = state.copyWith(selected: {...state.selected, key});
-      return AddTypedResult.selectedExisting;
-    }
-    state = state.copyWith(
-      chips: [
-        ...state.chips,
-        RecipientChip(
-          address: address,
-          owner: null,
-          origin: RecipientOrigin.typed,
-        ),
-      ],
-      selected: {...state.selected, key},
+    final r = addTypedRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      text: text,
     );
-    return AddTypedResult.added;
+    if (r.result == AddTypedResult.added ||
+        r.result == AddTypedResult.selectedExisting) {
+      state = state.copyWith(chips: r.chips, selected: r.selected);
+    }
+    return r.result;
   }
 
   void setMessage(String message) => state = state.copyWith(message: message);

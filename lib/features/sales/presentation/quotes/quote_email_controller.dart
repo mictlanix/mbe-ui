@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/contact.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_recipient.dart';
@@ -9,36 +10,6 @@ import 'package:mbe_ui/features/sales/domain/quote_email.dart';
 
 part 'quote_email_controller.freezed.dart';
 part 'quote_email_controller.g.dart';
-
-/// The most recipients one send may carry (spec 053 FR-010) — mbe-api's own
-/// limit.
-const quoteEmailMaxRecipients = 10;
-
-/// Where a recipient chip's address came from; also its order in the dialog
-/// (spec 053 FR-008).
-enum RecipientOrigin { contact, fiscalRecipient, typed }
-
-/// One selectable address in the dialog (spec 053 data-model.md).
-@freezed
-abstract class RecipientChip with _$RecipientChip {
-  const RecipientChip._();
-
-  const factory RecipientChip({
-    /// Trimmed, in the case it was entered or stored.
-    required String address,
-
-    /// The contact's or fiscal recipient's name; `null` for a typed address.
-    required String? owner,
-    required RecipientOrigin origin,
-  }) = _RecipientChip;
-
-  /// Identity and de-duplication: addresses differing only in letter case are
-  /// one chip.
-  String get key => address.toLowerCase();
-
-  /// "owner · address", or the address alone when nobody owns it (FR-008).
-  String get label => owner == null ? address : '$owner · $address';
-}
 
 /// Why the last send failed (spec 053 FR-013), localized in the UI layer.
 enum QuoteEmailFailure {
@@ -67,35 +38,6 @@ QuoteEmailFailure quoteEmailFailureOf(AppError error) => switch (error) {
   _ => QuoteEmailFailure.other,
 };
 
-/// What [QuoteEmailController.toggle] did.
-enum RecipientToggleResult {
-  toggled,
-
-  /// Selecting would be an eleventh recipient.
-  limitReached,
-
-  /// A send is in flight, or the chip does not exist.
-  ignored,
-}
-
-/// What [QuoteEmailController.addTyped] did.
-enum AddTypedResult {
-  /// A new chip, selected.
-  added,
-
-  /// The address was already a chip; it is selected now.
-  selectedExisting,
-
-  /// Not an address mbe-api would accept.
-  invalid,
-
-  /// Selecting would be an eleventh recipient.
-  limitReached,
-
-  /// A send is in flight.
-  ignored,
-}
-
 /// The email dialog's state (spec 053 data-model.md). Scoped to one dialog
 /// instance — auto-disposed when it closes, so each opening starts with
 /// nothing selected (FR-009).
@@ -120,12 +62,10 @@ abstract class QuoteEmailState with _$QuoteEmailState {
     @Default(false) bool sawNotSendable,
   }) = _QuoteEmailState;
 
-  bool get atLimit => selected.length >= quoteEmailMaxRecipients;
+  bool get atLimit => selected.length >= emailMaxRecipients;
 
   bool get canSend =>
-      !sending &&
-      selected.isNotEmpty &&
-      selected.length <= quoteEmailMaxRecipients;
+      !sending && selected.isNotEmpty && selected.length <= emailMaxRecipients;
 
   /// The addresses to send to, in chip order.
   List<String> get recipients => [
@@ -184,45 +124,33 @@ class QuoteEmailController extends _$QuoteEmailController {
   /// Selects or deselects the chip with [key]; an eleventh selection is
   /// refused.
   RecipientToggleResult toggle(String key) {
-    if (state.sending || !state.chips.any((c) => c.key == key)) {
-      return RecipientToggleResult.ignored;
+    final r = toggleRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      key: key,
+    );
+    if (r.result == RecipientToggleResult.toggled) {
+      state = state.copyWith(selected: r.selected);
     }
-    if (state.selected.contains(key)) {
-      state = state.copyWith(selected: {...state.selected}..remove(key));
-      return RecipientToggleResult.toggled;
-    }
-    if (state.atLimit) return RecipientToggleResult.limitReached;
-    state = state.copyWith(selected: {...state.selected, key});
-    return RecipientToggleResult.toggled;
+    return r.result;
   }
 
   /// Adds [text] as a new chip, already selected — or, when it matches a chip
   /// already shown (any letter case), selects that one instead (FR-009a).
   /// A typed chip stays when it is deselected again.
   AddTypedResult addTyped(String text) {
-    if (state.sending) return AddTypedResult.ignored;
-    final address = text.trim();
-    if (!isPlausibleEmail(address)) return AddTypedResult.invalid;
-    final key = address.toLowerCase();
-    if (!state.selected.contains(key) && state.atLimit) {
-      return AddTypedResult.limitReached;
-    }
-    if (state.chips.any((c) => c.key == key)) {
-      state = state.copyWith(selected: {...state.selected, key});
-      return AddTypedResult.selectedExisting;
-    }
-    state = state.copyWith(
-      chips: [
-        ...state.chips,
-        RecipientChip(
-          address: address,
-          owner: null,
-          origin: RecipientOrigin.typed,
-        ),
-      ],
-      selected: {...state.selected, key},
+    final r = addTypedRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      text: text,
     );
-    return AddTypedResult.added;
+    if (r.result == AddTypedResult.added ||
+        r.result == AddTypedResult.selectedExisting) {
+      state = state.copyWith(chips: r.chips, selected: r.selected);
+    }
+    return r.result;
   }
 
   /// Sends the quote to the selected chips. Returns the server's receipt, or
