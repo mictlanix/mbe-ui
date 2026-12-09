@@ -288,6 +288,61 @@ void main() {
     });
   });
 
+  group('paginated, not shrink-wrapped: margin (#366)', () {
+    Future<void> pumpPaged(
+      WidgetTester tester, {
+      EdgeInsetsGeometry? margin,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.of(const BrandConfig(displayName: 'Test')).light,
+          home: Scaffold(
+            body: SizedBox(
+              height: 400,
+              child: DataTableView<int>(
+                columns: columns(),
+                rows: const [1, 2],
+                pagination: const CatalogPage(
+                  items: [1, 2],
+                  total: 2,
+                  pageIndex: 0,
+                  pageSize: 10,
+                ),
+                onPageChanged: (_) {},
+                margin: margin,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Rect surface(WidgetTester tester) => tester.getRect(
+      find
+          .descendant(of: find.byType(Card), matching: find.byType(Material))
+          .first,
+    );
+
+    testWidgets('margin zero puts the card flush with the host', (
+      tester,
+    ) async {
+      await pumpPaged(tester, margin: EdgeInsets.zero);
+
+      expect(find.byType(Card), findsOneWidget);
+      expect(surface(tester).left, 0);
+      expect(surface(tester).right, 800);
+    });
+
+    testWidgets('without a margin the card keeps the theme margin', (
+      tester,
+    ) async {
+      await pumpPaged(tester);
+
+      expect(find.byType(Card), findsOneWidget);
+      expect(surface(tester).left, greaterThan(0));
+    });
+  });
+
   group('shrinkWrap, paginated (spec 052)', () {
     Future<void> pumpShrunkPage(
       WidgetTester tester,

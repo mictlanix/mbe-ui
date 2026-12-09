@@ -126,7 +126,16 @@ void main() {
     final search = tester.getRect(
       find.byKey(const Key('itinerary_add_stop_search')),
     );
-    final table = tester.getRect(find.byType(Card).last);
+    // The card's visible surface, not the Card widget, whose rect also
+    // takes in its margin (#366 re-check).
+    final table = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(Card).last,
+            matching: find.byType(Material),
+          )
+          .first,
+    );
     expect(table.left, search.left);
     expect(table.right, search.right);
 
