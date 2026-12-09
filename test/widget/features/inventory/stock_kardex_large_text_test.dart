@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/access/privilege.dart';
@@ -50,6 +51,34 @@ void main() {
     );
 
     expect(key('stock_table'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Existencias shows each product code whole at the largest '
+      'text level; the name gives way (#378)', (tester) async {
+    useExtraLargeText(tester);
+    final harness = InventoryHarness();
+    harness.serveStock([
+      aStockRow(
+        productCode: '0073073807780',
+        productName: 'Cemento gris saco 50 kg uso general resistente al agua',
+      ),
+      aStockRow(
+        productId: 8,
+        productCode: '0147084008123',
+        productName: 'Varilla corrugada 3/8 pulgada por 12 metros grado 42',
+      ),
+    ]);
+    await harness.pumpStock(
+      tester,
+      location: '/inventory/stock?warehouse=3',
+      surface: desktop,
+    );
+
+    for (final code in ['0073073807780', '0147084008123']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(code));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: code);
+    }
     expect(tester.takeException(), isNull);
   });
 

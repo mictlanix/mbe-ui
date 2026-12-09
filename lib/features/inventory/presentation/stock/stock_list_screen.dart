@@ -161,7 +161,11 @@ class StockListScreen extends ConsumerWidget {
                     columns: [
                       DataTableColumn(
                         label: l10n.inventoryStockColumnCode,
-                        size: ColumnSize.S,
+                        // Sized to the longest code, never cut (#378).
+                        fixedWidth: textColumnWidth(context, [
+                          l10n.inventoryStockColumnCode,
+                          for (final r in page.items) r.productCode,
+                        ]),
                         cellBuilder: (context, r) => Text(r.productCode),
                       ),
                       DataTableColumn(
