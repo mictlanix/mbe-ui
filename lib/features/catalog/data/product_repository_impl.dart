@@ -250,13 +250,14 @@ class ProductRepositoryImpl implements ProductRepository {
     required String filename,
   }) async {
     try {
-      final response = await _dio.post<Object>(
-        '/api/v1/products/$productId/image',
-        data: FormData.fromMap({
-          'file': MultipartFile.fromBytes(bytes, filename: filename),
-        }),
-      );
-      return Product.fromResponse(_deserializeProductResponse(response));
+      final response = await _api
+          .uploadProductImageApiV1ProductsProductIdImagePost(
+            productId: productId,
+            file: MultipartFile.fromBytes(bytes, filename: filename),
+          );
+      final product = response.data;
+      if (product == null) throw const AppError.server();
+      return Product.fromResponse(product);
     } on DioException catch (e) {
       throw _toAppError(e);
     }
@@ -383,8 +384,9 @@ class ProductRepositoryImpl implements ProductRepository {
 
 /// Mirrors the generated client's own response-deserialization pattern
 /// (`products_api.dart`'s `getProductApiV1ProductsProductIdGet`, etc.) for
-/// the two raw `dio` calls above, since they bypass the generated wrapper
-/// methods (research.md §3) but still want a `ProductResponse` back.
+/// `removePhoto`'s raw `dio` call above, which bypasses the generated wrapper
+/// (its update serializer drops a null `photo`) but still wants a
+/// `ProductResponse` back.
 ProductResponse _deserializeProductResponse(Response<Object?> response) {
   final raw = response.data;
   if (raw == null) throw const AppError.server();

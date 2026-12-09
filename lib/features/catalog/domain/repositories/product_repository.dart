@@ -126,11 +126,9 @@ abstract class ProductRepository {
     List<int>? labels,
   });
 
-  /// `POST /api/v1/products/{product_id}/image` (FR-003, FR-004). Issued as
-  /// a raw multipart `dio` call rather than through the generated client —
-  /// the generated method's `file` param is codegen'd as a plain string,
-  /// not a binary-capable parameter (research.md §3, contracts/
-  /// mbe-api-products-photo.md). Throws `NotFoundError` on `404`,
+  /// `POST /api/v1/products/{product_id}/image` (FR-003, FR-004), as a
+  /// multipart `file` part keeping the photo's own filename. Throws
+  /// `NotFoundError` on `404`,
   /// `ValidationError` on `422` (unsupported image type or over the 2 MB
   /// limit).
   Future<Product> uploadPhoto({
