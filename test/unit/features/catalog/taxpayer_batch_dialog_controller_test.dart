@@ -12,11 +12,17 @@ import 'package:mbe_ui/features/catalog/data/taxpayer_batch_repository_impl.dart
 import 'package:mbe_ui/features/catalog/domain/entities/fiscal_document_kind.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_batch.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/taxpayer_batch_repository.dart';
+import 'package:mbe_ui/features/catalog/domain/repositories/taxpayer_issuer_repository.dart';
+import 'package:mbe_ui/features/catalog/data/taxpayer_issuer_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/presentation/taxpayer_issuers_list_controller.dart';
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_batch_dialog_controller.dart';
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_batches_controller.dart';
 
 class MockTaxpayerBatchRepository extends Mock
     implements TaxpayerBatchRepository {}
+
+class MockTaxpayerIssuerRepository extends Mock
+    implements TaxpayerIssuerRepository {}
 
 const _rfc = 'XAXX010101000';
 
@@ -65,8 +71,10 @@ AppError _refusal(
 
 void main() {
   late MockTaxpayerBatchRepository repository;
+  late MockTaxpayerIssuerRepository issuers;
   late ProviderContainer container;
   var listLoads = 0;
+  var issuerListLoads = 0;
 
   setUpAll(() => registerFallbackValue(_savedDraft));
 
@@ -77,10 +85,23 @@ void main() {
       listLoads++;
       return const <TaxpayerBatch>[];
     });
+    issuers = MockTaxpayerIssuerRepository();
+    issuerListLoads = 0;
+    when(
+      () => issuers.listDetail(
+        search: any(named: 'search'),
+        skip: any(named: 'skip'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async {
+      issuerListLoads++;
+      throw const AppError.network();
+    });
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         taxpayerBatchRepositoryProvider.overrideWithValue(repository),
+        taxpayerIssuerRepositoryProvider.overrideWithValue(issuers),
       ],
     );
     addTearDown(container.dispose);
@@ -309,6 +330,36 @@ void main() {
 
       expect(c.state().issuerGone, isTrue);
       expect(c.state().done, isFalse);
+    });
+
+    test('an issuer that no longer exists reloads the issuer list the dialog '
+        'returns to (#375)', () async {
+      when(() => repository.create(any(), any())).thenAnswer(
+        (_) async => throw _refusal(
+          api.ErrorCode.resourcePeriodNotFound,
+          'resource.not_found',
+          {'resource': 'taxpayer_issuer', 'id': _rfc},
+          status: 404,
+        ),
+      );
+      final list = container.listen(
+        taxpayerIssuersListControllerProvider(const TaxpayerIssuerFilter()),
+        (_, _) {},
+      );
+      addTearDown(list.close);
+      await Future<void>.delayed(Duration.zero);
+      final before = issuerListLoads;
+      final c = open();
+      c.notifier
+        ..seriesChanged('A')
+        ..kindChanged(FiscalDocumentKind.invoice)
+        ..templateNameChanged('Factura');
+
+      await c.notifier.submit();
+      list.read();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(issuerListLoads, greaterThan(before));
     });
 
     test('any other refusal keeps the error for the banner', () async {
