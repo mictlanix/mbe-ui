@@ -19,7 +19,9 @@ import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
@@ -311,8 +313,20 @@ class _KardexBody extends ConsumerWidget {
     // Negative figures stay negative (FR-016).
     String quantity(Object value) => fmt.display.quantity(value.toString());
 
-    Widget total(String label, Object value) =>
-        CompactField(label: label, child: Text(quantity(value)));
+    final totals = [
+      (Icons.history, l10n.inventoryKardexSummaryOpening, kardex.opening),
+      (Icons.add_circle_outline, l10n.inventoryKardexSummaryIn, kardex.totalIn),
+      (
+        Icons.remove_circle_outline,
+        l10n.inventoryKardexSummaryOut,
+        kardex.totalOut,
+      ),
+      (
+        Icons.inventory_2_outlined,
+        l10n.inventoryKardexSummaryClosing,
+        kardex.closing,
+      ),
+    ];
 
     final movements = kardex.movements;
     final lastPage = math.max(0, (movements.length - 1) ~/ _pageSize);
@@ -347,16 +361,25 @@ class _KardexBody extends ConsumerWidget {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
-          child: FactStripRow(
-            key: const Key('kardex_summary'),
-            facts: [
-              total(l10n.inventoryKardexSummaryOpening, kardex.opening),
-              total(l10n.inventoryKardexSummaryIn, kardex.totalIn),
-              total(l10n.inventoryKardexSummaryOut, kardex.totalOut),
-              total(l10n.inventoryKardexSummaryClosing, kardex.closing),
-            ],
-            trailing: const SizedBox.shrink(),
-          ),
+          // The period's totals are what the Kardex is for: Home's tiles
+          // (#342). A phone keeps the strip, so the table below keeps its
+          // room.
+          child: LayoutBreakpoints.isCompact(context)
+              ? FactStripRow(
+                  key: const Key('kardex_summary'),
+                  facts: [
+                    for (final (_, label, value) in totals)
+                      CompactField(label: label, child: Text(quantity(value))),
+                  ],
+                  trailing: const SizedBox.shrink(),
+                )
+              : KpiTileRow(
+                  key: const Key('kardex_summary'),
+                  tiles: [
+                    for (final (icon, label, value) in totals)
+                      KpiTile(icon: icon, value: quantity(value), label: label),
+                  ],
+                ),
         ),
         Expanded(
           child: movements.isEmpty

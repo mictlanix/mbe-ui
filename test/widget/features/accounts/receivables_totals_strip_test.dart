@@ -2,6 +2,8 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
 
@@ -75,5 +77,42 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('+90'), findsOneWidget);
+  });
+
+  testWidgets('owed and overdue are Home tiles above the bucket strip (#342)', (
+    tester,
+  ) async {
+    await harness.pumpChild(tester, ReceivablesTotalsStrip(totals: totals()));
+
+    final tiles = find.byType(KpiTileRow);
+    expect(tiles, findsOneWidget);
+    for (final k in ['receivables_totals_owed', 'receivables_totals_overdue']) {
+      expect(find.descendant(of: tiles, matching: key(k)), findsOneWidget);
+    }
+    expect(
+      find.descendant(
+        of: find.byType(FactStripRow),
+        matching: key('receivables_totals_current'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a phone keeps all seven in one strip, leaving the list its '
+      'room (#342)', (tester) async {
+    await harness.pumpChild(
+      tester,
+      ReceivablesTotalsStrip(totals: totals()),
+      surface: const Size(360, 800),
+    );
+
+    expect(find.byType(KpiTileRow), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(FactStripRow),
+        matching: key('receivables_totals_owed'),
+      ),
+      findsOneWidget,
+    );
   });
 }
