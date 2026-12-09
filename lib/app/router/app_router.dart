@@ -107,6 +107,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = _AuthRefreshListenable(ref);
   ref.onDispose(refreshListenable.dispose);
 
+  // A pushed page (a record opened from its list) writes its own address
+  // into the browser, so a reload or a copied link reopens that record
+  // instead of the list (#370). go_router leaves the address alone on
+  // push() unless this is set; it has no effect on native builds.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
+
   return GoRouter(
     initialLocation: '/',
     refreshListenable: refreshListenable,
