@@ -1114,7 +1114,12 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
 
   final gate = _routeGate(state.matchedLocation);
-  final access = ref.read(accessControlProvider);
+  // Built from the state read above, not read from `accessControlProvider`:
+  // this runs inside `authProvider`'s own change notification (the refresh
+  // listener), before that provider has caught up, so on a reload or a
+  // pasted link it still answered for the signed-out start and sent every
+  // gated address home.
+  final access = AccessControlService(authState);
   final allowed = switch (gate) {
     null => true,
     PrivilegeGate(:final object, :final right) => access.can(object, right),
