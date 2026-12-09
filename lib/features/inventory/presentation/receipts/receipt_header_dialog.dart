@@ -150,6 +150,7 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
                   Flexible(
                     child: InventoryWarehouseName(
                       warehouseId: receipt.warehouseId,
+                      name: receipt.warehouseName,
                     ),
                   ),
                   if (receipt.isLinked)

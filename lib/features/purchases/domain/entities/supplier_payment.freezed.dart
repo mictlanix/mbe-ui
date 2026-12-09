@@ -22,7 +22,9 @@ mixin _$SupplierPaymentSummary {
  int get method; DateTime get date; String? get reference; String? get comment;/// Set exactly when the payment is cash.
  int? get cashSessionId;/// The sum of the live applications.
  Decimal get applied;/// 0 once cancelled, and for a legacy payment.
- Decimal get credit;
+ Decimal get credit;/// Server-joined names (mbe-api#374); null when none, and the screens
+/// then look the facility up.
+ String? get facilityName; String? get creatorName;
 /// Create a copy of SupplierPaymentSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +36,20 @@ $SupplierPaymentSummaryCopyWith<SupplierPaymentSummary> get copyWith => _$Suppli
 @override
 bool operator ==(Object other) {
   final _this = this as SupplierPaymentSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SupplierPaymentSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId)&&(identical(other.supplierName, _this.supplierName) || other.supplierName == _this.supplierName)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.applied, _this.applied) || other.applied == _this.applied)&&(identical(other.credit, _this.credit) || other.credit == _this.credit));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SupplierPaymentSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId)&&(identical(other.supplierName, _this.supplierName) || other.supplierName == _this.supplierName)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.applied, _this.applied) || other.applied == _this.applied)&&(identical(other.credit, _this.credit) || other.credit == _this.credit)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SupplierPaymentSummary;
-  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.serial,_this.status,_this.supplierId,_this.supplierName,_this.amount,_this.method,_this.date,_this.reference,_this.comment,_this.cashSessionId,_this.applied,_this.credit);
+  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.serial,_this.status,_this.supplierId,_this.supplierName,_this.amount,_this.method,_this.date,_this.reference,_this.comment,_this.cashSessionId,_this.applied,_this.credit,_this.facilityName,_this.creatorName);
 }
 
 @override
 String toString() {
   final _this = this as SupplierPaymentSummary;
-  return 'SupplierPaymentSummary(id: ${_this.id}, facilityId: ${_this.facilityId}, serial: ${_this.serial}, status: ${_this.status}, supplierId: ${_this.supplierId}, supplierName: ${_this.supplierName}, amount: ${_this.amount}, method: ${_this.method}, date: ${_this.date}, reference: ${_this.reference}, comment: ${_this.comment}, cashSessionId: ${_this.cashSessionId}, applied: ${_this.applied}, credit: ${_this.credit})';
+  return 'SupplierPaymentSummary(id: ${_this.id}, facilityId: ${_this.facilityId}, serial: ${_this.serial}, status: ${_this.status}, supplierId: ${_this.supplierId}, supplierName: ${_this.supplierName}, amount: ${_this.amount}, method: ${_this.method}, date: ${_this.date}, reference: ${_this.reference}, comment: ${_this.comment}, cashSessionId: ${_this.cashSessionId}, applied: ${_this.applied}, credit: ${_this.credit}, facilityName: ${_this.facilityName}, creatorName: ${_this.creatorName})';
 }
 
 
@@ -58,7 +60,7 @@ abstract mixin class $SupplierPaymentSummaryCopyWith<$Res>  {
   factory $SupplierPaymentSummaryCopyWith(SupplierPaymentSummary value, $Res Function(SupplierPaymentSummary) _then) = _$SupplierPaymentSummaryCopyWithImpl;
 @useResult
 $Res call({
- int id, int? facilityId, int? serial, SupplierPaymentStatus status, int supplierId, String? supplierName, Decimal amount, int method, DateTime date, String? reference, String? comment, int? cashSessionId, Decimal applied, Decimal credit
+ int id, int? facilityId, int? serial, SupplierPaymentStatus status, int supplierId, String? supplierName, Decimal amount, int method, DateTime date, String? reference, String? comment, int? cashSessionId, Decimal applied, Decimal credit, String? facilityName, String? creatorName
 });
 
 
@@ -75,7 +77,7 @@ class _$SupplierPaymentSummaryCopyWithImpl<$Res>
 
 /// Create a copy of SupplierPaymentSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = freezed,Object? serial = freezed,Object? status = null,Object? supplierId = null,Object? supplierName = freezed,Object? amount = null,Object? method = null,Object? date = null,Object? reference = freezed,Object? comment = freezed,Object? cashSessionId = freezed,Object? applied = null,Object? credit = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = freezed,Object? serial = freezed,Object? status = null,Object? supplierId = null,Object? supplierName = freezed,Object? amount = null,Object? method = null,Object? date = null,Object? reference = freezed,Object? comment = freezed,Object? cashSessionId = freezed,Object? applied = null,Object? credit = null,Object? facilityName = freezed,Object? creatorName = freezed,}) {
   return _then(SupplierPaymentSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -91,7 +93,9 @@ as String?,comment: freezed == comment ? _self.comment : comment // ignore: cast
 as String?,cashSessionId: freezed == cashSessionId ? _self.cashSessionId : cashSessionId // ignore: cast_nullable_to_non_nullable
 as int?,applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
 as Decimal,credit: null == credit ? _self.credit : credit // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -176,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit,  String? facilityName,  String? creatorName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SupplierPaymentSummary() when $default != null:
-return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit);case _:
+return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit,_that.facilityName,_that.creatorName);case _:
   return orElse();
 
 }
@@ -197,10 +201,10 @@ return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.suppli
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit,  String? facilityName,  String? creatorName)  $default,) {final _that = this;
 switch (_that) {
 case _SupplierPaymentSummary():
-return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit);case _:
+return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit,_that.facilityName,_that.creatorName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +221,10 @@ return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.suppli
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? facilityId,  int? serial,  SupplierPaymentStatus status,  int supplierId,  String? supplierName,  Decimal amount,  int method,  DateTime date,  String? reference,  String? comment,  int? cashSessionId,  Decimal applied,  Decimal credit,  String? facilityName,  String? creatorName)?  $default,) {final _that = this;
 switch (_that) {
 case _SupplierPaymentSummary() when $default != null:
-return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit);case _:
+return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.supplierId,_that.supplierName,_that.amount,_that.method,_that.date,_that.reference,_that.comment,_that.cashSessionId,_that.applied,_that.credit,_that.facilityName,_that.creatorName);case _:
   return null;
 
 }
@@ -232,7 +236,7 @@ return $default(_that.id,_that.facilityId,_that.serial,_that.status,_that.suppli
 
 
 class _SupplierPaymentSummary extends SupplierPaymentSummary {
-  const _SupplierPaymentSummary({required this.id, this.facilityId, this.serial, required this.status, required this.supplierId, this.supplierName, required this.amount, required this.method, required this.date, this.reference, this.comment, this.cashSessionId, required this.applied, required this.credit}): super._();
+  const _SupplierPaymentSummary({required this.id, this.facilityId, this.serial, required this.status, required this.supplierId, this.supplierName, required this.amount, required this.method, required this.date, this.reference, this.comment, this.cashSessionId, required this.applied, required this.credit, this.facilityName, this.creatorName}): super._();
   
 
 @override final  int id;
@@ -256,6 +260,10 @@ class _SupplierPaymentSummary extends SupplierPaymentSummary {
 @override final  Decimal applied;
 /// 0 once cancelled, and for a legacy payment.
 @override final  Decimal credit;
+/// Server-joined names (mbe-api#374); null when none, and the screens
+/// then look the facility up.
+@override final  String? facilityName;
+@override final  String? creatorName;
 
 /// Create a copy of SupplierPaymentSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +275,18 @@ _$SupplierPaymentSummaryCopyWith<_SupplierPaymentSummary> get copyWith => __$Sup
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SupplierPaymentSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.method, method) || other.method == method)&&(identical(other.date, date) || other.date == date)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.credit, credit) || other.credit == credit));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SupplierPaymentSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.method, method) || other.method == method)&&(identical(other.date, date) || other.date == date)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.credit, credit) || other.credit == credit)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,facilityId,serial,status,supplierId,supplierName,amount,method,date,reference,comment,cashSessionId,applied,credit);
+    return Object.hash(runtimeType,id,facilityId,serial,status,supplierId,supplierName,amount,method,date,reference,comment,cashSessionId,applied,credit,facilityName,creatorName);
 }
 
 @override
 String toString() {
-    return 'SupplierPaymentSummary(id: $id, facilityId: $facilityId, serial: $serial, status: $status, supplierId: $supplierId, supplierName: $supplierName, amount: $amount, method: $method, date: $date, reference: $reference, comment: $comment, cashSessionId: $cashSessionId, applied: $applied, credit: $credit)';
+    return 'SupplierPaymentSummary(id: $id, facilityId: $facilityId, serial: $serial, status: $status, supplierId: $supplierId, supplierName: $supplierName, amount: $amount, method: $method, date: $date, reference: $reference, comment: $comment, cashSessionId: $cashSessionId, applied: $applied, credit: $credit, facilityName: $facilityName, creatorName: $creatorName)';
 }
 
 
@@ -289,7 +297,7 @@ abstract mixin class _$SupplierPaymentSummaryCopyWith<$Res> implements $Supplier
   factory _$SupplierPaymentSummaryCopyWith(_SupplierPaymentSummary value, $Res Function(_SupplierPaymentSummary) _then) = __$SupplierPaymentSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int? facilityId, int? serial, SupplierPaymentStatus status, int supplierId, String? supplierName, Decimal amount, int method, DateTime date, String? reference, String? comment, int? cashSessionId, Decimal applied, Decimal credit
+ int id, int? facilityId, int? serial, SupplierPaymentStatus status, int supplierId, String? supplierName, Decimal amount, int method, DateTime date, String? reference, String? comment, int? cashSessionId, Decimal applied, Decimal credit, String? facilityName, String? creatorName
 });
 
 
@@ -306,7 +314,7 @@ class __$SupplierPaymentSummaryCopyWithImpl<$Res>
 
 /// Create a copy of SupplierPaymentSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = freezed,Object? serial = freezed,Object? status = null,Object? supplierId = null,Object? supplierName = freezed,Object? amount = null,Object? method = null,Object? date = null,Object? reference = freezed,Object? comment = freezed,Object? cashSessionId = freezed,Object? applied = null,Object? credit = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = freezed,Object? serial = freezed,Object? status = null,Object? supplierId = null,Object? supplierName = freezed,Object? amount = null,Object? method = null,Object? date = null,Object? reference = freezed,Object? comment = freezed,Object? cashSessionId = freezed,Object? applied = null,Object? credit = null,Object? facilityName = freezed,Object? creatorName = freezed,}) {
   return _then(_SupplierPaymentSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -322,7 +330,9 @@ as String?,comment: freezed == comment ? _self.comment : comment // ignore: cast
 as String?,cashSessionId: freezed == cashSessionId ? _self.cashSessionId : cashSessionId // ignore: cast_nullable_to_non_nullable
 as int?,applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
 as Decimal,credit: null == credit ? _self.credit : credit // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

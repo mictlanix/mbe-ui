@@ -314,7 +314,10 @@ class _IssueBodyState extends ConsumerState<_IssueBody> {
     // The issue's own warehouse is the only one a confirm checks (R5).
     final refusalWarehouse = refusalProduct == null
         ? null
-        : ref.watch(warehouseDisplayNameProvider(issue.warehouseId)).value ??
+        : issue.warehouseName ??
+              ref
+                  .watch(warehouseDisplayNameProvider(issue.warehouseId))
+                  .value ??
               '#${issue.warehouseId}';
 
     return SingleChildScrollView(
@@ -379,10 +382,12 @@ class _HeaderFacts extends ConsumerWidget {
     final comment = issue.comment;
     final supplierReturnId = issue.supplierReturnId;
 
-    Widget byAt(int employeeId, DateTime at) => Row(
+    Widget byAt(int employeeId, String? name, DateTime at) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: InventoryEmployeeName(employeeId: employeeId)),
+        Flexible(
+          child: InventoryEmployeeName(employeeId: employeeId, name: name),
+        ),
         Text(' · ${fmt.display.dateTime(at)}'),
       ],
     );
@@ -409,11 +414,17 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryIssueFactWarehouse,
-              child: InventoryWarehouseName(warehouseId: issue.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: issue.warehouseId,
+                name: issue.warehouseName,
+              ),
             ),
             CompactField(
               label: l10n.inventoryIssueFactFacility,
-              child: InventoryFacilityName(facilityId: issue.facilityId),
+              child: InventoryFacilityName(
+                facilityId: issue.facilityId,
+                name: issue.facilityName,
+              ),
             ),
           ],
           trailing: const SizedBox.shrink(),
@@ -447,13 +458,21 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.inventoryIssueFactCreatedBy,
-                child: byAt(issue.creatorId, issue.createdAt),
+                child: byAt(
+                  issue.creatorId,
+                  issue.creatorName,
+                  issue.createdAt,
+                ),
               ),
             ),
             FormGridChild(
               CompactField(
                 label: l10n.inventoryIssueFactModifiedBy,
-                child: byAt(issue.updaterId, issue.modifiedAt),
+                child: byAt(
+                  issue.updaterId,
+                  issue.updaterName,
+                  issue.modifiedAt,
+                ),
               ),
             ),
           ],

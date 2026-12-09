@@ -386,6 +386,7 @@ CommissionTotal _total(api.CommissionTotalResponse t) => CommissionTotal(
   labelName: t.labelName,
   lines: t.lines,
   commission: Decimal.parse(t.commission),
+  agentName: t.salespersonName,
 );
 
 CommissionLine _line(api.CommissionLineResponse l) => CommissionLine(
@@ -418,6 +419,9 @@ CommissionLine _line(api.CommissionLineResponse l) => CommissionLine(
   fullCommission: Decimal.parse(l.fullCommission),
   share: l.share == null ? null : Decimal.parse(l.share!),
   commission: Decimal.parse(l.commission),
+  agentName: l.salespersonName,
+  orderSalespersonName: l.orderSalespersonName,
+  customerSalespersonName: l.customerSalespersonName,
 );
 
 CommissionLabel _label(api.CommissionLabelResponse l) => CommissionLabel(

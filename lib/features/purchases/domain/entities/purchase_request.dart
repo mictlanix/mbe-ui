@@ -33,6 +33,13 @@ abstract class PurchaseRequestSummary with _$PurchaseRequestSummary {
     DateTime? approvalTime,
     required int lineCount,
     PurchaseRequestRejection? lastRejection,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the screens then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
   }) = _PurchaseRequestSummary;
 }
 
@@ -43,6 +50,7 @@ typedef PurchaseRequestRejection = ({
   String reason,
   int rejectedById,
   DateTime? rejectedAt,
+  String? rejectedByName,
 });
 
 /// A page of requests.
@@ -94,6 +102,13 @@ abstract class PurchaseRequest with _$PurchaseRequest {
     required int lineCount,
     required List<PurchaseRequestLine> lines,
     PurchaseRequestRejection? lastRejection,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the screens then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
   }) = _PurchaseRequest;
 }
 

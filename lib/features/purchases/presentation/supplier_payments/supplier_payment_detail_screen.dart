@@ -414,7 +414,10 @@ class _HeaderFacts extends ConsumerWidget {
                 label: l10n.supplierPaymentFactFacility,
                 child: head.facilityId == null
                     ? const Text(emptyValuePlaceholder)
-                    : InventoryFacilityName(facilityId: head.facilityId!),
+                    : InventoryFacilityName(
+                        facilityId: head.facilityId!,
+                        name: head.facilityName,
+                      ),
               ),
             ),
             FormGridChild(

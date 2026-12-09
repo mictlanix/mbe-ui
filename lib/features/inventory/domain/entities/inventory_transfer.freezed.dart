@@ -613,7 +613,9 @@ as Decimal,
 mixin _$InventoryTransfer {
 
  int get id; int get facilityId; int get warehouseId; int get warehouseToId; int? get serial; InventoryTransferStatus get status; int get creatorId; DateTime get createdAt;/// An empty string is treated as no note by the mapper.
- String? get comment; int get updaterId; DateTime get modifiedAt; List<InventoryTransferLine> get lines;
+ String? get comment; int get updaterId; DateTime get modifiedAt; List<InventoryTransferLine> get lines;/// Server-joined names (mbe-api#374, #376); null when the server sends
+/// none, and the name cells then look the id up.
+ String? get warehouseName; String? get warehouseToName; String? get facilityName; String? get creatorName; String? get updaterName;
 /// Create a copy of InventoryTransfer
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -625,20 +627,20 @@ $InventoryTransferCopyWith<InventoryTransfer> get copyWith => _$InventoryTransfe
 @override
 bool operator ==(Object other) {
   final _this = this as InventoryTransfer;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InventoryTransfer&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.warehouseToId, _this.warehouseToId) || other.warehouseToId == _this.warehouseToId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _this.lines));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InventoryTransfer&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.warehouseToId, _this.warehouseToId) || other.warehouseToId == _this.warehouseToId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.warehouseToName, _this.warehouseToName) || other.warehouseToName == _this.warehouseToName)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.updaterName, _this.updaterName) || other.updaterName == _this.updaterName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as InventoryTransfer;
-  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.warehouseId,_this.warehouseToId,_this.serial,_this.status,_this.creatorId,_this.createdAt,_this.comment,_this.updaterId,_this.modifiedAt,const DeepCollectionEquality().hash(_this.lines));
+  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.warehouseId,_this.warehouseToId,_this.serial,_this.status,_this.creatorId,_this.createdAt,_this.comment,_this.updaterId,_this.modifiedAt,const DeepCollectionEquality().hash(_this.lines),_this.warehouseName,_this.warehouseToName,_this.facilityName,_this.creatorName,_this.updaterName);
 }
 
 @override
 String toString() {
   final _this = this as InventoryTransfer;
-  return 'InventoryTransfer(id: ${_this.id}, facilityId: ${_this.facilityId}, warehouseId: ${_this.warehouseId}, warehouseToId: ${_this.warehouseToId}, serial: ${_this.serial}, status: ${_this.status}, creatorId: ${_this.creatorId}, createdAt: ${_this.createdAt}, comment: ${_this.comment}, updaterId: ${_this.updaterId}, modifiedAt: ${_this.modifiedAt}, lines: ${_this.lines})';
+  return 'InventoryTransfer(id: ${_this.id}, facilityId: ${_this.facilityId}, warehouseId: ${_this.warehouseId}, warehouseToId: ${_this.warehouseToId}, serial: ${_this.serial}, status: ${_this.status}, creatorId: ${_this.creatorId}, createdAt: ${_this.createdAt}, comment: ${_this.comment}, updaterId: ${_this.updaterId}, modifiedAt: ${_this.modifiedAt}, lines: ${_this.lines}, warehouseName: ${_this.warehouseName}, warehouseToName: ${_this.warehouseToName}, facilityName: ${_this.facilityName}, creatorName: ${_this.creatorName}, updaterName: ${_this.updaterName})';
 }
 
 
@@ -649,7 +651,7 @@ abstract mixin class $InventoryTransferCopyWith<$Res>  {
   factory $InventoryTransferCopyWith(InventoryTransfer value, $Res Function(InventoryTransfer) _then) = _$InventoryTransferCopyWithImpl;
 @useResult
 $Res call({
- int id, int facilityId, int warehouseId, int warehouseToId, int? serial, InventoryTransferStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryTransferLine> lines
+ int id, int facilityId, int warehouseId, int warehouseToId, int? serial, InventoryTransferStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryTransferLine> lines, String? warehouseName, String? warehouseToName, String? facilityName, String? creatorName, String? updaterName
 });
 
 
@@ -666,7 +668,7 @@ class _$InventoryTransferCopyWithImpl<$Res>
 
 /// Create a copy of InventoryTransfer
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? warehouseToId = null,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? warehouseToId = null,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? warehouseName = freezed,Object? warehouseToName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,}) {
   return _then(InventoryTransfer(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -680,7 +682,12 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,updaterId: null == updaterId ? _self.updaterId : updaterId // ignore: cast_nullable_to_non_nullable
 as int,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
-as List<InventoryTransferLine>,
+as List<InventoryTransferLine>,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,warehouseToName: freezed == warehouseToName ? _self.warehouseToName : warehouseToName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -765,10 +772,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines,  String? warehouseName,  String? warehouseToName,  String? facilityName,  String? creatorName,  String? updaterName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InventoryTransfer() when $default != null:
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.warehouseToName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
   return orElse();
 
 }
@@ -786,10 +793,10 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines,  String? warehouseName,  String? warehouseToName,  String? facilityName,  String? creatorName,  String? updaterName)  $default,) {final _that = this;
 switch (_that) {
 case _InventoryTransfer():
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.warehouseToName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -806,10 +813,10 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int facilityId,  int warehouseId,  int warehouseToId,  int? serial,  InventoryTransferStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryTransferLine> lines,  String? warehouseName,  String? warehouseToName,  String? facilityName,  String? creatorName,  String? updaterName)?  $default,) {final _that = this;
 switch (_that) {
 case _InventoryTransfer() when $default != null:
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.warehouseToName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
   return null;
 
 }
@@ -821,7 +828,7 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.warehouseToId,
 
 
 class _InventoryTransfer extends InventoryTransfer {
-  const _InventoryTransfer({required this.id, required this.facilityId, required this.warehouseId, required this.warehouseToId, this.serial, required this.status, required this.creatorId, required this.createdAt, this.comment, required this.updaterId, required this.modifiedAt, required  List<InventoryTransferLine> lines}): _lines = lines,super._();
+  const _InventoryTransfer({required this.id, required this.facilityId, required this.warehouseId, required this.warehouseToId, this.serial, required this.status, required this.creatorId, required this.createdAt, this.comment, required this.updaterId, required this.modifiedAt, required  List<InventoryTransferLine> lines, this.warehouseName, this.warehouseToName, this.facilityName, this.creatorName, this.updaterName}): _lines = lines,super._();
   
 
 @override final  int id;
@@ -843,6 +850,13 @@ class _InventoryTransfer extends InventoryTransfer {
   return EqualUnmodifiableListView(_lines);
 }
 
+/// Server-joined names (mbe-api#374, #376); null when the server sends
+/// none, and the name cells then look the id up.
+@override final  String? warehouseName;
+@override final  String? warehouseToName;
+@override final  String? facilityName;
+@override final  String? creatorName;
+@override final  String? updaterName;
 
 /// Create a copy of InventoryTransfer
 /// with the given fields replaced by the non-null parameter values.
@@ -854,18 +868,18 @@ _$InventoryTransferCopyWith<_InventoryTransfer> get copyWith => __$InventoryTran
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InventoryTransfer&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.warehouseToId, warehouseToId) || other.warehouseToId == warehouseToId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _lines));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InventoryTransfer&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.warehouseToId, warehouseToId) || other.warehouseToId == warehouseToId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.warehouseToName, warehouseToName) || other.warehouseToName == warehouseToName)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.updaterName, updaterName) || other.updaterName == updaterName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,facilityId,warehouseId,warehouseToId,serial,status,creatorId,createdAt,comment,updaterId,modifiedAt,const DeepCollectionEquality().hash(_lines));
+    return Object.hash(runtimeType,id,facilityId,warehouseId,warehouseToId,serial,status,creatorId,createdAt,comment,updaterId,modifiedAt,const DeepCollectionEquality().hash(_lines),warehouseName,warehouseToName,facilityName,creatorName,updaterName);
 }
 
 @override
 String toString() {
-    return 'InventoryTransfer(id: $id, facilityId: $facilityId, warehouseId: $warehouseId, warehouseToId: $warehouseToId, serial: $serial, status: $status, creatorId: $creatorId, createdAt: $createdAt, comment: $comment, updaterId: $updaterId, modifiedAt: $modifiedAt, lines: $lines)';
+    return 'InventoryTransfer(id: $id, facilityId: $facilityId, warehouseId: $warehouseId, warehouseToId: $warehouseToId, serial: $serial, status: $status, creatorId: $creatorId, createdAt: $createdAt, comment: $comment, updaterId: $updaterId, modifiedAt: $modifiedAt, lines: $lines, warehouseName: $warehouseName, warehouseToName: $warehouseToName, facilityName: $facilityName, creatorName: $creatorName, updaterName: $updaterName)';
 }
 
 
@@ -876,7 +890,7 @@ abstract mixin class _$InventoryTransferCopyWith<$Res> implements $InventoryTran
   factory _$InventoryTransferCopyWith(_InventoryTransfer value, $Res Function(_InventoryTransfer) _then) = __$InventoryTransferCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int facilityId, int warehouseId, int warehouseToId, int? serial, InventoryTransferStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryTransferLine> lines
+ int id, int facilityId, int warehouseId, int warehouseToId, int? serial, InventoryTransferStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryTransferLine> lines, String? warehouseName, String? warehouseToName, String? facilityName, String? creatorName, String? updaterName
 });
 
 
@@ -893,7 +907,7 @@ class __$InventoryTransferCopyWithImpl<$Res>
 
 /// Create a copy of InventoryTransfer
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? warehouseToId = null,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? warehouseToId = null,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? warehouseName = freezed,Object? warehouseToName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,}) {
   return _then(_InventoryTransfer(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -907,7 +921,12 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,updaterId: null == updaterId ? _self.updaterId : updaterId // ignore: cast_nullable_to_non_nullable
 as int,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
-as List<InventoryTransferLine>,
+as List<InventoryTransferLine>,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,warehouseToName: freezed == warehouseToName ? _self.warehouseToName : warehouseToName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -593,7 +593,8 @@ $CommissionMonthCopyWith<$Res> get month {
 mixin _$CommissionTotal {
 
  int get agentId;/// Null means "no label".
- int? get labelId; String? get labelName; int get lines; Decimal get commission;
+ int? get labelId; String? get labelName; int get lines; Decimal get commission;/// The server's joined name for [agentId] (mbe-api#374).
+ String? get agentName;
 /// Create a copy of CommissionTotal
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -605,20 +606,20 @@ $CommissionTotalCopyWith<CommissionTotal> get copyWith => _$CommissionTotalCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as CommissionTotal;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommissionTotal&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.labelId, _this.labelId) || other.labelId == _this.labelId)&&(identical(other.labelName, _this.labelName) || other.labelName == _this.labelName)&&(identical(other.lines, _this.lines) || other.lines == _this.lines)&&(identical(other.commission, _this.commission) || other.commission == _this.commission));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommissionTotal&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.labelId, _this.labelId) || other.labelId == _this.labelId)&&(identical(other.labelName, _this.labelName) || other.labelName == _this.labelName)&&(identical(other.lines, _this.lines) || other.lines == _this.lines)&&(identical(other.commission, _this.commission) || other.commission == _this.commission)&&(identical(other.agentName, _this.agentName) || other.agentName == _this.agentName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CommissionTotal;
-  return Object.hash(runtimeType,_this.agentId,_this.labelId,_this.labelName,_this.lines,_this.commission);
+  return Object.hash(runtimeType,_this.agentId,_this.labelId,_this.labelName,_this.lines,_this.commission,_this.agentName);
 }
 
 @override
 String toString() {
   final _this = this as CommissionTotal;
-  return 'CommissionTotal(agentId: ${_this.agentId}, labelId: ${_this.labelId}, labelName: ${_this.labelName}, lines: ${_this.lines}, commission: ${_this.commission})';
+  return 'CommissionTotal(agentId: ${_this.agentId}, labelId: ${_this.labelId}, labelName: ${_this.labelName}, lines: ${_this.lines}, commission: ${_this.commission}, agentName: ${_this.agentName})';
 }
 
 
@@ -629,7 +630,7 @@ abstract mixin class $CommissionTotalCopyWith<$Res>  {
   factory $CommissionTotalCopyWith(CommissionTotal value, $Res Function(CommissionTotal) _then) = _$CommissionTotalCopyWithImpl;
 @useResult
 $Res call({
- int agentId, int? labelId, String? labelName, int lines, Decimal commission
+ int agentId, int? labelId, String? labelName, int lines, Decimal commission, String? agentName
 });
 
 
@@ -646,14 +647,15 @@ class _$CommissionTotalCopyWithImpl<$Res>
 
 /// Create a copy of CommissionTotal
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? agentId = null,Object? labelId = freezed,Object? labelName = freezed,Object? lines = null,Object? commission = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? agentId = null,Object? labelId = freezed,Object? labelName = freezed,Object? lines = null,Object? commission = null,Object? agentName = freezed,}) {
   return _then(CommissionTotal(
 agentId: null == agentId ? _self.agentId : agentId // ignore: cast_nullable_to_non_nullable
 as int,labelId: freezed == labelId ? _self.labelId : labelId // ignore: cast_nullable_to_non_nullable
 as int?,labelName: freezed == labelName ? _self.labelName : labelName // ignore: cast_nullable_to_non_nullable
 as String?,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
 as int,commission: null == commission ? _self.commission : commission // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,agentName: freezed == agentName ? _self.agentName : agentName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -738,10 +740,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission,  String? agentName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CommissionTotal() when $default != null:
-return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission);case _:
+return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission,_that.agentName);case _:
   return orElse();
 
 }
@@ -759,10 +761,10 @@ return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.co
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission,  String? agentName)  $default,) {final _that = this;
 switch (_that) {
 case _CommissionTotal():
-return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission);case _:
+return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission,_that.agentName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -779,10 +781,10 @@ return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.co
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int agentId,  int? labelId,  String? labelName,  int lines,  Decimal commission,  String? agentName)?  $default,) {final _that = this;
 switch (_that) {
 case _CommissionTotal() when $default != null:
-return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission);case _:
+return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.commission,_that.agentName);case _:
   return null;
 
 }
@@ -794,7 +796,7 @@ return $default(_that.agentId,_that.labelId,_that.labelName,_that.lines,_that.co
 
 
 class _CommissionTotal implements CommissionTotal {
-  const _CommissionTotal({required this.agentId, this.labelId, this.labelName, required this.lines, required this.commission});
+  const _CommissionTotal({required this.agentId, this.labelId, this.labelName, required this.lines, required this.commission, this.agentName});
   
 
 @override final  int agentId;
@@ -803,6 +805,8 @@ class _CommissionTotal implements CommissionTotal {
 @override final  String? labelName;
 @override final  int lines;
 @override final  Decimal commission;
+/// The server's joined name for [agentId] (mbe-api#374).
+@override final  String? agentName;
 
 /// Create a copy of CommissionTotal
 /// with the given fields replaced by the non-null parameter values.
@@ -814,18 +818,18 @@ _$CommissionTotalCopyWith<_CommissionTotal> get copyWith => __$CommissionTotalCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommissionTotal&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.labelName, labelName) || other.labelName == labelName)&&(identical(other.lines, lines) || other.lines == lines)&&(identical(other.commission, commission) || other.commission == commission));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommissionTotal&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.labelName, labelName) || other.labelName == labelName)&&(identical(other.lines, lines) || other.lines == lines)&&(identical(other.commission, commission) || other.commission == commission)&&(identical(other.agentName, agentName) || other.agentName == agentName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,agentId,labelId,labelName,lines,commission);
+    return Object.hash(runtimeType,agentId,labelId,labelName,lines,commission,agentName);
 }
 
 @override
 String toString() {
-    return 'CommissionTotal(agentId: $agentId, labelId: $labelId, labelName: $labelName, lines: $lines, commission: $commission)';
+    return 'CommissionTotal(agentId: $agentId, labelId: $labelId, labelName: $labelName, lines: $lines, commission: $commission, agentName: $agentName)';
 }
 
 
@@ -836,7 +840,7 @@ abstract mixin class _$CommissionTotalCopyWith<$Res> implements $CommissionTotal
   factory _$CommissionTotalCopyWith(_CommissionTotal value, $Res Function(_CommissionTotal) _then) = __$CommissionTotalCopyWithImpl;
 @override @useResult
 $Res call({
- int agentId, int? labelId, String? labelName, int lines, Decimal commission
+ int agentId, int? labelId, String? labelName, int lines, Decimal commission, String? agentName
 });
 
 
@@ -853,14 +857,15 @@ class __$CommissionTotalCopyWithImpl<$Res>
 
 /// Create a copy of CommissionTotal
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? agentId = null,Object? labelId = freezed,Object? labelName = freezed,Object? lines = null,Object? commission = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? agentId = null,Object? labelId = freezed,Object? labelName = freezed,Object? lines = null,Object? commission = null,Object? agentName = freezed,}) {
   return _then(_CommissionTotal(
 agentId: null == agentId ? _self.agentId : agentId // ignore: cast_nullable_to_non_nullable
 as int,labelId: freezed == labelId ? _self.labelId : labelId // ignore: cast_nullable_to_non_nullable
 as int?,labelName: freezed == labelName ? _self.labelName : labelName // ignore: cast_nullable_to_non_nullable
 as String?,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
 as int,commission: null == commission ? _self.commission : commission // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,agentName: freezed == agentName ? _self.agentName : agentName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -871,7 +876,9 @@ as Decimal,
 mixin _$CommissionLine {
 
  CommissionMovement get movement; CommissionScheme get scheme; int get salesOrderId; int get salesOrderDetailId; int? get customerRefundDetailId; DateTime get orderDate; DateTime get paidDate; int get customerId; String get customerName; int get productId; String get productName; int? get labelId; String? get labelName; Decimal get labelRate; int get agentId; int get orderSalespersonId; int get customerSalespersonId; int get participationId; String get participationName; Decimal get participationRate; Decimal get rate; Decimal get price; Decimal get quantity; Decimal get total; Decimal get fullCommission;/// Only for scheme-2 sales.
- Decimal? get share; Decimal get commission;
+ Decimal? get share; Decimal get commission;/// The server's joined names for [agentId], [orderSalespersonId] and
+/// [customerSalespersonId] (mbe-api#374); null when none.
+ String? get agentName; String? get orderSalespersonName; String? get customerSalespersonName;
 /// Create a copy of CommissionLine
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -883,20 +890,20 @@ $CommissionLineCopyWith<CommissionLine> get copyWith => _$CommissionLineCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as CommissionLine;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommissionLine&&(identical(other.movement, _this.movement) || other.movement == _this.movement)&&(identical(other.scheme, _this.scheme) || other.scheme == _this.scheme)&&(identical(other.salesOrderId, _this.salesOrderId) || other.salesOrderId == _this.salesOrderId)&&(identical(other.salesOrderDetailId, _this.salesOrderDetailId) || other.salesOrderDetailId == _this.salesOrderDetailId)&&(identical(other.customerRefundDetailId, _this.customerRefundDetailId) || other.customerRefundDetailId == _this.customerRefundDetailId)&&(identical(other.orderDate, _this.orderDate) || other.orderDate == _this.orderDate)&&(identical(other.paidDate, _this.paidDate) || other.paidDate == _this.paidDate)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.labelId, _this.labelId) || other.labelId == _this.labelId)&&(identical(other.labelName, _this.labelName) || other.labelName == _this.labelName)&&(identical(other.labelRate, _this.labelRate) || other.labelRate == _this.labelRate)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.orderSalespersonId, _this.orderSalespersonId) || other.orderSalespersonId == _this.orderSalespersonId)&&(identical(other.customerSalespersonId, _this.customerSalespersonId) || other.customerSalespersonId == _this.customerSalespersonId)&&(identical(other.participationId, _this.participationId) || other.participationId == _this.participationId)&&(identical(other.participationName, _this.participationName) || other.participationName == _this.participationName)&&(identical(other.participationRate, _this.participationRate) || other.participationRate == _this.participationRate)&&(identical(other.rate, _this.rate) || other.rate == _this.rate)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.fullCommission, _this.fullCommission) || other.fullCommission == _this.fullCommission)&&(identical(other.share, _this.share) || other.share == _this.share)&&(identical(other.commission, _this.commission) || other.commission == _this.commission));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommissionLine&&(identical(other.movement, _this.movement) || other.movement == _this.movement)&&(identical(other.scheme, _this.scheme) || other.scheme == _this.scheme)&&(identical(other.salesOrderId, _this.salesOrderId) || other.salesOrderId == _this.salesOrderId)&&(identical(other.salesOrderDetailId, _this.salesOrderDetailId) || other.salesOrderDetailId == _this.salesOrderDetailId)&&(identical(other.customerRefundDetailId, _this.customerRefundDetailId) || other.customerRefundDetailId == _this.customerRefundDetailId)&&(identical(other.orderDate, _this.orderDate) || other.orderDate == _this.orderDate)&&(identical(other.paidDate, _this.paidDate) || other.paidDate == _this.paidDate)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.labelId, _this.labelId) || other.labelId == _this.labelId)&&(identical(other.labelName, _this.labelName) || other.labelName == _this.labelName)&&(identical(other.labelRate, _this.labelRate) || other.labelRate == _this.labelRate)&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.orderSalespersonId, _this.orderSalespersonId) || other.orderSalespersonId == _this.orderSalespersonId)&&(identical(other.customerSalespersonId, _this.customerSalespersonId) || other.customerSalespersonId == _this.customerSalespersonId)&&(identical(other.participationId, _this.participationId) || other.participationId == _this.participationId)&&(identical(other.participationName, _this.participationName) || other.participationName == _this.participationName)&&(identical(other.participationRate, _this.participationRate) || other.participationRate == _this.participationRate)&&(identical(other.rate, _this.rate) || other.rate == _this.rate)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.fullCommission, _this.fullCommission) || other.fullCommission == _this.fullCommission)&&(identical(other.share, _this.share) || other.share == _this.share)&&(identical(other.commission, _this.commission) || other.commission == _this.commission)&&(identical(other.agentName, _this.agentName) || other.agentName == _this.agentName)&&(identical(other.orderSalespersonName, _this.orderSalespersonName) || other.orderSalespersonName == _this.orderSalespersonName)&&(identical(other.customerSalespersonName, _this.customerSalespersonName) || other.customerSalespersonName == _this.customerSalespersonName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CommissionLine;
-  return Object.hashAll([runtimeType,_this.movement,_this.scheme,_this.salesOrderId,_this.salesOrderDetailId,_this.customerRefundDetailId,_this.orderDate,_this.paidDate,_this.customerId,_this.customerName,_this.productId,_this.productName,_this.labelId,_this.labelName,_this.labelRate,_this.agentId,_this.orderSalespersonId,_this.customerSalespersonId,_this.participationId,_this.participationName,_this.participationRate,_this.rate,_this.price,_this.quantity,_this.total,_this.fullCommission,_this.share,_this.commission]);
+  return Object.hashAll([runtimeType,_this.movement,_this.scheme,_this.salesOrderId,_this.salesOrderDetailId,_this.customerRefundDetailId,_this.orderDate,_this.paidDate,_this.customerId,_this.customerName,_this.productId,_this.productName,_this.labelId,_this.labelName,_this.labelRate,_this.agentId,_this.orderSalespersonId,_this.customerSalespersonId,_this.participationId,_this.participationName,_this.participationRate,_this.rate,_this.price,_this.quantity,_this.total,_this.fullCommission,_this.share,_this.commission,_this.agentName,_this.orderSalespersonName,_this.customerSalespersonName]);
 }
 
 @override
 String toString() {
   final _this = this as CommissionLine;
-  return 'CommissionLine(movement: ${_this.movement}, scheme: ${_this.scheme}, salesOrderId: ${_this.salesOrderId}, salesOrderDetailId: ${_this.salesOrderDetailId}, customerRefundDetailId: ${_this.customerRefundDetailId}, orderDate: ${_this.orderDate}, paidDate: ${_this.paidDate}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, productId: ${_this.productId}, productName: ${_this.productName}, labelId: ${_this.labelId}, labelName: ${_this.labelName}, labelRate: ${_this.labelRate}, agentId: ${_this.agentId}, orderSalespersonId: ${_this.orderSalespersonId}, customerSalespersonId: ${_this.customerSalespersonId}, participationId: ${_this.participationId}, participationName: ${_this.participationName}, participationRate: ${_this.participationRate}, rate: ${_this.rate}, price: ${_this.price}, quantity: ${_this.quantity}, total: ${_this.total}, fullCommission: ${_this.fullCommission}, share: ${_this.share}, commission: ${_this.commission})';
+  return 'CommissionLine(movement: ${_this.movement}, scheme: ${_this.scheme}, salesOrderId: ${_this.salesOrderId}, salesOrderDetailId: ${_this.salesOrderDetailId}, customerRefundDetailId: ${_this.customerRefundDetailId}, orderDate: ${_this.orderDate}, paidDate: ${_this.paidDate}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, productId: ${_this.productId}, productName: ${_this.productName}, labelId: ${_this.labelId}, labelName: ${_this.labelName}, labelRate: ${_this.labelRate}, agentId: ${_this.agentId}, orderSalespersonId: ${_this.orderSalespersonId}, customerSalespersonId: ${_this.customerSalespersonId}, participationId: ${_this.participationId}, participationName: ${_this.participationName}, participationRate: ${_this.participationRate}, rate: ${_this.rate}, price: ${_this.price}, quantity: ${_this.quantity}, total: ${_this.total}, fullCommission: ${_this.fullCommission}, share: ${_this.share}, commission: ${_this.commission}, agentName: ${_this.agentName}, orderSalespersonName: ${_this.orderSalespersonName}, customerSalespersonName: ${_this.customerSalespersonName})';
 }
 
 
@@ -907,7 +914,7 @@ abstract mixin class $CommissionLineCopyWith<$Res>  {
   factory $CommissionLineCopyWith(CommissionLine value, $Res Function(CommissionLine) _then) = _$CommissionLineCopyWithImpl;
 @useResult
 $Res call({
- CommissionMovement movement, CommissionScheme scheme, int salesOrderId, int salesOrderDetailId, int? customerRefundDetailId, DateTime orderDate, DateTime paidDate, int customerId, String customerName, int productId, String productName, int? labelId, String? labelName, Decimal labelRate, int agentId, int orderSalespersonId, int customerSalespersonId, int participationId, String participationName, Decimal participationRate, Decimal rate, Decimal price, Decimal quantity, Decimal total, Decimal fullCommission, Decimal? share, Decimal commission
+ CommissionMovement movement, CommissionScheme scheme, int salesOrderId, int salesOrderDetailId, int? customerRefundDetailId, DateTime orderDate, DateTime paidDate, int customerId, String customerName, int productId, String productName, int? labelId, String? labelName, Decimal labelRate, int agentId, int orderSalespersonId, int customerSalespersonId, int participationId, String participationName, Decimal participationRate, Decimal rate, Decimal price, Decimal quantity, Decimal total, Decimal fullCommission, Decimal? share, Decimal commission, String? agentName, String? orderSalespersonName, String? customerSalespersonName
 });
 
 
@@ -924,7 +931,7 @@ class _$CommissionLineCopyWithImpl<$Res>
 
 /// Create a copy of CommissionLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? movement = null,Object? scheme = null,Object? salesOrderId = null,Object? salesOrderDetailId = null,Object? customerRefundDetailId = freezed,Object? orderDate = null,Object? paidDate = null,Object? customerId = null,Object? customerName = null,Object? productId = null,Object? productName = null,Object? labelId = freezed,Object? labelName = freezed,Object? labelRate = null,Object? agentId = null,Object? orderSalespersonId = null,Object? customerSalespersonId = null,Object? participationId = null,Object? participationName = null,Object? participationRate = null,Object? rate = null,Object? price = null,Object? quantity = null,Object? total = null,Object? fullCommission = null,Object? share = freezed,Object? commission = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? movement = null,Object? scheme = null,Object? salesOrderId = null,Object? salesOrderDetailId = null,Object? customerRefundDetailId = freezed,Object? orderDate = null,Object? paidDate = null,Object? customerId = null,Object? customerName = null,Object? productId = null,Object? productName = null,Object? labelId = freezed,Object? labelName = freezed,Object? labelRate = null,Object? agentId = null,Object? orderSalespersonId = null,Object? customerSalespersonId = null,Object? participationId = null,Object? participationName = null,Object? participationRate = null,Object? rate = null,Object? price = null,Object? quantity = null,Object? total = null,Object? fullCommission = null,Object? share = freezed,Object? commission = null,Object? agentName = freezed,Object? orderSalespersonName = freezed,Object? customerSalespersonName = freezed,}) {
   return _then(CommissionLine(
 movement: null == movement ? _self.movement : movement // ignore: cast_nullable_to_non_nullable
 as CommissionMovement,scheme: null == scheme ? _self.scheme : scheme // ignore: cast_nullable_to_non_nullable
@@ -953,7 +960,10 @@ as Decimal,total: null == total ? _self.total : total // ignore: cast_nullable_t
 as Decimal,fullCommission: null == fullCommission ? _self.fullCommission : fullCommission // ignore: cast_nullable_to_non_nullable
 as Decimal,share: freezed == share ? _self.share : share // ignore: cast_nullable_to_non_nullable
 as Decimal?,commission: null == commission ? _self.commission : commission // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,agentName: freezed == agentName ? _self.agentName : agentName // ignore: cast_nullable_to_non_nullable
+as String?,orderSalespersonName: freezed == orderSalespersonName ? _self.orderSalespersonName : orderSalespersonName // ignore: cast_nullable_to_non_nullable
+as String?,customerSalespersonName: freezed == customerSalespersonName ? _self.customerSalespersonName : customerSalespersonName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -1038,10 +1048,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission,  String? agentName,  String? orderSalespersonName,  String? customerSalespersonName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CommissionLine() when $default != null:
-return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission);case _:
+return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission,_that.agentName,_that.orderSalespersonName,_that.customerSalespersonName);case _:
   return orElse();
 
 }
@@ -1059,10 +1069,10 @@ return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderD
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission,  String? agentName,  String? orderSalespersonName,  String? customerSalespersonName)  $default,) {final _that = this;
 switch (_that) {
 case _CommissionLine():
-return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission);case _:
+return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission,_that.agentName,_that.orderSalespersonName,_that.customerSalespersonName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1079,10 +1089,10 @@ return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderD
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CommissionMovement movement,  CommissionScheme scheme,  int salesOrderId,  int salesOrderDetailId,  int? customerRefundDetailId,  DateTime orderDate,  DateTime paidDate,  int customerId,  String customerName,  int productId,  String productName,  int? labelId,  String? labelName,  Decimal labelRate,  int agentId,  int orderSalespersonId,  int customerSalespersonId,  int participationId,  String participationName,  Decimal participationRate,  Decimal rate,  Decimal price,  Decimal quantity,  Decimal total,  Decimal fullCommission,  Decimal? share,  Decimal commission,  String? agentName,  String? orderSalespersonName,  String? customerSalespersonName)?  $default,) {final _that = this;
 switch (_that) {
 case _CommissionLine() when $default != null:
-return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission);case _:
+return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderDetailId,_that.customerRefundDetailId,_that.orderDate,_that.paidDate,_that.customerId,_that.customerName,_that.productId,_that.productName,_that.labelId,_that.labelName,_that.labelRate,_that.agentId,_that.orderSalespersonId,_that.customerSalespersonId,_that.participationId,_that.participationName,_that.participationRate,_that.rate,_that.price,_that.quantity,_that.total,_that.fullCommission,_that.share,_that.commission,_that.agentName,_that.orderSalespersonName,_that.customerSalespersonName);case _:
   return null;
 
 }
@@ -1094,7 +1104,7 @@ return $default(_that.movement,_that.scheme,_that.salesOrderId,_that.salesOrderD
 
 
 class _CommissionLine implements CommissionLine {
-  const _CommissionLine({required this.movement, required this.scheme, required this.salesOrderId, required this.salesOrderDetailId, this.customerRefundDetailId, required this.orderDate, required this.paidDate, required this.customerId, required this.customerName, required this.productId, required this.productName, this.labelId, this.labelName, required this.labelRate, required this.agentId, required this.orderSalespersonId, required this.customerSalespersonId, required this.participationId, required this.participationName, required this.participationRate, required this.rate, required this.price, required this.quantity, required this.total, required this.fullCommission, this.share, required this.commission});
+  const _CommissionLine({required this.movement, required this.scheme, required this.salesOrderId, required this.salesOrderDetailId, this.customerRefundDetailId, required this.orderDate, required this.paidDate, required this.customerId, required this.customerName, required this.productId, required this.productName, this.labelId, this.labelName, required this.labelRate, required this.agentId, required this.orderSalespersonId, required this.customerSalespersonId, required this.participationId, required this.participationName, required this.participationRate, required this.rate, required this.price, required this.quantity, required this.total, required this.fullCommission, this.share, required this.commission, this.agentName, this.orderSalespersonName, this.customerSalespersonName});
   
 
 @override final  CommissionMovement movement;
@@ -1125,6 +1135,11 @@ class _CommissionLine implements CommissionLine {
 /// Only for scheme-2 sales.
 @override final  Decimal? share;
 @override final  Decimal commission;
+/// The server's joined names for [agentId], [orderSalespersonId] and
+/// [customerSalespersonId] (mbe-api#374); null when none.
+@override final  String? agentName;
+@override final  String? orderSalespersonName;
+@override final  String? customerSalespersonName;
 
 /// Create a copy of CommissionLine
 /// with the given fields replaced by the non-null parameter values.
@@ -1136,18 +1151,18 @@ _$CommissionLineCopyWith<_CommissionLine> get copyWith => __$CommissionLineCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommissionLine&&(identical(other.movement, movement) || other.movement == movement)&&(identical(other.scheme, scheme) || other.scheme == scheme)&&(identical(other.salesOrderId, salesOrderId) || other.salesOrderId == salesOrderId)&&(identical(other.salesOrderDetailId, salesOrderDetailId) || other.salesOrderDetailId == salesOrderDetailId)&&(identical(other.customerRefundDetailId, customerRefundDetailId) || other.customerRefundDetailId == customerRefundDetailId)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.paidDate, paidDate) || other.paidDate == paidDate)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.labelName, labelName) || other.labelName == labelName)&&(identical(other.labelRate, labelRate) || other.labelRate == labelRate)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.orderSalespersonId, orderSalespersonId) || other.orderSalespersonId == orderSalespersonId)&&(identical(other.customerSalespersonId, customerSalespersonId) || other.customerSalespersonId == customerSalespersonId)&&(identical(other.participationId, participationId) || other.participationId == participationId)&&(identical(other.participationName, participationName) || other.participationName == participationName)&&(identical(other.participationRate, participationRate) || other.participationRate == participationRate)&&(identical(other.rate, rate) || other.rate == rate)&&(identical(other.price, price) || other.price == price)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.total, total) || other.total == total)&&(identical(other.fullCommission, fullCommission) || other.fullCommission == fullCommission)&&(identical(other.share, share) || other.share == share)&&(identical(other.commission, commission) || other.commission == commission));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommissionLine&&(identical(other.movement, movement) || other.movement == movement)&&(identical(other.scheme, scheme) || other.scheme == scheme)&&(identical(other.salesOrderId, salesOrderId) || other.salesOrderId == salesOrderId)&&(identical(other.salesOrderDetailId, salesOrderDetailId) || other.salesOrderDetailId == salesOrderDetailId)&&(identical(other.customerRefundDetailId, customerRefundDetailId) || other.customerRefundDetailId == customerRefundDetailId)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.paidDate, paidDate) || other.paidDate == paidDate)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.labelId, labelId) || other.labelId == labelId)&&(identical(other.labelName, labelName) || other.labelName == labelName)&&(identical(other.labelRate, labelRate) || other.labelRate == labelRate)&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.orderSalespersonId, orderSalespersonId) || other.orderSalespersonId == orderSalespersonId)&&(identical(other.customerSalespersonId, customerSalespersonId) || other.customerSalespersonId == customerSalespersonId)&&(identical(other.participationId, participationId) || other.participationId == participationId)&&(identical(other.participationName, participationName) || other.participationName == participationName)&&(identical(other.participationRate, participationRate) || other.participationRate == participationRate)&&(identical(other.rate, rate) || other.rate == rate)&&(identical(other.price, price) || other.price == price)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.total, total) || other.total == total)&&(identical(other.fullCommission, fullCommission) || other.fullCommission == fullCommission)&&(identical(other.share, share) || other.share == share)&&(identical(other.commission, commission) || other.commission == commission)&&(identical(other.agentName, agentName) || other.agentName == agentName)&&(identical(other.orderSalespersonName, orderSalespersonName) || other.orderSalespersonName == orderSalespersonName)&&(identical(other.customerSalespersonName, customerSalespersonName) || other.customerSalespersonName == customerSalespersonName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,movement,scheme,salesOrderId,salesOrderDetailId,customerRefundDetailId,orderDate,paidDate,customerId,customerName,productId,productName,labelId,labelName,labelRate,agentId,orderSalespersonId,customerSalespersonId,participationId,participationName,participationRate,rate,price,quantity,total,fullCommission,share,commission]);
+    return Object.hashAll([runtimeType,movement,scheme,salesOrderId,salesOrderDetailId,customerRefundDetailId,orderDate,paidDate,customerId,customerName,productId,productName,labelId,labelName,labelRate,agentId,orderSalespersonId,customerSalespersonId,participationId,participationName,participationRate,rate,price,quantity,total,fullCommission,share,commission,agentName,orderSalespersonName,customerSalespersonName]);
 }
 
 @override
 String toString() {
-    return 'CommissionLine(movement: $movement, scheme: $scheme, salesOrderId: $salesOrderId, salesOrderDetailId: $salesOrderDetailId, customerRefundDetailId: $customerRefundDetailId, orderDate: $orderDate, paidDate: $paidDate, customerId: $customerId, customerName: $customerName, productId: $productId, productName: $productName, labelId: $labelId, labelName: $labelName, labelRate: $labelRate, agentId: $agentId, orderSalespersonId: $orderSalespersonId, customerSalespersonId: $customerSalespersonId, participationId: $participationId, participationName: $participationName, participationRate: $participationRate, rate: $rate, price: $price, quantity: $quantity, total: $total, fullCommission: $fullCommission, share: $share, commission: $commission)';
+    return 'CommissionLine(movement: $movement, scheme: $scheme, salesOrderId: $salesOrderId, salesOrderDetailId: $salesOrderDetailId, customerRefundDetailId: $customerRefundDetailId, orderDate: $orderDate, paidDate: $paidDate, customerId: $customerId, customerName: $customerName, productId: $productId, productName: $productName, labelId: $labelId, labelName: $labelName, labelRate: $labelRate, agentId: $agentId, orderSalespersonId: $orderSalespersonId, customerSalespersonId: $customerSalespersonId, participationId: $participationId, participationName: $participationName, participationRate: $participationRate, rate: $rate, price: $price, quantity: $quantity, total: $total, fullCommission: $fullCommission, share: $share, commission: $commission, agentName: $agentName, orderSalespersonName: $orderSalespersonName, customerSalespersonName: $customerSalespersonName)';
 }
 
 
@@ -1158,7 +1173,7 @@ abstract mixin class _$CommissionLineCopyWith<$Res> implements $CommissionLineCo
   factory _$CommissionLineCopyWith(_CommissionLine value, $Res Function(_CommissionLine) _then) = __$CommissionLineCopyWithImpl;
 @override @useResult
 $Res call({
- CommissionMovement movement, CommissionScheme scheme, int salesOrderId, int salesOrderDetailId, int? customerRefundDetailId, DateTime orderDate, DateTime paidDate, int customerId, String customerName, int productId, String productName, int? labelId, String? labelName, Decimal labelRate, int agentId, int orderSalespersonId, int customerSalespersonId, int participationId, String participationName, Decimal participationRate, Decimal rate, Decimal price, Decimal quantity, Decimal total, Decimal fullCommission, Decimal? share, Decimal commission
+ CommissionMovement movement, CommissionScheme scheme, int salesOrderId, int salesOrderDetailId, int? customerRefundDetailId, DateTime orderDate, DateTime paidDate, int customerId, String customerName, int productId, String productName, int? labelId, String? labelName, Decimal labelRate, int agentId, int orderSalespersonId, int customerSalespersonId, int participationId, String participationName, Decimal participationRate, Decimal rate, Decimal price, Decimal quantity, Decimal total, Decimal fullCommission, Decimal? share, Decimal commission, String? agentName, String? orderSalespersonName, String? customerSalespersonName
 });
 
 
@@ -1175,7 +1190,7 @@ class __$CommissionLineCopyWithImpl<$Res>
 
 /// Create a copy of CommissionLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? movement = null,Object? scheme = null,Object? salesOrderId = null,Object? salesOrderDetailId = null,Object? customerRefundDetailId = freezed,Object? orderDate = null,Object? paidDate = null,Object? customerId = null,Object? customerName = null,Object? productId = null,Object? productName = null,Object? labelId = freezed,Object? labelName = freezed,Object? labelRate = null,Object? agentId = null,Object? orderSalespersonId = null,Object? customerSalespersonId = null,Object? participationId = null,Object? participationName = null,Object? participationRate = null,Object? rate = null,Object? price = null,Object? quantity = null,Object? total = null,Object? fullCommission = null,Object? share = freezed,Object? commission = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? movement = null,Object? scheme = null,Object? salesOrderId = null,Object? salesOrderDetailId = null,Object? customerRefundDetailId = freezed,Object? orderDate = null,Object? paidDate = null,Object? customerId = null,Object? customerName = null,Object? productId = null,Object? productName = null,Object? labelId = freezed,Object? labelName = freezed,Object? labelRate = null,Object? agentId = null,Object? orderSalespersonId = null,Object? customerSalespersonId = null,Object? participationId = null,Object? participationName = null,Object? participationRate = null,Object? rate = null,Object? price = null,Object? quantity = null,Object? total = null,Object? fullCommission = null,Object? share = freezed,Object? commission = null,Object? agentName = freezed,Object? orderSalespersonName = freezed,Object? customerSalespersonName = freezed,}) {
   return _then(_CommissionLine(
 movement: null == movement ? _self.movement : movement // ignore: cast_nullable_to_non_nullable
 as CommissionMovement,scheme: null == scheme ? _self.scheme : scheme // ignore: cast_nullable_to_non_nullable
@@ -1204,7 +1219,10 @@ as Decimal,total: null == total ? _self.total : total // ignore: cast_nullable_t
 as Decimal,fullCommission: null == fullCommission ? _self.fullCommission : fullCommission // ignore: cast_nullable_to_non_nullable
 as Decimal,share: freezed == share ? _self.share : share // ignore: cast_nullable_to_non_nullable
 as Decimal?,commission: null == commission ? _self.commission : commission // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,agentName: freezed == agentName ? _self.agentName : agentName // ignore: cast_nullable_to_non_nullable
+as String?,orderSalespersonName: freezed == orderSalespersonName ? _self.orderSalespersonName : orderSalespersonName // ignore: cast_nullable_to_non_nullable
+as String?,customerSalespersonName: freezed == customerSalespersonName ? _self.customerSalespersonName : customerSalespersonName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

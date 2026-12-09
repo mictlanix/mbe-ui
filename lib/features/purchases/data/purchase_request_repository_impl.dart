@@ -293,15 +293,29 @@ PurchaseRequestSummary _summary(api.PurchaseRequestSummary s) =>
         s.rejectionReason,
         s.rejectedBy,
         s.rejectionTime,
+        s.rejectedByName,
       ),
+      warehouseName: s.warehouseName,
+      facilityName: s.facilityName,
+      creatorName: s.creatorName,
+      updaterName: s.updaterName,
     );
 
 /// The latest rejection, or null when the server sends none (never
 /// rejected, or approved since: mictlanix/mbe-api#352).
-PurchaseRequestRejection? _rejection(String? reason, int? by, DateTime? at) =>
-    reason == null || by == null
+PurchaseRequestRejection? _rejection(
+  String? reason,
+  int? by,
+  DateTime? at,
+  String? byName,
+) => reason == null || by == null
     ? null
-    : (reason: reason, rejectedById: by, rejectedAt: at);
+    : (
+        reason: reason,
+        rejectedById: by,
+        rejectedAt: at,
+        rejectedByName: byName,
+      );
 
 /// The server's `warnings` are English text with no code and are dropped
 /// (research R7).
@@ -319,7 +333,16 @@ PurchaseRequest _toRequest(api.PurchaseRequestResponse r) => PurchaseRequest(
   approvalTime: r.approvalTime,
   lineCount: r.lineCount,
   lines: r.lines?.map(_line).toList() ?? [],
-  lastRejection: _rejection(r.rejectionReason, r.rejectedBy, r.rejectionTime),
+  lastRejection: _rejection(
+    r.rejectionReason,
+    r.rejectedBy,
+    r.rejectionTime,
+    r.rejectedByName,
+  ),
+  warehouseName: r.warehouseName,
+  facilityName: r.facilityName,
+  creatorName: r.creatorName,
+  updaterName: r.updaterName,
 );
 
 PurchaseRequestLine _line(api.PurchaseRequestLine l) => PurchaseRequestLine(

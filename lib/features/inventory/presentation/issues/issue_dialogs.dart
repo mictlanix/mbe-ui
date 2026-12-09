@@ -291,6 +291,7 @@ class _ConfirmDialogState extends ConsumerState<_ConfirmDialog> {
     final l10n = AppLocalizations.of(context)!;
     final warehouseId = widget.issue.warehouseId;
     final warehouse =
+        widget.issue.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(warehouseId)).value ??
         '#$warehouseId';
 
@@ -362,6 +363,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
     final l10n = AppLocalizations.of(context)!;
     final issue = widget.issue;
     final warehouse =
+        issue.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(issue.warehouseId)).value ??
         '#${issue.warehouseId}';
 

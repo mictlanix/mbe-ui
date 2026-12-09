@@ -359,11 +359,12 @@ mixin SaleLineEditing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       data: (list) {
         final name = line.warehouse == null
             ? ''
-            : lineWarehouseLabel(
-                line.warehouse!,
-                facilityWarehouses: list,
-                stock: ref.watch(productStockCacheProvider)[line.product],
-              );
+            : line.warehouseName ??
+                  lineWarehouseLabel(
+                    line.warehouse!,
+                    facilityWarehouses: list,
+                    stock: ref.watch(productStockCacheProvider)[line.product],
+                  );
         var base =
             decoration ??
             InputDecoration(labelText: l10n.posLineWarehouseLabel);

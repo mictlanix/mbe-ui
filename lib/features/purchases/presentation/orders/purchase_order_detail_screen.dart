@@ -546,7 +546,10 @@ class _HeaderFacts extends ConsumerWidget {
                 // Wraps the date under the name on a narrow window.
                 child: Wrap(
                   children: [
-                    InventoryEmployeeName(employeeId: order.creatorId),
+                    InventoryEmployeeName(
+                      employeeId: order.creatorId,
+                      name: order.creatorName,
+                    ),
                     Text(' · ${fmt.display.dateTime(order.createdAt)}'),
                   ],
                 ),

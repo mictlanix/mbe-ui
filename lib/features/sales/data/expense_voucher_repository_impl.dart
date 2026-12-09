@@ -220,6 +220,7 @@ ExpenseVoucher _toVoucher(api.ExpenseVoucherResponse r) => ExpenseVoucher(
   cashSessionId: r.cashSession,
   creatorId: r.creator,
   creatorName: r.creatorName,
+  facilityName: r.facilityName,
   date: r.date,
   comment: _note(r.comment),
   total: _decimal(r.total),

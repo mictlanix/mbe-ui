@@ -193,6 +193,7 @@ class _CountBodyState extends ConsumerState<_CountBody> {
     setState(() => _actionError = null);
     final warehouseId = _count.warehouseId;
     final warehouse =
+        _count.warehouseName ??
         ref.read(warehouseDisplayNameProvider(warehouseId)).value ??
         '#$warehouseId';
     final includeUncounted = await showConfirmCountDialog(
@@ -396,10 +397,12 @@ class _HeaderFacts extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final comment = count.comment;
 
-    Widget byAt(int employeeId, DateTime at) => Row(
+    Widget byAt(int employeeId, String? name, DateTime at) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: InventoryEmployeeName(employeeId: employeeId)),
+        Flexible(
+          child: InventoryEmployeeName(employeeId: employeeId, name: name),
+        ),
         Text(' · ${fmt.display.dateTime(at)}'),
       ],
     );
@@ -426,11 +429,17 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryCountColWarehouse,
-              child: InventoryWarehouseName(warehouseId: count.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: count.warehouseId,
+                name: count.warehouseName,
+              ),
             ),
             CompactField(
               label: l10n.inventoryCountColFacility,
-              child: InventoryFacilityName(facilityId: count.facilityId),
+              child: InventoryFacilityName(
+                facilityId: count.facilityId,
+                name: count.facilityName,
+              ),
             ),
           ],
           trailing: const SizedBox.shrink(),
@@ -465,13 +474,21 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.inventoryCountColCreatedBy,
-                child: byAt(count.creatorId, count.createdAt),
+                child: byAt(
+                  count.creatorId,
+                  count.creatorName,
+                  count.createdAt,
+                ),
               ),
             ),
             FormGridChild(
               CompactField(
                 label: l10n.inventoryCountFactModifiedBy,
-                child: byAt(count.updaterId, count.updatedAt),
+                child: byAt(
+                  count.updaterId,
+                  count.updaterName,
+                  count.updatedAt,
+                ),
               ),
             ),
           ],

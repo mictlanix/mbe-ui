@@ -187,6 +187,11 @@ abstract class FiscalDocument with _$FiscalDocument {
     String? issuerRegimeName,
     int? customerId,
     int? facilityId,
+
+    /// Server-joined names for [customerId] and [facilityId] (mbe-api#374,
+    /// #377); null when none, and the detail then looks the id up.
+    String? customerName,
+    String? facilityName,
     required String issuedLocation,
     String? taxpayerRegime,
     String? taxpayerPostalCode,

@@ -181,13 +181,17 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
             CompactField(
               key: const Key('inventory_transfer_header_source_text'),
               label: l10n.inventoryTransferFieldSource,
-              child: InventoryWarehouseName(warehouseId: transfer.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: transfer.warehouseId,
+                name: transfer.warehouseName,
+              ),
             ),
             CompactField(
               key: const Key('inventory_transfer_header_destination_text'),
               label: l10n.inventoryTransferFieldDestination,
               child: InventoryWarehouseName(
                 warehouseId: transfer.warehouseToId,
+                name: transfer.warehouseToName,
               ),
             ),
           ],

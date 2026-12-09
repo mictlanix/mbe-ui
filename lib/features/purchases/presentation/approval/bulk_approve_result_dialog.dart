@@ -52,7 +52,8 @@ class _BulkApproveResultDialog extends ConsumerWidget {
     String facility(int id) {
       final facilityId = requests[id]?.facilityId;
       if (facilityId == null) return emptyValuePlaceholder;
-      return ref.watch(facilityDisplayNameProvider(facilityId)).value ??
+      return requests[id]?.facilityName ??
+          ref.watch(facilityDisplayNameProvider(facilityId)).value ??
           '#$facilityId';
     }
 

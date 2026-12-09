@@ -50,6 +50,22 @@ void main() {
     expect(find.text('Empleado 7'), findsNWidgets(2));
   });
 
+  testWidgets('the order and customer salespeople show the server names', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      aLine().copyWith(
+        orderSalespersonName: 'Olga Pedidos',
+        customerSalespersonName: 'Carlos Clientes',
+      ),
+    );
+
+    expect(find.text('Olga Pedidos'), findsOneWidget);
+    expect(find.text('Carlos Clientes'), findsOneWidget);
+    expect(find.text('Empleado 7'), findsNothing);
+  });
+
   testWidgets('the paid percentage shows only on a scheme 2 sale', (
     tester,
   ) async {

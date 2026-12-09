@@ -21,8 +21,9 @@ mixin _$DeliveryOrdersFilter {
 /// is set. URL `status=all`.
  bool get everyStatus; FulfillmentType? get type;/// Both ends or neither, as in Pagos: a half-open or reversed range is
 /// dropped by [fromQuery].
- DateTime? get dateFrom; DateTime? get dateTo; int? get customerId; int? get salesOrderId;/// Administrators only. Never set for anyone else by [fromQuery], and
-/// dropped again by the list controller's fetch (research R3).
+ DateTime? get dateFrom; DateTime? get dateTo; int? get customerId; int? get salesOrderId;/// Only for a user who [seesEveryFacilitysDeliveryOrders]. Never set for
+/// anyone else by [fromQuery], and dropped again by the list controller's
+/// fetch (research R3).
  int? get facilityId; int get pageIndex;
 /// Create a copy of DeliveryOrdersFilter
 /// with the given fields replaced by the non-null parameter values.
@@ -246,8 +247,9 @@ class _DeliveryOrdersFilter extends DeliveryOrdersFilter {
 @override final  DateTime? dateTo;
 @override final  int? customerId;
 @override final  int? salesOrderId;
-/// Administrators only. Never set for anyone else by [fromQuery], and
-/// dropped again by the list controller's fetch (research R3).
+/// Only for a user who [seesEveryFacilitysDeliveryOrders]. Never set for
+/// anyone else by [fromQuery], and dropped again by the list controller's
+/// fetch (research R3).
 @override final  int? facilityId;
 @override@JsonKey() final  int pageIndex;
 

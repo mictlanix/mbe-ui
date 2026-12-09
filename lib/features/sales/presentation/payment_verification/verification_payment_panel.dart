@@ -73,7 +73,10 @@ class VerificationPaymentPanel extends ConsumerWidget {
               FormGridChild(
                 labeled(
                   l10n.paymentFieldFacility,
-                  _FacilityName(facilityId: payment.facilityId),
+                  _FacilityName(
+                    facilityId: payment.facilityId,
+                    name: payment.facilityName,
+                  ),
                 ),
               ),
               FormGridChild(
@@ -160,12 +163,17 @@ class VerificationPaymentPanel extends ConsumerWidget {
 /// the name needs Facilities read, which a verifier may not hold (spec 060
 /// R7), so the number is the expected fallback and never an error.
 class _FacilityName extends ConsumerWidget {
-  const _FacilityName({required this.facilityId});
+  const _FacilityName({required this.facilityId, this.name});
 
   final int facilityId;
 
+  /// The server's joined name, shown before any lookup.
+  final String? name;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Text(
-    ref.watch(facilityDisplayNameProvider(facilityId)).value ?? '#$facilityId',
+    name ??
+        ref.watch(facilityDisplayNameProvider(facilityId)).value ??
+        '#$facilityId',
   );
 }

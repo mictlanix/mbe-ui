@@ -590,7 +590,8 @@ as String?,
 /// @nodoc
 mixin _$ExpenseVoucher {
 
- int get id; ExpenseVoucherState get state; int get facilityId; int get cashSessionId; int get creatorId; String? get creatorName; DateTime get date; String? get comment; Decimal get total; int get lineCount; List<ExpenseVoucherLine> get lines;
+ int get id; ExpenseVoucherState get state; int get facilityId; int get cashSessionId; int get creatorId; String? get creatorName; DateTime get date; String? get comment; Decimal get total; int get lineCount; List<ExpenseVoucherLine> get lines;/// The server's joined facility name (mbe-api#374); null when none.
+ String? get facilityName;
 /// Create a copy of ExpenseVoucher
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -602,20 +603,20 @@ $ExpenseVoucherCopyWith<ExpenseVoucher> get copyWith => _$ExpenseVoucherCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as ExpenseVoucher;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseVoucher&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&const DeepCollectionEquality().equals(other.lines, _this.lines));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseVoucher&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ExpenseVoucher;
-  return Object.hash(runtimeType,_this.id,_this.state,_this.facilityId,_this.cashSessionId,_this.creatorId,_this.creatorName,_this.date,_this.comment,_this.total,_this.lineCount,const DeepCollectionEquality().hash(_this.lines));
+  return Object.hash(runtimeType,_this.id,_this.state,_this.facilityId,_this.cashSessionId,_this.creatorId,_this.creatorName,_this.date,_this.comment,_this.total,_this.lineCount,const DeepCollectionEquality().hash(_this.lines),_this.facilityName);
 }
 
 @override
 String toString() {
   final _this = this as ExpenseVoucher;
-  return 'ExpenseVoucher(id: ${_this.id}, state: ${_this.state}, facilityId: ${_this.facilityId}, cashSessionId: ${_this.cashSessionId}, creatorId: ${_this.creatorId}, creatorName: ${_this.creatorName}, date: ${_this.date}, comment: ${_this.comment}, total: ${_this.total}, lineCount: ${_this.lineCount}, lines: ${_this.lines})';
+  return 'ExpenseVoucher(id: ${_this.id}, state: ${_this.state}, facilityId: ${_this.facilityId}, cashSessionId: ${_this.cashSessionId}, creatorId: ${_this.creatorId}, creatorName: ${_this.creatorName}, date: ${_this.date}, comment: ${_this.comment}, total: ${_this.total}, lineCount: ${_this.lineCount}, lines: ${_this.lines}, facilityName: ${_this.facilityName})';
 }
 
 
@@ -626,7 +627,7 @@ abstract mixin class $ExpenseVoucherCopyWith<$Res>  {
   factory $ExpenseVoucherCopyWith(ExpenseVoucher value, $Res Function(ExpenseVoucher) _then) = _$ExpenseVoucherCopyWithImpl;
 @useResult
 $Res call({
- int id, ExpenseVoucherState state, int facilityId, int cashSessionId, int creatorId, String? creatorName, DateTime date, String? comment, Decimal total, int lineCount, List<ExpenseVoucherLine> lines
+ int id, ExpenseVoucherState state, int facilityId, int cashSessionId, int creatorId, String? creatorName, DateTime date, String? comment, Decimal total, int lineCount, List<ExpenseVoucherLine> lines, String? facilityName
 });
 
 
@@ -643,7 +644,7 @@ class _$ExpenseVoucherCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseVoucher
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? state = null,Object? facilityId = null,Object? cashSessionId = null,Object? creatorId = null,Object? creatorName = freezed,Object? date = null,Object? comment = freezed,Object? total = null,Object? lineCount = null,Object? lines = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? state = null,Object? facilityId = null,Object? cashSessionId = null,Object? creatorId = null,Object? creatorName = freezed,Object? date = null,Object? comment = freezed,Object? total = null,Object? lineCount = null,Object? lines = null,Object? facilityName = freezed,}) {
   return _then(ExpenseVoucher(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -656,7 +657,8 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as Decimal,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
 as int,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
-as List<ExpenseVoucherLine>,
+as List<ExpenseVoucherLine>,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -741,10 +743,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines,  String? facilityName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExpenseVoucher() when $default != null:
-return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines);case _:
+return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines,_that.facilityName);case _:
   return orElse();
 
 }
@@ -762,10 +764,10 @@ return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines,  String? facilityName)  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseVoucher():
-return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines);case _:
+return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines,_that.facilityName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -782,10 +784,10 @@ return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  ExpenseVoucherState state,  int facilityId,  int cashSessionId,  int creatorId,  String? creatorName,  DateTime date,  String? comment,  Decimal total,  int lineCount,  List<ExpenseVoucherLine> lines,  String? facilityName)?  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseVoucher() when $default != null:
-return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines);case _:
+return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.creatorId,_that.creatorName,_that.date,_that.comment,_that.total,_that.lineCount,_that.lines,_that.facilityName);case _:
   return null;
 
 }
@@ -797,7 +799,7 @@ return $default(_that.id,_that.state,_that.facilityId,_that.cashSessionId,_that.
 
 
 class _ExpenseVoucher implements ExpenseVoucher {
-  const _ExpenseVoucher({required this.id, required this.state, required this.facilityId, required this.cashSessionId, required this.creatorId, this.creatorName, required this.date, this.comment, required this.total, required this.lineCount, required  List<ExpenseVoucherLine> lines}): _lines = lines;
+  const _ExpenseVoucher({required this.id, required this.state, required this.facilityId, required this.cashSessionId, required this.creatorId, this.creatorName, required this.date, this.comment, required this.total, required this.lineCount, required  List<ExpenseVoucherLine> lines, this.facilityName}): _lines = lines;
   
 
 @override final  int id;
@@ -817,6 +819,8 @@ class _ExpenseVoucher implements ExpenseVoucher {
   return EqualUnmodifiableListView(_lines);
 }
 
+/// The server's joined facility name (mbe-api#374); null when none.
+@override final  String? facilityName;
 
 /// Create a copy of ExpenseVoucher
 /// with the given fields replaced by the non-null parameter values.
@@ -828,18 +832,18 @@ _$ExpenseVoucherCopyWith<_ExpenseVoucher> get copyWith => __$ExpenseVoucherCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseVoucher&&(identical(other.id, id) || other.id == id)&&(identical(other.state, state) || other.state == state)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.date, date) || other.date == date)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.total, total) || other.total == total)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&const DeepCollectionEquality().equals(other.lines, _lines));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseVoucher&&(identical(other.id, id) || other.id == id)&&(identical(other.state, state) || other.state == state)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.date, date) || other.date == date)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.total, total) || other.total == total)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,state,facilityId,cashSessionId,creatorId,creatorName,date,comment,total,lineCount,const DeepCollectionEquality().hash(_lines));
+    return Object.hash(runtimeType,id,state,facilityId,cashSessionId,creatorId,creatorName,date,comment,total,lineCount,const DeepCollectionEquality().hash(_lines),facilityName);
 }
 
 @override
 String toString() {
-    return 'ExpenseVoucher(id: $id, state: $state, facilityId: $facilityId, cashSessionId: $cashSessionId, creatorId: $creatorId, creatorName: $creatorName, date: $date, comment: $comment, total: $total, lineCount: $lineCount, lines: $lines)';
+    return 'ExpenseVoucher(id: $id, state: $state, facilityId: $facilityId, cashSessionId: $cashSessionId, creatorId: $creatorId, creatorName: $creatorName, date: $date, comment: $comment, total: $total, lineCount: $lineCount, lines: $lines, facilityName: $facilityName)';
 }
 
 
@@ -850,7 +854,7 @@ abstract mixin class _$ExpenseVoucherCopyWith<$Res> implements $ExpenseVoucherCo
   factory _$ExpenseVoucherCopyWith(_ExpenseVoucher value, $Res Function(_ExpenseVoucher) _then) = __$ExpenseVoucherCopyWithImpl;
 @override @useResult
 $Res call({
- int id, ExpenseVoucherState state, int facilityId, int cashSessionId, int creatorId, String? creatorName, DateTime date, String? comment, Decimal total, int lineCount, List<ExpenseVoucherLine> lines
+ int id, ExpenseVoucherState state, int facilityId, int cashSessionId, int creatorId, String? creatorName, DateTime date, String? comment, Decimal total, int lineCount, List<ExpenseVoucherLine> lines, String? facilityName
 });
 
 
@@ -867,7 +871,7 @@ class __$ExpenseVoucherCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseVoucher
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? state = null,Object? facilityId = null,Object? cashSessionId = null,Object? creatorId = null,Object? creatorName = freezed,Object? date = null,Object? comment = freezed,Object? total = null,Object? lineCount = null,Object? lines = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? state = null,Object? facilityId = null,Object? cashSessionId = null,Object? creatorId = null,Object? creatorName = freezed,Object? date = null,Object? comment = freezed,Object? total = null,Object? lineCount = null,Object? lines = null,Object? facilityName = freezed,}) {
   return _then(_ExpenseVoucher(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -880,7 +884,8 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as Decimal,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
 as int,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
-as List<ExpenseVoucherLine>,
+as List<ExpenseVoucherLine>,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

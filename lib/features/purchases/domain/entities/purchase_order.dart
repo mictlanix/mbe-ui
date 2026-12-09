@@ -110,6 +110,10 @@ abstract class PurchaseOrder with _$PurchaseOrder {
     required Decimal total,
     required List<PurchaseOrderLine> lines,
 
+    /// Server-joined names of [creatorId] and [updaterId] (mbe-api#374).
+    String? creatorName,
+    String? updaterName,
+
     /// The request lines the write left out. Empty on a plain load.
     @Default(<SkippedRequestLine>[]) List<SkippedRequestLine> skipped,
 

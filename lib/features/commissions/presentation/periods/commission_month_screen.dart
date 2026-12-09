@@ -411,7 +411,10 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
               for (final r in rows)
                 ListTile(
                   key: Key('commission_agent_row_${r.agentId}'),
-                  title: CommissionAgentName(agentId: r.agentId),
+                  title: CommissionAgentName(
+                    agentId: r.agentId,
+                    name: r.agentName,
+                  ),
                   trailing: Text(fmt.display.currency(r.commission.toString())),
                   onTap: () => _go(_month, r.agentId),
                 ),
@@ -429,7 +432,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
               label: l10n.commissionColumnAgent,
               size: ColumnSize.L,
               cellBuilder: (context, r) =>
-                  CommissionAgentName(agentId: r.agentId),
+                  CommissionAgentName(agentId: r.agentId, name: r.agentName),
             ),
             DataTableColumn.text(
               label: l10n.commissionColumnScheme,
@@ -459,6 +462,10 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
     final spacing = Theme.of(context).spacing;
     final compact = LayoutBreakpoints.isCompact(context);
     final name =
+        period.totals
+            .where((t) => t.agentId == agentId)
+            .firstOrNull
+            ?.agentName ??
         ref.watch(commissionAgentNameProvider(agentId)).value ??
         l10n.commissionAgentFallback('$agentId');
     final byLabel = period.totalsByLabel(agentId);

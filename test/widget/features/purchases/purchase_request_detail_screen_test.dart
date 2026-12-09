@@ -70,6 +70,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('shows the server-sent names, not the lookups', (tester) async {
+      await h.pumpRequest(
+        tester,
+        draft.copyWith(
+          facilityName: 'Matriz',
+          warehouseName: 'Bodega Norte',
+          creatorName: 'Ana Creadora',
+        ),
+      );
+
+      expect(find.text('Matriz'), findsOneWidget);
+      expect(find.text('Bodega Norte'), findsOneWidget);
+      expect(find.text('Ana Creadora'), findsOneWidget);
+      expect(find.text('Sucursal 2'), findsNothing);
+      expect(find.text('Empleado 5'), findsNothing);
+    });
+
     testWidgets('offers ✎ 🗑 per line, Agregar producto and Enviar', (
       tester,
     ) async {
@@ -398,6 +415,7 @@ void main() {
               reason: 'Falta la cotización',
               rejectedById: 9,
               rejectedAt: DateTime(2026, 11, 27, 16, 40),
+              rejectedByName: null,
             ),
           ),
         );

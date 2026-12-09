@@ -69,6 +69,13 @@ abstract class InventoryIssue with _$InventoryIssue {
     required int updaterId,
     required DateTime modifiedAt,
     required List<InventoryIssueLine> lines,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the name cells then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
   }) = _InventoryIssue;
 
   bool get isDraft => status == InventoryDocumentStatus.draft;

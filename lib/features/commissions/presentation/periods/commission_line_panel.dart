@@ -156,11 +156,17 @@ class CommissionLinePanel extends ConsumerWidget {
           ),
           field(
             l10n.commissionLineFieldOrderSalesperson,
-            CommissionEmployeeName(employeeId: line.orderSalespersonId),
+            CommissionEmployeeName(
+              employeeId: line.orderSalespersonId,
+              name: line.orderSalespersonName,
+            ),
           ),
           field(
             l10n.commissionLineFieldCustomerSalesperson,
-            CommissionEmployeeName(employeeId: line.customerSalespersonId),
+            CommissionEmployeeName(
+              employeeId: line.customerSalespersonId,
+              name: line.customerSalespersonName,
+            ),
           ),
         ],
       ),

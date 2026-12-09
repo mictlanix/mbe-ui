@@ -168,6 +168,7 @@ class _Facts extends ConsumerWidget {
         '—';
     // `null` on any failure (e.g. no `employees` read), so the id stands in.
     final salesperson =
+        sale.salespersonName ??
         ref.watch(employeeDisplayNameProvider(sale.salesperson)).value ??
         '${sale.salesperson}';
 
@@ -190,7 +191,7 @@ class _Facts extends ConsumerWidget {
         fact(l10n.posSaleDetailDateLabel, fmt.display.dateTime(sale.date)),
         fact(
           l10n.posSaleDetailRegisterLabel,
-          register ?? '${sale.pointSale ?? '—'}',
+          sale.pointSaleName ?? register ?? '${sale.pointSale ?? '—'}',
         ),
         fact(l10n.salesOrderSalespersonLabel, salesperson),
         if (canOpenDocument(access, DocumentKind.saleTicket))

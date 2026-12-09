@@ -70,5 +70,8 @@ abstract class ExpenseVoucher with _$ExpenseVoucher {
     required Decimal total,
     required int lineCount,
     required List<ExpenseVoucherLine> lines,
+
+    /// The server's joined facility name (mbe-api#374); null when none.
+    String? facilityName,
   }) = _ExpenseVoucher;
 }

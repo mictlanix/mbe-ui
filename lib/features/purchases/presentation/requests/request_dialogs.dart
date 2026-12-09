@@ -228,6 +228,8 @@ typedef RequestDecisionTarget = ({
   int? facilityId,
   int warehouseId,
   int lineCount,
+  String? facilityName,
+  String? warehouseName,
 });
 
 /// The folio a prompt names: the serial, or "Borrador #{id}".
@@ -304,9 +306,11 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
     final facilityId = target.facilityId;
     final facility = facilityId == null
         ? emptyValuePlaceholder
-        : ref.watch(facilityDisplayNameProvider(facilityId)).value ??
+        : target.facilityName ??
+              ref.watch(facilityDisplayNameProvider(facilityId)).value ??
               '#$facilityId';
     final warehouse =
+        target.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(target.warehouseId)).value ??
         '#${target.warehouseId}';
     final actions = _decisionActions(

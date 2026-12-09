@@ -21,6 +21,12 @@ abstract class InventoryCountSummary with _$InventoryCountSummary {
     required InventoryDocumentStatus status,
     required int creatorId,
     required DateTime createdAt,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the name cells then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
   }) = _InventoryCountSummary;
 }
 
@@ -68,6 +74,13 @@ abstract class InventoryCount with _$InventoryCount {
     required int updaterId,
     required DateTime updatedAt,
     required List<InventoryCountLine> lines,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the name cells then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
   }) = _InventoryCount;
 
   bool get isDraft => status == InventoryDocumentStatus.draft;
@@ -90,6 +103,7 @@ abstract class InventoryCount with _$InventoryCount {
     return copyWith(
       status: change.status,
       updaterId: change.updaterId,
+      updaterName: change.updaterName ?? updaterName,
       updatedAt: change.updatedAt,
       lines: merged,
     );
@@ -105,6 +119,7 @@ class InventoryCountLinesChange {
     required this.updaterId,
     required this.updatedAt,
     required this.lineCount,
+    this.updaterName,
     this.lines = const [],
     this.removedLineId,
   });
@@ -112,6 +127,9 @@ class InventoryCountLinesChange {
   final int countId;
   final InventoryDocumentStatus status;
   final int updaterId;
+
+  /// The server's joined name for [updaterId] (mbe-api#376).
+  final String? updaterName;
   final DateTime updatedAt;
 
   /// Lines on the count after the write.

@@ -323,7 +323,10 @@ class _PaymentBody extends ConsumerWidget {
               FormGridChild(
                 _Labeled(
                   label: l10n.paymentFieldFacility,
-                  child: _FacilityName(facilityId: payment.facilityId),
+                  child: _FacilityName(
+                    facilityId: payment.facilityId,
+                    name: payment.facilityName,
+                  ),
                 ),
               ),
               FormGridChild(
@@ -462,12 +465,17 @@ class _OptionName extends ConsumerWidget {
 }
 
 class _FacilityName extends ConsumerWidget {
-  const _FacilityName({required this.facilityId});
+  const _FacilityName({required this.facilityId, this.name});
   final int facilityId;
+
+  /// The server's joined name, shown before any lookup.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Text(
-    ref.watch(facilityDisplayNameProvider(facilityId)).value ?? '#$facilityId',
+    name ??
+        ref.watch(facilityDisplayNameProvider(facilityId)).value ??
+        '#$facilityId',
   );
 }
 

@@ -246,6 +246,8 @@ SupplierPaymentSummary _summary(api.SupplierPaymentSummary s) =>
       cashSessionId: s.cashSession,
       applied: _decimal(s.applied),
       credit: _decimal(s.credit),
+      facilityName: s.facilityName,
+      creatorName: s.creatorName,
     );
 
 SupplierPayment _toPayment(api.SupplierPaymentResponse r) => SupplierPayment(
@@ -264,6 +266,8 @@ SupplierPayment _toPayment(api.SupplierPaymentResponse r) => SupplierPayment(
     cashSessionId: r.cashSession,
     applied: _decimal(r.applied),
     credit: _decimal(r.credit),
+    facilityName: r.facilityName,
+    creatorName: r.creatorName,
   ),
   applications: [
     for (final a in r.applications ?? BuiltList<api.Application>())

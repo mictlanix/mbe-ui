@@ -472,6 +472,8 @@ FiscalDocument _detail(api.FiscalDocumentResponse r) => FiscalDocument(
   issuerRegimeName: r.issuerRegimeName,
   customerId: r.customer,
   facilityId: r.facility,
+  customerName: r.customerDisplayName,
+  facilityName: r.facilityName,
   issuedLocation: r.issuedLocation,
   taxpayerRegime: r.taxpayerRegime,
   taxpayerPostalCode: r.taxpayerPostalCode,

@@ -467,10 +467,12 @@ class _HeaderFacts extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final comment = transfer.comment;
 
-    Widget byAt(int employeeId, DateTime at) => Row(
+    Widget byAt(int employeeId, String? name, DateTime at) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: InventoryEmployeeName(employeeId: employeeId)),
+        Flexible(
+          child: InventoryEmployeeName(employeeId: employeeId, name: name),
+        ),
         Text(' · ${fmt.display.dateTime(at)}'),
       ],
     );
@@ -497,17 +499,24 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryTransferFactSource,
-              child: InventoryWarehouseName(warehouseId: transfer.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: transfer.warehouseId,
+                name: transfer.warehouseName,
+              ),
             ),
             CompactField(
               label: l10n.inventoryTransferFactDestination,
               child: InventoryWarehouseName(
                 warehouseId: transfer.warehouseToId,
+                name: transfer.warehouseToName,
               ),
             ),
             CompactField(
               label: l10n.inventoryTransferFactFacility,
-              child: InventoryFacilityName(facilityId: transfer.facilityId),
+              child: InventoryFacilityName(
+                facilityId: transfer.facilityId,
+                name: transfer.facilityName,
+              ),
             ),
           ],
           trailing: const SizedBox.shrink(),
@@ -533,13 +542,21 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.inventoryTransferFactCreatedBy,
-                child: byAt(transfer.creatorId, transfer.createdAt),
+                child: byAt(
+                  transfer.creatorId,
+                  transfer.creatorName,
+                  transfer.createdAt,
+                ),
               ),
             ),
             FormGridChild(
               CompactField(
                 label: l10n.inventoryTransferFactModifiedBy,
-                child: byAt(transfer.updaterId, transfer.modifiedAt),
+                child: byAt(
+                  transfer.updaterId,
+                  transfer.updaterName,
+                  transfer.modifiedAt,
+                ),
               ),
             ),
           ],

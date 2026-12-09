@@ -77,6 +77,11 @@ abstract class Sale with _$Sale {
     // has passed. Orthogonal to `status` — a quote can be both `completed`
     // and expired. Always `false` for an order, which has no such field.
     @Default(false) bool hasExpired,
+    // Server-joined names (mbe-api#374, #377) for the ids above. Null when the
+    // server sends none, and the screens then look the id up.
+    String? facilityName,
+    String? pointSaleName,
+    String? salespersonName,
   }) = _Sale;
 
   factory Sale.fromResponse(api.SalesOrderResponse r) => Sale(
@@ -109,6 +114,9 @@ abstract class Sale with _$Sale {
     recipientName: r.recipientName,
     priority: Priority.fromApi(r.priority),
     comment: r.comment,
+    facilityName: r.facilityName,
+    pointSaleName: r.pointSaleName,
+    salespersonName: r.salespersonName,
   );
 
   /// Maps a `SalesQuoteResponse` onto the same entity a sales order uses
@@ -139,6 +147,8 @@ abstract class Sale with _$Sale {
     dueDate: r.dueDate,
     comment: r.comment,
     hasExpired: r.hasExpired,
+    facilityName: r.facilityName,
+    salespersonName: r.salespersonName,
   );
 
   /// The provisional reference before confirmation (FR-040) — callers

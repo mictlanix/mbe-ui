@@ -247,6 +247,8 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
     facilityId: _request.facilityId,
     warehouseId: _request.warehouseId,
     lineCount: _request.lineCount,
+    facilityName: _request.facilityName,
+    warehouseName: _request.warehouseName,
   );
 
   Future<void> _approve() async {
@@ -448,13 +450,19 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.purchaseRequestFactWarehouse,
-              child: InventoryWarehouseName(warehouseId: request.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: request.warehouseId,
+                name: request.warehouseName,
+              ),
             ),
             CompactField(
               label: l10n.purchaseRequestFactFacility,
               child: facilityId == null
                   ? const Text(emptyValuePlaceholder)
-                  : InventoryFacilityName(facilityId: facilityId),
+                  : InventoryFacilityName(
+                      facilityId: facilityId,
+                      name: request.facilityName,
+                    ),
             ),
           ],
           trailing: const SizedBox.shrink(),
@@ -486,6 +494,7 @@ class _HeaderFacts extends ConsumerWidget {
                     Flexible(
                       child: InventoryEmployeeName(
                         employeeId: request.creatorId,
+                        name: request.creatorName,
                       ),
                     ),
                     Text(' · ${fmt.display.dateTime(request.date)}'),
@@ -527,6 +536,7 @@ class _HeaderFacts extends ConsumerWidget {
                           Flexible(
                             child: InventoryEmployeeName(
                               employeeId: rejection.rejectedById,
+                              name: rejection.rejectedByName,
                             ),
                           ),
                           if (rejection.rejectedAt case final at?)

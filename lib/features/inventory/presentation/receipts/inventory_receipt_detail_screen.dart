@@ -429,10 +429,12 @@ class _HeaderFacts extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final comment = receipt.comment;
 
-    Widget byAt(int employeeId, DateTime at) => Row(
+    Widget byAt(int employeeId, String? name, DateTime at) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: InventoryEmployeeName(employeeId: employeeId)),
+        Flexible(
+          child: InventoryEmployeeName(employeeId: employeeId, name: name),
+        ),
         Text(' · ${fmt.display.dateTime(at)}'),
       ],
     );
@@ -459,11 +461,17 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryReceiptFactWarehouse,
-              child: InventoryWarehouseName(warehouseId: receipt.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: receipt.warehouseId,
+                name: receipt.warehouseName,
+              ),
             ),
             CompactField(
               label: l10n.inventoryReceiptFactFacility,
-              child: InventoryFacilityName(facilityId: receipt.facilityId),
+              child: InventoryFacilityName(
+                facilityId: receipt.facilityId,
+                name: receipt.facilityName,
+              ),
             ),
             if (receipt.purchaseOrderId case final orderId?)
               CompactField(
@@ -499,13 +507,21 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.inventoryReceiptFactCreatedBy,
-                child: byAt(receipt.creatorId, receipt.createdAt),
+                child: byAt(
+                  receipt.creatorId,
+                  receipt.creatorName,
+                  receipt.createdAt,
+                ),
               ),
             ),
             FormGridChild(
               CompactField(
                 label: l10n.inventoryReceiptFactModifiedBy,
-                child: byAt(receipt.updaterId, receipt.modifiedAt),
+                child: byAt(
+                  receipt.updaterId,
+                  receipt.updaterName,
+                  receipt.modifiedAt,
+                ),
               ),
             ),
           ],

@@ -9,19 +9,28 @@ import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 /// deleted record or a failed request). One line, ellipsized, with the full
 /// text in a tooltip (constitution §VI).
 class CommissionEmployeeName extends ConsumerWidget {
-  const CommissionEmployeeName({super.key, required this.employeeId});
+  const CommissionEmployeeName({
+    super.key,
+    required this.employeeId,
+    this.name,
+  });
 
   final int employeeId;
 
+  /// The server's joined name, shown before any lookup.
+  final String? name;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = ref
-        .watch(employeeDisplayNameProvider(employeeId))
-        .when(
-          data: (name) => name ?? '#$employeeId',
-          loading: () => '…',
-          error: (_, _) => '#$employeeId',
-        );
+    final String text =
+        name ??
+        ref
+            .watch(employeeDisplayNameProvider(employeeId))
+            .when(
+              data: (name) => name ?? '#$employeeId',
+              loading: () => '…',
+              error: (_, _) => '#$employeeId',
+            );
     return Tooltip(
       message: text,
       child: Text(text, overflow: TextOverflow.ellipsis, maxLines: 1),

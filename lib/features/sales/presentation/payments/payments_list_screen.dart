@@ -216,8 +216,10 @@ class PaymentsListScreen extends ConsumerWidget {
                         DataTableColumn(
                           label: l10n.paymentsColumnFacility,
                           size: ColumnSize.M,
-                          cellBuilder: (context, p) =>
-                              _FacilityNameCell(facilityId: p.facilityId),
+                          cellBuilder: (context, p) => _FacilityNameCell(
+                            facilityId: p.facilityId,
+                            name: p.facilityName,
+                          ),
                         ),
                       DataTableColumn(
                         label: l10n.paymentsColumnCustomer,
@@ -343,13 +345,17 @@ class _ListForbidden extends StatelessWidget {
 /// A facility's name, falling back to its number while loading or when it
 /// can't be resolved.
 class _FacilityNameCell extends ConsumerWidget {
-  const _FacilityNameCell({required this.facilityId});
+  const _FacilityNameCell({required this.facilityId, this.name});
 
   final int facilityId;
+
+  /// The server's joined name, shown before any lookup.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text =
+        name ??
         ref.watch(facilityDisplayNameProvider(facilityId)).value ??
         '#$facilityId';
     return Tooltip(
