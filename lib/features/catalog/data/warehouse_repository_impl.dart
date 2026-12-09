@@ -15,25 +15,32 @@ final warehouseRepositoryProvider = Provider<WarehouseRepository>((ref) {
   return WarehouseRepositoryImpl(ref.watch(dioProvider));
 });
 
-/// Resolves a warehouse id to its display name — for a list screen's facet
-/// filter picker on a cold load (017-ui-consistency-filters data-model.md
-/// §4). `null` on any failure, so a caller falls back to displaying the raw
-/// id rather than blocking the list.
-final warehouseDisplayNameProvider = FutureProvider.family<String?, int>((
+/// One warehouse by id, fetched once per session and shared by every screen
+/// that needs its name or facility (#345). `null` on any failure, so a
+/// caller falls back to the raw id rather than blocking.
+final warehouseByIdProvider = FutureProvider.family<Warehouse?, int>((
   ref,
   warehouseId,
 ) async {
   // A new sign-in starts a fresh cache (#339).
   ref.watch(sessionKeyProvider);
   try {
-    final warehouse = await ref
+    return await ref
         .watch(warehouseRepositoryProvider)
         .get(warehouseId: warehouseId);
-    return warehouse.name;
   } catch (_) {
     return null;
   }
 });
+
+/// Resolves a warehouse id to its display name — for a list screen's facet
+/// filter picker on a cold load (017-ui-consistency-filters data-model.md
+/// §4). `null` on any failure, so a caller falls back to displaying the raw
+/// id rather than blocking the list.
+final warehouseDisplayNameProvider = FutureProvider.family<String?, int>(
+  (ref, warehouseId) async =>
+      (await ref.watch(warehouseByIdProvider(warehouseId).future))?.name,
+);
 
 class WarehouseRepositoryImpl implements WarehouseRepository {
   WarehouseRepositoryImpl(Dio dio) : _api = WarehousesApi(dio, appSerializers);

@@ -32,12 +32,6 @@ class KardexController extends _$KardexController {
 /// deleted product or a failed request): the screen then shows `#id`.
 @riverpod
 Future<String?> kardexProductLabel(Ref ref, int productId) async {
-  try {
-    final product = await ref
-        .watch(productRepositoryProvider)
-        .get(productId: productId);
-    return '${product.code} ${product.name}';
-  } catch (_) {
-    return null;
-  }
+  final product = await ref.watch(productByIdProvider(productId).future);
+  return product == null ? null : '${product.code} ${product.name}';
 }

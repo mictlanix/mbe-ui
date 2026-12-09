@@ -495,6 +495,7 @@ class ProductFormController extends _$ProductFormController {
             labels: state.labelIds,
           );
       ref.invalidate(productsListControllerProvider);
+      ref.invalidate(productByIdProvider(productId));
 
       final pendingBytes = state.pendingPhotoBytes;
       if (pendingBytes != null) {
@@ -579,6 +580,7 @@ class ProductFormController extends _$ProductFormController {
     try {
       await ref.read(productRepositoryProvider).delete(productId: productId);
       ref.invalidate(productsListControllerProvider);
+      ref.invalidate(productByIdProvider(productId));
       state = state.copyWith(submitting: false, deleted: true);
     } on AppError catch (e) {
       state = state.copyWith(

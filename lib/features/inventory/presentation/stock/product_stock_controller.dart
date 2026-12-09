@@ -37,36 +37,31 @@ class ProductStockView {
 class ProductStockController extends _$ProductStockController {
   @override
   Future<ProductStockView> build(int productId) async {
-    final products = ref.watch(productRepositoryProvider);
-    final warehouses = ref.watch(warehouseRepositoryProvider);
     final stock = await ref.watch(stockRepositoryProvider).product(productId);
 
-    // `ProductStock` carries no name, so it comes from the catalog. A
-    // stock-only supervisor may lack Products read: then the server's row
-    // names stand in, or the id.
+    // Each stock row carries the product's code and name, so the catalog is
+    // asked only when there is no row (#345). A stock-only supervisor may
+    // lack Products read: then the id stands in.
     var code = '#$productId';
     var name = '';
-    try {
-      final product = await products.get(productId: productId);
-      code = product.code;
-      name = product.name;
-    } catch (_) {
-      if (stock.warehouses.isNotEmpty) {
-        code = stock.warehouses.first.productCode;
-        name = stock.warehouses.first.productName;
+    if (stock.warehouses.isNotEmpty) {
+      code = stock.warehouses.first.productCode;
+      name = stock.warehouses.first.productName;
+    } else {
+      final product = await ref.watch(productByIdProvider(productId).future);
+      if (product != null) {
+        code = product.code;
+        name = product.name;
       }
     }
 
-    // `StockRow` carries only the warehouse id: resolve each distinct
-    // warehouse once for its facility.
+    // `StockRow` carries only the warehouse id: each distinct warehouse comes
+    // from the session's shared lookup, which the name cells use too (#345).
     final ids = {for (final row in stock.warehouses) row.warehouseId};
     Future<(int, WarehouseFacility)?> facilityOf(int id) async {
-      try {
-        final w = await warehouses.get(warehouseId: id);
-        return (id, (facilityId: w.facilityId, facilityName: w.facilityName));
-      } catch (_) {
-        return null;
-      }
+      final w = await ref.watch(warehouseByIdProvider(id).future);
+      if (w == null) return null;
+      return (id, (facilityId: w.facilityId, facilityName: w.facilityName));
     }
 
     final resolved = await Future.wait(ids.map(facilityOf));
