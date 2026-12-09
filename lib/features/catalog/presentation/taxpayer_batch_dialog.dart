@@ -337,6 +337,7 @@ class _BatchFields extends StatelessWidget {
             key: ValueKey('type-${state.locked}'),
             child: DropdownButtonFormField<FiscalDocumentKind>(
               key: const Key('taxpayer_batch_type_field'),
+              style: Theme.of(context).dropdownValue,
               isExpanded: true,
               initialValue: state.kind,
               decoration: InputDecoration(

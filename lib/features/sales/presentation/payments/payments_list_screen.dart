@@ -37,6 +37,7 @@ import 'package:mbe_ui/features/sales/presentation/payments/record_payment_dialo
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 const paymentsPath = '/sales/payments';
 
@@ -447,6 +448,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
         if (!allFacilities)
           DropdownButtonFormField<int?>(
             key: Key('payments_filter_method_${filter.methodCode}'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.methodCode,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.paymentsFilterMethod),

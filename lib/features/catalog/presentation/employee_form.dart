@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/catalog/presentation/employee_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Create / view / edit form for a single employee (spec 035 US5 —
 /// converted from the pushed `/employees/new` / `/employees/:employeeId`
@@ -172,6 +173,7 @@ class EmployeeFormPanelState extends ConsumerState<EmployeeForm> {
         FormGridChild(
           DropdownButtonFormField<Gender>(
             key: const Key('gender_field'),
+            style: Theme.of(context).dropdownValue,
             initialValue: formState.gender,
             decoration: InputDecoration(
               labelText: l10n.genderLabel,

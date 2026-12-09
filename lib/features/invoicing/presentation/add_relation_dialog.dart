@@ -11,6 +11,7 @@ import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_candidate
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_labels.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_refusal.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Adds a related document to draft [document] (spec 066 C12): a relation
 /// type (04 substitution of a cancelled invoice, 07 application of an
@@ -95,6 +96,7 @@ class _AddRelationDialogState extends ConsumerState<_AddRelationDialog> {
         children: [
           DropdownButtonFormField<InvoiceRelationType>(
             key: const Key('add_relation_type'),
+            style: Theme.of(context).dropdownValue,
             initialValue: _type,
             isExpanded: true,
             decoration: InputDecoration(

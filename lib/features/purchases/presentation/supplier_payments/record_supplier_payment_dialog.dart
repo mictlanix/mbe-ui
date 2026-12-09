@@ -31,6 +31,7 @@ import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
 import 'package:mbe_ui/features/sales/presentation/current_session_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_session_banner.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// The longest reference and note a payment takes (spec 082 FR-006).
 const _referenceMaxLength = 50;
@@ -279,6 +280,7 @@ class _RecordSupplierPaymentDialogState
               FormGridChild(
                 DropdownButtonFormField<int>(
                   key: const Key('sp_record_method'),
+                  style: Theme.of(context).dropdownValue,
                   initialValue: _method,
                   isExpanded: true,
                   decoration: InputDecoration(

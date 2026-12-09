@@ -18,6 +18,7 @@ import 'package:mbe_ui/features/pricing/domain/entities/exchange_rate.dart';
 import 'package:mbe_ui/features/pricing/presentation/exchange_rate_form.dart';
 import 'package:mbe_ui/features/pricing/presentation/exchange_rates_list_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 const _exchangeRatesPath = '/exchange-rates';
 
@@ -134,6 +135,7 @@ class ExchangeRatesListScreen extends ConsumerWidget {
               ),
             DropdownButton<Currency?>(
               key: const Key('exchange_rate_base_filter'),
+              style: Theme.of(context).dropdownValue,
               value: filter.base != null
                   ? Currency.fromValue(filter.base!)
                   : null,

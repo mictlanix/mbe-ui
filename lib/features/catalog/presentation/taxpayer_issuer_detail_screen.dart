@@ -223,6 +223,7 @@ class _TaxpayerIssuerDetailScreenState
                 FormGridChild(
                   DropdownButtonFormField<FiscalCertificationProvider>(
                     key: const Key('provider_field'),
+                    style: Theme.of(context).dropdownValue,
                     initialValue: formState.provider,
                     decoration: InputDecoration(
                       labelText: l10n.providerFieldLabel,

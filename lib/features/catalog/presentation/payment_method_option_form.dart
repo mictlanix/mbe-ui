@@ -16,6 +16,7 @@ import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart'
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/catalog/presentation/payment_method_option_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Create / view / edit form for a single payment method option (spec 035
 /// US5 — converted from the pushed `/payment-method-options/new` /
@@ -197,6 +198,7 @@ class PaymentMethodOptionFormPanelState
         FormGridChild(
           DropdownButtonFormField<int>(
             key: const Key('payment_method_field'),
+            style: Theme.of(context).dropdownValue,
             initialValue: formState.paymentMethod,
             // Some labels (e.g. "To the satisfaction of the creditor")
             // are long enough to overflow the field's fixed width

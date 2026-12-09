@@ -24,6 +24,7 @@ import 'package:mbe_ui/features/sales/presentation/payments/payments_list_contro
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// What the record form can refuse (spec 059 FR-012, FR-015), each shown
 /// under the field it is about.
@@ -296,6 +297,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
               FormGridChild(
                 DropdownButtonFormField<int>(
                   key: const Key('record_payment_method'),
+                  style: Theme.of(context).dropdownValue,
                   initialValue: index,
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -356,6 +358,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                 FormGridChild(
                   DropdownButtonFormField<Currency>(
                     key: const Key('record_payment_currency'),
+                    style: Theme.of(context).dropdownValue,
                     initialValue: _currency,
                     decoration: InputDecoration(
                       labelText: l10n.paymentRecordCurrencyLabel,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/async/critical_action_guard.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/confirmable_text_field.dart';
 import 'package:mbe_ui/features/sales/domain/entities/product_lookup_result.dart';
@@ -310,7 +311,7 @@ mixin SaleLineEditing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         key: const Key('pos_line_tax_rate_picker'),
         initialValue: selectedTaxRate,
         isExpanded: true,
-        style: style,
+        style: style ?? Theme.of(context).dropdownValue,
         decoration:
             decoration ?? InputDecoration(labelText: l10n.posLineTaxLabel),
         items: [

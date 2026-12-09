@@ -37,6 +37,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_orde
 import 'package:mbe_ui/features/sales/presentation/payments/payments_filter.dart';
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 const deliveryOrdersPath = '/sales/delivery-orders';
 
@@ -305,6 +306,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
           // state (FR-003, mbe-api#312).
           child: DropdownButtonFormField<String?>(
             key: const Key('delivery_orders_status_filter'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.statusFacet,
             isExpanded: true,
             decoration: InputDecoration(
@@ -334,6 +336,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
           key: ValueKey(('type', filter.type)),
           child: DropdownButtonFormField<FulfillmentType?>(
             key: const Key('delivery_orders_type_filter'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.type,
             isExpanded: true,
             decoration: InputDecoration(

@@ -18,6 +18,7 @@ import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_refusal.d
 import 'package:mbe_ui/features/sales/domain/entities/customer_payment.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_widgets.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// "Nueva factura" (spec 066 C6): pick a customer, then one of its RFCs, and
 /// start an invoice draft. Answers the new document's id, or `null` when the
@@ -231,6 +232,7 @@ class _NewInvoiceDialogState extends ConsumerState<_NewInvoiceDialog> {
                 }
                 return DropdownButtonFormField<String>(
                   key: const Key('new_invoice_recipient'),
+                  style: Theme.of(context).dropdownValue,
                   initialValue: selected,
                   isExpanded: true,
                   decoration: InputDecoration(
