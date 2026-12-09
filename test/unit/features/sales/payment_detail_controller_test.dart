@@ -47,6 +47,7 @@ final _editor = _user(
 CustomerPayment _payment({int id = 18342, int facilityId = 3}) =>
     CustomerPayment(
       customerPaymentId: id,
+      serial: id,
       customerId: 77,
       amount: '1250.00',
       currency: Currency.mxn,

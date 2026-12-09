@@ -215,7 +215,7 @@ class _ApplyPaymentDialogState extends ConsumerState<_ApplyPaymentDialog> {
 
     return ResponsiveDialog(
       key: const Key('apply_payment_dialog'),
-      title: l10n.paymentApplyTitle('${payment.customerPaymentId}'),
+      title: l10n.paymentApplyTitle('${payment.serial}'),
       maxWidth: 640,
       dismissible: !_busy,
       body: Column(

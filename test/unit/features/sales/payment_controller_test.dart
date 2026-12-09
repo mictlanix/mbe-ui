@@ -777,6 +777,7 @@ void main() {
       String? customerName = 'MARTHA VARELA ORTIZ',
     }) => CustomerPayment(
       customerPaymentId: id,
+      serial: id,
       customerId: customer,
       customerName: customerName,
       amount: '27.00',

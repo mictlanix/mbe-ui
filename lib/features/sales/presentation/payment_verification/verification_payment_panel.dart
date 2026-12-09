@@ -30,7 +30,7 @@ Future<void> showVerificationPaymentPanel(
   context,
   title: AppLocalizations.of(
     context,
-  )!.paymentHeaderTitle(payment.customerPaymentId),
+  )!.paymentHeaderTitle(payment.serial),
   isDirty: () => false,
   form: (_) => VerificationPaymentPanel(payment: payment),
 );

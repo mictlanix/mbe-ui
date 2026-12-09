@@ -55,6 +55,7 @@ Customer _customer(List<TaxpayerRecipient> taxpayers) => Customer(
 
 final _payment = CustomerPayment(
   customerPaymentId: 4127,
+  serial: 4127,
   customerId: 4,
   customerName: 'Cliente 4',
   amount: '11600.00',

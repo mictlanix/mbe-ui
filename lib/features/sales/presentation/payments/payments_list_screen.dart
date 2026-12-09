@@ -206,7 +206,7 @@ class PaymentsListScreen extends ConsumerWidget {
                       DataTableColumn.id(
                         label: l10n.paymentsColumnFolio,
                         fixedWidth: 90,
-                        text: (p) => '${p.customerPaymentId}',
+                        text: (p) => '${p.serial}',
                       ),
                       DataTableColumn.timestamp(
                         label: l10n.paymentsColumnDate,

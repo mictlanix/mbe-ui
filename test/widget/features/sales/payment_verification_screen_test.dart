@@ -60,6 +60,7 @@ CustomerPayment _row(
   int method = 3,
 }) => CustomerPayment(
   customerPaymentId: id,
+  serial: id,
   customerId: 77,
   customerName: customer,
   amount: '4250.00',

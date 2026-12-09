@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CustomerPayment {
 
- int get customerPaymentId; int get customerId;/// The customer's name as the server joins it onto the payment, so no
+ int get customerPaymentId;/// The payment's folio, the number on its ticket (mbe-api's `serial`).
+/// Shown wherever a payment is named; routes and calls keep the id (#374).
+ int get serial; int get customerId;/// The customer's name as the server joins it onto the payment, so no
 /// per-customer lookup is needed (spec 055 R2). `null` only when the
 /// customer row is missing; a blank name is treated the same way.
  String? get customerName; String get amount; Currency get currency; int get methodCode; int? get paymentOptionId; String? get reference; DateTime get date; int get facilityId; int? get cashSessionId; PaymentType get type; int? get verifierId;/// The server's derived figure: the amount less its non-reversed
@@ -36,20 +38,20 @@ $CustomerPaymentCopyWith<CustomerPayment> get copyWith => _$CustomerPaymentCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as CustomerPayment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomerPayment&&(identical(other.customerPaymentId, _this.customerPaymentId) || other.customerPaymentId == _this.customerPaymentId)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.methodCode, _this.methodCode) || other.methodCode == _this.methodCode)&&(identical(other.paymentOptionId, _this.paymentOptionId) || other.paymentOptionId == _this.paymentOptionId)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.verifierId, _this.verifierId) || other.verifierId == _this.verifierId)&&(identical(other.unapplied, _this.unapplied) || other.unapplied == _this.unapplied)&&(identical(other.lastRejection, _this.lastRejection) || other.lastRejection == _this.lastRejection)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomerPayment&&(identical(other.customerPaymentId, _this.customerPaymentId) || other.customerPaymentId == _this.customerPaymentId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.methodCode, _this.methodCode) || other.methodCode == _this.methodCode)&&(identical(other.paymentOptionId, _this.paymentOptionId) || other.paymentOptionId == _this.paymentOptionId)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.cashSessionId, _this.cashSessionId) || other.cashSessionId == _this.cashSessionId)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.verifierId, _this.verifierId) || other.verifierId == _this.verifierId)&&(identical(other.unapplied, _this.unapplied) || other.unapplied == _this.unapplied)&&(identical(other.lastRejection, _this.lastRejection) || other.lastRejection == _this.lastRejection)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CustomerPayment;
-  return Object.hash(runtimeType,_this.customerPaymentId,_this.customerId,_this.customerName,_this.amount,_this.currency,_this.methodCode,_this.paymentOptionId,_this.reference,_this.date,_this.facilityId,_this.cashSessionId,_this.type,_this.verifierId,_this.unapplied,_this.lastRejection,_this.facilityName);
+  return Object.hash(runtimeType,_this.customerPaymentId,_this.serial,_this.customerId,_this.customerName,_this.amount,_this.currency,_this.methodCode,_this.paymentOptionId,_this.reference,_this.date,_this.facilityId,_this.cashSessionId,_this.type,_this.verifierId,_this.unapplied,_this.lastRejection,_this.facilityName);
 }
 
 @override
 String toString() {
   final _this = this as CustomerPayment;
-  return 'CustomerPayment(customerPaymentId: ${_this.customerPaymentId}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, amount: ${_this.amount}, currency: ${_this.currency}, methodCode: ${_this.methodCode}, paymentOptionId: ${_this.paymentOptionId}, reference: ${_this.reference}, date: ${_this.date}, facilityId: ${_this.facilityId}, cashSessionId: ${_this.cashSessionId}, type: ${_this.type}, verifierId: ${_this.verifierId}, unapplied: ${_this.unapplied}, lastRejection: ${_this.lastRejection}, facilityName: ${_this.facilityName})';
+  return 'CustomerPayment(customerPaymentId: ${_this.customerPaymentId}, serial: ${_this.serial}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, amount: ${_this.amount}, currency: ${_this.currency}, methodCode: ${_this.methodCode}, paymentOptionId: ${_this.paymentOptionId}, reference: ${_this.reference}, date: ${_this.date}, facilityId: ${_this.facilityId}, cashSessionId: ${_this.cashSessionId}, type: ${_this.type}, verifierId: ${_this.verifierId}, unapplied: ${_this.unapplied}, lastRejection: ${_this.lastRejection}, facilityName: ${_this.facilityName})';
 }
 
 
@@ -60,7 +62,7 @@ abstract mixin class $CustomerPaymentCopyWith<$Res>  {
   factory $CustomerPaymentCopyWith(CustomerPayment value, $Res Function(CustomerPayment) _then) = _$CustomerPaymentCopyWithImpl;
 @useResult
 $Res call({
- int customerPaymentId, int customerId, String? customerName, String amount, Currency currency, int methodCode, int? paymentOptionId, String? reference, DateTime date, int facilityId, int? cashSessionId, PaymentType type, int? verifierId, String unapplied, PaymentRejection? lastRejection, String? facilityName
+ int customerPaymentId, int serial, int customerId, String? customerName, String amount, Currency currency, int methodCode, int? paymentOptionId, String? reference, DateTime date, int facilityId, int? cashSessionId, PaymentType type, int? verifierId, String unapplied, PaymentRejection? lastRejection, String? facilityName
 });
 
 
@@ -77,9 +79,10 @@ class _$CustomerPaymentCopyWithImpl<$Res>
 
 /// Create a copy of CustomerPayment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? customerPaymentId = null,Object? customerId = null,Object? customerName = freezed,Object? amount = null,Object? currency = null,Object? methodCode = null,Object? paymentOptionId = freezed,Object? reference = freezed,Object? date = null,Object? facilityId = null,Object? cashSessionId = freezed,Object? type = null,Object? verifierId = freezed,Object? unapplied = null,Object? lastRejection = freezed,Object? facilityName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? customerPaymentId = null,Object? serial = null,Object? customerId = null,Object? customerName = freezed,Object? amount = null,Object? currency = null,Object? methodCode = null,Object? paymentOptionId = freezed,Object? reference = freezed,Object? date = null,Object? facilityId = null,Object? cashSessionId = freezed,Object? type = null,Object? verifierId = freezed,Object? unapplied = null,Object? lastRejection = freezed,Object? facilityName = freezed,}) {
   return _then(CustomerPayment(
 customerPaymentId: null == customerPaymentId ? _self.customerPaymentId : customerPaymentId // ignore: cast_nullable_to_non_nullable
+as int,serial: null == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
 as int,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int,customerName: freezed == customerName ? _self.customerName : customerName // ignore: cast_nullable_to_non_nullable
 as String?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -192,10 +195,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int customerPaymentId,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int customerPaymentId,  int serial,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CustomerPayment() when $default != null:
-return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
+return $default(_that.customerPaymentId,_that.serial,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
   return orElse();
 
 }
@@ -213,10 +216,10 @@ return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int customerPaymentId,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int customerPaymentId,  int serial,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)  $default,) {final _that = this;
 switch (_that) {
 case _CustomerPayment():
-return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
+return $default(_that.customerPaymentId,_that.serial,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -233,10 +236,10 @@ return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int customerPaymentId,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int customerPaymentId,  int serial,  int customerId,  String? customerName,  String amount,  Currency currency,  int methodCode,  int? paymentOptionId,  String? reference,  DateTime date,  int facilityId,  int? cashSessionId,  PaymentType type,  int? verifierId,  String unapplied,  PaymentRejection? lastRejection,  String? facilityName)?  $default,) {final _that = this;
 switch (_that) {
 case _CustomerPayment() when $default != null:
-return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
+return $default(_that.customerPaymentId,_that.serial,_that.customerId,_that.customerName,_that.amount,_that.currency,_that.methodCode,_that.paymentOptionId,_that.reference,_that.date,_that.facilityId,_that.cashSessionId,_that.type,_that.verifierId,_that.unapplied,_that.lastRejection,_that.facilityName);case _:
   return null;
 
 }
@@ -248,10 +251,13 @@ return $default(_that.customerPaymentId,_that.customerId,_that.customerName,_tha
 
 
 class _CustomerPayment extends CustomerPayment {
-  const _CustomerPayment({required this.customerPaymentId, required this.customerId, this.customerName, required this.amount, required this.currency, required this.methodCode, this.paymentOptionId, this.reference, required this.date, required this.facilityId, this.cashSessionId, required this.type, this.verifierId, required this.unapplied, this.lastRejection, this.facilityName}): super._();
+  const _CustomerPayment({required this.customerPaymentId, required this.serial, required this.customerId, this.customerName, required this.amount, required this.currency, required this.methodCode, this.paymentOptionId, this.reference, required this.date, required this.facilityId, this.cashSessionId, required this.type, this.verifierId, required this.unapplied, this.lastRejection, this.facilityName}): super._();
   
 
 @override final  int customerPaymentId;
+/// The payment's folio, the number on its ticket (mbe-api's `serial`).
+/// Shown wherever a payment is named; routes and calls keep the id (#374).
+@override final  int serial;
 @override final  int customerId;
 /// The customer's name as the server joins it onto the payment, so no
 /// per-customer lookup is needed (spec 055 R2). `null` only when the
@@ -287,18 +293,18 @@ _$CustomerPaymentCopyWith<_CustomerPayment> get copyWith => __$CustomerPaymentCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomerPayment&&(identical(other.customerPaymentId, customerPaymentId) || other.customerPaymentId == customerPaymentId)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.methodCode, methodCode) || other.methodCode == methodCode)&&(identical(other.paymentOptionId, paymentOptionId) || other.paymentOptionId == paymentOptionId)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.date, date) || other.date == date)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.type, type) || other.type == type)&&(identical(other.verifierId, verifierId) || other.verifierId == verifierId)&&(identical(other.unapplied, unapplied) || other.unapplied == unapplied)&&(identical(other.lastRejection, lastRejection) || other.lastRejection == lastRejection)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomerPayment&&(identical(other.customerPaymentId, customerPaymentId) || other.customerPaymentId == customerPaymentId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.methodCode, methodCode) || other.methodCode == methodCode)&&(identical(other.paymentOptionId, paymentOptionId) || other.paymentOptionId == paymentOptionId)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.date, date) || other.date == date)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.cashSessionId, cashSessionId) || other.cashSessionId == cashSessionId)&&(identical(other.type, type) || other.type == type)&&(identical(other.verifierId, verifierId) || other.verifierId == verifierId)&&(identical(other.unapplied, unapplied) || other.unapplied == unapplied)&&(identical(other.lastRejection, lastRejection) || other.lastRejection == lastRejection)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,customerPaymentId,customerId,customerName,amount,currency,methodCode,paymentOptionId,reference,date,facilityId,cashSessionId,type,verifierId,unapplied,lastRejection,facilityName);
+    return Object.hash(runtimeType,customerPaymentId,serial,customerId,customerName,amount,currency,methodCode,paymentOptionId,reference,date,facilityId,cashSessionId,type,verifierId,unapplied,lastRejection,facilityName);
 }
 
 @override
 String toString() {
-    return 'CustomerPayment(customerPaymentId: $customerPaymentId, customerId: $customerId, customerName: $customerName, amount: $amount, currency: $currency, methodCode: $methodCode, paymentOptionId: $paymentOptionId, reference: $reference, date: $date, facilityId: $facilityId, cashSessionId: $cashSessionId, type: $type, verifierId: $verifierId, unapplied: $unapplied, lastRejection: $lastRejection, facilityName: $facilityName)';
+    return 'CustomerPayment(customerPaymentId: $customerPaymentId, serial: $serial, customerId: $customerId, customerName: $customerName, amount: $amount, currency: $currency, methodCode: $methodCode, paymentOptionId: $paymentOptionId, reference: $reference, date: $date, facilityId: $facilityId, cashSessionId: $cashSessionId, type: $type, verifierId: $verifierId, unapplied: $unapplied, lastRejection: $lastRejection, facilityName: $facilityName)';
 }
 
 
@@ -309,7 +315,7 @@ abstract mixin class _$CustomerPaymentCopyWith<$Res> implements $CustomerPayment
   factory _$CustomerPaymentCopyWith(_CustomerPayment value, $Res Function(_CustomerPayment) _then) = __$CustomerPaymentCopyWithImpl;
 @override @useResult
 $Res call({
- int customerPaymentId, int customerId, String? customerName, String amount, Currency currency, int methodCode, int? paymentOptionId, String? reference, DateTime date, int facilityId, int? cashSessionId, PaymentType type, int? verifierId, String unapplied, PaymentRejection? lastRejection, String? facilityName
+ int customerPaymentId, int serial, int customerId, String? customerName, String amount, Currency currency, int methodCode, int? paymentOptionId, String? reference, DateTime date, int facilityId, int? cashSessionId, PaymentType type, int? verifierId, String unapplied, PaymentRejection? lastRejection, String? facilityName
 });
 
 
@@ -326,9 +332,10 @@ class __$CustomerPaymentCopyWithImpl<$Res>
 
 /// Create a copy of CustomerPayment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? customerPaymentId = null,Object? customerId = null,Object? customerName = freezed,Object? amount = null,Object? currency = null,Object? methodCode = null,Object? paymentOptionId = freezed,Object? reference = freezed,Object? date = null,Object? facilityId = null,Object? cashSessionId = freezed,Object? type = null,Object? verifierId = freezed,Object? unapplied = null,Object? lastRejection = freezed,Object? facilityName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? customerPaymentId = null,Object? serial = null,Object? customerId = null,Object? customerName = freezed,Object? amount = null,Object? currency = null,Object? methodCode = null,Object? paymentOptionId = freezed,Object? reference = freezed,Object? date = null,Object? facilityId = null,Object? cashSessionId = freezed,Object? type = null,Object? verifierId = freezed,Object? unapplied = null,Object? lastRejection = freezed,Object? facilityName = freezed,}) {
   return _then(_CustomerPayment(
 customerPaymentId: null == customerPaymentId ? _self.customerPaymentId : customerPaymentId // ignore: cast_nullable_to_non_nullable
+as int,serial: null == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
 as int,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int,customerName: freezed == customerName ? _self.customerName : customerName // ignore: cast_nullable_to_non_nullable
 as String?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable

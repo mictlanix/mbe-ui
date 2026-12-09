@@ -138,7 +138,7 @@ class PaymentVerificationScreen extends ConsumerWidget {
                         cellBuilder: (context, p) => Row(
                           spacing: 4,
                           children: [
-                            Flexible(child: Text('${p.customerPaymentId}')),
+                            Flexible(child: Text('${p.serial}')),
                             if (p.lastRejection case final rejection?)
                               PaymentRejectedIcon(rejection: rejection),
                           ],
@@ -246,7 +246,7 @@ Future<void> _verify(BuildContext context, CustomerPayment payment) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = AppLocalizations.of(
     context,
-  )!.paymentVerifiedSnack('${payment.customerPaymentId}');
+  )!.paymentVerifiedSnack('${payment.serial}');
   final done = await showVerifyPaymentDialog(context, payment);
   if (done) messenger.showSnackBar(SnackBar(content: Text(message)));
 }
@@ -259,7 +259,7 @@ Future<void> _reject(BuildContext context, CustomerPayment payment) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = AppLocalizations.of(
     context,
-  )!.paymentRejectedSnack('${payment.customerPaymentId}');
+  )!.paymentRejectedSnack('${payment.serial}');
   final done = await showRejectPaymentDialog(context, payment);
   if (done) messenger.showSnackBar(SnackBar(content: Text(message)));
 }

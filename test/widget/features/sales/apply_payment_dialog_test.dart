@@ -22,6 +22,7 @@ import 'payments_list_screen_test.dart';
 
 CustomerPayment _payment({String unapplied = '1500.00'}) => CustomerPayment(
   customerPaymentId: 501,
+  serial: 501,
   customerId: 77,
   amount: '3000.00',
   currency: Currency.mxn,

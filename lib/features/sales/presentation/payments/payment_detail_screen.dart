@@ -184,7 +184,7 @@ class _PaymentBody extends ConsumerWidget {
                   DefaultTextStyle.merge(
                     style: Theme.of(context).textTheme.titleLarge,
                     child: RecordIdText.inherit(
-                      l10n.paymentHeaderTitle(payment.customerPaymentId),
+                      l10n.paymentHeaderTitle(payment.serial),
                     ),
                   ),
                   PaymentVerifiedChip(verified: payment.isVerified),
@@ -418,7 +418,7 @@ Future<void> _verify(BuildContext context, CustomerPayment payment) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = AppLocalizations.of(
     context,
-  )!.paymentVerifiedSnack('${payment.customerPaymentId}');
+  )!.paymentVerifiedSnack('${payment.serial}');
   final done = await showVerifyPaymentDialog(context, payment);
   if (done) messenger.showSnackBar(SnackBar(content: Text(message)));
 }
@@ -429,7 +429,7 @@ Future<void> _reject(BuildContext context, CustomerPayment payment) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = AppLocalizations.of(
     context,
-  )!.paymentRejectedSnack('${payment.customerPaymentId}');
+  )!.paymentRejectedSnack('${payment.serial}');
   final done = await showRejectPaymentDialog(context, payment);
   if (done) messenger.showSnackBar(SnackBar(content: Text(message)));
 }

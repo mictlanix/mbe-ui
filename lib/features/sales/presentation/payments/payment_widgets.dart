@@ -41,7 +41,7 @@ DocumentRef paymentTicketRef(AppLocalizations l10n, CustomerPayment payment) =>
     DocumentRef(
       kind: DocumentKind.customerPaymentTicket,
       recordId: payment.customerPaymentId,
-      title: l10n.documentPaymentTicketTitle(payment.customerPaymentId),
+      title: l10n.documentPaymentTicketTitle(payment.serial),
     );
 
 /// Verified / unverified chip (FR-017). The colour mapping stays here, in the
