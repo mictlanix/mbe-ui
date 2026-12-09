@@ -496,7 +496,9 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           horizontalMargin: _horizontalMargin,
           minWidth: minWidth,
           fixedLeftColumns: frozen,
-          fixedColumnsColor: frozen == 0 ? null : _surface(context),
+          fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
+          fixedCornerColor: frozen == 0 ? null : _frozenCornerColor(context),
+          border: frozen == 0 ? null : _frozenBorder(context),
           source: _source!,
           showCheckboxColumn: false,
           rowsPerPage: pagination.pageSize,
@@ -567,7 +569,9 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           horizontalMargin: _horizontalMargin,
           minWidth: minWidth,
           fixedLeftColumns: frozen,
-          fixedColumnsColor: frozen == 0 ? null : _surface(context),
+          fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
+          fixedCornerColor: frozen == 0 ? null : _frozenCornerColor(context),
+          border: frozen == 0 ? null : _frozenBorder(context),
           rows: [for (final item in rows) _buildRow(item)],
         ),
       ),
@@ -599,12 +603,25 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
         ),
       );
 
-  /// The frozen columns' background: the table card's, so the columns that
-  /// scroll under them don't show through.
-  Color _surface(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow;
-  }
+  /// The frozen columns' background. It is opaque, so the columns that
+  /// scroll under them don't show through, and it is the heading row's
+  /// tint rather than the card's, so the frozen columns read as a band of
+  /// their own while the table scrolls sideways.
+  Color _frozenColor(BuildContext context) =>
+      Theme.of(context).colorScheme.surfaceContainer;
+
+  /// The frozen columns' heading cell: one step darker than the band below
+  /// it and than the scrolling headings beside it.
+  Color _frozenCornerColor(BuildContext context) =>
+      Theme.of(context).colorScheme.surfaceContainerHigh;
+
+  /// A hairline on the right edge of the last frozen column, in the same
+  /// colour and width as the table's dividers. `data_table_2` applies one
+  /// border to both halves, so the scrolling half also gets this line at
+  /// its far right end, where it lies along the card's own edge.
+  TableBorder _frozenBorder(BuildContext context) => TableBorder(
+    right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+  );
 
   /// The vertical space the surrounding `Card` adds: its margin (ours, or
   /// the theme's) plus its shape's border.
