@@ -601,18 +601,27 @@ void main() {
 
       final appBar = tester.widget<AppBar>(find.byType(AppBar));
       expect(appBar.actions ?? const [], isEmpty);
-      expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is ElevatedButton ||
-                w is FilledButton ||
-                w is IconButton ||
-                w is TextButton,
-          ),
+      // The back arrow (#392) is navigation, not an action.
+      final backArrow = find.descendant(
+        of: find.byKey(const Key('record_back_button')),
+        matching: find.byWidgetPredicate((w) => w is IconButton),
+        matchRoot: true,
+      );
+      final appBarButtons = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is ElevatedButton ||
+              w is FilledButton ||
+              w is IconButton ||
+              w is TextButton,
         ),
-        findsNothing,
+      );
+      expect(
+        appBarButtons.evaluate().toSet().difference(
+          backArrow.evaluate().toSet(),
+        ),
+        isEmpty,
       );
       final action = RegExp('verif|rechaz|revert|editar', caseSensitive: false);
       final buttons = find.byWidgetPredicate(

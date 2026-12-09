@@ -4,7 +4,6 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
@@ -40,6 +39,7 @@ import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_det
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_email_dialog.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_request_serial.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The purchase orders list's address. Declared here, with the detail, and
 /// kept here: the list screen, the router and `PurchaseOrderLink` import it.
@@ -65,7 +65,10 @@ class PurchaseOrderDetailScreen extends ConsumerWidget {
     final id = orderId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navPurchaseOrders)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: purchaseOrdersPath),
+          title: Text(l10n.navPurchaseOrders),
+        ),
         body: const _NotFound(),
       );
     }
@@ -73,6 +76,7 @@ class PurchaseOrderDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: purchaseOrdersPath),
         title: Text(
           detail.hasValue
               ? l10n.purchaseOrderTitle('$id')
@@ -97,7 +101,7 @@ class PurchaseOrderDetailScreen extends ConsumerWidget {
 /// Back to the list: pops when something is underneath, otherwise goes to
 /// the list.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(purchaseOrdersPath);
+    backToList(context, purchaseOrdersPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

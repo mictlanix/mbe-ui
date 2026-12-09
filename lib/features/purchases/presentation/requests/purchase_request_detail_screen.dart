@@ -1,7 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -36,6 +35,7 @@ import 'package:mbe_ui/features/purchases/presentation/requests/request_minimum_
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One purchase request (spec 079 contracts/ui-contract.md "Solicitud
 /// detail"): the header facts, the minimum-quantity band, the lines and the
@@ -57,7 +57,10 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
     final id = requestId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navPurchaseRequests)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: purchaseRequestsPath),
+          title: Text(l10n.navPurchaseRequests),
+        ),
         body: const _NotFound(),
       );
     }
@@ -66,6 +69,7 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: purchaseRequestsPath),
         // FR-005: a request never submitted has no folio yet.
         title: Text(
           request == null
@@ -92,7 +96,7 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(purchaseRequestsPath);
+    backToList(context, purchaseRequestsPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

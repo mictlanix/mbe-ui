@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -23,6 +22,7 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_ac
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/statement_email.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One customer's account (spec 083 US2, contracts/ui-contract.md "Account"):
 /// the customer's figures, their open orders and the payments that can be
@@ -44,7 +44,10 @@ class ReceivableAccountScreen extends ConsumerWidget {
     final id = customerId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.receivablesMenuTitle)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: receivablesPath),
+          title: Text(l10n.receivablesMenuTitle),
+        ),
         body: const _NotFound(),
       );
     }
@@ -52,6 +55,7 @@ class ReceivableAccountScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: receivablesPath),
         title: Text(account.value?.summary.name ?? l10n.receivablesMenuTitle),
       ),
       body: account.when(
@@ -73,8 +77,7 @@ class ReceivableAccountScreen extends ConsumerWidget {
 
 /// Back to the summary: pops when something is underneath, otherwise goes to
 /// it.
-void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(receivablesPath);
+void _backToList(BuildContext context) => backToList(context, receivablesPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

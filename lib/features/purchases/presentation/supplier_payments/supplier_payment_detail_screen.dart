@@ -31,6 +31,7 @@ import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplie
 import 'package:mbe_ui/features/sales/presentation/payment/reversal_reason_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_widgets.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One supplier payment (spec 082 contracts/ui-contract.md "Screen"): the
 /// amounts and status, the facts and the applications. Gated by SupplierPayment
@@ -52,7 +53,10 @@ class SupplierPaymentDetailScreen extends ConsumerWidget {
     final id = paymentId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navSupplierPayments)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: supplierPaymentsPath),
+          title: Text(l10n.navSupplierPayments),
+        ),
         body: const _NotFound(),
       );
     }
@@ -60,6 +64,7 @@ class SupplierPaymentDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: supplierPaymentsPath),
         title: Text(
           detail.hasValue
               ? l10n.supplierPaymentTitle('$id')
@@ -84,7 +89,7 @@ class SupplierPaymentDetailScreen extends ConsumerWidget {
 /// Back to the list: pops when something is underneath, otherwise goes to the
 /// list.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(supplierPaymentsPath);
+    backToList(context, supplierPaymentsPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

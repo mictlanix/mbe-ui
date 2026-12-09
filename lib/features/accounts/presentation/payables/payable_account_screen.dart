@@ -27,6 +27,7 @@ import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_det
     show purchaseOrdersPath;
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/localize_supplier_payment_problem.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One supplier's account (spec 084 US2, contracts/ui-contract.md "Account"):
 /// the supplier's figures, their open purchase orders and the payments with
@@ -50,7 +51,10 @@ class PayableAccountScreen extends ConsumerWidget {
     final id = supplierId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.payablesMenuTitle)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: payablesPath),
+          title: Text(l10n.payablesMenuTitle),
+        ),
         body: const _NotFound(),
       );
     }
@@ -58,6 +62,7 @@ class PayableAccountScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: payablesPath),
         title: Text(account.value?.summary.name ?? l10n.payablesMenuTitle),
       ),
       body: account.when(
@@ -79,8 +84,7 @@ class PayableAccountScreen extends ConsumerWidget {
 
 /// Back to the summary: pops when something is underneath, otherwise goes to
 /// it.
-void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(payablesPath);
+void _backToList(BuildContext context) => backToList(context, payablesPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/sales/presentation/orders/sales_orders_list_cont
 import 'package:mbe_ui/features/sales/presentation/sale_editor.dart';
 import 'package:mbe_ui/features/sales/presentation/sales_order_write_scope.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The back-office order workspace (spec 039 contracts/order-workspace.md):
 /// a two-step host — Venta, Entrega — reached at `/sales/orders/new` and
@@ -242,8 +243,7 @@ class _OrderWorkspaceBodyState extends ConsumerState<_OrderWorkspaceBody> {
           key: const Key('sales_order_workspace_back'),
           icon: const Icon(Icons.arrow_back),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/sales/orders'),
+          onPressed: () => backToList(context, '/sales/orders'),
         ),
         // Mirrors `PosWorkspaceScreen`'s own title row exactly: the current
         // step named plainly on the left, the step indicator pushed to the
@@ -552,7 +552,7 @@ class _StepHost extends ConsumerWidget {
               // app bar's back button leaves.
               onClose: () {
                 ref.invalidate(salesOrdersListControllerProvider);
-                context.canPop() ? context.pop() : context.go('/sales/orders');
+                backToList(context, '/sales/orders');
               },
               secondaryAction: cancelButton,
             ),

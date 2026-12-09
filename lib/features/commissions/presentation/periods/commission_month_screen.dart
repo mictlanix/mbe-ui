@@ -33,6 +33,8 @@ import 'package:mbe_ui/features/commissions/presentation/periods/commission_peri
 import 'package:mbe_ui/features/commissions/presentation/periods/period_dialogs.dart';
 import 'package:mbe_ui/features/commissions/presentation/shared/commission_lookups.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 
 /// `/commissions/:year/:month[?agent=ID]`: one month's path, with the chosen
 /// agent when there is one. Gated by SystemObject 112
@@ -186,6 +188,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
     return Scaffold(
       // No app bar actions (constitution §VI).
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: commissionsPath),
         title: Text(
           l10n.commissionMonthTitle(
             fmt.display.monthYear(_month.year, _month.month, capitalize: true),

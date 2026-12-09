@@ -36,6 +36,7 @@ import 'package:mbe_ui/features/sales/presentation/payments/payment_widgets.dart
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/reverse_application_flow.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// "Ver pago": one payment and what was done with it (spec 054 US2).
 ///
@@ -64,7 +65,10 @@ class PaymentDetailScreen extends ConsumerWidget {
     final id = paymentId;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentViewTitle)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: paymentsPath),
+        title: Text(l10n.paymentViewTitle),
+      ),
       body: id == null
           ? const _NotFound(paymentId: null)
           : ref

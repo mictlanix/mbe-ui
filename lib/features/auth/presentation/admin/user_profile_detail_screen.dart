@@ -9,6 +9,7 @@ import 'package:mbe_ui/features/auth/presentation/admin/user_profiles_controller
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / edit screen for a single user profile (024-user-profiles
 /// FR-005–FR-008, contracts/user-profile-screens.md §2). [profileId] is null
@@ -66,7 +67,10 @@ class _UserProfileDetailScreenState
 
     if (formState.loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/user-profiles'),
+          title: Text(title),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -86,7 +90,10 @@ class _UserProfileDetailScreenState
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/user-profiles'),
+        title: Text(title),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(

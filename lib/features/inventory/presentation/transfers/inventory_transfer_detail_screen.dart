@@ -2,7 +2,6 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -33,6 +32,7 @@ import 'package:mbe_ui/features/inventory/presentation/transfers/transfer_dialog
 import 'package:mbe_ui/features/inventory/presentation/transfers/transfer_header_dialog.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One warehouse transfer (spec 068 contracts/ui-contract.md "Detail screen"):
 /// the header facts, the lines and the action area.
@@ -53,7 +53,10 @@ class InventoryTransferDetailScreen extends ConsumerWidget {
     final id = transferId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navInventoryTransfers)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: inventoryTransfersPath),
+          title: Text(l10n.navInventoryTransfers),
+        ),
         body: const _NotFound(),
       );
     }
@@ -62,6 +65,7 @@ class InventoryTransferDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: inventoryTransfersPath),
         // A draft has no folio yet.
         title: Text(
           transfer == null
@@ -92,7 +96,7 @@ class InventoryTransferDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(inventoryTransfersPath);
+    backToList(context, inventoryTransfersPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

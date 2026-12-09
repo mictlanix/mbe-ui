@@ -2,7 +2,6 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
@@ -33,6 +32,7 @@ import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_faci
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_notes_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/voucher_session_banner.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Whether the Expenses catalog has no entry, for Agregar gasto's disabled
 /// reason (spec 081 edge case). One row is enough to know. A failed read
@@ -69,7 +69,10 @@ class ExpenseVoucherDetailScreen extends ConsumerWidget {
     final id = voucherId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navExpenseVouchers)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: expenseVouchersPath),
+          title: Text(l10n.navExpenseVouchers),
+        ),
         body: const _NotFound(),
       );
     }
@@ -77,6 +80,7 @@ class ExpenseVoucherDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: expenseVouchersPath),
         title: Text(
           detail.hasValue
               ? l10n.expenseVoucherTitle('$id')
@@ -105,7 +109,7 @@ bool _isNotFound(Object error) =>
 /// Back to the list: pops when something is underneath, otherwise goes to
 /// the list.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(expenseVouchersPath);
+    backToList(context, expenseVouchersPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

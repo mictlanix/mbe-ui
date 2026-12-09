@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 import 'package:mbe_ui/core/widgets/app_side_sheet.dart';
 import 'package:mbe_ui/features/catalog/presentation/supplier_form.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / view / edit screen for a single supplier (spec 050; constitution
 /// §VI v1.14.0 moved Suppliers from the side panel to a full detail screen,
@@ -64,7 +65,10 @@ class _SupplierDetailScreenState extends ConsumerState<SupplierDetailScreen> {
         if (!didPop) _leave();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/suppliers'),
+          title: Text(title),
+        ),
         body: SingleChildScrollView(
           padding: EdgeInsets.all(Theme.of(context).spacing.lg),
           child: SupplierForm(

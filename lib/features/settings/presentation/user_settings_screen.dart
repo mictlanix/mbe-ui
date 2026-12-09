@@ -5,6 +5,7 @@ import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/settings/user_display_preferences_controller.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The signed-in user's display-preferences screen (spec 027 US3,
 /// FR-016–FR-024): appearance, text size, language. Reachable from the user
@@ -26,7 +27,10 @@ class UserSettingsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/'),
+        title: Text(l10n.settingsTitle),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ResponsiveFormGrid(

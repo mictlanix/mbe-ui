@@ -27,6 +27,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / view / edit screen for a single product (FR-003..FR-009,
 /// FR-013, FR-014, FR-015). [productId] is `null` in create mode.
@@ -84,7 +85,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     if (formState.loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/products'),
+          title: Text(title),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -118,7 +122,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/products'),
+        title: Text(title),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ResponsiveFormGrid(
