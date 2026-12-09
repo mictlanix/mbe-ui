@@ -575,12 +575,16 @@ class _LinesSectionState extends ConsumerState<_LinesSection> {
     final fmt = ref.watch(formattersProvider);
     final count = widget.count;
 
-    if (count.lines.isEmpty && count.isDraft) {
+    // A draft says how to add lines; past draft there is nothing to add, so
+    // a plain note stands in for a header-only table (#376).
+    if (count.lines.isEmpty) {
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: spacing.lg),
           child: Text(
-            l10n.inventoryCountDraftEmpty,
+            count.isDraft
+                ? l10n.inventoryCountDraftEmpty
+                : l10n.inventoryDocumentNoLines,
             key: const Key('inventory_count_lines_empty'),
             textAlign: TextAlign.center,
           ),

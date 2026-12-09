@@ -5028,6 +5028,8 @@
   "@inventoryTransferLineColOutstanding": {"description": "spec 069: lines table column of a dispatched transfer"},
   "inventoryTransferLinesEmpty": "Add the products to be transferred.",
   "@inventoryTransferLinesEmpty": {"description": "spec 069: empty draft lines"},
+  "inventoryDocumentNoLines": "No lines.",
+  "@inventoryDocumentNoLines": {"description": "#376: read-only inventory document (receipt, issue, transfer, count) past draft that has no lines"},
   "inventoryTransferEditHeader": "Edit header",
   "@inventoryTransferEditHeader": {"description": "spec 069: detail action"},
   "inventoryTransferAddProduct": "Add product",

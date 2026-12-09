@@ -531,12 +531,16 @@ class _LinesSection extends ConsumerWidget {
       spacing: spacing.sm,
       children: [
         Text(l10n.inventoryIssueLinesTitle, style: theme.textTheme.titleMedium),
-        if (lines.isEmpty && issue.isDraft)
+        // A draft says how to add lines; past draft there is nothing to
+        // add, so a plain note stands in for a header-only table (#376).
+        if (lines.isEmpty)
           Center(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: spacing.lg),
               child: Text(
-                l10n.inventoryIssueLinesEmpty,
+                issue.isDraft
+                    ? l10n.inventoryIssueLinesEmpty
+                    : l10n.inventoryDocumentNoLines,
                 key: const Key('inventory_issue_lines_empty'),
               ),
             ),

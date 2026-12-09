@@ -584,12 +584,16 @@ class _LinesSection extends ConsumerWidget {
           l10n.inventoryReceiptLinesTitle,
           style: theme.textTheme.titleMedium,
         ),
-        if (lines.isEmpty && receipt.isDraft)
+        // A draft says how to add lines; past draft there is nothing to
+        // add, so a plain note stands in for a header-only table (#376).
+        if (lines.isEmpty)
           Center(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: spacing.lg),
               child: Text(
-                l10n.inventoryReceiptLinesEmpty,
+                receipt.isDraft
+                    ? l10n.inventoryReceiptLinesEmpty
+                    : l10n.inventoryDocumentNoLines,
                 key: const Key('inventory_receipt_lines_empty'),
               ),
             ),
