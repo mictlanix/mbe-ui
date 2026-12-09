@@ -469,8 +469,30 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
               ),
             ],
           ),
-          for (final line in _stop.lines)
-            _lineRow(context, line, compact: compact),
+          // One outlined box, a divider between lines, so each product's
+          // quantity and reason read as its own (#381).
+          DecoratedBox(
+            key: const Key('itinerary_close_lines'),
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+              borderRadius: theme.shapes.smRadius,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, line) in _stop.lines.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: spacing.md,
+                      vertical: spacing.sm,
+                    ),
+                    child: _lineRow(context, line, compact: compact),
+                  ),
+                ],
+              ],
+            ),
+          ),
           const Divider(),
           Text(
             l10n.itineraryCloseProofSection,
