@@ -147,7 +147,7 @@ class PaymentFacts extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.sm,
       children: [
-        fact(l10n.paymentsColumnFolio, Text('${payment.customerPaymentId}')),
+        fact(l10n.paymentsColumnFolio, Text('${payment.serial}')),
         fact(
           l10n.paymentsColumnCustomer,
           PaymentCustomerName(

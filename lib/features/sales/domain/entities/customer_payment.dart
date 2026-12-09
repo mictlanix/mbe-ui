@@ -19,6 +19,10 @@ abstract class CustomerPayment with _$CustomerPayment {
 
   const factory CustomerPayment({
     required int customerPaymentId,
+
+    /// The payment's folio, the number on its ticket (mbe-api's `serial`).
+    /// Shown wherever a payment is named; routes and calls keep the id (#374).
+    required int serial,
     required int customerId,
 
     /// The customer's name as the server joins it onto the payment, so no
@@ -52,6 +56,7 @@ abstract class CustomerPayment with _$CustomerPayment {
   factory CustomerPayment.fromResponse(api.CustomerPaymentResponse r) =>
       CustomerPayment(
         customerPaymentId: r.customerPaymentId,
+        serial: r.serial,
         customerId: r.customer,
         customerName: _nonBlank(r.customerDisplayName),
         amount: r.amount,

@@ -45,6 +45,7 @@ class _CountingOrder extends OrderEditorController {
 
 CustomerPayment _payment() => CustomerPayment(
   customerPaymentId: 501,
+  serial: 501,
   customerId: 77,
   amount: '3000.00',
   currency: Currency.mxn,

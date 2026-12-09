@@ -22,6 +22,7 @@ import 'payments_list_screen_test.dart';
 
 CustomerPayment _payment() => CustomerPayment(
   customerPaymentId: 9128,
+  serial: 9128,
   customerId: 77,
   customerName: 'Constructora Gil',
   amount: '12000.00',

@@ -46,6 +46,12 @@ api.ApplicationResponse _application({bool cancelled = false}) =>
     })!;
 
 void main() {
+  test('carries the serial apart from the id (#374)', () {
+    final p = CustomerPayment.fromResponse(_payment());
+    expect(p.customerPaymentId, 18342);
+    expect(p.serial, 4521);
+  });
+
   group('CustomerPayment.customerName (spec 055 R2)', () {
     test('carries the name the server joined onto the payment', () {
       final p = CustomerPayment.fromResponse(

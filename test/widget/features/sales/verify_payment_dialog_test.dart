@@ -22,6 +22,7 @@ import 'payments_list_screen_test.dart';
 
 CustomerPayment _payment({String? reference = 'SPEI 88213'}) => CustomerPayment(
   customerPaymentId: 9131,
+  serial: 9131,
   customerId: 77,
   customerName: 'Ferretería López',
   amount: '4250.00',

@@ -43,6 +43,7 @@ class _CountingList extends PaymentsListController {
 
 CustomerPayment _payment({int? verifier}) => CustomerPayment(
   customerPaymentId: 501,
+  serial: 501,
   customerId: 77,
   amount: '4250.00',
   currency: Currency.mxn,

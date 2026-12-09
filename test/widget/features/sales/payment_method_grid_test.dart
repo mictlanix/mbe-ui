@@ -610,6 +610,7 @@ void main() {
       when(() => paymentRepository.get(customerPaymentId: 500)).thenAnswer(
         (_) async => CustomerPayment(
           customerPaymentId: 500,
+          serial: 500,
           customerId: walkIn,
           amount: '200.00',
           currency: Currency.mxn,

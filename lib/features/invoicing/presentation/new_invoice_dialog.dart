@@ -168,7 +168,7 @@ class _NewInvoiceDialogState extends ConsumerState<_NewInvoiceDialog> {
           if (payment != null) ...[
             Text(
               l10n.fiscalDocumentIssueReceiptPaymentSummary(
-                payment.customerPaymentId,
+                payment.serial,
                 payment.customerName ?? '#${payment.customerId}',
                 paymentAmountLabel(fmt, payment.amount, payment.currency),
                 fmt.display.date(payment.date),

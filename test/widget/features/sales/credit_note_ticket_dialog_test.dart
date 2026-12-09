@@ -43,6 +43,7 @@ void main() {
   CustomerPayment ticket({int customer = walkIn, String? name}) =>
       CustomerPayment(
         customerPaymentId: 500,
+        serial: 500,
         customerId: customer,
         customerName: name,
         amount: '200.00',

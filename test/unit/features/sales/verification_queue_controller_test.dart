@@ -16,6 +16,7 @@ class MockCustomerPaymentRepository extends Mock
 
 CustomerPayment _payment(int id) => CustomerPayment(
   customerPaymentId: id,
+  serial: id,
   customerId: 7,
   amount: '100.00',
   currency: Currency.mxn,

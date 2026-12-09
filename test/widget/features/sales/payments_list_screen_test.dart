@@ -89,6 +89,7 @@ User paymentsUser({
 
 CustomerPayment testPayment({
   int id = 501,
+  int? serial,
   int customerId = 7,
   String? customerName,
   String amount = '1250.00',
@@ -101,6 +102,7 @@ CustomerPayment testPayment({
   String unapplied = '0.00',
 }) => CustomerPayment(
   customerPaymentId: id,
+  serial: serial ?? id,
   customerId: customerId,
   customerName: customerName,
   amount: amount,
@@ -339,6 +341,17 @@ void main() {
       expect(find.text(l10n.paymentTypeCreditPayment), findsOneWidget);
       expect(find.text(r'$250.00 MXN'), findsOneWidget);
       expect(find.byKey(const Key('payment_icon_verified')), findsOneWidget);
+    });
+
+    testWidgets('Folio shows the payment\'s serial, not its id (#374)', (
+      tester,
+    ) async {
+      stubPayments(mocks.payments, [testPayment(id: 300917, serial: 18743)]);
+
+      await pumpPayments(tester, mocks);
+
+      expect(find.text('18743'), findsOneWidget);
+      expect(find.text('300917'), findsNothing);
     });
 
     testWidgets('an unverified payment shows the greyed unverified icon', (
