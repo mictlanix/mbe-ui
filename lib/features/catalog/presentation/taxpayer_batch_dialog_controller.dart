@@ -10,6 +10,7 @@ import 'package:mbe_ui/features/catalog/data/taxpayer_batch_repository_impl.dart
 import 'package:mbe_ui/features/catalog/domain/entities/fiscal_document_kind.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_batch.dart';
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_batches_controller.dart';
+import 'package:mbe_ui/features/catalog/presentation/taxpayer_issuers_list_controller.dart';
 
 part 'taxpayer_batch_dialog_controller.freezed.dart';
 part 'taxpayer_batch_dialog_controller.g.dart';
@@ -332,6 +333,9 @@ class TaxpayerBatchDialogController extends _$TaxpayerBatchDialogController {
     }
     if (code == api.ErrorCode.resourcePeriodNotFound &&
         resource == 'taxpayer_issuer') {
+      // The dialog sends the user back to the issuer list: reload it, or the
+      // cached page would still show the deleted issuer (#375).
+      ref.invalidate(taxpayerIssuersListControllerProvider);
       state = state.copyWith(submitting: false, issuerGone: true);
       return;
     }
