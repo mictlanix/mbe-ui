@@ -206,12 +206,19 @@ class MockCustomerPaymentRepository extends Mock
 /// round-trip, resolving directly to a fixed [AuthState] — this test only
 /// exercises `_redirect`'s access-control branch, not session restoration.
 class _FixedAuthNotifier extends AuthNotifier {
-  _FixedAuthNotifier(this._state);
+  _FixedAuthNotifier(this._state, {this.delay = Duration.zero});
 
   final AuthState _state;
 
+  /// How long the stored session takes to restore, as `GET /auth/me` does on
+  /// a reload.
+  final Duration delay;
+
   @override
-  Future<AuthState> build() async => _state;
+  Future<AuthState> build() async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return _state;
+  }
 }
 
 const _mustChangeUser = User(
@@ -704,6 +711,7 @@ void main() {
     String location, {
     bool multiCurrency = true,
     List<Override> extraOverrides = const [],
+    Duration authDelay = Duration.zero,
   }) async {
     final productRepository = MockProductRepository();
     when(
@@ -1208,6 +1216,7 @@ void main() {
             user == null
                 ? const AuthState.unauthenticated()
                 : AuthState.authenticated(token: 't', user: user),
+            delay: authDelay,
           ),
         ),
         // Destination screens for the "allowed" cases (/products, /users,
@@ -1297,6 +1306,22 @@ void main() {
 
     return GoRouterTestHandle(router);
   }
+
+  testWidgets('a record address reached while the session is still '
+      'restoring stays put once it resolves (#370)', (tester) async {
+    // A reload or a pasted link: the address arrives before GET /auth/me
+    // answers. The redirect then runs inside the session's own change
+    // notification, and must judge access by that new session.
+    final handle = await pumpAt(
+      tester,
+      _administratorUser,
+      '/sales/delivery-itineraries/4925',
+      authDelay: const Duration(milliseconds: 300),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(handle.router.state.uri.path, '/sales/delivery-itineraries/4925');
+  });
 
   group('/auth/password-required (spec 048 US5)', () {
     testWidgets('a flagged user is sent there from /', (tester) async {
