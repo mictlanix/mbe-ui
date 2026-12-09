@@ -520,7 +520,12 @@ class _KardexFiltersPanel extends ConsumerWidget {
           CatalogEntityPicker<ProductListItem>(
             key: const Key('kardex_product_filter'),
             label: l10n.inventoryKardexFilterProduct,
-            displayStringForOption: (p) => '${p.code} ${p.name}',
+            // Suggestions as in the other product pickers: photo, name, and
+            // the code on a second line (#343). The chosen product still
+            // reads "{code} {name}", from [initialDisplayText].
+            displayStringForOption: (p) => p.name,
+            optionImageUrl: (p) => p.photo,
+            optionSubtitle: (p) => p.code,
             // Stockable, active or not, so a discontinued product's history
             // can still be read (research R12).
             optionsBuilder: (search) async =>

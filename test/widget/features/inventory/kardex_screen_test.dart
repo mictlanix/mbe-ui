@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/access/privilege.dart';
+import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/repositories/product_repository.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
@@ -208,6 +212,59 @@ void main() {
           to: defaults.to,
         ),
       );
+    });
+
+    testWidgets('product suggestions show the name with the code below it '
+        '(#343)', (tester) async {
+      when(
+        () => h.products.list(
+          search: any(named: 'search'),
+          status: any(named: 'status'),
+          stockable: any(named: 'stockable'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async => const ProductListResult(
+          items: [
+            ProductListItem(
+              productId: 7,
+              code: 'A-100',
+              name: 'Tornillo 1/4 caja',
+              unitOfMeasurementCode: 'H87',
+              unitOfMeasurementName: 'Pieza',
+              taxRate: '0.16',
+              status: EntityStatus.active,
+            ),
+          ],
+          total: 1,
+        ),
+      );
+      h.serveKardex(aKardex());
+      final router = await h.pumpKardex(tester, location: '/inventory/kardex');
+      await openFilters(tester);
+
+      await tester.enterText(
+        find.descendant(
+          of: key('kardex_product_filter'),
+          matching: find.byType(TextField),
+        ),
+        'torn',
+      );
+      await tester.pumpAndSettle();
+
+      final tile = find.ancestor(
+        of: find.text('Tornillo 1/4 caja').last,
+        matching: find.byType(ListTile),
+      );
+      expect(
+        find.descendant(of: tile, matching: find.text('A-100')),
+        findsOneWidget,
+      );
+      expect(find.text('A-100 Tornillo 1/4 caja'), findsNothing);
+
+      await tester.tap(find.text('Tornillo 1/4 caja').last);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.queryParameters['product'], '7');
     });
 
     testWidgets('the Producto facet is absent without Products read', (
