@@ -4,7 +4,6 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -37,6 +36,7 @@ import 'package:mbe_ui/features/inventory/presentation/counts/inventory_count_st
 import 'package:mbe_ui/features/inventory/presentation/counts/inventory_counts_list_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One physical count (spec 070 contracts/ui-contract.md "Detail screen"):
 /// the header facts, the lines and the action area.
@@ -58,7 +58,10 @@ class InventoryCountDetailScreen extends ConsumerWidget {
     final id = countId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navInventoryCounts)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: inventoryCountsPath),
+          title: Text(l10n.navInventoryCounts),
+        ),
         body: const _NotFound(),
       );
     }
@@ -67,6 +70,7 @@ class InventoryCountDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: inventoryCountsPath),
         // Only a completed count has a folio; a cancelled one never got
         // one and is titled by its id, without "Borrador" (FR-004a, #334).
         title: Text(
@@ -96,7 +100,7 @@ class InventoryCountDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(inventoryCountsPath);
+    backToList(context, inventoryCountsPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

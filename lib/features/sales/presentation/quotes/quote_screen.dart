@@ -16,6 +16,7 @@ import 'package:mbe_ui/features/sales/presentation/quotes/sales_quotes_list_cont
 import 'package:mbe_ui/features/sales/presentation/sale_editor.dart';
 import 'package:mbe_ui/features/sales/presentation/sales_quote_write_scope.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The quote screen (spec 040): **one** step — unlike the register's Venta/
 /// Cobro/Entrega or the order workspace's Venta/Entrega, a quote has no
@@ -291,8 +292,7 @@ class _QuoteScreenBodyState extends ConsumerState<_QuoteScreenBody> {
           key: const Key('sales_quote_screen_back'),
           icon: const Icon(Icons.arrow_back),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/sales/quotes'),
+          onPressed: () => backToList(context, '/sales/quotes'),
         ),
         title: Text(l10n.salesQuotesMenuTitle),
       ),

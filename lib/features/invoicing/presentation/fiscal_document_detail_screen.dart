@@ -57,6 +57,7 @@ import 'package:mbe_ui/features/invoicing/presentation/invoice_totals.dart';
 import 'package:mbe_ui/features/invoicing/presentation/paid_invoice_dialogs.dart';
 import 'package:mbe_ui/features/invoicing/presentation/receipt_sections.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One fiscal document (spec 066 contracts C5): a status banner, the header
 /// facts, the lines, the related documents, the totals and the action area.
@@ -78,7 +79,10 @@ class FiscalDocumentDetailScreen extends ConsumerWidget {
     final id = fiscalDocumentId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navFiscalDocuments)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: fiscalDocumentsPath),
+          title: Text(l10n.navFiscalDocuments),
+        ),
         body: const _NotFound(),
       );
     }
@@ -87,6 +91,7 @@ class FiscalDocumentDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: fiscalDocumentsPath),
         title: Text(
           document == null ? l10n.navFiscalDocuments : _title(l10n, document),
         ),
@@ -124,7 +129,7 @@ String _title(AppLocalizations l10n, FiscalDocument d) {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(fiscalDocumentsPath);
+    backToList(context, fiscalDocumentsPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

@@ -29,6 +29,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / edit screen for a single user account (FR-012/FR-013/FR-014).
 /// [userId] is null in create mode; non-null in edit mode.
@@ -97,7 +98,10 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
 
     if (formState.loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/users'),
+          title: Text(title),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -117,7 +121,10 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/users'),
+        title: Text(title),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(

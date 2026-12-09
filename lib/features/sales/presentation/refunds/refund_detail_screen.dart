@@ -37,6 +37,7 @@ import 'package:mbe_ui/features/sales/presentation/refunds/refund_line_block.dar
 import 'package:mbe_ui/features/sales/presentation/refunds/refunds_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/widgets/quantity_stepper.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One customer refund: a draft being filled in, or a confirmed or cancelled
 /// one read-only (spec 057 contracts C5).
@@ -57,7 +58,10 @@ class RefundDetailScreen extends ConsumerWidget {
     final id = refundId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.refundDetailTitle)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: refundsPath),
+          title: Text(l10n.refundDetailTitle),
+        ),
         body: const _NotFound(refundId: null),
       );
     }
@@ -66,6 +70,7 @@ class RefundDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: refundsPath),
         title: serial == null
             ? Text(l10n.refundDetailTitle)
             : RecordIdText.inherit(l10n.refundDetailTitleWithNumber(serial)),
@@ -107,8 +112,7 @@ class _NotFound extends StatelessWidget {
             ),
           ),
           OutlinedButton(
-            onPressed: () =>
-                context.canPop() ? context.pop() : context.go(refundsPath),
+            onPressed: () => backToList(context, refundsPath),
             child: Text(l10n.backButton),
           ),
         ],

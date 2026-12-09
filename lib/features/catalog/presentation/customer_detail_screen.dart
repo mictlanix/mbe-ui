@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 import 'package:mbe_ui/core/widgets/app_side_sheet.dart';
 import 'package:mbe_ui/features/catalog/presentation/customer_form.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / view / edit screen for a single customer (046-catalog-improvements;
 /// constitution §VI v1.13.3 moved Customers from the side panel to a full
@@ -64,7 +65,10 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
         if (!didPop) _leave();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/customers'),
+          title: Text(title),
+        ),
         body: SingleChildScrollView(
           padding: EdgeInsets.all(Theme.of(context).spacing.lg),
           child: CustomerForm(

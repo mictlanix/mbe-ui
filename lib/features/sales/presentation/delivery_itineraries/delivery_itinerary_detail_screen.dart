@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -26,6 +25,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/itinerar
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/itinerary_status_chip.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/itinerary_stop_card.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One trip on its own screen (spec 075 ui-contract "Trip screen"), gated by
 /// Delivery Itineraries (SystemObject 87) read.
@@ -48,7 +48,10 @@ class DeliveryItineraryDetailScreen extends ConsumerWidget {
     final id = itineraryId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navDeliveryItineraries)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: deliveryItinerariesPath),
+          title: Text(l10n.navDeliveryItineraries),
+        ),
         body: const _NotFound(error: AppError.notFound()),
       );
     }
@@ -56,6 +59,7 @@ class DeliveryItineraryDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: deliveryItinerariesPath),
         title: Text(
           detail.value == null
               ? l10n.navDeliveryItineraries
@@ -83,7 +87,7 @@ class DeliveryItineraryDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(deliveryItinerariesPath);
+    backToList(context, deliveryItinerariesPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound({required this.error});

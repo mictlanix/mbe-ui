@@ -36,6 +36,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/header_dialog
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/pickup_dialog.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One delivery order (spec 061 contracts C4): header facts, the detail
 /// band, the rejection banner, the lines, the proof of delivery, the history
@@ -62,7 +63,10 @@ class DeliveryOrderDetailScreen extends ConsumerWidget {
     final id = deliveryOrderId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navDeliveryOrders)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: deliveryOrdersPath),
+          title: Text(l10n.navDeliveryOrders),
+        ),
         body: const _NotFound(),
       );
     }
@@ -71,6 +75,7 @@ class DeliveryOrderDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: deliveryOrdersPath),
         title: Text(
           order == null
               ? l10n.navDeliveryOrders
@@ -96,7 +101,7 @@ class DeliveryOrderDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(deliveryOrdersPath);
+    backToList(context, deliveryOrdersPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

@@ -21,6 +21,7 @@ import 'package:mbe_ui/features/sales/presentation/close_session_form_controller
 import 'package:mbe_ui/features/sales/presentation/widgets/cash_session_status_chip.dart';
 import 'package:mbe_ui/features/sales/presentation/widgets/denomination_count_table.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The session summary + count/close screen (contracts/cash-session-screens.md
 /// §2). No `forceReadOnly` param, unlike every other detail route — a
@@ -39,7 +40,10 @@ class CashSessionDetailScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.cashSessionViewTitle)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/sales/cash-sessions'),
+        title: Text(l10n.cashSessionViewTitle),
+      ),
       body: sessionAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(

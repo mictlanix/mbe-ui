@@ -32,6 +32,7 @@ import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dar
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_warehouse_options.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 
@@ -186,7 +187,10 @@ class _KardexScreenState extends ConsumerState<KardexScreen> {
     if (!widget.pushed) return content;
     // Read-only: no app bar actions (constitution §VI).
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navInventoryKardex)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: kardexPath),
+        title: Text(l10n.navInventoryKardex),
+      ),
       body: content,
     );
   }

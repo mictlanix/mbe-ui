@@ -19,6 +19,7 @@ import 'package:mbe_ui/features/catalog/presentation/taxpayer_batches_section.da
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_certificates_section.dart';
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_issuer_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / view / edit screen for a single taxpayer issuer ("Razón
 /// Social"; FR-011, FR-012, FR-015, FR-016, US2). [rfc] is `null` in create
@@ -84,7 +85,10 @@ class _TaxpayerIssuerDetailScreenState
 
     if (formState.loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/taxpayer-issuers'),
+          title: Text(title),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -111,7 +115,10 @@ class _TaxpayerIssuerDetailScreenState
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/taxpayer-issuers'),
+        title: Text(title),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(

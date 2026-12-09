@@ -35,6 +35,7 @@ import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cel
 import 'package:mbe_ui/features/inventory/presentation/receipts/receipt_warnings.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_link.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One warehouse receipt (spec 067 contracts/ui-contract.md "Detail
 /// screen"): the header facts, the lines and the action area.
@@ -55,7 +56,10 @@ class InventoryReceiptDetailScreen extends ConsumerWidget {
     final id = receiptId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navInventoryReceipts)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: inventoryReceiptsPath),
+          title: Text(l10n.navInventoryReceipts),
+        ),
         body: const _NotFound(),
       );
     }
@@ -64,6 +68,7 @@ class InventoryReceiptDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: inventoryReceiptsPath),
         // FR-004a: a draft has no folio yet.
         title: Text(
           receipt == null
@@ -94,7 +99,7 @@ class InventoryReceiptDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(inventoryReceiptsPath);
+    backToList(context, inventoryReceiptsPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();

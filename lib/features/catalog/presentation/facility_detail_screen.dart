@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/catalog/presentation/address_inline_create.dart'
 import 'package:mbe_ui/features/catalog/presentation/facility_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/design/design_theme_extensions.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// Create / view / edit screen for a single facility (FR-028 – FR-035, US4).
 /// [facilityId] is `null` in create mode.
@@ -102,7 +103,10 @@ class _FacilityDetailScreenState extends ConsumerState<FacilityDetailScreen> {
 
     if (formState.loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: '/facilities'),
+          title: Text(title),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -132,7 +136,10 @@ class _FacilityDetailScreenState extends ConsumerState<FacilityDetailScreen> {
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/facilities'),
+        title: Text(title),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ResponsiveFormGrid(

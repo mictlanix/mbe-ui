@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/pricing/presentation/pricing_controller.dart';
 import 'package:mbe_ui/features/pricing/presentation/product_price_row.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The standalone per-product pricing screen (spec 011 US2, FR-007..FR-013):
 /// see and edit one product's price on every price list. Reached only from
@@ -88,6 +89,7 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: '/products'),
         title: Text(state.productDisplayText ?? l10n.pricingMenuTitle),
       ),
       body: body,

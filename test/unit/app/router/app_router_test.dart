@@ -2446,6 +2446,45 @@ void main() {
       expect(find.byKey(const Key('stock_filter_button')), findsOneWidget);
     });
 
+    testWidgets(
+      'a record page opened directly shows a back arrow that goes to its list (#392)',
+      (tester) async {
+        final stock = MockStockRepository();
+        when(
+          () => stock.product(7),
+        ).thenAnswer((_) async => aProductStock(productId: 7));
+        final warehouses = MockWarehouseRepository();
+        when(
+          () => warehouses.get(warehouseId: any(named: 'warehouseId')),
+        ).thenAnswer(
+          (i) async => aWarehouse(i.namedArguments[#warehouseId] as int),
+        );
+
+        final handle = await pumpAt(
+          tester,
+          _stockKardexReaderUser,
+          '/inventory/stock/products/7',
+          extraOverrides: [
+            stockRepositoryProvider.overrideWithValue(stock),
+            warehouseRepositoryProvider.overrideWithValue(warehouses),
+          ],
+        );
+        await tester.pumpAndSettle();
+        final router = handle.router;
+
+        // Nothing sits underneath, as after a reload or a shared link.
+        expect(router.canPop(), isFalse);
+        expect(find.byKey(const Key('record_back_button')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('record_back_button')));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(router.state.uri.path, '/inventory/stock');
+        expect(find.byKey(const Key('stock_filter_button')), findsOneWidget);
+      },
+    );
+
     testWidgets('activates shell branch NavBranch.inventoryKardex (35)', (
       tester,
     ) async {

@@ -8,6 +8,8 @@ import 'package:mbe_ui/features/commissions/presentation/settings/participations
 import 'package:mbe_ui/features/commissions/presentation/settings/product_labels_section.dart';
 import 'package:mbe_ui/features/commissions/presentation/settings/settings_scaffold.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 
 export 'package:mbe_ui/features/commissions/presentation/settings/settings_scaffold.dart'
     show
@@ -41,7 +43,10 @@ class CommissionSettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       // No app bar actions (constitution §VI).
-      appBar: AppBar(title: Text(l10n.commissionSettingsTitle)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: commissionsPath),
+        title: Text(l10n.commissionSettingsTitle),
+      ),
       body: switch (section) {
         CommissionSettingsSection.labels => const CommissionLabelsSection(),
         CommissionSettingsSection.participations =>

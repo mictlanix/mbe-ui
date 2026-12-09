@@ -20,6 +20,7 @@ import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cel
 import 'package:mbe_ui/features/inventory/presentation/transfers/in_transit_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/transfers/inventory_transfers_list_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 const inTransitPath = '/inventory/transfers/in-transit';
 
@@ -53,7 +54,10 @@ class InTransitScreen extends ConsumerWidget {
           );
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const RecordBackButton(fallback: inventoryTransfersPath),
+        title: Text(title),
+      ),
       body: Padding(
         padding: EdgeInsets.all(spacing.screenMargin),
         child: Column(

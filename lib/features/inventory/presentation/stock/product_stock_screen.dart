@@ -21,6 +21,8 @@ import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/inventory/presentation/stock/product_stock_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
+import 'package:mbe_ui/features/inventory/presentation/stock/stock_list_screen.dart';
 
 /// One product's stock in every warehouse (spec 071 US2, contracts/
 /// ui-contract.md "Product view"), with its totals above the table and its
@@ -41,7 +43,10 @@ class ProductStockScreen extends ConsumerWidget {
     final id = productId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navInventoryStock)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: stockPath),
+          title: Text(l10n.navInventoryStock),
+        ),
         body: const _NotFound(),
       );
     }
@@ -50,6 +55,7 @@ class ProductStockScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: stockPath),
         title: Text(
           view == null
               ? l10n.navInventoryStock

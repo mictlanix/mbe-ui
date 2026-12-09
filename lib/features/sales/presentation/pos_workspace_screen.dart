@@ -31,6 +31,7 @@ import 'package:mbe_ui/features/sales/presentation/pos_sale_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/pos_step_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// The full-screen sale workspace (spec 023 contracts/pos-workspace.md),
 /// reached at `/sales/pos/new` and `/sales/pos/:saleId` — top-level sibling
@@ -682,8 +683,7 @@ class _UnreachableSalePanel extends StatelessWidget {
           key: const Key('pos_workspace_back'),
           icon: const Icon(Icons.arrow_back),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/sales/pos'),
+          onPressed: () => backToList(context, '/sales/pos'),
         ),
       ),
       body: Center(

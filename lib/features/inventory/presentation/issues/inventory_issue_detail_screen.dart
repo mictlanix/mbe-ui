@@ -1,7 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -31,6 +30,7 @@ import 'package:mbe_ui/features/inventory/presentation/issues/issue_header_dialo
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_document_status_chip.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
 /// One warehouse issue (spec 068 contracts/ui-contract.md "Detail screen"):
 /// the header facts, the lines and the action area.
@@ -51,7 +51,10 @@ class InventoryIssueDetailScreen extends ConsumerWidget {
     final id = issueId;
     if (id == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navInventoryIssues)),
+        appBar: AppBar(
+          leading: const RecordBackButton(fallback: inventoryIssuesPath),
+          title: Text(l10n.navInventoryIssues),
+        ),
         body: const _NotFound(),
       );
     }
@@ -60,6 +63,7 @@ class InventoryIssueDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RecordBackButton(fallback: inventoryIssuesPath),
         // A draft has no folio yet.
         title: Text(
           issue == null
@@ -89,7 +93,7 @@ class InventoryIssueDetailScreen extends ConsumerWidget {
 
 /// Back to the list: pops when the list is underneath, otherwise goes there.
 void _backToList(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(inventoryIssuesPath);
+    backToList(context, inventoryIssuesPath);
 
 class _NotFound extends StatelessWidget {
   const _NotFound();
