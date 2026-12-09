@@ -77,6 +77,9 @@ abstract class CommissionTotal with _$CommissionTotal {
     String? labelName,
     required int lines,
     required Decimal commission,
+
+    /// The server's joined name for [agentId] (mbe-api#374).
+    String? agentName,
   }) = _CommissionTotal;
 }
 
@@ -113,11 +116,22 @@ abstract class CommissionLine with _$CommissionLine {
     /// Only for scheme-2 sales.
     Decimal? share,
     required Decimal commission,
+
+    /// The server's joined names for [agentId], [orderSalespersonId] and
+    /// [customerSalespersonId] (mbe-api#374); null when none.
+    String? agentName,
+    String? orderSalespersonName,
+    String? customerSalespersonName,
   }) = _CommissionLine;
 }
 
 /// An agent's lines and commission in a period.
-typedef CommissionAgentTotal = ({int agentId, int lines, Decimal commission});
+typedef CommissionAgentTotal = ({
+  int agentId,
+  String? agentName,
+  int lines,
+  Decimal commission,
+});
 
 /// A period read with its totals and lines.
 @freezed
@@ -156,6 +170,7 @@ abstract class CommissionPeriod with _$CommissionPeriod {
       final current = byAgent[t.agentId];
       byAgent[t.agentId] = (
         agentId: t.agentId,
+        agentName: current?.agentName ?? t.agentName,
         lines: (current?.lines ?? 0) + t.lines,
         commission: (current?.commission ?? Decimal.zero) + t.commission,
       );

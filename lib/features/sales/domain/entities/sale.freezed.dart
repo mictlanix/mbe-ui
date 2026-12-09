@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Sale {
 
- int get id; int? get serial; int get facility; int? get pointSale; int get salesperson; int get customer; String? get customerName; PaymentTerms get paymentTerms; Currency get currency; String get exchangeRate; int? get shipTo; FulfillmentMode? get fulfillmentIntent; SaleOrigin? get origin; DateTime? get promiseDate; SaleStatus get status; List<SaleLine> get lines; String get subtotal; String get taxTotal; String get total; String? get balance; DateTime get date; DateTime get dueDate; int? get contact; String? get recipient; String? get recipientName; Priority? get priority; String? get comment; bool get hasExpired;
+ int get id; int? get serial; int get facility; int? get pointSale; int get salesperson; int get customer; String? get customerName; PaymentTerms get paymentTerms; Currency get currency; String get exchangeRate; int? get shipTo; FulfillmentMode? get fulfillmentIntent; SaleOrigin? get origin; DateTime? get promiseDate; SaleStatus get status; List<SaleLine> get lines; String get subtotal; String get taxTotal; String get total; String? get balance; DateTime get date; DateTime get dueDate; int? get contact; String? get recipient; String? get recipientName; Priority? get priority; String? get comment; bool get hasExpired; String? get facilityName; String? get pointSaleName; String? get salespersonName;
 /// Create a copy of Sale
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SaleCopyWith<Sale> get copyWith => _$SaleCopyWithImpl<Sale>(this as Sale, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Sale;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sale&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.facility, _this.facility) || other.facility == _this.facility)&&(identical(other.pointSale, _this.pointSale) || other.pointSale == _this.pointSale)&&(identical(other.salesperson, _this.salesperson) || other.salesperson == _this.salesperson)&&(identical(other.customer, _this.customer) || other.customer == _this.customer)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.paymentTerms, _this.paymentTerms) || other.paymentTerms == _this.paymentTerms)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.exchangeRate, _this.exchangeRate) || other.exchangeRate == _this.exchangeRate)&&(identical(other.shipTo, _this.shipTo) || other.shipTo == _this.shipTo)&&(identical(other.fulfillmentIntent, _this.fulfillmentIntent) || other.fulfillmentIntent == _this.fulfillmentIntent)&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.promiseDate, _this.promiseDate) || other.promiseDate == _this.promiseDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.taxTotal, _this.taxTotal) || other.taxTotal == _this.taxTotal)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.contact, _this.contact) || other.contact == _this.contact)&&(identical(other.recipient, _this.recipient) || other.recipient == _this.recipient)&&(identical(other.recipientName, _this.recipientName) || other.recipientName == _this.recipientName)&&(identical(other.priority, _this.priority) || other.priority == _this.priority)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.hasExpired, _this.hasExpired) || other.hasExpired == _this.hasExpired));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Sale&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.facility, _this.facility) || other.facility == _this.facility)&&(identical(other.pointSale, _this.pointSale) || other.pointSale == _this.pointSale)&&(identical(other.salesperson, _this.salesperson) || other.salesperson == _this.salesperson)&&(identical(other.customer, _this.customer) || other.customer == _this.customer)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.paymentTerms, _this.paymentTerms) || other.paymentTerms == _this.paymentTerms)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.exchangeRate, _this.exchangeRate) || other.exchangeRate == _this.exchangeRate)&&(identical(other.shipTo, _this.shipTo) || other.shipTo == _this.shipTo)&&(identical(other.fulfillmentIntent, _this.fulfillmentIntent) || other.fulfillmentIntent == _this.fulfillmentIntent)&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.promiseDate, _this.promiseDate) || other.promiseDate == _this.promiseDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.taxTotal, _this.taxTotal) || other.taxTotal == _this.taxTotal)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.contact, _this.contact) || other.contact == _this.contact)&&(identical(other.recipient, _this.recipient) || other.recipient == _this.recipient)&&(identical(other.recipientName, _this.recipientName) || other.recipientName == _this.recipientName)&&(identical(other.priority, _this.priority) || other.priority == _this.priority)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.hasExpired, _this.hasExpired) || other.hasExpired == _this.hasExpired)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.pointSaleName, _this.pointSaleName) || other.pointSaleName == _this.pointSaleName)&&(identical(other.salespersonName, _this.salespersonName) || other.salespersonName == _this.salespersonName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Sale;
-  return Object.hashAll([runtimeType,_this.id,_this.serial,_this.facility,_this.pointSale,_this.salesperson,_this.customer,_this.customerName,_this.paymentTerms,_this.currency,_this.exchangeRate,_this.shipTo,_this.fulfillmentIntent,_this.origin,_this.promiseDate,_this.status,const DeepCollectionEquality().hash(_this.lines),_this.subtotal,_this.taxTotal,_this.total,_this.balance,_this.date,_this.dueDate,_this.contact,_this.recipient,_this.recipientName,_this.priority,_this.comment,_this.hasExpired]);
+  return Object.hashAll([runtimeType,_this.id,_this.serial,_this.facility,_this.pointSale,_this.salesperson,_this.customer,_this.customerName,_this.paymentTerms,_this.currency,_this.exchangeRate,_this.shipTo,_this.fulfillmentIntent,_this.origin,_this.promiseDate,_this.status,const DeepCollectionEquality().hash(_this.lines),_this.subtotal,_this.taxTotal,_this.total,_this.balance,_this.date,_this.dueDate,_this.contact,_this.recipient,_this.recipientName,_this.priority,_this.comment,_this.hasExpired,_this.facilityName,_this.pointSaleName,_this.salespersonName]);
 }
 
 @override
 String toString() {
   final _this = this as Sale;
-  return 'Sale(id: ${_this.id}, serial: ${_this.serial}, facility: ${_this.facility}, pointSale: ${_this.pointSale}, salesperson: ${_this.salesperson}, customer: ${_this.customer}, customerName: ${_this.customerName}, paymentTerms: ${_this.paymentTerms}, currency: ${_this.currency}, exchangeRate: ${_this.exchangeRate}, shipTo: ${_this.shipTo}, fulfillmentIntent: ${_this.fulfillmentIntent}, origin: ${_this.origin}, promiseDate: ${_this.promiseDate}, status: ${_this.status}, lines: ${_this.lines}, subtotal: ${_this.subtotal}, taxTotal: ${_this.taxTotal}, total: ${_this.total}, balance: ${_this.balance}, date: ${_this.date}, dueDate: ${_this.dueDate}, contact: ${_this.contact}, recipient: ${_this.recipient}, recipientName: ${_this.recipientName}, priority: ${_this.priority}, comment: ${_this.comment}, hasExpired: ${_this.hasExpired})';
+  return 'Sale(id: ${_this.id}, serial: ${_this.serial}, facility: ${_this.facility}, pointSale: ${_this.pointSale}, salesperson: ${_this.salesperson}, customer: ${_this.customer}, customerName: ${_this.customerName}, paymentTerms: ${_this.paymentTerms}, currency: ${_this.currency}, exchangeRate: ${_this.exchangeRate}, shipTo: ${_this.shipTo}, fulfillmentIntent: ${_this.fulfillmentIntent}, origin: ${_this.origin}, promiseDate: ${_this.promiseDate}, status: ${_this.status}, lines: ${_this.lines}, subtotal: ${_this.subtotal}, taxTotal: ${_this.taxTotal}, total: ${_this.total}, balance: ${_this.balance}, date: ${_this.date}, dueDate: ${_this.dueDate}, contact: ${_this.contact}, recipient: ${_this.recipient}, recipientName: ${_this.recipientName}, priority: ${_this.priority}, comment: ${_this.comment}, hasExpired: ${_this.hasExpired}, facilityName: ${_this.facilityName}, pointSaleName: ${_this.pointSaleName}, salespersonName: ${_this.salespersonName})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SaleCopyWith<$Res>  {
   factory $SaleCopyWith(Sale value, $Res Function(Sale) _then) = _$SaleCopyWithImpl;
 @useResult
 $Res call({
- int id, int? serial, int facility, int? pointSale, int salesperson, int customer, String? customerName, PaymentTerms paymentTerms, Currency currency, String exchangeRate, int? shipTo, FulfillmentMode? fulfillmentIntent, SaleOrigin? origin, DateTime? promiseDate, SaleStatus status, List<SaleLine> lines, String subtotal, String taxTotal, String total, String? balance, DateTime date, DateTime dueDate, int? contact, String? recipient, String? recipientName, Priority? priority, String? comment, bool hasExpired
+ int id, int? serial, int facility, int? pointSale, int salesperson, int customer, String? customerName, PaymentTerms paymentTerms, Currency currency, String exchangeRate, int? shipTo, FulfillmentMode? fulfillmentIntent, SaleOrigin? origin, DateTime? promiseDate, SaleStatus status, List<SaleLine> lines, String subtotal, String taxTotal, String total, String? balance, DateTime date, DateTime dueDate, int? contact, String? recipient, String? recipientName, Priority? priority, String? comment, bool hasExpired, String? facilityName, String? pointSaleName, String? salespersonName
 });
 
 
@@ -68,7 +68,7 @@ class _$SaleCopyWithImpl<$Res>
 
 /// Create a copy of Sale
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? serial = freezed,Object? facility = null,Object? pointSale = freezed,Object? salesperson = null,Object? customer = null,Object? customerName = freezed,Object? paymentTerms = null,Object? currency = null,Object? exchangeRate = null,Object? shipTo = freezed,Object? fulfillmentIntent = freezed,Object? origin = freezed,Object? promiseDate = freezed,Object? status = null,Object? lines = null,Object? subtotal = null,Object? taxTotal = null,Object? total = null,Object? balance = freezed,Object? date = null,Object? dueDate = null,Object? contact = freezed,Object? recipient = freezed,Object? recipientName = freezed,Object? priority = freezed,Object? comment = freezed,Object? hasExpired = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? serial = freezed,Object? facility = null,Object? pointSale = freezed,Object? salesperson = null,Object? customer = null,Object? customerName = freezed,Object? paymentTerms = null,Object? currency = null,Object? exchangeRate = null,Object? shipTo = freezed,Object? fulfillmentIntent = freezed,Object? origin = freezed,Object? promiseDate = freezed,Object? status = null,Object? lines = null,Object? subtotal = null,Object? taxTotal = null,Object? total = null,Object? balance = freezed,Object? date = null,Object? dueDate = null,Object? contact = freezed,Object? recipient = freezed,Object? recipientName = freezed,Object? priority = freezed,Object? comment = freezed,Object? hasExpired = null,Object? facilityName = freezed,Object? pointSaleName = freezed,Object? salespersonName = freezed,}) {
   return _then(Sale(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,serial: freezed == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
@@ -98,7 +98,10 @@ as String?,recipientName: freezed == recipientName ? _self.recipientName : recip
 as String?,priority: freezed == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as Priority?,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,hasExpired: null == hasExpired ? _self.hasExpired : hasExpired // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,pointSaleName: freezed == pointSaleName ? _self.pointSaleName : pointSaleName // ignore: cast_nullable_to_non_nullable
+as String?,salespersonName: freezed == salespersonName ? _self.salespersonName : salespersonName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -183,10 +186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired,  String? facilityName,  String? pointSaleName,  String? salespersonName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Sale() when $default != null:
-return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired);case _:
+return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired,_that.facilityName,_that.pointSaleName,_that.salespersonName);case _:
   return orElse();
 
 }
@@ -204,10 +207,10 @@ return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.sales
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired,  String? facilityName,  String? pointSaleName,  String? salespersonName)  $default,) {final _that = this;
 switch (_that) {
 case _Sale():
-return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired);case _:
+return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired,_that.facilityName,_that.pointSaleName,_that.salespersonName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -224,10 +227,10 @@ return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.sales
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? serial,  int facility,  int? pointSale,  int salesperson,  int customer,  String? customerName,  PaymentTerms paymentTerms,  Currency currency,  String exchangeRate,  int? shipTo,  FulfillmentMode? fulfillmentIntent,  SaleOrigin? origin,  DateTime? promiseDate,  SaleStatus status,  List<SaleLine> lines,  String subtotal,  String taxTotal,  String total,  String? balance,  DateTime date,  DateTime dueDate,  int? contact,  String? recipient,  String? recipientName,  Priority? priority,  String? comment,  bool hasExpired,  String? facilityName,  String? pointSaleName,  String? salespersonName)?  $default,) {final _that = this;
 switch (_that) {
 case _Sale() when $default != null:
-return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired);case _:
+return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.salesperson,_that.customer,_that.customerName,_that.paymentTerms,_that.currency,_that.exchangeRate,_that.shipTo,_that.fulfillmentIntent,_that.origin,_that.promiseDate,_that.status,_that.lines,_that.subtotal,_that.taxTotal,_that.total,_that.balance,_that.date,_that.dueDate,_that.contact,_that.recipient,_that.recipientName,_that.priority,_that.comment,_that.hasExpired,_that.facilityName,_that.pointSaleName,_that.salespersonName);case _:
   return null;
 
 }
@@ -239,7 +242,7 @@ return $default(_that.id,_that.serial,_that.facility,_that.pointSale,_that.sales
 
 
 class _Sale extends Sale {
-  const _Sale({required this.id, this.serial, required this.facility, this.pointSale, required this.salesperson, required this.customer, this.customerName, required this.paymentTerms, required this.currency, required this.exchangeRate, this.shipTo, this.fulfillmentIntent, this.origin, this.promiseDate, required this.status,  List<SaleLine> lines = const <SaleLine>[], required this.subtotal, required this.taxTotal, required this.total, this.balance, required this.date, required this.dueDate, this.contact, this.recipient, this.recipientName, this.priority, this.comment, this.hasExpired = false}): _lines = lines,super._();
+  const _Sale({required this.id, this.serial, required this.facility, this.pointSale, required this.salesperson, required this.customer, this.customerName, required this.paymentTerms, required this.currency, required this.exchangeRate, this.shipTo, this.fulfillmentIntent, this.origin, this.promiseDate, required this.status,  List<SaleLine> lines = const <SaleLine>[], required this.subtotal, required this.taxTotal, required this.total, this.balance, required this.date, required this.dueDate, this.contact, this.recipient, this.recipientName, this.priority, this.comment, this.hasExpired = false, this.facilityName, this.pointSaleName, this.salespersonName}): _lines = lines,super._();
   
 
 @override final  int id;
@@ -276,6 +279,9 @@ class _Sale extends Sale {
 @override final  Priority? priority;
 @override final  String? comment;
 @override@JsonKey() final  bool hasExpired;
+@override final  String? facilityName;
+@override final  String? pointSaleName;
+@override final  String? salespersonName;
 
 /// Create a copy of Sale
 /// with the given fields replaced by the non-null parameter values.
@@ -287,18 +293,18 @@ _$SaleCopyWith<_Sale> get copyWith => __$SaleCopyWithImpl<_Sale>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sale&&(identical(other.id, id) || other.id == id)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.facility, facility) || other.facility == facility)&&(identical(other.pointSale, pointSale) || other.pointSale == pointSale)&&(identical(other.salesperson, salesperson) || other.salesperson == salesperson)&&(identical(other.customer, customer) || other.customer == customer)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.paymentTerms, paymentTerms) || other.paymentTerms == paymentTerms)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.shipTo, shipTo) || other.shipTo == shipTo)&&(identical(other.fulfillmentIntent, fulfillmentIntent) || other.fulfillmentIntent == fulfillmentIntent)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.promiseDate, promiseDate) || other.promiseDate == promiseDate)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.taxTotal, taxTotal) || other.taxTotal == taxTotal)&&(identical(other.total, total) || other.total == total)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.date, date) || other.date == date)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.contact, contact) || other.contact == contact)&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.recipientName, recipientName) || other.recipientName == recipientName)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.hasExpired, hasExpired) || other.hasExpired == hasExpired));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Sale&&(identical(other.id, id) || other.id == id)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.facility, facility) || other.facility == facility)&&(identical(other.pointSale, pointSale) || other.pointSale == pointSale)&&(identical(other.salesperson, salesperson) || other.salesperson == salesperson)&&(identical(other.customer, customer) || other.customer == customer)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.paymentTerms, paymentTerms) || other.paymentTerms == paymentTerms)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.exchangeRate, exchangeRate) || other.exchangeRate == exchangeRate)&&(identical(other.shipTo, shipTo) || other.shipTo == shipTo)&&(identical(other.fulfillmentIntent, fulfillmentIntent) || other.fulfillmentIntent == fulfillmentIntent)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.promiseDate, promiseDate) || other.promiseDate == promiseDate)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.taxTotal, taxTotal) || other.taxTotal == taxTotal)&&(identical(other.total, total) || other.total == total)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.date, date) || other.date == date)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.contact, contact) || other.contact == contact)&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.recipientName, recipientName) || other.recipientName == recipientName)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.hasExpired, hasExpired) || other.hasExpired == hasExpired)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.pointSaleName, pointSaleName) || other.pointSaleName == pointSaleName)&&(identical(other.salespersonName, salespersonName) || other.salespersonName == salespersonName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,serial,facility,pointSale,salesperson,customer,customerName,paymentTerms,currency,exchangeRate,shipTo,fulfillmentIntent,origin,promiseDate,status,const DeepCollectionEquality().hash(_lines),subtotal,taxTotal,total,balance,date,dueDate,contact,recipient,recipientName,priority,comment,hasExpired]);
+    return Object.hashAll([runtimeType,id,serial,facility,pointSale,salesperson,customer,customerName,paymentTerms,currency,exchangeRate,shipTo,fulfillmentIntent,origin,promiseDate,status,const DeepCollectionEquality().hash(_lines),subtotal,taxTotal,total,balance,date,dueDate,contact,recipient,recipientName,priority,comment,hasExpired,facilityName,pointSaleName,salespersonName]);
 }
 
 @override
 String toString() {
-    return 'Sale(id: $id, serial: $serial, facility: $facility, pointSale: $pointSale, salesperson: $salesperson, customer: $customer, customerName: $customerName, paymentTerms: $paymentTerms, currency: $currency, exchangeRate: $exchangeRate, shipTo: $shipTo, fulfillmentIntent: $fulfillmentIntent, origin: $origin, promiseDate: $promiseDate, status: $status, lines: $lines, subtotal: $subtotal, taxTotal: $taxTotal, total: $total, balance: $balance, date: $date, dueDate: $dueDate, contact: $contact, recipient: $recipient, recipientName: $recipientName, priority: $priority, comment: $comment, hasExpired: $hasExpired)';
+    return 'Sale(id: $id, serial: $serial, facility: $facility, pointSale: $pointSale, salesperson: $salesperson, customer: $customer, customerName: $customerName, paymentTerms: $paymentTerms, currency: $currency, exchangeRate: $exchangeRate, shipTo: $shipTo, fulfillmentIntent: $fulfillmentIntent, origin: $origin, promiseDate: $promiseDate, status: $status, lines: $lines, subtotal: $subtotal, taxTotal: $taxTotal, total: $total, balance: $balance, date: $date, dueDate: $dueDate, contact: $contact, recipient: $recipient, recipientName: $recipientName, priority: $priority, comment: $comment, hasExpired: $hasExpired, facilityName: $facilityName, pointSaleName: $pointSaleName, salespersonName: $salespersonName)';
 }
 
 
@@ -309,7 +315,7 @@ abstract mixin class _$SaleCopyWith<$Res> implements $SaleCopyWith<$Res> {
   factory _$SaleCopyWith(_Sale value, $Res Function(_Sale) _then) = __$SaleCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int? serial, int facility, int? pointSale, int salesperson, int customer, String? customerName, PaymentTerms paymentTerms, Currency currency, String exchangeRate, int? shipTo, FulfillmentMode? fulfillmentIntent, SaleOrigin? origin, DateTime? promiseDate, SaleStatus status, List<SaleLine> lines, String subtotal, String taxTotal, String total, String? balance, DateTime date, DateTime dueDate, int? contact, String? recipient, String? recipientName, Priority? priority, String? comment, bool hasExpired
+ int id, int? serial, int facility, int? pointSale, int salesperson, int customer, String? customerName, PaymentTerms paymentTerms, Currency currency, String exchangeRate, int? shipTo, FulfillmentMode? fulfillmentIntent, SaleOrigin? origin, DateTime? promiseDate, SaleStatus status, List<SaleLine> lines, String subtotal, String taxTotal, String total, String? balance, DateTime date, DateTime dueDate, int? contact, String? recipient, String? recipientName, Priority? priority, String? comment, bool hasExpired, String? facilityName, String? pointSaleName, String? salespersonName
 });
 
 
@@ -326,7 +332,7 @@ class __$SaleCopyWithImpl<$Res>
 
 /// Create a copy of Sale
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? serial = freezed,Object? facility = null,Object? pointSale = freezed,Object? salesperson = null,Object? customer = null,Object? customerName = freezed,Object? paymentTerms = null,Object? currency = null,Object? exchangeRate = null,Object? shipTo = freezed,Object? fulfillmentIntent = freezed,Object? origin = freezed,Object? promiseDate = freezed,Object? status = null,Object? lines = null,Object? subtotal = null,Object? taxTotal = null,Object? total = null,Object? balance = freezed,Object? date = null,Object? dueDate = null,Object? contact = freezed,Object? recipient = freezed,Object? recipientName = freezed,Object? priority = freezed,Object? comment = freezed,Object? hasExpired = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? serial = freezed,Object? facility = null,Object? pointSale = freezed,Object? salesperson = null,Object? customer = null,Object? customerName = freezed,Object? paymentTerms = null,Object? currency = null,Object? exchangeRate = null,Object? shipTo = freezed,Object? fulfillmentIntent = freezed,Object? origin = freezed,Object? promiseDate = freezed,Object? status = null,Object? lines = null,Object? subtotal = null,Object? taxTotal = null,Object? total = null,Object? balance = freezed,Object? date = null,Object? dueDate = null,Object? contact = freezed,Object? recipient = freezed,Object? recipientName = freezed,Object? priority = freezed,Object? comment = freezed,Object? hasExpired = null,Object? facilityName = freezed,Object? pointSaleName = freezed,Object? salespersonName = freezed,}) {
   return _then(_Sale(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,serial: freezed == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
@@ -356,7 +362,10 @@ as String?,recipientName: freezed == recipientName ? _self.recipientName : recip
 as String?,priority: freezed == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as Priority?,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,hasExpired: null == hasExpired ? _self.hasExpired : hasExpired // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,pointSaleName: freezed == pointSaleName ? _self.pointSaleName : pointSaleName // ignore: cast_nullable_to_non_nullable
+as String?,salespersonName: freezed == salespersonName ? _self.salespersonName : salespersonName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

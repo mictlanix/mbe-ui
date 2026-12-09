@@ -58,6 +58,9 @@ abstract class SaleLine with _$SaleLine {
     // (spec A3) — no shared widget writes it. `null` on an order line, which
     // has no such field.
     String? priceAdjustment,
+    // The server's joined name for [warehouse] (mbe-api#377). Null when it
+    // sends none, and the line then resolves the id itself.
+    String? warehouseName,
   }) = _SaleLine;
 
   factory SaleLine.fromResponse(api.SalesOrderLineResponse r) => SaleLine(
@@ -74,6 +77,7 @@ abstract class SaleLine with _$SaleLine {
     taxRate: r.taxRate,
     taxIncluded: r.taxIncluded,
     warehouse: r.warehouse,
+    warehouseName: r.warehouseName,
     comment: r.comment,
     subtotal: r.subtotal,
     taxTotal: r.taxTotal,

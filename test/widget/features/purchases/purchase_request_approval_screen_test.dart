@@ -80,6 +80,7 @@ void main() {
             reason: 'Falta la cotización',
             rejectedById: 9,
             rejectedAt: null,
+            rejectedByName: null,
           ),
         ),
         row(1, 571),

@@ -107,15 +107,23 @@ class DeliveryOrderEmployeeName extends ConsumerWidget {
   const DeliveryOrderEmployeeName({
     super.key,
     required this.employeeId,
+    this.name,
     this.truncate = true,
   });
 
   final int employeeId;
+  final String? name;
   final bool truncate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _NameText(
-    _resolved(ref.watch(employeeDisplayNameProvider(employeeId)), employeeId),
+    _serverOr(
+      name,
+      () => _resolved(
+        ref.watch(employeeDisplayNameProvider(employeeId)),
+        employeeId,
+      ),
+    ),
     truncate: truncate,
   );
 }
@@ -129,17 +137,25 @@ class DeliveryOrderWarehouseName extends ConsumerWidget {
     super.key,
     required this.facilityId,
     required this.warehouseId,
+    this.name,
   });
 
   final int facilityId;
   final int warehouseId;
 
+  /// The server's joined name, shown before any lookup.
+  final String? name;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final server = name;
+    if (server != null && server.isNotEmpty) {
+      return _NameText(server, truncate: true);
+    }
     final warehouses = ref.watch(
       facilityWarehousesControllerProvider(facilityId),
     );
-    final name = warehouses.when(
+    final resolved = warehouses.when(
       data: (list) =>
           list.where((w) => w.warehouseId == warehouseId).firstOrNull?.name ??
           _resolved(
@@ -149,7 +165,7 @@ class DeliveryOrderWarehouseName extends ConsumerWidget {
       loading: () => '…',
       error: (_, _) => '#$warehouseId',
     );
-    return _NameText(name, truncate: true);
+    return _NameText(resolved, truncate: true);
   }
 }
 

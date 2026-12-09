@@ -82,6 +82,9 @@ abstract class RefundLine with _$RefundLine {
 
     /// The return-to warehouse.
     int? warehouseId,
+
+    /// The server's joined name for [warehouseId] (mbe-api#377).
+    String? warehouseName,
     required String subtotal,
     required String taxTotal,
     required String total,
@@ -101,6 +104,7 @@ abstract class RefundLine with _$RefundLine {
         taxRate: r.taxRate,
         taxIncluded: r.taxIncluded,
         warehouseId: r.warehouse,
+        warehouseName: r.warehouseName,
         subtotal: r.subtotal,
         taxTotal: r.taxTotal,
         total: r.total,

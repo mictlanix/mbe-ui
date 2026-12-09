@@ -457,6 +457,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
     Widget warehouseCell(RefundLine line) => _WarehouseCell(
       facilityId: refund.facilityId,
       warehouseId: line.warehouseId,
+      warehouseName: line.warehouseName,
       fieldKey: Key('refund_line_warehouse_${line.id}'),
       onTap: canEdit ? (warehouses) => _pickWarehouse(line, warehouses) : null,
     );
@@ -625,12 +626,16 @@ class _WarehouseCell extends ConsumerWidget {
   const _WarehouseCell({
     required this.facilityId,
     required this.warehouseId,
+    this.warehouseName,
     required this.fieldKey,
     required this.onTap,
   });
 
   final int facilityId;
   final int? warehouseId;
+
+  /// The server's joined name, shown before any lookup (mbe-api#377).
+  final String? warehouseName;
   final Key fieldKey;
   final void Function(List<Warehouse> warehouses)? onTap;
 
@@ -643,12 +648,16 @@ class _WarehouseCell extends ConsumerWidget {
     );
     return warehouses.when(
       loading: () => const LinearProgressIndicator(),
-      error: (_, _) =>
-          Text(warehouseId == null ? l10n.refundNoValue : '#$warehouseId'),
+      error: (_, _) => Text(
+        warehouseId == null
+            ? l10n.refundNoValue
+            : warehouseName ?? '#$warehouseId',
+      ),
       data: (list) {
         String name = l10n.refundNoValue;
         if (warehouseId != null) {
           name =
+              warehouseName ??
               list
                   .where((w) => w.warehouseId == warehouseId)
                   .firstOrNull

@@ -77,6 +77,13 @@ abstract class InventoryReceipt with _$InventoryReceipt {
     required DateTime modifiedAt,
     required List<InventoryReceiptLine> lines,
 
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the name cells then look the id up.
+    String? warehouseName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
+
     /// The cost warnings of a confirm or cancel response (mbe-api#322). The
     /// server's over-receipt warnings are left out: [overReceipts] computes
     /// the same figures from the lines, drafts included.

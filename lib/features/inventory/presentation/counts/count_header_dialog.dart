@@ -139,7 +139,10 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
             CompactField(
               key: const Key('inventory_count_header_warehouse_text'),
               label: l10n.inventoryCountFieldWarehouse,
-              child: InventoryWarehouseName(warehouseId: count.warehouseId),
+              child: InventoryWarehouseName(
+                warehouseId: count.warehouseId,
+                name: count.warehouseName,
+              ),
             ),
           TextField(
             key: const Key('inventory_count_header_comment'),

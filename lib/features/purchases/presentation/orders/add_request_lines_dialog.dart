@@ -72,12 +72,12 @@ class _AddRequestLinesDialogState
     final facilityId = r.facilityId;
     final facility = facilityId == null
         ? null
-        : await _name(facilityDisplayNameProvider(facilityId), facilityId);
+        : r.facilityName ??
+              await _name(facilityDisplayNameProvider(facilityId), facilityId);
     if (!mounted) return null;
-    final warehouse = await _name(
-      warehouseDisplayNameProvider(r.warehouseId),
-      r.warehouseId,
-    );
+    final warehouse =
+        r.warehouseName ??
+        await _name(warehouseDisplayNameProvider(r.warehouseId), r.warehouseId);
     if (!mounted) return null;
     return l10n.purchaseOrderRequestOption(
       '${r.serial ?? '#${r.id}'}',

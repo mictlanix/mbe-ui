@@ -9,19 +9,24 @@ import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 /// request); `…` while loading. One line, ellipsized, with the full text in a
 /// tooltip (constitution §VI).
 class VoucherFacilityName extends ConsumerWidget {
-  const VoucherFacilityName({super.key, required this.facilityId});
+  const VoucherFacilityName({super.key, required this.facilityId, this.name});
 
   final int facilityId;
 
+  /// The server's joined name, shown before any lookup.
+  final String? name;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = ref
-        .watch(facilityDisplayNameProvider(facilityId))
-        .when(
-          data: (name) => name ?? '#$facilityId',
-          loading: () => '…',
-          error: (_, _) => '#$facilityId',
-        );
+    final String text =
+        name ??
+        ref
+            .watch(facilityDisplayNameProvider(facilityId))
+            .when(
+              data: (resolved) => resolved ?? '#$facilityId',
+              loading: () => '…',
+              error: (_, _) => '#$facilityId',
+            );
     return Tooltip(
       message: text,
       child: Text(text, overflow: TextOverflow.ellipsis, maxLines: 1),

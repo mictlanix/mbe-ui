@@ -215,6 +215,10 @@ InventoryReceipt _toReceipt(api.InventoryReceiptResponse r) => InventoryReceipt(
   updaterId: r.updater,
   modifiedAt: r.modificationTime,
   lines: r.lines?.map(_line).toList() ?? [],
+  warehouseName: r.warehouseName,
+  facilityName: r.facilityName,
+  creatorName: r.creatorName,
+  updaterName: r.updaterName,
   costWarnings: [
     for (final w in r.warnings ?? <api.WarningPart>[])
       if (w.code != api.ErrorCode.inventoryReceiptPeriodOverReceived)

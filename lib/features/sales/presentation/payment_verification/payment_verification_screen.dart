@@ -146,8 +146,10 @@ class PaymentVerificationScreen extends ConsumerWidget {
                       DataTableColumn(
                         label: l10n.paymentsColumnFacility,
                         size: ColumnSize.M,
-                        cellBuilder: (context, p) =>
-                            _FacilityNameCell(facilityId: p.facilityId),
+                        cellBuilder: (context, p) => _FacilityNameCell(
+                          facilityId: p.facilityId,
+                          name: p.facilityName,
+                        ),
                       ),
                       DataTableColumn(
                         label: l10n.paymentsColumnDate,
@@ -299,13 +301,17 @@ class _QueueForbidden extends StatelessWidget {
 /// can't be read: the name needs Facilities read, which a verifier may not
 /// hold (spec 060 R7).
 class _FacilityNameCell extends ConsumerWidget {
-  const _FacilityNameCell({required this.facilityId});
+  const _FacilityNameCell({required this.facilityId, this.name});
 
   final int facilityId;
+
+  /// The server's joined name, shown before any lookup.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text =
+        name ??
         ref.watch(facilityDisplayNameProvider(facilityId)).value ??
         '#$facilityId';
     return Tooltip(

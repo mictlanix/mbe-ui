@@ -43,6 +43,10 @@ abstract class CustomerPayment with _$CustomerPayment {
     /// The latest time a verifier rejected this payment, `null` when it never
     /// was (mbe-api#310). A rejection leaves the payment unverified.
     PaymentRejection? lastRejection,
+
+    /// The server's joined facility name (mbe-api#374); null when none, and
+    /// the screens then look the id up.
+    String? facilityName,
   }) = _CustomerPayment;
 
   factory CustomerPayment.fromResponse(api.CustomerPaymentResponse r) =>
@@ -64,6 +68,7 @@ abstract class CustomerPayment with _$CustomerPayment {
         lastRejection: r.lastRejection == null
             ? null
             : PaymentRejection.fromResponse(r.lastRejection!),
+        facilityName: r.facilityName,
       );
 
   /// A payment is verified once someone has signed off on it.

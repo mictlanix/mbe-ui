@@ -48,21 +48,26 @@ final commissionAgentNameProvider = FutureProvider.family<String?, int>((
 /// (constitution §VI). Shows `…` while loading and "Agente #id" when no
 /// source knows the agent.
 class CommissionAgentName extends ConsumerWidget {
-  const CommissionAgentName({super.key, required this.agentId});
+  const CommissionAgentName({super.key, required this.agentId, this.name});
 
   final int agentId;
+
+  /// The server's joined name, shown before any lookup.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final fallback = l10n.commissionAgentFallback('$agentId');
-    final text = ref
-        .watch(commissionAgentNameProvider(agentId))
-        .when(
-          data: (name) => name ?? fallback,
-          loading: () => '…',
-          error: (_, _) => fallback,
-        );
+    final String text =
+        name ??
+        ref
+            .watch(commissionAgentNameProvider(agentId))
+            .when(
+              data: (name) => name ?? fallback,
+              loading: () => '…',
+              error: (_, _) => fallback,
+            );
     return Tooltip(
       message: text,
       child: Text(text, overflow: TextOverflow.ellipsis, maxLines: 1),

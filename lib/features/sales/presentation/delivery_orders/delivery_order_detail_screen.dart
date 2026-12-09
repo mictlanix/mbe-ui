@@ -904,6 +904,7 @@ class _LinesSection extends ConsumerWidget {
                         child: DeliveryOrderWarehouseName(
                           facilityId: order.facilityId,
                           warehouseId: line.warehouseId,
+                          name: line.warehouseName,
                         ),
                       ),
                       Text(
@@ -956,6 +957,7 @@ class _LinesSection extends ConsumerWidget {
             cellBuilder: (context, line) => DeliveryOrderWarehouseName(
               facilityId: order.facilityId,
               warehouseId: line.warehouseId,
+              name: line.warehouseName,
             ),
           ),
           DataTableColumn(
@@ -1156,7 +1158,10 @@ class _HistorySection extends ConsumerWidget {
         '${label(event.from)} → ${label(event.to)}',
         key: Key('delivery_order_event_transition_${event.id}'),
       );
-      final who = DeliveryOrderEmployeeName(employeeId: event.employeeId);
+      final who = DeliveryOrderEmployeeName(
+        employeeId: event.employeeId,
+        name: event.employeeName,
+      );
       final reason = event.reason;
       final why = reason == null || reason.isEmpty
           ? const Text(emptyValuePlaceholder)

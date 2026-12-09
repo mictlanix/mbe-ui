@@ -80,6 +80,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('shows the server-sent names before any lookup', (
+      tester,
+    ) async {
+      await h.pumpReceipt(
+        tester,
+        aReceipt().copyWith(
+          warehouseName: 'Bodega Norte',
+          facilityName: 'Matriz',
+          creatorName: 'Ana Creadora',
+          updaterName: 'Beto Editor',
+        ),
+      );
+
+      expect(find.text('Bodega Norte'), findsOneWidget);
+      expect(find.text('Matriz'), findsOneWidget);
+      expect(find.text('Ana Creadora'), findsOneWidget);
+      expect(find.text('Beto Editor'), findsOneWidget);
+      expect(find.text('Almacén 3'), findsNothing);
+      expect(find.text('Sucursal 2'), findsNothing);
+      expect(find.text('Empleado 5'), findsNothing);
+    });
+
     testWidgets('with no lines says to add the products received', (
       tester,
     ) async {

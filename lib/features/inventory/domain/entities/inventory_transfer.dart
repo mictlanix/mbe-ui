@@ -82,6 +82,14 @@ abstract class InventoryTransfer with _$InventoryTransfer {
     required int updaterId,
     required DateTime modifiedAt,
     required List<InventoryTransferLine> lines,
+
+    /// Server-joined names (mbe-api#374, #376); null when the server sends
+    /// none, and the name cells then look the id up.
+    String? warehouseName,
+    String? warehouseToName,
+    String? facilityName,
+    String? creatorName,
+    String? updaterName,
   }) = _InventoryTransfer;
 
   bool get isDraft => status == InventoryTransferStatus.draft;

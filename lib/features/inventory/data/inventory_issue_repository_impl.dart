@@ -199,6 +199,10 @@ InventoryIssue _toIssue(api.InventoryIssueResponse r) => InventoryIssue(
   updaterId: r.updater,
   modifiedAt: r.modificationTime,
   lines: r.lines?.map(_line).toList() ?? [],
+  warehouseName: r.warehouseName,
+  facilityName: r.facilityName,
+  creatorName: r.creatorName,
+  updaterName: r.updaterName,
 );
 
 InventoryIssueLine _line(api.InventoryIssueLineResponse l) =>

@@ -169,14 +169,19 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
                       final facilityId = r.facilityId;
                       return facilityId == null
                           ? const SizedBox.shrink()
-                          : InventoryFacilityName(facilityId: facilityId);
+                          : InventoryFacilityName(
+                              facilityId: facilityId,
+                              name: r.facilityName,
+                            );
                     },
                   ),
                 DataTableColumn(
                   label: l10n.purchaseRequestColWarehouse,
                   size: ColumnSize.M,
-                  cellBuilder: (context, r) =>
-                      InventoryWarehouseName(warehouseId: r.warehouseId),
+                  cellBuilder: (context, r) => InventoryWarehouseName(
+                    warehouseId: r.warehouseId,
+                    name: r.warehouseName,
+                  ),
                 ),
                 DataTableColumn(
                   label: l10n.purchaseRequestColStatus,

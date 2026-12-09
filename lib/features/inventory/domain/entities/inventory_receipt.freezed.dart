@@ -609,7 +609,9 @@ as Decimal?,
 mixin _$InventoryReceipt {
 
  int get id; int get facilityId; int get warehouseId; int? get purchaseOrderId; int? get serial; InventoryDocumentStatus get status; int get creatorId; DateTime get createdAt;/// An empty string is treated as no note by the mapper.
- String? get comment; int get updaterId; DateTime get modifiedAt; List<InventoryReceiptLine> get lines;/// The cost warnings of a confirm or cancel response (mbe-api#322). The
+ String? get comment; int get updaterId; DateTime get modifiedAt; List<InventoryReceiptLine> get lines;/// Server-joined names (mbe-api#374, #376); null when the server sends
+/// none, and the name cells then look the id up.
+ String? get warehouseName; String? get facilityName; String? get creatorName; String? get updaterName;/// The cost warnings of a confirm or cancel response (mbe-api#322). The
 /// server's over-receipt warnings are left out: [overReceipts] computes
 /// the same figures from the lines, drafts included.
  List<ReceiptCostWarning> get costWarnings;
@@ -624,20 +626,20 @@ $InventoryReceiptCopyWith<InventoryReceipt> get copyWith => _$InventoryReceiptCo
 @override
 bool operator ==(Object other) {
   final _this = this as InventoryReceipt;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InventoryReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.purchaseOrderId, _this.purchaseOrderId) || other.purchaseOrderId == _this.purchaseOrderId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&const DeepCollectionEquality().equals(other.costWarnings, _this.costWarnings));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InventoryReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.purchaseOrderId, _this.purchaseOrderId) || other.purchaseOrderId == _this.purchaseOrderId)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.updaterName, _this.updaterName) || other.updaterName == _this.updaterName)&&const DeepCollectionEquality().equals(other.costWarnings, _this.costWarnings));
 }
 
 
 @override
 int get hashCode {
   final _this = this as InventoryReceipt;
-  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.warehouseId,_this.purchaseOrderId,_this.serial,_this.status,_this.creatorId,_this.createdAt,_this.comment,_this.updaterId,_this.modifiedAt,const DeepCollectionEquality().hash(_this.lines),const DeepCollectionEquality().hash(_this.costWarnings));
+  return Object.hash(runtimeType,_this.id,_this.facilityId,_this.warehouseId,_this.purchaseOrderId,_this.serial,_this.status,_this.creatorId,_this.createdAt,_this.comment,_this.updaterId,_this.modifiedAt,const DeepCollectionEquality().hash(_this.lines),_this.warehouseName,_this.facilityName,_this.creatorName,_this.updaterName,const DeepCollectionEquality().hash(_this.costWarnings));
 }
 
 @override
 String toString() {
   final _this = this as InventoryReceipt;
-  return 'InventoryReceipt(id: ${_this.id}, facilityId: ${_this.facilityId}, warehouseId: ${_this.warehouseId}, purchaseOrderId: ${_this.purchaseOrderId}, serial: ${_this.serial}, status: ${_this.status}, creatorId: ${_this.creatorId}, createdAt: ${_this.createdAt}, comment: ${_this.comment}, updaterId: ${_this.updaterId}, modifiedAt: ${_this.modifiedAt}, lines: ${_this.lines}, costWarnings: ${_this.costWarnings})';
+  return 'InventoryReceipt(id: ${_this.id}, facilityId: ${_this.facilityId}, warehouseId: ${_this.warehouseId}, purchaseOrderId: ${_this.purchaseOrderId}, serial: ${_this.serial}, status: ${_this.status}, creatorId: ${_this.creatorId}, createdAt: ${_this.createdAt}, comment: ${_this.comment}, updaterId: ${_this.updaterId}, modifiedAt: ${_this.modifiedAt}, lines: ${_this.lines}, warehouseName: ${_this.warehouseName}, facilityName: ${_this.facilityName}, creatorName: ${_this.creatorName}, updaterName: ${_this.updaterName}, costWarnings: ${_this.costWarnings})';
 }
 
 
@@ -648,7 +650,7 @@ abstract mixin class $InventoryReceiptCopyWith<$Res>  {
   factory $InventoryReceiptCopyWith(InventoryReceipt value, $Res Function(InventoryReceipt) _then) = _$InventoryReceiptCopyWithImpl;
 @useResult
 $Res call({
- int id, int facilityId, int warehouseId, int? purchaseOrderId, int? serial, InventoryDocumentStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryReceiptLine> lines, List<ReceiptCostWarning> costWarnings
+ int id, int facilityId, int warehouseId, int? purchaseOrderId, int? serial, InventoryDocumentStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryReceiptLine> lines, String? warehouseName, String? facilityName, String? creatorName, String? updaterName, List<ReceiptCostWarning> costWarnings
 });
 
 
@@ -665,7 +667,7 @@ class _$InventoryReceiptCopyWithImpl<$Res>
 
 /// Create a copy of InventoryReceipt
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? purchaseOrderId = freezed,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? costWarnings = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? purchaseOrderId = freezed,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,Object? costWarnings = null,}) {
   return _then(InventoryReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -679,7 +681,11 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,updaterId: null == updaterId ? _self.updaterId : updaterId // ignore: cast_nullable_to_non_nullable
 as int,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
-as List<InventoryReceiptLine>,costWarnings: null == costWarnings ? _self.costWarnings : costWarnings // ignore: cast_nullable_to_non_nullable
+as List<InventoryReceiptLine>,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
+as String?,costWarnings: null == costWarnings ? _self.costWarnings : costWarnings // ignore: cast_nullable_to_non_nullable
 as List<ReceiptCostWarning>,
   ));
 }
@@ -765,10 +771,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  List<ReceiptCostWarning> costWarnings)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<ReceiptCostWarning> costWarnings)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InventoryReceipt() when $default != null:
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.costWarnings);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.costWarnings);case _:
   return orElse();
 
 }
@@ -786,10 +792,10 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderI
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  List<ReceiptCostWarning> costWarnings)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<ReceiptCostWarning> costWarnings)  $default,) {final _that = this;
 switch (_that) {
 case _InventoryReceipt():
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.costWarnings);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.costWarnings);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -806,10 +812,10 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderI
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  List<ReceiptCostWarning> costWarnings)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int facilityId,  int warehouseId,  int? purchaseOrderId,  int? serial,  InventoryDocumentStatus status,  int creatorId,  DateTime createdAt,  String? comment,  int updaterId,  DateTime modifiedAt,  List<InventoryReceiptLine> lines,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<ReceiptCostWarning> costWarnings)?  $default,) {final _that = this;
 switch (_that) {
 case _InventoryReceipt() when $default != null:
-return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.costWarnings);case _:
+return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderId,_that.serial,_that.status,_that.creatorId,_that.createdAt,_that.comment,_that.updaterId,_that.modifiedAt,_that.lines,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.costWarnings);case _:
   return null;
 
 }
@@ -821,7 +827,7 @@ return $default(_that.id,_that.facilityId,_that.warehouseId,_that.purchaseOrderI
 
 
 class _InventoryReceipt extends InventoryReceipt {
-  const _InventoryReceipt({required this.id, required this.facilityId, required this.warehouseId, this.purchaseOrderId, this.serial, required this.status, required this.creatorId, required this.createdAt, this.comment, required this.updaterId, required this.modifiedAt, required  List<InventoryReceiptLine> lines,  List<ReceiptCostWarning> costWarnings = const <ReceiptCostWarning>[]}): _lines = lines,_costWarnings = costWarnings,super._();
+  const _InventoryReceipt({required this.id, required this.facilityId, required this.warehouseId, this.purchaseOrderId, this.serial, required this.status, required this.creatorId, required this.createdAt, this.comment, required this.updaterId, required this.modifiedAt, required  List<InventoryReceiptLine> lines, this.warehouseName, this.facilityName, this.creatorName, this.updaterName,  List<ReceiptCostWarning> costWarnings = const <ReceiptCostWarning>[]}): _lines = lines,_costWarnings = costWarnings,super._();
   
 
 @override final  int id;
@@ -843,6 +849,12 @@ class _InventoryReceipt extends InventoryReceipt {
   return EqualUnmodifiableListView(_lines);
 }
 
+/// Server-joined names (mbe-api#374, #376); null when the server sends
+/// none, and the name cells then look the id up.
+@override final  String? warehouseName;
+@override final  String? facilityName;
+@override final  String? creatorName;
+@override final  String? updaterName;
 /// The cost warnings of a confirm or cancel response (mbe-api#322). The
 /// server's over-receipt warnings are left out: [overReceipts] computes
 /// the same figures from the lines, drafts included.
@@ -867,18 +879,18 @@ _$InventoryReceiptCopyWith<_InventoryReceipt> get copyWith => __$InventoryReceip
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InventoryReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _lines)&&const DeepCollectionEquality().equals(other.costWarnings, _costWarnings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InventoryReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.updaterName, updaterName) || other.updaterName == updaterName)&&const DeepCollectionEquality().equals(other.costWarnings, _costWarnings));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,facilityId,warehouseId,purchaseOrderId,serial,status,creatorId,createdAt,comment,updaterId,modifiedAt,const DeepCollectionEquality().hash(_lines),const DeepCollectionEquality().hash(_costWarnings));
+    return Object.hash(runtimeType,id,facilityId,warehouseId,purchaseOrderId,serial,status,creatorId,createdAt,comment,updaterId,modifiedAt,const DeepCollectionEquality().hash(_lines),warehouseName,facilityName,creatorName,updaterName,const DeepCollectionEquality().hash(_costWarnings));
 }
 
 @override
 String toString() {
-    return 'InventoryReceipt(id: $id, facilityId: $facilityId, warehouseId: $warehouseId, purchaseOrderId: $purchaseOrderId, serial: $serial, status: $status, creatorId: $creatorId, createdAt: $createdAt, comment: $comment, updaterId: $updaterId, modifiedAt: $modifiedAt, lines: $lines, costWarnings: $costWarnings)';
+    return 'InventoryReceipt(id: $id, facilityId: $facilityId, warehouseId: $warehouseId, purchaseOrderId: $purchaseOrderId, serial: $serial, status: $status, creatorId: $creatorId, createdAt: $createdAt, comment: $comment, updaterId: $updaterId, modifiedAt: $modifiedAt, lines: $lines, warehouseName: $warehouseName, facilityName: $facilityName, creatorName: $creatorName, updaterName: $updaterName, costWarnings: $costWarnings)';
 }
 
 
@@ -889,7 +901,7 @@ abstract mixin class _$InventoryReceiptCopyWith<$Res> implements $InventoryRecei
   factory _$InventoryReceiptCopyWith(_InventoryReceipt value, $Res Function(_InventoryReceipt) _then) = __$InventoryReceiptCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int facilityId, int warehouseId, int? purchaseOrderId, int? serial, InventoryDocumentStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryReceiptLine> lines, List<ReceiptCostWarning> costWarnings
+ int id, int facilityId, int warehouseId, int? purchaseOrderId, int? serial, InventoryDocumentStatus status, int creatorId, DateTime createdAt, String? comment, int updaterId, DateTime modifiedAt, List<InventoryReceiptLine> lines, String? warehouseName, String? facilityName, String? creatorName, String? updaterName, List<ReceiptCostWarning> costWarnings
 });
 
 
@@ -906,7 +918,7 @@ class __$InventoryReceiptCopyWithImpl<$Res>
 
 /// Create a copy of InventoryReceipt
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? purchaseOrderId = freezed,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? costWarnings = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? facilityId = null,Object? warehouseId = null,Object? purchaseOrderId = freezed,Object? serial = freezed,Object? status = null,Object? creatorId = null,Object? createdAt = null,Object? comment = freezed,Object? updaterId = null,Object? modifiedAt = null,Object? lines = null,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,Object? costWarnings = null,}) {
   return _then(_InventoryReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
@@ -920,7 +932,11 @@ as DateTime,comment: freezed == comment ? _self.comment : comment // ignore: cas
 as String?,updaterId: null == updaterId ? _self.updaterId : updaterId // ignore: cast_nullable_to_non_nullable
 as int,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
-as List<InventoryReceiptLine>,costWarnings: null == costWarnings ? _self._costWarnings : costWarnings // ignore: cast_nullable_to_non_nullable
+as List<InventoryReceiptLine>,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
+as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
+as String?,costWarnings: null == costWarnings ? _self._costWarnings : costWarnings // ignore: cast_nullable_to_non_nullable
 as List<ReceiptCostWarning>,
   ));
 }

@@ -77,6 +77,8 @@ class _PurchaseRequestApprovalScreenState
       facilityId: r.facilityId,
       warehouseId: r.warehouseId,
       lineCount: r.lineCount,
+      facilityName: r.facilityName,
+      warehouseName: r.warehouseName,
     ));
     if (!approved) return;
     messenger.showSnackBar(
@@ -261,22 +263,29 @@ class _PurchaseRequestApprovalScreenState
                     final facilityId = r.facilityId;
                     return facilityId == null
                         ? const SizedBox.shrink()
-                        : InventoryFacilityName(facilityId: facilityId);
+                        : InventoryFacilityName(
+                            facilityId: facilityId,
+                            name: r.facilityName,
+                          );
                   },
                 ),
                 if (!compact)
                   DataTableColumn(
                     label: l10n.purchaseRequestColWarehouse,
                     size: ColumnSize.M,
-                    cellBuilder: (context, r) =>
-                        InventoryWarehouseName(warehouseId: r.warehouseId),
+                    cellBuilder: (context, r) => InventoryWarehouseName(
+                      warehouseId: r.warehouseId,
+                      name: r.warehouseName,
+                    ),
                   ),
                 if (!compact)
                   DataTableColumn(
                     label: l10n.purchaseRequestColCreator,
                     size: ColumnSize.M,
-                    cellBuilder: (context, r) =>
-                        InventoryEmployeeName(employeeId: r.creatorId),
+                    cellBuilder: (context, r) => InventoryEmployeeName(
+                      employeeId: r.creatorId,
+                      name: r.creatorName,
+                    ),
                   ),
                 if (!compact)
                   DataTableColumn.timestamp(

@@ -516,7 +516,10 @@ class _HeaderFacts extends ConsumerWidget {
             if (showFacility)
               CompactField(
                 label: l10n.expenseVoucherFactFacility,
-                child: VoucherFacilityName(facilityId: voucher.facilityId),
+                child: VoucherFacilityName(
+                  facilityId: voucher.facilityId,
+                  name: voucher.facilityName,
+                ),
               ),
           ],
           trailing: const SizedBox.shrink(),

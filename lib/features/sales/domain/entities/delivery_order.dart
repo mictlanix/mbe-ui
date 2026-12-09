@@ -148,6 +148,9 @@ abstract class DeliveryOrderLine with _$DeliveryOrderLine {
     required Decimal delivered,
     required Decimal returned,
     required Decimal open,
+
+    /// The server's joined name for [warehouseId] (mbe-api#377).
+    String? warehouseName,
   }) = _DeliveryOrderLine;
 
   factory DeliveryOrderLine.fromResponse(api.DeliveryOrderLineResponse r) =>
@@ -163,6 +166,7 @@ abstract class DeliveryOrderLine with _$DeliveryOrderLine {
         delivered: Decimal.parse(r.deliveredQuantity),
         returned: Decimal.parse(r.returnedQuantity),
         open: Decimal.parse(r.openQuantity),
+        warehouseName: r.warehouseName,
       );
 }
 
@@ -178,6 +182,9 @@ abstract class DeliveryOrderEvent with _$DeliveryOrderEvent {
     required int employeeId,
     required DateTime at,
     String? reason,
+
+    /// The server's joined name for [employeeId] (mbe-api#377).
+    String? employeeName,
   }) = _DeliveryOrderEvent;
 
   factory DeliveryOrderEvent.fromResponse(api.DeliveryOrderEventResponse r) =>
@@ -190,6 +197,7 @@ abstract class DeliveryOrderEvent with _$DeliveryOrderEvent {
         employeeId: r.employee,
         at: r.eventTime,
         reason: r.reason,
+        employeeName: r.employeeName,
       );
 }
 

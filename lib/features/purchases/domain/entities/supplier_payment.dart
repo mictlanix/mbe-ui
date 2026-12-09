@@ -46,6 +46,11 @@ abstract class SupplierPaymentSummary with _$SupplierPaymentSummary {
 
     /// 0 once cancelled, and for a legacy payment.
     required Decimal credit,
+
+    /// Server-joined names (mbe-api#374); null when none, and the screens
+    /// then look the facility up.
+    String? facilityName,
+    String? creatorName,
   }) = _SupplierPaymentSummary;
 
   /// A payment imported from the previous system: no facility and no serial.

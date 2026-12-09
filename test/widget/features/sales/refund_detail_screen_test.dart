@@ -314,6 +314,33 @@ void main() {
       expect(find.text('#8'), findsNothing);
     });
 
+    testWidgets('a line shows the server-sent warehouse name, not the lookup', (
+      tester,
+    ) async {
+      stubGet(
+        testRefund(
+          lines: [
+            testRefundLine(
+              quantity: '2',
+              warehouseId: 8,
+            ).copyWith(warehouseName: 'Bodega del servidor'),
+          ],
+        ),
+      );
+      await pumpDetail(
+        tester,
+        access: _access(update: false, confirm: false),
+        extraOverrides: [
+          warehouseDisplayNameProvider.overrideWith(
+            (ref, id) async => 'Del catalogo',
+          ),
+        ],
+      );
+
+      expect(find.text('Bodega del servidor'), findsOneWidget);
+      expect(find.text('Del catalogo'), findsNothing);
+    });
+
     testWidgets('no cash session: the banner shows and nothing is sent', (
       tester,
     ) async {

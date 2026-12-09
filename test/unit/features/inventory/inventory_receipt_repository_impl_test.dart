@@ -183,6 +183,37 @@ void main() {
     expect(bare.costWarnings, isEmpty);
   });
 
+  test('get keeps the server-joined names, and none when the server sends '
+      'none (mbe-api#374, #376)', () async {
+    final named = await _repositoryWith(
+      (options) async => ResponseBody.fromString(
+        jsonEncode({
+          ..._receiptJson(),
+          'warehouse_name': 'Centro',
+          'facility_name': 'Matriz',
+          'creator_name': 'Ana Ruiz',
+          'updater_name': 'Beto Soto',
+        }),
+        200,
+        headers: _jsonHeaders,
+      ),
+    ).get(318);
+    expect(named.warehouseName, 'Centro');
+    expect(named.facilityName, 'Matriz');
+    expect(named.creatorName, 'Ana Ruiz');
+    expect(named.updaterName, 'Beto Soto');
+
+    final bare = await _repositoryWith(
+      (options) async => ResponseBody.fromString(
+        jsonEncode(_receiptJson()),
+        200,
+        headers: _jsonHeaders,
+      ),
+    ).get(318);
+    expect(bare.warehouseName, isNull);
+    expect(bare.updaterName, isNull);
+  });
+
   test('a paid status is a mapping error, never guessed', () async {
     final repository = _repositoryWith(
       (options) async => ResponseBody.fromString(

@@ -161,6 +161,10 @@ class InventoryCountRepositoryImpl implements InventoryCountRepository {
           updaterId: result.updater,
           updatedAt: result.modificationTime,
           lines: result.lines?.map(_line).toList() ?? [],
+          warehouseName: result.warehouseName,
+          facilityName: result.facilityName,
+          creatorName: result.creatorName,
+          updaterName: result.updaterName,
         ),
         warnings: CountWarnings(
           negativeAvailable: [
@@ -221,6 +225,7 @@ class InventoryCountRepositoryImpl implements InventoryCountRepository {
         countId: result.inventoryCountId,
         status: _status(result.status),
         updaterId: result.updater,
+        updaterName: result.updaterName,
         updatedAt: result.modificationTime,
         lineCount: result.lineCount,
         lines: result.lines?.map(_line).toList() ?? [],
@@ -274,6 +279,9 @@ InventoryCountSummary _summary(api.InventoryCountSummary s) =>
       status: _status(s.status),
       creatorId: s.creator,
       createdAt: s.creationTime,
+      warehouseName: s.warehouseName,
+      facilityName: s.facilityName,
+      creatorName: s.creatorName,
     );
 
 InventoryCount _toCount(api.InventoryCountResponse r) => InventoryCount(
@@ -288,6 +296,10 @@ InventoryCount _toCount(api.InventoryCountResponse r) => InventoryCount(
   updaterId: r.updater,
   updatedAt: r.modificationTime,
   lines: r.lines?.map(_line).toList() ?? [],
+  warehouseName: r.warehouseName,
+  facilityName: r.facilityName,
+  creatorName: r.creatorName,
+  updaterName: r.updaterName,
 );
 
 InventoryCountLine _line(api.InventoryCountLineResponse l) =>

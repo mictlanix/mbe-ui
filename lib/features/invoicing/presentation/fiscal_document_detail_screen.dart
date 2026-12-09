@@ -1038,7 +1038,9 @@ class _HeaderFacts extends ConsumerWidget {
                 child: _ResolvedName(
                   key: const Key('fiscal_document_customer'),
                   fallback: '#$customerId',
-                  value: ref.watch(customerDisplayNameProvider(customerId)),
+                  value: document.customerName == null
+                      ? ref.watch(customerDisplayNameProvider(customerId))
+                      : AsyncData(document.customerName),
                 ),
               ),
             if (facilityId != null)
@@ -1047,7 +1049,9 @@ class _HeaderFacts extends ConsumerWidget {
                 child: _ResolvedName(
                   key: const Key('fiscal_document_facility'),
                   fallback: '#$facilityId',
-                  value: ref.watch(facilityDisplayNameProvider(facilityId)),
+                  value: document.facilityName == null
+                      ? ref.watch(facilityDisplayNameProvider(facilityId))
+                      : AsyncData(document.facilityName),
                 ),
               ),
             // A receipt's terms are fixed and its form is part of the payment

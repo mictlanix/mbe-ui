@@ -310,6 +310,11 @@ InventoryTransfer _toTransfer(api.InventoryTransferResponse r) =>
       updaterId: r.updater,
       modifiedAt: r.modificationTime,
       lines: r.lines?.map(_line).toList() ?? [],
+      warehouseName: r.warehouseName,
+      warehouseToName: r.warehouseToName,
+      facilityName: r.facilityName,
+      creatorName: r.creatorName,
+      updaterName: r.updaterName,
     );
 
 InventoryTransferLine _line(api.InventoryTransferLineResponse l) =>

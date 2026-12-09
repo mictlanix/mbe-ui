@@ -316,7 +316,8 @@ mixin _$RefundLine {
  int get id; int get salesOrderLineId; int get productId; String get productCode; String get productName;/// The return quantity.
  String get quantity;/// The stepper's maximum (FR-007).
  String get refundableQuantity; String get price; String get discount; String get taxRate; bool get taxIncluded;/// The return-to warehouse.
- int? get warehouseId; String get subtotal; String get taxTotal; String get total;
+ int? get warehouseId;/// The server's joined name for [warehouseId] (mbe-api#377).
+ String? get warehouseName; String get subtotal; String get taxTotal; String get total;
 /// Create a copy of RefundLine
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -328,20 +329,20 @@ $RefundLineCopyWith<RefundLine> get copyWith => _$RefundLineCopyWithImpl<RefundL
 @override
 bool operator ==(Object other) {
   final _this = this as RefundLine;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefundLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.salesOrderLineId, _this.salesOrderLineId) || other.salesOrderLineId == _this.salesOrderLineId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.refundableQuantity, _this.refundableQuantity) || other.refundableQuantity == _this.refundableQuantity)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.taxIncluded, _this.taxIncluded) || other.taxIncluded == _this.taxIncluded)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.taxTotal, _this.taxTotal) || other.taxTotal == _this.taxTotal)&&(identical(other.total, _this.total) || other.total == _this.total));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefundLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.salesOrderLineId, _this.salesOrderLineId) || other.salesOrderLineId == _this.salesOrderLineId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.refundableQuantity, _this.refundableQuantity) || other.refundableQuantity == _this.refundableQuantity)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.taxIncluded, _this.taxIncluded) || other.taxIncluded == _this.taxIncluded)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.subtotal, _this.subtotal) || other.subtotal == _this.subtotal)&&(identical(other.taxTotal, _this.taxTotal) || other.taxTotal == _this.taxTotal)&&(identical(other.total, _this.total) || other.total == _this.total));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RefundLine;
-  return Object.hash(runtimeType,_this.id,_this.salesOrderLineId,_this.productId,_this.productCode,_this.productName,_this.quantity,_this.refundableQuantity,_this.price,_this.discount,_this.taxRate,_this.taxIncluded,_this.warehouseId,_this.subtotal,_this.taxTotal,_this.total);
+  return Object.hash(runtimeType,_this.id,_this.salesOrderLineId,_this.productId,_this.productCode,_this.productName,_this.quantity,_this.refundableQuantity,_this.price,_this.discount,_this.taxRate,_this.taxIncluded,_this.warehouseId,_this.warehouseName,_this.subtotal,_this.taxTotal,_this.total);
 }
 
 @override
 String toString() {
   final _this = this as RefundLine;
-  return 'RefundLine(id: ${_this.id}, salesOrderLineId: ${_this.salesOrderLineId}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, quantity: ${_this.quantity}, refundableQuantity: ${_this.refundableQuantity}, price: ${_this.price}, discount: ${_this.discount}, taxRate: ${_this.taxRate}, taxIncluded: ${_this.taxIncluded}, warehouseId: ${_this.warehouseId}, subtotal: ${_this.subtotal}, taxTotal: ${_this.taxTotal}, total: ${_this.total})';
+  return 'RefundLine(id: ${_this.id}, salesOrderLineId: ${_this.salesOrderLineId}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, quantity: ${_this.quantity}, refundableQuantity: ${_this.refundableQuantity}, price: ${_this.price}, discount: ${_this.discount}, taxRate: ${_this.taxRate}, taxIncluded: ${_this.taxIncluded}, warehouseId: ${_this.warehouseId}, warehouseName: ${_this.warehouseName}, subtotal: ${_this.subtotal}, taxTotal: ${_this.taxTotal}, total: ${_this.total})';
 }
 
 
@@ -352,7 +353,7 @@ abstract mixin class $RefundLineCopyWith<$Res>  {
   factory $RefundLineCopyWith(RefundLine value, $Res Function(RefundLine) _then) = _$RefundLineCopyWithImpl;
 @useResult
 $Res call({
- int id, int salesOrderLineId, int productId, String productCode, String productName, String quantity, String refundableQuantity, String price, String discount, String taxRate, bool taxIncluded, int? warehouseId, String subtotal, String taxTotal, String total
+ int id, int salesOrderLineId, int productId, String productCode, String productName, String quantity, String refundableQuantity, String price, String discount, String taxRate, bool taxIncluded, int? warehouseId, String? warehouseName, String subtotal, String taxTotal, String total
 });
 
 
@@ -369,7 +370,7 @@ class _$RefundLineCopyWithImpl<$Res>
 
 /// Create a copy of RefundLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? salesOrderLineId = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? quantity = null,Object? refundableQuantity = null,Object? price = null,Object? discount = null,Object? taxRate = null,Object? taxIncluded = null,Object? warehouseId = freezed,Object? subtotal = null,Object? taxTotal = null,Object? total = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? salesOrderLineId = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? quantity = null,Object? refundableQuantity = null,Object? price = null,Object? discount = null,Object? taxRate = null,Object? taxIncluded = null,Object? warehouseId = freezed,Object? warehouseName = freezed,Object? subtotal = null,Object? taxTotal = null,Object? total = null,}) {
   return _then(RefundLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,salesOrderLineId: null == salesOrderLineId ? _self.salesOrderLineId : salesOrderLineId // ignore: cast_nullable_to_non_nullable
@@ -383,7 +384,8 @@ as String,discount: null == discount ? _self.discount : discount // ignore: cast
 as String,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as String,taxIncluded: null == taxIncluded ? _self.taxIncluded : taxIncluded // ignore: cast_nullable_to_non_nullable
 as bool,warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
+as int?,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
 as String,taxTotal: null == taxTotal ? _self.taxTotal : taxTotal // ignore: cast_nullable_to_non_nullable
 as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as String,
@@ -471,10 +473,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String subtotal,  String taxTotal,  String total)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String? warehouseName,  String subtotal,  String taxTotal,  String total)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RefundLine() when $default != null:
-return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.subtotal,_that.taxTotal,_that.total);case _:
+return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.warehouseName,_that.subtotal,_that.taxTotal,_that.total);case _:
   return orElse();
 
 }
@@ -492,10 +494,10 @@ return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCod
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String subtotal,  String taxTotal,  String total)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String? warehouseName,  String subtotal,  String taxTotal,  String total)  $default,) {final _that = this;
 switch (_that) {
 case _RefundLine():
-return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.subtotal,_that.taxTotal,_that.total);case _:
+return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.warehouseName,_that.subtotal,_that.taxTotal,_that.total);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -512,10 +514,10 @@ return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCod
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String subtotal,  String taxTotal,  String total)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int salesOrderLineId,  int productId,  String productCode,  String productName,  String quantity,  String refundableQuantity,  String price,  String discount,  String taxRate,  bool taxIncluded,  int? warehouseId,  String? warehouseName,  String subtotal,  String taxTotal,  String total)?  $default,) {final _that = this;
 switch (_that) {
 case _RefundLine() when $default != null:
-return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.subtotal,_that.taxTotal,_that.total);case _:
+return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCode,_that.productName,_that.quantity,_that.refundableQuantity,_that.price,_that.discount,_that.taxRate,_that.taxIncluded,_that.warehouseId,_that.warehouseName,_that.subtotal,_that.taxTotal,_that.total);case _:
   return null;
 
 }
@@ -527,7 +529,7 @@ return $default(_that.id,_that.salesOrderLineId,_that.productId,_that.productCod
 
 
 class _RefundLine implements RefundLine {
-  const _RefundLine({required this.id, required this.salesOrderLineId, required this.productId, required this.productCode, required this.productName, required this.quantity, required this.refundableQuantity, required this.price, required this.discount, required this.taxRate, required this.taxIncluded, this.warehouseId, required this.subtotal, required this.taxTotal, required this.total});
+  const _RefundLine({required this.id, required this.salesOrderLineId, required this.productId, required this.productCode, required this.productName, required this.quantity, required this.refundableQuantity, required this.price, required this.discount, required this.taxRate, required this.taxIncluded, this.warehouseId, this.warehouseName, required this.subtotal, required this.taxTotal, required this.total});
   
 
 @override final  int id;
@@ -545,6 +547,8 @@ class _RefundLine implements RefundLine {
 @override final  bool taxIncluded;
 /// The return-to warehouse.
 @override final  int? warehouseId;
+/// The server's joined name for [warehouseId] (mbe-api#377).
+@override final  String? warehouseName;
 @override final  String subtotal;
 @override final  String taxTotal;
 @override final  String total;
@@ -559,18 +563,18 @@ _$RefundLineCopyWith<_RefundLine> get copyWith => __$RefundLineCopyWithImpl<_Ref
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefundLine&&(identical(other.id, id) || other.id == id)&&(identical(other.salesOrderLineId, salesOrderLineId) || other.salesOrderLineId == salesOrderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.refundableQuantity, refundableQuantity) || other.refundableQuantity == refundableQuantity)&&(identical(other.price, price) || other.price == price)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.taxIncluded, taxIncluded) || other.taxIncluded == taxIncluded)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.taxTotal, taxTotal) || other.taxTotal == taxTotal)&&(identical(other.total, total) || other.total == total));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefundLine&&(identical(other.id, id) || other.id == id)&&(identical(other.salesOrderLineId, salesOrderLineId) || other.salesOrderLineId == salesOrderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.refundableQuantity, refundableQuantity) || other.refundableQuantity == refundableQuantity)&&(identical(other.price, price) || other.price == price)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.taxIncluded, taxIncluded) || other.taxIncluded == taxIncluded)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.taxTotal, taxTotal) || other.taxTotal == taxTotal)&&(identical(other.total, total) || other.total == total));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,salesOrderLineId,productId,productCode,productName,quantity,refundableQuantity,price,discount,taxRate,taxIncluded,warehouseId,subtotal,taxTotal,total);
+    return Object.hash(runtimeType,id,salesOrderLineId,productId,productCode,productName,quantity,refundableQuantity,price,discount,taxRate,taxIncluded,warehouseId,warehouseName,subtotal,taxTotal,total);
 }
 
 @override
 String toString() {
-    return 'RefundLine(id: $id, salesOrderLineId: $salesOrderLineId, productId: $productId, productCode: $productCode, productName: $productName, quantity: $quantity, refundableQuantity: $refundableQuantity, price: $price, discount: $discount, taxRate: $taxRate, taxIncluded: $taxIncluded, warehouseId: $warehouseId, subtotal: $subtotal, taxTotal: $taxTotal, total: $total)';
+    return 'RefundLine(id: $id, salesOrderLineId: $salesOrderLineId, productId: $productId, productCode: $productCode, productName: $productName, quantity: $quantity, refundableQuantity: $refundableQuantity, price: $price, discount: $discount, taxRate: $taxRate, taxIncluded: $taxIncluded, warehouseId: $warehouseId, warehouseName: $warehouseName, subtotal: $subtotal, taxTotal: $taxTotal, total: $total)';
 }
 
 
@@ -581,7 +585,7 @@ abstract mixin class _$RefundLineCopyWith<$Res> implements $RefundLineCopyWith<$
   factory _$RefundLineCopyWith(_RefundLine value, $Res Function(_RefundLine) _then) = __$RefundLineCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int salesOrderLineId, int productId, String productCode, String productName, String quantity, String refundableQuantity, String price, String discount, String taxRate, bool taxIncluded, int? warehouseId, String subtotal, String taxTotal, String total
+ int id, int salesOrderLineId, int productId, String productCode, String productName, String quantity, String refundableQuantity, String price, String discount, String taxRate, bool taxIncluded, int? warehouseId, String? warehouseName, String subtotal, String taxTotal, String total
 });
 
 
@@ -598,7 +602,7 @@ class __$RefundLineCopyWithImpl<$Res>
 
 /// Create a copy of RefundLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? salesOrderLineId = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? quantity = null,Object? refundableQuantity = null,Object? price = null,Object? discount = null,Object? taxRate = null,Object? taxIncluded = null,Object? warehouseId = freezed,Object? subtotal = null,Object? taxTotal = null,Object? total = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? salesOrderLineId = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? quantity = null,Object? refundableQuantity = null,Object? price = null,Object? discount = null,Object? taxRate = null,Object? taxIncluded = null,Object? warehouseId = freezed,Object? warehouseName = freezed,Object? subtotal = null,Object? taxTotal = null,Object? total = null,}) {
   return _then(_RefundLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,salesOrderLineId: null == salesOrderLineId ? _self.salesOrderLineId : salesOrderLineId // ignore: cast_nullable_to_non_nullable
@@ -612,7 +616,8 @@ as String,discount: null == discount ? _self.discount : discount // ignore: cast
 as String,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as String,taxIncluded: null == taxIncluded ? _self.taxIncluded : taxIncluded // ignore: cast_nullable_to_non_nullable
 as bool,warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
+as int?,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
 as String,taxTotal: null == taxTotal ? _self.taxTotal : taxTotal // ignore: cast_nullable_to_non_nullable
 as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as String,

@@ -674,7 +674,8 @@ as List<DeliveryOrderLine>,
 /// @nodoc
 mixin _$DeliveryOrderLine {
 
- int get id; int? get salesOrderDetailId; int get productId; String get productCode; String get productName; int get warehouseId; Decimal get quantity; Decimal get committed; Decimal get delivered; Decimal get returned; Decimal get open;
+ int get id; int? get salesOrderDetailId; int get productId; String get productCode; String get productName; int get warehouseId; Decimal get quantity; Decimal get committed; Decimal get delivered; Decimal get returned; Decimal get open;/// The server's joined name for [warehouseId] (mbe-api#377).
+ String? get warehouseName;
 /// Create a copy of DeliveryOrderLine
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -686,20 +687,20 @@ $DeliveryOrderLineCopyWith<DeliveryOrderLine> get copyWith => _$DeliveryOrderLin
 @override
 bool operator ==(Object other) {
   final _this = this as DeliveryOrderLine;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryOrderLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.salesOrderDetailId, _this.salesOrderDetailId) || other.salesOrderDetailId == _this.salesOrderDetailId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.committed, _this.committed) || other.committed == _this.committed)&&(identical(other.delivered, _this.delivered) || other.delivered == _this.delivered)&&(identical(other.returned, _this.returned) || other.returned == _this.returned)&&(identical(other.open, _this.open) || other.open == _this.open));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryOrderLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.salesOrderDetailId, _this.salesOrderDetailId) || other.salesOrderDetailId == _this.salesOrderDetailId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.committed, _this.committed) || other.committed == _this.committed)&&(identical(other.delivered, _this.delivered) || other.delivered == _this.delivered)&&(identical(other.returned, _this.returned) || other.returned == _this.returned)&&(identical(other.open, _this.open) || other.open == _this.open)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeliveryOrderLine;
-  return Object.hash(runtimeType,_this.id,_this.salesOrderDetailId,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.quantity,_this.committed,_this.delivered,_this.returned,_this.open);
+  return Object.hash(runtimeType,_this.id,_this.salesOrderDetailId,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.quantity,_this.committed,_this.delivered,_this.returned,_this.open,_this.warehouseName);
 }
 
 @override
 String toString() {
   final _this = this as DeliveryOrderLine;
-  return 'DeliveryOrderLine(id: ${_this.id}, salesOrderDetailId: ${_this.salesOrderDetailId}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, quantity: ${_this.quantity}, committed: ${_this.committed}, delivered: ${_this.delivered}, returned: ${_this.returned}, open: ${_this.open})';
+  return 'DeliveryOrderLine(id: ${_this.id}, salesOrderDetailId: ${_this.salesOrderDetailId}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, quantity: ${_this.quantity}, committed: ${_this.committed}, delivered: ${_this.delivered}, returned: ${_this.returned}, open: ${_this.open}, warehouseName: ${_this.warehouseName})';
 }
 
 
@@ -710,7 +711,7 @@ abstract mixin class $DeliveryOrderLineCopyWith<$Res>  {
   factory $DeliveryOrderLineCopyWith(DeliveryOrderLine value, $Res Function(DeliveryOrderLine) _then) = _$DeliveryOrderLineCopyWithImpl;
 @useResult
 $Res call({
- int id, int? salesOrderDetailId, int productId, String productCode, String productName, int warehouseId, Decimal quantity, Decimal committed, Decimal delivered, Decimal returned, Decimal open
+ int id, int? salesOrderDetailId, int productId, String productCode, String productName, int warehouseId, Decimal quantity, Decimal committed, Decimal delivered, Decimal returned, Decimal open, String? warehouseName
 });
 
 
@@ -727,7 +728,7 @@ class _$DeliveryOrderLineCopyWithImpl<$Res>
 
 /// Create a copy of DeliveryOrderLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? salesOrderDetailId = freezed,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? quantity = null,Object? committed = null,Object? delivered = null,Object? returned = null,Object? open = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? salesOrderDetailId = freezed,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? quantity = null,Object? committed = null,Object? delivered = null,Object? returned = null,Object? open = null,Object? warehouseName = freezed,}) {
   return _then(DeliveryOrderLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,salesOrderDetailId: freezed == salesOrderDetailId ? _self.salesOrderDetailId : salesOrderDetailId // ignore: cast_nullable_to_non_nullable
@@ -740,7 +741,8 @@ as Decimal,committed: null == committed ? _self.committed : committed // ignore:
 as Decimal,delivered: null == delivered ? _self.delivered : delivered // ignore: cast_nullable_to_non_nullable
 as Decimal,returned: null == returned ? _self.returned : returned // ignore: cast_nullable_to_non_nullable
 as Decimal,open: null == open ? _self.open : open // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -825,10 +827,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open,  String? warehouseName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeliveryOrderLine() when $default != null:
-return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open);case _:
+return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open,_that.warehouseName);case _:
   return orElse();
 
 }
@@ -846,10 +848,10 @@ return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productC
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open,  String? warehouseName)  $default,) {final _that = this;
 switch (_that) {
 case _DeliveryOrderLine():
-return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open);case _:
+return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open,_that.warehouseName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -866,10 +868,10 @@ return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productC
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? salesOrderDetailId,  int productId,  String productCode,  String productName,  int warehouseId,  Decimal quantity,  Decimal committed,  Decimal delivered,  Decimal returned,  Decimal open,  String? warehouseName)?  $default,) {final _that = this;
 switch (_that) {
 case _DeliveryOrderLine() when $default != null:
-return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open);case _:
+return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.committed,_that.delivered,_that.returned,_that.open,_that.warehouseName);case _:
   return null;
 
 }
@@ -881,7 +883,7 @@ return $default(_that.id,_that.salesOrderDetailId,_that.productId,_that.productC
 
 
 class _DeliveryOrderLine implements DeliveryOrderLine {
-  const _DeliveryOrderLine({required this.id, this.salesOrderDetailId, required this.productId, required this.productCode, required this.productName, required this.warehouseId, required this.quantity, required this.committed, required this.delivered, required this.returned, required this.open});
+  const _DeliveryOrderLine({required this.id, this.salesOrderDetailId, required this.productId, required this.productCode, required this.productName, required this.warehouseId, required this.quantity, required this.committed, required this.delivered, required this.returned, required this.open, this.warehouseName});
   
 
 @override final  int id;
@@ -895,6 +897,8 @@ class _DeliveryOrderLine implements DeliveryOrderLine {
 @override final  Decimal delivered;
 @override final  Decimal returned;
 @override final  Decimal open;
+/// The server's joined name for [warehouseId] (mbe-api#377).
+@override final  String? warehouseName;
 
 /// Create a copy of DeliveryOrderLine
 /// with the given fields replaced by the non-null parameter values.
@@ -906,18 +910,18 @@ _$DeliveryOrderLineCopyWith<_DeliveryOrderLine> get copyWith => __$DeliveryOrder
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryOrderLine&&(identical(other.id, id) || other.id == id)&&(identical(other.salesOrderDetailId, salesOrderDetailId) || other.salesOrderDetailId == salesOrderDetailId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.committed, committed) || other.committed == committed)&&(identical(other.delivered, delivered) || other.delivered == delivered)&&(identical(other.returned, returned) || other.returned == returned)&&(identical(other.open, open) || other.open == open));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryOrderLine&&(identical(other.id, id) || other.id == id)&&(identical(other.salesOrderDetailId, salesOrderDetailId) || other.salesOrderDetailId == salesOrderDetailId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.committed, committed) || other.committed == committed)&&(identical(other.delivered, delivered) || other.delivered == delivered)&&(identical(other.returned, returned) || other.returned == returned)&&(identical(other.open, open) || other.open == open)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,salesOrderDetailId,productId,productCode,productName,warehouseId,quantity,committed,delivered,returned,open);
+    return Object.hash(runtimeType,id,salesOrderDetailId,productId,productCode,productName,warehouseId,quantity,committed,delivered,returned,open,warehouseName);
 }
 
 @override
 String toString() {
-    return 'DeliveryOrderLine(id: $id, salesOrderDetailId: $salesOrderDetailId, productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, quantity: $quantity, committed: $committed, delivered: $delivered, returned: $returned, open: $open)';
+    return 'DeliveryOrderLine(id: $id, salesOrderDetailId: $salesOrderDetailId, productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, quantity: $quantity, committed: $committed, delivered: $delivered, returned: $returned, open: $open, warehouseName: $warehouseName)';
 }
 
 
@@ -928,7 +932,7 @@ abstract mixin class _$DeliveryOrderLineCopyWith<$Res> implements $DeliveryOrder
   factory _$DeliveryOrderLineCopyWith(_DeliveryOrderLine value, $Res Function(_DeliveryOrderLine) _then) = __$DeliveryOrderLineCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int? salesOrderDetailId, int productId, String productCode, String productName, int warehouseId, Decimal quantity, Decimal committed, Decimal delivered, Decimal returned, Decimal open
+ int id, int? salesOrderDetailId, int productId, String productCode, String productName, int warehouseId, Decimal quantity, Decimal committed, Decimal delivered, Decimal returned, Decimal open, String? warehouseName
 });
 
 
@@ -945,7 +949,7 @@ class __$DeliveryOrderLineCopyWithImpl<$Res>
 
 /// Create a copy of DeliveryOrderLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? salesOrderDetailId = freezed,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? quantity = null,Object? committed = null,Object? delivered = null,Object? returned = null,Object? open = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? salesOrderDetailId = freezed,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? quantity = null,Object? committed = null,Object? delivered = null,Object? returned = null,Object? open = null,Object? warehouseName = freezed,}) {
   return _then(_DeliveryOrderLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,salesOrderDetailId: freezed == salesOrderDetailId ? _self.salesOrderDetailId : salesOrderDetailId // ignore: cast_nullable_to_non_nullable
@@ -958,7 +962,8 @@ as Decimal,committed: null == committed ? _self.committed : committed // ignore:
 as Decimal,delivered: null == delivered ? _self.delivered : delivered // ignore: cast_nullable_to_non_nullable
 as Decimal,returned: null == returned ? _self.returned : returned // ignore: cast_nullable_to_non_nullable
 as Decimal,open: null == open ? _self.open : open // ignore: cast_nullable_to_non_nullable
-as Decimal,
+as Decimal,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -969,7 +974,8 @@ as Decimal,
 mixin _$DeliveryOrderEvent {
 
  int get id;/// Null on the creation event.
- DeliveryOrderStatus? get from; DeliveryOrderStatus get to; int get employeeId; DateTime get at; String? get reason;
+ DeliveryOrderStatus? get from; DeliveryOrderStatus get to; int get employeeId; DateTime get at; String? get reason;/// The server's joined name for [employeeId] (mbe-api#377).
+ String? get employeeName;
 /// Create a copy of DeliveryOrderEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -981,20 +987,20 @@ $DeliveryOrderEventCopyWith<DeliveryOrderEvent> get copyWith => _$DeliveryOrderE
 @override
 bool operator ==(Object other) {
   final _this = this as DeliveryOrderEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryOrderEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.employeeId, _this.employeeId) || other.employeeId == _this.employeeId)&&(identical(other.at, _this.at) || other.at == _this.at)&&(identical(other.reason, _this.reason) || other.reason == _this.reason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeliveryOrderEvent&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.employeeId, _this.employeeId) || other.employeeId == _this.employeeId)&&(identical(other.at, _this.at) || other.at == _this.at)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.employeeName, _this.employeeName) || other.employeeName == _this.employeeName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeliveryOrderEvent;
-  return Object.hash(runtimeType,_this.id,_this.from,_this.to,_this.employeeId,_this.at,_this.reason);
+  return Object.hash(runtimeType,_this.id,_this.from,_this.to,_this.employeeId,_this.at,_this.reason,_this.employeeName);
 }
 
 @override
 String toString() {
   final _this = this as DeliveryOrderEvent;
-  return 'DeliveryOrderEvent(id: ${_this.id}, from: ${_this.from}, to: ${_this.to}, employeeId: ${_this.employeeId}, at: ${_this.at}, reason: ${_this.reason})';
+  return 'DeliveryOrderEvent(id: ${_this.id}, from: ${_this.from}, to: ${_this.to}, employeeId: ${_this.employeeId}, at: ${_this.at}, reason: ${_this.reason}, employeeName: ${_this.employeeName})';
 }
 
 
@@ -1005,7 +1011,7 @@ abstract mixin class $DeliveryOrderEventCopyWith<$Res>  {
   factory $DeliveryOrderEventCopyWith(DeliveryOrderEvent value, $Res Function(DeliveryOrderEvent) _then) = _$DeliveryOrderEventCopyWithImpl;
 @useResult
 $Res call({
- int id, DeliveryOrderStatus? from, DeliveryOrderStatus to, int employeeId, DateTime at, String? reason
+ int id, DeliveryOrderStatus? from, DeliveryOrderStatus to, int employeeId, DateTime at, String? reason, String? employeeName
 });
 
 
@@ -1022,7 +1028,7 @@ class _$DeliveryOrderEventCopyWithImpl<$Res>
 
 /// Create a copy of DeliveryOrderEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? from = freezed,Object? to = null,Object? employeeId = null,Object? at = null,Object? reason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? from = freezed,Object? to = null,Object? employeeId = null,Object? at = null,Object? reason = freezed,Object? employeeName = freezed,}) {
   return _then(DeliveryOrderEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
@@ -1030,6 +1036,7 @@ as DeliveryOrderStatus?,to: null == to ? _self.to : to // ignore: cast_nullable_
 as DeliveryOrderStatus,employeeId: null == employeeId ? _self.employeeId : employeeId // ignore: cast_nullable_to_non_nullable
 as int,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
 as DateTime,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,employeeName: freezed == employeeName ? _self.employeeName : employeeName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1115,10 +1122,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason,  String? employeeName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeliveryOrderEvent() when $default != null:
-return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason);case _:
+return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason,_that.employeeName);case _:
   return orElse();
 
 }
@@ -1136,10 +1143,10 @@ return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.rea
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason,  String? employeeName)  $default,) {final _that = this;
 switch (_that) {
 case _DeliveryOrderEvent():
-return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason);case _:
+return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason,_that.employeeName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1156,10 +1163,10 @@ return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.rea
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  DeliveryOrderStatus? from,  DeliveryOrderStatus to,  int employeeId,  DateTime at,  String? reason,  String? employeeName)?  $default,) {final _that = this;
 switch (_that) {
 case _DeliveryOrderEvent() when $default != null:
-return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason);case _:
+return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.reason,_that.employeeName);case _:
   return null;
 
 }
@@ -1171,7 +1178,7 @@ return $default(_that.id,_that.from,_that.to,_that.employeeId,_that.at,_that.rea
 
 
 class _DeliveryOrderEvent implements DeliveryOrderEvent {
-  const _DeliveryOrderEvent({required this.id, this.from, required this.to, required this.employeeId, required this.at, this.reason});
+  const _DeliveryOrderEvent({required this.id, this.from, required this.to, required this.employeeId, required this.at, this.reason, this.employeeName});
   
 
 @override final  int id;
@@ -1181,6 +1188,8 @@ class _DeliveryOrderEvent implements DeliveryOrderEvent {
 @override final  int employeeId;
 @override final  DateTime at;
 @override final  String? reason;
+/// The server's joined name for [employeeId] (mbe-api#377).
+@override final  String? employeeName;
 
 /// Create a copy of DeliveryOrderEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -1192,18 +1201,18 @@ _$DeliveryOrderEventCopyWith<_DeliveryOrderEvent> get copyWith => __$DeliveryOrd
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryOrderEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.employeeId, employeeId) || other.employeeId == employeeId)&&(identical(other.at, at) || other.at == at)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeliveryOrderEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.employeeId, employeeId) || other.employeeId == employeeId)&&(identical(other.at, at) || other.at == at)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.employeeName, employeeName) || other.employeeName == employeeName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,from,to,employeeId,at,reason);
+    return Object.hash(runtimeType,id,from,to,employeeId,at,reason,employeeName);
 }
 
 @override
 String toString() {
-    return 'DeliveryOrderEvent(id: $id, from: $from, to: $to, employeeId: $employeeId, at: $at, reason: $reason)';
+    return 'DeliveryOrderEvent(id: $id, from: $from, to: $to, employeeId: $employeeId, at: $at, reason: $reason, employeeName: $employeeName)';
 }
 
 
@@ -1214,7 +1223,7 @@ abstract mixin class _$DeliveryOrderEventCopyWith<$Res> implements $DeliveryOrde
   factory _$DeliveryOrderEventCopyWith(_DeliveryOrderEvent value, $Res Function(_DeliveryOrderEvent) _then) = __$DeliveryOrderEventCopyWithImpl;
 @override @useResult
 $Res call({
- int id, DeliveryOrderStatus? from, DeliveryOrderStatus to, int employeeId, DateTime at, String? reason
+ int id, DeliveryOrderStatus? from, DeliveryOrderStatus to, int employeeId, DateTime at, String? reason, String? employeeName
 });
 
 
@@ -1231,7 +1240,7 @@ class __$DeliveryOrderEventCopyWithImpl<$Res>
 
 /// Create a copy of DeliveryOrderEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? from = freezed,Object? to = null,Object? employeeId = null,Object? at = null,Object? reason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? from = freezed,Object? to = null,Object? employeeId = null,Object? at = null,Object? reason = freezed,Object? employeeName = freezed,}) {
   return _then(_DeliveryOrderEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
@@ -1239,6 +1248,7 @@ as DeliveryOrderStatus?,to: null == to ? _self.to : to // ignore: cast_nullable_
 as DeliveryOrderStatus,employeeId: null == employeeId ? _self.employeeId : employeeId // ignore: cast_nullable_to_non_nullable
 as int,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
 as DateTime,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,employeeName: freezed == employeeName ? _self.employeeName : employeeName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

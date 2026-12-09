@@ -294,9 +294,11 @@ class _DispatchDialogState extends ConsumerState<_DispatchDialog> {
     final l10n = AppLocalizations.of(context)!;
     final transfer = widget.transfer;
     final source =
+        transfer.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(transfer.warehouseId)).value ??
         '#${transfer.warehouseId}';
     final destination =
+        transfer.warehouseToName ??
         ref.watch(warehouseDisplayNameProvider(transfer.warehouseToId)).value ??
         '#${transfer.warehouseToId}';
 
@@ -415,7 +417,7 @@ class _CloseDialog extends ConsumerWidget {
       title: l10n.inventoryTransferCloseTitle,
       body: l10n.inventoryTransferCloseBody(
         transfer.outstandingLines.length,
-        _warehouseLabel(ref, transfer.warehouseId),
+        transfer.warehouseName ?? _warehouseLabel(ref, transfer.warehouseId),
       ),
       action: l10n.inventoryTransferCloseAction,
       run: (actions) => actions.close(transfer.id),
@@ -446,7 +448,8 @@ class _CancelDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final folio = '${transfer.serial}';
-    final source = _warehouseLabel(ref, transfer.warehouseId);
+    final source =
+        transfer.warehouseName ?? _warehouseLabel(ref, transfer.warehouseId);
     final anyReceived = transfer.lines.any(
       (line) => line.quantityReceived > Decimal.zero,
     );
@@ -460,7 +463,8 @@ class _CancelDialog extends ConsumerWidget {
           ? l10n.inventoryTransferCancelDispatchedReceivedBody(
               folio,
               source,
-              _warehouseLabel(ref, transfer.warehouseToId),
+              transfer.warehouseToName ??
+                  _warehouseLabel(ref, transfer.warehouseToId),
             )
           : l10n.inventoryTransferCancelDispatchedBody(folio, source),
       action: l10n.inventoryTransferCancelAction,

@@ -190,6 +190,7 @@ void main() {
     const rejection = {
       'rejection_reason': 'Falta la cotización',
       'rejected_by': 9,
+      'rejected_by_name': 'Ana Aprobadora',
       'rejection_time': '2026-11-27T16:40:00',
     };
     final repository = _repositoryWith(
@@ -209,6 +210,7 @@ void main() {
       reason: 'Falta la cotización',
       rejectedById: 9,
       rejectedAt: DateTime(2026, 11, 27, 16, 40),
+      rejectedByName: 'Ana Aprobadora',
     );
     expect((await repository.get(212)).lastRejection, expected);
     expect(
