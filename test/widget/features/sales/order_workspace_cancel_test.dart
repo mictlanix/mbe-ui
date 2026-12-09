@@ -137,6 +137,47 @@ void main() {
     expect(cancelAction, findsNothing);
   });
 
+  testWidgets('going straight to another order id shows that order (#231)', (
+    tester,
+  ) async {
+    when(
+      () => salesOrders.getById(saleId: 42),
+    ).thenAnswer((_) async => order());
+    when(() => salesOrders.getById(saleId: 43)).thenAnswer(
+      (_) async => testSale(
+        id: 43,
+        lines: [testLine()],
+        status: SaleStatus.completed,
+        origin: SaleOrigin.backOffice,
+      ),
+    );
+
+    final (router, _) = await pumpOrdersRouted(
+      tester,
+      initialLocation: '/sales/orders/42',
+      overrides: [
+        authProvider.overrideWith(
+          () => _FixedAuthNotifier(
+            AuthState.authenticated(token: 't', user: _updaterUser),
+          ),
+        ),
+        salesOrderOverride(salesOrders),
+        warehouseOverride(warehouses),
+        customerRepositoryProvider.overrideWithValue(customers),
+        customerPaymentOverride(payments),
+        deliveryOrderRepositoryProvider.overrideWithValue(deliveries),
+      ],
+    );
+    expect(cancelAction, findsOneWidget);
+
+    router.go('/sales/orders/43');
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, '/sales/orders/43');
+    verify(() => salesOrders.getById(saleId: 43)).called(1);
+    expect(cancelAction, findsNothing);
+  });
+
   testWidgets('a committed order offers no destructive action', (tester) async {
     when(
       () => salesOrders.getById(saleId: 42),

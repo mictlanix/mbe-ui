@@ -71,7 +71,9 @@ class PosWorkspaceScreen extends ConsumerWidget {
             );
           }
         }
-        return _PosWorkspaceBody(saleId: saleId);
+        // Keyed by id: go_router reuses the page when only the id in the
+        // address changes, which kept the previous sale on screen (#231).
+        return _PosWorkspaceBody(key: ValueKey(saleId), saleId: saleId);
       },
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -127,7 +129,7 @@ class _StaleSessionRedirectState extends State<_StaleSessionRedirect> {
 }
 
 class _PosWorkspaceBody extends ConsumerStatefulWidget {
-  const _PosWorkspaceBody({required this.saleId});
+  const _PosWorkspaceBody({super.key, required this.saleId});
 
   final int? saleId;
 
@@ -152,10 +154,9 @@ class _PosWorkspaceBodyState extends ConsumerState<_PosWorkspaceBody> {
   @override
   void initState() {
     super.initState();
-    // Dispatched exactly once — `initState` runs once per instance, and
-    // go_router mounts a fresh instance per navigation rather than reusing
-    // this one across sales, so no extra guard is needed here
-    // (contracts/pos-workspace.md §1.1).
+    // Dispatched exactly once — `initState` runs once per instance, and the
+    // body is keyed by sale id, so another sale gets a fresh instance even
+    // when go_router reuses the page (#231, contracts/pos-workspace.md §1.1).
     final saleId = widget.saleId;
     if (saleId != null) {
       // Scheduled after the first frame, matching `_syncStepTo`'s own
