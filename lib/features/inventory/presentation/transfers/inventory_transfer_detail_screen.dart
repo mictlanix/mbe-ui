@@ -656,7 +656,12 @@ class _LinesSection extends ConsumerWidget {
             columns: [
               DataTableColumn.text(
                 label: l10n.inventoryTransferLineColCode,
-                size: ColumnSize.S,
+                // Sized to the longest code, never cut (#378).
+                fixedWidth: textColumnWidth(context, [
+                  l10n.inventoryTransferLineColCode,
+                  for (final line in lines)
+                    line.productCode ?? emptyValuePlaceholder,
+                ]),
                 text: (line) => line.productCode ?? emptyValuePlaceholder,
               ),
               DataTableColumn.text(

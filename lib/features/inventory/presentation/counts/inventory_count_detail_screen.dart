@@ -627,7 +627,14 @@ class _LinesSectionState extends ConsumerState<_LinesSection> {
           columns: [
             DataTableColumn.text(
               label: l10n.inventoryCountLineColCode,
-              size: ColumnSize.S,
+              // Sized to the longest code, never cut (#378).
+              fixedWidth: textColumnWidth(context, [
+                l10n.inventoryCountLineColCode,
+                for (final line in page)
+                  line.productCode.isEmpty
+                      ? emptyValuePlaceholder
+                      : line.productCode,
+              ]),
               text: (line) => line.productCode.isEmpty
                   ? emptyValuePlaceholder
                   : line.productCode,

@@ -178,7 +178,11 @@ class _InTransitBody extends ConsumerWidget {
           columns: [
             DataTableColumn(
               label: l10n.inventoryTransferLineColCode,
-              size: ColumnSize.S,
+              // Sized to the longest code, never cut (#378).
+              fixedWidth: textColumnWidth(context, [
+                l10n.inventoryTransferLineColCode,
+                for (final r in view.products) r.productCode ?? '',
+              ]),
               cellBuilder: (context, r) => Text(r.productCode ?? ''),
             ),
             DataTableColumn(
@@ -232,7 +236,11 @@ class _InTransitBody extends ConsumerWidget {
             ),
             DataTableColumn(
               label: l10n.inventoryTransferLineColCode,
-              size: ColumnSize.S,
+              // Sized to the longest code, never cut (#378).
+              fixedWidth: textColumnWidth(context, [
+                l10n.inventoryTransferLineColCode,
+                for (final r in view.lines) r.productCode ?? '',
+              ]),
               cellBuilder: (context, r) => Text(r.productCode ?? ''),
             ),
             DataTableColumn(
