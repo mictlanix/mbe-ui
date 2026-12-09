@@ -176,7 +176,13 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
                 if (!compact)
                   DataTableColumn(
                     label: l10n.deliveryOrderColumnType,
-                    size: ColumnSize.S,
+                    // Tipo and Pedido read whole; Cliente and Destino take
+                    // the cut, with the full text on hover (#372).
+                    fixedWidth: textColumnWidth(context, [
+                      l10n.deliveryOrderColumnType,
+                      for (final t in FulfillmentType.values)
+                        deliveryOrderTypeLabel(l10n, t),
+                    ]),
                     cellBuilder: (context, o) =>
                         Text(deliveryOrderTypeLabel(l10n, o.type)),
                   ),
@@ -201,7 +207,10 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
                 if (!compact)
                   DataTableColumn.id(
                     label: l10n.deliveryOrderColumnSalesOrders,
-                    size: ColumnSize.S,
+                    fixedWidth: textColumnWidth(context, [
+                      l10n.deliveryOrderColumnSalesOrders,
+                      for (final o in page.items) o.salesOrderIds.join(', '),
+                    ], style: Theme.of(context).typeRoles.recordId),
                     text: (o) => o.salesOrderIds.join(', '),
                   ),
                 DataTableColumn(

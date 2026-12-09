@@ -177,11 +177,15 @@ double statusColumnWidth(BuildContext context, Iterable<String> labels) =>
 /// must not be cut (a product code the user checks against the goods): the
 /// widest of [texts] in the table's cell font plus the cell's padding
 /// (constitution §VI, #337). Measured at the normal text size; the table
-/// scales it.
-double textColumnWidth(BuildContext context, Iterable<String> texts) {
+/// scales it. Pass [style] when the cells set their own, e.g. the mono
+/// `recordId` role of a [DataTableColumn.id] column (#372).
+double textColumnWidth(
+  BuildContext context,
+  Iterable<String> texts, {
+  TextStyle? style,
+}) {
   final theme = Theme.of(context);
-  final style =
-      theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium;
+  style ??= theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium;
   var widest = 0.0;
   for (final text in texts) {
     final width = _textWidth(context, text, style);
