@@ -240,6 +240,31 @@ void main() {
         verify(() => salesOrders.getById(saleId: 42)).called(1);
         verifyNever(() => anyOpen(salesOrders));
       });
+
+      testWidgets('going straight to another sale id loads that sale (#231)', (
+        tester,
+      ) async {
+        when(
+          () => salesOrders.getById(saleId: 42),
+        ).thenAnswer((_) async => testSale(id: 42));
+        when(
+          () => salesOrders.getById(saleId: 43),
+        ).thenAnswer((_) async => testSale(id: 43));
+
+        final (router, container) = await pumpPosRouted(
+          tester,
+          initialLocation: '/sales/pos/42',
+          overrides: overrides(),
+        );
+        expect(container.read(posSaleControllerProvider).value?.id, 42);
+
+        router.go('/sales/pos/43');
+        await tester.pumpAndSettle();
+
+        expect(router.state.uri.path, '/sales/pos/43');
+        verify(() => salesOrders.getById(saleId: 43)).called(1);
+        expect(container.read(posSaleControllerProvider).value?.id, 43);
+      });
     },
   );
 
