@@ -37,6 +37,8 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/pickup_dialog
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
 
 /// One delivery order (spec 061 contracts C4): header facts, the detail
 /// band, the rejection banner, the lines, the proof of delivery, the history
@@ -670,9 +672,6 @@ class _DetailBand extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
     final order = detail.order;
-    final canOpenSales = ref
-        .watch(accessControlProvider)
-        .can(SystemObject.salesOrders, AccessRight.read);
     final children = order.status == DeliveryOrderStatus.partiallyDelivered
         ? detail.children
         : const <DeliveryOrderSummary>[];
@@ -714,18 +713,7 @@ class _DetailBand extends ConsumerWidget {
             label: l10n.deliveryOrderColumnSalesOrders,
             child: order.salesOrderIds.isEmpty
                 ? const Text(emptyValuePlaceholder)
-                : _Links(
-                    links: [
-                      for (final saleId in order.salesOrderIds)
-                        (
-                          key: Key('delivery_order_sale_link_$saleId'),
-                          label: '$saleId',
-                          // Without Sales Orders read the route would only
-                          // redirect, so the number is shown as plain text.
-                          target: canOpenSales ? '/sales/orders/$saleId' : null,
-                        ),
-                    ],
-                  ),
+                : _SaleLinks(saleIds: order.salesOrderIds),
           ),
         ),
         FormGridChild(
@@ -793,6 +781,27 @@ class _DetailBand extends ConsumerWidget {
 typedef _Link = ({Key key, String label, String? target});
 
 /// A run of record links; one without a [_Link.target] is plain text.
+/// The delivery order's sales orders. Each opens where
+/// `orderLinkTargetProvider` says: a register sale in the register, anything
+/// else in Pedidos, and plain text when the user can open neither (#344).
+class _SaleLinks extends ConsumerWidget {
+  const _SaleLinks({required this.saleIds});
+
+  final List<int> saleIds;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _Links(
+    links: [
+      for (final saleId in saleIds)
+        (
+          key: Key('delivery_order_sale_link_$saleId'),
+          label: '$saleId',
+          target: ref.watch(orderLinkTargetProvider(saleId)).value,
+        ),
+    ],
+  );
+}
+
 class _Links extends StatelessWidget {
   const _Links({required this.links});
 

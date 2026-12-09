@@ -45,6 +45,8 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_orde
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/core/documents/document_fakes.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
 
 /// Answers the detail controller with whatever [answer] gives, so a test sets
 /// the sale map and child orders directly. The controller's own loading is
@@ -226,6 +228,8 @@ DeliveryOrder _order({
   lines: lines ?? [_line(1)],
 );
 
+String? _pedidosTarget(int saleId) => '/sales/orders/$saleId';
+
 /// Spec 061, contracts C4: the delivery order detail screen. US1 (T018) reads
 /// it; US2 to US7 (T021, T027, T030, T032, T034, T038) act on it; T039 is the
 /// action matrix (data-model §3).
@@ -268,6 +272,8 @@ void main() {
     Future<Uint8List> Function()? proofImage,
     FakeDocumentSource? documents,
     Locale locale = const Locale('es', 'MX'),
+    // Where `orderLinkTargetProvider` sends a sale; it would fetch the order.
+    String? Function(int saleId) orderTarget = _pedidosTarget,
   }) async {
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 1;
@@ -283,6 +289,9 @@ void main() {
           documents ?? FakeDocumentSource(),
         ),
         documentOutputProvider.overrideWithValue(FakeDocumentOutput()),
+        orderLinkTargetProvider.overrideWith(
+          (ref, saleId) async => orderTarget(saleId),
+        ),
         if (actions != null)
           deliveryOrderActionsProvider.overrideWith(() => actions),
         deliveryOrderDetailControllerProvider(
@@ -350,6 +359,11 @@ void main() {
           path: '/sales/orders/:id',
           builder: (_, s) =>
               Scaffold(body: Text('order-${s.pathParameters['id']}')),
+        ),
+        GoRoute(
+          path: '/sales/pos/:id',
+          builder: (_, s) =>
+              Scaffold(body: Text('pos-${s.pathParameters['id']}')),
         ),
       ],
     );
@@ -460,13 +474,24 @@ void main() {
       expect(router.state.uri.path, '/sales/orders/8841');
     });
 
-    testWidgets('without Sales Orders read a sale is plain text', (
-      tester,
-    ) async {
+    testWidgets('a register sale opens in the register (#344)', (tester) async {
+      final router = await pumpDetail(
+        tester,
+        detail: detailOf(_order()),
+        orderTarget: (saleId) => '/sales/pos/$saleId',
+      );
+
+      await tester.tap(key('delivery_order_sale_link_8841'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/sales/pos/8841');
+    });
+
+    testWidgets('a sale with nowhere to open is plain text', (tester) async {
       await pumpDetail(
         tester,
         detail: detailOf(_order()),
-        access: _access(salesOrdersRead: false),
+        orderTarget: (_) => null,
       );
 
       expect(key('delivery_order_sale_link_8841'), findsOneWidget);
