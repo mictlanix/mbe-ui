@@ -1,4 +1,3 @@
-import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' hide EntityStatus;
@@ -22,10 +21,9 @@ final taxpayerCertificateRepositoryProvider =
 /// (research §9).
 class TaxpayerCertificateRepositoryImpl
     implements TaxpayerCertificateRepository {
-  TaxpayerCertificateRepositoryImpl(this._dio)
-    : _api = TaxpayerCertificatesApi(_dio, appSerializers);
+  TaxpayerCertificateRepositoryImpl(Dio dio)
+    : _api = TaxpayerCertificatesApi(dio, appSerializers);
 
-  final Dio _dio;
   final TaxpayerCertificatesApi _api;
 
   @override
@@ -49,33 +47,18 @@ class TaxpayerCertificateRepositoryImpl
     required String keyPassword,
   }) async {
     try {
-      // The generated wrapper types certificate/key as plain string form
-      // fields (a codegen gap: the OpenAPI contract's `format: binary` file
-      // fields didn't produce real multipart file parts), but the server
-      // requires actual `UploadFile` parts and rejects a base64 string with
-      // "Expected UploadFile" (research §8 correction, confirmed against a
-      // live upload). Bypass the generated method — same pattern as
-      // `ProductRepositoryImpl.uploadPhoto` — and post real file parts.
-      final response = await _dio.post<Object>(
-        '/api/v1/taxpayer-certificates',
-        data: FormData.fromMap({
-          'taxpayer': taxpayer,
-          'certificate': MultipartFile.fromBytes(
-            certificateBytes,
-            filename: 'certificate.cer',
-          ),
-          'key': MultipartFile.fromBytes(keyBytes, filename: 'key.key'),
-          'key_password': keyPassword,
-        }),
-      );
-      final raw = response.data;
-      if (raw == null) throw const AppError.server();
-      final certificate =
-          appSerializers.deserialize(
-                raw,
-                specifiedType: const FullType(TaxpayerCertificateResponse),
-              )
-              as TaxpayerCertificateResponse;
+      final response = await _api
+          .uploadTaxpayerCertificateApiV1TaxpayerCertificatesPost(
+            taxpayer: taxpayer,
+            certificate: MultipartFile.fromBytes(
+              certificateBytes,
+              filename: 'certificate.cer',
+            ),
+            key: MultipartFile.fromBytes(keyBytes, filename: 'key.key'),
+            keyPassword: keyPassword,
+          );
+      final certificate = response.data;
+      if (certificate == null) throw const AppError.server();
       return TaxpayerCertificate.fromResponse(certificate);
     } on DioException catch (e) {
       throw _toAppError(e);
