@@ -24,6 +24,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_orde
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_order_status_chip.dart';
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/features/sales/domain/entities/destination.dart';
 
 const deliveryOrderApprovalPath = '/sales/delivery-order-approval';
 
@@ -128,7 +129,13 @@ class DeliveryOrderApprovalScreen extends ConsumerWidget {
           if (!compact)
             DataTableColumn(
               label: l10n.deliveryOrderColumnType,
-              size: ColumnSize.S,
+              // Tipo and Pedido read whole; Cliente and Destino take the
+              // cut, with the full text on hover (#372).
+              fixedWidth: textColumnWidth(context, [
+                l10n.deliveryOrderColumnType,
+                for (final t in FulfillmentType.values)
+                  deliveryOrderTypeLabel(l10n, t),
+              ]),
               cellBuilder: (context, o) =>
                   Text(deliveryOrderTypeLabel(l10n, o.type)),
             ),
@@ -153,7 +160,10 @@ class DeliveryOrderApprovalScreen extends ConsumerWidget {
           if (!compact)
             DataTableColumn.text(
               label: l10n.deliveryOrderColumnSalesOrders,
-              size: ColumnSize.S,
+              fixedWidth: textColumnWidth(context, [
+                l10n.deliveryOrderColumnSalesOrders,
+                for (final o in page.items) o.salesOrderIds.join(', '),
+              ]),
               text: (o) => o.salesOrderIds.join(', '),
             ),
           DataTableColumn(

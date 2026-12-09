@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
+import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/documents/data/document_source_impl.dart';
 import 'package:mbe_ui/core/documents/data/printing_document_output.dart';
 import 'package:mbe_ui/core/documents/domain/document_kind.dart';
@@ -230,7 +232,10 @@ void main() {
     Override? who,
     String location = '/sales/delivery-orders',
     int? facilityId = 1,
-    Size surface = const Size(1400, 1000),
+    // Wide enough that the test font, which draws every glyph a full square,
+    // doesn't push the fixed Tipo and Pedido columns (#372) into a sideways
+    // scroll and the row icons off screen.
+    Size surface = const Size(1600, 1000),
     bool settle = true,
     FakeDocumentSource? documents,
   }) async {
@@ -961,5 +966,31 @@ void main() {
       expect(documents.fetched, isEmpty);
       expect(find.byType(DocumentPreviewDialog), findsNothing);
     });
+  });
+
+  testWidgets('at 1280 px and the largest text size, Tipo and Pedido read '
+      'whole (#372)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        TextSizeLevel.extraLarge.factor;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    serve([
+      row(
+        1,
+        serial: 1501,
+        type: FulfillmentType.counterPickup,
+        sales: [344102],
+      ),
+      row(2, serial: 1502, sales: [344103]),
+    ]);
+    await pumpList(tester, surface: const Size(1280, 800));
+
+    final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+    for (final text in [l10n.deliveryOrderTypePickup, '344102', '344103']) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text(text).first,
+      );
+      expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+    }
+    expect(tester.takeException(), isNull);
   });
 }
