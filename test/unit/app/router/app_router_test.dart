@@ -2413,6 +2413,12 @@ void main() {
       router.push('/inventory/stock/products/7');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('product_stock_kardex_3')), findsOneWidget);
+      // The pushed page owns the address, as a reload or a shared link
+      // needs (#370).
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/inventory/stock/products/7',
+      );
 
       await tester.tap(find.byKey(const Key('product_stock_kardex_3')));
       await tester.pumpAndSettle();
