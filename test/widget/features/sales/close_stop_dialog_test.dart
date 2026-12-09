@@ -414,4 +414,28 @@ void main() {
     expect(tester.widget(key('itinerary_close_line_7001')), isA<Column>());
     expect(tester.takeException(), isNull);
   });
+
+  for (final surface in [const Size(1400, 1400), const Size(420, 1100)]) {
+    testWidgets('lines sit in one outlined box, a divider between each pair '
+        '(#381), at ${surface.width.toInt()} px', (tester) async {
+      await open(tester, FakeItineraryActions(), surface: surface);
+
+      final box = key('itinerary_close_lines');
+      final decoration =
+          tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
+      expect(decoration.border, isNotNull);
+      // Two lines: one divider between them, none before or after.
+      expect(
+        find.descendant(of: box, matching: find.byType(Divider)),
+        findsOneWidget,
+      );
+      for (final id in [7001, 7002]) {
+        expect(
+          find.descendant(of: box, matching: key('itinerary_close_line_$id')),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
