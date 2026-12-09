@@ -317,6 +317,32 @@ void main() {
   });
 
   group('populated', () {
+    testWidgets('the summary is Home tiles (#342)', (tester) async {
+      h.serveKardex(aKardex(opening: '80', totalIn: '60', totalOut: '95'));
+      await h.pumpKardex(tester, location: ready);
+
+      expect(
+        find.descendant(of: key('kardex_summary'), matching: find.byType(Icon)),
+        findsNWidgets(4),
+      );
+    });
+
+    testWidgets('a phone keeps the summary strip, so the table keeps its '
+        'room (#342)', (tester) async {
+      h.serveKardex(aKardex(opening: '80', totalIn: '60', totalOut: '95'));
+      await h.pumpKardex(
+        tester,
+        location: ready,
+        surface: const Size(360, 800),
+      );
+
+      expect(
+        find.descendant(of: key('kardex_summary'), matching: find.byType(Icon)),
+        findsNothing,
+      );
+      expect(inStrip('kardex_summary', '95'), findsOneWidget);
+    });
+
     testWidgets('the summary strip and the rows in server order, with a '
         'negative balance', (tester) async {
       h.serveKardex(

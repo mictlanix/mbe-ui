@@ -8,19 +8,20 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/utilization_cell.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The head of a customer's account (spec 083 FR-007, FR-010): the customer's
-/// figures as the server gives them, in three strips, and the scope note.
+/// figures as the server gives them, and the scope note.
 ///
-/// 1. owed, overdue, credit and net;
+/// 1. owed, overdue, credit and net, as Home's tiles (#342);
 /// 2. limit, credit days, used, available and the oldest order;
 /// 3. the five aging buckets, with [actions] on the trailing edge.
 ///
-/// At the Compact tier the second and third strips fold behind "Más detalles",
+/// At the Compact tier the second and third rows fold behind "Más detalles",
 /// as the order header does (spec 049). [actions] stay in view, so a phone user
 /// can still open or send the statement.
 class ReceivableAccountHeader extends ConsumerStatefulWidget {
@@ -69,6 +70,14 @@ class _ReceivableAccountHeaderState
       ),
     );
 
+    KpiTile tile(IconData icon, String label, String keyName, Object amount) =>
+        KpiTile(
+          key: Key('receivable_account_$keyName'),
+          icon: icon,
+          value: fmt.display.currency(amount.toString()),
+          label: label,
+        );
+
     Widget noLimitOr(String label, String keyName, Object? amount) =>
         CompactField(
           label: label,
@@ -86,26 +95,49 @@ class _ReceivableAccountHeaderState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
-        FactStripRow(
+        // The account's main figures are Home's tiles (#342).
+        KpiTileRow(
           key: const Key('receivable_account_figures'),
-          facts: [
-            money(l10n.receivablesColOwed, 'owed', s.owed),
-            money(l10n.receivablesColOverdue, 'overdue', s.overdue),
-            money(l10n.receivableCredit, 'credit', s.credit),
-            money(l10n.receivablesColNet, 'net', s.net),
+          tiles: [
+            tile(
+              Icons.account_balance_wallet_outlined,
+              l10n.receivablesColOwed,
+              'owed',
+              s.owed,
+            ),
+            tile(
+              Icons.event_busy_outlined,
+              l10n.receivablesColOverdue,
+              'overdue',
+              s.overdue,
+            ),
+            tile(
+              Icons.credit_score_outlined,
+              l10n.receivableCredit,
+              'credit',
+              s.credit,
+            ),
+            tile(
+              Icons.calculate_outlined,
+              l10n.receivablesColNet,
+              'net',
+              s.net,
+            ),
           ],
-          trailing: compact
-              ? TextButton(
-                  key: const Key('receivable_account_details_toggle'),
-                  onPressed: () => setState(() => _expanded = !_expanded),
-                  child: Text(
-                    _expanded
-                        ? l10n.receivableLessDetails
-                        : l10n.receivableMoreDetails,
-                  ),
-                )
-              : const SizedBox.shrink(),
         ),
+        if (compact)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('receivable_account_details_toggle'),
+              onPressed: () => setState(() => _expanded = !_expanded),
+              child: Text(
+                _expanded
+                    ? l10n.receivableLessDetails
+                    : l10n.receivableMoreDetails,
+              ),
+            ),
+          ),
         if (showDetails)
           FactStripRow(
             key: const Key('receivable_account_limits'),
