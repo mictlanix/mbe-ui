@@ -10,10 +10,9 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
-import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
-import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
@@ -128,23 +127,40 @@ class _ProductStockBody extends ConsumerWidget {
           Text(quantity(value(r)), textAlign: TextAlign.end),
     );
 
-    Widget total(String label, Object value) =>
-        CompactField(label: label, child: Text(quantity(value)));
+    KpiTile total(IconData icon, String label, Object value) =>
+        KpiTile(icon: icon, label: label, value: quantity(value));
 
     // simplified: unpaginated, a product sits in at most a few dozen warehouses; page the table if a catalog ever spans hundreds.
     return ListView(
       padding: EdgeInsets.all(spacing.screenMargin),
       children: [
         if (stock.warehouses.isNotEmpty) ...[
-          FactStripRow(
+          // The four totals are what this screen is for, so they are KPI
+          // tiles, as on Home (#341).
+          KpiTileRow(
             key: const Key('product_stock_totals'),
-            facts: [
-              total(l10n.inventoryStockTotalOnHand, totals.onHand),
-              total(l10n.inventoryStockTotalReserved, totals.reserved),
-              total(l10n.inventoryStockTotalAvailable, totals.available),
-              total(l10n.inventoryStockTotalIncoming, totals.incoming),
+            tiles: [
+              total(
+                Icons.inventory_2,
+                l10n.inventoryStockTotalOnHand,
+                totals.onHand,
+              ),
+              total(
+                Icons.bookmark_outline,
+                l10n.inventoryStockTotalReserved,
+                totals.reserved,
+              ),
+              total(
+                Icons.check_circle_outline,
+                l10n.inventoryStockTotalAvailable,
+                totals.available,
+              ),
+              total(
+                Icons.local_shipping_outlined,
+                l10n.inventoryStockTotalIncoming,
+                totals.incoming,
+              ),
             ],
-            trailing: const SizedBox.shrink(),
           ),
           SizedBox(height: spacing.fieldGapVertical),
           DataTableView<StockRow>(
