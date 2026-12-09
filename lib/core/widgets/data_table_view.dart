@@ -264,8 +264,7 @@ class DataTableView<T> extends StatefulWidget {
   final bool shrinkWrap;
 
   /// Overrides the surrounding `Card` margin (default: the theme's), e.g.
-  /// `EdgeInsets.zero` to align the table flush with sibling content. On the
-  /// paginated path it applies only together with [shrinkWrap].
+  /// `EdgeInsets.zero` to align the table flush with sibling content.
   final EdgeInsetsGeometry? margin;
 
   /// How many leading columns identify a row (its folio, code or name) and
@@ -513,11 +512,19 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           // catalog's table look like it had "extra padding" compared to a
           // longer one that always fills its page.
           renderEmptyRowsInTheEnd: false,
-          // Shrink-wrapped, the Card is ours (below), so [margin] can apply.
-          wrapInCard: !widget.shrinkWrap,
+          // With a [margin] or shrink-wrapped, the Card is ours (below), so
+          // [margin] applies; otherwise the library's Card has the theme's.
+          wrapInCard: !widget.shrinkWrap && widget.margin == null,
         ),
       );
-      if (!widget.shrinkWrap) return table;
+      if (!widget.shrinkWrap) {
+        if (widget.margin == null) return table;
+        return Card(
+          margin: widget.margin,
+          semanticContainer: false,
+          child: table,
+        );
+      }
 
       return SizedBox(
         height:
