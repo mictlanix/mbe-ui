@@ -30,6 +30,7 @@ import 'package:mbe_ui/features/invoicing/presentation/fiscal_documents_list_con
 import 'package:mbe_ui/features/invoicing/presentation/new_invoice_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_filter.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 const fiscalDocumentsPath = '/invoicing/fiscal-documents';
 
@@ -287,6 +288,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
           key: ValueKey(('status', filter.status)),
           child: DropdownButtonFormField<FiscalDocumentStatus?>(
             key: const Key('fiscal_documents_status_filter'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.status,
             isExpanded: true,
             decoration: InputDecoration(
@@ -310,6 +312,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
           key: ValueKey(('type', filter.kind)),
           child: DropdownButtonFormField<int?>(
             key: const Key('fiscal_documents_type_filter'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.kind,
             isExpanded: true,
             decoration: InputDecoration(

@@ -4,6 +4,7 @@ import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Shared presentation of [EntityStatus] — the lifecycle state every catalog
 /// entity now carries (mbe-api#80/#81). These live in one place so the six
@@ -166,6 +167,7 @@ class EntityStatusFormField extends StatelessWidget {
 
     return DropdownButtonFormField<EntityStatus>(
       key: const Key('status_field'),
+      style: Theme.of(context).dropdownValue,
       initialValue: value,
       decoration: InputDecoration(
         labelText: l10n.statusFilterLabel,

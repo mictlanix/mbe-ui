@@ -17,6 +17,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/itinerar
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/signature_pad.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// A chosen proof image: its bytes and the file's name.
 typedef PickedProof = ({Uint8List bytes, String name});
@@ -288,6 +289,7 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
     final reason = _isShort(line)
         ? DropdownButtonFormField<ShortfallReason>(
             key: Key('itinerary_close_reason_${line.id}'),
+            style: Theme.of(context).dropdownValue,
             initialValue: _reasons[line.id],
             isExpanded: true,
             decoration: InputDecoration(
@@ -361,7 +363,7 @@ class _CloseStopDialogState extends ConsumerState<_CloseStopDialog> {
   /// locale and text size, plus the field's padding and arrow, so the chosen
   /// reason always reads whole (#369).
   double _reasonWidth(BuildContext context, AppLocalizations l10n) {
-    final style = Theme.of(context).textTheme.titleMedium;
+    final style = Theme.of(context).dropdownValue;
     var widest = 0.0;
     for (final r in ShortfallReason.values) {
       final width = _textWidth(context, shortfallReasonLabel(l10n, r), style);

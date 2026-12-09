@@ -21,6 +21,7 @@ import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_orde
 import 'package:mbe_ui/features/sales/presentation/for_delivery/pending_deliveries_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/for_delivery/pending_deliveries_filter.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Por entregar: the delivery lines still waiting to be loaded onto a truck,
 /// for one date period at a time (spec 063, contracts C2–C5). Gated by For
@@ -243,6 +244,7 @@ class _PendingDeliveriesFiltersPanel extends ConsumerWidget {
           key: ValueKey(('period', filter.period)),
           child: DropdownButtonFormField<PendingDeliveryPeriod>(
             key: const Key('for_delivery_period_filter'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.period,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.forDeliveryPeriodLabel),

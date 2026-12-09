@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/features/commissions/presentation/shared/commission_lookups.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// The commission labels, by name, in a dropdown: the "Etiqueta" control of
 /// the assign dialogs and of the product labels filter. [value] `null` shows
@@ -30,6 +31,7 @@ class CommissionLabelDropdown extends ConsumerWidget {
     final labels = [...?ref.watch(commissionLabelsProvider).value]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return DropdownButtonFormField<int>(
+      style: Theme.of(context).dropdownValue,
       // The value is only known to the dropdown after the labels arrive.
       key: ValueKey((value, labels.length)),
       initialValue: labels.any((l) => l.id == value) ? value : null,

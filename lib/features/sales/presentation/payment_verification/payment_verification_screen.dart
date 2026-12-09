@@ -32,6 +32,7 @@ import 'package:mbe_ui/features/sales/presentation/payments/payment_widgets.dart
 import 'package:mbe_ui/features/sales/presentation/payments/payments_filter.dart'
     show encodePaymentsDateFacet;
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 const paymentVerificationPath = '/sales/payment-verification';
 
@@ -400,6 +401,7 @@ class _VerificationFiltersPanel extends ConsumerWidget {
           key: ValueKey(filter.methodCode),
           child: DropdownButtonFormField<int?>(
             key: const Key('verification_filter_method'),
+            style: Theme.of(context).dropdownValue,
             initialValue: filter.methodCode,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.paymentsFilterMethod),

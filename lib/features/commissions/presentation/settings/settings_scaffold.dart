@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// The settings route, `/commissions/settings`. Declared before the month
 /// route in the router; the `/commissions` gate covers it.
@@ -87,6 +88,7 @@ class CommissionSectionSwitch extends StatelessWidget {
     if (MediaQuery.sizeOf(context).width < LayoutBreakpoints.expanded) {
       return DropdownButton<CommissionSettingsSection>(
         key: const Key('commission_settings_section_dropdown'),
+        style: Theme.of(context).dropdownValue,
         value: section,
         items: [
           for (final s in CommissionSettingsSection.values)

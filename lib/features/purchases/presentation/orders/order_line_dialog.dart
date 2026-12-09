@@ -14,6 +14,7 @@ import 'package:mbe_ui/features/inventory/presentation/shared/inventory_warehous
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_actions.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// The most decimals a quantity takes (FR-015).
 const _quantityMaxScale = 4;
@@ -249,6 +250,7 @@ class _LineDialogState extends ConsumerState<_LineDialog> {
           ),
           DropdownButtonFormField<Decimal>(
             key: const Key('order_line_tax'),
+            style: Theme.of(context).dropdownValue,
             initialValue: _taxRate,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.purchaseOrderFieldTax),

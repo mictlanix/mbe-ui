@@ -24,6 +24,7 @@ import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_actions.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_refusal.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// The most an issue date may lie in the past (mbe-api validates the same).
 const invoiceIssueWindow = Duration(hours: 72);
@@ -344,6 +345,7 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
       final items = {...options, ?value}.toList();
       return DropdownButtonFormField<String>(
         key: key,
+        style: Theme.of(context).dropdownValue,
         initialValue: value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label, helperText: helper),
@@ -514,6 +516,7 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
           else
             DropdownButtonFormField<int>(
               key: const Key('invoice_header_form'),
+              style: Theme.of(context).dropdownValue,
               initialValue: _form,
               isExpanded: true,
               decoration: InputDecoration(

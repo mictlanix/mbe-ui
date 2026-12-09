@@ -30,4 +30,12 @@ extension DesignThemeExtensions on ThemeData {
   TypeRoles get typeRoles =>
       extension<TypeRoles>() ??
       TypeRoles.resolve(textTheme, LayoutTier.expanded);
+
+  /// The value style of a boxed dropdown: `bodyLarge`, the style a boxed
+  /// `TextField` resolves under Material 3, so a picked value matches the
+  /// typed values around it (#380). Left unset, a `DropdownButton` falls back
+  /// to `titleMedium`, which some brands draw in a display face (Casa
+  /// Maestra: Bitter semibold). Bare dropdowns inside a `CompactField` use
+  /// [TypeRoles.fieldInput] instead, as the fields beside them do.
+  TextStyle? get dropdownValue => textTheme.bodyLarge;
 }

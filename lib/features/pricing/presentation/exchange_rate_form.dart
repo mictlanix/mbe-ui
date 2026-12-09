@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/pricing/presentation/exchange_rate_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Create / view / edit form for a single exchange rate (spec 035 US5 —
 /// converted from the pushed `/exchange-rates/new` /
@@ -174,6 +175,7 @@ class ExchangeRateFormPanelState extends ConsumerState<ExchangeRateForm> {
         FormGridChild(
           DropdownButtonFormField<Currency>(
             key: const Key('exchange_rate_base_field'),
+            style: Theme.of(context).dropdownValue,
             initialValue: formState.base,
             isExpanded: true,
             decoration: InputDecoration(
@@ -200,6 +202,7 @@ class ExchangeRateFormPanelState extends ConsumerState<ExchangeRateForm> {
         FormGridChild(
           DropdownButtonFormField<Currency>(
             key: const Key('exchange_rate_target_field'),
+            style: Theme.of(context).dropdownValue,
             initialValue: formState.target,
             isExpanded: true,
             decoration: InputDecoration(

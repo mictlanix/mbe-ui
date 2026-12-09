@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// How many years back the Año dropdown reaches.
 // simplified: ten years, widen the range if a company reviews older months.
@@ -55,6 +56,7 @@ class _OpenMonthDialogState extends ConsumerState<_OpenMonthDialog> {
             key: ValueKey(_picked.year),
             child: DropdownButtonFormField<int>(
               key: const Key('commission_open_month_month'),
+              style: Theme.of(context).dropdownValue,
               initialValue: _picked.month,
               isExpanded: true,
               decoration: InputDecoration(
@@ -77,6 +79,7 @@ class _OpenMonthDialogState extends ConsumerState<_OpenMonthDialog> {
           ),
           DropdownButtonFormField<int>(
             key: const Key('commission_open_month_year'),
+            style: Theme.of(context).dropdownValue,
             initialValue: _picked.year,
             isExpanded: true,
             decoration: InputDecoration(

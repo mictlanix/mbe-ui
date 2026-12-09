@@ -22,6 +22,7 @@ import 'package:mbe_ui/features/catalog/domain/entities/taxpayer_issuer_list_ite
 import 'package:mbe_ui/features/catalog/presentation/address_inline_create.dart';
 import 'package:mbe_ui/features/catalog/presentation/facility_form_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Create / view / edit screen for a single facility (FR-028 – FR-035, US4).
 /// [facilityId] is `null` in create mode.
@@ -178,6 +179,7 @@ class _FacilityDetailScreenState extends ConsumerState<FacilityDetailScreen> {
             FormGridChild(
               DropdownButtonFormField<FacilityType>(
                 key: const Key('facility_type_field'),
+                style: Theme.of(context).dropdownValue,
                 initialValue: formState.type,
                 decoration: InputDecoration(labelText: l10n.columnType),
                 items: [

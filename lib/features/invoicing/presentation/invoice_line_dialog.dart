@@ -13,6 +13,7 @@ import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_actions.d
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_labels.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_refusal.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Edits one line of draft [document] (spec 066 C8): quantity, unit price,
 /// discount, VAT rate, internal code, description and comment. Only the
@@ -224,6 +225,7 @@ class _InvoiceLineDialogState extends ConsumerState<_InvoiceLineDialog> {
           ),
           DropdownButtonFormField<InvoiceTaxRate>(
             key: const Key('invoice_line_tax'),
+            style: Theme.of(context).dropdownValue,
             initialValue: _tax,
             isExpanded: true,
             decoration: InputDecoration(

@@ -307,6 +307,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               FormGridChild(
                 DropdownButtonFormField<Currency>(
                   key: const Key('currency_field'),
+                  style: Theme.of(context).dropdownValue,
                   initialValue: formState.currency,
                   decoration: InputDecoration(labelText: l10n.currencyLabel),
                   items: [

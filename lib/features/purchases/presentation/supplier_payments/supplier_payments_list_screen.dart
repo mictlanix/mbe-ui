@@ -33,6 +33,7 @@ import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplie
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_filter.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
 /// Pagos a proveedores: the payments the server returns, newest first (spec
 /// 082 US2, contracts/ui-contract.md "List"). Gated by SupplierPayment
@@ -281,6 +282,7 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
           ),
         DropdownButtonFormField<int?>(
           key: Key('supplier_payments_method_filter_${filter.method}'),
+          style: Theme.of(context).dropdownValue,
           initialValue: filter.method,
           isExpanded: true,
           decoration: InputDecoration(
