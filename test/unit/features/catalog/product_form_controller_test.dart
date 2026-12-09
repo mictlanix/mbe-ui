@@ -1068,6 +1068,61 @@ void main() {
       ).called(1);
     });
 
+    test('clears the session product lookup so the stock and Kardex views '
+        'show the saved name (#345)', () async {
+      var name = 'Widget';
+      when(
+        () => repository.get(productId: 1),
+      ).thenAnswer((_) async => _product().copyWith(name: name));
+      when(
+        () => repository.update(
+          productId: 1,
+          code: any(named: 'code'),
+          name: any(named: 'name'),
+          unitOfMeasurement: any(named: 'unitOfMeasurement'),
+          sku: any(named: 'sku'),
+          brand: any(named: 'brand'),
+          model: any(named: 'model'),
+          barCode: any(named: 'barCode'),
+          location: any(named: 'location'),
+          taxRate: any(named: 'taxRate'),
+          comment: any(named: 'comment'),
+          stockable: any(named: 'stockable'),
+          perishable: any(named: 'perishable'),
+          seriable: any(named: 'seriable'),
+          purchasable: any(named: 'purchasable'),
+          salable: any(named: 'salable'),
+          invoiceable: any(named: 'invoiceable'),
+          currency: any(named: 'currency'),
+          supplier: any(named: 'supplier'),
+          key: any(named: 'key'),
+          labels: any(named: 'labels'),
+        ),
+      ).thenAnswer((_) async {
+        name = 'Updated Widget';
+        return _product();
+      });
+
+      final container = _containerFor(_editUser, repository);
+      addTearDown(container.dispose);
+      final cached = container.listen(productByIdProvider(1), (_, _) {});
+      expect(
+        (await container.read(productByIdProvider(1).future))?.name,
+        'Widget',
+      );
+      final controller = container.read(productFormControllerProvider.notifier);
+
+      await controller.loadForEdit(1);
+      controller.nameChanged('Updated Widget');
+      await controller.submitUpdate();
+
+      expect(
+        (await container.read(productByIdProvider(1).future))?.name,
+        'Updated Widget',
+      );
+      cached.close();
+    });
+
     test('uploads a staged photo after the field update and re-invalidates '
         'the list (FR-004, FR-011)', () async {
       when(

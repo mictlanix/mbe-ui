@@ -12,6 +12,7 @@ import 'package:mbe_api_client/mbe_api_client.dart'
         ProductMissingPriceFacet;
 import 'package:one_of/any_of.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
@@ -26,6 +27,23 @@ import 'package:mbe_ui/features/catalog/domain/repositories/product_repository.d
 
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
   return ProductRepositoryImpl(ref.watch(dioProvider));
+});
+
+/// One product by id, fetched once per session and shared by the screens
+/// that only show its code and name (#345). `null` on any failure (a missing
+/// Products right, a deleted product or a failed request). Saving or
+/// deleting the product in its form clears its entry.
+final productByIdProvider = FutureProvider.family<Product?, int>((
+  ref,
+  productId,
+) async {
+  // A new sign-in starts a fresh cache (#339).
+  ref.watch(sessionKeyProvider);
+  try {
+    return await ref.watch(productRepositoryProvider).get(productId: productId);
+  } catch (_) {
+    return null;
+  }
 });
 
 /// `ProductRepository` backed by the generated `mbe_api_client` `ProductsApi`

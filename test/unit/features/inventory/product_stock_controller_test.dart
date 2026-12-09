@@ -14,6 +14,7 @@ import 'package:mbe_ui/features/catalog/domain/repositories/warehouse_repository
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/stock_repository.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/stock/product_stock_controller.dart';
 
 import 'stock_fixtures.dart';
@@ -167,20 +168,66 @@ void main() {
     expect(view.facilities.keys, [3]);
   });
 
-  test('a failed product lookup falls back to the server row names', () async {
+  test(
+    'the stock rows name the product without a product read (#345)',
+    () async {
+      when(() => stock.product(7)).thenAnswer(
+        (_) async => aProductStock(
+          warehouses: [
+            aStockRow(productCode: 'X-1', productName: 'Desde la fila'),
+          ],
+        ),
+      );
+
+      final view = await load();
+
+      expect(view.code, 'X-1');
+      expect(view.name, 'Desde la fila');
+      verifyNever(() => products.get(productId: any(named: 'productId')));
+    },
+  );
+
+  test(
+    'a reload and the Kardex label reuse the session lookups (#345)',
+    () async {
+      when(() => stock.product(7)).thenAnswer(
+        (_) async => aProductStock(
+          warehouses: [aStockRow(warehouseId: 3), aStockRow(warehouseId: 4)],
+        ),
+      );
+      final c = container();
+
+      await c.read(productStockControllerProvider(7).future);
+      c.invalidate(productStockControllerProvider(7));
+      await c.read(productStockControllerProvider(7).future);
+      expect(await c.read(warehouseDisplayNameProvider(3).future), 'Almacén 3');
+      expect(
+        await c.read(kardexProductLabelProvider(7).future),
+        'A-100 Tornillo 1/4 caja',
+      );
+      expect(
+        await c.read(kardexProductLabelProvider(7).future),
+        'A-100 Tornillo 1/4 caja',
+      );
+
+      verify(() => stock.product(7)).called(2);
+      verify(() => warehouses.get(warehouseId: 3)).called(1);
+      verify(() => warehouses.get(warehouseId: 4)).called(1);
+      verify(() => products.get(productId: 7)).called(1);
+    },
+  );
+
+  test('an empty product with no Products read shows its id', () async {
     when(() => products.get(productId: 7)).thenThrow(const AppError.server());
     when(() => stock.product(7)).thenAnswer(
-      (_) async => aProductStock(
-        warehouses: [
-          aStockRow(productCode: 'X-1', productName: 'Desde la fila'),
-        ],
-      ),
+      (_) async =>
+          const ProductStock(productId: 7, warehouses: [], inTransit: []),
     );
 
     final view = await load();
 
-    expect(view.code, 'X-1');
-    expect(view.name, 'Desde la fila');
+    expect(view.code, '#7');
+    expect(view.name, '');
   });
 
   test('a not-found product is kept as an AppError', () async {
