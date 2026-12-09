@@ -31,13 +31,11 @@ final documentSourceProvider = Provider<DocumentSource>((ref) {
 /// A PDF has no DTO, so there is no mapping: the bytes are returned exactly as
 /// the server sent them (FR-020). The generated methods already ask dio for
 /// `ResponseType.bytes`, which is why no raw-dio bypass is needed
-/// (`generated_client_bytes_test.dart` guards that), with one exception: the
-/// statements, which mbe-api declares as JSON (mbe-api#364) and are fetched
-/// with dio directly until that is fixed.
+/// (`generated_client_bytes_test.dart` guards that). The statements joined them
+/// once mbe-api#364 declared those routes as PDF.
 class DocumentSourceImpl implements DocumentSource {
   DocumentSourceImpl(Dio dio)
-    : _dio = dio,
-      _salesOrders = api.SalesOrdersApi(dio, appSerializers),
+    : _salesOrders = api.SalesOrdersApi(dio, appSerializers),
       _cashSessions = api.CashSessionsApi(dio, appSerializers),
       _salesQuotes = api.SalesQuotesApi(dio, appSerializers),
       _customerPayments = api.CustomerPaymentsApi(dio, appSerializers),
@@ -46,9 +44,10 @@ class DocumentSourceImpl implements DocumentSource {
       _fiscalDocuments = api.FiscalDocumentsApi(dio, appSerializers),
       _itineraries = api.DeliveryItinerariesApi(dio, appSerializers),
       _purchaseOrders = api.PurchaseOrdersApi(dio, appSerializers),
-      _expenseVouchers = api.ExpenseVouchersApi(dio, appSerializers);
+      _expenseVouchers = api.ExpenseVouchersApi(dio, appSerializers),
+      _receivables = api.AccountsReceivableApi(dio, appSerializers),
+      _payables = api.AccountsPayableApi(dio, appSerializers);
 
-  final Dio _dio;
   final api.SalesOrdersApi _salesOrders;
   final api.CashSessionsApi _cashSessions;
   final api.SalesQuotesApi _salesQuotes;
@@ -59,6 +58,8 @@ class DocumentSourceImpl implements DocumentSource {
   final api.DeliveryItinerariesApi _itineraries;
   final api.PurchaseOrdersApi _purchaseOrders;
   final api.ExpenseVouchersApi _expenseVouchers;
+  final api.AccountsReceivableApi _receivables;
+  final api.AccountsPayableApi _payables;
 
   @override
   Future<RenderedDocument> fetch(DocumentRef ref) async {
@@ -135,25 +136,15 @@ class DocumentSourceImpl implements DocumentSource {
               .printExpenseVoucherApiV1ExpenseVouchersVoucherIdTicketGet(
                 voucherId: ref.recordId,
               ),
-        // simplified: mbe-api declares this route's 200 as JSON (it lacks
-        // `response_class=Response, responses=PDF_RESPONSE`), so the generated
-        // method is typed `JsonObject` and would decode the PDF as text. Fetch
-        // the bytes directly, with the same body and error handling as the
-        // rest. Once mbe-api#364 ships and the client is regenerated, switch to
-        // the generated `AccountsReceivableApi` statement method and delete
-        // this branch (and `_dio`).
-        DocumentKind.customerStatement => _dio.get<Uint8List>(
-          '/api/v1/accounts-receivable/${ref.recordId}/statement',
-          options: Options(responseType: ResponseType.bytes),
-        ),
-        // simplified: the supplier statement has the same gap (mbe-api#364),
-        // so it is fetched the same way. Switch it to the generated
-        // `AccountsPayableApi` statement method with the customer one, and
-        // delete both branches (and `_dio`).
-        DocumentKind.supplierStatement => _dio.get<Uint8List>(
-          '/api/v1/accounts-payable/${ref.recordId}/statement',
-          options: Options(responseType: ResponseType.bytes),
-        ),
+        DocumentKind.customerStatement =>
+          _receivables
+              .printStatementApiV1AccountsReceivableCustomerIdStatementGet(
+                customerId: ref.recordId,
+              ),
+        DocumentKind.supplierStatement =>
+          _payables.printStatementApiV1AccountsPayableSupplierIdStatementGet(
+            supplierId: ref.recordId,
+          ),
       };
 
       // A 200 that is not a PDF (an HTML login page from a proxy, an empty

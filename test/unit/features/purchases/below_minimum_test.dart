@@ -51,4 +51,30 @@ void main() {
       Decimal.fromInt(3),
     ]);
   });
+
+  group('withServerWarnings (mbe-api#361)', () {
+    BelowMinimum entry(String code, String quantity, [int minimum = 12]) =>
+        BelowMinimum(
+          productCode: code,
+          quantity: Decimal.parse(quantity),
+          minimum: minimum,
+        );
+
+    test('is the computed list when the server sent none', () {
+      final computed = [entry('A-100', '5')];
+      expect(withServerWarnings(const [], computed), computed);
+    });
+
+    test('puts the server entries first and drops the computed duplicate', () {
+      final server = entry('A-100', '5');
+      final other = entry('B-220', '1', 6);
+      final result = withServerWarnings([server], [entry('A-100', '5'), other]);
+      expect(result, [server, other]);
+    });
+
+    test('keeps a server entry the lines would not raise', () {
+      final server = entry('A-100', '5');
+      expect(withServerWarnings([server], const []), [server]);
+    });
+  });
 }

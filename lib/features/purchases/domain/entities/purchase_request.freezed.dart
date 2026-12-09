@@ -637,7 +637,9 @@ mixin _$PurchaseRequest {
  int get id; int? get serial; PurchaseRequestStatus get status; int get warehouseId; int? get facilityId; DateTime get date;/// An empty string is treated as no note by the mapper.
  String? get comment; int get creatorId; int get updaterId; int? get approverId; DateTime? get approvalTime; int get lineCount; List<PurchaseRequestLine> get lines; PurchaseRequestRejection? get lastRejection;/// Server-joined names (mbe-api#374, #376); null when the server sends
 /// none, and the screens then look the id up.
- String? get warehouseName; String? get facilityName; String? get creatorName; String? get updaterName;
+ String? get warehouseName; String? get facilityName; String? get creatorName; String? get updaterName;/// The write's below-minimum warnings (the line it added or changed).
+/// Empty on a plain load.
+ List<BelowMinimum> get belowMinimumWarnings;
 /// Create a copy of PurchaseRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -649,20 +651,20 @@ $PurchaseRequestCopyWith<PurchaseRequest> get copyWith => _$PurchaseRequestCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as PurchaseRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.approverId, _this.approverId) || other.approverId == _this.approverId)&&(identical(other.approvalTime, _this.approvalTime) || other.approvalTime == _this.approvalTime)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.lastRejection, _this.lastRejection) || other.lastRejection == _this.lastRejection)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.updaterName, _this.updaterName) || other.updaterName == _this.updaterName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.serial, _this.serial) || other.serial == _this.serial)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.updaterId, _this.updaterId) || other.updaterId == _this.updaterId)&&(identical(other.approverId, _this.approverId) || other.approverId == _this.approverId)&&(identical(other.approvalTime, _this.approvalTime) || other.approvalTime == _this.approvalTime)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.lastRejection, _this.lastRejection) || other.lastRejection == _this.lastRejection)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.updaterName, _this.updaterName) || other.updaterName == _this.updaterName)&&const DeepCollectionEquality().equals(other.belowMinimumWarnings, _this.belowMinimumWarnings));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PurchaseRequest;
-  return Object.hash(runtimeType,_this.id,_this.serial,_this.status,_this.warehouseId,_this.facilityId,_this.date,_this.comment,_this.creatorId,_this.updaterId,_this.approverId,_this.approvalTime,_this.lineCount,const DeepCollectionEquality().hash(_this.lines),_this.lastRejection,_this.warehouseName,_this.facilityName,_this.creatorName,_this.updaterName);
+  return Object.hashAll([runtimeType,_this.id,_this.serial,_this.status,_this.warehouseId,_this.facilityId,_this.date,_this.comment,_this.creatorId,_this.updaterId,_this.approverId,_this.approvalTime,_this.lineCount,const DeepCollectionEquality().hash(_this.lines),_this.lastRejection,_this.warehouseName,_this.facilityName,_this.creatorName,_this.updaterName,const DeepCollectionEquality().hash(_this.belowMinimumWarnings)]);
 }
 
 @override
 String toString() {
   final _this = this as PurchaseRequest;
-  return 'PurchaseRequest(id: ${_this.id}, serial: ${_this.serial}, status: ${_this.status}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, date: ${_this.date}, comment: ${_this.comment}, creatorId: ${_this.creatorId}, updaterId: ${_this.updaterId}, approverId: ${_this.approverId}, approvalTime: ${_this.approvalTime}, lineCount: ${_this.lineCount}, lines: ${_this.lines}, lastRejection: ${_this.lastRejection}, warehouseName: ${_this.warehouseName}, facilityName: ${_this.facilityName}, creatorName: ${_this.creatorName}, updaterName: ${_this.updaterName})';
+  return 'PurchaseRequest(id: ${_this.id}, serial: ${_this.serial}, status: ${_this.status}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, date: ${_this.date}, comment: ${_this.comment}, creatorId: ${_this.creatorId}, updaterId: ${_this.updaterId}, approverId: ${_this.approverId}, approvalTime: ${_this.approvalTime}, lineCount: ${_this.lineCount}, lines: ${_this.lines}, lastRejection: ${_this.lastRejection}, warehouseName: ${_this.warehouseName}, facilityName: ${_this.facilityName}, creatorName: ${_this.creatorName}, updaterName: ${_this.updaterName}, belowMinimumWarnings: ${_this.belowMinimumWarnings})';
 }
 
 
@@ -673,7 +675,7 @@ abstract mixin class $PurchaseRequestCopyWith<$Res>  {
   factory $PurchaseRequestCopyWith(PurchaseRequest value, $Res Function(PurchaseRequest) _then) = _$PurchaseRequestCopyWithImpl;
 @useResult
 $Res call({
- int id, int? serial, PurchaseRequestStatus status, int warehouseId, int? facilityId, DateTime date, String? comment, int creatorId, int updaterId, int? approverId, DateTime? approvalTime, int lineCount, List<PurchaseRequestLine> lines, PurchaseRequestRejection? lastRejection, String? warehouseName, String? facilityName, String? creatorName, String? updaterName
+ int id, int? serial, PurchaseRequestStatus status, int warehouseId, int? facilityId, DateTime date, String? comment, int creatorId, int updaterId, int? approverId, DateTime? approvalTime, int lineCount, List<PurchaseRequestLine> lines, PurchaseRequestRejection? lastRejection, String? warehouseName, String? facilityName, String? creatorName, String? updaterName, List<BelowMinimum> belowMinimumWarnings
 });
 
 
@@ -690,7 +692,7 @@ class _$PurchaseRequestCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? serial = freezed,Object? status = null,Object? warehouseId = null,Object? facilityId = freezed,Object? date = null,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? approverId = freezed,Object? approvalTime = freezed,Object? lineCount = null,Object? lines = null,Object? lastRejection = freezed,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? serial = freezed,Object? status = null,Object? warehouseId = null,Object? facilityId = freezed,Object? date = null,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? approverId = freezed,Object? approvalTime = freezed,Object? lineCount = null,Object? lines = null,Object? lastRejection = freezed,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,Object? belowMinimumWarnings = null,}) {
   return _then(PurchaseRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,serial: freezed == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
@@ -710,7 +712,8 @@ as PurchaseRequestRejection?,warehouseName: freezed == warehouseName ? _self.war
 as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
 as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
 as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,belowMinimumWarnings: null == belowMinimumWarnings ? _self.belowMinimumWarnings : belowMinimumWarnings // ignore: cast_nullable_to_non_nullable
+as List<BelowMinimum>,
   ));
 }
 
@@ -795,10 +798,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<BelowMinimum> belowMinimumWarnings)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PurchaseRequest() when $default != null:
-return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
+return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.belowMinimumWarnings);case _:
   return orElse();
 
 }
@@ -816,10 +819,10 @@ return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facil
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<BelowMinimum> belowMinimumWarnings)  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseRequest():
-return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
+return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.belowMinimumWarnings);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -836,10 +839,10 @@ return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facil
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? serial,  PurchaseRequestStatus status,  int warehouseId,  int? facilityId,  DateTime date,  String? comment,  int creatorId,  int updaterId,  int? approverId,  DateTime? approvalTime,  int lineCount,  List<PurchaseRequestLine> lines,  PurchaseRequestRejection? lastRejection,  String? warehouseName,  String? facilityName,  String? creatorName,  String? updaterName,  List<BelowMinimum> belowMinimumWarnings)?  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseRequest() when $default != null:
-return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName);case _:
+return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facilityId,_that.date,_that.comment,_that.creatorId,_that.updaterId,_that.approverId,_that.approvalTime,_that.lineCount,_that.lines,_that.lastRejection,_that.warehouseName,_that.facilityName,_that.creatorName,_that.updaterName,_that.belowMinimumWarnings);case _:
   return null;
 
 }
@@ -851,7 +854,7 @@ return $default(_that.id,_that.serial,_that.status,_that.warehouseId,_that.facil
 
 
 class _PurchaseRequest implements PurchaseRequest {
-  const _PurchaseRequest({required this.id, this.serial, required this.status, required this.warehouseId, this.facilityId, required this.date, this.comment, required this.creatorId, required this.updaterId, this.approverId, this.approvalTime, required this.lineCount, required  List<PurchaseRequestLine> lines, this.lastRejection, this.warehouseName, this.facilityName, this.creatorName, this.updaterName}): _lines = lines;
+  const _PurchaseRequest({required this.id, this.serial, required this.status, required this.warehouseId, this.facilityId, required this.date, this.comment, required this.creatorId, required this.updaterId, this.approverId, this.approvalTime, required this.lineCount, required  List<PurchaseRequestLine> lines, this.lastRejection, this.warehouseName, this.facilityName, this.creatorName, this.updaterName,  List<BelowMinimum> belowMinimumWarnings = const <BelowMinimum>[]}): _lines = lines,_belowMinimumWarnings = belowMinimumWarnings;
   
 
 @override final  int id;
@@ -881,6 +884,17 @@ class _PurchaseRequest implements PurchaseRequest {
 @override final  String? facilityName;
 @override final  String? creatorName;
 @override final  String? updaterName;
+/// The write's below-minimum warnings (the line it added or changed).
+/// Empty on a plain load.
+ final  List<BelowMinimum> _belowMinimumWarnings;
+/// The write's below-minimum warnings (the line it added or changed).
+/// Empty on a plain load.
+@override@JsonKey() List<BelowMinimum> get belowMinimumWarnings {
+  if (_belowMinimumWarnings is EqualUnmodifiableListView) return _belowMinimumWarnings;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_belowMinimumWarnings);
+}
+
 
 /// Create a copy of PurchaseRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -892,18 +906,18 @@ _$PurchaseRequestCopyWith<_PurchaseRequest> get copyWith => __$PurchaseRequestCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.date, date) || other.date == date)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.approverId, approverId) || other.approverId == approverId)&&(identical(other.approvalTime, approvalTime) || other.approvalTime == approvalTime)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.lastRejection, lastRejection) || other.lastRejection == lastRejection)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.updaterName, updaterName) || other.updaterName == updaterName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.status, status) || other.status == status)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.date, date) || other.date == date)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.updaterId, updaterId) || other.updaterId == updaterId)&&(identical(other.approverId, approverId) || other.approverId == approverId)&&(identical(other.approvalTime, approvalTime) || other.approvalTime == approvalTime)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.lastRejection, lastRejection) || other.lastRejection == lastRejection)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.updaterName, updaterName) || other.updaterName == updaterName)&&const DeepCollectionEquality().equals(other.belowMinimumWarnings, _belowMinimumWarnings));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,serial,status,warehouseId,facilityId,date,comment,creatorId,updaterId,approverId,approvalTime,lineCount,const DeepCollectionEquality().hash(_lines),lastRejection,warehouseName,facilityName,creatorName,updaterName);
+    return Object.hashAll([runtimeType,id,serial,status,warehouseId,facilityId,date,comment,creatorId,updaterId,approverId,approvalTime,lineCount,const DeepCollectionEquality().hash(_lines),lastRejection,warehouseName,facilityName,creatorName,updaterName,const DeepCollectionEquality().hash(_belowMinimumWarnings)]);
 }
 
 @override
 String toString() {
-    return 'PurchaseRequest(id: $id, serial: $serial, status: $status, warehouseId: $warehouseId, facilityId: $facilityId, date: $date, comment: $comment, creatorId: $creatorId, updaterId: $updaterId, approverId: $approverId, approvalTime: $approvalTime, lineCount: $lineCount, lines: $lines, lastRejection: $lastRejection, warehouseName: $warehouseName, facilityName: $facilityName, creatorName: $creatorName, updaterName: $updaterName)';
+    return 'PurchaseRequest(id: $id, serial: $serial, status: $status, warehouseId: $warehouseId, facilityId: $facilityId, date: $date, comment: $comment, creatorId: $creatorId, updaterId: $updaterId, approverId: $approverId, approvalTime: $approvalTime, lineCount: $lineCount, lines: $lines, lastRejection: $lastRejection, warehouseName: $warehouseName, facilityName: $facilityName, creatorName: $creatorName, updaterName: $updaterName, belowMinimumWarnings: $belowMinimumWarnings)';
 }
 
 
@@ -914,7 +928,7 @@ abstract mixin class _$PurchaseRequestCopyWith<$Res> implements $PurchaseRequest
   factory _$PurchaseRequestCopyWith(_PurchaseRequest value, $Res Function(_PurchaseRequest) _then) = __$PurchaseRequestCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int? serial, PurchaseRequestStatus status, int warehouseId, int? facilityId, DateTime date, String? comment, int creatorId, int updaterId, int? approverId, DateTime? approvalTime, int lineCount, List<PurchaseRequestLine> lines, PurchaseRequestRejection? lastRejection, String? warehouseName, String? facilityName, String? creatorName, String? updaterName
+ int id, int? serial, PurchaseRequestStatus status, int warehouseId, int? facilityId, DateTime date, String? comment, int creatorId, int updaterId, int? approverId, DateTime? approvalTime, int lineCount, List<PurchaseRequestLine> lines, PurchaseRequestRejection? lastRejection, String? warehouseName, String? facilityName, String? creatorName, String? updaterName, List<BelowMinimum> belowMinimumWarnings
 });
 
 
@@ -931,7 +945,7 @@ class __$PurchaseRequestCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? serial = freezed,Object? status = null,Object? warehouseId = null,Object? facilityId = freezed,Object? date = null,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? approverId = freezed,Object? approvalTime = freezed,Object? lineCount = null,Object? lines = null,Object? lastRejection = freezed,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? serial = freezed,Object? status = null,Object? warehouseId = null,Object? facilityId = freezed,Object? date = null,Object? comment = freezed,Object? creatorId = null,Object? updaterId = null,Object? approverId = freezed,Object? approvalTime = freezed,Object? lineCount = null,Object? lines = null,Object? lastRejection = freezed,Object? warehouseName = freezed,Object? facilityName = freezed,Object? creatorName = freezed,Object? updaterName = freezed,Object? belowMinimumWarnings = null,}) {
   return _then(_PurchaseRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,serial: freezed == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
@@ -951,7 +965,8 @@ as PurchaseRequestRejection?,warehouseName: freezed == warehouseName ? _self.war
 as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
 as String?,creatorName: freezed == creatorName ? _self.creatorName : creatorName // ignore: cast_nullable_to_non_nullable
 as String?,updaterName: freezed == updaterName ? _self.updaterName : updaterName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,belowMinimumWarnings: null == belowMinimumWarnings ? _self._belowMinimumWarnings : belowMinimumWarnings // ignore: cast_nullable_to_non_nullable
+as List<BelowMinimum>,
   ));
 }
 

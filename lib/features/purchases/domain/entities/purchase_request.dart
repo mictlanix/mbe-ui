@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
+import 'package:mbe_ui/features/purchases/domain/below_minimum.dart';
 
 part 'purchase_request.freezed.dart';
 
@@ -81,8 +82,8 @@ abstract class PurchaseRequestLine with _$PurchaseRequestLine {
   }) = _PurchaseRequestLine;
 }
 
-/// A request in full. The server's `warnings` are English text with no code
-/// and are dropped in the mapping (research R7).
+/// A request in full. Of the server's coded `warnings`, only the
+/// below-minimum one (`purchase_request.below_minimum`, mbe-api#361) is kept.
 @freezed
 abstract class PurchaseRequest with _$PurchaseRequest {
   const factory PurchaseRequest({
@@ -109,6 +110,10 @@ abstract class PurchaseRequest with _$PurchaseRequest {
     String? facilityName,
     String? creatorName,
     String? updaterName,
+
+    /// The write's below-minimum warnings (the line it added or changed).
+    /// Empty on a plain load.
+    @Default(<BelowMinimum>[]) List<BelowMinimum> belowMinimumWarnings,
   }) = _PurchaseRequest;
 }
 

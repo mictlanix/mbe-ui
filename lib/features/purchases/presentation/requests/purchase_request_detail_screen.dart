@@ -354,10 +354,15 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
           : null,
     );
     final buttons = _actionButtons(can);
-    // FR-013: never on a cancelled request.
+    // FR-013: never on a cancelled request. The last line write's coded
+    // warning (mbe-api#361) comes first; the server only sends it on that
+    // write, so the other lines are still computed from their figures.
     final below = request.status == PurchaseRequestStatus.cancelled
         ? const <BelowMinimum>[]
-        : belowMinimum(request.lines);
+        : withServerWarnings(
+            request.belowMinimumWarnings,
+            belowMinimum(request.lines),
+          );
     final actionError = _actionError;
     final refusalOrder = actionError == null
         ? null

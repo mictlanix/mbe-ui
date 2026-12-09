@@ -85,6 +85,7 @@ OpenDocument mapDocument(api.OpenDocument d) => OpenDocument(
   facilityId: d.facility,
   facilityCode: d.facilityCode,
   salespersonId: d.salesperson,
+  salespersonName: d.salespersonName,
   linked: [
     for (final l in d.linked) LinkedDocumentRef(id: l.id, label: l.label),
   ],

@@ -149,7 +149,8 @@ abstract class OpenDocument with _$OpenDocument {
     String? facilityCode,
     int? salespersonId,
 
-    /// Set once mbe-api#363 ships `salesperson_name`; null until then.
+    /// The server's `salesperson_name` (mbe-api#363). Null from an older
+    /// server, which falls back to the employee-list lookup.
     String? salespersonName,
     @Default(<LinkedDocumentRef>[]) List<LinkedDocumentRef> linked,
     required Currency currency,

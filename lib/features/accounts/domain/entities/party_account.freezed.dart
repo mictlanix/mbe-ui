@@ -1780,7 +1780,8 @@ mixin _$OpenDocument {
 /// The sale id: the link target and what an application is made against.
  int get id; int? get serial; DateTime get date; DateTime? get dueDate;/// 0 when not yet due.
  int get daysPastDue; AgingBucket get bucket;/// The bucket as the server sent it, shown when [bucket] is unknown.
- String get bucketWire; int? get facilityId; String? get facilityCode; int? get salespersonId;/// Set once mbe-api#363 ships `salesperson_name`; null until then.
+ String get bucketWire; int? get facilityId; String? get facilityCode; int? get salespersonId;/// The server's `salesperson_name` (mbe-api#363). Null from an older
+/// server, which falls back to the employee-list lookup.
  String? get salespersonName; List<LinkedDocumentRef> get linked; Currency get currency; Decimal get exchangeRate; Decimal get total;/// Refunds and credit notes.
  Decimal get deductions; Decimal get applied; Decimal get balance;
 /// Create a copy of OpenDocument
@@ -2012,7 +2013,8 @@ class _OpenDocument extends OpenDocument {
 @override final  int? facilityId;
 @override final  String? facilityCode;
 @override final  int? salespersonId;
-/// Set once mbe-api#363 ships `salesperson_name`; null until then.
+/// The server's `salesperson_name` (mbe-api#363). Null from an older
+/// server, which falls back to the employee-list lookup.
 @override final  String? salespersonName;
  final  List<LinkedDocumentRef> _linked;
 @override@JsonKey() List<LinkedDocumentRef> get linked {
