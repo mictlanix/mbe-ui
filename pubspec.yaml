@@ -42,6 +42,9 @@ dependencies:
   json_annotation: ^4.9.0
   flutter_secure_storage: ^10.3.1
   shared_preferences: ^2.5.5
+  # Floor only: 2.4.24 is the first release on AGP 9's built-in Kotlin. The
+  # facade still allows older ones, which break the Android build (#187).
+  shared_preferences_android: ^2.4.24
   intl: ^0.20.2
   flutter_riverpod: ^3.4.3
   riverpod_annotation: ^4.0.7
