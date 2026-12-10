@@ -1,6 +1,7 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mbe_ui/core/email/recipients.dart';
 import 'package:mbe_ui/features/sales/domain/quote_email.dart';
 
 /// An address of exactly [length] characters ending in `@b.mx`.

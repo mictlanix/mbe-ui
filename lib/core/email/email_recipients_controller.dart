@@ -48,35 +48,6 @@ abstract class EmailRecipientsState with _$EmailRecipientsState {
   ];
 }
 
-/// Why a toggle did or did not happen.
-enum RecipientToggleResult {
-  toggled,
-
-  /// Selecting would be an eleventh recipient.
-  limitReached,
-
-  /// A send is in flight, or the chip does not exist.
-  ignored,
-}
-
-/// What [EmailRecipientsController.addTyped] did.
-enum AddTypedResult {
-  /// A new chip, selected.
-  added,
-
-  /// The address was already a chip; it is selected now.
-  selectedExisting,
-
-  /// Not an address mbe-api would accept.
-  invalid,
-
-  /// Selecting would be an eleventh recipient.
-  limitReached,
-
-  /// A send is in flight.
-  ignored,
-}
-
 /// Chooses who an email goes to and sends it (spec 083 FR-015, research R15):
 /// a party's contacts to tick, plus typed addresses. Keyed by [scope] (what is
 /// being sent, e.g. `statement`) and [partyId], so two dialogs never share a
@@ -123,45 +94,33 @@ class EmailRecipientsController extends _$EmailRecipientsController {
   /// Selects or deselects the chip with [key]; an eleventh selection is
   /// refused.
   RecipientToggleResult toggle(String key) {
-    if (state.sending || !state.chips.any((c) => c.key == key)) {
-      return RecipientToggleResult.ignored;
+    final r = toggleRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      key: key,
+    );
+    if (r.result == RecipientToggleResult.toggled) {
+      state = state.copyWith(selected: r.selected);
     }
-    if (state.selected.contains(key)) {
-      state = state.copyWith(selected: {...state.selected}..remove(key));
-      return RecipientToggleResult.toggled;
-    }
-    if (state.atLimit) return RecipientToggleResult.limitReached;
-    state = state.copyWith(selected: {...state.selected, key});
-    return RecipientToggleResult.toggled;
+    return r.result;
   }
 
   /// Adds [text] as a new chip, already selected, or, when it matches a chip
   /// already shown (any letter case), selects that one instead. A typed chip
   /// stays when it is deselected again.
   AddTypedResult addTyped(String text) {
-    if (state.sending) return AddTypedResult.ignored;
-    final address = text.trim();
-    if (!isPlausibleEmail(address)) return AddTypedResult.invalid;
-    final key = address.toLowerCase();
-    if (!state.selected.contains(key) && state.atLimit) {
-      return AddTypedResult.limitReached;
-    }
-    if (state.chips.any((c) => c.key == key)) {
-      state = state.copyWith(selected: {...state.selected, key});
-      return AddTypedResult.selectedExisting;
-    }
-    state = state.copyWith(
-      chips: [
-        ...state.chips,
-        RecipientChip(
-          address: address,
-          owner: null,
-          origin: RecipientOrigin.typed,
-        ),
-      ],
-      selected: {...state.selected, key},
+    final r = addTypedRecipient(
+      chips: state.chips,
+      selected: state.selected,
+      sending: state.sending,
+      text: text,
     );
-    return AddTypedResult.added;
+    if (r.result == AddTypedResult.added ||
+        r.result == AddTypedResult.selectedExisting) {
+      state = state.copyWith(chips: r.chips, selected: r.selected);
+    }
+    return r.result;
   }
 
   /// Takes a typed chip away. A contact's chip cannot be removed, only

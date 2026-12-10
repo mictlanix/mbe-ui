@@ -16,8 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$RecipientChip {
 
 /// Trimmed, in the case it was entered or stored.
- String get address;/// The contact's name; null for a typed address.
- String? get owner; RecipientOrigin get origin;/// The contact's id, which the server wants back; null for a typed address.
+ String get address;/// The contact's or fiscal recipient's name; null for a typed address.
+ String? get owner; RecipientOrigin get origin;/// The contact's id, for a dialog that sends contacts by id; null for a
+/// typed address and wherever the dialog sends addresses.
  int? get contactId;
 /// Create a copy of RecipientChip
 /// with the given fields replaced by the non-null parameter values.
@@ -223,10 +224,11 @@ class _RecipientChip extends RecipientChip {
 
 /// Trimmed, in the case it was entered or stored.
 @override final  String address;
-/// The contact's name; null for a typed address.
+/// The contact's or fiscal recipient's name; null for a typed address.
 @override final  String? owner;
 @override final  RecipientOrigin origin;
-/// The contact's id, which the server wants back; null for a typed address.
+/// The contact's id, for a dialog that sends contacts by id; null for a
+/// typed address and wherever the dialog sends addresses.
 @override final  int? contactId;
 
 /// Create a copy of RecipientChip
