@@ -1,11 +1,13 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/warehouse_repository.dart';
+import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/product_photo.dart';
@@ -676,6 +678,26 @@ void main() {
         tester.getSize(find.byKey(const Key('sale_line_row_2'))).height,
       );
     });
+
+    for (final level in [TextSizeLevel.large, TextSizeLevel.extraLarge]) {
+      testWidgets('a two-line name is not cut at text size ${level.name} '
+          '(#404)', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = level.factor;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const name = 'CARRETILLA ARENA AZUL TEXCOCO AAC CARRETILLA ARENA AZUL';
+        await pumpPos(
+          tester,
+          SaleLineRow(line: testLine(id: 2, productName: name), facilityId: 9),
+          overrides: [warehouseOverride(warehouseRepository)],
+          surface: const Size(1400, 900),
+        );
+
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(name));
+        final lines = paragraph.getMaxIntrinsicHeight(paragraph.size.width);
+        expect(paragraph.size.height, greaterThanOrEqualTo(lines));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('shortfall warning (FR-025, FR-026)', () {

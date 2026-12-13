@@ -207,8 +207,14 @@ class _SaleLineRowState extends ConsumerState<SaleLineRow>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
+                // Scaled as the Text inside is, or the second line is cut
+                // above Normal (#404); rounded up as the engine rounds the
+                // laid-out lines.
                 height:
-                    2 * (nameStyle.fontSize ?? 14) * (nameStyle.height ?? 1),
+                    (2 *
+                            _textScaler.scale(nameStyle.fontSize ?? 14) *
+                            (nameStyle.height ?? 1))
+                        .ceilToDouble(),
                 child: Text(
                   line.productName,
                   style: nameStyle,
