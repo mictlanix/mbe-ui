@@ -10946,11 +10946,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String purchaseRequestDraftFolio(String id) {
-    return 'Draft #$id';
-  }
-
-  @override
   String get purchaseRequestStatusDraft => 'Draft';
 
   @override

@@ -3757,8 +3757,6 @@
   "@purchaseRequestTitle": {"description": "spec 079: detail title with a folio", "placeholders": {"folio": {"type": "String"}}},
   "purchaseRequestTitleDraft": "Solicitud · Borrador #{id}",
   "@purchaseRequestTitleDraft": {"description": "spec 079: detail title of an unnumbered draft", "placeholders": {"id": {"type": "String"}}},
-  "purchaseRequestDraftFolio": "Borrador #{id}",
-  "@purchaseRequestDraftFolio": {"description": "spec 079: folio label of an unnumbered draft", "placeholders": {"id": {"type": "String"}}},
   "purchaseRequestStatusDraft": "Borrador",
   "@purchaseRequestStatusDraft": {"description": "spec 079: status label"},
   "purchaseRequestStatusSubmitted": "Enviada",

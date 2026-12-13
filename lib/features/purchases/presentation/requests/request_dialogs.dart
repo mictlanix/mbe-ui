@@ -232,11 +232,10 @@ typedef RequestDecisionTarget = ({
   String? warehouseName,
 });
 
-/// The folio a prompt names: the serial, or "Borrador #{id}".
-String _folio(AppLocalizations l10n, RequestDecisionTarget target) =>
-    target.serial == null
-    ? l10n.purchaseRequestDraftFolio('${target.id}')
-    : '${target.serial}';
+/// The folio a prompt names: the serial, or `#id` for a legacy request that
+/// was submitted without one. A decision target is never a draft (#410).
+String _folio(RequestDecisionTarget target) =>
+    target.serial == null ? '#${target.id}' : '${target.serial}';
 
 /// The primary and secondary buttons of a decision prompt: [label] runs
 /// [onPressed]; after a stale refusal only "Cerrar" is left (research R13).
@@ -321,7 +320,7 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
 
     return ResponsiveDialog(
       key: const Key('purchase_request_approve_dialog'),
-      title: l10n.purchaseRequestApproveTitle(_folio(l10n, target)),
+      title: l10n.purchaseRequestApproveTitle(_folio(target)),
       dismissible: !busy,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -403,7 +402,7 @@ class _RejectDialogState extends ConsumerState<_RejectDialog>
 
     return ResponsiveDialog(
       key: const Key('purchase_request_reject_dialog'),
-      title: l10n.purchaseRequestRejectTitle(_folio(l10n, target)),
+      title: l10n.purchaseRequestRejectTitle(_folio(target)),
       dismissible: !busy,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -485,9 +484,8 @@ class _CancelDialogState extends ConsumerState<_CancelDialog>
             request.status == PurchaseRequestStatus.draft
                 ? l10n.purchaseRequestCancelDraftBody
                 : l10n.purchaseRequestCancelBody(
-                    serial == null
-                        ? l10n.purchaseRequestDraftFolio('${request.id}')
-                        : '$serial',
+                    // Not a draft here: no folio means legacy (#410).
+                    serial == null ? '#${request.id}' : '$serial',
                   ),
             key: const Key('purchase_request_cancel_body'),
           ),

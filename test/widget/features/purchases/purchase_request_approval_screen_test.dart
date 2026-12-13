@@ -126,6 +126,28 @@ void main() {
       expect(router.state.uri.path, purchaseRequestApprovalPath);
     });
 
+    testWidgets('a legacy submitted request with no folio shows its #id, '
+        'not the draft marker (#410)', (tester) async {
+      h.serveQueue([
+        aRequestSummary(
+          id: 4,
+          serial: null,
+          status: PurchaseRequestStatus.submitted,
+          facilityId: 2,
+        ),
+      ]);
+      await pumpQueue(tester);
+
+      expect(
+        find.descendant(
+          of: key('purchase_request_folio_4'),
+          matching: find.text('#4'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.edit_note), findsNothing);
+    });
+
     testWidgets('96 read only: no checkboxes, no ✓, no bulk button', (
       tester,
     ) async {

@@ -18186,12 +18186,6 @@ abstract class AppLocalizations {
   /// **'Request · Draft #{id}'**
   String purchaseRequestTitleDraft(String id);
 
-  /// spec 079: folio label of an unnumbered draft
-  ///
-  /// In en, this message translates to:
-  /// **'Draft #{id}'**
-  String purchaseRequestDraftFolio(String id);
-
   /// spec 079: status label
   ///
   /// In en, this message translates to:

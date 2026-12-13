@@ -46,7 +46,8 @@ class _BulkApproveResultDialog extends ConsumerWidget {
 
     String folio(int id) {
       final serial = requests[id]?.serial;
-      return serial == null ? l10n.purchaseRequestDraftFolio('$id') : '$serial';
+      // Queued requests are submitted: no folio means legacy (#410).
+      return serial == null ? '#$id' : '$serial';
     }
 
     String facility(int id) {
