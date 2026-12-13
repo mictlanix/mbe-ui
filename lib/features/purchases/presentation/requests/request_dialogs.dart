@@ -301,7 +301,6 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    final fmt = ref.watch(formattersProvider);
     final target = widget.target;
     final facilityId = target.facilityId;
     final facility = facilityId == null
@@ -332,7 +331,7 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
             l10n.purchaseRequestApproveSummary(
               facility,
               warehouse,
-              fmt.display.count(target.lineCount),
+              target.lineCount,
             ),
             key: const Key('purchase_request_approve_summary'),
           ),

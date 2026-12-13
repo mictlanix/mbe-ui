@@ -290,7 +290,7 @@ void main() {
       );
       expect(
         find.text(
-          l10n.purchaseRequestApproveSummary('Sucursal 2', 'Almacén 3', '1'),
+          l10n.purchaseRequestApproveSummary('Sucursal 2', 'Almacén 3', 1),
         ),
         findsOneWidget,
       );
