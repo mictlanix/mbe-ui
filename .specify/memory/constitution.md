@@ -1,7 +1,30 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.17.0
+Version change: 1.0.0 → 1.18.0
 Modified principles:
+  - II, IV, VI — app-wide re-scoping [1.18.0, MINOR]. Rules written for
+    one case are restated by the criterion they protect (DESIGN.md §4.2.6):
+    - II: no text, banner or action chosen from loaded data before that
+      data resolves (#414).
+    - IV: the rights gate covers every state change, workflow transitions
+      included. A missing right means absent; an unmet precondition means
+      disabled with a reason tooltip; an unreadable link is plain text.
+    - VI: form records vs. documents. The row Edit icon, read-only row
+      click and View/Edit toggle bind form records; a document row opens
+      the document as it stands; a row click never commits a change.
+    - VI: the truncation criteria cover any shortened text.
+    - VI: one content column per screen (#415).
+    - VI: pagination, and search where supported, bind any unbounded list
+      wherever it renders.
+    - VI: empty `AppBar.actions` on every screen.
+    - VI: every destructive action asks for confirmation, plus a reason for
+      void, reject and reverse when the server records one.
+    Requested by the product owner, 2026-12-12, after the spec 081 manual
+    checks (#314). DESIGN.md §4.2.6 was written first, per Governance.
+    Templates: plan-template.md's Constitution Check reads this file;
+    spec-template.md and tasks-template.md restate none of these rules.
+    Deferred: no migration in this change. Existing screens are fixed as
+    they are touched, or under #414–#417.
   - VI. Desktop/Web-First, Compact-Ready Layout — adds a **document action
     bar** rule [1.17.0, MINOR]. A record whose commands go beyond
     Edit/Save/Delete (Confirm, Cancel, Void, Reject, Approve, Reverse,
@@ -321,9 +344,17 @@ unless Riverpod is formally rejected via a constitution amendment.
   `Notifier`/`StateProvider`.
 - Repositories, API clients, and services MUST be exposed as providers so
   tests can override them with fakes/mocks.
+- **No decision before the data.** Text, a banner or an action whose choice
+  depends on loaded data MUST NOT render until that data resolves. Until
+  then the region shows its loading state. An error resolves to the shared
+  error display, never to a default branch of the choice.
 
 **Rationale**: compile-safe DI and state, testable without `BuildContext`,
 and `AsyncValue` maps naturally onto API calls (DESIGN.md §2.3, §2.5).
+The v1.18.0 "no decision before the data" rule (DESIGN.md §4.2.6) comes
+from mbe-ui#414. The purchase order payments banner chose its "before
+cutoff" message while the supplier balance was still loading, so the wrong
+message flashed first.
 
 ### III. Contract-Driven API Integration
 
@@ -405,8 +436,10 @@ that way would be silently overwritten by the next real regeneration anyway.
 
 ### IV. Deny-by-Default RBAC
 
-Every route and every mutable UI action (create/update/delete) MUST be
-gated by `can(SystemObject, AccessRight)` from a session-scoped privilege
+Every route and every UI action that changes server state (create, update,
+delete, and every workflow transition such as confirm, cancel, void,
+approve or stamp) MUST be gated by `can(SystemObject, AccessRight)` from a
+session-scoped privilege
 provider populated from `UserResponse.privileges` at login, mirroring
 mbe-api's `SystemObjects`/`AccessRight` bitmask model.
 
@@ -416,12 +449,22 @@ mbe-api's `SystemObjects`/`AccessRight` bitmask model.
   to hide/block inaccessible routes.
 - Shared list/detail screens MUST use
   `can(object, Create|Update|Delete)` to show/hide action buttons.
+- **Rights vs. preconditions.** An action the user lacks the right for MUST
+  be absent, never disabled. An action the user holds the right for but
+  whose precondition is unmet MUST be shown disabled, with a tooltip naming
+  the reason. Examples of preconditions: a draft with no lines, a zero
+  total, no open cash session. A link into a record the user cannot read
+  MUST render as plain text.
 - Each feature module's routes/screens MUST document which `SystemObject`
   code(s) they correspond to.
 
 **Rationale**: carries over the legacy `mbe` RBAC model wholesale so
 client-side checks stay consistent with server-side enforcement
 (DESIGN.md §3.7).
+v1.18.0 extends the gate from create/update/delete to every state change,
+because workflow transitions are the documents' main commands. It also
+writes down the absent-vs-disabled split, which screens such as expense
+vouchers and purchase orders already follow (DESIGN.md §4.2.6).
 
 ### V. Material 3, White-Labeled Design System
 
@@ -513,10 +556,12 @@ multi-column forms.
   columns left-aligned, numeric/currency columns right-aligned, action
   columns centered). These behaviors MUST be implemented once in the
   shared `core/widgets/` table component, not re-implemented per screen.
-- Any list/table screen backed by a dataset that can grow unbounded MUST
-  use the shared pagination component from `core/widgets/`. A list screen
-  MUST NOT ship without pagination unless the underlying dataset is
-  provably bounded (e.g. a small fixed enum-like list).
+- Any list of a dataset that can grow unbounded MUST use the shared
+  pagination component from `core/widgets/`, wherever it renders: a list
+  screen, a detail screen's sub-section or tab, a panel, a dialog or a
+  picker. A list MUST NOT ship without pagination unless the underlying
+  dataset is provably bounded (e.g. a small fixed enum-like list). Such a
+  list MUST also offer search wherever its endpoint supports it.
 - Every catalog/list screen MUST ship with filtering (a search box and, if
   the entity has obvious facets — status, category, type — corresponding
   filter controls) using the shared filter pattern from `core/widgets/`. A
@@ -544,7 +589,14 @@ multi-column forms.
   and easy to regress, a screen with a non-trivial control band MUST assert
   it with widget tests measuring real insets and baselines, not by
   inspection.
-- Every catalog/list screen's row MUST expose Edit as its primary
+- **Two kinds of record.** A *form record* (a catalog entity) is edited by
+  switching its surface from View to Edit. A *document* (an order,
+  voucher, request, delivery, payment, refund, inventory document and the
+  like) is editable or not according to its workflow state and the user's
+  rights, and it changes state through workflow actions. A rule below that
+  names one kind binds only that kind. A rule that names neither binds
+  both. For either kind, a row click MUST NOT commit any change.
+- A list row of **form records** MUST expose Edit as its primary
   row-level action, using one fixed icon sourced from `core/widgets/`. A
   module MUST NOT invent its own icon for Edit, and MUST NOT render the
   Edit icon for a user lacking the RBAC update privilege (see Principle
@@ -581,12 +633,16 @@ multi-column forms.
   for Labels, Suppliers, Employees, Vehicles and Price Lists. Both
   surfaces render the identical form and MUST satisfy every rule below
   identically.
-- Clicking anywhere on a row (outside the Edit icon) MUST open that
-  record's own surface in **read-only** mode — the same form Edit opens,
-  rendered non-editable — never the editable form. This is the row's
-  sole non-icon affordance and MUST behave identically across modules; a
-  stray click MUST NOT risk an unintended edit.
-- The read-only surface MUST label itself as a "View" (an AppBar title
+- Clicking anywhere on a **form record**'s row (outside the Edit icon) MUST
+  open that record's own surface in **read-only** mode — the same form
+  Edit opens, rendered non-editable — never the editable form. This is the
+  row's sole non-icon affordance and MUST behave identically across
+  modules; a stray click MUST NOT risk an unintended edit.
+- A **document**'s row carries no Edit icon. Clicking it MUST open the
+  document as it stands. Editing controls are shown only where its state
+  and the user's rights allow, and every change happens only through an
+  explicit control.
+- A **form record**'s read-only surface MUST label itself as a "View" (an AppBar title
   on a full detail screen, a panel header on the shared panel — never an
   "Edit" title/header) and, when the current user holds the update
   privilege, MUST offer an explicit control to switch to the editable
@@ -629,6 +685,9 @@ multi-column forms.
     table inside a vertically scrolling page. A table either fills its
     area and scrolls itself, or is sized to its rows inside a scrolling
     page; the horizontal scrollbar sits at the bottom of the visible table.
+- The **Fallback required** and **Never truncate critical info** criteria
+  above bind any text the app shortens, not only table cells. This
+  includes fact strips, cards, chips, record headers and dialog summaries.
 - Multi-field forms (create/edit/detail screens) MUST use the shared
   responsive multi-column form layout from `core/widgets/` rather than a
   full-width single-column stack: one column on the Compact tier and two or
@@ -638,13 +697,18 @@ multi-column forms.
   better than three narrow ones) but MUST NOT stretch single fields edge to
   edge. This column logic MUST live in the shared form-grid component, not be
   re-implemented per screen.
+- **One content column per screen.** Every section of a screen MUST share
+  one content column: one maximum width and one leading edge. This covers
+  the header grid, tables, sub-panels, totals and the action area. A
+  section MUST NOT be width-capped while a sibling spans edge to edge.
 - Logically distinct groups within a form or panel (an attribute/toggle
   block, a prices sub-panel, a labels section, etc.) SHOULD be delimited from
   the surrounding content with the shared Material 3 divider where it improves
   scanability or reclaims otherwise-wasted vertical space, and naturally
   related blocks SHOULD be paired side by side (a two-column band) on wide
   tiers rather than each stacked full-width.
-- A record detail screen's `AppBar.actions` MUST be empty by default.
+- Every screen's `AppBar.actions` MUST be empty by default, whether list or
+  detail screen.
   Every screen-level action — creating a record, the read-only-to-edit
   toggle, Save, Delete, a shortcut into a related record's own screen, a
   bulk operation, or any other entity-level command — MUST be rendered as a
@@ -688,6 +752,10 @@ multi-column forms.
   `RecordFormActions` and to any destructive action outside this bar: what
   makes an action destructive is what it does to the record, not which
   screen it is on.
+- **Destructive means confirmed.** Every destructive action MUST ask for
+  confirmation before it runs, wherever it appears, including removing a
+  line from a draft. Void, reject and reverse MUST also ask for a reason
+  whenever the server records one.
 
 **Rationale**: avoids four slightly-different implementations across
 sales/inventory/invoicing/accounting and keeps a future mobile tier viable
@@ -760,6 +828,21 @@ names one shared component for the same reason `RecordFormActions`
 exists: a placement or style rule only holds once it is implemented in
 one place. The rule binds new screens from this version on. The existing
 document screens are migrated under mbe-ui#417.
+The v1.18.0 amendment (DESIGN.md §4.2.6) re-scopes the rules above from
+the case each was written for to the criterion each protects:
+
+- **Row and surface rules:** form records versus documents. Every document
+  screen otherwise broke three MUSTs written for catalogs.
+- **Truncation criteria:** any shortened text.
+- **One content column:** every section of a screen (mbe-ui#415).
+- **Pagination and search:** any unbounded list, wherever it renders.
+- **Empty app bar:** every screen.
+- **Confirmation:** every destructive action.
+
+It is the same lesson as v1.14.0: a rule stated through its current
+examples reads as if the examples were the rule. The amendment binds new
+work from this version on. Existing screens that fall short are fixed as
+they are touched, or under the issues named above.
 
 ### VII. Online-Only, Server-Rendered Documents
 
@@ -826,4 +909,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.17.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-12
+**Version**: 1.18.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-12
