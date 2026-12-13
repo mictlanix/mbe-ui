@@ -92,8 +92,8 @@ void main() {
       verify(() => h.payments.get(501)).called(1);
     });
 
-    testWidgets('a stale refusal says so, keeps the dialog and reloads the '
-        'payment behind it', (tester) async {
+    testWidgets('an "already reversed" refusal closes the dialog, says so '
+        'over the reloaded payment (#425)', (tester) async {
       when(() => h.payments.reverse(501, 9001, reason: 'x')).thenThrow(
         aRefusal(
           api.ErrorCode.supplierPaymentPeriodApplicationAlreadyReversed,
@@ -114,6 +114,7 @@ void main() {
       await tester.tap(key('reversal_reason_confirm'));
       await tester.pumpAndSettle();
 
+      expect(key('reversal_reason_dialog'), findsNothing);
       expect(find.text('Esta aplicación ya estaba revertida.'), findsOneWidget);
       expect(find.text('SERVER TEXT'), findsNothing);
       verify(() => h.payments.get(501)).called(2);
@@ -219,7 +220,8 @@ void main() {
       expect(key('sp_apply'), findsNothing);
     });
 
-    testWidgets('a refusal says why in Spanish and reloads the payment', (
+    testWidgets('an "already cancelled" refusal closes the dialog with no '
+        'discard prompt and says so over the reloaded payment (#425)', (
       tester,
     ) async {
       when(() => h.payments.cancel(501, reason: 'Duplicado')).thenThrow(
@@ -235,9 +237,25 @@ void main() {
       await tester.tap(key('sp_cancel_confirm'));
       await tester.pumpAndSettle();
 
+      expect(key('cancel_supplier_payment_dialog'), findsNothing);
       expect(find.text('Este pago ya estaba cancelado.'), findsOneWidget);
-      expect(key('cancel_supplier_payment_dialog'), findsOneWidget);
       verify(() => h.payments.get(501)).called(2);
+    });
+
+    testWidgets('any other refusal keeps the dialog open with the reason', (
+      tester,
+    ) async {
+      when(
+        () => h.payments.cancel(501, reason: 'Duplicado'),
+      ).thenThrow(aRefusal(api.ErrorCode.lockPeriodBusy, 'lock.busy'));
+      await openDialog(tester);
+
+      await typeReason(tester, 'sp_cancel_reason', 'Duplicado');
+      await tester.tap(key('sp_cancel_confirm'));
+      await tester.pumpAndSettle();
+
+      expect(key('cancel_supplier_payment_dialog'), findsOneWidget);
+      expect(key('sp_cancel_refusal'), findsOneWidget);
     });
 
     testWidgets('"Volver" closes it without writing', (tester) async {

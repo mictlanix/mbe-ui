@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -56,6 +57,9 @@ class _CancelSupplierPaymentDialogState
     final reason = _reason.text.trim();
     if (reason.isEmpty || reason.length > _reasonMaxLength || _busy) return;
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final fmt = ref.read(formattersProvider);
     setState(() {
       _busy = true;
       _refusal = null;
@@ -64,6 +68,16 @@ class _CancelSupplierPaymentDialogState
         .read(supplierPaymentActionsProvider.notifier)
         .cancel(widget.payment.id, reason: reason);
     if (!mounted) return;
+    // Cancelled elsewhere: nothing is left to do here, so close (no discard
+    // prompt) and say so over the reloaded detail (#425).
+    final resolved = error != null && isResolvedSupplierPaymentRefusal(error)
+        ? error.localizedMessage(l10n, fmt)
+        : null;
+    if (resolved != null) {
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(resolved)));
+      return;
+    }
     if (error != null) {
       setState(() {
         _busy = false;
