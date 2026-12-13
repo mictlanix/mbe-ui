@@ -224,6 +224,17 @@ void main() {
     });
   });
 
+  testWidgets('a legacy submitted request with no folio is titled by its #id, '
+      'not as a draft (#410)', (tester) async {
+    await h.pumpRequest(
+      tester,
+      aRequest(serial: null, status: PurchaseRequestStatus.submitted),
+    );
+
+    expect(find.text(l10n.purchaseRequestTitle('#212')), findsOneWidget);
+    expect(find.text(l10n.purchaseRequestTitleDraft('212')), findsNothing);
+  });
+
   testWidgets('a submitted request shows no edit actions', (tester) async {
     // Without delete on 86, so Cancelar (US6) is absent too.
     await h.pumpRequest(

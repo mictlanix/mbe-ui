@@ -70,13 +70,16 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const RecordBackButton(fallback: purchaseRequestsPath),
-        // FR-005: a request never submitted has no folio yet.
+        // FR-005: a request never submitted has no folio yet. A legacy
+        // request submitted without one shows `#id`, not "Borrador" (#410).
         title: Text(
           request == null
               ? l10n.navPurchaseRequests
-              : request.serial == null
+              : request.serial != null
+              ? l10n.purchaseRequestTitle('${request.serial}')
+              : request.status == PurchaseRequestStatus.draft
               ? l10n.purchaseRequestTitleDraft('${request.id}')
-              : l10n.purchaseRequestTitle('${request.serial}'),
+              : l10n.purchaseRequestTitle('#${request.id}'),
         ),
       ),
       body: detail.when(

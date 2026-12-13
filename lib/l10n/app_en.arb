@@ -6418,8 +6418,6 @@
   "@purchaseRequestTitle": {"description": "spec 079: detail title with a folio", "placeholders": {"folio": {"type": "String"}}},
   "purchaseRequestTitleDraft": "Request · Draft #{id}",
   "@purchaseRequestTitleDraft": {"description": "spec 079: detail title of an unnumbered draft", "placeholders": {"id": {"type": "String"}}},
-  "purchaseRequestDraftFolio": "Draft #{id}",
-  "@purchaseRequestDraftFolio": {"description": "spec 079: folio label of an unnumbered draft", "placeholders": {"id": {"type": "String"}}},
   "purchaseRequestStatusDraft": "Draft",
   "@purchaseRequestStatusDraft": {"description": "spec 079: status label"},
   "purchaseRequestStatusSubmitted": "Submitted",

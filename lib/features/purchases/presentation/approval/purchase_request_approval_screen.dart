@@ -17,7 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -68,9 +68,8 @@ class _PurchaseRequestApprovalScreenState
   Future<void> _approve(PurchaseRequestSummary r) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final folio = r.serial == null
-        ? l10n.purchaseRequestDraftFolio('${r.id}')
-        : '${r.serial}';
+    // Queued requests are submitted: no folio means legacy, not draft (#410).
+    final folio = r.serial == null ? '#${r.id}' : '${r.serial}';
     final approved = await showApproveRequestDialog(context, (
       id: r.id,
       serial: r.serial,
@@ -246,14 +245,15 @@ class _PurchaseRequestApprovalScreenState
                   ),
                 DataTableColumn(
                   label: l10n.purchaseRequestColFolio,
-                  size: ColumnSize.S,
+                  fixedWidth: DocumentFolio.columnWidth,
                   numeric: true,
-                  cellBuilder: (context, r) => RecordIdText(
-                    r.serial == null
-                        ? l10n.purchaseRequestDraftFolio('${r.id}')
-                        : '${r.serial}',
-                    key: Key('purchase_request_folio_${r.id}'),
-                    textAlign: TextAlign.end,
+                  // A legacy submitted request has no folio: `#id`, never
+                  // "Borrador" (#410).
+                  cellBuilder: (context, r) => DocumentFolio(
+                    id: r.id,
+                    serial: r.serial,
+                    isDraft: r.status == PurchaseRequestStatus.draft,
+                    textKey: Key('purchase_request_folio_${r.id}'),
                   ),
                 ),
                 DataTableColumn(
