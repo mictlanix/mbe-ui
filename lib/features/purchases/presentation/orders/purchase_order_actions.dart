@@ -59,7 +59,7 @@ bool isStaleOrderRefusal(AppError error) =>
 /// the orders list, Por comprar and the purchase requests are invalidated:
 /// every write may change a row's lines, total or status, which request
 /// lines are pending (FR-009), and the order a request line shows. A stale
-/// refusal re-fetches the detail.
+/// refusal re-fetches the detail and invalidates the same views.
 ///
 /// Keep-alive because a write outlives the dialog that started it.
 @Riverpod(keepAlive: true)
@@ -213,16 +213,23 @@ class PurchaseOrderActions extends _$PurchaseOrderActions {
       if (id != null && isStaleOrderRefusal(error)) {
         final detail = purchaseOrderDetailControllerProvider(id);
         if (ref.exists(detail)) await ref.read(detail.notifier).refresh();
+        invalidateViews();
       }
       return (error: error, order: null);
     }
     final detail = purchaseOrderDetailControllerProvider(order.id);
     if (ref.exists(detail)) ref.read(detail.notifier).put(order);
+    invalidateViews();
+    return (error: null, order: order);
+  }
+
+  /// Invalidates every view of orders besides the detail: after a write,
+  /// and after a stale refusal, which means the order changed elsewhere.
+  void invalidateViews() {
     ref.invalidate(purchaseOrdersListControllerProvider);
     ref.invalidate(toPurchaseControllerProvider);
     // Request lines show the number and state of the order they are on.
     ref.invalidate(purchaseRequestDetailControllerProvider);
     ref.invalidate(purchaseRequestsListControllerProvider);
-    return (error: null, order: order);
   }
 }

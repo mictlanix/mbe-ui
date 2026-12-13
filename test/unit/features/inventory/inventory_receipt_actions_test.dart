@@ -16,6 +16,12 @@ import 'package:mbe_ui/features/inventory/presentation/receipts/inventory_receip
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_documents_filter.dart';
 import 'package:mbe_ui/features/inventory/presentation/receipts/inventory_receipts_list_controller.dart';
 
+import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_controller.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_filter.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_controller.dart';
+
+import '../purchases/purchase_order_fixtures.dart' show anOrder;
 import 'inventory_receipt_fixtures.dart';
 
 class MockInventoryReceiptRepository extends Mock
@@ -24,6 +30,30 @@ class MockInventoryReceiptRepository extends Mock
 const _id = 318;
 
 var _listBuilds = 0;
+var _orderBuilds = 0;
+var _orderListBuilds = 0;
+const _orderId = 410;
+
+class _CountingOrder extends PurchaseOrderDetailController {
+  @override
+  Future<PurchaseOrder> build(int id) async {
+    _orderBuilds++;
+    return anOrder();
+  }
+}
+
+class _CountingOrderList extends PurchaseOrdersListController {
+  @override
+  Future<PurchaseOrderPage> build(PurchaseOrdersFilter filter) async {
+    _orderListBuilds++;
+    return const PurchaseOrderPage(
+      items: [],
+      total: 0,
+      pageIndex: 0,
+      pageSize: 20,
+    );
+  }
+}
 
 class _CountingList extends InventoryReceiptsListController {
   @override
@@ -57,6 +87,8 @@ void main() {
   setUp(() async {
     repository = MockInventoryReceiptRepository();
     _listBuilds = 0;
+    _orderBuilds = 0;
+    _orderListBuilds = 0;
     when(() => repository.get(_id)).thenAnswer((_) async => aReceipt());
     container = ProviderContainer(
       retry: (_, _) => null,
@@ -65,6 +97,12 @@ void main() {
         inventoryReceiptsListControllerProvider(
           const InventoryDocumentsFilter(),
         ).overrideWith(_CountingList.new),
+        purchaseOrderDetailControllerProvider(
+          _orderId,
+        ).overrideWith(_CountingOrder.new),
+        purchaseOrdersListControllerProvider(
+          const PurchaseOrdersFilter(),
+        ).overrideWith(_CountingOrderList.new),
       ],
     );
     addTearDown(container.dispose);
@@ -267,6 +305,46 @@ void main() {
 
       expect(result.error, isA<NetworkError>());
       expect(result.costWarnings, isEmpty);
+    });
+  });
+
+  group('linked purchase order (#413)', () {
+    Future<void> watchOrder() async {
+      container
+        ..listen(purchaseOrderDetailControllerProvider(_orderId), (_, _) {})
+        ..listen(
+          purchaseOrdersListControllerProvider(const PurchaseOrdersFilter()),
+          (_, _) {},
+        );
+      await settle();
+    }
+
+    test('a write on a linked receipt reloads the order and the orders '
+        'list', () async {
+      await watchOrder();
+      when(() => repository.confirm(_id)).thenAnswer(
+        (_) async => aReceipt(
+          status: InventoryDocumentStatus.completed,
+          purchaseOrderId: _orderId,
+        ),
+      );
+
+      expect((await actions().confirm(_id)).error, isNull);
+      await settle();
+
+      expect(_orderBuilds, 2);
+      expect(_orderListBuilds, 2);
+    });
+
+    test('an unlinked receipt leaves the orders alone', () async {
+      await watchOrder();
+      when(() => repository.confirm(_id)).thenAnswer((_) async => written);
+
+      expect((await actions().confirm(_id)).error, isNull);
+      await settle();
+
+      expect(_orderBuilds, 1);
+      expect(_orderListBuilds, 1);
     });
   });
 }

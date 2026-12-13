@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
@@ -9,6 +10,8 @@ import 'package:mbe_ui/features/catalog/domain/entities/supplier.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_email_dialog.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_filter.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/purchases/purchase_order_fixtures.dart';
@@ -337,7 +340,17 @@ void main() {
           'purchase_order.not_draft',
         ),
       );
+      h.serveOrders(const []);
       await openQuotation(tester);
+      // The orders list screen, still alive under the detail (#413).
+      ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).listen(
+        purchaseOrdersListControllerProvider(const PurchaseOrdersFilter()),
+        (_, _) {},
+      );
+      await tester.pumpAndSettle();
+      h.orderListCalls.clear();
       clearInteractions(h.orders);
 
       await tester.tap(key('purchase_order_email_chip_ventas@fn.mx'));
@@ -353,6 +366,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => h.orders.get(5531)).called(1);
+      expect(h.orderListCalls, hasLength(1));
     });
   });
 }

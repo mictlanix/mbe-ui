@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_actions.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_controller.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_email_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -55,6 +56,7 @@ Future<void> showPurchaseOrderEmailDialog(
       );
     } else if (subscription.read().sawStale) {
       container.invalidate(purchaseOrderDetailControllerProvider(order.id));
+      container.read(purchaseOrderActionsProvider.notifier).invalidateViews();
     }
   } finally {
     subscription.close();
