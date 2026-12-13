@@ -32,6 +32,10 @@ import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart'
 const _username = String.fromEnvironment('MBE_POS_USERNAME');
 const _password = String.fromEnvironment('MBE_POS_PASSWORD');
 const _write = bool.fromEnvironment('MBE_WRITE');
+
+/// Supplier for the balance and write steps; 0 takes the sampled payment's.
+/// Name one with a confirmed order after the cutoff to run apply/reverse.
+const _supplier = int.fromEnvironment('MBE_SP_SUPPLIER');
 const _canRun = _username != '' && _password != '';
 
 class _Step {
@@ -183,7 +187,9 @@ void main() {
         skipped('supplier balance', 'no payment to take a supplier from');
       } else {
         await step('supplier balance, and its cutoff', () async {
-          balance = await payments.supplierBalance(sample!.supplierId);
+          balance = await payments.supplierBalance(
+            _supplier != 0 ? _supplier : sample!.supplierId,
+          );
           final b = balance!;
           expect(b.net, b.owed - b.credit);
           return 'CUTOFF ${b.cutoff ?? 'NOT SET'}; owed ${b.owed}, credit '
@@ -210,7 +216,7 @@ void main() {
       } else if (sample == null) {
         skipped('write flow', 'no payment to take a supplier from');
       } else {
-        final supplier = sample.supplierId;
+        final supplier = _supplier != 0 ? _supplier : sample.supplierId;
         final d = Decimal.parse;
         final made = <int>[];
         SupplierPayment? created;
