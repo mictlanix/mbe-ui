@@ -151,8 +151,9 @@ void main() {
         'payments for an open session', (tester) async {
       await pumpScreen(tester, user: _canCloseUser, session: _openSession());
 
-      expect(find.text('Caja 1'), findsWidgets);
-      expect(find.text('Ana López'), findsOneWidget);
+      // Wide, drawer and cashier are Resumen's subtitle.
+      expect(find.textContaining('Caja 1'), findsWidgets);
+      expect(find.textContaining('Ana López'), findsOneWidget);
       expect(
         find.byKey(const Key('cash_session_status_chip_open')),
         findsOneWidget,
@@ -210,7 +211,8 @@ void main() {
         tester.getTopRight(count).dx,
         lessThan(tester.getTopLeft(summary).dx),
       );
-      expect(tester.getTopLeft(summary).dy, tester.getTopLeft(count).dy);
+      // Resumen is the pane on the window's right edge.
+      expect(tester.getTopRight(summary).dx, 1280);
       // Bills and coins side by side: $1,000 and $10 head their tables.
       expect(
         tester.getTopLeft(field('1000')).dy,
@@ -261,14 +263,15 @@ void main() {
       final summary = byKey('cash_session_summary_card');
       final count = byKey('cash_session_count_card');
       expect(tester.getTopLeft(count).dx, 24);
-      expect(tester.getTopRight(summary).dx, window.width - 24);
+      expect(tester.getTopRight(summary).dx, window.width);
       expect(tester.getSize(summary).width, 340);
-      // The totals bar sits at the bottom of the window.
-      expect(tester.getBottomLeft(count).dy, window.height - 24);
-      expect(
-        tester.getBottomLeft(byKey('cash_session_totals_bar')).dy,
-        closeTo(window.height - 24, 2),
-      );
+      // The totals bar spans the bottom of the window; the count and
+      // Resumen fill the height above it.
+      final bar = byKey('cash_session_totals_bar');
+      expect(tester.getBottomLeft(bar).dy, window.height);
+      expect(tester.getTopLeft(bar).dx, 0);
+      expect(tester.getBottomLeft(count).dy, tester.getTopLeft(bar).dy - 24);
+      expect(tester.getBottomLeft(summary).dy, tester.getTopLeft(bar).dy);
       // A denomination stays close to its subtotal.
       expect(
         tester.getTopRight(byKey('cash_session_denomination_subtotal_10')).dx,

@@ -168,13 +168,13 @@ class _DetailBody extends ConsumerWidget {
       return Column(
         children: [
           Expanded(child: body),
-          _TotalsBar(session: session, pinned: true),
+          _TotalsBar(session: session, compact: true),
         ],
       );
     }
 
     final summary = _SummaryCard(session: session, status: status);
-    return LayoutBuilder(
+    final content = LayoutBuilder(
       builder: (context, constraints) {
         final inner = constraints.maxWidth - 2 * spacing.lg;
         final side = inner >= summaryWidth + spacing.lg + countMinWidth;
@@ -195,22 +195,27 @@ class _DetailBody extends ConsumerWidget {
         final Widget work = counting
             ? _CountCard(session: session, fill: fill)
             : supervisorRequired!;
-        // Side by side, the count fills the window: the summary on the
-        // right, the totals bar at the bottom.
+        // Side by side, the count fills the window above the totals bar,
+        // the summary the pane on its right edge.
         if (fill) {
-          return Padding(
-            padding: EdgeInsets.all(spacing.lg),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: spacing.lg,
-              children: [
-                Expanded(child: work),
-                SizedBox(
-                  width: summaryWidth,
-                  child: SingleChildScrollView(child: summary),
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(spacing.lg),
+                  child: work,
                 ),
-              ],
-            ),
+              ),
+              SizedBox(
+                width: summaryWidth,
+                child: _SummaryCard(
+                  session: session,
+                  status: status,
+                  rail: true,
+                ),
+              ),
+            ],
           );
         }
         return SingleChildScrollView(
@@ -231,6 +236,15 @@ class _DetailBody extends ConsumerWidget {
                 ),
         );
       },
+    );
+    if (!counting) return content;
+    // The totals bar spans the window's bottom edge, as the sales order
+    // footer does (#415 review).
+    return Column(
+      children: [
+        Expanded(child: content),
+        _TotalsBar(session: session, compact: false),
+      ],
     );
   }
 }
@@ -265,52 +279,100 @@ List<(String, String)> _facts(
   ),
 ];
 
-/// Wide: Resumen — the facts as label/value rows, then the payments taken
-/// this shift and, on a closed session, "Ver corte".
+/// Wide: Resumen — drawer and cashier under the title, the other facts as
+/// label/value rows, then the payments taken this shift and, on a closed
+/// session, "Ver corte". As a [rail] it is the window's right-hand pane, the
+/// sales order Entrega step's Distribución pane: its own raised surface, a
+/// hairline on its left, full height, scrolling on its own (#415 review).
+/// Otherwise it is a card.
 class _SummaryCard extends ConsumerWidget {
-  const _SummaryCard({required this.session, required this.status});
+  const _SummaryCard({
+    required this.session,
+    required this.status,
+    this.rail = false,
+  });
 
   final CashSession session;
   final CashSessionStatus status;
+  final bool rail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
+    final typeRoles = theme.typeRoles;
     final fmt = ref.watch(formattersProvider);
     final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+    final rule = Divider(height: 1, color: theme.colorScheme.outlineVariant);
+    final header = Padding(
+      padding: EdgeInsets.only(top: spacing.md, bottom: spacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.cashSessionSummaryTitle, style: typeRoles.sectionHeading),
+          Text(
+            '${session.cashDrawerName} · ${session.cashierName}',
+            style: typeRoles.metricLabel,
+          ),
+        ],
+      ),
+    );
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        rule,
+        // Caja and Cajero are in the subtitle.
+        for (final (label, value) in _facts(l10n, fmt, session).skip(2)) ...[
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: spacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: spacing.sm,
+              children: [
+                Text(label, style: muted),
+                Expanded(child: Text(value, textAlign: TextAlign.end)),
+              ],
+            ),
+          ),
+          rule,
+        ],
+        SizedBox(height: spacing.md),
+        _Payments(session: session, status: status),
+      ],
+    );
+    if (rail) {
+      return Container(
+        key: const Key('cash_session_summary_card'),
+        decoration: BoxDecoration(
+          color: theme.elevations.raised.surfaceColor,
+          border: Border(
+            left: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            spacing.md,
+            spacing.none,
+            spacing.md,
+            spacing.md,
+          ),
+          child: body,
+        ),
+      );
+    }
     return Card(
       key: const Key('cash_session_summary_card'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: EdgeInsets.all(spacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: spacing.md,
-          children: [
-            Text(
-              l10n.cashSessionSummaryTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-            Column(
-              spacing: spacing.xs,
-              children: [
-                for (final (label, value) in _facts(l10n, fmt, session))
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: spacing.sm,
-                    children: [
-                      Text(label, style: muted),
-                      Expanded(child: Text(value, textAlign: TextAlign.end)),
-                    ],
-                  ),
-              ],
-            ),
-            const Divider(height: 1),
-            _Payments(session: session, status: status),
-          ],
+        padding: EdgeInsets.fromLTRB(
+          spacing.lg,
+          spacing.xs,
+          spacing.lg,
+          spacing.lg,
         ),
+        child: body,
       ),
     );
   }
@@ -436,8 +498,7 @@ class _CountCard extends StatelessWidget {
 
   final CashSession session;
 
-  /// Fills the height it is given: the tables scroll inside and the totals
-  /// bar stays at the bottom.
+  /// Fills the height it is given, the tables scrolling inside.
   final bool fill;
 
   /// The widest a bills or coins table gets, so a denomination stays close
@@ -510,7 +571,6 @@ class _CountCard extends StatelessWidget {
             Expanded(child: SingleChildScrollView(child: tables))
           else
             tables,
-          _TotalsBar(session: session, pinned: false),
         ],
       ),
     );
@@ -573,15 +633,19 @@ class _CountTables extends ConsumerWidget {
   }
 }
 
-/// Total contado · Efectivo esperado (ⓘ: how it is computed) · Diferencia
-/// with its Exacto/Faltante/Sobrante chip, then "Cerrar caja" last, so the
-/// difference and the action read together. [pinned] (compact) adds a top
-/// border and keeps clear of the system's bottom inset.
+/// The footer (#415): Total contado │ Efectivo esperado (ⓘ: how it is
+/// computed), then Diferencia — the dominant, right-aligned figure, with its
+/// Exacto/Faltante/Sobrante chip — and "Cerrar caja" last. It looks like the
+/// sales order footer ([SaleTotalsBar]): its own raised surface with a
+/// hairline on top, spanning the window's bottom edge, small uppercase
+/// labels over tabular figures, one rule between the groups and the same
+/// extended button. [compact] (phones) puts the counted and expected
+/// figures on a line above the difference and the button.
 class _TotalsBar extends ConsumerWidget {
-  const _TotalsBar({required this.session, required this.pinned});
+  const _TotalsBar({required this.session, required this.compact});
 
   final CashSession session;
-  final bool pinned;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -589,56 +653,56 @@ class _TotalsBar extends ConsumerWidget {
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final scheme = theme.colorScheme;
+    final typeRoles = theme.typeRoles;
     final fmt = ref.watch(formattersProvider);
     final formState = ref.watch(closeSessionFormControllerProvider);
-    final labelStyle = theme.textTheme.labelMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
-    final valueStyle =
-        (pinned ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)
-            ?.merge(_figures);
     final difference = num.tryParse(formState.difference) ?? 0;
 
-    // Label over value; each is text that wraps rather than overflowing.
-    Widget figure({
+    // One labelled figure, as SaleTotalsBar draws its groups.
+    Widget group({
       required Key key,
       required String label,
       required String value,
       InlineSpan? labelTrailing,
       Widget? valueTrailing,
+      CrossAxisAlignment align = CrossAxisAlignment.start,
+      TextStyle? valueStyle,
     }) => Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: align,
       children: [
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: label),
+              TextSpan(text: label.toUpperCase()),
               if (labelTrailing != null) ...[
                 const TextSpan(text: ' '),
                 labelTrailing,
               ],
             ],
           ),
-          style: labelStyle,
+          style: typeRoles.metricLabel.copyWith(
+            letterSpacing: 0.8,
+            color: scheme.onSurfaceVariant,
+          ),
         ),
         Wrap(
           spacing: spacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(value, key: key, style: valueStyle),
+            Text(value, key: key, style: valueStyle ?? typeRoles.money),
             ?valueTrailing,
           ],
         ),
       ],
     );
 
-    final counted = figure(
+    final counted = group(
       key: const Key('cash_session_counted_total'),
       label: l10n.cashSessionCountedTotalLabel,
       value: fmt.display.currency(formState.countedTotal),
     );
-    final expected = figure(
+    final expected = group(
       key: const Key('cash_session_expected_cash'),
       label: l10n.cashSessionExpectedCashLabel,
       value: fmt.display.currency(formState.expectedCash),
@@ -650,88 +714,99 @@ class _TotalsBar extends ConsumerWidget {
           triggerMode: TooltipTriggerMode.tap,
           child: Icon(
             Icons.info_outline,
-            size: 16,
+            size: 14,
             color: scheme.onSurfaceVariant,
           ),
         ),
       ),
     );
-    final differenceFigure = figure(
+    final chip = StatusChip<String>(
+      key: const Key('cash_session_difference_chip'),
+      value: 'difference',
+      label: difference > 0
+          ? l10n.cashSessionDifferenceOver
+          : difference < 0
+          ? l10n.cashSessionDifferenceShort
+          : l10n.cashSessionDifferenceZero,
+      tone: difference > 0
+          ? StatusTone.warning
+          : difference < 0
+          ? StatusTone.error
+          : StatusTone.neutral,
+    );
+    final differenceGroup = group(
       key: const Key('cash_session_difference'),
       label: l10n.cashSessionDifferenceLabel,
       value: fmt.display.currency(formState.difference),
-      valueTrailing: StatusChip<String>(
-        key: const Key('cash_session_difference_chip'),
-        value: 'difference',
-        label: difference > 0
-            ? l10n.cashSessionDifferenceOver
-            : difference < 0
-            ? l10n.cashSessionDifferenceShort
-            : l10n.cashSessionDifferenceZero,
-        tone: difference > 0
-            ? StatusTone.warning
-            : difference < 0
-            ? StatusTone.error
-            : StatusTone.neutral,
-      ),
+      valueTrailing: chip,
+      align: compact ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      valueStyle: compact ? null : typeRoles.metricValue,
     );
-    final close = FilledButton(
+    final close = FloatingActionButton.extended(
       key: const Key('cash_session_close_button'),
+      heroTag: null,
       onPressed: formState.submitting
           ? null
           : () => _handleClose(context, ref, session),
-      child: Text(l10n.cashSessionCloseButtonLabel),
+      label: formState.submitting
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Text(l10n.cashSessionCloseButtonLabel),
     );
+    // The single rule between counted and expected, as the sales footer's.
+    final rule = Container(width: 1, height: 44, color: scheme.outlineVariant);
 
-    // Wide: the three figures, then the button last. Compact: counted and
-    // expected on the first line, the difference and the button below.
-    final content = pinned
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: spacing.xs,
-            children: [
-              Wrap(
-                spacing: spacing.md,
-                runSpacing: spacing.xs,
-                children: [counted, expected],
-              ),
-              Row(
-                spacing: spacing.md,
-                children: [
-                  Expanded(child: differenceFigure),
-                  close,
-                ],
-              ),
-            ],
-          )
-        : Row(
-            spacing: spacing.md,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: spacing.xl,
-                  runSpacing: spacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  children: [counted, expected, differenceFigure],
-                ),
-              ),
-              close,
-            ],
-          );
-
-    return Material(
+    return Container(
       key: const Key('cash_session_totals_bar'),
-      color: scheme.surfaceContainerLow,
-      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
+      decoration: BoxDecoration(
+        color: theme.elevations.raised.surfaceColor,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
       child: SafeArea(
         top: false,
-        bottom: pinned,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: pinned ? spacing.screenMargin : spacing.lg,
-            vertical: pinned ? spacing.sm : spacing.md,
+            horizontal: spacing.screenMargin,
+            vertical: spacing.sm,
           ),
-          child: content,
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: spacing.xs,
+                  children: [
+                    Wrap(
+                      spacing: spacing.lg,
+                      runSpacing: spacing.xs,
+                      children: [counted, expected],
+                    ),
+                    Row(
+                      spacing: spacing.md,
+                      children: [
+                        Expanded(child: differenceGroup),
+                        close,
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: spacing.lg,
+                        runSpacing: spacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [counted, rule, expected],
+                      ),
+                    ),
+                    SizedBox(width: spacing.lg),
+                    differenceGroup,
+                    SizedBox(width: spacing.lg),
+                    close,
+                  ],
+                ),
         ),
       ),
     );
