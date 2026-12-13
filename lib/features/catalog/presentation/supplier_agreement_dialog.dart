@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/record_form_actions.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/supplier_agreement.dart';
@@ -169,12 +170,7 @@ class _SupplierAgreementDialog extends ConsumerWidget {
                   if (current != null)
                     OutlinedButton(
                       key: const Key('agreement_delete_button'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
+                      style: DestructiveActionButton.styleOf(context),
                       onPressed: fieldsEnabled
                           ? () async {
                               final confirmed =

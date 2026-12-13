@@ -206,6 +206,7 @@ class _CancelFiscalDocumentDialogState
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('cancel_cfdi_submit'),
+        destructive: true,
         label: l10n.fiscalDocumentCancelSubmit,
         busy: _busy,
         onPressed: _valid ? _submit : null,

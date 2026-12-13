@@ -234,6 +234,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('inventory_receipt_line_remove_submit'),
+        destructive: true,
         label: l10n.inventoryReceiptRemoveAction,
         busy: _busy,
         onPressed: _remove,
@@ -391,6 +392,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('inventory_receipt_cancel_submit'),
+        destructive: true,
         label: l10n.inventoryReceiptCancelAction,
         busy: _busy,
         onPressed: _cancel,

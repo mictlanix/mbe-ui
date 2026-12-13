@@ -377,17 +377,18 @@ void main() {
     testWidgets('is first in the action area', (tester) async {
       await h.pumpReceipt(tester, aReceipt(purchaseOrderId: 5512));
 
-      final buttons = tester
-          .widget<Wrap>(
-            find.descendant(
-              of: key('inventory_receipt_actions'),
-              matching: find.byType(Wrap),
-            ),
-          )
-          .children;
-      expect(buttons.first.key, const Key('inventory_receipt_cancel'));
-      expect(buttons[1].key, const Key('inventory_receipt_complementary'));
-      expect(buttons[2].key, const Key('inventory_receipt_edit_header'));
+      // Cancelar leads, in the destructive group; the others trail.
+      final groups = find.descendant(
+        of: key('inventory_receipt_actions'),
+        matching: find.byType(Wrap),
+      );
+      expect(
+        tester.widget<Wrap>(groups.first).children.first.key,
+        const Key('inventory_receipt_cancel'),
+      );
+      final others = tester.widget<Wrap>(groups.last).children;
+      expect(others[0].key, const Key('inventory_receipt_complementary'));
+      expect(others[1].key, const Key('inventory_receipt_edit_header'));
     });
 
     testWidgets('success shows Cancelada', (tester) async {

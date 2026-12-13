@@ -26,6 +26,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -723,79 +724,72 @@ class _FiscalDocumentBodyState extends ConsumerState<_FiscalDocumentBody> {
               canStamp ||
               canRefresh ||
               canIssueCreditNote)
-            Align(
+            DocumentActionBar(
               key: const Key('fiscal_document_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: [
-                  if (offerFiles) ...[
-                    OutlinedButton.icon(
-                      key: const Key('fiscal_document_view_pdf'),
-                      onPressed: _refreshing ? null : _viewPdf,
-                      icon: const Icon(Icons.picture_as_pdf_outlined),
-                      label: Text(l10n.fiscalDocumentViewPdf),
-                    ),
-                    OutlinedButton.icon(
-                      key: const Key('fiscal_document_download_xml'),
-                      onPressed: _downloadingXml || _refreshing
-                          ? null
-                          : _downloadXml,
-                      icon: const Icon(Icons.download_outlined),
-                      label: Text(l10n.fiscalDocumentDownloadXml),
-                    ),
-                  ],
-                  if (canCancel)
-                    OutlinedButton(
-                      key: const Key('fiscal_document_cancel_cfdi'),
-                      onPressed: _cancel,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                      child: Text(l10n.fiscalDocumentCancelCfdiAction),
-                    ),
-                  if (canReopen)
-                    OutlinedButton(
-                      key: const Key('fiscal_document_reopen'),
-                      onPressed: _reopen,
-                      child: Text(l10n.fiscalDocumentReopenAction),
-                    ),
-                  // The primary action goes last. The states are exclusive, so
-                  // at most one of these applies.
-                  if (canEdit)
-                    FilledButton(
-                      key: const Key('fiscal_document_confirm'),
-                      onPressed: _confirm,
-                      child: Text(l10n.fiscalDocumentConfirmAction),
-                    ),
-                  if (canStamp)
-                    FilledButton(
-                      key: const Key('fiscal_document_stamp'),
-                      onPressed: _stamp,
-                      child: Text(l10n.fiscalDocumentStampAction),
-                    ),
-                  if (canRefresh)
-                    FilledButton.icon(
-                      key: const Key('fiscal_document_refresh'),
-                      onPressed: _refreshing ? null : _refresh,
-                      icon: _refreshing
-                          ? const SizedBox.square(
-                              dimension: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.refresh),
-                      label: Text(l10n.fiscalDocumentRefreshAction),
-                    ),
-                  if (canIssueCreditNote)
-                    OutlinedButton(
-                      key: const Key('fiscal_document_issue_credit_note'),
-                      onPressed: _issueCreditNote,
-                      child: Text(l10n.fiscalDocumentIssueCreditNoteAction),
-                    ),
+              destructive: [
+                if (canCancel)
+                  DestructiveActionButton(
+                    key: const Key('fiscal_document_cancel_cfdi'),
+                    label: l10n.fiscalDocumentCancelCfdiAction,
+                    onPressed: _cancel,
+                  ),
+              ],
+              actions: [
+                if (offerFiles) ...[
+                  OutlinedButton.icon(
+                    key: const Key('fiscal_document_view_pdf'),
+                    onPressed: _refreshing ? null : _viewPdf,
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(l10n.fiscalDocumentViewPdf),
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('fiscal_document_download_xml'),
+                    onPressed: _downloadingXml || _refreshing
+                        ? null
+                        : _downloadXml,
+                    icon: const Icon(Icons.download_outlined),
+                    label: Text(l10n.fiscalDocumentDownloadXml),
+                  ),
                 ],
-              ),
+                if (canReopen)
+                  OutlinedButton(
+                    key: const Key('fiscal_document_reopen'),
+                    onPressed: _reopen,
+                    child: Text(l10n.fiscalDocumentReopenAction),
+                  ),
+                // The primary action goes last. The states are exclusive, so
+                // at most one of these applies.
+                if (canEdit)
+                  FilledButton(
+                    key: const Key('fiscal_document_confirm'),
+                    onPressed: _confirm,
+                    child: Text(l10n.fiscalDocumentConfirmAction),
+                  ),
+                if (canStamp)
+                  FilledButton(
+                    key: const Key('fiscal_document_stamp'),
+                    onPressed: _stamp,
+                    child: Text(l10n.fiscalDocumentStampAction),
+                  ),
+                if (canRefresh)
+                  FilledButton.icon(
+                    key: const Key('fiscal_document_refresh'),
+                    onPressed: _refreshing ? null : _refresh,
+                    icon: _refreshing
+                        ? const SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh),
+                    label: Text(l10n.fiscalDocumentRefreshAction),
+                  ),
+                if (canIssueCreditNote)
+                  OutlinedButton(
+                    key: const Key('fiscal_document_issue_credit_note'),
+                    onPressed: _issueCreditNote,
+                    child: Text(l10n.fiscalDocumentIssueCreditNoteAction),
+                  ),
+              ],
             ),
         ],
       ),

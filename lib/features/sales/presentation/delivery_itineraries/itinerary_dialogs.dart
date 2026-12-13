@@ -55,6 +55,7 @@ class _ConfirmActionDialog extends ConsumerStatefulWidget {
     required this.confirmLabel,
     required this.dismissLabel,
     required this.run,
+    this.destructive = false,
   });
 
   final Key dialogKey;
@@ -63,6 +64,10 @@ class _ConfirmActionDialog extends ConsumerStatefulWidget {
   final String confirmLabel;
   final String dismissLabel;
   final Future<AppError?> Function(DeliveryItineraryActions actions) run;
+
+  /// Cancel, release and remove: the commit button in the error style
+  /// (constitution §VI).
+  final bool destructive;
 
   @override
   ConsumerState<_ConfirmActionDialog> createState() =>
@@ -102,6 +107,7 @@ class _ConfirmActionDialogState extends ConsumerState<_ConfirmActionDialog> {
       primaryAction: ResponsiveDialogAction(
         key: const Key('itinerary_confirm_submit'),
         label: widget.confirmLabel,
+        destructive: widget.destructive,
         busy: _busy,
         onPressed: _confirm,
       ),
@@ -117,6 +123,7 @@ Future<ItineraryActionResult?> _showConfirm(
   required String confirmLabel,
   required String dismissLabel,
   required Future<AppError?> Function(DeliveryItineraryActions actions) run,
+  bool destructive = false,
 }) => showResponsiveDialog<ItineraryActionResult>(
   context,
   builder: (context) => _ConfirmActionDialog(
@@ -126,6 +133,7 @@ Future<ItineraryActionResult?> _showConfirm(
     confirmLabel: confirmLabel,
     dismissLabel: dismissLabel,
     run: run,
+    destructive: destructive,
   ),
 );
 
@@ -178,6 +186,7 @@ Future<ItineraryActionResult?> showReleaseLineDialog(
     confirmLabel: l10n.itineraryReleaseConfirm,
     dismissLabel: l10n.cancelButton,
     run: (actions) => actions.release(itineraryId, stopId, line.id),
+    destructive: true,
   );
 }
 
@@ -196,6 +205,7 @@ Future<ItineraryActionResult?> showRemoveStopDialog(
     confirmLabel: l10n.itineraryRemoveStopConfirm,
     dismissLabel: l10n.cancelButton,
     run: (actions) => actions.removeStop(itineraryId, stop.id),
+    destructive: true,
   );
 }
 
@@ -254,6 +264,7 @@ Future<ItineraryActionResult?> showCancelItineraryDialog(
     confirmLabel: l10n.itineraryCancelConfirm,
     dismissLabel: l10n.itineraryCancelDismiss,
     run: (actions) => actions.cancel(trip.id),
+    destructive: true,
   );
 }
 

@@ -13,6 +13,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -289,20 +290,30 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
   /// Cancelar · Rechazar · Aprobar on a submitted request. Each follows
   /// [PurchaseRequestAvailability] and is absent, never disabled, without
   /// its right.
-  List<Widget> _actionButtons(
+  Widget? _actionButtons(
     PurchaseRequestAvailability can, {
     required bool decisions,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    return [
+    final destructive = [
       // PurchaseRequest (86) delete on an own draft, submitted or approved
       // request (FR-018).
       if (can.canCancel)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('purchase_request_cancel'),
+          label: l10n.purchaseRequestCancel,
           onPressed: _cancel,
-          child: Text(l10n.purchaseRequestCancel),
         ),
+      // PurchaseRequestApproval (96) update on a submitted request, in any
+      // facility (FR-022).
+      if (decisions && can.canReject)
+        DestructiveActionButton(
+          key: const Key('purchase_request_reject'),
+          label: l10n.purchaseRequestReject,
+          onPressed: _reject,
+        ),
+    ];
+    final actions = [
       // PurchaseRequest (86) update on an own draft, plus Warehouses (4) read
       // for the picker (FR-007).
       if (can.canEditHeader)
@@ -328,14 +339,6 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
           child: Text(l10n.purchaseRequestSubmit),
         ),
       // PurchaseRequestApproval (96) update on a submitted request, in any
-      // facility (FR-022).
-      if (decisions && can.canReject)
-        OutlinedButton(
-          key: const Key('purchase_request_reject'),
-          onPressed: _reject,
-          child: Text(l10n.purchaseRequestReject),
-        ),
-      // PurchaseRequestApproval (96) update on a submitted request, in any
       // facility (FR-021).
       if (decisions && can.canApprove)
         FilledButton(
@@ -344,6 +347,12 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
           child: Text(l10n.purchaseRequestApprove),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('purchase_request_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -365,7 +374,7 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
     // bottom, and an earlier rejection is a banner at the top.
     final compact = LayoutBreakpoints.isCompact(context);
     final decisionBar = compact && (can.canReject || can.canApprove);
-    final buttons = _actionButtons(can, decisions: !decisionBar);
+    final actionBar = _actionButtons(can, decisions: !decisionBar);
     // FR-013: never on a cancelled request. The last line write's coded
     // warning (mbe-api#361) comes first; the server only sends it on that
     // write, so the other lines are still computed from their figures.
@@ -418,17 +427,7 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
                   ),
               ],
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('purchase_request_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );
@@ -542,14 +541,10 @@ class _DecisionBar extends StatelessWidget {
               // PurchaseRequestApproval (96) update on a submitted request,
               // in any facility (FR-022).
               if (reject != null)
-                OutlinedButton(
+                DestructiveActionButton(
                   key: const Key('purchase_request_reject'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    side: BorderSide(color: scheme.error),
-                  ),
+                  label: l10n.purchaseRequestReject,
                   onPressed: reject,
-                  child: Text(l10n.purchaseRequestReject),
                 ),
               const Spacer(),
               // PurchaseRequestApproval (96) update on a submitted request,

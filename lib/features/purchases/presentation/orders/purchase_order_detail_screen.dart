@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -323,16 +324,18 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
   /// [PurchaseOrderAvailability] and is absent, never disabled, without its
   /// right; Confirmar and the two quotation actions are disabled, with the
   /// reason as a tooltip, while the draft has no lines.
-  List<Widget> _actionButtons(PurchaseOrderAvailability can) {
+  Widget? _actionButtons(PurchaseOrderAvailability can) {
     final l10n = AppLocalizations.of(context)!;
-    return [
+    final destructive = [
       // PurchasesOrders (20) delete, on a draft only (FR-024).
       if (can.canCancel)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('purchase_order_cancel'),
+          label: l10n.purchaseOrderCancelAction,
           onPressed: _cancelling ? null : _cancel,
-          child: Text(l10n.purchaseOrderCancelAction),
         ),
+    ];
+    final actions = [
       // PurchasesOrders (20) update on a draft, plus Suppliers (3) read for
       // the picker (FR-011).
       if (can.canEditHeader)
@@ -410,6 +413,12 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           label: Text(l10n.purchaseOrderPrint),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('purchase_order_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -421,7 +430,7 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
       access: ref.watch(accessControlProvider),
       lineCount: order.lines.length,
     );
-    final buttons = _actionButtons(can);
+    final actionBar = _actionButtons(can);
     final actionError = _actionError;
     // FR-019: the price-0 warning only while the order can still change.
     final zeroPrice = order.status == InventoryDocumentStatus.draft
@@ -459,17 +468,7 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
               key: const Key('purchase_order_refusal'),
               error: actionError,
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('purchase_order_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

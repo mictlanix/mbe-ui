@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -220,11 +221,8 @@ class _TripBodyState extends ConsumerState<_TripBody> {
             // Print: a trip that has left, with read on 87 (FR-020). Printing
             // is read-only, so it stays on a closed trip.
             if (canPrintItinerary(access, _trip.status))
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: [
+              DocumentActionBar(
+                actions: [
                   OutlinedButton.icon(
                     key: const Key('itinerary_print_ticket'),
                     onPressed: () => openItineraryTicket(
@@ -452,18 +450,17 @@ class _OpenActions extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: spacing.xs,
       children: [
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: spacing.sm,
-          runSpacing: spacing.sm,
-          children: [
-            OutlinedButton(
+        DocumentActionBar(
+          destructive: [
+            DestructiveActionButton(
               key: const Key('itinerary_cancel'),
+              label: l10n.itineraryActionCancel,
               onPressed: () async => onResult(
                 await showCancelItineraryDialog(context, trip: trip),
               ),
-              child: Text(l10n.itineraryActionCancel),
             ),
+          ],
+          actions: [
             if (canAddStop)
               OutlinedButton.icon(
                 key: const Key('itinerary_add_stop'),

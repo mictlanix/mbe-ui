@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/sales/domain/entities/fulfillment_mode.dart';
@@ -184,10 +185,7 @@ class _OrderWorkspaceBodyState extends ConsumerState<_OrderWorkspaceBody> {
           ),
           FilledButton(
             key: const Key('sales_order_cancel_confirm_button'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-              foregroundColor: Theme.of(ctx).colorScheme.onError,
-            ),
+            style: DestructiveActionButton.confirmStyleOf(ctx),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.salesOrderCancelDialogConfirm),
           ),
@@ -221,10 +219,11 @@ class _OrderWorkspaceBodyState extends ConsumerState<_OrderWorkspaceBody> {
     // once here rather than in `_StepHost`, which has no access to
     // `_cancelling`/`_confirmCancel`.
     final cancelButton = canCancel
-        ? TextButton(
+        ? OutlinedButton(
             key: const Key('sales_order_cancel_button'),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+            style: DestructiveActionButton.styleOf(
+              context,
+              enabled: !_cancelling,
             ),
             onPressed: _cancelling ? null : () => _confirmCancel(l10n),
             child: _cancelling

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
+
 import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
@@ -25,8 +27,9 @@ class ResponsiveDialogAction {
   /// cannot start the same work twice.
   final bool busy;
 
-  /// Styles the action as the product's other destructive actions (an
-  /// outlined button in the error colour), such as rejecting an order.
+  /// The commit of a destructive action, such as rejecting an order: filled
+  /// in the error colour (constitution §VI). Also the compact top-bar text
+  /// button in the error colour.
   final bool destructive;
 
   final Key? key;
@@ -223,28 +226,16 @@ class ResponsiveDialog extends StatelessWidget {
     );
   }
 
-  /// The primary action as a button of its own: filled, or outlined in the
-  /// error colour when [ResponsiveDialogAction.destructive].
+  /// The primary action as a button of its own: filled, in the error colour
+  /// when [ResponsiveDialogAction.destructive] (constitution §VI).
   Widget _primaryButton(BuildContext context) {
     final action = primaryAction;
-    final onPressed = action.busy ? null : action.onPressed;
-    if (!action.destructive) {
-      return FilledButton(
-        key: action.key,
-        onPressed: onPressed,
-        child: _label(context, action),
-      );
-    }
-    final error = Theme.of(context).colorScheme.error;
-    return OutlinedButton(
+    return FilledButton(
       key: action.key,
-      // The red border only while it can fire: a disabled button keeps the
-      // theme's muted one rather than advertising danger.
-      style: OutlinedButton.styleFrom(
-        foregroundColor: error,
-        side: onPressed == null ? null : BorderSide(color: error),
-      ),
-      onPressed: onPressed,
+      style: action.destructive
+          ? DestructiveActionButton.confirmStyleOf(context)
+          : null,
+      onPressed: action.busy ? null : action.onPressed,
       child: _label(context, action),
     );
   }

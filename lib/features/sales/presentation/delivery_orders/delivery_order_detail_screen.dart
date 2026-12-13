@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -367,7 +368,7 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
   /// waiting for approval need Delivery Order Approval update ([canDecide])
   /// and nothing else (spec 062 R7), so an approver without the first right
   /// still gets both. Cancelar, Rechazar, Aprobar is the order.
-  List<Widget> _actionButtons({
+  ({List<Widget> destructive, List<Widget> actions}) _actionButtons({
     required bool canUpdate,
     required bool canDecide,
     required bool canPrint,
@@ -376,7 +377,24 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
     final order = _order;
     final status = order.status;
     final isPickup = order.type == FulfillmentType.counterPickup;
-    return [
+    final destructive = <Widget>[
+      // Offered in En preparación even when the order may be on an open
+      // itinerary: the server refuses that cancel with
+      // `delivery_order.on_itinerary` (mbe-api#311), shown as the refusal.
+      if (canUpdate && _cancellable.contains(status))
+        DestructiveActionButton(
+          key: const Key('delivery_order_cancel'),
+          label: l10n.deliveryOrderCancelAction,
+          onPressed: _confirming ? null : _cancel,
+        ),
+      if (canDecide && status == DeliveryOrderStatus.pendingApproval)
+        DestructiveActionButton(
+          key: const Key('delivery_order_reject'),
+          label: l10n.deliveryOrderRejectAction,
+          onPressed: _reject,
+        ),
+    ];
+    final actions = <Widget>[
       // Print comes first, so the filled status action stays rightmost
       // (spec 064 research R8).
       if (canPrint)
@@ -395,27 +413,12 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
           icon: const Icon(Icons.description_outlined),
           label: Text(l10n.deliveryOrderViewLetter),
         ),
-      // Offered in En preparación even when the order may be on an open
-      // itinerary: the server refuses that cancel with
-      // `delivery_order.on_itinerary` (mbe-api#311), shown as the refusal.
-      if (canUpdate && _cancellable.contains(status))
-        OutlinedButton(
-          key: const Key('delivery_order_cancel'),
-          onPressed: _confirming ? null : _cancel,
-          child: Text(l10n.deliveryOrderCancelAction),
-        ),
-      if (canDecide && status == DeliveryOrderStatus.pendingApproval) ...[
-        OutlinedButton(
-          key: const Key('delivery_order_reject'),
-          onPressed: _reject,
-          child: Text(l10n.deliveryOrderRejectAction),
-        ),
+      if (canDecide && status == DeliveryOrderStatus.pendingApproval)
         FilledButton(
           key: const Key('delivery_order_approve'),
           onPressed: _approve,
           child: Text(l10n.deliveryOrderApproveAction),
         ),
-      ],
       if (canUpdate && order.isDraft)
         FilledButton(
           key: const Key('delivery_order_confirm'),
@@ -448,6 +451,7 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
           child: Text(l10n.deliveryOrderPickupAction),
         ),
     ];
+    return (destructive: destructive, actions: actions);
   }
 
   Future<void> _viewTicket() {
@@ -536,7 +540,7 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
             ),
           _HistorySection(events: detail.events),
           if (_actionError != null) DeliveryOrderRefusal(error: _actionError!),
-          if (buttons.isNotEmpty)
+          if (buttons.destructive.isNotEmpty || buttons.actions.isNotEmpty)
             Align(
               key: const Key('delivery_order_actions'),
               alignment: AlignmentDirectional.centerEnd,
@@ -544,11 +548,9 @@ class _DeliveryOrderBodyState extends ConsumerState<_DeliveryOrderBody> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: spacing.xs,
                 children: [
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: spacing.sm,
-                    runSpacing: spacing.sm,
-                    children: buttons,
+                  DocumentActionBar(
+                    destructive: buttons.destructive,
+                    actions: buttons.actions,
                   ),
                   if (order.isDraft && order.lines.isEmpty)
                     Text(

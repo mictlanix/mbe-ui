@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -279,26 +280,23 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
   /// Entrada complementaria, Editar encabezado, Agregar producto, Confirmar.
   /// Each follows data-model "Action availability" and is absent, never
   /// disabled, without its right.
-  List<Widget> _actionButtons({
+  Widget? _actionButtons({
     required bool canEdit,
     required bool canReadProducts,
     required bool canCancel,
     required bool canComplement,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final error = Theme.of(context).colorScheme.error;
-    return [
+    final destructive = [
       // InventoryReceipts (15) delete, on any receipt not yet cancelled.
       if (canCancel)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('inventory_receipt_cancel'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: error,
-            side: BorderSide(color: error),
-          ),
+          label: l10n.inventoryReceiptCancel,
           onPressed: _cancel,
-          child: Text(l10n.inventoryReceiptCancel),
         ),
+    ];
+    final actions = [
       // InventoryReceipts (15) create, on a linked receipt not cancelled.
       if (canComplement)
         OutlinedButton(
@@ -330,6 +328,12 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
           child: Text(l10n.inventoryReceiptConfirm),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('inventory_receipt_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -343,7 +347,7 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
         receipt.isDraft &&
         access.can(SystemObject.inventoryReceipts, AccessRight.update);
     final notCancelled = receipt.status != InventoryDocumentStatus.cancelled;
-    final buttons = _actionButtons(
+    final actionBar = _actionButtons(
       canEdit: canEdit,
       canReadProducts: access.can(SystemObject.products, AccessRight.read),
       // InventoryReceipts (15) delete (FR-013).
@@ -403,17 +407,7 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
                   ),
               ],
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('inventory_receipt_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

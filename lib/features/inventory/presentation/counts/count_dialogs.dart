@@ -260,6 +260,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('inventory_count_line_remove_submit'),
+        destructive: true,
         label: l10n.inventoryCountRemoveAction,
         busy: _busy,
         onPressed: _remove,
@@ -378,6 +379,7 @@ class _CancelDialog extends StatelessWidget {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('inventory_count_cancel_submit'),
+        destructive: true,
         label: l10n.inventoryCountDialogCancelDraft,
         onPressed: () => Navigator.of(context).pop(true),
       ),

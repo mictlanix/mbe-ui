@@ -1307,11 +1307,14 @@ void main() {
       await shows(tester, document());
 
       expect(key('fiscal_document_issue_credit_note'), findsOneWidget);
+      // The trailing group: the last Wrap of the bar.
       final actions = tester.widget<Wrap>(
-        find.descendant(
-          of: key('fiscal_document_actions'),
-          matching: find.byType(Wrap),
-        ),
+        find
+            .descendant(
+              of: key('fiscal_document_actions'),
+              matching: find.byType(Wrap),
+            )
+            .last,
       );
       expect(
         (actions.children.last as OutlinedButton).key,

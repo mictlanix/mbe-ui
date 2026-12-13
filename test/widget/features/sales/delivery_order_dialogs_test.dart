@@ -382,7 +382,7 @@ void main() {
     });
 
     testWidgets('on a phone at the largest text size, the button sits under '
-        'the text, outlined in the error colour (#330)', (tester) async {
+        'the text, filled in the error colour (#330)', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpOpener(
@@ -392,7 +392,7 @@ void main() {
         open: (context) => showCancelDeliveryOrderDialog(context, confirmed),
       );
 
-      expect(submit(tester), isA<OutlinedButton>());
+      expect(submit(tester), isA<FilledButton>());
       expect(
         tester.getTopLeft(key('delivery_order_cancel_submit')).dy,
         greaterThan(
@@ -596,8 +596,8 @@ void main() {
         'delivery_order_line_remove_submit',
         (BuildContext c) =>
             showRemoveDeliveryOrderLineDialog(c, orderId: 1, line: _line),
-        // Removing is destructive: outlined, in the error colour.
-        isA<OutlinedButton>(),
+        // Removing is destructive: filled, in the error colour.
+        isA<FilledButton>(),
       ),
     ]) {
       testWidgets('$name: the button sits under the text, not in the bar', (

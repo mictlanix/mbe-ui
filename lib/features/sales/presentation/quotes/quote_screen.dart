@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
@@ -181,10 +182,7 @@ class _QuoteScreenBodyState extends ConsumerState<_QuoteScreenBody> {
           ),
           FilledButton(
             key: const Key('sales_quote_cancel_confirm_button'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-              foregroundColor: Theme.of(ctx).colorScheme.onError,
-            ),
+            style: DestructiveActionButton.confirmStyleOf(ctx),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.salesQuoteCancelDialogConfirm),
           ),
@@ -215,10 +213,11 @@ class _QuoteScreenBodyState extends ConsumerState<_QuoteScreenBody> {
         (quote.status == SaleStatus.draft ||
             quote.status == SaleStatus.completed);
     final cancelButton = canCancel
-        ? TextButton(
+        ? OutlinedButton(
             key: const Key('sales_quote_cancel_button'),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+            style: DestructiveActionButton.styleOf(
+              context,
+              enabled: !_cancelling,
             ),
             onPressed: _cancelling ? null : () => _confirmCancel(l10n),
             child: _cancelling

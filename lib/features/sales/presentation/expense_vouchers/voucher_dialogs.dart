@@ -28,6 +28,7 @@ class _ActionDialog extends ConsumerStatefulWidget {
     required this.run,
     this.onSuccess,
     this.enabled = true,
+    this.destructive = false,
   });
 
   final String title;
@@ -46,6 +47,10 @@ class _ActionDialog extends ConsumerStatefulWidget {
 
   /// `false` disables the primary action (an invalid reason).
   final bool enabled;
+
+  /// Void, cancel and line removal: the commit button in the error style
+  /// (constitution §VI).
+  final bool destructive;
 
   @override
   ConsumerState<_ActionDialog> createState() => _ActionDialogState();
@@ -100,6 +105,7 @@ class _ActionDialogState extends ConsumerState<_ActionDialog> {
         key: widget.actionKey,
         label: widget.actionLabel,
         busy: _busy,
+        destructive: widget.destructive,
         onPressed: _busy || !widget.enabled ? null : _submit,
       ),
     );
@@ -187,6 +193,7 @@ Future<bool> showRemoveVoucherLineDialog(
             title: l10n.expenseVoucherRemoveTitle,
             actionLabel: l10n.expenseVoucherRemoveAction,
             actionKey: const Key('voucher_line_remove_submit'),
+            destructive: true,
             refusalKey: const Key('voucher_line_remove_refusal'),
             run: (ref) => ref
                 .read(expenseVoucherActionsProvider.notifier)
@@ -253,6 +260,7 @@ class _VoidDialogState extends ConsumerState<_VoidDialog> {
       title: l10n.expenseVoucherVoidTitle('${voucher.id}'),
       actionLabel: l10n.expenseVoucherVoidAction,
       actionKey: const Key('voucher_void_submit'),
+      destructive: true,
       refusalKey: const Key('voucher_void_refusal'),
       enabled: length >= 1 && length <= _reasonMaxLength,
       run: (ref) => ref
@@ -305,6 +313,7 @@ Future<bool> showCancelVoucherDialog(
             title: l10n.expenseVoucherCancelTitle('${voucher.id}'),
             actionLabel: l10n.expenseVoucherCancelAction,
             actionKey: const Key('voucher_cancel_submit'),
+            destructive: true,
             refusalKey: const Key('voucher_cancel_refusal'),
             run: (ref) => ref
                 .read(expenseVoucherActionsProvider.notifier)
