@@ -12677,6 +12677,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta orden se confirmó antes del inicio de saldos; no lleva saldo en el sistema.';
 
   @override
+  String get supplierPaymentOrderNoBalance =>
+      'Esta orden no lleva saldo en el sistema.';
+
+  @override
   String get supplierPaymentOrderNoCutoff =>
       'Aún no hay fecha de corte de saldos; esta orden no lleva saldo en el sistema.';
 

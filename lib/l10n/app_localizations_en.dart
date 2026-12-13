@@ -12613,6 +12613,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This order was confirmed before balances began; it carries no balance in the system.';
 
   @override
+  String get supplierPaymentOrderNoBalance =>
+      'This order carries no balance in the system.';
+
+  @override
   String get supplierPaymentOrderNoCutoff =>
       'There is no balance cutoff date yet; this order carries no balance in the system.';
 

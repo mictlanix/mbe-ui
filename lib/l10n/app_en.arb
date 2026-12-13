@@ -7292,6 +7292,8 @@
   "@supplierPaymentOrderBalance": {"description": "spec 082: order section figure"},
   "supplierPaymentOrderBeforeCutoff": "This order was confirmed before balances began; it carries no balance in the system.",
   "@supplierPaymentOrderBeforeCutoff": {"description": "spec 082: order section, order does not count"},
+  "supplierPaymentOrderNoBalance": "This order carries no balance in the system.",
+  "@supplierPaymentOrderNoBalance": {"description": "#414: an order whose payments do not count, when the supplier balance (and so the reason) is unknown"},
   "supplierPaymentOrderNoCutoff": "There is no balance cutoff date yet; this order carries no balance in the system.",
   "@supplierPaymentOrderNoCutoff": {"description": "spec 082: order section, no cutoff"},
   "supplierPaymentOrderRecord": "Record payment",
