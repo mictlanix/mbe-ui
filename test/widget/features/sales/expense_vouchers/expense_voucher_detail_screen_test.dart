@@ -289,6 +289,26 @@ void main() {
     );
   });
 
+  testWidgets('a cancelled voucher with no lines says so, without asking for '
+      'an expense (#422)', (tester) async {
+    await open(
+      tester,
+      aVoucher(state: ExpenseVoucherState.cancelled, lines: const []),
+    );
+
+    expect(find.text(l10n.expenseVoucherNoLines), findsOneWidget);
+    expect(find.text(l10n.expenseVoucherLinesEmpty), findsNothing);
+  });
+
+  testWidgets("someone else's empty draft says it has no lines (#422)", (
+    tester,
+  ) async {
+    await open(tester, aVoucher(creatorId: 9, lines: const []));
+
+    expect(find.text(l10n.expenseVoucherNoLines), findsOneWidget);
+    expect(find.text(l10n.expenseVoucherLinesEmpty), findsNothing);
+  });
+
   testWidgets("someone else's draft has no controls", (tester) async {
     await open(tester, aVoucher(creatorId: 9));
 

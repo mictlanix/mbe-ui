@@ -4331,6 +4331,8 @@
   "@expenseVoucherLineRemoveTooltip": {"description": "spec 081: line row icon tooltip"},
   "expenseVoucherTotalLabel": "Total",
   "@expenseVoucherTotalLabel": {"description": "spec 081: totals band label"},
+  "expenseVoucherNoLines": "Sin partidas.",
+  "@expenseVoucherNoLines": {"description": "#422: empty lines on a voucher the viewer cannot add to (cancelled, voided, or someone else's draft)"},
   "expenseVoucherLinesEmpty": "Agrega al menos un gasto para poder confirmar el ticket.",
   "@expenseVoucherLinesEmpty": {"description": "spec 081: empty draft text"},
   "expenseVoucherBannerNoSession": "Abre una sesión de caja para registrar tickets de gasto.",
