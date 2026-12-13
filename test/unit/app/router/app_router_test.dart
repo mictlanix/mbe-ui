@@ -526,6 +526,20 @@ const _supplierPaymentReaderUser = User(
   ],
 );
 
+/// Holds read on `suppliers` (3) and `supplierPayment` (21): the supplier
+/// record's "View payments" opens the supplier-filtered list (#426).
+const _supplierAndPaymentsReaderUser = User(
+  userId: 'supplier-and-payments-reader',
+  email: 'supplier-and-payments-reader@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [
+    Privilege(systemObject: SystemObject.suppliers, rawValue: 2),
+    Privilege(systemObject: SystemObject.supplierPayment, rawValue: 2),
+  ],
+);
+
 /// Holds read on `accountsReceivable` (18) alone, with a facility — the gate
 /// for spec 083's `/sales/receivables` routes. It has no 101, so it is scoped
 /// to its own facility.
@@ -3592,6 +3606,38 @@ void main() {
         '/purchases/supplier-payments/9',
       );
       expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('"View payments" on a supplier record opens the filtered list '
+        'with the shell already in the stack (regression #426: two shell '
+        'pages on the root navigator)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierAndPaymentsReaderUser,
+        '/purchases/supplier-payments',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+      final router = handle.router;
+
+      router.push('/suppliers/1?view=true');
+      await tester.pumpAndSettle();
+      final viewPayments = find.byKey(const Key('supplier_view_payments'));
+      await tester.ensureVisible(viewPayments);
+      await tester.pumpAndSettle();
+      await tester.tap(viewPayments);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        router.state.uri.toString(),
+        '/purchases/supplier-payments?supplier=1',
+      );
+      expect(find.byType(AppShell), findsOneWidget);
+
+      router.go('/suppliers');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a non-numeric id gives the not-found state', (tester) async {
