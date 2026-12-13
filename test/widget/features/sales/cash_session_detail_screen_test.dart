@@ -194,10 +194,9 @@ void main() {
       expect(find.text('No payments this shift.'), findsOneWidget);
     });
 
-    testWidgets('wide: Resumen beside the count, bills beside coins, the '
-        'chip by the title and Close drawer last in the totals bar', (
-      tester,
-    ) async {
+    testWidgets('wide: the count beside Resumen on its right, bills beside '
+        'coins, the chip by the title and Close drawer last in the totals '
+        'bar', (tester) async {
       await pumpScreen(
         tester,
         user: _canCloseUser,
@@ -208,8 +207,8 @@ void main() {
       final summary = byKey('cash_session_summary_card');
       final count = byKey('cash_session_count_card');
       expect(
-        tester.getTopRight(summary).dx,
-        lessThan(tester.getTopLeft(count).dx),
+        tester.getTopRight(count).dx,
+        lessThan(tester.getTopLeft(summary).dx),
       );
       expect(tester.getTopLeft(summary).dy, tester.getTopLeft(count).dy);
       // Bills and coins side by side: $1,000 and $10 head their tables.
@@ -249,22 +248,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a very wide window caps the content at 1120 px from the '
-        'leading edge', (tester) async {
+    testWidgets('a very wide window: the count fills the width and height, '
+        'Resumen on the right edge, tables kept compact', (tester) async {
+      const window = Size(2400, 1000);
       await pumpScreen(
         tester,
         user: _canCloseUser,
         session: _openSession(),
-        surface: const Size(2400, 1000),
+        surface: window,
       );
 
       final summary = byKey('cash_session_summary_card');
       final count = byKey('cash_session_count_card');
-      expect(tester.getTopLeft(summary).dx, 24);
+      expect(tester.getTopLeft(count).dx, 24);
+      expect(tester.getTopRight(summary).dx, window.width - 24);
+      expect(tester.getSize(summary).width, 340);
+      // The totals bar sits at the bottom of the window.
+      expect(tester.getBottomLeft(count).dy, window.height - 24);
       expect(
-        tester.getTopRight(count).dx - tester.getTopLeft(summary).dx,
-        1120,
+        tester.getBottomLeft(byKey('cash_session_totals_bar')).dy,
+        closeTo(window.height - 24, 2),
       );
+      // A denomination stays close to its subtotal.
+      expect(
+        tester.getTopRight(byKey('cash_session_denomination_subtotal_10')).dx,
+        lessThan(24 + 24 + 2 * 420 + 32 + 1),
+      );
+    });
+
+    testWidgets('a short window scrolls instead of squeezing the count', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        user: _canCloseUser,
+        session: _openSession(),
+        surface: const Size(1280, 400),
+      );
+
+      expect(byKey('cash_session_count_card'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the difference chip says Short when the count falls short', (

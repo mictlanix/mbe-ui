@@ -73,18 +73,19 @@ class CashSessionDetailScreen extends ConsumerWidget {
   }
 }
 
-/// The screen's content (#415): one column, at most 1120 px wide, with one
-/// leading edge. Wide: a Resumen card beside a Conteo de efectivo card (they
-/// stack when there isn't room), the count card ending in its totals bar
-/// with the close button last. Compact: the facts, payments and one count
-/// table scroll, and the totals bar is pinned to the bottom.
+/// The screen's content (#415). Wide: the Conteo de efectivo card fills the
+/// window, ending in its totals bar with the close button last, and the
+/// Resumen card sits on its right (they stack, count first, when there
+/// isn't room). Compact: the facts, payments and one count table scroll,
+/// and the totals bar is pinned to the bottom.
 class _DetailBody extends ConsumerWidget {
   const _DetailBody({required this.session});
 
   final CashSession session;
 
-  /// The content column's widest (#415).
-  static const maxWidth = 1120.0;
+  /// The shortest window in which the count fills the height, its totals
+  /// bar at the bottom; shorter ones scroll.
+  static const minFillHeight = 420.0;
 
   /// The Resumen card's width beside the count card.
   static const summaryWidth = 340.0;
@@ -173,48 +174,63 @@ class _DetailBody extends ConsumerWidget {
     }
 
     final summary = _SummaryCard(session: session, status: status);
-    final Widget? count = counting
-        ? _CountCard(session: session)
-        : supervisorRequired;
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(spacing.lg),
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxWidth),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final side =
-                  constraints.maxWidth >=
-                  summaryWidth + spacing.lg + countMinWidth;
-              if (count == null) {
-                return Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: SizedBox(
-                    width: side ? summaryWidth : null,
-                    child: summary,
-                  ),
-                );
-              }
-              if (!side) {
-                return Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inner = constraints.maxWidth - 2 * spacing.lg;
+        final side = inner >= summaryWidth + spacing.lg + countMinWidth;
+        // A closed session has only the summary: it stays at the start.
+        if (!counting && supervisorRequired == null) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(spacing.lg),
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: side ? summaryWidth : null,
+                child: summary,
+              ),
+            ),
+          );
+        }
+        final fill = side && constraints.maxHeight >= minFillHeight;
+        final Widget work = counting
+            ? _CountCard(session: session, fill: fill)
+            : supervisorRequired!;
+        // Side by side, the count fills the window: the summary on the
+        // right, the totals bar at the bottom.
+        if (fill) {
+          return Padding(
+            padding: EdgeInsets.all(spacing.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: spacing.lg,
+              children: [
+                Expanded(child: work),
+                SizedBox(
+                  width: summaryWidth,
+                  child: SingleChildScrollView(child: summary),
+                ),
+              ],
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(spacing.lg),
+          child: side
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: spacing.lg,
+                  children: [
+                    Expanded(child: work),
+                    SizedBox(width: summaryWidth, child: summary),
+                  ],
+                )
+              : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: spacing.lg,
-                  children: [summary, count],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: spacing.lg,
-                children: [
-                  SizedBox(width: summaryWidth, child: summary),
-                  Expanded(child: count),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
+                  children: [work, summary],
+                ),
+        );
+      },
     );
   }
 }
@@ -416,9 +432,17 @@ const _figures = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 /// Wide: Conteo de efectivo — bills and coins side by side when they fit,
 /// then the totals bar with the close button last.
 class _CountCard extends StatelessWidget {
-  const _CountCard({required this.session});
+  const _CountCard({required this.session, required this.fill});
 
   final CashSession session;
+
+  /// Fills the height it is given: the tables scroll inside and the totals
+  /// bar stays at the bottom.
+  final bool fill;
+
+  /// The widest a bills or coins table gets, so a denomination stays close
+  /// to its subtotal however wide the card is.
+  static const tableMaxWidth = 420.0;
 
   /// The narrowest a bills or coins table gets beside the other.
   static const tableMinWidth = 260.0;
@@ -428,6 +452,29 @@ class _CountCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
+    final tables = Padding(
+      padding: EdgeInsets.fromLTRB(spacing.lg, 0, spacing.lg, spacing.lg),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 2 * tableMaxWidth + spacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _CloseError(),
+              LayoutBuilder(
+                builder: (context, constraints) => _CountTables(
+                  columns:
+                      constraints.maxWidth >= 2 * tableMinWidth + spacing.xl
+                      ? 2
+                      : 1,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     return Card(
       key: const Key('cash_session_count_card'),
       margin: EdgeInsets.zero,
@@ -436,45 +483,33 @@ class _CountCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.all(spacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: spacing.md,
+            padding: EdgeInsets.fromLTRB(
+              spacing.lg,
+              spacing.lg,
+              spacing.lg,
+              spacing.md,
+            ),
+            child: Wrap(
+              spacing: spacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                Wrap(
-                  spacing: spacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  children: [
-                    Text(
-                      l10n.cashSessionCountTitle,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      l10n.cashSessionCountHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                Text(
+                  l10n.cashSessionCountTitle,
+                  style: theme.textTheme.titleMedium,
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _CloseError(),
-                    LayoutBuilder(
-                      builder: (context, constraints) => _CountTables(
-                        columns:
-                            constraints.maxWidth >=
-                                2 * tableMinWidth + spacing.xl
-                            ? 2
-                            : 1,
-                      ),
-                    ),
-                  ],
+                Text(
+                  l10n.cashSessionCountHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
+          if (fill)
+            Expanded(child: SingleChildScrollView(child: tables))
+          else
+            tables,
           _TotalsBar(session: session, pinned: false),
         ],
       ),
