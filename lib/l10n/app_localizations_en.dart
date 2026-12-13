@@ -11371,6 +11371,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String toPurchaseLineCountMatching(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shown,
+      locale: localeName,
+      other: '$shown of $total lines match',
+      one: '1 of $total lines matches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toPurchaseWholeGroup(int total, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lines',
+      one: '1 line',
+    );
+    return 'Whole group: $_temp0 · est. $amount';
+  }
+
+  @override
+  String get toPurchaseWholeGroupTitle =>
+      'Create the order with the whole group?';
+
+  @override
+  String toPurchaseWholeGroupBody(
+    int shown,
+    String shownAmount,
+    int total,
+    String totalAmount,
+    int hidden,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shown,
+      locale: localeName,
+      other: '$shown lines',
+      one: '1 line',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hidden,
+      locale: localeName,
+      other: '$hidden lines',
+      one: '1 line',
+    );
+    return 'The search shows $_temp0 of this group (est. $shownAmount). The order will include all $total pending lines (est. $totalAmount), including the $_temp1 the search hides.';
+  }
+
+  @override
+  String toPurchaseWholeGroupSubmit(int total) {
+    return 'Create order with $total lines';
+  }
+
+  @override
   String get toPurchaseCreateOrder => 'Create order';
 
   @override

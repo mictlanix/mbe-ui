@@ -1,4 +1,5 @@
 import 'package:data_table_2/data_table_2.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
@@ -49,6 +51,16 @@ ToPurchaseGroupKey? _keyOf(ToPurchaseGroup g) {
       ? null
       : (supplierId: supplierId, facilityId: g.facilityId);
 }
+
+/// The filter that loads [g] whole: its supplier and facility, no search.
+/// While a search is active the list shows only a group's matching lines, but
+/// Crear orden takes all of them (FR-008), so the header and the prompt show
+/// both figures (#412).
+ToPurchaseFilter _wholeGroupFilter(ToPurchaseGroup g) => ToPurchaseFilter(
+  facilityId: g.facilityId,
+  supplierId: g.supplierId,
+  noSupplier: g.supplierId == null,
+);
 
 /// Por comprar: the marked lines of approved requests not yet on an order,
 /// grouped by supplier and facility, for a buyer to turn a group into a
@@ -107,13 +119,46 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
   /// many lines it took (counted on the server's answer) and how many were
   /// left out (FR-018). Por comprar reloads by itself (the write invalidates
   /// it), which clears the selection.
-  Future<void> _create(ToPurchaseGroupKey key) async {
+  ///
+  /// When the search hides some of [shown]'s lines, it first asks whether to
+  /// create the order with the whole group, which is what the server does
+  /// (#412).
+  Future<void> _create(ToPurchaseGroupKey key, ToPurchaseGroup shown) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _creating = true;
       _error = null;
     });
+    if (_filter.search.trim().isNotEmpty) {
+      final ToPurchaseGroup? whole;
+      try {
+        whole = (await ref.read(
+          toPurchaseControllerProvider(_wholeGroupFilter(shown)).future,
+        )).items.firstOrNull;
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _creating = false;
+          _error = toAppError(e);
+        });
+        return;
+      }
+      if (!mounted) return;
+      if (whole != null && whole.lineCount > shown.lineCount) {
+        final go =
+            await showResponsiveDialog<bool>(
+              context,
+              builder: (_) => _WholeGroupDialog(shown: shown, whole: whole!),
+            ) ??
+            false;
+        if (!mounted) return;
+        if (!go) {
+          setState(() => _creating = false);
+          return;
+        }
+      }
+    }
     final (:error, :id, :lines, :skipped) = await ref
         .read(purchaseOrderActionsProvider.notifier)
         .createFromGroup(
@@ -229,7 +274,7 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
                   key: const Key('to_purchase_create_order'),
                   onPressed: selectedGroup == null || _creating
                       ? null
-                      : () => _create(selected!),
+                      : () => _create(selected!, selectedGroup),
                   icon: const Icon(Icons.add),
                   label: Text(l10n.toPurchaseCreateOrder),
                 ),
@@ -258,6 +303,7 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
                   for (final g in page.items)
                     _GroupCard(
                       group: g,
+                      searching: filter.search.trim().isNotEmpty,
                       expanded:
                           page.items.length == 1 ||
                           _expanded.contains(_idOf(g)),
@@ -278,6 +324,46 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
   }
 }
 
+/// Asks before Crear orden takes lines the search hides (#412): how many the
+/// search shows and how many the order will hold, with both estimates.
+/// `true` to create.
+class _WholeGroupDialog extends ConsumerWidget {
+  const _WholeGroupDialog({required this.shown, required this.whole});
+
+  final ToPurchaseGroup shown;
+  final ToPurchaseGroup whole;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final fmt = ref.watch(formattersProvider);
+    String money(Decimal d) => fmt.display.currency(d.toString());
+    return ResponsiveDialog(
+      key: const Key('to_purchase_whole_group_dialog'),
+      title: l10n.toPurchaseWholeGroupTitle,
+      body: Text(
+        l10n.toPurchaseWholeGroupBody(
+          shown.lineCount,
+          money(shown.estimatedTotal),
+          whole.lineCount,
+          money(whole.estimatedTotal),
+          whole.lineCount - shown.lineCount,
+        ),
+        key: const Key('to_purchase_whole_group_body'),
+      ),
+      secondaryAction: ResponsiveDialogAction(
+        label: l10n.cancelButton,
+        onPressed: () => Navigator.of(context).pop(false),
+      ),
+      primaryAction: ResponsiveDialogAction(
+        key: const Key('to_purchase_whole_group_submit'),
+        label: l10n.toPurchaseWholeGroupSubmit(whole.lineCount),
+        onPressed: () => Navigator.of(context).pop(true),
+      ),
+    );
+  }
+}
+
 /// [child] with [reason] as its tooltip, or alone when there is none.
 Widget _withReason(String? reason, Widget child) =>
     reason == null ? child : Tooltip(message: reason, child: child);
@@ -287,12 +373,17 @@ Widget _withReason(String? reason, Widget child) =>
 class _GroupCard extends ConsumerWidget {
   const _GroupCard({
     required this.group,
+    required this.searching,
     required this.expanded,
     required this.onToggle,
     required this.onSelect,
   });
 
   final ToPurchaseGroup group;
+
+  /// A search is active, so [group] may show only some of its lines.
+  final bool searching;
+
   final bool expanded;
   final VoidCallback onToggle;
 
@@ -310,9 +401,24 @@ class _GroupCard extends ConsumerWidget {
     final supplier = group.supplierId == null
         ? l10n.toPurchaseNoSupplier
         : (group.supplierName ?? '${group.supplierId}');
+    // The whole group, only while a search may hide some of its lines.
+    final whole = searching
+        ? ref
+              .watch(toPurchaseControllerProvider(_wholeGroupFilter(group)))
+              .value
+              ?.items
+              .firstOrNull
+        : null;
+    final partial = whole != null && whole.lineCount > group.lineCount;
+    final estimate = l10n.toPurchaseEstimate(
+      fmt.display.currency(group.estimatedTotal.toString()),
+    );
 
     return Card(
       key: Key('to_purchase_group_$tag'),
+      // Flush with the search row and 8 px apart, not the theme's card
+      // margin on every side (#411).
+      margin: EdgeInsets.only(bottom: spacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -359,18 +465,41 @@ class _GroupCard extends ConsumerWidget {
                             InventoryFacilityName(facilityId: group.facilityId),
                           ],
                         ),
-                        Wrap(
-                          spacing: spacing.sm,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(l10n.toPurchaseLineCount(group.lineCount)),
-                            Text(
-                              l10n.toPurchaseEstimate(
-                                fmt.display.currency(
-                                  group.estimatedTotal.toString(),
+                            Wrap(
+                              spacing: spacing.sm,
+                              children: [
+                                Text(
+                                  partial
+                                      ? l10n.toPurchaseLineCountMatching(
+                                          group.lineCount,
+                                          whole.lineCount,
+                                        )
+                                      : l10n.toPurchaseLineCount(
+                                          group.lineCount,
+                                        ),
+                                  key: Key('to_purchase_group_count_$tag'),
                                 ),
-                              ),
-                              key: Key('to_purchase_group_total_$tag'),
+                                Text(
+                                  estimate,
+                                  key: Key('to_purchase_group_total_$tag'),
+                                ),
+                              ],
                             ),
+                            if (partial)
+                              Text(
+                                l10n.toPurchaseWholeGroup(
+                                  whole.lineCount,
+                                  fmt.display.currency(
+                                    whole.estimatedTotal.toString(),
+                                  ),
+                                ),
+                                key: Key('to_purchase_group_whole_$tag'),
+                                style: theme.textTheme.bodySmall,
+                              ),
                           ],
                         ),
                       ],

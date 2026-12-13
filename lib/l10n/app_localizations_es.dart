@@ -11436,6 +11436,59 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String toPurchaseLineCountMatching(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shown,
+      locale: localeName,
+      other: '$shown de $total partidas coinciden',
+      one: '1 de $total partidas coincide',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toPurchaseWholeGroup(int total, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total partidas',
+      one: '1 partida',
+    );
+    return 'Todo el grupo: $_temp0 · est. $amount';
+  }
+
+  @override
+  String get toPurchaseWholeGroupTitle => '¿Crear la orden con todo el grupo?';
+
+  @override
+  String toPurchaseWholeGroupBody(
+    int shown,
+    String shownAmount,
+    int total,
+    String totalAmount,
+    int hidden,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shown,
+      locale: localeName,
+      other: '$shown partidas',
+      one: '1 partida',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hidden,
+      locale: localeName,
+      other: 'las $hidden que la búsqueda oculta',
+      one: 'la partida que la búsqueda oculta',
+    );
+    return 'La búsqueda muestra $_temp0 de este grupo (est. $shownAmount). La orden incluirá las $total partidas pendientes (est. $totalAmount), también $_temp1.';
+  }
+
+  @override
+  String toPurchaseWholeGroupSubmit(int total) {
+    return 'Crear orden con $total partidas';
+  }
+
+  @override
   String get toPurchaseCreateOrder => 'Crear orden';
 
   @override
