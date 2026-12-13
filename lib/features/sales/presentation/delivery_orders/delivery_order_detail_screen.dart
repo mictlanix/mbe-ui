@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -576,10 +577,10 @@ class _RejectionBanner extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
-    final color = theme.colorScheme.onTertiaryContainer;
+    final color = theme.semanticColors.onWarningContainer;
     return Material(
       key: const Key('delivery_order_rejection_banner'),
-      color: theme.colorScheme.tertiaryContainer,
+      color: theme.semanticColors.warningContainer,
       borderRadius: theme.shapes.mdRadius,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),

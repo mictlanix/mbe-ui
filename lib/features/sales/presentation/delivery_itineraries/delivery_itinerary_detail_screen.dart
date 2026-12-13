@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -383,19 +384,21 @@ class _LicenceWarning extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
-    final scheme = theme.colorScheme;
     final fmt = ref.watch(formattersProvider);
     return Container(
       key: const Key('itinerary_licence_warning'),
       padding: EdgeInsets.all(spacing.md),
       decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
+        color: theme.semanticColors.warningContainer,
         borderRadius: BorderRadius.circular(spacing.sm),
       ),
       child: Row(
         spacing: spacing.sm,
         children: [
-          Icon(Icons.warning_amber_outlined, color: scheme.onTertiaryContainer),
+          Icon(
+            Icons.warning_amber_outlined,
+            color: theme.semanticColors.onWarningContainer,
+          ),
           Expanded(
             child: Text(
               l10n.itineraryLicenseExpired(
@@ -403,7 +406,7 @@ class _LicenceWarning extends ConsumerWidget {
                 fmt.display.date(operator.expirationDate),
               ),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onTertiaryContainer,
+                color: theme.semanticColors.onWarningContainer,
               ),
             ),
           ),
