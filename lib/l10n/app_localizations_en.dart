@@ -11196,9 +11196,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String purchaseRequestApproveSummary(
     String facility,
     String warehouse,
-    String lines,
+    int lines,
   ) {
-    return '$facility · $warehouse · $lines lines';
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines lines',
+      one: '1 line',
+    );
+    return '$facility · $warehouse · $_temp0';
   }
 
   @override

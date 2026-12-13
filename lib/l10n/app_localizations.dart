@@ -18651,11 +18651,11 @@ abstract class AppLocalizations {
   /// spec 079: approve prompt summary
   ///
   /// In en, this message translates to:
-  /// **'{facility} · {warehouse} · {lines} lines'**
+  /// **'{facility} · {warehouse} · {lines, plural, =1{1 line} other{{lines} lines}}'**
   String purchaseRequestApproveSummary(
     String facility,
     String warehouse,
-    String lines,
+    int lines,
   );
 
   /// spec 079: dialog button
