@@ -15,6 +15,8 @@ import 'package:mbe_ui/core/documents/data/printing_document_output.dart';
 import 'package:mbe_ui/core/documents/domain/document_kind.dart';
 import 'package:mbe_ui/core/documents/presentation/document_preview_dialog.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
@@ -986,6 +988,49 @@ void main() {
         verify(
           () => mocks.payments.get(customerPaymentId: 501),
         ).called(greaterThanOrEqualTo(1));
+      });
+
+      testWidgets('an already-reversed refusal closes the dialog and says so '
+          '(#425)', (tester) async {
+        stubGet(testPayment());
+        stubApps([_app(1, 10, '200.00')]);
+        when(
+          () => mocks.payments.reverseApplication(
+            customerPaymentId: any(named: 'customerPaymentId'),
+            applicationId: any(named: 'applicationId'),
+            reason: any(named: 'reason'),
+          ),
+        ).thenThrow(
+          AppError.validation(
+            [],
+            'SERVER TEXT',
+            ApiProblem(
+              codeName: 'payment_period.application_reversed',
+              code: api.ErrorCode.paymentPeriodApplicationReversed,
+              detail: 'SERVER TEXT',
+            ),
+          ),
+        );
+
+        await pumpDetail(tester, user: _user(paymentRights: read | update));
+        await tester.tap(
+          find.byKey(const Key('payment_application_reverse_1')),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('reversal_reason_field')),
+          'Motivo',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('reversal_reason_confirm')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('reversal_reason_dialog')), findsNothing);
+        expect(
+          find.text('Esta aplicación ya estaba revertida.'),
+          findsOneWidget,
+        );
+        expect(find.text('SERVER TEXT'), findsNothing);
       });
     });
 

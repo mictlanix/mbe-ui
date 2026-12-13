@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/errors/localize_problem.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/sales/data/customer_refund_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/customer_refund.dart';
 import 'package:mbe_ui/features/sales/presentation/payment/reversal_reason_dialog.dart';
@@ -62,15 +65,25 @@ Future<bool> reverseApplicationFlow(
   required String amount,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
-  final done = AppLocalizations.of(context)!.paymentReverseDone;
+  final l10n = AppLocalizations.of(context)!;
+  final fmt = ref.read(formattersProvider);
+  final done = l10n.paymentReverseDone;
   final hasRefunds = await ref.read(orderHasRefundsProvider(saleId).future);
   if (!context.mounted) return false;
+  AppError? refusal;
+  // Already reversed elsewhere: the dialog closes and the message shows over
+  // the reloaded screen, rather than leaving a retry that can only repeat it
+  // (#425).
+  String? alreadyDone(AppError error) =>
+      error.problem?.code == api.ErrorCode.paymentPeriodApplicationReversed
+      ? error.localizedMessage(l10n, fmt)
+      : null;
   final reason = await showReversalReasonDialog(
     context,
     amount: amount,
     orderId: saleId,
     orderHasRefunds: hasRefunds,
-    submit: (reason) => ref
+    submit: (reason) async => refusal = await ref
         .read(paymentEditorProvider.notifier)
         .reverse(
           paymentId: paymentId,
@@ -78,8 +91,18 @@ Future<bool> reverseApplicationFlow(
           saleId: saleId,
           reason: reason,
         ),
+    closesOn: (error) => alreadyDone(error) != null,
   );
-  if (reason == null) return false;
+  if (reason == null) {
+    final message = switch (refusal) {
+      final error? => alreadyDone(error),
+      null => null,
+    };
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+    return false;
+  }
   messenger.showSnackBar(SnackBar(content: Text(done)));
   return true;
 }

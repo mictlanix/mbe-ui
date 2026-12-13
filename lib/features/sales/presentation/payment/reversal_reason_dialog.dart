@@ -25,6 +25,11 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// a busy flag, a returned [AppError] shows in the dialog, which stays open,
 /// and `null` closes it with the reason. Without [submit] (the register) it
 /// returns the reason on confirm and the caller does the work.
+///
+/// A refusal that [closesOn] accepts closes the dialog instead, returning
+/// `null`: one saying the work was already done elsewhere ("already
+/// reversed"), where retrying can only repeat it (#425). The caller, which
+/// saw the error through [submit], says so on the screen behind.
 Future<String?> showReversalReasonDialog(
   BuildContext context, {
   required String amount,
@@ -32,6 +37,7 @@ Future<String?> showReversalReasonDialog(
   bool orderHasRefunds = false,
   String? targetLabel,
   Future<AppError?> Function(String reason)? submit,
+  bool Function(AppError error)? closesOn,
 }) {
   return showDialog<String>(
     context: context,
@@ -41,6 +47,7 @@ Future<String?> showReversalReasonDialog(
       orderHasRefunds: orderHasRefunds,
       targetLabel: targetLabel,
       submit: submit,
+      closesOn: closesOn,
     ),
   );
 }
@@ -52,6 +59,7 @@ class _ReversalReasonDialog extends StatefulWidget {
     required this.orderHasRefunds,
     required this.targetLabel,
     required this.submit,
+    required this.closesOn,
   });
 
   final String amount;
@@ -59,6 +67,7 @@ class _ReversalReasonDialog extends StatefulWidget {
   final bool orderHasRefunds;
   final String? targetLabel;
   final Future<AppError?> Function(String reason)? submit;
+  final bool Function(AppError error)? closesOn;
 
   @override
   State<_ReversalReasonDialog> createState() => _ReversalReasonDialogState();
@@ -92,6 +101,10 @@ class _ReversalReasonDialogState extends State<_ReversalReasonDialog> {
     if (!mounted) return;
     if (error == null) {
       navigator.pop(reason);
+      return;
+    }
+    if (widget.closesOn?.call(error) ?? false) {
+      navigator.pop();
       return;
     }
     setState(() {

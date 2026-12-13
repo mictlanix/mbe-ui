@@ -31,6 +31,18 @@ const _staleCodes = {
 bool isStaleSupplierPaymentRefusal(AppError error) =>
     _staleCodes.contains(error.problem?.code);
 
+/// The stale refusals that mean the work is already done: the payment was
+/// cancelled, or the application reversed, elsewhere. Retrying can only
+/// repeat them, so their dialog closes and the detail says so (#425).
+const _resolvedCodes = {
+  api.ErrorCode.supplierPaymentPeriodAlreadyCancelled,
+  api.ErrorCode.supplierPaymentPeriodApplicationAlreadyReversed,
+  api.ErrorCode.supplierPaymentPeriodCancelled,
+};
+
+bool isResolvedSupplierPaymentRefusal(AppError error) =>
+    _resolvedCodes.contains(error.problem?.code);
+
 /// Every write on a supplier payment (spec 082 contracts/repository.md,
 /// research R16).
 ///

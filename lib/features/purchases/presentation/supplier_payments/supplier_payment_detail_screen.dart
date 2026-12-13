@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
@@ -216,15 +217,15 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
   }
 
   /// Asks why, then reverses one application. The dialog runs the write and
-  /// stays open on a refusal, so only the confirmation is shown here.
+  /// stays open on a refusal, so only the confirmation is shown here. An
+  /// "already reversed" refusal closes it and says so here instead (#425).
   Future<void> _reverse(SupplierPaymentApplication application) async {
     setState(() => _actionError = null);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final amount = ref
-        .read(formattersProvider)
-        .display
-        .currency(application.amount.toString());
+    final fmt = ref.read(formattersProvider);
+    final amount = fmt.display.currency(application.amount.toString());
+    AppError? refusal;
     final reason = await showReversalReasonDialog(
       context,
       amount: amount,
@@ -233,11 +234,21 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
         amount,
         '${application.orderId}',
       ),
-      submit: (reason) => ref
+      submit: (reason) async => refusal = await ref
           .read(supplierPaymentActionsProvider.notifier)
           .reverse(_payment.id, application.id, reason: reason),
+      closesOn: (error) =>
+          isResolvedSupplierPaymentRefusal(error) &&
+          error.localizedMessage(l10n, fmt) != null,
     );
-    if (reason == null || !mounted) return;
+    if (!mounted) return;
+    if (reason == null) {
+      final message = refusal?.localizedMessage(l10n, fmt);
+      if (message != null) {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      }
+      return;
+    }
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.supplierPaymentSnackReversed)),
     );
