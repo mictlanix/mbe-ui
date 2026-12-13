@@ -230,6 +230,8 @@ typedef RequestDecisionTarget = ({
   int lineCount,
   String? facilityName,
   String? warehouseName,
+  // Why it was last sent back (mbe-api#352), shown in the approve prompt.
+  String? lastRejectionReason,
 });
 
 /// The folio a prompt names: the serial, or `#id` for a legacy request that
@@ -334,6 +336,14 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
             ),
             key: const Key('purchase_request_approve_summary'),
           ),
+          // An approver approving from the compact queue may not be able to
+          // open the request, so the prompt says why it came back (#408).
+          if (target.lastRejectionReason case final reason?)
+            Text(
+              l10n.purchaseRequestRejectedTooltip(reason),
+              key: const Key('purchase_request_approve_rejection'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           if (refusal != null) _Refusal(error: refusal!),
         ],
       ),

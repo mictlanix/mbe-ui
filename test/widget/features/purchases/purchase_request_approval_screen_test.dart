@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
 import 'package:mbe_ui/features/purchases/presentation/approval/purchase_request_approval_screen.dart';
@@ -41,6 +42,7 @@ void main() {
     int requestRights = 2,
     bool facilitiesRead = true,
     String location = purchaseRequestApprovalPath,
+    Size surface = const Size(1400, 1000),
   }) => h.pump(
     tester,
     who: PurchasesHarness.user(
@@ -49,6 +51,15 @@ void main() {
       facilitiesRead: facilitiesRead,
     ),
     location: location,
+    surface: surface,
+  );
+
+  const phone = Size(390, 844);
+  const rejection = (
+    reason: 'Falta la cotización',
+    rejectedById: 9,
+    rejectedAt: null,
+    rejectedByName: null,
   );
 
   group('the table', () {
@@ -166,6 +177,138 @@ void main() {
       await pumpQueue(tester);
 
       expect(find.text(l10n.purchaseRequestQueueEmpty), findsOneWidget);
+    });
+  });
+
+  group('compact (#408)', () {
+    testWidgets('a two-line list with no selection and no ✓; a row opens '
+        'the detail', (tester) async {
+      h.serveQueue(rows);
+      h.stubRequest(
+        aRequest(id: 1, serial: 571, status: PurchaseRequestStatus.submitted),
+      );
+      final router = await pumpQueue(tester, surface: phone);
+
+      expect(key('purchase_request_approval_list'), findsOneWidget);
+      expect(key('purchase_request_approval_table'), findsNothing);
+      expect(key('purchase_request_select_all'), findsNothing);
+      expect(key('purchase_request_select_1'), findsNothing);
+      expect(key('purchase_request_approve_selected'), findsNothing);
+      expect(key('purchase_request_approve_1'), findsNothing);
+      expect(find.text(l10n.purchaseRequestQueueHintOpen), findsOneWidget);
+      // Line 1: folio, warehouse, date; line 2: requester and line count.
+      final row = key('purchase_request_queue_row_1');
+      for (final text in ['571', 'Almacén 3', '2026-11-26']) {
+        expect(
+          find.descendant(of: row, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('· ${l10n.toPurchaseLineCount(1)}'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/purchases/requests/1');
+    });
+
+    testWidgets('a request rejected before carries the marker; a legacy one '
+        'shows its #id', (tester) async {
+      h.serveQueue([
+        aRequestSummary(
+          id: 4,
+          serial: 600,
+          status: PurchaseRequestStatus.submitted,
+          lastRejection: rejection,
+        ),
+        aRequestSummary(id: 7, status: PurchaseRequestStatus.submitted),
+      ]);
+      await pumpQueue(tester, surface: phone);
+
+      expect(
+        find.descendant(
+          of: key('purchase_request_rejected_4'),
+          matching: find.text(l10n.purchaseRequestRejectedBefore),
+        ),
+        findsOneWidget,
+      );
+      expect(key('purchase_request_rejected_7'), findsNothing);
+      expect(
+        find.descendant(
+          of: key('purchase_request_folio_7'),
+          matching: find.text('#7'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('96 update without 86 read: rows keep the ✓ and its prompt '
+        'says why it was rejected before', (tester) async {
+      h.serveQueue([
+        aRequestSummary(
+          id: 4,
+          serial: 600,
+          status: PurchaseRequestStatus.submitted,
+          lastRejection: rejection,
+        ),
+      ]);
+      when(() => h.requests.approve(4)).thenAnswer(
+        (_) async => aRequest(
+          id: 4,
+          serial: 600,
+          status: PurchaseRequestStatus.approved,
+        ),
+      );
+      final router = await pumpQueue(tester, requestRights: 0, surface: phone);
+
+      expect(find.text(l10n.purchaseRequestQueueHintNoDetail), findsOneWidget);
+      await tester.tap(key('purchase_request_queue_row_4'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, purchaseRequestApprovalPath);
+
+      await tester.tap(key('purchase_request_approve_4'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.purchaseRequestRejectedTooltip('Falta la cotización')),
+        findsOneWidget,
+      );
+      h.serveQueue(const []);
+      await tester.tap(key('purchase_request_approve_submit'));
+      await tester.pumpAndSettle();
+      verify(() => h.requests.approve(4)).called(1);
+    });
+
+    testWidgets('fits at the largest text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue =
+          TextSizeLevel.extraLarge.factor;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      h.serveQueue([
+        aRequestSummary(
+          id: 4,
+          serial: 600,
+          status: PurchaseRequestStatus.submitted,
+          lineCount: 12,
+          lastRejection: rejection,
+        ),
+      ]);
+      await pumpQueue(tester, requestRights: 0, surface: phone);
+
+      expect(key('purchase_request_approve_4'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('96 read only: rows open, no ✓ and no hint', (tester) async {
+      h.serveQueue(rows);
+      await pumpQueue(tester, approvalRights: 2, surface: phone);
+
+      expect(key('purchase_request_approve_1'), findsNothing);
+      expect(key('purchase_request_queue_hint'), findsNothing);
     });
   });
 

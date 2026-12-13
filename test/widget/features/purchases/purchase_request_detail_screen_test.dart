@@ -267,6 +267,86 @@ void main() {
       expect(key('purchase_request_approve'), findsOneWidget);
     });
 
+    group('compact (#408)', () {
+      const phone = Size(390, 844);
+
+      testWidgets('Rechazar leads in the error style and Aprobar trails, in '
+          'a bar pinned to the bottom', (tester) async {
+        await h.pumpRequest(tester, submitted, who: approver, surface: phone);
+
+        final bar = key('purchase_request_decision_bar');
+        expect(bar, findsOneWidget);
+        final reject = find.descendant(
+          of: bar,
+          matching: key('purchase_request_reject'),
+        );
+        final approve = find.descendant(
+          of: bar,
+          matching: key('purchase_request_approve'),
+        );
+        expect(reject, findsOneWidget);
+        expect(approve, findsOneWidget);
+        expect(
+          tester.getCenter(reject).dx,
+          lessThan(tester.getCenter(approve).dx),
+        );
+        // Pinned: the bar's bottom is the screen's bottom.
+        expect(tester.getBottomLeft(bar).dy, phone.height);
+        final style = tester.widget<OutlinedButton>(reject).style!;
+        final scheme = Theme.of(tester.element(reject)).colorScheme;
+        expect(style.foregroundColor?.resolve({}), scheme.error);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('an earlier rejection is a banner at the top, not a fact', (
+        tester,
+      ) async {
+        await h.pumpRequest(
+          tester,
+          aRequest(
+            serial: 571,
+            status: PurchaseRequestStatus.submitted,
+            lastRejection: (
+              reason: 'Falta la cotización',
+              rejectedById: 9,
+              rejectedAt: DateTime(2026, 11, 27, 16, 40),
+              rejectedByName: null,
+            ),
+          ),
+          who: approver,
+          surface: phone,
+        );
+
+        final banner = key('purchase_request_rejection_banner');
+        expect(banner, findsOneWidget);
+        expect(key('purchase_request_last_rejection'), findsNothing);
+        for (final text in [
+          l10n.purchaseRequestRejectedBefore,
+          'Falta la cotización',
+          'Empleado 9',
+        ]) {
+          expect(
+            find.descendant(of: banner, matching: find.text(text)),
+            findsOneWidget,
+          );
+        }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('wide keeps the inline actions and the fact', (tester) async {
+        await h.pumpRequest(tester, submitted, who: approver);
+
+        expect(key('purchase_request_decision_bar'), findsNothing);
+        expect(
+          find.descendant(
+            of: key('purchase_request_actions'),
+            matching: key('purchase_request_approve'),
+          ),
+          findsOneWidget,
+        );
+      });
+    });
+
     testWidgets('are absent with read only on 96', (tester) async {
       await h.pumpRequest(
         tester,
