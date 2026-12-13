@@ -12151,6 +12151,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get expenseVoucherTotalLabel => 'Total';
 
   @override
+  String get expenseVoucherNoLines => 'Sin partidas.';
+
+  @override
   String get expenseVoucherLinesEmpty =>
       'Agrega al menos un gasto para poder confirmar el ticket.';
 

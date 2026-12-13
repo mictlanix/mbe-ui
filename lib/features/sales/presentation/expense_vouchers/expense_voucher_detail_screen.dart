@@ -280,6 +280,7 @@ class _VoucherBody extends ConsumerWidget {
             ),
           _LinesSection(
             voucher: voucher,
+            ownDraft: can.canEditDraft,
             // ✎ 🗑: ExpenseTicket (82) update, on the creator's own draft.
             onEditLine: can.canEditDraft
                 ? (line) => _editLine(context, line)
@@ -595,11 +596,16 @@ class _TotalBand extends ConsumerWidget {
 class _LinesSection extends ConsumerWidget {
   const _LinesSection({
     required this.voucher,
+    required this.ownDraft,
     this.onEditLine,
     this.onRemoveLine,
   });
 
   final ExpenseVoucher voucher;
+
+  /// The viewer's own editable draft: only then does an empty voucher ask
+  /// for an expense; otherwise it just says it has none (#422).
+  final bool ownDraft;
 
   /// Each `null` hides its row icon.
   final void Function(ExpenseVoucherLine line)? onEditLine;
@@ -643,7 +649,9 @@ class _LinesSection extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: spacing.lg),
               child: Text(
-                l10n.expenseVoucherLinesEmpty,
+                ownDraft
+                    ? l10n.expenseVoucherLinesEmpty
+                    : l10n.expenseVoucherNoLines,
                 key: const Key('expense_voucher_lines_empty'),
               ),
             ),

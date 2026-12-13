@@ -12085,6 +12085,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseVoucherTotalLabel => 'Total';
 
   @override
+  String get expenseVoucherNoLines => 'No lines.';
+
+  @override
   String get expenseVoucherLinesEmpty =>
       'Add at least one expense to be able to confirm the voucher.';
 

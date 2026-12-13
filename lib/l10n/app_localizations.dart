@@ -19958,6 +19958,12 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get expenseVoucherTotalLabel;
 
+  /// #422: empty lines on a voucher the viewer cannot add to (cancelled, voided, or someone else's draft)
+  ///
+  /// In en, this message translates to:
+  /// **'No lines.'**
+  String get expenseVoucherNoLines;
+
   /// spec 081: empty draft text
   ///
   /// In en, this message translates to:

@@ -7000,6 +7000,8 @@
   "@expenseVoucherLineRemoveTooltip": {"description": "spec 081: line row icon tooltip"},
   "expenseVoucherTotalLabel": "Total",
   "@expenseVoucherTotalLabel": {"description": "spec 081: totals band label"},
+  "expenseVoucherNoLines": "No lines.",
+  "@expenseVoucherNoLines": {"description": "#422: empty lines on a voucher the viewer cannot add to (cancelled, voided, or someone else's draft)"},
   "expenseVoucherLinesEmpty": "Add at least one expense to be able to confirm the voucher.",
   "@expenseVoucherLinesEmpty": {"description": "spec 081: empty draft text"},
   "expenseVoucherBannerNoSession": "Open a cash session to record expense vouchers.",
