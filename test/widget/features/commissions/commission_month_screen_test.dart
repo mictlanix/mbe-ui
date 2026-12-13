@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
@@ -675,6 +677,38 @@ void main() {
       verify(() => h.repo.setProductLabel(5, 3)).called(1);
       expect(key('commission_assign_label_dialog'), findsNothing);
       expect(reads, 2);
+    });
+
+    testWidgets('"Asignar…" stays on one line and the tables sit on the '
+        'screen margin (#405)', (tester) async {
+      when(() => h.repo.getPeriod(_oct, agentId: 7)).thenAnswer(
+        (_) async => periodOf(
+          status,
+          agentId: 7,
+          totals: agentTotals,
+          lines: [aLine(), unlabelled],
+        ),
+      );
+      await h.pump(tester, location: agentPath);
+
+      final label = find.descendant(
+        of: key('commission_assign_610'),
+        matching: find.byType(Text),
+      );
+      expect(tester.widget<Text>(label).maxLines, 1);
+      expect(
+        tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+        isFalse,
+      );
+      for (final table in [
+        'commission_labels_table',
+        'commission_lines_table',
+      ]) {
+        expect(
+          tester.widget<DataTableView<Object?>>(key(table)).margin,
+          EdgeInsets.zero,
+        );
+      }
     });
 
     testWidgets('a refusal lands in the month banner', (tester) async {

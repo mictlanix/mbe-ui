@@ -119,10 +119,17 @@ class _Table extends ConsumerWidget {
                           padding: EdgeInsets.only(left: spacing.md),
                           child: SizedBox(
                             width: cellWidth,
-                            child: Text(
-                              p.name,
-                              textAlign: TextAlign.end,
-                              style: theme.typeRoles.tableHeader,
+                            // One line, as DataTableView headers (#405).
+                            child: Tooltip(
+                              message: p.name,
+                              child: Text(
+                                p.name,
+                                key: Key('commission_rate_header_${p.id}'),
+                                textAlign: TextAlign.end,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.typeRoles.tableHeader,
+                              ),
                             ),
                           ),
                         ),
