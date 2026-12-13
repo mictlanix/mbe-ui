@@ -20804,6 +20804,12 @@ abstract class AppLocalizations {
   /// **'This order was confirmed before balances began; it carries no balance in the system.'**
   String get supplierPaymentOrderBeforeCutoff;
 
+  /// #414: an order whose payments do not count, when the supplier balance (and so the reason) is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'This order carries no balance in the system.'**
+  String get supplierPaymentOrderNoBalance;
+
   /// spec 082: order section, no cutoff
   ///
   /// In en, this message translates to:

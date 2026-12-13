@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -6,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
 import 'package:mbe_ui/features/purchases/data/supplier_payment_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
@@ -129,6 +132,44 @@ void main() {
         'Aún no hay fecha de corte de saldos; esta orden no lleva saldo en '
         'el sistema.',
       ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('while the supplier balance loads, no cutoff message shows '
+      '(#414)', (tester) async {
+    stubOrderPayments(orderPayments(counts: false));
+    final pending = Completer<SupplierBalance>();
+    when(() => payments.supplierBalance(12)).thenAnswer((_) => pending.future);
+
+    await pump(tester);
+
+    expect(find.byType(InfoBanner), findsNothing);
+
+    pending.complete(supplierBalance(withCutoff: false));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Aún no hay fecha de corte de saldos; esta orden no lleva saldo en '
+        'el sistema.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed balance read gives the neutral message (#414)', (
+    tester,
+  ) async {
+    stubOrderPayments(orderPayments(counts: false));
+    when(
+      () => payments.supplierBalance(12),
+    ).thenThrow(const AppError.network());
+
+    await pump(tester);
+
+    expect(
+      find.text('Esta orden no lleva saldo en el sistema.'),
       findsOneWidget,
     );
   });

@@ -109,14 +109,23 @@ class _Loaded extends ConsumerWidget {
     final supplierId = payments.supplierId ?? order.supplierId;
     // The supplier's balance says whether a cutoff exists and which payments
     // hold credit. A failed read only hides "Aplicar saldo a favor".
-    final balance = supplierId == null
+    final balanceAsync = supplierId == null
         ? null
-        : ref.watch(supplierBalanceProvider(supplierId)).value;
+        : ref.watch(supplierBalanceProvider(supplierId));
+    final balance = balanceAsync?.value;
 
     if (!payments.counts) {
+      // Which reason applies depends on the cutoff, so say nothing until the
+      // balance has loaded rather than flash the wrong one (#414). Without a
+      // balance to tell, say only that the order carries none.
+      if (balanceAsync != null && balanceAsync.isLoading && balance == null) {
+        return const SizedBox.shrink(key: Key('po_payments_not_counting'));
+      }
       return InfoBanner(
         key: const Key('po_payments_not_counting'),
-        message: balance != null && balance.cutoff == null
+        message: balance == null
+            ? l10n.supplierPaymentOrderNoBalance
+            : balance.cutoff == null
             ? l10n.supplierPaymentOrderNoCutoff
             : l10n.supplierPaymentOrderBeforeCutoff,
       );

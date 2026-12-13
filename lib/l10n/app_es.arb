@@ -4623,6 +4623,8 @@
   "@supplierPaymentOrderBalance": {"description": "spec 082: order section figure"},
   "supplierPaymentOrderBeforeCutoff": "Esta orden se confirmó antes del inicio de saldos; no lleva saldo en el sistema.",
   "@supplierPaymentOrderBeforeCutoff": {"description": "spec 082: order section, order does not count"},
+  "supplierPaymentOrderNoBalance": "Esta orden no lleva saldo en el sistema.",
+  "@supplierPaymentOrderNoBalance": {"description": "#414: an order whose payments do not count, when the supplier balance (and so the reason) is unknown"},
   "supplierPaymentOrderNoCutoff": "Aún no hay fecha de corte de saldos; esta orden no lleva saldo en el sistema.",
   "@supplierPaymentOrderNoCutoff": {"description": "spec 082: order section, no cutoff"},
   "supplierPaymentOrderRecord": "Registrar pago",
