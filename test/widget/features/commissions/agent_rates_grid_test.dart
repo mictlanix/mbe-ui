@@ -112,6 +112,19 @@ void main() {
     expect(find.text('0.20 %'), findsOneWidget);
   });
 
+  testWidgets('participation headers stay on one line, with a tooltip '
+      '(#405)', (tester) async {
+    await pump(tester);
+
+    final header = key('commission_rate_header_3');
+    expect(tester.widget<Text>(header).maxLines, 1);
+    expect(tester.widget<Text>(header).overflow, TextOverflow.ellipsis);
+    expect(
+      find.ancestor(of: header, matching: find.byTooltip('CAMPO')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('typing into an empty cell and Enter creates the rate', (
     tester,
   ) async {

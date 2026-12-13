@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -427,6 +429,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       else
         DataTableView<CommissionAgentTotal>(
           key: const Key('commission_agents_table'),
+          margin: EdgeInsets.zero,
           shrinkWrap: true,
           rows: rows,
           onRowTap: (r) => _go(_month, r.agentId),
@@ -505,6 +508,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       if (byLabel.isNotEmpty)
         DataTableView<CommissionTotal>(
           key: const Key('commission_labels_table'),
+          margin: EdgeInsets.zero,
           shrinkWrap: true,
           rows: byLabel,
           columns: [
@@ -537,6 +541,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       else
         DataTableView<CommissionLine>(
           key: const Key('commission_lines_table'),
+          margin: EdgeInsets.zero,
           shrinkWrap: true,
           rows: page.items,
           pagination: page,
@@ -565,7 +570,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
             ),
             DataTableColumn(
               label: l10n.commissionColumnLabel,
-              size: ColumnSize.S,
+              fixedWidth: _labelColumnWidth(),
               cellBuilder: (context, line) =>
                   _labelCell(line, assignable: assignable),
             ),
@@ -606,6 +611,21 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
           .watch(accessControlProvider)
           .can(SystemObject.commissionsBySalesPerson, AccessRight.update);
 
+  /// Wide enough for "Asignar…" on one line, button padding included, and
+  /// for "Sin etiqueta" (#405); longer label names take an ellipsis.
+  double _labelColumnWidth() {
+    final l10n = AppLocalizations.of(context)!;
+    final button = Theme.of(context).textButtonTheme.style;
+    final padding = button?.padding?.resolve({})?.horizontal ?? 0;
+    return math.max(
+      textColumnWidth(context, [l10n.commissionNoLabel]),
+      textColumnWidth(context, [
+            l10n.commissionAssignAction,
+          ], style: button?.textStyle?.resolve({})) +
+          padding,
+    );
+  }
+
   /// The line's label; an unlabelled line offers "Asignar…" as the row's one
   /// action when [assignable], else "Sin etiqueta".
   Widget _labelCell(CommissionLine line, {required bool assignable}) {
@@ -617,11 +637,22 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
         child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1),
       );
     }
-    if (!assignable) return Text(l10n.commissionNoLabel);
+    if (!assignable) {
+      return Text(
+        l10n.commissionNoLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
     return TextButton(
       key: Key('commission_assign_${line.salesOrderDetailId}'),
       onPressed: () => _assignLabel(line),
-      child: Text(l10n.commissionAssignAction),
+      child: Text(
+        l10n.commissionAssignAction,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 

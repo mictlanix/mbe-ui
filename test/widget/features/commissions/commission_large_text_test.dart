@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -78,6 +79,11 @@ void main() {
       movement: CommissionMovement.refund,
       commission: d('-5.00'),
     );
+    final unlabelled = aLine().copyWith(
+      salesOrderDetailId: 611,
+      labelId: null,
+      labelName: null,
+    );
     when(() => h.repo.listPeriods()).thenAnswer((_) async => []);
     when(() => h.repo.listAgents()).thenAnswer((_) async => [anAgent()]);
     when(
@@ -92,7 +98,7 @@ void main() {
           aTotal(commission: '100.00'),
           aTotal(labelId: null, labelName: null, lines: 1, commission: '20.00'),
         ],
-        lines: [aLine(), refund],
+        lines: [aLine(), refund, unlabelled],
       ),
     );
     await h.pump(
@@ -105,6 +111,18 @@ void main() {
     expectVisible(tester, key('commission_agent_total'), desktop);
     expectVisible(tester, find.text(r'$120.00'), desktop);
     expectVisible(tester, find.text(r'$50.00'), desktop);
+    // "Asignar…" fits its column on one line (#405).
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: key('commission_assign_611'),
+              matching: find.byType(Text),
+            ),
+          )
+          .didExceedMaxLines,
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 
