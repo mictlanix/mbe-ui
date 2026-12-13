@@ -8,6 +8,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/documents/domain/document_kind.dart';
 import 'package:mbe_ui/core/documents/domain/document_ref.dart';
@@ -872,8 +873,8 @@ class _StatusBanner extends ConsumerWidget {
         ? (theme.colorScheme.errorContainer, theme.colorScheme.onErrorContainer)
         : waiting || key == 'credit_note_form'
         ? (
-            theme.colorScheme.tertiaryContainer,
-            theme.colorScheme.onTertiaryContainer,
+            theme.semanticColors.warningContainer,
+            theme.semanticColors.onWarningContainer,
           )
         : (
             theme.colorScheme.primaryContainer,

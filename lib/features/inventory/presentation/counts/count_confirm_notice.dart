@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_count.dart';
@@ -49,7 +50,7 @@ class CountWarningsBand extends ConsumerWidget {
     final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
     // The warning tone, as 067's `ReceiptOverReceiptBand`.
-    final color = theme.colorScheme.onTertiaryContainer;
+    final color = theme.semanticColors.onWarningContainer;
     final style = TextStyle(color: color);
 
     Widget item(String text) => Padding(
@@ -59,7 +60,7 @@ class CountWarningsBand extends ConsumerWidget {
 
     return Material(
       key: const Key('count_confirm_warnings'),
-      color: theme.colorScheme.tertiaryContainer,
+      color: theme.semanticColors.warningContainer,
       borderRadius: theme.shapes.mdRadius,
       child: Padding(
         padding: EdgeInsetsDirectional.only(

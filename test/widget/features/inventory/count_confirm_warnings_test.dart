@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_count.dart';
@@ -103,13 +104,15 @@ void main() {
       CountWarningsBand(warnings: someCountWarnings(), onClose: () {}),
     );
 
-    final scheme = Theme.of(
+    final theme = Theme.of(
       tester.element(find.byKey(const Key('count_confirm_warnings'))),
-    ).colorScheme;
+    );
+    final scheme = theme.colorScheme;
     final band = tester.widget<Material>(
       find.byKey(const Key('count_confirm_warnings')),
     );
-    expect(band.color, scheme.tertiaryContainer);
+    // The semantic warning tone (#407).
+    expect(band.color, theme.semanticColors.warningContainer);
     expect(band.color, isNot(scheme.errorContainer));
     expect(find.byType(ErrorBanner), findsNothing);
     expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -52,10 +53,10 @@ class OrderWarningsBand extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
-    final color = theme.colorScheme.onTertiaryContainer;
+    final color = theme.semanticColors.onWarningContainer;
     return Material(
       key: const Key('order_warnings_band'),
-      color: theme.colorScheme.tertiaryContainer,
+      color: theme.semanticColors.warningContainer,
       borderRadius: theme.shapes.mdRadius,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),

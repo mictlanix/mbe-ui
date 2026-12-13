@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
@@ -43,10 +44,10 @@ class ReceiptOverReceiptBand extends ConsumerWidget {
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
-    final color = theme.colorScheme.onTertiaryContainer;
+    final color = theme.semanticColors.onWarningContainer;
     return Material(
       key: const Key('receipt_over_receipt_band'),
-      color: theme.colorScheme.tertiaryContainer,
+      color: theme.semanticColors.warningContainer,
       borderRadius: theme.shapes.mdRadius,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),
