@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
@@ -195,59 +196,64 @@ class _CustomerFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_customersPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
         // The old polarity juggling (spec 012 `/speckit-analyze` finding I3)
         // is gone: mbe-api#81 replaced `disabled` with the same `status`
         // enum every catalog now filters on.
-        Text(
-          l10n.statusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.statusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            EntityStatusFilterChips(
+              filterKey: 'customers_filter_status',
+              value: filter.status,
+              onChanged: (status) =>
+                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        EntityStatusFilterChips(
-          filterKey: 'customers_filter_status',
-          value: filter.status,
-          onChanged: (status) =>
-              goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
-        ),
-        const SizedBox(height: 12),
-        CatalogEntityPicker<PriceList>(
-          key: const Key('customers_filter_price_list'),
-          label: l10n.customersPriceListFilterLabel,
-          displayStringForOption: (p) => p.name,
-          optionsBuilder: (search) async {
-            final result = await priceListRepo.list(
-              search: search.isEmpty ? null : search,
-            );
-            return result.items;
-          },
-          onSelected: (p) => goTo(
-            query
-                .withFacet('priceList', '${p.priceListId}')
-                .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: CatalogEntityPicker<PriceList>(
+            key: const Key('customers_filter_price_list'),
+            label: l10n.customersPriceListFilterLabel,
+            displayStringForOption: (p) => p.name,
+            optionsBuilder: (search) async {
+              final result = await priceListRepo.list(
+                search: search.isEmpty ? null : search,
+              );
+              return result.items;
+            },
+            onSelected: (p) => goTo(
+              query
+                  .withFacet('priceList', '${p.priceListId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            initialDisplayText: priceListDisplayText,
           ),
-          initialDisplayText: priceListDisplayText,
         ),
-        const SizedBox(height: 12),
-        CatalogEntityPicker<EmployeeListItem>(
-          key: const Key('customers_filter_salesperson'),
-          label: l10n.customersSalespersonFilterLabel,
-          displayStringForOption: (e) => e.fullName,
-          optionsBuilder: (search) async {
-            final result = await employeeRepo.list(
-              search: search.isEmpty ? null : search,
-            );
-            return result.items;
-          },
-          onSelected: (e) => goTo(
-            query
-                .withFacet('salesperson', '${e.employeeId}')
-                .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: CatalogEntityPicker<EmployeeListItem>(
+            key: const Key('customers_filter_salesperson'),
+            label: l10n.customersSalespersonFilterLabel,
+            displayStringForOption: (e) => e.fullName,
+            optionsBuilder: (search) async {
+              final result = await employeeRepo.list(
+                search: search.isEmpty ? null : search,
+              );
+              return result.items;
+            },
+            onSelected: (e) => goTo(
+              query
+                  .withFacet('salesperson', '${e.employeeId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            initialDisplayText: salespersonDisplayText,
           ),
-          initialDisplayText: salespersonDisplayText,
         ),
       ],
     );

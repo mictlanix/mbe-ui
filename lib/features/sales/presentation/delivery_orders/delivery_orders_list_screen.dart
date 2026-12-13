@@ -22,6 +22,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -302,10 +303,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(facilityDisplayNameProvider(filter.facilityId!)).value;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         // Rebuilt when the value changes: a dropdown reads its initial value
         // only once.
@@ -387,19 +385,21 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
           ],
         ),
         if (canReadCustomers)
-          CatalogEntityPicker<CustomerListItem>(
-            key: const Key('delivery_orders_customer_filter'),
-            label: l10n.deliveryOrderFilterCustomer,
-            displayStringForOption: (c) => '${c.code} — ${c.name}',
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(customerRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search, limit: 10);
-              return result.items;
-            },
-            onSelected: (c) =>
-                goTo(query.withFacet('customer', '${c.customerId}')),
-            initialDisplayText: customerName ?? filter.customerId?.toString(),
+          WideFilterField(
+            child: CatalogEntityPicker<CustomerListItem>(
+              key: const Key('delivery_orders_customer_filter'),
+              label: l10n.deliveryOrderFilterCustomer,
+              displayStringForOption: (c) => '${c.code} — ${c.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(customerRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search, limit: 10);
+                return result.items;
+              },
+              onSelected: (c) =>
+                  goTo(query.withFacet('customer', '${c.customerId}')),
+              initialDisplayText: customerName ?? filter.customerId?.toString(),
+            ),
           ),
         _SalesOrderFilterField(
           initialValue: filter.salesOrderId?.toString(),
@@ -413,35 +413,37 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
           },
         ),
         if (canPickFacility)
-          Row(
-            spacing: spacing.sm,
-            children: [
-              Expanded(
-                child: CatalogEntityPicker<FacilityListItem>(
-                  key: const Key('delivery_orders_facility_filter'),
-                  label: l10n.deliveryOrderFilterFacility,
-                  displayStringForOption: (f) => f.name,
-                  optionsBuilder: (search) async {
-                    final result = await ref
-                        .read(facilityRepositoryProvider)
-                        .list(search: search.isEmpty ? null : search);
-                    return result.items;
-                  },
-                  onSelected: (f) =>
-                      goTo(query.withFacet('facility', '${f.facilityId}')),
-                  // Unset is the server's default, the caller's own facility.
-                  initialDisplayText: filter.facilityId == null
-                      ? l10n.deliveryOrderFilterMyFacility
-                      : (facilityName ?? '${filter.facilityId}'),
+          WideFilterField(
+            child: Row(
+              spacing: spacing.sm,
+              children: [
+                Expanded(
+                  child: CatalogEntityPicker<FacilityListItem>(
+                    key: const Key('delivery_orders_facility_filter'),
+                    label: l10n.deliveryOrderFilterFacility,
+                    displayStringForOption: (f) => f.name,
+                    optionsBuilder: (search) async {
+                      final result = await ref
+                          .read(facilityRepositoryProvider)
+                          .list(search: search.isEmpty ? null : search);
+                      return result.items;
+                    },
+                    onSelected: (f) =>
+                        goTo(query.withFacet('facility', '${f.facilityId}')),
+                    // Unset is the server's default, the caller's own facility.
+                    initialDisplayText: filter.facilityId == null
+                        ? l10n.deliveryOrderFilterMyFacility
+                        : (facilityName ?? '${filter.facilityId}'),
+                  ),
                 ),
-              ),
-              if (filter.facilityId != null)
-                TextButton(
-                  key: const Key('delivery_orders_facility_mine'),
-                  onPressed: () => goTo(query.withFacet('facility', null)),
-                  child: Text(l10n.deliveryOrderFilterMyFacility),
-                ),
-            ],
+                if (filter.facilityId != null)
+                  TextButton(
+                    key: const Key('delivery_orders_facility_mine'),
+                    onPressed: () => goTo(query.withFacet('facility', null)),
+                    child: Text(l10n.deliveryOrderFilterMyFacility),
+                  ),
+              ],
+            ),
           ),
       ],
     );

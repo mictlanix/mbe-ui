@@ -290,6 +290,14 @@ void main() {
     (w) => w is FilterChip && (w.label as Text).data!.startsWith(labelName),
   );
 
+  /// Taps a label chip, scrolling it into view first: the labels sit at the
+  /// bottom of the filter dialog, below the default test window (#406).
+  Future<void> tapChip(WidgetTester tester, String labelName) async {
+    await tester.ensureVisible(chipFinder(labelName));
+    await tester.pumpAndSettle();
+    await tester.tap(chipFinder(labelName));
+  }
+
   testWidgets('shows products with their status (FR-001, FR-002)', (
     tester,
   ) async {
@@ -670,12 +678,12 @@ void main() {
       );
       await openFilterSheet(tester);
 
-      await tester.tap(chipFinder('Clearance'));
+      await tapChip(tester, 'Clearance');
       await tester.pumpAndSettle();
       expect(find.text('SKU-001'), findsOneWidget);
       expect(find.text('SKU-002'), findsOneWidget);
 
-      await tester.tap(chipFinder('Seasonal'));
+      await tapChip(tester, 'Seasonal');
       await tester.pumpAndSettle();
 
       verify(
@@ -717,7 +725,7 @@ void main() {
       );
       await openFilterSheet(tester);
 
-      await tester.tap(chipFinder('Clearance'));
+      await tapChip(tester, 'Clearance');
       await tester.pumpAndSettle();
       expect(
         tester.widget<FilterChip>(chipFinder('Clearance')).selected,
@@ -770,7 +778,7 @@ void main() {
         );
         await openFilterSheet(tester);
 
-        await tester.tap(chipFinder('Trupper'));
+        await tapChip(tester, 'Trupper');
         await tester.pumpAndSettle();
 
         expect(chipInteractive(tester, 'Trupper'), isTrue); // selected
@@ -809,7 +817,7 @@ void main() {
         );
         await openFilterSheet(tester);
 
-        await tester.tap(chipFinder('Trupper'));
+        await tapChip(tester, 'Trupper');
         await tester.pumpAndSettle();
 
         expect(
@@ -898,13 +906,13 @@ void main() {
       );
       await openFilterSheet(tester);
 
-      await tester.tap(chipFinder('Trupper'));
+      await tapChip(tester, 'Trupper');
       await tester.pumpAndSettle();
-      await tester.tap(chipFinder('DeWalt'));
+      await tapChip(tester, 'DeWalt');
       await tester.pumpAndSettle();
       expect(chipInteractive(tester, 'Makita'), isFalse);
 
-      await tester.tap(chipFinder('DeWalt'));
+      await tapChip(tester, 'DeWalt');
       await tester.pumpAndSettle();
 
       expect(chipInteractive(tester, 'Makita'), isTrue);
@@ -935,7 +943,7 @@ void main() {
       );
       await openFilterSheet(tester);
 
-      await tester.tap(chipFinder('Trupper'));
+      await tapChip(tester, 'Trupper');
       await tester.pumpAndSettle();
       expect(chipInteractive(tester, 'Makita'), isFalse);
 

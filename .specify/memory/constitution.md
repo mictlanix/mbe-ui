@@ -1,7 +1,11 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.18.0
+Version change: 1.0.0 → 1.18.1
 Modified principles:
+  - VI — filter panel presentation [1.18.1, PATCH]. "The shared filter
+    drawer" becomes "the shared filter panel": a centred dialog from 600 px
+    up and a bottom sheet on phones, no longer a right-hand side sheet
+    (mbe-ui#406). The rule itself is unchanged.
   - II, IV, VI — app-wide re-scoping [1.18.0, MINOR]. Rules written for
     one case are restated by the criterion they protect (DESIGN.md §4.2.6):
     - II: no text, banner or action chosen from loaded data before that
@@ -568,8 +572,9 @@ multi-column forms.
   catalog MUST NOT ship search-less, even if pagination alone could make
   it "usable."
 - Those facet filters MUST be presented through the shared badged filters
-  icon button opening the shared filter drawer (`CatalogFilterBar` +
-  `showCatalogFilterSheet`). Facet controls — chips, popup menus, date-range
+  icon button opening the shared filter panel (`CatalogFilterBar` +
+  `showCatalogFilterSheet`: a centred dialog on medium and wider screens, a
+  bottom sheet on phones). Facet controls — chips, popup menus, date-range
   pickers — MUST NOT be placed inline in the filter row, which reserves that
   row for the search box and the screen's entity actions. Where a screen's
   endpoint genuinely has no free-text search, the shared filter row MUST
@@ -909,4 +914,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.18.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-12
+**Version**: 1.18.1 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13

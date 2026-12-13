@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
@@ -235,44 +236,48 @@ class _VehicleOperatorFiltersPanel extends ConsumerWidget {
               '${filter.driverId}'
         : '';
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.statusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.statusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            EntityStatusFilterChips(
+              filterKey: 'vehicle_operators_filter_status',
+              value: filter.status,
+              onChanged: (status) => context.go(
+                encodeStatusFacet(query, status)
+                    .copyWith(pageIndex: 0)
+                    .toUri(_vehicleOperatorsPath)
+                    .toString(),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        EntityStatusFilterChips(
-          filterKey: 'vehicle_operators_filter_status',
-          value: filter.status,
-          onChanged: (status) => context.go(
-            encodeStatusFacet(
-              query,
-              status,
-            ).copyWith(pageIndex: 0).toUri(_vehicleOperatorsPath).toString(),
+        WideFilterField(
+          child: CatalogEntityPicker<EmployeeListItem>(
+            key: const Key('vehicle_operators_filter_driver'),
+            label: l10n.vehicleOperatorsDriverFilter,
+            displayStringForOption: (e) => e.fullName,
+            optionsBuilder: (search) async {
+              final result = await employeeRepo.list(
+                search: search.isEmpty ? null : search,
+              );
+              return result.items;
+            },
+            onSelected: (e) => context.go(
+              query
+                  .withFacet('driver', '${e.employeeId}')
+                  .copyWith(pageIndex: 0)
+                  .toUri(_vehicleOperatorsPath)
+                  .toString(),
+            ),
+            initialDisplayText: driverDisplayText,
           ),
-        ),
-        const SizedBox(height: 12),
-        CatalogEntityPicker<EmployeeListItem>(
-          key: const Key('vehicle_operators_filter_driver'),
-          label: l10n.vehicleOperatorsDriverFilter,
-          displayStringForOption: (e) => e.fullName,
-          optionsBuilder: (search) async {
-            final result = await employeeRepo.list(
-              search: search.isEmpty ? null : search,
-            );
-            return result.items;
-          },
-          onSelected: (e) => context.go(
-            query
-                .withFacet('driver', '${e.employeeId}')
-                .copyWith(pageIndex: 0)
-                .toUri(_vehicleOperatorsPath)
-                .toString(),
-          ),
-          initialDisplayText: driverDisplayText,
         ),
       ],
     );

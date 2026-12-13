@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
@@ -223,10 +224,7 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
       updated.copyWith(pageIndex: 0).toUri(inventoryReceiptsPath).toString(),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,19 +260,22 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
           ],
         ),
         if (canReadWarehouses)
-          CatalogEntityPicker<Warehouse>(
-            key: const Key('inventory_receipts_warehouse_filter'),
-            label: l10n.inventoryReceiptFacetWarehouse,
-            displayStringForOption: (w) => w.name,
-            optionSubtitle: (w) => w.facilityName,
-            optionsBuilder: (search) => inventoryFilterWarehouseOptions(
-              ref.read(warehouseRepositoryProvider),
-              search,
+          WideFilterField(
+            child: CatalogEntityPicker<Warehouse>(
+              key: const Key('inventory_receipts_warehouse_filter'),
+              label: l10n.inventoryReceiptFacetWarehouse,
+              displayStringForOption: (w) => w.name,
+              optionSubtitle: (w) => w.facilityName,
+              optionsBuilder: (search) => inventoryFilterWarehouseOptions(
+                ref.read(warehouseRepositoryProvider),
+                search,
+              ),
+              onSelected: (w) =>
+                  goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+              initialDisplayText:
+                  warehouseName ??
+                  (warehouseId == null ? null : '#$warehouseId'),
             ),
-            onSelected: (w) =>
-                goTo(query.withFacet('warehouse', '${w.warehouseId}')),
-            initialDisplayText:
-                warehouseName ?? (warehouseId == null ? null : '#$warehouseId'),
           ),
       ],
     );

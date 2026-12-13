@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
@@ -302,7 +303,6 @@ class _CreditNotesFiltersPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = CreditNotesFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
 
     void goTo(ListQuery updated) => context.go(
       updated.copyWith(pageIndex: 0).toUri(creditNotesPath).toString(),
@@ -312,24 +312,23 @@ class _CreditNotesFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(customerDisplayNameProvider(filter.customerId!)).value;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        CatalogEntityPicker<CustomerListItem>(
-          key: const Key('credit_notes_customer_filter'),
-          label: l10n.creditNotesCustomerFilter,
-          displayStringForOption: (c) => '${c.code} — ${c.name}',
-          optionsBuilder: (search) async {
-            final result = await ref
-                .read(customerRepositoryProvider)
-                .list(search: search.isEmpty ? null : search, limit: 10);
-            return result.items;
-          },
-          onSelected: (c) =>
-              goTo(query.withFacet('customer', '${c.customerId}')),
-          initialDisplayText: customerName ?? filter.customerId?.toString(),
+        WideFilterField(
+          child: CatalogEntityPicker<CustomerListItem>(
+            key: const Key('credit_notes_customer_filter'),
+            label: l10n.creditNotesCustomerFilter,
+            displayStringForOption: (c) => '${c.code} — ${c.name}',
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(customerRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search, limit: 10);
+              return result.items;
+            },
+            onSelected: (c) =>
+                goTo(query.withFacet('customer', '${c.customerId}')),
+            initialDisplayText: customerName ?? filter.customerId?.toString(),
+          ),
         ),
         // A plain on/off, not a tri-state: the list is never narrowed to notes
         // *without* a balance.

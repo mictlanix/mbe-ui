@@ -712,7 +712,7 @@ naming the offending file and line.
 
 **List-screen structure** (specs/027-app-user-settings): a list screen is a
 filter row, a list, and pagination. Facet filters belong behind the shared
-badged filters button and its right-hand drawer (`CatalogFilterBar` +
+badged filters button and its panel (`CatalogFilterBar` +
 `showCatalogFilterSheet`) — not inline in the filter row as chips, menus or
 date pickers, which is what `pos_sales_list_screen.dart` had grown. A form
 does not belong stacked above a list: `cash_sessions_screen.dart` had an
@@ -720,6 +720,10 @@ open-shift form there, and it moves into a sheet launched from a toolbar
 action, with that action carrying the shift state the inline panel used to
 show. Where a screen's endpoint has no free-text search, the shared filter row
 omits the search control rather than each screen passing an empty placeholder.
+The panel is a centred dialog, at most 640 px wide, from 600 px up, with its
+fields in two columns (`FilterFieldGrid`, long-name pickers across both), and a
+bottom sheet on phones (mbe-ui#406). It was a 360 px right-hand side sheet,
+which wrapped a product picker's names onto five lines on a wide screen.
 
 **Alignment and symmetry** (specs/027-app-user-settings): within a row or
 card, vertical padding is symmetric — the space above the content equals the

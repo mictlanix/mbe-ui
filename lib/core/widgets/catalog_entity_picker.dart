@@ -171,7 +171,11 @@ class _CatalogEntityPickerState<T extends Object>
       },
       optionsViewBuilder:
           (widget.optionImageUrl == null && widget.optionSubtitle == null)
-          ? null
+          ? (context, onSelected, options) => _PlainOptionsView<T>(
+              options: options,
+              onSelected: onSelected,
+              displayStringForOption: widget.displayStringForOption,
+            )
           : (context, onSelected, options) => _RichOptionsView<T>(
               options: options,
               onSelected: onSelected,
@@ -179,6 +183,71 @@ class _CatalogEntityPickerState<T extends Object>
               optionImageUrl: widget.optionImageUrl,
               optionSubtitle: widget.optionSubtitle,
             ),
+    );
+  }
+}
+
+/// One suggestion's name on a single line: a long product name ends in an
+/// ellipsis rather than wrapping onto several lines, and a tooltip shows it
+/// whole (#406).
+Widget _oneLine(String text, {TextStyle? style}) => Tooltip(
+  message: text,
+  waitDuration: const Duration(milliseconds: 500),
+  child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+);
+
+/// The suggestion list without thumbnails or subtitles — Flutter's own
+/// default options view (`_AutocompleteOptions`), size, elevation and
+/// keyboard highlight included, with each name kept to one line.
+class _PlainOptionsView<T extends Object> extends StatelessWidget {
+  const _PlainOptionsView({
+    required this.options,
+    required this.onSelected,
+    required this.displayStringForOption,
+  });
+
+  final Iterable<T> options;
+  final AutocompleteOnSelected<T> onSelected;
+  final String Function(T) displayStringForOption;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = options.toList(growable: false);
+    final highlighted = AutocompleteHighlightedOption.of(context);
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      child: Material(
+        elevation: 4,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 200),
+          child: ListView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            itemCount: list.length,
+            itemBuilder: (context, index) {
+              final option = list[index];
+              final selected = index == highlighted;
+              if (selected) {
+                // Keep the highlighted option in view as the arrow keys
+                // move it, as the default view does.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (context.mounted) {
+                    Scrollable.ensureVisible(context, alignment: 0.5);
+                  }
+                });
+              }
+              return InkWell(
+                onTap: () => onSelected(option),
+                child: Container(
+                  color: selected ? Theme.of(context).focusColor : null,
+                  padding: const EdgeInsets.all(16),
+                  child: _oneLine(displayStringForOption(option)),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }
@@ -223,9 +292,11 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
                   photoUrl: optionImageUrl?.call(option),
                   size: 40,
                 ),
-                title: Text(displayStringForOption(option)),
+                title: _oneLine(displayStringForOption(option)),
                 subtitle: switch (optionSubtitle?.call(option)) {
-                  final subtitle? when subtitle.isNotEmpty => Text(subtitle),
+                  final subtitle? when subtitle.isNotEmpty => _oneLine(
+                    subtitle,
+                  ),
                   _ => null,
                 },
                 onTap: () => onSelected(option),

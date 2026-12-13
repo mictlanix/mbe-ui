@@ -21,6 +21,7 @@ import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
@@ -534,52 +535,54 @@ class _KardexFiltersPanel extends ConsumerWidget {
     void goTo(KardexSelection updated) =>
         _goTo(context, updated, pushed: pushed);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         if (canReadProducts)
-          CatalogEntityPicker<ProductListItem>(
-            key: const Key('kardex_product_filter'),
-            label: l10n.inventoryKardexFilterProduct,
-            // Suggestions as in the other product pickers: photo, name, and
-            // the code on a second line (#343). The chosen product still
-            // reads "{code} {name}", from [initialDisplayText].
-            displayStringForOption: (p) => p.name,
-            optionImageUrl: (p) => p.photo,
-            optionSubtitle: (p) => p.code,
-            // Stockable, active or not, so a discontinued product's history
-            // can still be read (research R12).
-            optionsBuilder: (search) async =>
-                (await ref
-                        .read(productRepositoryProvider)
-                        .list(
-                          search: search.isEmpty ? null : search,
-                          stockable: true,
-                          status: null,
-                          limit: 10,
-                        ))
-                    .items,
-            onSelected: (p) => goTo(s.copyWith(productId: () => p.productId)),
-            initialDisplayText: productId == null
-                ? null
-                : _productLabel(ref, productId),
+          WideFilterField(
+            child: CatalogEntityPicker<ProductListItem>(
+              key: const Key('kardex_product_filter'),
+              label: l10n.inventoryKardexFilterProduct,
+              // Suggestions as in the other product pickers: photo, name, and
+              // the code on a second line (#343). The chosen product still
+              // reads "{code} {name}", from [initialDisplayText].
+              displayStringForOption: (p) => p.name,
+              optionImageUrl: (p) => p.photo,
+              optionSubtitle: (p) => p.code,
+              // Stockable, active or not, so a discontinued product's history
+              // can still be read (research R12).
+              optionsBuilder: (search) async =>
+                  (await ref
+                          .read(productRepositoryProvider)
+                          .list(
+                            search: search.isEmpty ? null : search,
+                            stockable: true,
+                            status: null,
+                            limit: 10,
+                          ))
+                      .items,
+              onSelected: (p) => goTo(s.copyWith(productId: () => p.productId)),
+              initialDisplayText: productId == null
+                  ? null
+                  : _productLabel(ref, productId),
+            ),
           ),
         if (canReadWarehouses)
-          CatalogEntityPicker<Warehouse>(
-            key: const Key('kardex_warehouse_filter'),
-            label: l10n.inventoryKardexFilterWarehouse,
-            displayStringForOption: (w) => w.name,
-            optionSubtitle: (w) => w.facilityName,
-            optionsBuilder: (search) => inventoryFilterWarehouseOptions(
-              ref.read(warehouseRepositoryProvider),
-              search,
+          WideFilterField(
+            child: CatalogEntityPicker<Warehouse>(
+              key: const Key('kardex_warehouse_filter'),
+              label: l10n.inventoryKardexFilterWarehouse,
+              displayStringForOption: (w) => w.name,
+              optionSubtitle: (w) => w.facilityName,
+              optionsBuilder: (search) => inventoryFilterWarehouseOptions(
+                ref.read(warehouseRepositoryProvider),
+                search,
+              ),
+              onSelected: (w) =>
+                  goTo(s.copyWith(warehouseId: () => w.warehouseId)),
+              initialDisplayText:
+                  warehouseName ??
+                  (warehouseId == null ? null : '#$warehouseId'),
             ),
-            onSelected: (w) =>
-                goTo(s.copyWith(warehouseId: () => w.warehouseId)),
-            initialDisplayText:
-                warehouseName ?? (warehouseId == null ? null : '#$warehouseId'),
           ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

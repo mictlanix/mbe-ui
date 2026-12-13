@@ -20,6 +20,7 @@ import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -686,68 +687,69 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
       updated.copyWith(pageIndex: 0).toUri(toPurchasePath).toString(),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         if (canReadFacilities)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('to_purchase_filter_facility'),
-            label: l10n.toPurchaseFacetFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                goTo(query.withFacet('facility', '${f.facilityId}')),
-            initialDisplayText: facilityId == null
-                ? null
-                : (facilityName ?? '$facilityId'),
-          ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: spacing.sm,
-          children: [
-            Text(
-              l10n.toPurchaseFacetSupplier,
-              style: theme.textTheme.titleSmall,
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('to_purchase_filter_facility'),
+              label: l10n.toPurchaseFacetFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  goTo(query.withFacet('facility', '${f.facilityId}')),
+              initialDisplayText: facilityId == null
+                  ? null
+                  : (facilityName ?? '$facilityId'),
             ),
-            FilterChip(
-              key: const Key('to_purchase_filter_no_supplier'),
-              label: Text(l10n.toPurchaseNoSupplier),
-              selected: filter.noSupplier,
-              // Tapping it again clears the facet.
-              onSelected: (selected) => goTo(
-                query.withFacet(
-                  'supplier',
-                  selected ? toPurchaseNoSupplierFacet : null,
+          ),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing.sm,
+            children: [
+              Text(
+                l10n.toPurchaseFacetSupplier,
+                style: theme.textTheme.titleSmall,
+              ),
+              FilterChip(
+                key: const Key('to_purchase_filter_no_supplier'),
+                label: Text(l10n.toPurchaseNoSupplier),
+                selected: filter.noSupplier,
+                // Tapping it again clears the facet.
+                onSelected: (selected) => goTo(
+                  query.withFacet(
+                    'supplier',
+                    selected ? toPurchaseNoSupplierFacet : null,
+                  ),
                 ),
               ),
-            ),
-            if (canReadSuppliers)
-              CatalogEntityPicker<SupplierListItem>(
-                key: const Key('to_purchase_filter_supplier'),
-                label: l10n.toPurchaseFacetSupplier,
-                // As supplierDisplayNameProvider names it, for the initial
-                // text.
-                displayStringForOption: (s) => '${s.code} — ${s.name}',
-                optionsBuilder: (search) async {
-                  final result = await ref
-                      .read(supplierRepositoryProvider)
-                      .list(search: search.isEmpty ? null : search);
-                  return result.items;
-                },
-                onSelected: (s) =>
-                    goTo(query.withFacet('supplier', '${s.supplierId}')),
-                initialDisplayText:
-                    supplierName ??
-                    (supplierId == null ? null : '#$supplierId'),
-              ),
-          ],
+              if (canReadSuppliers)
+                CatalogEntityPicker<SupplierListItem>(
+                  key: const Key('to_purchase_filter_supplier'),
+                  label: l10n.toPurchaseFacetSupplier,
+                  // As supplierDisplayNameProvider names it, for the initial
+                  // text.
+                  displayStringForOption: (s) => '${s.code} — ${s.name}',
+                  optionsBuilder: (search) async {
+                    final result = await ref
+                        .read(supplierRepositoryProvider)
+                        .list(search: search.isEmpty ? null : search);
+                    return result.items;
+                  },
+                  onSelected: (s) =>
+                      goTo(query.withFacet('supplier', '${s.supplierId}')),
+                  initialDisplayText:
+                      supplierName ??
+                      (supplierId == null ? null : '#$supplierId'),
+                ),
+            ],
+          ),
         ),
       ],
     );

@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
@@ -224,58 +225,65 @@ class _SalesQuotesFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_quotesPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.salesQuotesStatusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
-          runSpacing: 8,
           children: [
-            ChoiceChip(
-              key: const Key('sales_quotes_filter_status_all'),
-              label: Text(l10n.posSalesStatusFilterAll),
-              selected: filter.status == null,
-              onSelected: (_) =>
-                  goTo(query.withFacet('status', null).copyWith(pageIndex: 0)),
+            Text(
+              l10n.salesQuotesStatusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-            for (final status in SaleStatus.values)
-              ChoiceChip(
-                key: Key('sales_quotes_filter_status_${status.name}'),
-                label: Text(salesQuoteStatusLabel(l10n, status)),
-                selected: filter.status == status,
-                onSelected: (_) => goTo(
-                  query.withFacet('status', status.name).copyWith(pageIndex: 0),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('sales_quotes_filter_status_all'),
+                  label: Text(l10n.posSalesStatusFilterAll),
+                  selected: filter.status == null,
+                  onSelected: (_) => goTo(
+                    query.withFacet('status', null).copyWith(pageIndex: 0),
+                  ),
                 ),
-              ),
+                for (final status in SaleStatus.values)
+                  ChoiceChip(
+                    key: Key('sales_quotes_filter_status_${status.name}'),
+                    label: Text(salesQuoteStatusLabel(l10n, status)),
+                    selected: filter.status == status,
+                    onSelected: (_) => goTo(
+                      query
+                          .withFacet('status', status.name)
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        CatalogEntityPicker<CustomerListItem>(
-          key: const Key('sales_quotes_filter_customer'),
-          label: l10n.salesQuotesCustomerFilterLabel,
-          displayStringForOption: (c) => '${c.code} — ${c.name}',
-          optionsBuilder: (search) async {
-            final result = await ref
-                .read(customerRepositoryProvider)
-                .list(search: search.isEmpty ? null : search, limit: 10);
-            return result.items;
-          },
-          onSelected: (c) => goTo(
-            query
-                .withFacet('customer', '${c.customerId}')
-                .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: CatalogEntityPicker<CustomerListItem>(
+            key: const Key('sales_quotes_filter_customer'),
+            label: l10n.salesQuotesCustomerFilterLabel,
+            displayStringForOption: (c) => '${c.code} — ${c.name}',
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(customerRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search, limit: 10);
+              return result.items;
+            },
+            onSelected: (c) => goTo(
+              query
+                  .withFacet('customer', '${c.customerId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            // No name-resolution provider for a bare id arriving via the URL
+            // (unlike `employeeDisplayNameProvider`/`facilityDisplayNameProvider`
+            // in the orders panel) — the id itself stands in until the picker
+            // is touched again.
+            initialDisplayText: filter.customer?.toString(),
           ),
-          // No name-resolution provider for a bare id arriving via the URL
-          // (unlike `employeeDisplayNameProvider`/`facilityDisplayNameProvider`
-          // in the orders panel) — the id itself stands in until the picker
-          // is touched again.
-          initialDisplayText: filter.customer?.toString(),
         ),
       ],
     );

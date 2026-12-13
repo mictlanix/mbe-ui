@@ -75,6 +75,28 @@ void main() {
     expect(find.byType(ProductPhoto), findsNothing);
   });
 
+  testWidgets('a long suggestion stays on one line, with an ellipsis and a '
+      'tooltip giving the whole name (#406)', (tester) async {
+    const long =
+        'ESMALTE ALQUIDALICO X-TRONG AMARILLO SOL 4LT EX-0777.40 '
+        'ESMALTE ALQUIDALICO X-TRONG AMARILLO SOL 4LT EX-0777.40';
+    await pumpPicker(
+      tester,
+      optionsBuilder: (query) async => const [_Item(1, long)],
+    );
+
+    await typeAndWaitForOptions(tester, 'esm');
+
+    final text = tester.widget<Text>(find.text(long));
+    expect(text.maxLines, 1);
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(
+      find.ancestor(of: find.text(long), matching: find.byType(Tooltip)),
+      findsOneWidget,
+    );
+    expect(tester.widget<Tooltip>(find.byType(Tooltip)).message, long);
+  });
+
   testWidgets('renders a ListTile with a thumbnail and subtitle when both '
       'optionImageUrl and optionSubtitle are provided', (tester) async {
     await pumpPicker(
