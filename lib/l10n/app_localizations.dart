@@ -5418,7 +5418,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashSessionCloseButtonLabel.
   ///
   /// In en, this message translates to:
-  /// **'Close session'**
+  /// **'Close drawer'**
   String get cashSessionCloseButtonLabel;
 
   /// Title of the open/close-shift sheet (spec 027 US5)
@@ -5438,6 +5438,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payments taken this shift'**
   String get cashSessionPaymentsByMethodLabel;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'No payments this shift.'**
+  String get cashSessionNoPaymentsMessage;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get cashSessionSummaryTitle;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Cash count'**
+  String get cashSessionCountTitle;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many pieces of each denomination there are.'**
+  String get cashSessionCountHint;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get cashSessionBillsHeader;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get cashSessionCoinsHeader;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Denomination'**
+  String get cashSessionDenominationHeader;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get cashSessionQuantityHeader;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get cashSessionSubtotalHeader;
+
+  /// #415: cash session detail redesign
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity of {denomination}'**
+  String cashSessionQuantityFieldLabel(String denomination);
 
   /// No description provided for @cashSessionStaleWarningMessage.
   ///
@@ -5562,7 +5622,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashSessionCloseSuccessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Session closed'**
+  /// **'Drawer closed'**
   String get cashSessionCloseSuccessTitle;
 
   /// No description provided for @cashSessionCloseSuccessMessage.
@@ -7108,7 +7168,7 @@ abstract class AppLocalizations {
   /// spec 047: banner action that opens the expired session's close screen
   ///
   /// In en, this message translates to:
-  /// **'Close session'**
+  /// **'Close drawer'**
   String get posSessionCloseAction;
 
   /// spec 047 FR-010: reason shown while Continue is blocked
