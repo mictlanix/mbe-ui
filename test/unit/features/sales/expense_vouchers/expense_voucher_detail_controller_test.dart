@@ -162,6 +162,28 @@ void main() {
     expect(container.read(provider).value?.voucherSession, isNull);
   });
 
+  test('put of a draft confirmed into the caller session takes that session '
+      'as its own (#421)', () async {
+    final closed = _session(
+      end: DateTime(2026, 11, 27, 20),
+    ).copyWith(cashSessionId: 60);
+    when(() => sessions.get(cashSessionId: 60)).thenAnswer((_) async => closed);
+    when(
+      () => vouchers.get(410),
+    ).thenAnswer((_) async => aVoucher(cashSessionId: 60));
+    await load();
+    clearInteractions(sessions);
+
+    container
+        .read(provider.notifier)
+        .put(aVoucher(state: ExpenseVoucherState.confirmed, cashSessionId: 77));
+
+    final session = container.read(provider).value?.voucherSession;
+    expect(session?.cashSessionId, 77);
+    expect(session?.cashDrawerName, 'Caja 1');
+    verifyNoMoreInteractions(sessions);
+  });
+
   test('refresh reloads the voucher and both sessions', () async {
     when(() => vouchers.get(410)).thenAnswer((_) async => aVoucher());
     await load();

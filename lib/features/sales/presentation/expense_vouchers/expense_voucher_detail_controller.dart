@@ -46,16 +46,20 @@ class ExpenseVoucherDetailController extends _$ExpenseVoucherDetailController {
 
   /// Shows [voucher], the server's answer to a write, and reloads nothing
   /// else. A voucher that moved to another session (confirm posts it to the
-  /// caller's current one) drops the held session, which is no longer its own.
+  /// caller's current one) takes that session, already held, as its own
+  /// (#421); a move anywhere else drops the held session.
   void put(ExpenseVoucher voucher) {
     final held = state.value;
+    final callerSession = held?.callerSession?.session;
     state = AsyncData(
       ExpenseVoucherDetail(
         voucher: voucher,
-        voucherSession:
-            held?.voucherSession?.cashSessionId == voucher.cashSessionId
-            ? held?.voucherSession
-            : null,
+        voucherSession: switch (voucher.cashSessionId) {
+          final id when held?.voucherSession?.cashSessionId == id =>
+            held?.voucherSession,
+          final id when callerSession?.cashSessionId == id => callerSession,
+          _ => null,
+        },
         callerSession: held?.callerSession,
       ),
     );
