@@ -9,6 +9,8 @@ import 'package:mbe_ui/features/inventory/domain/receipt_cost_warning.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/inventory_receipt_repository.dart';
 import 'package:mbe_ui/features/inventory/presentation/receipts/inventory_receipt_detail_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/receipts/inventory_receipts_list_controller.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_controller.dart';
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_orders_list_controller.dart';
 
 part 'inventory_receipt_actions.g.dart';
 
@@ -38,7 +40,8 @@ const _staleCodes = {
 /// when it went through, rather than throwing: the dialog that asked shows
 /// the refusal where the user is looking. On success the returned receipt is
 /// put into its detail provider (when one is alive) and the list is
-/// invalidated.
+/// invalidated, as are the linked purchase order's detail and the orders
+/// list.
 ///
 /// Keep-alive because a write outlives the dialog that started it.
 @Riverpod(keepAlive: true)
@@ -144,6 +147,11 @@ class InventoryReceiptActions extends _$InventoryReceiptActions {
     final detail = inventoryReceiptDetailControllerProvider(receipt.id);
     if (ref.exists(detail)) ref.read(detail.notifier).put(receipt);
     ref.invalidate(inventoryReceiptsListControllerProvider);
+    // A linked order shows its receipts and Received/Pending (mbe-api#355).
+    if (receipt.purchaseOrderId case final orderId?) {
+      ref.invalidate(purchaseOrderDetailControllerProvider(orderId));
+      ref.invalidate(purchaseOrdersListControllerProvider);
+    }
     return (error: null, receipt: receipt);
   }
 }

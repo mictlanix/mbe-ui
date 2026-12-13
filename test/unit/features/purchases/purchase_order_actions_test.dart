@@ -325,6 +325,30 @@ void main() {
           );
         });
       }
+
+      test('a stale refusal reloads the orders list and the requests '
+          '(#413)', () async {
+        final fetches = await watchList();
+        await watchRequestsAndReceipts();
+        when(c.call).thenAnswer(
+          (_) async => throw _refusal(
+            'document.not_editable',
+            api.ErrorCode.documentPeriodNotEditable,
+          ),
+        );
+
+        expect(await c.act(actions()), isNotNull);
+        await container.read(
+          purchaseOrdersListControllerProvider(
+            const PurchaseOrdersFilter(),
+          ).future,
+        );
+        await settle();
+
+        expect(fetches(), 1);
+        expect(_requestDetailBuilds, 2);
+        expect(_requestListBuilds, 2);
+      });
     });
   }
 
