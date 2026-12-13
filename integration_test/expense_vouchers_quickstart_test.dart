@@ -205,7 +205,11 @@ void main() {
 
     /// Every Text under [key], joined.
     String allTextUnder(String key) => find
-        .descendant(of: byKey(key), matching: find.byType(Text))
+        .descendant(
+          of: byKey(key),
+          matching: find.byType(Text),
+          matchRoot: true,
+        )
         .evaluate()
         .map((e) => (e.widget as Text).data ?? '')
         .join(' ');
@@ -216,6 +220,10 @@ void main() {
         matching: find.byType(EditableText),
       );
       await pumpUntil(field);
+      // A second enterText on a field that kept focus did not reach it on
+      // macOS (the amount stayed "0"); tapping re-attaches text input.
+      await tester.tap(field.first);
+      await pumpFor(const Duration(milliseconds: 200));
       await tester.enterText(field.first, text);
       await pumpFor(const Duration(milliseconds: 300));
     }
@@ -233,6 +241,12 @@ void main() {
       ),
     );
 
+    String fieldText(String key) => find
+        .descendant(of: byKey(key), matching: find.byType(EditableText))
+        .evaluate()
+        .map((e) => (e.widget as EditableText).controller.text)
+        .join('|');
+
     Future<void> pick(
       String key,
       String query,
@@ -241,8 +255,10 @@ void main() {
       await typeInto(key, query);
       final o = optionWhere(label);
       await pumpUntil(o, timeout: const Duration(seconds: 30));
-      await tester.tap(o.first);
-      await pumpFor(const Duration(milliseconds: 500));
+      // A tap on the option did not register on macOS; Enter selects the
+      // highlighted (first) option, which [query] narrows to [label]'s.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await pumpFor(const Duration(milliseconds: 600));
     }
 
     Future<void> login(String user, String pass) async {
@@ -444,6 +460,13 @@ void main() {
         await tapKey('expense_line_submit');
         expect(byKey('expense_line_dialog'), findsOneWidget);
         await typeInto('expense_line_amount', '350.00');
+        if (!enabled('expense_line_submit')) {
+          throw TestFailure(
+            'Agregar disabled with 350.00: expense '
+            '"${fieldText('expense_line_expense')}", amount '
+            '"${fieldText('expense_line_amount')}"',
+          );
+        }
         await tapKey('expense_line_submit');
         await pumpUntilGone(byKey('expense_line_dialog'));
         await pumpUntilTrue(
