@@ -1,7 +1,23 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.16.0
+Version change: 1.0.0 → 1.17.0
 Modified principles:
+  - VI. Desktop/Web-First, Compact-Ready Layout — adds a **document action
+    bar** rule [1.17.0, MINOR]. A record whose commands go beyond
+    Edit/Save/Delete (Confirm, Cancel, Void, Reject, Approve, Reverse,
+    Print) renders them through one shared document action bar. The bar
+    puts destructive actions (cancel, void, reject, reverse, delete) at
+    the leading edge in the error style, and their confirm dialogs mark
+    the primary action destructive. Every other action goes at the
+    trailing edge, flush with the end, primary last. Both groups wrap.
+    The destructive criterion also binds `RecordFormActions`' Delete,
+    promoting the earlier non-normative "warning-styled" example.
+    Requested by the product owner, 2026-12-12, after the spec 081
+    manual checks (mbe-ui#314, #416, #417). DESIGN.md §4.2.5 and §4.3
+    were updated first, per Governance. Templates: plan-template.md's
+    Constitution Check reads this file; spec-template.md and
+    tasks-template.md restate no action-area rule. Deferred: the shared
+    component and the migration of existing document screens (mbe-ui#417).
   - VI. Desktop/Web-First, Compact-Ready Layout — the data-table rule is
     materially expanded [1.16.0, MINOR]. Cells and headers hold one line
     and row heights and fixed widths grow with the text size; columns that
@@ -651,6 +667,27 @@ multi-column forms.
   actions. As with every other RBAC-gated action in this principle, an
   action the current user lacks the privilege for MUST be absent from this
   area, never shown disabled.
+- A record whose commands go beyond Edit, Save and Delete is a document
+  with a workflow. Examples are Confirm, Cancel, Void, Reject, Approve,
+  Reverse and Print on orders, vouchers, requests, deliveries, payments,
+  refunds and inventory documents. Such a record MUST render those commands
+  through one shared document action bar, not a per-screen row. The bar
+  holds two groups:
+  - **Destructive**: an action that cancels, voids, rejects, reverses or
+    deletes the record. It sits at the leading edge in the error style (an
+    outlined button with error foreground and border). Its confirm dialog
+    MUST mark its primary action destructive, so the commit button is
+    filled in the error colour.
+  - **Other**: every other action. These are grouped at the trailing edge,
+    sized to their content and flush with the end edge, with the primary
+    (filled) action last.
+
+  Both groups MUST wrap on narrow widths and MUST NOT overflow. As
+  elsewhere, an action the user lacks the privilege for is absent, never
+  disabled. The destructive criterion also applies to Delete in
+  `RecordFormActions` and to any destructive action outside this bar: what
+  makes an action destructive is what it does to the record, not which
+  screen it is on.
 
 **Rationale**: avoids four slightly-different implementations across
 sales/inventory/invoicing/accounting and keeps a future mobile tier viable
@@ -704,6 +741,25 @@ examples, but they read as the rule, so every entity that outgrew the
 panel needed an amendment of its own. The 15-field ceiling sits above the
 largest current panel form (Employees, about 13), so the amendment moves
 no entity by itself.
+The v1.17.0 document action bar rule (DESIGN.md §4.2.5) comes from the
+spec 081 manual checks (mbe-ui#314, 2026-12-12). `RecordFormActions` was
+built for catalog Edit/Save/Delete. The transactional documents of specs
+059–084 did not fit it, so each screen hand-rolled its own action row,
+copying whichever screen it was modelled on. That drift produced two
+defects:
+
+- On the expense voucher detail, the trailing group floated mid-screen
+  (mbe-ui#416).
+- Danger styling on cancel/void/reject was present on about half of the
+  document screens. Only two confirm dialogs marked their action
+  destructive (mbe-ui#417).
+
+The previous text named a "warning-styled" delete only as an example, so
+nothing required it. This rule makes the criterion normative, and it
+names one shared component for the same reason `RecordFormActions`
+exists: a placement or style rule only holds once it is implemented in
+one place. The rule binds new screens from this version on. The existing
+document screens are migrated under mbe-ui#417.
 
 ### VII. Online-Only, Server-Rendered Documents
 
@@ -770,4 +826,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.16.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-07
+**Version**: 1.17.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-12

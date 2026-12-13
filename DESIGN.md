@@ -521,6 +521,47 @@ losing their last word even at the normal size.
   scrolls. This reverses spec 007 FR-001 ("no column frozen"), which was
   written when tables never scrolled.
 
+### 4.2.5 Document action bar — destructive leading, primary trailing
+
+**Decision** (constitution §VI, amended 2026-12-12): a record that has
+workflow actions beyond Edit/Save/Delete renders them through one shared
+document action bar, not a per-screen row. Examples are Confirm, Cancel, Void,
+Reject, Approve, Reverse and Print, on transactional documents: orders,
+vouchers, requests, deliveries, payments, refunds and inventory documents.
+
+The bar has two groups:
+
+- **Leading:** actions that cancel, void, reject, reverse or delete the
+  record. They use the same error style as `RecordFormActions`' Delete: an
+  `OutlinedButton` with error foreground and border. Each one's confirm
+  dialog marks its primary action destructive
+  (`ResponsiveDialogAction(destructive: true)`), so the commit button is
+  filled in the error colour too.
+- **Trailing:** every other action, hugging the end edge with the primary
+  (filled) action last and 8 dp between buttons.
+
+Both groups wrap on narrow widths and never overflow. RBAC-gated actions are
+absent, not disabled, as everywhere else. Catalog records keep
+`RecordFormActions` (§4.2.2). The document bar is for records whose commands
+are state transitions, not edits.
+
+**Rationale**: `RecordFormActions` was built for the catalog's
+Edit/Save/Delete. When the transactional documents arrived (specs 059–084),
+their commands did not fit it. Each screen hand-rolled its own action row,
+copying whichever screen it was modelled on. The #314 manual checks
+(2026-12-12) found what that drift costs:
+
+- On the expense voucher detail, the trailing group floated mid-screen. It
+  sat in a loose `Flexible` holding half the row, and `WrapAlignment.end`
+  only aligned within that slot (mbe-ui#416).
+- A survey found danger styling on cancel/void/reject on only about half of
+  the document screens. Only two confirm dialogs marked their action
+  destructive (mbe-ui#417).
+
+The earlier rule mentioned a "warning-styled" delete only as an example, so
+nothing required it. This is the same lesson as §4.2.2: a placement or style
+rule only holds once it lives in one shared component.
+
 ### 4.3 Shared component library
 
 Build a small `core/widgets/` library early for things every module needs:
@@ -537,6 +578,13 @@ Takes the screen's RBAC-derived callbacks (`null` ⇒ that action is absent,
 never disabled) and its current `RecordFormMode` (`create`/`view`/`edit`),
 and renders the mode-appropriate subset in fixed order, right-aligned and
 content-sized rather than stretched across the form.
+
+**Document action bar** (§4.2.5, to be added under mbe-ui#417): the
+workflow-action counterpart of `RecordFormActions` for transactional
+documents. It takes leading destructive actions and trailing actions. It
+applies the error style and the destructive confirm dialog to the first
+group, and keeps the primary action last at the end edge in the second.
+Both groups wrap.
 
 **Responsive forms — use space, don't waste it**: multi-field create/edit/
 detail forms MUST NOT stretch single-column, full-width fields across a wide
