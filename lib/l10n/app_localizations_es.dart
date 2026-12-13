@@ -11109,6 +11109,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get purchaseRequestRejectedBefore => 'Rechazada antes';
+
+  @override
+  String get purchaseRequestQueueHintOpen =>
+      'Toca una solicitud para revisar sus partidas y aprobarla o rechazarla.';
+
+  @override
+  String get purchaseRequestQueueHintNoDetail =>
+      'Puedes aprobar desde aquí; abrir una solicitud requiere otro permiso.';
+
+  @override
   String get purchaseRequestLineColCode => 'Código';
 
   @override

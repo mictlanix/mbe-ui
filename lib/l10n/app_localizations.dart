@@ -18384,6 +18384,24 @@ abstract class AppLocalizations {
   /// **'Rejected before: {reason}'**
   String purchaseRequestRejectedTooltip(String reason);
 
+  /// #408: marker on a compact queue row and title of the detail banner for a request that was rejected before
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected before'**
+  String get purchaseRequestRejectedBefore;
+
+  /// #408: hint above the compact approval queue when rows open the detail
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a request to review its lines and approve or reject it.'**
+  String get purchaseRequestQueueHintOpen;
+
+  /// #408: hint above the compact approval queue for an approver who cannot open requests (until mbe-api#381)
+  ///
+  /// In en, this message translates to:
+  /// **'You can approve from here; opening a request needs another permission.'**
+  String get purchaseRequestQueueHintNoDetail;
+
   /// spec 079: lines table header
   ///
   /// In en, this message translates to:

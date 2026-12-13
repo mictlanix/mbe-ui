@@ -5,6 +5,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -256,6 +257,7 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
     lineCount: _request.lineCount,
     facilityName: _request.facilityName,
     warehouseName: _request.warehouseName,
+    lastRejectionReason: _request.lastRejection?.reason,
   );
 
   Future<void> _approve() async {
@@ -287,7 +289,10 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
   /// Cancelar · Rechazar · Aprobar on a submitted request. Each follows
   /// [PurchaseRequestAvailability] and is absent, never disabled, without
   /// its right.
-  List<Widget> _actionButtons(PurchaseRequestAvailability can) {
+  List<Widget> _actionButtons(
+    PurchaseRequestAvailability can, {
+    required bool decisions,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     return [
       // PurchaseRequest (86) delete on an own draft, submitted or approved
@@ -324,7 +329,7 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
         ),
       // PurchaseRequestApproval (96) update on a submitted request, in any
       // facility (FR-022).
-      if (can.canReject)
+      if (decisions && can.canReject)
         OutlinedButton(
           key: const Key('purchase_request_reject'),
           onPressed: _reject,
@@ -332,7 +337,7 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
         ),
       // PurchaseRequestApproval (96) update on a submitted request, in any
       // facility (FR-021).
-      if (can.canApprove)
+      if (decisions && can.canApprove)
         FilledButton(
           key: const Key('purchase_request_approve'),
           onPressed: _approve,
@@ -356,7 +361,11 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
           ? auth.user.settings?.facilityId
           : null,
     );
-    final buttons = _actionButtons(can);
+    // Compact (#408): Rechazar and Aprobar sit in a bar pinned to the
+    // bottom, and an earlier rejection is a banner at the top.
+    final compact = LayoutBreakpoints.isCompact(context);
+    final decisionBar = compact && (can.canReject || can.canApprove);
+    final buttons = _actionButtons(can, decisions: !decisionBar);
     // FR-013: never on a cancelled request. The last line write's coded
     // warning (mbe-api#361) comes first; the server only sends it on that
     // write, so the other lines are still computed from their figures.
@@ -371,13 +380,16 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
         ? null
         : _refusalOrder(actionError);
 
-    return SingleChildScrollView(
+    final body = SingleChildScrollView(
       padding: EdgeInsets.all(spacing.screenMargin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: spacing.sectionGap,
         children: [
-          _HeaderFacts(request: request),
+          if (compact)
+            if (request.lastRejection case final rejection?)
+              _RejectionBanner(rejection: rejection),
+          _HeaderFacts(request: request, showRejection: !compact),
           if (below.isNotEmpty) RequestMinimumBand(belowMinimum: below),
           _LinesSection(
             request: request,
@@ -420,15 +432,151 @@ class _RequestBodyState extends ConsumerState<_RequestBody> {
         ],
       ),
     );
+    if (!decisionBar) return body;
+    return Column(
+      children: [
+        Expanded(child: body),
+        _DecisionBar(
+          onReject: can.canReject ? _reject : null,
+          onApprove: can.canApprove ? _approve : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Compact (#408): "Rechazada antes", why, and who sent it back when, at the
+/// top of the detail, so the approver reads it before deciding.
+class _RejectionBanner extends ConsumerWidget {
+  const _RejectionBanner({required this.rejection});
+
+  final PurchaseRequestRejection rejection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final scheme = theme.colorScheme;
+    final fmt = ref.watch(formattersProvider);
+    final at = rejection.rejectedAt;
+    return Material(
+      key: const Key('purchase_request_rejection_banner'),
+      color: scheme.errorContainer,
+      borderRadius: theme.shapes.mdRadius,
+      child: Padding(
+        padding: EdgeInsets.all(spacing.md),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: scheme.onErrorContainer),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing.sm,
+            children: [
+              Icon(Icons.undo, color: scheme.onErrorContainer),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: spacing.xxs,
+                  children: [
+                    Text(
+                      l10n.purchaseRequestRejectedBefore,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.onErrorContainer,
+                      ),
+                    ),
+                    Text(
+                      rejection.reason,
+                      key: const Key('purchase_request_rejection_reason'),
+                    ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: InventoryEmployeeName(
+                            employeeId: rejection.rejectedById,
+                            name: rejection.rejectedByName,
+                          ),
+                        ),
+                        if (at != null) Text(' · ${fmt.display.dateTime(at)}'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact (#408): Rechazar at the leading edge in the error style, Aprobar
+/// filled at the trailing edge, pinned below the scrolling detail.
+class _DecisionBar extends StatelessWidget {
+  const _DecisionBar({required this.onReject, required this.onApprove});
+
+  final VoidCallback? onReject;
+  final VoidCallback? onApprove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final scheme = theme.colorScheme;
+    final reject = onReject;
+    final approve = onApprove;
+    return Material(
+      key: const Key('purchase_request_decision_bar'),
+      color: scheme.surfaceContainerLow,
+      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: spacing.screenMargin,
+            vertical: spacing.sm,
+          ),
+          child: Row(
+            children: [
+              // PurchaseRequestApproval (96) update on a submitted request,
+              // in any facility (FR-022).
+              if (reject != null)
+                OutlinedButton(
+                  key: const Key('purchase_request_reject'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: scheme.error,
+                    side: BorderSide(color: scheme.error),
+                  ),
+                  onPressed: reject,
+                  child: Text(l10n.purchaseRequestReject),
+                ),
+              const Spacer(),
+              // PurchaseRequestApproval (96) update on a submitted request,
+              // in any facility (FR-021).
+              if (approve != null)
+                FilledButton(
+                  key: const Key('purchase_request_approve'),
+                  onPressed: approve,
+                  child: Text(l10n.purchaseRequestApprove),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
 /// The header (FR-005, FR-009): Estado, Folio, Almacén and Sucursal on one
 /// strip, then the notes and who asked for it, when.
 class _HeaderFacts extends ConsumerWidget {
-  const _HeaderFacts({required this.request});
+  const _HeaderFacts({required this.request, required this.showRejection});
 
   final PurchaseRequest request;
+
+  /// The last-rejection fact; compact shows it as a banner instead (#408).
+  final bool showRejection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -534,7 +682,7 @@ class _HeaderFacts extends ConsumerWidget {
               ),
             // mbe-api#352: why it was last sent back, by whom and when; the
             // server drops it once the request is approved.
-            if (request.lastRejection case final rejection?)
+            if (request.lastRejection case final rejection? when showRejection)
               FormGridChild(
                 CompactField(
                   key: const Key('purchase_request_last_rejection'),

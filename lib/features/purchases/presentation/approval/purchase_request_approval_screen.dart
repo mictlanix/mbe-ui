@@ -45,6 +45,11 @@ const purchaseRequestApprovalPath = '/purchases/request-approval';
 /// Approving (the checkbox column, the row ✓ and "Aprobar seleccionadas")
 /// needs 96 update; opening a row needs PurchaseRequest (86) read.
 /// Rejecting happens on the detail (Clarification 1).
+///
+/// Compact (#408): a two-line list instead of the table, with no selection
+/// and no row ✓: a tap opens the detail, where the request is approved or
+/// rejected after seeing its lines. An approver without 86 can't open it,
+/// so their rows keep the ✓ until mbe-api#381 lets 96 read queued requests.
 class PurchaseRequestApprovalScreen extends ConsumerStatefulWidget {
   const PurchaseRequestApprovalScreen({super.key, required this.query});
 
@@ -78,6 +83,7 @@ class _PurchaseRequestApprovalScreenState
       lineCount: r.lineCount,
       facilityName: r.facilityName,
       warehouseName: r.warehouseName,
+      lastRejectionReason: r.lastRejection?.reason,
     ));
     if (!approved) return;
     messenger.showSnackBar(
@@ -205,8 +211,9 @@ class _PurchaseRequestApprovalScreenState
                 ),
               ),
             // The one disabled control: present because the user can act,
-            // disabled until something is selected (FR-023).
-            if (canDecide)
+            // disabled until something is selected (FR-023). Compact has no
+            // selection (#408).
+            if (canDecide && !compact)
               FilledButton.icon(
                 key: const Key('purchase_request_approve_selected'),
                 onPressed: selection.isEmpty || _approving
@@ -221,6 +228,14 @@ class _PurchaseRequestApprovalScreenState
               ),
           ],
         ),
+        if (compact && canDecide)
+          Text(
+            canOpen
+                ? l10n.purchaseRequestQueueHintOpen
+                : l10n.purchaseRequestQueueHintNoDetail,
+            key: const Key('purchase_request_queue_hint'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         Expanded(
           child: CatalogListStateView<PurchaseRequestSummary>(
             state: pageAsync,
@@ -231,142 +246,157 @@ class _PurchaseRequestApprovalScreenState
             retryLabel: l10n.retryButton,
             onRetry: () =>
                 ref.invalidate(approvalQueueControllerProvider(filter)),
-            onData: (page) => DataTableView<PurchaseRequestSummary>(
-              key: const Key('purchase_request_approval_table'),
-              columns: [
-                if (canDecide)
-                  _checkboxColumn(
-                    filter: filter,
-                    selection: selection,
-                    selectable: [
-                      for (final r in page.items)
-                        if (can(r).canApproveFromQueue) r.id,
-                    ],
-                  ),
-                DataTableColumn(
-                  label: l10n.purchaseRequestColFolio,
-                  fixedWidth: DocumentFolio.columnWidth,
-                  numeric: true,
-                  // A legacy submitted request has no folio: `#id`, never
-                  // "Borrador" (#410).
-                  cellBuilder: (context, r) => DocumentFolio(
-                    id: r.id,
-                    serial: r.serial,
-                    isDraft: r.status == PurchaseRequestStatus.draft,
-                    textKey: Key('purchase_request_folio_${r.id}'),
-                  ),
-                ),
-                DataTableColumn(
-                  label: l10n.purchaseRequestColFacility,
-                  size: ColumnSize.M,
-                  cellBuilder: (context, r) {
-                    final facilityId = r.facilityId;
-                    return facilityId == null
-                        ? const SizedBox.shrink()
-                        : InventoryFacilityName(
-                            facilityId: facilityId,
-                            name: r.facilityName,
+            onData: (page) => compact
+                ? _CompactQueue(
+                    page: page,
+                    onOpen: canOpen
+                        ? (r) => context.push('$purchaseRequestsPath/${r.id}')
+                        : null,
+                    // The fallback ✓ (#408): only for an approver who can't
+                    // open the request. Drop it once mbe-api#381 ships.
+                    onApprove: canDecide && !canOpen ? _approve : null,
+                    approvable: (r) => can(r).canApproveFromQueue,
+                    onPageChanged: (index) => context.go(
+                      widget.query
+                          .copyWith(pageIndex: index)
+                          .toUri(purchaseRequestApprovalPath)
+                          .toString(),
+                    ),
+                  )
+                : DataTableView<PurchaseRequestSummary>(
+                    key: const Key('purchase_request_approval_table'),
+                    columns: [
+                      if (canDecide)
+                        _checkboxColumn(
+                          filter: filter,
+                          selection: selection,
+                          selectable: [
+                            for (final r in page.items)
+                              if (can(r).canApproveFromQueue) r.id,
+                          ],
+                        ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColFolio,
+                        fixedWidth: DocumentFolio.columnWidth,
+                        numeric: true,
+                        // A legacy submitted request has no folio: `#id`, never
+                        // "Borrador" (#410).
+                        cellBuilder: (context, r) => DocumentFolio(
+                          id: r.id,
+                          serial: r.serial,
+                          isDraft: r.status == PurchaseRequestStatus.draft,
+                          textKey: Key('purchase_request_folio_${r.id}'),
+                        ),
+                      ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColFacility,
+                        size: ColumnSize.M,
+                        cellBuilder: (context, r) {
+                          final facilityId = r.facilityId;
+                          return facilityId == null
+                              ? const SizedBox.shrink()
+                              : InventoryFacilityName(
+                                  facilityId: facilityId,
+                                  name: r.facilityName,
+                                );
+                        },
+                      ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColWarehouse,
+                        size: ColumnSize.M,
+                        cellBuilder: (context, r) => InventoryWarehouseName(
+                          warehouseId: r.warehouseId,
+                          name: r.warehouseName,
+                        ),
+                      ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColCreator,
+                        size: ColumnSize.M,
+                        cellBuilder: (context, r) => InventoryEmployeeName(
+                          employeeId: r.creatorId,
+                          name: r.creatorName,
+                        ),
+                      ),
+                      DataTableColumn.timestamp(
+                        label: l10n.purchaseRequestColDate,
+                        size: ColumnSize.S,
+                        text: (r) => fmt.display.dateTime(r.date),
+                      ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColLines,
+                        size: ColumnSize.S,
+                        numeric: true,
+                        cellBuilder: (context, r) => Text(
+                          fmt.display.count(r.lineCount),
+                          key: Key('purchase_request_lines_${r.id}'),
+                        ),
+                      ),
+                      DataTableColumn(
+                        label: l10n.purchaseRequestColComment,
+                        size: ColumnSize.L,
+                        cellBuilder: (context, r) {
+                          final comment = r.comment ?? '';
+                          final rejection = r.lastRejection;
+                          return Row(
+                            spacing: spacing.xs,
+                            children: [
+                              // mbe-api#352: a resubmitted request shows why it
+                              // was sent back, so the approver sees what changed.
+                              if (rejection != null)
+                                Tooltip(
+                                  key: Key('purchase_request_rejected_${r.id}'),
+                                  message: l10n.purchaseRequestRejectedTooltip(
+                                    rejection.reason,
+                                  ),
+                                  child: const Icon(Icons.undo, size: 18),
+                                ),
+                              Expanded(
+                                child: Tooltip(
+                                  message: comment,
+                                  child: Text(
+                                    comment,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
                           );
-                  },
-                ),
-                if (!compact)
-                  DataTableColumn(
-                    label: l10n.purchaseRequestColWarehouse,
-                    size: ColumnSize.M,
-                    cellBuilder: (context, r) => InventoryWarehouseName(
-                      warehouseId: r.warehouseId,
-                      name: r.warehouseName,
+                        },
+                      ),
+                    ],
+                    rows: page.items,
+                    pagination: page,
+                    onPageChanged: (index) => context.go(
+                      widget.query
+                          .copyWith(pageIndex: index)
+                          .toUri(purchaseRequestApprovalPath)
+                          .toString(),
                     ),
+                    // PurchaseRequest (86) read opens the detail; push, so back
+                    // returns to the queue (FR-020). Without it rows don't respond
+                    // (Clarification 1).
+                    onRowTap: canOpen
+                        ? (r) => context.push('$purchaseRequestsPath/${r.id}')
+                        : null,
+                    // The row's one icon is ✓ "Aprobar" (96 update). There is no
+                    // row ✕: rejecting needs the detail.
+                    rowActionsBuilder: canDecide
+                        ? (context, r) => can(r).canApproveFromQueue
+                              ? buildCatalogRowActions(
+                                  editTooltip: l10n.editActionTooltip,
+                                  primaryAction: CatalogRowAction(
+                                    key: Key(
+                                      'purchase_request_approve_${r.id}',
+                                    ),
+                                    icon: Icons.check_circle_outline,
+                                    tooltip: l10n.purchaseRequestApprove,
+                                    onPressed: () => _approve(r),
+                                  ),
+                                )
+                              : const []
+                        : null,
                   ),
-                if (!compact)
-                  DataTableColumn(
-                    label: l10n.purchaseRequestColCreator,
-                    size: ColumnSize.M,
-                    cellBuilder: (context, r) => InventoryEmployeeName(
-                      employeeId: r.creatorId,
-                      name: r.creatorName,
-                    ),
-                  ),
-                if (!compact)
-                  DataTableColumn.timestamp(
-                    label: l10n.purchaseRequestColDate,
-                    size: ColumnSize.S,
-                    text: (r) => fmt.display.dateTime(r.date),
-                  ),
-                DataTableColumn(
-                  label: l10n.purchaseRequestColLines,
-                  size: ColumnSize.S,
-                  numeric: true,
-                  cellBuilder: (context, r) => Text(
-                    fmt.display.count(r.lineCount),
-                    key: Key('purchase_request_lines_${r.id}'),
-                  ),
-                ),
-                if (!compact)
-                  DataTableColumn(
-                    label: l10n.purchaseRequestColComment,
-                    size: ColumnSize.L,
-                    cellBuilder: (context, r) {
-                      final comment = r.comment ?? '';
-                      final rejection = r.lastRejection;
-                      return Row(
-                        spacing: spacing.xs,
-                        children: [
-                          // mbe-api#352: a resubmitted request shows why it
-                          // was sent back, so the approver sees what changed.
-                          if (rejection != null)
-                            Tooltip(
-                              key: Key('purchase_request_rejected_${r.id}'),
-                              message: l10n.purchaseRequestRejectedTooltip(
-                                rejection.reason,
-                              ),
-                              child: const Icon(Icons.undo, size: 18),
-                            ),
-                          Expanded(
-                            child: Tooltip(
-                              message: comment,
-                              child: Text(
-                                comment,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-              ],
-              rows: page.items,
-              pagination: page,
-              onPageChanged: (index) => context.go(
-                widget.query
-                    .copyWith(pageIndex: index)
-                    .toUri(purchaseRequestApprovalPath)
-                    .toString(),
-              ),
-              // PurchaseRequest (86) read opens the detail; push, so back
-              // returns to the queue (FR-020). Without it rows don't respond
-              // (Clarification 1).
-              onRowTap: canOpen
-                  ? (r) => context.push('$purchaseRequestsPath/${r.id}')
-                  : null,
-              // The row's one icon is ✓ "Aprobar" (96 update). There is no
-              // row ✕: rejecting needs the detail.
-              rowActionsBuilder: canDecide
-                  ? (context, r) => can(r).canApproveFromQueue
-                        ? buildCatalogRowActions(
-                            editTooltip: l10n.editActionTooltip,
-                            primaryAction: CatalogRowAction(
-                              key: Key('purchase_request_approve_${r.id}'),
-                              icon: Icons.check_circle_outline,
-                              tooltip: l10n.purchaseRequestApprove,
-                              onPressed: () => _approve(r),
-                            ),
-                          )
-                        : const []
-                  : null,
-            ),
           ),
         ),
       ],
@@ -402,6 +432,197 @@ class _PurchaseRequestApprovalScreenState
               onChanged: (_) => notifier.toggle(r.id),
             )
           : const SizedBox.shrink(),
+    );
+  }
+}
+
+/// The compact queue (#408): one two-line row per request. Line 1 is the
+/// folio (`#id` for a legacy request, #410), the warehouse and the date;
+/// line 2 the "Rechazada antes" marker when it was sent back before, then
+/// who asked and how many lines. A row opens the detail ([onOpen]); without
+/// that, an approvable row keeps a ✓ ([onApprove]).
+class _CompactQueue extends ConsumerWidget {
+  const _CompactQueue({
+    required this.page,
+    required this.onOpen,
+    required this.onApprove,
+    required this.approvable,
+    required this.onPageChanged,
+  });
+
+  final PurchaseRequestPage page;
+  final ValueChanged<PurchaseRequestSummary>? onOpen;
+  final ValueChanged<PurchaseRequestSummary>? onApprove;
+  final bool Function(PurchaseRequestSummary r) approvable;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final scheme = theme.colorScheme;
+    final fmt = ref.watch(formattersProvider);
+    final muted = TextStyle(color: scheme.onSurfaceVariant);
+    final pages = (page.total - 1) ~/ page.pageSize + 1;
+
+    Widget row(PurchaseRequestSummary r) {
+      final open = onOpen;
+      final approve = onApprove;
+      final rejection = r.lastRejection;
+      return InkWell(
+        key: Key('purchase_request_queue_row_${r.id}'),
+        onTap: open == null ? null : () => open(r),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            spacing.md,
+            spacing.sm,
+            spacing.xs,
+            spacing.sm,
+          ),
+          child: Row(
+            spacing: spacing.sm,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: spacing.xxs,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      spacing: spacing.sm,
+                      children: [
+                        DocumentFolio(
+                          id: r.id,
+                          serial: r.serial,
+                          isDraft: r.status == PurchaseRequestStatus.draft,
+                          textKey: Key('purchase_request_folio_${r.id}'),
+                        ),
+                        Expanded(
+                          child: DefaultTextStyle.merge(
+                            style: muted,
+                            child: InventoryWarehouseName(
+                              warehouseId: r.warehouseId,
+                              name: r.warehouseName,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          fmt.display.date(r.date),
+                          style: theme.textTheme.bodySmall?.merge(muted),
+                        ),
+                      ],
+                    ),
+                    DefaultTextStyle.merge(
+                      style: theme.textTheme.bodySmall?.merge(muted),
+                      child: Row(
+                        spacing: spacing.sm,
+                        children: [
+                          if (rejection != null)
+                            _RejectedBeforeChip(
+                              key: Key('purchase_request_rejected_${r.id}'),
+                            ),
+                          Flexible(
+                            child: InventoryEmployeeName(
+                              employeeId: r.creatorId,
+                              name: r.creatorName,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              '· ${l10n.toPurchaseLineCount(r.lineCount)}',
+                              key: Key('purchase_request_lines_${r.id}'),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (open != null)
+                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant)
+              else if (approve != null && approvable(r))
+                IconButton.outlined(
+                  key: Key('purchase_request_approve_${r.id}'),
+                  tooltip: l10n.purchaseRequestApprove,
+                  icon: const Icon(Icons.check),
+                  onPressed: () => approve(r),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      key: const Key('purchase_request_approval_list'),
+      children: [
+        const Divider(height: 1),
+        for (final r in page.items) ...[row(r), const Divider(height: 1)],
+        if (pages > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                key: const Key('purchase_request_queue_previous'),
+                icon: const Icon(Icons.chevron_left),
+                onPressed: page.pageIndex == 0
+                    ? null
+                    : () => onPageChanged(page.pageIndex - 1),
+              ),
+              Text('${page.pageIndex + 1} / $pages'),
+              IconButton(
+                key: const Key('purchase_request_queue_next'),
+                icon: const Icon(Icons.chevron_right),
+                onPressed: page.pageIndex + 1 >= pages
+                    ? null
+                    : () => onPageChanged(page.pageIndex + 1),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// "↶ Rechazada antes": a request that was sent back before (mbe-api#352).
+class _RejectedBeforeChip extends StatelessWidget {
+  const _RejectedBeforeChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final spacing = theme.spacing;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.errorContainer,
+        borderRadius: theme.shapes.smRadius,
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: spacing.xs,
+          vertical: spacing.xxs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: spacing.xxs,
+          children: [
+            Icon(Icons.undo, size: 14, color: scheme.onErrorContainer),
+            Text(
+              AppLocalizations.of(context)!.purchaseRequestRejectedBefore,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onErrorContainer,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
