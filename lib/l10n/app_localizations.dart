@@ -18882,6 +18882,42 @@ abstract class AppLocalizations {
   /// **'est. {total}'**
   String toPurchaseEstimate(String total);
 
+  /// #412: a group's line count while a search hides some of its lines
+  ///
+  /// In en, this message translates to:
+  /// **'{shown, plural, =1{1 of {total} lines matches} other{{shown} of {total} lines match}}'**
+  String toPurchaseLineCountMatching(int shown, int total);
+
+  /// #412: second header line, the whole group's figures while a search is active
+  ///
+  /// In en, this message translates to:
+  /// **'Whole group: {total, plural, =1{1 line} other{{total} lines}} · est. {amount}'**
+  String toPurchaseWholeGroup(int total, String amount);
+
+  /// #412: prompt before Create order takes lines the search hides
+  ///
+  /// In en, this message translates to:
+  /// **'Create the order with the whole group?'**
+  String get toPurchaseWholeGroupTitle;
+
+  /// #412: prompt body
+  ///
+  /// In en, this message translates to:
+  /// **'The search shows {shown, plural, =1{1 line} other{{shown} lines}} of this group (est. {shownAmount}). The order will include all {total} pending lines (est. {totalAmount}), including the {hidden, plural, =1{1 line} other{{hidden} lines}} the search hides.'**
+  String toPurchaseWholeGroupBody(
+    int shown,
+    String shownAmount,
+    int total,
+    String totalAmount,
+    int hidden,
+  );
+
+  /// #412: prompt's confirm button; total is at least 2
+  ///
+  /// In en, this message translates to:
+  /// **'Create order with {total} lines'**
+  String toPurchaseWholeGroupSubmit(int total);
+
   /// spec 080: Por comprar: toolbar action over the selected group
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -455,6 +456,135 @@ void main() {
     });
   });
 
+  testWidgets('group cards sit flush with the search row, 8 px apart (#411)', (
+    tester,
+  ) async {
+    serve([norte, centro]);
+    await pumpScreen(tester);
+
+    expect(
+      tester.widget<Card>(key('to_purchase_group_12_2')).margin,
+      const EdgeInsets.only(bottom: 8),
+    );
+  });
+
+  group('a search that hides some of a group\'s lines (#412)', () {
+    // The search shows 1 of the group's 3 lines; the whole group is what
+    // Crear orden takes.
+    final shown = aToPurchaseGroup();
+    final whole = aToPurchaseGroup(
+      lines: [
+        aToPurchaseLine(),
+        aToPurchaseLine(requestLineId: 901),
+        aToPurchaseLine(requestLineId: 902),
+      ],
+    ).copyWith(estimatedTotal: Decimal.parse('5000.00'));
+
+    void serveSearch() =>
+        when(
+          () => h.orders.toPurchase(
+            facilityId: any(named: 'facilityId'),
+            supplierId: any(named: 'supplierId'),
+            noSupplier: any(named: 'noSupplier'),
+            search: any(named: 'search'),
+            skip: any(named: 'skip'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer((i) async {
+          final search = i.namedArguments[#search] as String?;
+          final group = search == null || search.isEmpty ? whole : shown;
+          return ToPurchasePage(
+            items: [group],
+            total: 1,
+            pageIndex: 0,
+            pageSize: 20,
+          );
+        });
+
+    testWidgets('the header shows the matching and the whole figures', (
+      tester,
+    ) async {
+      serveSearch();
+      await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
+
+      expect(
+        tester.widget<Text>(key('to_purchase_group_count_12_2')).data,
+        l10n.toPurchaseLineCountMatching(1, 3),
+      );
+      expect(
+        tester.widget<Text>(key('to_purchase_group_whole_12_2')).data,
+        l10n.toPurchaseWholeGroup(3, r'$5,000.00'),
+      );
+    });
+
+    testWidgets('Crear orden asks first; cancelling creates nothing', (
+      tester,
+    ) async {
+      serveSearch();
+      await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
+
+      await tester.tap(createButton());
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(key('to_purchase_whole_group_body')).data,
+        l10n.toPurchaseWholeGroupBody(1, r'$1,000.00', 3, r'$5,000.00', 2),
+      );
+      expect(find.text(l10n.toPurchaseWholeGroupSubmit(3)), findsOneWidget);
+
+      await tester.tap(find.text(l10n.cancelButton));
+      await tester.pumpAndSettle();
+
+      verifyNever(
+        () => h.orders.createFromGroup(
+          supplierId: any(named: 'supplierId'),
+          facilityId: any(named: 'facilityId'),
+        ),
+      );
+      expect(createEnabled(tester), isTrue);
+    });
+
+    testWidgets('confirming creates the order with the whole group', (
+      tester,
+    ) async {
+      serveSearch();
+      when(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
+      ).thenAnswer((_) async => anOrder(id: 402));
+      h.stubOrder(anOrder(id: 402));
+      await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
+
+      await tester.tap(createButton());
+      await tester.pumpAndSettle();
+      await tester.tap(key('to_purchase_whole_group_submit'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
+      ).called(1);
+    });
+
+    testWidgets('no prompt when the search hides none of the lines', (
+      tester,
+    ) async {
+      serve([norte]);
+      when(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
+      ).thenAnswer((_) async => anOrder(id: 402));
+      h.stubOrder(anOrder(id: 402));
+      await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
+
+      expect(key('to_purchase_group_whole_12_2'), findsNothing);
+      await tester.tap(createButton());
+      await tester.pumpAndSettle();
+
+      expect(key('to_purchase_whole_group_dialog'), findsNothing);
+      verify(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
+      ).called(1);
+    });
+  });
+
   group('search and the supplier facet (mbe-api#354)', () {
     testWidgets('the search from the URL is sent and kept in the box', (
       tester,
@@ -462,7 +592,9 @@ void main() {
       serve([norte]);
       await pumpScreen(tester, location: '$toPurchasePath?search=tornillo');
 
-      expect(calls.single[#search], 'tornillo');
+      // The page with the search, then each group whole, without it (#412).
+      expect(calls.first[#search], 'tornillo');
+      expect(calls.skip(1).map((c) => c[#search]), everyElement(isNull));
       expect(find.text('tornillo'), findsOneWidget);
     });
 
@@ -480,8 +612,8 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
 
-      expect(calls.last[#search], 'A-100');
-      expect(calls.last[#skip], 0);
+      final searched = calls.lastWhere((c) => c[#search] == 'A-100');
+      expect(searched[#skip], 0);
     });
 
     testWidgets('supplier=none sends "Sin proveedor"', (tester) async {

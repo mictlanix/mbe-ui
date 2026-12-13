@@ -124,17 +124,20 @@ class ResponsiveDialog extends StatelessWidget {
           SizedBox(height: spacing.md),
           Flexible(child: SingleChildScrollView(child: body)),
           SizedBox(height: spacing.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          // One row while both fit; stacked, primary last, when a long label
+          // or a large text size doesn't (constitution §VI: never overflow).
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            overflowAlignment: OverflowBarAlignment.end,
+            spacing: spacing.xs,
+            overflowSpacing: spacing.xs,
             children: [
-              if (secondary != null) ...[
+              if (secondary != null)
                 TextButton(
                   key: secondary.key,
                   onPressed: dismissible ? secondary.onPressed : null,
                   child: Text(secondary.label),
                 ),
-                SizedBox(width: spacing.xs),
-              ],
               _primaryButton(context),
             ],
           ),
