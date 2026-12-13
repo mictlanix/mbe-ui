@@ -562,6 +562,66 @@ The earlier rule mentioned a "warning-styled" delete only as an example, so
 nothing required it. This is the same lesson as §4.2.2: a placement or style
 rule only holds once it lives in one shared component.
 
+### 4.2.6 Rules scoped by criterion, not by record kind
+
+**Decision** (constitution v1.18.0, 2026-12-12): several §4.2 rules were
+written while the app was a set of catalogs. Each was scoped to the case in
+front of it: "catalog records", "data tables", "multi-field forms", "list
+screens", "create/update/delete". The transactional documents of specs
+059–084 then fell outside the wording while still having the problem each
+rule addresses. Each rule is now scoped by the criterion it protects:
+
+1. **Two kinds of record.** A *form record* (a catalog entity) is edited by
+   switching its surface from View to Edit. A *document* (order, voucher,
+   request, delivery, payment, refund, inventory document) is editable or
+   not according to its workflow state and the user's rights, and changes
+   state through workflow actions (§4.2.5). The §4.2.1 row rules (Edit icon,
+   read-only row click, View label, Edit toggle) bind form records. A
+   document row opens the document as it stands, with editing controls
+   only where state and rights allow. One criterion binds both: a row click
+   never commits a change.
+2. **Rights vs. preconditions.** Every action that changes server state is
+   gated by rights, including workflow transitions (Confirm, Void, Approve,
+   Stamp), not only create/update/delete. A missing right makes the action
+   absent. An unmet precondition the user can resolve (no lines yet, total
+   is zero, no open session) disables it, with a tooltip naming the reason.
+3. **Truncation anywhere.** §4.2.4's fallback and never-truncate criteria
+   bind any text the app shortens: fact strips, cards, chips, record
+   headers, dialog summaries. They are not limited to table cells.
+4. **One content column per screen.** Every section of a screen shares one
+   max width and one leading edge: header grid, tables, sub-panels, totals
+   and action bar. A section must not be width-capped while its sibling
+   spans edge to edge.
+5. **Unbounded means paged, wherever it renders.** Pagination, and search
+   where the endpoint supports it, bind any list of an unbounded dataset: a
+   detail screen's sub-section or tab, a panel, a dialog, a picker. They are
+   not limited to list routes.
+6. **No screen app-bar actions.** §4.2.2's empty `AppBar.actions` binds every
+   screen, not only record detail screens. The Users-delete exception is
+   kept.
+7. **Destructive means confirmed.** Every destructive action asks for
+   confirmation before it runs, wherever it appears (removing a draft line
+   included). Void, reject and reverse also ask for a reason when the server
+   records one.
+8. **No decision before the data.** Text, a banner or an action chosen from
+   loaded data waits for that data. It shows the region's loading state
+   meanwhile, and an error resolves to the shared error display, never to a
+   default branch.
+
+**Rationale**: the spec 081 manual checks (mbe-ui#314, 2026-12-12) turned up
+three issues that a correctly scoped rule would have prevented:
+
+- **#416, #417:** document action rows (item 1 and §4.2.5).
+- **#415:** the cash session close section outside the header's content
+  column (item 4).
+- **#414:** the purchase order payments banner, which showed the "before
+  cutoff" message while the supplier balance was still loading (item 8).
+
+Items 3, 5 and 6 were already followed in most places by convention. Item 2
+writes down a practice the voucher and purchase order screens already use.
+The pattern repeats §4.2.3's v1.14.0 lesson: a rule stated through its
+current examples reads as if the examples were the rule.
+
 ### 4.3 Shared component library
 
 Build a small `core/widgets/` library early for things every module needs:
