@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_sheet.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -227,39 +228,43 @@ class _PaymentMethodOptionFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_paymentMethodOptionsPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        CatalogEntityPicker<FacilityListItem>(
-          key: const Key('payment_method_options_filter_facility'),
-          label: l10n.facilityFieldLabel,
-          displayStringForOption: (f) => f.name,
-          optionsBuilder: (searchQuery) async {
-            final result = await facilityRepo.list(
-              search: searchQuery.isEmpty ? null : searchQuery,
-            );
-            return result.items;
-          },
-          onSelected: (f) => goTo(
-            query
-                .withFacet('facility', '${f.facilityId}')
-                .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: CatalogEntityPicker<FacilityListItem>(
+            key: const Key('payment_method_options_filter_facility'),
+            label: l10n.facilityFieldLabel,
+            displayStringForOption: (f) => f.name,
+            optionsBuilder: (searchQuery) async {
+              final result = await facilityRepo.list(
+                search: searchQuery.isEmpty ? null : searchQuery,
+              );
+              return result.items;
+            },
+            onSelected: (f) => goTo(
+              query
+                  .withFacet('facility', '${f.facilityId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            initialDisplayText:
+                resolvedFacilityName ?? filter.facilityId?.toString(),
           ),
-          initialDisplayText:
-              resolvedFacilityName ?? filter.facilityId?.toString(),
         ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.statusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        EntityStatusFilterChips(
-          filterKey: 'payment_method_options_filter_status',
-          value: filter.status,
-          onChanged: (status) =>
-              goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.statusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            EntityStatusFilterChips(
+              filterKey: 'payment_method_options_filter_status',
+              value: filter.status,
+              onChanged: (status) =>
+                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+            ),
+          ],
         ),
       ],
     );

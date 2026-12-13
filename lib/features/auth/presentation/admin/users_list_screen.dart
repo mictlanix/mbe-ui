@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/auth/data/user_profile_repository_impl.dart';
 import 'package:mbe_ui/features/auth/domain/entities/user_profile.dart';
@@ -189,28 +190,35 @@ class _UserFiltersPanel extends ConsumerWidget {
     // (contracts/user-profile-screens.md §4).
     final isAdministrator = ref.watch(accessControlProvider).isAdministrator;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.statusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        EntityStatusFilterChips(
-          filterKey: 'users_filter_status',
-          value: filter.status,
-          onChanged: (status) => context.go(
-            encodeStatusFacet(
-              query,
-              status,
-            ).copyWith(pageIndex: 0).toUri(_usersPath).toString(),
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.statusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            EntityStatusFilterChips(
+              filterKey: 'users_filter_status',
+              value: filter.status,
+              onChanged: (status) => context.go(
+                encodeStatusFacet(
+                  query,
+                  status,
+                ).copyWith(pageIndex: 0).toUri(_usersPath).toString(),
+              ),
+            ),
+          ],
         ),
         if (isAdministrator) ...[
-          const SizedBox(height: 16),
-          _ProfileFilterField(query: query, profileId: filter.profileId),
+          WideFilterField(
+            child: _ProfileFilterField(
+              query: query,
+              profileId: filter.profileId,
+            ),
+          ),
         ],
       ],
     );

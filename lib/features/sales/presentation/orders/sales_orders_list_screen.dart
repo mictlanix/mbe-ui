@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -304,122 +305,139 @@ class _SalesOrdersFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_ordersPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.dateRangeFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        DateRangeFilterChip(
-          from: filter.from,
-          to: filter.to,
-          isToday: filter.isDefaultRange(today),
-          onChanged: (range) => goTo(
-            query
-                .withFacet('date-from', encodeSalesOrdersDateFacet(range.start))
-                .withFacet('date-to', encodeSalesOrdersDateFacet(range.end))
-                .copyWith(pageIndex: 0),
-          ),
-          onClear: () => goTo(
-            query
-                .withFacet('date-from', null)
-                .withFacet('date-to', null)
-                .copyWith(pageIndex: 0),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.posSalesStatusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
-          runSpacing: 8,
           children: [
-            ChoiceChip(
-              key: const Key('sales_orders_filter_status_all'),
-              label: Text(l10n.posSalesStatusFilterAll),
-              selected: filter.status == null,
-              onSelected: (_) =>
-                  goTo(query.withFacet('status', null).copyWith(pageIndex: 0)),
+            Text(
+              l10n.dateRangeFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-            for (final status in SaleStatus.values)
-              ChoiceChip(
-                key: Key('sales_orders_filter_status_${status.name}'),
-                label: Text(posSaleStatusLabel(l10n, status)),
-                selected: filter.status == status,
-                onSelected: (_) => goTo(
-                  query.withFacet('status', status.name).copyWith(pageIndex: 0),
-                ),
+            DateRangeFilterChip(
+              from: filter.from,
+              to: filter.to,
+              isToday: filter.isDefaultRange(today),
+              onChanged: (range) => goTo(
+                query
+                    .withFacet(
+                      'date-from',
+                      encodeSalesOrdersDateFacet(range.start),
+                    )
+                    .withFacet('date-to', encodeSalesOrdersDateFacet(range.end))
+                    .copyWith(pageIndex: 0),
               ),
+              onClear: () => goTo(
+                query
+                    .withFacet('date-from', null)
+                    .withFacet('date-to', null)
+                    .copyWith(pageIndex: 0),
+              ),
+            ),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.posSalesStatusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('sales_orders_filter_status_all'),
+                  label: Text(l10n.posSalesStatusFilterAll),
+                  selected: filter.status == null,
+                  onSelected: (_) => goTo(
+                    query.withFacet('status', null).copyWith(pageIndex: 0),
+                  ),
+                ),
+                for (final status in SaleStatus.values)
+                  ChoiceChip(
+                    key: Key('sales_orders_filter_status_${status.name}'),
+                    label: Text(posSaleStatusLabel(l10n, status)),
+                    selected: filter.status == status,
+                    onSelected: (_) => goTo(
+                      query
+                          .withFacet('status', status.name)
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
         if (isAdministrator) ...[
-          const SizedBox(height: 12),
-          CatalogEntityPicker<EmployeeListItem>(
-            key: const Key('sales_orders_filter_salesperson'),
-            label: l10n.salesOrderSalespersonLabel,
-            displayStringForOption: (e) => e.fullName,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(employeeRepositoryProvider)
-                  .list(
-                    search: search.isEmpty ? null : search,
-                    salesPerson: true,
-                  );
-              return result.items;
-            },
-            onSelected: (e) => goTo(
-              query
-                  .withFacet('salesperson', '${e.employeeId}')
-                  .copyWith(pageIndex: 0),
-            ),
-            // Scenario 2: unset shows "everyone", not a blank field.
-            initialDisplayText: filter.salesperson != null
-                ? ref
-                          .watch(
-                            employeeDisplayNameProvider(filter.salesperson!),
-                          )
-                          .value ??
-                      '${filter.salesperson}'
-                : l10n.salesOrderSalespersonEveryone,
-          ),
-          const SizedBox(height: 12),
-          Builder(
-            builder: (context) {
-              // Scenario 2: unset resolves to the caller's own facility —
-              // the one `SalesOrdersListController` requests when this
-              // facet is absent — rather than a blank field.
-              final effectiveFacilityId =
-                  filter.facility ?? ref.watch(userFacilityIdProvider);
-              final resolvedName = effectiveFacilityId != null
+          WideFilterField(
+            child: CatalogEntityPicker<EmployeeListItem>(
+              key: const Key('sales_orders_filter_salesperson'),
+              label: l10n.salesOrderSalespersonLabel,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(employeeRepositoryProvider)
+                    .list(
+                      search: search.isEmpty ? null : search,
+                      salesPerson: true,
+                    );
+                return result.items;
+              },
+              onSelected: (e) => goTo(
+                query
+                    .withFacet('salesperson', '${e.employeeId}')
+                    .copyWith(pageIndex: 0),
+              ),
+              // Scenario 2: unset shows "everyone", not a blank field.
+              initialDisplayText: filter.salesperson != null
                   ? ref
-                        .watch(facilityDisplayNameProvider(effectiveFacilityId))
-                        .value
-                  : null;
-              return CatalogEntityPicker<FacilityListItem>(
-                key: const Key('sales_orders_filter_facility'),
-                label: l10n.facilityFieldLabel,
-                displayStringForOption: (f) => f.name,
-                optionsBuilder: (search) async {
-                  final result = await ref
-                      .read(facilityRepositoryProvider)
-                      .list(search: search.isEmpty ? null : search);
-                  return result.items;
-                },
-                onSelected: (f) => goTo(
-                  query
-                      .withFacet('facility', '${f.facilityId}')
-                      .copyWith(pageIndex: 0),
-                ),
-                initialDisplayText:
-                    resolvedName ?? effectiveFacilityId?.toString(),
-              );
-            },
+                            .watch(
+                              employeeDisplayNameProvider(filter.salesperson!),
+                            )
+                            .value ??
+                        '${filter.salesperson}'
+                  : l10n.salesOrderSalespersonEveryone,
+            ),
+          ),
+          WideFilterField(
+            child: Builder(
+              builder: (context) {
+                // Scenario 2: unset resolves to the caller's own facility —
+                // the one `SalesOrdersListController` requests when this
+                // facet is absent — rather than a blank field.
+                final effectiveFacilityId =
+                    filter.facility ?? ref.watch(userFacilityIdProvider);
+                final resolvedName = effectiveFacilityId != null
+                    ? ref
+                          .watch(
+                            facilityDisplayNameProvider(effectiveFacilityId),
+                          )
+                          .value
+                    : null;
+                return CatalogEntityPicker<FacilityListItem>(
+                  key: const Key('sales_orders_filter_facility'),
+                  label: l10n.facilityFieldLabel,
+                  displayStringForOption: (f) => f.name,
+                  optionsBuilder: (search) async {
+                    final result = await ref
+                        .read(facilityRepositoryProvider)
+                        .list(search: search.isEmpty ? null : search);
+                    return result.items;
+                  },
+                  onSelected: (f) => goTo(
+                    query
+                        .withFacet('facility', '${f.facilityId}')
+                        .copyWith(pageIndex: 0),
+                  ),
+                  initialDisplayText:
+                      resolvedName ?? effectiveFacilityId?.toString(),
+                );
+              },
+            ),
           ),
         ],
       ],

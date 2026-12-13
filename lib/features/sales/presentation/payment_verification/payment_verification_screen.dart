@@ -19,6 +19,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
@@ -349,28 +350,27 @@ class _VerificationFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(facilityDisplayNameProvider(filter.facilityId!)).value;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         if (canPickFacility)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('verification_filter_facility'),
-            label: l10n.paymentFieldFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                goTo(query.withFacet('facility', '${f.facilityId}')),
-            // Unset shows "every facility", not a blank field.
-            initialDisplayText: filter.facilityId == null
-                ? l10n.paymentVerificationFacilityAll
-                : (facilityName ?? '${filter.facilityId}'),
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('verification_filter_facility'),
+              label: l10n.paymentFieldFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  goTo(query.withFacet('facility', '${f.facilityId}')),
+              // Unset shows "every facility", not a blank field.
+              initialDisplayText: filter.facilityId == null
+                  ? l10n.paymentVerificationFacilityAll
+                  : (facilityName ?? '${filter.facilityId}'),
+            ),
           ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

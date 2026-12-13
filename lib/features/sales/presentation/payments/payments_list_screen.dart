@@ -22,6 +22,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
@@ -402,27 +403,26 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(cashSessionLabelProvider(filter.cashSessionId!)).value;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        CatalogEntityPicker<CustomerListItem>(
-          key: const Key('payments_filter_customer'),
-          label: l10n.paymentsFilterCustomer,
-          displayStringForOption: (c) => '${c.code} — ${c.name}',
-          optionsBuilder: (search) async {
-            final result = await ref
-                .read(customerRepositoryProvider)
-                .list(search: search.isEmpty ? null : search, limit: 10);
-            return result.items;
-          },
-          onSelected: (c) => goTo(
-            query
-                .withFacet('customer', '${c.customerId}')
-                .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: CatalogEntityPicker<CustomerListItem>(
+            key: const Key('payments_filter_customer'),
+            label: l10n.paymentsFilterCustomer,
+            displayStringForOption: (c) => '${c.code} — ${c.name}',
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(customerRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search, limit: 10);
+              return result.items;
+            },
+            onSelected: (c) => goTo(
+              query
+                  .withFacet('customer', '${c.customerId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            initialDisplayText: customerName ?? filter.customerId?.toString(),
           ),
-          initialDisplayText: customerName ?? filter.customerId?.toString(),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,26 +511,28 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
         // so the facet is absent — not disabled — without it (FR-006a). Like the
         // method and verified facets it is offered in the facility scope only.
         if (!allFacilities && access.can(SystemObject.pos, AccessRight.read))
-          CatalogEntityPicker<CashSession>(
-            key: const Key('payments_filter_cash_session'),
-            label: l10n.paymentsFilterCashSession,
-            displayStringForOption: (s) =>
-                cashSessionLabel(s, ref.read(formattersProvider)),
-            optionsBuilder: (search) => cashSessionPickerOptions(
-              ref.read(cashSessionRepositoryProvider),
-              facilityId: ref.read(userFacilityIdProvider),
-              query: search,
+          WideFilterField(
+            child: CatalogEntityPicker<CashSession>(
+              key: const Key('payments_filter_cash_session'),
+              label: l10n.paymentsFilterCashSession,
+              displayStringForOption: (s) =>
+                  cashSessionLabel(s, ref.read(formattersProvider)),
+              optionsBuilder: (search) => cashSessionPickerOptions(
+                ref.read(cashSessionRepositoryProvider),
+                facilityId: ref.read(userFacilityIdProvider),
+                query: search,
+              ),
+              onSelected: (s) => goTo(
+                query
+                    .withFacet('cash-session', '${s.cashSessionId}')
+                    .copyWith(pageIndex: 0),
+              ),
+              initialDisplayText:
+                  sessionLabel ??
+                  (filter.cashSessionId == null
+                      ? null
+                      : '#${filter.cashSessionId}'),
             ),
-            onSelected: (s) => goTo(
-              query
-                  .withFacet('cash-session', '${s.cashSessionId}')
-                  .copyWith(pageIndex: 0),
-            ),
-            initialDisplayText:
-                sessionLabel ??
-                (filter.cashSessionId == null
-                    ? null
-                    : '#${filter.cashSessionId}'),
           ),
       ],
     );

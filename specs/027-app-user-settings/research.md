@@ -246,6 +246,12 @@ why:
 
 - **Presentation**: modal bottom sheet below `LayoutBreakpoints.expanded`,
   right-anchored 360 px side sheet above it, with the slide transition.
+  *Amended 2026-12-13 (mbe-ui#406):* the **filter** panel no longer uses the
+  side sheet. `showCatalogFilterSheet` opens a centred dialog, at most
+  640 px wide, from `LayoutBreakpoints.compact` up, and calls
+  `showAppSideSheet` only below it, for the bottom sheet. The side sheet
+  stays in `showAppSideSheet` for the shift sheet and other non-filter
+  callers.
 - **`useRootNavigator: true`**: each list lives in its own
   `StatefulShellBranch` with a nested Navigator, and a sheet attached to that
   nested Navigator is torn down by `context.go`'s declarative page-stack

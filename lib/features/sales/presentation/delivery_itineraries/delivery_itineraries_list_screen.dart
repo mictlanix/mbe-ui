@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/delivery_itinerary.dart';
@@ -289,31 +290,32 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
       ],
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        Text(l10n.itineraryFilterStatus, style: titleStyle),
-        Wrap(
-          spacing: spacing.sm,
-          runSpacing: spacing.sm,
-          children: [
-            ChoiceChip(
-              key: const Key('delivery_itineraries_status_all'),
-              label: Text(l10n.itineraryFilterStatusAll),
-              selected: filter.status == null,
-              onSelected: (_) => goTo(query.withFacet('status', null)),
-            ),
-            for (final status in ItineraryStatus.values)
+        WideFilterField(
+          child: Text(l10n.itineraryFilterStatus, style: titleStyle),
+        ),
+        WideFilterField(
+          child: Wrap(
+            spacing: spacing.sm,
+            runSpacing: spacing.sm,
+            children: [
               ChoiceChip(
-                key: Key('delivery_itineraries_status_${status.name}'),
-                label: Text(itineraryStatusLabel(l10n, status)),
-                selected: filter.status == status,
-                onSelected: (_) =>
-                    goTo(query.withFacet('status', status.value.toString())),
+                key: const Key('delivery_itineraries_status_all'),
+                label: Text(l10n.itineraryFilterStatusAll),
+                selected: filter.status == null,
+                onSelected: (_) => goTo(query.withFacet('status', null)),
               ),
-          ],
+              for (final status in ItineraryStatus.values)
+                ChoiceChip(
+                  key: Key('delivery_itineraries_status_${status.name}'),
+                  label: Text(itineraryStatusLabel(l10n, status)),
+                  selected: filter.status == status,
+                  onSelected: (_) =>
+                      goTo(query.withFacet('status', status.value.toString())),
+                ),
+            ],
+          ),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,48 +338,54 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
           ],
         ),
         if (canRead(SystemObject.vehicle))
-          clearable(
-            const Key('delivery_itineraries_vehicle_clear'),
-            filter.vehicleId,
-            'vehicle',
-            ItineraryVehiclePicker(
-              key: const Key('delivery_itineraries_vehicle_filter'),
-              label: l10n.itineraryFilterVehicle,
-              initialDisplayText: filter.vehicleId == null
-                  ? l10n.itineraryFilterAny
-                  : (vehicleName ?? '#${filter.vehicleId}'),
-              onSelected: (v) =>
-                  goTo(query.withFacet('vehicle', '${v.vehicleId}')),
+          WideFilterField(
+            child: clearable(
+              const Key('delivery_itineraries_vehicle_clear'),
+              filter.vehicleId,
+              'vehicle',
+              ItineraryVehiclePicker(
+                key: const Key('delivery_itineraries_vehicle_filter'),
+                label: l10n.itineraryFilterVehicle,
+                initialDisplayText: filter.vehicleId == null
+                    ? l10n.itineraryFilterAny
+                    : (vehicleName ?? '#${filter.vehicleId}'),
+                onSelected: (v) =>
+                    goTo(query.withFacet('vehicle', '${v.vehicleId}')),
+              ),
             ),
           ),
         if (canRead(SystemObject.vehicleOperators))
-          clearable(
-            const Key('delivery_itineraries_operator_clear'),
-            filter.operatorId,
-            'operator',
-            ItineraryOperatorPicker(
-              key: const Key('delivery_itineraries_operator_filter'),
-              label: l10n.itineraryFilterOperator,
-              initialDisplayText: filter.operatorId == null
-                  ? l10n.itineraryFilterAny
-                  : (operatorName ?? '#${filter.operatorId}'),
-              onSelected: (o) =>
-                  goTo(query.withFacet('operator', '${o.vehicleOperatorId}')),
+          WideFilterField(
+            child: clearable(
+              const Key('delivery_itineraries_operator_clear'),
+              filter.operatorId,
+              'operator',
+              ItineraryOperatorPicker(
+                key: const Key('delivery_itineraries_operator_filter'),
+                label: l10n.itineraryFilterOperator,
+                initialDisplayText: filter.operatorId == null
+                    ? l10n.itineraryFilterAny
+                    : (operatorName ?? '#${filter.operatorId}'),
+                onSelected: (o) =>
+                    goTo(query.withFacet('operator', '${o.vehicleOperatorId}')),
+              ),
             ),
           ),
         if (canRead(SystemObject.warehouses))
-          clearable(
-            const Key('delivery_itineraries_warehouse_clear'),
-            filter.warehouseId,
-            'warehouse',
-            ItineraryWarehousePicker(
-              key: const Key('delivery_itineraries_warehouse_filter'),
-              label: l10n.itineraryFilterWarehouse,
-              initialDisplayText: filter.warehouseId == null
-                  ? l10n.itineraryFilterAny
-                  : (warehouseName ?? '#${filter.warehouseId}'),
-              onSelected: (w) =>
-                  goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+          WideFilterField(
+            child: clearable(
+              const Key('delivery_itineraries_warehouse_clear'),
+              filter.warehouseId,
+              'warehouse',
+              ItineraryWarehousePicker(
+                key: const Key('delivery_itineraries_warehouse_filter'),
+                label: l10n.itineraryFilterWarehouse,
+                initialDisplayText: filter.warehouseId == null
+                    ? l10n.itineraryFilterAny
+                    : (warehouseName ?? '#${filter.warehouseId}'),
+                onSelected: (w) =>
+                    goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+              ),
             ),
           ),
       ],

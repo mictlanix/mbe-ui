@@ -19,6 +19,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -279,10 +280,7 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
       ],
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         facet(
           l10n.purchaseOrderFacetScope,
@@ -327,37 +325,41 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
           ),
         ),
         if (canReadSuppliers)
-          CatalogEntityPicker<SupplierListItem>(
-            key: const Key('purchase_orders_supplier_filter'),
-            label: l10n.purchaseOrderFacetSupplier,
-            // As supplierDisplayNameProvider names it, for the initial text.
-            displayStringForOption: (s) => '${s.code} — ${s.name}',
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(supplierRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (s) =>
-                goTo(query.withFacet('supplier', '${s.supplierId}')),
-            initialDisplayText:
-                supplierName ?? (supplierId == null ? null : '#$supplierId'),
+          WideFilterField(
+            child: CatalogEntityPicker<SupplierListItem>(
+              key: const Key('purchase_orders_supplier_filter'),
+              label: l10n.purchaseOrderFacetSupplier,
+              // As supplierDisplayNameProvider names it, for the initial text.
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(supplierRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (s) =>
+                  goTo(query.withFacet('supplier', '${s.supplierId}')),
+              initialDisplayText:
+                  supplierName ?? (supplierId == null ? null : '#$supplierId'),
+            ),
           ),
         if (canReadEmployees)
-          CatalogEntityPicker<EmployeeListItem>(
-            key: const Key('purchase_orders_creator_filter'),
-            label: l10n.purchaseOrderFacetCreator,
-            displayStringForOption: (e) => e.fullName,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(employeeRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (e) =>
-                goTo(query.withFacet('creator', '${e.employeeId}')),
-            initialDisplayText:
-                creatorName ?? (creatorId == null ? null : '#$creatorId'),
+          WideFilterField(
+            child: CatalogEntityPicker<EmployeeListItem>(
+              key: const Key('purchase_orders_creator_filter'),
+              label: l10n.purchaseOrderFacetCreator,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(employeeRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (e) =>
+                  goTo(query.withFacet('creator', '${e.employeeId}')),
+              initialDisplayText:
+                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+            ),
           ),
         facet(
           l10n.purchaseOrderFacetDate,

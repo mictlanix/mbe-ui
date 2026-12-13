@@ -23,6 +23,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -307,7 +308,6 @@ class _RefundsFiltersPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = RefundsFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
 
     void goTo(ListQuery updated) => context.go(
       updated.copyWith(pageIndex: 0).toUri(refundsPath).toString(),
@@ -317,50 +317,53 @@ class _RefundsFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(customerDisplayNameProvider(filter.customerId!)).value;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.refundsFilterStatus,
-          style: Theme.of(context).textTheme.titleSmall,
+        WideFilterField(
+          child: Text(
+            l10n.refundsFilterStatus,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
         ),
-        SegmentedButton<RefundStatus?>(
-          key: const Key('refunds_status_filter'),
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: null, label: Text(l10n.refundsFilterAll)),
-            ButtonSegment(
-              value: RefundStatus.draft,
-              label: Text(l10n.refundsFilterOpen),
-            ),
-            ButtonSegment(
-              value: RefundStatus.completed,
-              label: Text(l10n.refundsFilterConfirmed),
-            ),
-            ButtonSegment(
-              value: RefundStatus.cancelled,
-              label: Text(l10n.refundsFilterCancelled),
-            ),
-          ],
-          selected: {filter.status},
-          onSelectionChanged: (selection) =>
-              goTo(query.withFacet('status', selection.first?.wireName)),
+        WideFilterField(
+          child: SegmentedButton<RefundStatus?>(
+            key: const Key('refunds_status_filter'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: null, label: Text(l10n.refundsFilterAll)),
+              ButtonSegment(
+                value: RefundStatus.draft,
+                label: Text(l10n.refundsFilterOpen),
+              ),
+              ButtonSegment(
+                value: RefundStatus.completed,
+                label: Text(l10n.refundsFilterConfirmed),
+              ),
+              ButtonSegment(
+                value: RefundStatus.cancelled,
+                label: Text(l10n.refundsFilterCancelled),
+              ),
+            ],
+            selected: {filter.status},
+            onSelectionChanged: (selection) =>
+                goTo(query.withFacet('status', selection.first?.wireName)),
+          ),
         ),
-        CatalogEntityPicker<CustomerListItem>(
-          key: const Key('refunds_customer_filter'),
-          label: l10n.refundsColumnCustomer,
-          displayStringForOption: (c) => '${c.code} — ${c.name}',
-          optionsBuilder: (search) async {
-            final result = await ref
-                .read(customerRepositoryProvider)
-                .list(search: search.isEmpty ? null : search, limit: 10);
-            return result.items;
-          },
-          onSelected: (c) =>
-              goTo(query.withFacet('customer', '${c.customerId}')),
-          initialDisplayText: customerName ?? filter.customerId?.toString(),
+        WideFilterField(
+          child: CatalogEntityPicker<CustomerListItem>(
+            key: const Key('refunds_customer_filter'),
+            label: l10n.refundsColumnCustomer,
+            displayStringForOption: (c) => '${c.code} — ${c.name}',
+            optionsBuilder: (search) async {
+              final result = await ref
+                  .read(customerRepositoryProvider)
+                  .list(search: search.isEmpty ? null : search, limit: 10);
+              return result.items;
+            },
+            onSelected: (c) =>
+                goTo(query.withFacet('customer', '${c.customerId}')),
+            initialDisplayText: customerName ?? filter.customerId?.toString(),
+          ),
         ),
         _OrderFilterField(
           initialValue: filter.salesOrderId?.toString(),

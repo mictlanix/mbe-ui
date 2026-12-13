@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
-import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/presentation/payables/payables_paths.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
@@ -86,7 +86,6 @@ class PayablesFiltersPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final spacing = theme.spacing;
     // Suppliers (3) read: the picker lists the supplier catalog.
     final canPickSupplier = ref
         .watch(accessControlProvider)
@@ -98,30 +97,34 @@ class PayablesFiltersPanel extends ConsumerWidget {
       AccountsSort.oldest => l10n.payablesSortOldest,
     };
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        Text(l10n.receivablesFilterSort, style: theme.textTheme.titleSmall),
-        RadioGroup<AccountsSort>(
-          groupValue: filter.sort,
-          onChanged: (value) {
-            if (value != null) onChanged(filter.copyWith(sort: value));
-          },
-          child: Column(
-            children: [
-              for (final sort in AccountsSort.values)
-                RadioListTile<AccountsSort>(
-                  key: Key('payables_sort_${sort.name}'),
-                  value: sort,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(sortLabel(sort)),
-                ),
-            ],
+        WideFilterField(
+          child: Text(
+            l10n.receivablesFilterSort,
+            style: theme.textTheme.titleSmall,
           ),
         ),
-        const Divider(),
+        WideFilterField(
+          child: RadioGroup<AccountsSort>(
+            groupValue: filter.sort,
+            onChanged: (value) {
+              if (value != null) onChanged(filter.copyWith(sort: value));
+            },
+            child: Column(
+              children: [
+                for (final sort in AccountsSort.values)
+                  RadioListTile<AccountsSort>(
+                    key: Key('payables_sort_${sort.name}'),
+                    value: sort,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(sortLabel(sort)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        WideFilterField(child: const Divider()),
         CheckboxListTile(
           key: const Key('payables_overdue_only'),
           value: filter.overdueOnly,
@@ -132,25 +135,27 @@ class PayablesFiltersPanel extends ConsumerWidget {
               onChanged(filter.copyWith(overdueOnly: value ?? false)),
         ),
         if (canPickSupplier)
-          CatalogEntityPicker<SupplierListItem>(
-            key: const Key('payables_filter_supplier'),
-            label: l10n.payablesFilterSupplier,
-            // As supplierDisplayNameProvider names it, for the initial text.
-            displayStringForOption: (s) => '${s.code} — ${s.name}',
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(supplierRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (s) =>
-                onChanged(filter.copyWith(partyId: s.supplierId)),
-            initialDisplayText: filter.partyId == null
-                ? l10n.receivablesFilterEveryone
-                : ref
-                          .watch(supplierDisplayNameProvider(filter.partyId!))
-                          .value ??
-                      '#${filter.partyId}',
+          WideFilterField(
+            child: CatalogEntityPicker<SupplierListItem>(
+              key: const Key('payables_filter_supplier'),
+              label: l10n.payablesFilterSupplier,
+              // As supplierDisplayNameProvider names it, for the initial text.
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(supplierRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (s) =>
+                  onChanged(filter.copyWith(partyId: s.supplierId)),
+              initialDisplayText: filter.partyId == null
+                  ? l10n.receivablesFilterEveryone
+                  : ref
+                            .watch(supplierDisplayNameProvider(filter.partyId!))
+                            .value ??
+                        '#${filter.partyId}',
+            ),
           ),
       ],
     );

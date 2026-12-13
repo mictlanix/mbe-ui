@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
@@ -532,73 +533,81 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_cashSessionsPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        CatalogEntityPicker<CashDrawer>(
-          key: const Key('cash_sessions_filter_drawer'),
-          label: l10n.cashSessionsFilterDrawerLabel,
-          displayStringForOption: (d) => d.name,
-          optionsBuilder: (searchQuery) async {
-            final result = await cashDrawerRepo.list(
-              search: searchQuery.isEmpty ? null : searchQuery,
-            );
-            return result.items;
-          },
-          onSelected: (d) => goTo(
-            query
-                .withFacet('cash-drawer', '${d.cashDrawerId}')
-                .copyWith(pageIndex: 0),
-          ),
-          initialDisplayText:
-              resolvedDrawerName ?? filter.cashDrawerId?.toString(),
-        ),
-        const SizedBox(height: 12),
-        CatalogEntityPicker<EmployeeListItem>(
-          key: const Key('cash_sessions_filter_cashier'),
-          label: l10n.cashSessionsFilterCashierLabel,
-          displayStringForOption: (e) => e.fullName,
-          optionsBuilder: (searchQuery) async {
-            final result = await employeeRepo.list(
-              search: searchQuery.isEmpty ? null : searchQuery,
-            );
-            return result.items;
-          },
-          onSelected: (e) => goTo(
-            query
-                .withFacet('cashier', '${e.employeeId}')
-                .copyWith(pageIndex: 0),
-          ),
-          initialDisplayText:
-              resolvedCashierName ?? filter.cashierId?.toString(),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.cashSessionsFilterStatusLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              key: const Key('cash_sessions_filter_status_all'),
-              label: Text(l10n.statusFilterAll),
-              selected: filter.status == null,
-              onSelected: (_) =>
-                  goTo(query.withFacet('status', null).copyWith(pageIndex: 0)),
+        WideFilterField(
+          child: CatalogEntityPicker<CashDrawer>(
+            key: const Key('cash_sessions_filter_drawer'),
+            label: l10n.cashSessionsFilterDrawerLabel,
+            displayStringForOption: (d) => d.name,
+            optionsBuilder: (searchQuery) async {
+              final result = await cashDrawerRepo.list(
+                search: searchQuery.isEmpty ? null : searchQuery,
+              );
+              return result.items;
+            },
+            onSelected: (d) => goTo(
+              query
+                  .withFacet('cash-drawer', '${d.cashDrawerId}')
+                  .copyWith(pageIndex: 0),
             ),
-            for (final status in CashSessionStatus.values)
-              ChoiceChip(
-                key: Key('cash_sessions_filter_status_${status.name}'),
-                label: Text(cashSessionStatusLabel(l10n, status)),
-                selected: filter.status == status,
-                onSelected: (_) => goTo(
-                  query.withFacet('status', status.name).copyWith(pageIndex: 0),
+            initialDisplayText:
+                resolvedDrawerName ?? filter.cashDrawerId?.toString(),
+          ),
+        ),
+        WideFilterField(
+          child: CatalogEntityPicker<EmployeeListItem>(
+            key: const Key('cash_sessions_filter_cashier'),
+            label: l10n.cashSessionsFilterCashierLabel,
+            displayStringForOption: (e) => e.fullName,
+            optionsBuilder: (searchQuery) async {
+              final result = await employeeRepo.list(
+                search: searchQuery.isEmpty ? null : searchQuery,
+              );
+              return result.items;
+            },
+            onSelected: (e) => goTo(
+              query
+                  .withFacet('cashier', '${e.employeeId}')
+                  .copyWith(pageIndex: 0),
+            ),
+            initialDisplayText:
+                resolvedCashierName ?? filter.cashierId?.toString(),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.cashSessionsFilterStatusLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('cash_sessions_filter_status_all'),
+                  label: Text(l10n.statusFilterAll),
+                  selected: filter.status == null,
+                  onSelected: (_) => goTo(
+                    query.withFacet('status', null).copyWith(pageIndex: 0),
+                  ),
                 ),
-              ),
+                for (final status in CashSessionStatus.values)
+                  ChoiceChip(
+                    key: Key('cash_sessions_filter_status_${status.name}'),
+                    label: Text(cashSessionStatusLabel(l10n, status)),
+                    selected: filter.status == status,
+                    onSelected: (_) => goTo(
+                      query
+                          .withFacet('status', status.name)
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ],

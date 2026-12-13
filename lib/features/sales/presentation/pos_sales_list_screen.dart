@@ -18,6 +18,7 @@ import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/sales/domain/entities/current_session.dart';
 import 'package:mbe_ui/features/sales/domain/entities/open_sale.dart';
@@ -375,58 +376,71 @@ class _PosSalesFiltersPanel extends StatelessWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_posPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.dateRangeFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        DateRangeFilterChip(
-          from: filter.from,
-          to: filter.to,
-          isToday: filter.isToday(today),
-          onChanged: (range) => goTo(
-            query
-                .withFacet('date-from', encodePosSalesDateFacet(range.start))
-                .withFacet('date-to', encodePosSalesDateFacet(range.end))
-                .copyWith(pageIndex: 0),
-          ),
-          onClear: () => goTo(
-            query
-                .withFacet('date-from', null)
-                .withFacet('date-to', null)
-                .copyWith(pageIndex: 0),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.posSalesStatusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
-          runSpacing: 8,
           children: [
-            ChoiceChip(
-              key: const Key('pos_sales_filter_status_all'),
-              label: Text(l10n.posSalesStatusFilterAll),
-              selected: filter.status == null,
-              onSelected: (_) =>
-                  goTo(query.withFacet('status', null).copyWith(pageIndex: 0)),
+            Text(
+              l10n.dateRangeFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-            for (final status in SaleStatus.values)
-              ChoiceChip(
-                key: Key('pos_sales_filter_status_${status.name}'),
-                label: Text(posSaleStatusLabel(l10n, status)),
-                selected: filter.status == status,
-                onSelected: (_) => goTo(
-                  query.withFacet('status', status.name).copyWith(pageIndex: 0),
-                ),
+            DateRangeFilterChip(
+              from: filter.from,
+              to: filter.to,
+              isToday: filter.isToday(today),
+              onChanged: (range) => goTo(
+                query
+                    .withFacet(
+                      'date-from',
+                      encodePosSalesDateFacet(range.start),
+                    )
+                    .withFacet('date-to', encodePosSalesDateFacet(range.end))
+                    .copyWith(pageIndex: 0),
               ),
+              onClear: () => goTo(
+                query
+                    .withFacet('date-from', null)
+                    .withFacet('date-to', null)
+                    .copyWith(pageIndex: 0),
+              ),
+            ),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.posSalesStatusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('pos_sales_filter_status_all'),
+                  label: Text(l10n.posSalesStatusFilterAll),
+                  selected: filter.status == null,
+                  onSelected: (_) => goTo(
+                    query.withFacet('status', null).copyWith(pageIndex: 0),
+                  ),
+                ),
+                for (final status in SaleStatus.values)
+                  ChoiceChip(
+                    key: Key('pos_sales_filter_status_${status.name}'),
+                    label: Text(posSaleStatusLabel(l10n, status)),
+                    selected: filter.status == status,
+                    onSelected: (_) => goTo(
+                      query
+                          .withFacet('status', status.name)
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ],

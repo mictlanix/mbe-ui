@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
-import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
@@ -87,7 +87,6 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final spacing = theme.spacing;
     final access = ref.watch(accessControlProvider);
     final scope = ref.watch(accountsScopeProvider);
 
@@ -113,30 +112,34 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
       AccountsSort.oldest => l10n.receivablesSortOldest,
     };
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
-        Text(l10n.receivablesFilterSort, style: theme.textTheme.titleSmall),
-        RadioGroup<AccountsSort>(
-          groupValue: filter.sort,
-          onChanged: (value) {
-            if (value != null) onChanged(filter.copyWith(sort: value));
-          },
-          child: Column(
-            children: [
-              for (final sort in AccountsSort.values)
-                RadioListTile<AccountsSort>(
-                  key: Key('receivables_sort_${sort.name}'),
-                  value: sort,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(sortLabel(sort)),
-                ),
-            ],
+        WideFilterField(
+          child: Text(
+            l10n.receivablesFilterSort,
+            style: theme.textTheme.titleSmall,
           ),
         ),
-        const Divider(),
+        WideFilterField(
+          child: RadioGroup<AccountsSort>(
+            groupValue: filter.sort,
+            onChanged: (value) {
+              if (value != null) onChanged(filter.copyWith(sort: value));
+            },
+            child: Column(
+              children: [
+                for (final sort in AccountsSort.values)
+                  RadioListTile<AccountsSort>(
+                    key: Key('receivables_sort_${sort.name}'),
+                    value: sort,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(sortLabel(sort)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        WideFilterField(child: const Divider()),
         CheckboxListTile(
           key: const Key('receivables_overdue_only'),
           value: filter.overdueOnly,
@@ -147,71 +150,77 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
               onChanged(filter.copyWith(overdueOnly: value ?? false)),
         ),
         if (canPickCustomer)
-          CatalogEntityPicker<CustomerListItem>(
-            key: const Key('receivables_filter_customer'),
-            label: l10n.receivablesFilterCustomer,
-            displayStringForOption: (c) => c.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(customerRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (c) =>
-                onChanged(filter.copyWith(partyId: c.customerId)),
-            initialDisplayText: filter.partyId == null
-                ? l10n.receivablesFilterEveryone
-                : ref
-                          .watch(customerDisplayNameProvider(filter.partyId!))
-                          .value ??
-                      '${filter.partyId}',
+          WideFilterField(
+            child: CatalogEntityPicker<CustomerListItem>(
+              key: const Key('receivables_filter_customer'),
+              label: l10n.receivablesFilterCustomer,
+              displayStringForOption: (c) => c.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(customerRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (c) =>
+                  onChanged(filter.copyWith(partyId: c.customerId)),
+              initialDisplayText: filter.partyId == null
+                  ? l10n.receivablesFilterEveryone
+                  : ref
+                            .watch(customerDisplayNameProvider(filter.partyId!))
+                            .value ??
+                        '${filter.partyId}',
+            ),
           ),
         if (canPickAgent)
-          CatalogEntityPicker<EmployeeListItem>(
-            key: const Key('receivables_filter_agent'),
-            label: l10n.receivablesFilterAgent,
-            displayStringForOption: (e) => e.fullName,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(employeeRepositoryProvider)
-                  .list(
-                    search: search.isEmpty ? null : search,
-                    salesPerson: true,
-                  );
-              return result.items;
-            },
-            onSelected: (e) =>
-                onChanged(filter.copyWith(salesAgentId: e.employeeId)),
-            initialDisplayText: filter.salesAgentId == null
-                ? l10n.receivablesFilterEveryone
-                : ref
-                          .watch(
-                            employeeDisplayNameProvider(filter.salesAgentId!),
-                          )
-                          .value ??
-                      '${filter.salesAgentId}',
+          WideFilterField(
+            child: CatalogEntityPicker<EmployeeListItem>(
+              key: const Key('receivables_filter_agent'),
+              label: l10n.receivablesFilterAgent,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(employeeRepositoryProvider)
+                    .list(
+                      search: search.isEmpty ? null : search,
+                      salesPerson: true,
+                    );
+                return result.items;
+              },
+              onSelected: (e) =>
+                  onChanged(filter.copyWith(salesAgentId: e.employeeId)),
+              initialDisplayText: filter.salesAgentId == null
+                  ? l10n.receivablesFilterEveryone
+                  : ref
+                            .watch(
+                              employeeDisplayNameProvider(filter.salesAgentId!),
+                            )
+                            .value ??
+                        '${filter.salesAgentId}',
+            ),
           ),
         if (canPickFacility)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('receivables_filter_facility'),
-            label: l10n.receivablesFilterFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                onChanged(filter.copyWith(facilityId: f.facilityId)),
-            initialDisplayText: filter.facilityId == null
-                ? l10n.receivablesScopeAll
-                : ref
-                          .watch(
-                            facilityDisplayNameProvider(filter.facilityId!),
-                          )
-                          .value ??
-                      '${filter.facilityId}',
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('receivables_filter_facility'),
+              label: l10n.receivablesFilterFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  onChanged(filter.copyWith(facilityId: f.facilityId)),
+              initialDisplayText: filter.facilityId == null
+                  ? l10n.receivablesScopeAll
+                  : ref
+                            .watch(
+                              facilityDisplayNameProvider(filter.facilityId!),
+                            )
+                            .value ??
+                        '${filter.facilityId}',
+            ),
           ),
       ],
     );

@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/label_multi_picker.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/product_photo.dart';
@@ -361,113 +362,130 @@ class _AdvancedSearchFiltersPanel extends ConsumerWidget {
               '${filter.supplier}'
         : '';
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.productsAttributesFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _TriStateFilterChip(
-              chipKey: const Key('advanced_search_filter_stockable'),
-              label: l10n.productsStockableFilter,
-              value: filter.stockable,
-              onChanged: (value) => onChanged(
-                query
-                    .withFacet('stockable', value?.toString())
-                    .copyWith(pageIndex: 0),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.productsAttributesFilterLabel,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('advanced_search_filter_purchasable'),
-              label: l10n.productsPurchasableFilter,
-              value: filter.purchasable,
-              onChanged: (value) => onChanged(
-                query
-                    .withFacet('purchasable', value?.toString())
-                    .copyWith(pageIndex: 0),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _TriStateFilterChip(
+                    chipKey: const Key('advanced_search_filter_stockable'),
+                    label: l10n.productsStockableFilter,
+                    value: filter.stockable,
+                    onChanged: (value) => onChanged(
+                      query
+                          .withFacet('stockable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('advanced_search_filter_purchasable'),
+                    label: l10n.productsPurchasableFilter,
+                    value: filter.purchasable,
+                    onChanged: (value) => onChanged(
+                      query
+                          .withFacet('purchasable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('advanced_search_filter_perishable'),
+                    label: l10n.productsPerishableFilter,
+                    value: filter.perishable,
+                    onChanged: (value) => onChanged(
+                      query
+                          .withFacet('perishable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('advanced_search_filter_seriable'),
+                    label: l10n.productsSeriableFilter,
+                    value: filter.seriable,
+                    onChanged: (value) => onChanged(
+                      query
+                          .withFacet('seriable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('advanced_search_filter_invoiceable'),
+                    label: l10n.productsInvoiceableFilter,
+                    value: filter.invoiceable,
+                    onChanged: (value) => onChanged(
+                      query
+                          .withFacet('invoiceable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('advanced_search_filter_perishable'),
-              label: l10n.productsPerishableFilter,
-              value: filter.perishable,
-              onChanged: (value) => onChanged(
-                query
-                    .withFacet('perishable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('advanced_search_filter_seriable'),
-              label: l10n.productsSeriableFilter,
-              value: filter.seriable,
-              onChanged: (value) => onChanged(
-                query
-                    .withFacet('seriable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('advanced_search_filter_invoiceable'),
-              label: l10n.productsInvoiceableFilter,
-              value: filter.invoiceable,
-              onChanged: (value) => onChanged(
-                query
-                    .withFacet('invoiceable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.productsSupplierFilter,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        CatalogEntityPicker<SupplierListItem>(
-          key: const Key('advanced_search_filter_supplier'),
-          label: l10n.productsSupplierSearchHint,
-          displayStringForOption: (s) => '${s.code} — ${s.name}',
-          optionsBuilder: (search) async {
-            final result = await supplierRepo.list(
-              search: search.isEmpty ? null : search,
-            );
-            return result.items;
-          },
-          onSelected: (s) => onChanged(
-            query
-                .withFacet('supplier', '${s.supplierId}')
-                .copyWith(pageIndex: 0),
+            ],
           ),
-          initialDisplayText: supplierDisplayText,
+        ),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.productsSupplierFilter,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              CatalogEntityPicker<SupplierListItem>(
+                key: const Key('advanced_search_filter_supplier'),
+                label: l10n.productsSupplierSearchHint,
+                displayStringForOption: (s) => '${s.code} — ${s.name}',
+                optionsBuilder: (search) async {
+                  final result = await supplierRepo.list(
+                    search: search.isEmpty ? null : search,
+                  );
+                  return result.items;
+                },
+                onSelected: (s) => onChanged(
+                  query
+                      .withFacet('supplier', '${s.supplierId}')
+                      .copyWith(pageIndex: 0),
+                ),
+                initialDisplayText: supplierDisplayText,
+              ),
+            ],
+          ),
         ),
         if (allLabels.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.productsLabelFilter,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          LabelMultiPicker(
-            key: const Key('advanced_search_filter_label'),
-            labels: allLabels,
-            selectedIds: filter.labels,
-            labelCounts: labelCounts,
-            onChanged: (labelIds) => onChanged(
-              query
-                  .withFacetValues(
-                    'label',
-                    labelIds.map((id) => '$id').toList(),
-                  )
-                  .copyWith(pageIndex: 0),
+          WideFilterField(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  l10n.productsLabelFilter,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                LabelMultiPicker(
+                  key: const Key('advanced_search_filter_label'),
+                  labels: allLabels,
+                  selectedIds: filter.labels,
+                  labelCounts: labelCounts,
+                  onChanged: (labelIds) => onChanged(
+                    query
+                        .withFacetValues(
+                          'label',
+                          labelIds.map((id) => '$id').toList(),
+                        )
+                        .copyWith(pageIndex: 0),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

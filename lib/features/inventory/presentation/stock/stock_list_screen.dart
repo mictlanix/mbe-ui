@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
@@ -241,7 +242,6 @@ class _StockFiltersPanel extends ConsumerWidget {
         .can(SystemObject.warehouses, AccessRight.read);
     final stockQuery = StockQuery.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
     final warehouseId = stockQuery.warehouseId;
     final warehouseName = warehouseId == null || !canReadWarehouses
         ? null
@@ -250,24 +250,24 @@ class _StockFiltersPanel extends ConsumerWidget {
     void goTo(StockQuery updated) =>
         context.go(updated.toQuery().toUri(stockPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         if (canReadWarehouses)
-          CatalogEntityPicker<Warehouse>(
-            key: const Key('stock_warehouse_filter'),
-            label: l10n.inventoryStockFilterWarehouse,
-            displayStringForOption: (w) => w.name,
-            optionSubtitle: (w) => w.facilityName,
-            optionsBuilder: (search) => inventoryFilterWarehouseOptions(
-              ref.read(warehouseRepositoryProvider),
-              search,
+          WideFilterField(
+            child: CatalogEntityPicker<Warehouse>(
+              key: const Key('stock_warehouse_filter'),
+              label: l10n.inventoryStockFilterWarehouse,
+              displayStringForOption: (w) => w.name,
+              optionSubtitle: (w) => w.facilityName,
+              optionsBuilder: (search) => inventoryFilterWarehouseOptions(
+                ref.read(warehouseRepositoryProvider),
+                search,
+              ),
+              onSelected: (w) => goTo(stockQuery.withWarehouse(w.warehouseId)),
+              initialDisplayText:
+                  warehouseName ??
+                  (warehouseId == null ? null : '#$warehouseId'),
             ),
-            onSelected: (w) => goTo(stockQuery.withWarehouse(w.warehouseId)),
-            initialDisplayText:
-                warehouseName ?? (warehouseId == null ? null : '#$warehouseId'),
           ),
         SwitchListTile(
           key: const Key('stock_include_zero'),

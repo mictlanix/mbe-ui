@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
@@ -174,9 +175,7 @@ class _FiltersPanel extends ConsumerWidget {
     final controller = ref.read(productLabelsControllerProvider.notifier);
     return Padding(
       padding: EdgeInsets.all(spacing.cardPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: spacing.fieldGapVertical,
+      child: FilterFieldGrid(
         children: [
           CommissionLabelDropdown(
             key: const Key('commission_products_label_filter'),
@@ -185,31 +184,33 @@ class _FiltersPanel extends ConsumerWidget {
             allowClear: true,
             onChanged: controller.setLabel,
           ),
-          CatalogEntityPicker<ProductListItem>(
-            key: const Key('commission_products_product_filter'),
-            label: l10n.commissionProductFilterLabel,
-            initialDisplayText: controller.productId == null
-                ? null
-                : productName,
-            displayStringForOption: (p) => p.name,
-            optionsBuilder: (query) async {
-              final trimmed = query.trim();
-              if (trimmed.isEmpty) return const [];
-              final result = await ref
-                  .read(productRepositoryProvider)
-                  .list(
-                    search: trimmed,
-                    status: EntityStatus.active,
-                    limit: 10,
-                  );
-              return result.items;
-            },
-            onSelected: (p) {
-              onProductName(p.name);
-              controller.setProduct(p.productId);
-            },
-            optionImageUrl: (p) => p.photo,
-            optionSubtitle: (p) => p.code,
+          WideFilterField(
+            child: CatalogEntityPicker<ProductListItem>(
+              key: const Key('commission_products_product_filter'),
+              label: l10n.commissionProductFilterLabel,
+              initialDisplayText: controller.productId == null
+                  ? null
+                  : productName,
+              displayStringForOption: (p) => p.name,
+              optionsBuilder: (query) async {
+                final trimmed = query.trim();
+                if (trimmed.isEmpty) return const [];
+                final result = await ref
+                    .read(productRepositoryProvider)
+                    .list(
+                      search: trimmed,
+                      status: EntityStatus.active,
+                      limit: 10,
+                    );
+                return result.items;
+              },
+              onSelected: (p) {
+                onProductName(p.name);
+                controller.setProduct(p.productId);
+              },
+              optionImageUrl: (p) => p.photo,
+              optionSubtitle: (p) => p.code,
+            ),
           ),
         ],
       ),

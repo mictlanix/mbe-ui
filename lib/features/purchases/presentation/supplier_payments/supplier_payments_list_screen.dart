@@ -18,6 +18,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -258,27 +259,26 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
       ],
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         if (canReadSuppliers)
-          CatalogEntityPicker<SupplierListItem>(
-            key: const Key('supplier_payments_supplier_filter'),
-            label: l10n.supplierPaymentFacetSupplier,
-            // As supplierDisplayNameProvider names it, for the initial text.
-            displayStringForOption: (s) => '${s.code} — ${s.name}',
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(supplierRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (s) =>
-                goTo(query.withFacet('supplier', '${s.supplierId}')),
-            initialDisplayText:
-                supplierName ?? (supplierId == null ? null : '#$supplierId'),
+          WideFilterField(
+            child: CatalogEntityPicker<SupplierListItem>(
+              key: const Key('supplier_payments_supplier_filter'),
+              label: l10n.supplierPaymentFacetSupplier,
+              // As supplierDisplayNameProvider names it, for the initial text.
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(supplierRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (s) =>
+                  goTo(query.withFacet('supplier', '${s.supplierId}')),
+              initialDisplayText:
+                  supplierName ?? (supplierId == null ? null : '#$supplierId'),
+            ),
           ),
         DropdownButtonFormField<int?>(
           key: Key('supplier_payments_method_filter_${filter.method}'),
@@ -328,20 +328,22 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
         ),
         // Every reader sees every facility: the server has no limit here.
         if (canReadFacilities)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('supplier_payments_facility_filter'),
-            label: l10n.supplierPaymentFacetFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                goTo(query.withFacet('facility', '${f.facilityId}')),
-            initialDisplayText:
-                facilityName ?? (facilityId == null ? null : '#$facilityId'),
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('supplier_payments_facility_filter'),
+              label: l10n.supplierPaymentFacetFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  goTo(query.withFacet('facility', '${f.facilityId}')),
+              initialDisplayText:
+                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+            ),
           ),
         facet(
           l10n.supplierPaymentFacetDate,

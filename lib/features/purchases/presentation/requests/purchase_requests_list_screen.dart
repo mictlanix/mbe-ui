@@ -19,6 +19,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -287,10 +288,7 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
       ],
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         facet(
           l10n.purchaseRequestFacetScope,
@@ -335,52 +333,59 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
           ),
         ),
         if (canReadFacilities)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('purchase_requests_facility_filter'),
-            label: l10n.purchaseRequestFacetFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                goTo(query.withFacet('facility', '${f.facilityId}')),
-            initialDisplayText:
-                facilityName ?? (facilityId == null ? null : '#$facilityId'),
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('purchase_requests_facility_filter'),
+              label: l10n.purchaseRequestFacetFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  goTo(query.withFacet('facility', '${f.facilityId}')),
+              initialDisplayText:
+                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+            ),
           ),
         if (canReadWarehouses)
           // Unscoped: any warehouse the user can read (research R9).
-          CatalogEntityPicker<Warehouse>(
-            key: const Key('purchase_requests_warehouse_filter'),
-            label: l10n.purchaseRequestFacetWarehouse,
-            displayStringForOption: (w) => w.name,
-            optionSubtitle: (w) => w.facilityName,
-            optionsBuilder: (search) => inventoryFilterWarehouseOptions(
-              ref.read(warehouseRepositoryProvider),
-              search,
+          WideFilterField(
+            child: CatalogEntityPicker<Warehouse>(
+              key: const Key('purchase_requests_warehouse_filter'),
+              label: l10n.purchaseRequestFacetWarehouse,
+              displayStringForOption: (w) => w.name,
+              optionSubtitle: (w) => w.facilityName,
+              optionsBuilder: (search) => inventoryFilterWarehouseOptions(
+                ref.read(warehouseRepositoryProvider),
+                search,
+              ),
+              onSelected: (w) =>
+                  goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+              initialDisplayText:
+                  warehouseName ??
+                  (warehouseId == null ? null : '#$warehouseId'),
             ),
-            onSelected: (w) =>
-                goTo(query.withFacet('warehouse', '${w.warehouseId}')),
-            initialDisplayText:
-                warehouseName ?? (warehouseId == null ? null : '#$warehouseId'),
           ),
         if (canReadEmployees)
-          CatalogEntityPicker<EmployeeListItem>(
-            key: const Key('purchase_requests_creator_filter'),
-            label: l10n.purchaseRequestFacetCreator,
-            displayStringForOption: (e) => e.fullName,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(employeeRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (e) =>
-                goTo(query.withFacet('creator', '${e.employeeId}')),
-            initialDisplayText:
-                creatorName ?? (creatorId == null ? null : '#$creatorId'),
+          WideFilterField(
+            child: CatalogEntityPicker<EmployeeListItem>(
+              key: const Key('purchase_requests_creator_filter'),
+              label: l10n.purchaseRequestFacetCreator,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(employeeRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (e) =>
+                  goTo(query.withFacet('creator', '${e.employeeId}')),
+              initialDisplayText:
+                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+            ),
           ),
         facet(
           l10n.purchaseRequestFacetDate,

@@ -20,6 +20,7 @@ import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/label_multi_picker.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/product_photo.dart';
@@ -768,160 +769,188 @@ class _PricingGridFiltersPanel extends ConsumerWidget {
     void goTo(ListQuery updated) =>
         context.go(updated.toUri(_pricingPath).toString());
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FilterFieldGrid(
       children: [
-        Text(
-          l10n.pricingGridColumnsFilterLabel,
-          key: const Key('pricing_grid_columns_section'),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final list in allLists)
-              FilterChip(
-                key: Key('pricing_grid_column_chip_${list.priceListId}'),
-                label: Text(list.name),
-                selected:
-                    shownIds == null || shownIds.contains(list.priceListId),
-                onSelected: (_) => ref
-                    .read(pricingGridShownColumnsProvider.notifier)
-                    .toggle(
-                      list.priceListId,
-                      allIds: allLists.map((l) => l.priceListId).toList(),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.pricingGridColumnsFilterLabel,
+                key: const Key('pricing_grid_columns_section'),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final list in allLists)
+                    FilterChip(
+                      key: Key('pricing_grid_column_chip_${list.priceListId}'),
+                      label: Text(list.name),
+                      selected:
+                          shownIds == null ||
+                          shownIds.contains(list.priceListId),
+                      onSelected: (_) => ref
+                          .read(pricingGridShownColumnsProvider.notifier)
+                          .toggle(
+                            list.priceListId,
+                            allIds: allLists.map((l) => l.priceListId).toList(),
+                          ),
                     ),
+                ],
               ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.statusFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        EntityStatusFilterChips(
-          filterKey: 'pricing_grid_filter_status',
-          value: filter.status,
-          onChanged: (status) =>
-              goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.productsAttributesFilterLabel,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_stockable'),
-              label: l10n.productsStockableFilter,
-              value: filter.stockable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('stockable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_salable'),
-              label: l10n.productsSalableFilter,
-              value: filter.salable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('salable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_purchasable'),
-              label: l10n.productsPurchasableFilter,
-              value: filter.purchasable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('purchasable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_perishable'),
-              label: l10n.productsPerishableFilter,
-              value: filter.perishable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('perishable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_seriable'),
-              label: l10n.productsSeriableFilter,
-              value: filter.seriable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('seriable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-            _TriStateFilterChip(
-              chipKey: const Key('pricing_grid_filter_invoiceable'),
-              label: l10n.productsInvoiceableFilter,
-              value: filter.invoiceable,
-              onChanged: (value) => goTo(
-                query
-                    .withFacet('invoiceable', value?.toString())
-                    .copyWith(pageIndex: 0),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.productsSupplierFilter,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        CatalogEntityPicker<SupplierListItem>(
-          key: const Key('pricing_grid_filter_supplier'),
-          label: l10n.productsSupplierSearchHint,
-          displayStringForOption: (s) => '${s.code} — ${s.name}',
-          optionsBuilder: (search) async {
-            final result = await supplierRepo.list(
-              search: search.isEmpty ? null : search,
-            );
-            return result.items;
-          },
-          onSelected: (s) => goTo(
-            query
-                .withFacet('supplier', '${s.supplierId}')
-                .copyWith(pageIndex: 0),
+            ],
           ),
-          initialDisplayText: supplierDisplayText,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.statusFilterLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            EntityStatusFilterChips(
+              filterKey: 'pricing_grid_filter_status',
+              value: filter.status,
+              onChanged: (status) =>
+                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+            ),
+          ],
+        ),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.productsAttributesFilterLabel,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_stockable'),
+                    label: l10n.productsStockableFilter,
+                    value: filter.stockable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('stockable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_salable'),
+                    label: l10n.productsSalableFilter,
+                    value: filter.salable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('salable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_purchasable'),
+                    label: l10n.productsPurchasableFilter,
+                    value: filter.purchasable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('purchasable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_perishable'),
+                    label: l10n.productsPerishableFilter,
+                    value: filter.perishable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('perishable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_seriable'),
+                    label: l10n.productsSeriableFilter,
+                    value: filter.seriable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('seriable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                  _TriStateFilterChip(
+                    chipKey: const Key('pricing_grid_filter_invoiceable'),
+                    label: l10n.productsInvoiceableFilter,
+                    value: filter.invoiceable,
+                    onChanged: (value) => goTo(
+                      query
+                          .withFacet('invoiceable', value?.toString())
+                          .copyWith(pageIndex: 0),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        WideFilterField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.productsSupplierFilter,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              CatalogEntityPicker<SupplierListItem>(
+                key: const Key('pricing_grid_filter_supplier'),
+                label: l10n.productsSupplierSearchHint,
+                displayStringForOption: (s) => '${s.code} — ${s.name}',
+                optionsBuilder: (search) async {
+                  final result = await supplierRepo.list(
+                    search: search.isEmpty ? null : search,
+                  );
+                  return result.items;
+                },
+                onSelected: (s) => goTo(
+                  query
+                      .withFacet('supplier', '${s.supplierId}')
+                      .copyWith(pageIndex: 0),
+                ),
+                initialDisplayText: supplierDisplayText,
+              ),
+            ],
+          ),
         ),
         if (allLabels.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text(
-            l10n.productsLabelFilter,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          LabelMultiPicker(
-            key: const Key('pricing_grid_filter_label'),
-            labels: allLabels,
-            selectedIds: filter.labels,
-            onChanged: (labelIds) => goTo(
-              query
-                  .withFacetValues(
-                    'label',
-                    labelIds.map((id) => '$id').toList(),
-                  )
-                  .copyWith(pageIndex: 0),
+          WideFilterField(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  l10n.productsLabelFilter,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                LabelMultiPicker(
+                  key: const Key('pricing_grid_filter_label'),
+                  labels: allLabels,
+                  selectedIds: filter.labels,
+                  onChanged: (labelIds) => goTo(
+                    query
+                        .withFacetValues(
+                          'label',
+                          labelIds.map((id) => '$id').toList(),
+                        )
+                        .copyWith(pageIndex: 0),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

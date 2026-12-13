@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -303,10 +304,7 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
       ],
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         // "Mis tickets" needs an employee id to filter by.
         if (hasEmployee)
@@ -369,19 +367,21 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
           ),
         ),
         if (canReadEmployees)
-          CatalogEntityPicker<EmployeeListItem>(
-            key: const Key('expense_vouchers_creator_filter'),
-            label: l10n.expenseVoucherFacetCreator,
-            displayStringForOption: (e) => e.fullName,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(employeeRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (e) => goTo(filter.withCreator(e.employeeId)),
-            initialDisplayText:
-                creatorName ?? (creatorId == null ? null : '#$creatorId'),
+          WideFilterField(
+            child: CatalogEntityPicker<EmployeeListItem>(
+              key: const Key('expense_vouchers_creator_filter'),
+              label: l10n.expenseVoucherFacetCreator,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(employeeRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (e) => goTo(filter.withCreator(e.employeeId)),
+              initialDisplayText:
+                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+            ),
           ),
         facet(
           l10n.expenseVoucherFacetDate,
@@ -399,20 +399,22 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
         ),
         // Administrators only: anyone else is scoped by the server.
         if (canPickFacility)
-          CatalogEntityPicker<FacilityListItem>(
-            key: const Key('expense_vouchers_facility_filter'),
-            label: l10n.expenseVoucherFacetFacility,
-            displayStringForOption: (f) => f.name,
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(facilityRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search);
-              return result.items;
-            },
-            onSelected: (f) =>
-                goTo(filter.copyWith(facilityId: f.facilityId, pageIndex: 0)),
-            initialDisplayText:
-                facilityName ?? (facilityId == null ? null : '#$facilityId'),
+          WideFilterField(
+            child: CatalogEntityPicker<FacilityListItem>(
+              key: const Key('expense_vouchers_facility_filter'),
+              label: l10n.expenseVoucherFacetFacility,
+              displayStringForOption: (f) => f.name,
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(facilityRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (f) =>
+                  goTo(filter.copyWith(facilityId: f.facilityId, pageIndex: 0)),
+              initialDisplayText:
+                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+            ),
           ),
       ],
     );

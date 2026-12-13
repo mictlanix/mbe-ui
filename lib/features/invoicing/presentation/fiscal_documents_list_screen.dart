@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/catalog/data/taxpayer_issuer_repository_impl.dart';
@@ -277,10 +278,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
       updated.copyWith(pageIndex: 0).toUri(fiscalDocumentsPath).toString(),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
+    return FilterFieldGrid(
       children: [
         // Rebuilt when the value changes: a dropdown reads its initial value
         // only once.
@@ -340,18 +338,20 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
           ),
         ),
         if (canReadIssuers)
-          CatalogEntityPicker<TaxpayerIssuerListItem>(
-            key: const Key('fiscal_documents_issuer_filter'),
-            label: l10n.fiscalDocumentFacetIssuer,
-            displayStringForOption: (i) => '${i.rfc} — ${i.displayText}',
-            optionsBuilder: (search) async {
-              final result = await ref
-                  .read(taxpayerIssuerRepositoryProvider)
-                  .list(search: search.isEmpty ? null : search, limit: 10);
-              return result.items;
-            },
-            onSelected: (i) => goTo(query.withFacet('issuer', i.rfc)),
-            initialDisplayText: filter.issuerRfc,
+          WideFilterField(
+            child: CatalogEntityPicker<TaxpayerIssuerListItem>(
+              key: const Key('fiscal_documents_issuer_filter'),
+              label: l10n.fiscalDocumentFacetIssuer,
+              displayStringForOption: (i) => '${i.rfc} — ${i.displayText}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(taxpayerIssuerRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search, limit: 10);
+                return result.items;
+              },
+              onSelected: (i) => goTo(query.withFacet('issuer', i.rfc)),
+              initialDisplayText: filter.issuerRfc,
+            ),
           ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
