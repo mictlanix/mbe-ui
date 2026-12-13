@@ -391,7 +391,10 @@ class SupplierFormPanelState extends ConsumerState<SupplierForm> {
             leading: [
               // Spec 082 FR-005a: only while read-only, for an existing
               // supplier, with SupplierPayment (SystemObject 21) read. It
-              // opens Pagos a proveedores filtered to this supplier.
+              // opens Pagos a proveedores filtered to this supplier. `go`, not
+              // `push`: the list is a shell branch and this record sits
+              // outside the shell, so a push stacks a second shell on the
+              // root navigator and crashes (#426).
               if (mode == RecordFormMode.view &&
                   widget.supplierId != null &&
                   access.can(SystemObject.supplierPayment, AccessRight.read))
@@ -399,7 +402,7 @@ class SupplierFormPanelState extends ConsumerState<SupplierForm> {
                   key: const Key('supplier_view_payments'),
                   icon: const Icon(Icons.payments_outlined),
                   label: Text(l10n.supplierViewPayments),
-                  onPressed: () => context.push(
+                  onPressed: () => context.go(
                     '$supplierPaymentsPath?supplier=${widget.supplierId}',
                   ),
                 ),
