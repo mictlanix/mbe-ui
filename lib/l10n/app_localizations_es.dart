@@ -2983,7 +2983,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya tienes una sesión abierta. Cierra esa sesión antes de abrir otra.';
 
   @override
-  String get cashSessionCloseButtonLabel => 'Cerrar sesión';
+  String get cashSessionCloseButtonLabel => 'Cerrar caja';
 
   @override
   String get cashSessionShiftSheetTitle => 'Turno';
@@ -2994,6 +2994,39 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cashSessionPaymentsByMethodLabel =>
       'Pagos recibidos en este turno';
+
+  @override
+  String get cashSessionNoPaymentsMessage => 'Sin pagos en este turno.';
+
+  @override
+  String get cashSessionSummaryTitle => 'Resumen';
+
+  @override
+  String get cashSessionCountTitle => 'Conteo de efectivo';
+
+  @override
+  String get cashSessionCountHint =>
+      'Escribe cuántas piezas hay de cada denominación.';
+
+  @override
+  String get cashSessionBillsHeader => 'Billetes';
+
+  @override
+  String get cashSessionCoinsHeader => 'Monedas';
+
+  @override
+  String get cashSessionDenominationHeader => 'Denominación';
+
+  @override
+  String get cashSessionQuantityHeader => 'Cantidad';
+
+  @override
+  String get cashSessionSubtotalHeader => 'Subtotal';
+
+  @override
+  String cashSessionQuantityFieldLabel(String denomination) {
+    return 'Cantidad de $denomination';
+  }
 
   @override
   String get cashSessionStaleWarningMessage =>
@@ -3065,7 +3098,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya no tienes permiso para cerrar una sesión de caja.';
 
   @override
-  String get cashSessionCloseSuccessTitle => 'Sesión cerrada';
+  String get cashSessionCloseSuccessTitle => 'Caja cerrada';
 
   @override
   String cashSessionCloseSuccessMessage(
@@ -3956,7 +3989,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sesión de caja está vencida. Ciérrala para cobrar.';
 
   @override
-  String get posSessionCloseAction => 'Cerrar sesión';
+  String get posSessionCloseAction => 'Cerrar caja';
 
   @override
   String posCaptureShortLines(int count) {

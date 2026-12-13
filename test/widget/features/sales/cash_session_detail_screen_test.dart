@@ -107,7 +107,13 @@ void main() {
     required User user,
     required CashSession session,
     List<Override> overrides = const [],
+    Size? surface,
   }) async {
+    if (surface != null) {
+      tester.view.physicalSize = surface;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     when(
       () => repository.get(cashSessionId: session.cashSessionId),
     ).thenAnswer((_) async => session);
@@ -168,6 +174,178 @@ void main() {
         find.byKey(const Key('cash_session_denomination_field_500')),
         findsNothing,
       );
+    });
+  });
+
+  group('CashSessionDetailScreen — layout (#415)', () {
+    Finder byKey(String k) => find.byKey(Key(k));
+    Finder field(String d) => byKey('cash_session_denomination_field_$d');
+
+    testWidgets('a session with no payments says so under the heading', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        user: _canCloseUser,
+        session: _openSession().copyWith(paymentsByMethod: const []),
+      );
+
+      expect(find.text('Payments taken this shift'), findsOneWidget);
+      expect(find.text('No payments this shift.'), findsOneWidget);
+    });
+
+    testWidgets('wide: Resumen beside the count, bills beside coins, the '
+        'chip by the title and Close drawer last in the totals bar', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        user: _canCloseUser,
+        session: _openSession(),
+        surface: const Size(1280, 900),
+      );
+
+      final summary = byKey('cash_session_summary_card');
+      final count = byKey('cash_session_count_card');
+      expect(
+        tester.getTopRight(summary).dx,
+        lessThan(tester.getTopLeft(count).dx),
+      );
+      expect(tester.getTopLeft(summary).dy, tester.getTopLeft(count).dy);
+      // Bills and coins side by side: $1,000 and $10 head their tables.
+      expect(
+        tester.getTopLeft(field('1000')).dy,
+        tester.getTopLeft(field('10')).dy,
+      );
+      expect(
+        tester.getTopLeft(field('1000')).dx,
+        lessThan(tester.getTopLeft(field('10')).dx),
+      );
+      // A quantity sits close to its subtotal.
+      expect(
+        tester.getTopLeft(byKey('cash_session_denomination_subtotal_500')).dx -
+            tester.getTopRight(field('500')).dx,
+        lessThan(200),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: byKey('cash_session_status_chip_open'),
+        ),
+        findsOneWidget,
+      );
+      final bar = byKey('cash_session_totals_bar');
+      final close = byKey('cash_session_close_button');
+      expect(find.descendant(of: bar, matching: close), findsOneWidget);
+      expect(
+        tester.getTopRight(bar).dx - tester.getTopRight(close).dx,
+        lessThan(40),
+      );
+      expect(find.text('Close drawer'), findsOneWidget);
+      expect(
+        tester.widget<Tooltip>(byKey('cash_session_advisory_note')).message,
+        startsWith('Advisory only'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a very wide window caps the content at 1120 px from the '
+        'leading edge', (tester) async {
+      await pumpScreen(
+        tester,
+        user: _canCloseUser,
+        session: _openSession(),
+        surface: const Size(2400, 1000),
+      );
+
+      final summary = byKey('cash_session_summary_card');
+      final count = byKey('cash_session_count_card');
+      expect(tester.getTopLeft(summary).dx, 24);
+      expect(
+        tester.getTopRight(count).dx - tester.getTopLeft(summary).dx,
+        1120,
+      );
+    });
+
+    testWidgets('the difference chip says Short when the count falls short', (
+      tester,
+    ) async {
+      await pumpScreen(tester, user: _canCloseUser, session: _openSession());
+
+      await tester.enterText(field('500'), '3');
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: byKey('cash_session_difference_chip'),
+          matching: find.text('Short'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final textScale in [1.0, 1.3]) {
+      testWidgets('phone at text scale $textScale: one table that scrolls, '
+          'the totals bar pinned to the bottom', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const phone = Size(360, 780);
+        await pumpScreen(
+          tester,
+          user: _canCloseUser,
+          session: _openSession(),
+          surface: phone,
+        );
+
+        final bar = byKey('cash_session_totals_bar');
+        expect(tester.getBottomLeft(bar).dy, phone.height);
+        expect(
+          find.descendant(
+            of: bar,
+            matching: byKey('cash_session_close_button'),
+          ),
+          findsOneWidget,
+        );
+        expect(byKey('cash_session_count_card'), findsNothing);
+        // One table: $10 comes under $20.
+        await tester.ensureVisible(field('10'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(field('10')).dy,
+          greaterThan(tester.getTopLeft(field('20')).dy),
+        );
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: byKey('cash_session_status_chip_open'),
+          ),
+          findsNothing,
+        );
+        expect(byKey('cash_session_status_chip_open'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a closed session at 1280 px: Resumen alone with Ver corte', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        user: _cutReaderUser,
+        session: _closedSession(),
+        surface: const Size(1280, 900),
+      );
+
+      expect(byKey('cash_session_count_card'), findsNothing);
+      expect(byKey('cash_session_totals_bar'), findsNothing);
+      expect(
+        find.descendant(
+          of: byKey('cash_session_summary_card'),
+          matching: byKey('cash_session_view_cut_button'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.getSize(byKey('cash_session_summary_card')).width, 340);
     });
   });
 
@@ -248,7 +426,7 @@ void main() {
       verify(
         () => repository.close(cashSessionId: 1, counts: any(named: 'counts')),
       ).called(1);
-      expect(find.text('Session closed'), findsOneWidget);
+      expect(find.text('Drawer closed'), findsOneWidget);
     });
 
     testWidgets('an all-zero count requires the empty-count confirmation '
@@ -421,7 +599,7 @@ void main() {
 
       await closeSession(tester);
 
-      expect(find.text('Session closed'), findsOneWidget);
+      expect(find.text('Drawer closed'), findsOneWidget);
       // The message still reports the three figures ...
       expect(find.textContaining(', difference '), findsOneWidget);
       // ... and no longer claims they cannot be seen again.
@@ -472,7 +650,7 @@ void main() {
 
       await closeSession(tester);
 
-      expect(find.text('Session closed'), findsOneWidget);
+      expect(find.text('Drawer closed'), findsOneWidget);
       expect(viewCutInDialog, findsNothing);
       expect(find.text('OK'), findsOneWidget);
     });

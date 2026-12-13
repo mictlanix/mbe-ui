@@ -10,10 +10,13 @@ import 'package:mbe_ui/core/documents/presentation/document_actions.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
+import 'package:mbe_ui/features/sales/domain/denominations.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/sales/domain/cash_session_status.dart';
 import 'package:mbe_ui/features/sales/domain/entities/cash_session.dart';
 import 'package:mbe_ui/features/sales/presentation/cash_session_detail_controller.dart';
@@ -39,10 +42,24 @@ class CashSessionDetailScreen extends ConsumerWidget {
       cashSessionDetailControllerProvider(cashSessionId),
     );
 
+    final session = sessionAsync.value;
+    // Wide: the status chip sits beside the title (#415); compact shows it
+    // at the top of the body instead.
+    final titleChip = session != null && !LayoutBreakpoints.isCompact(context);
+
     return Scaffold(
       appBar: AppBar(
         leading: const RecordBackButton(fallback: '/sales/cash-sessions'),
-        title: Text(l10n.cashSessionViewTitle),
+        title: Row(
+          spacing: Theme.of(context).spacing.sm,
+          children: [
+            Flexible(child: Text(l10n.cashSessionViewTitle)),
+            if (titleChip)
+              CashSessionStatusChip(
+                status: cashSessionStatusOf(session, today: DateTime.now()),
+              ),
+          ],
+        ),
       ),
       body: sessionAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -56,110 +73,147 @@ class CashSessionDetailScreen extends ConsumerWidget {
   }
 }
 
+/// The screen's content (#415): one column, at most 1120 px wide, with one
+/// leading edge. Wide: a Resumen card beside a Conteo de efectivo card (they
+/// stack when there isn't room), the count card ending in its totals bar
+/// with the close button last. Compact: the facts, payments and one count
+/// table scroll, and the totals bar is pinned to the bottom.
 class _DetailBody extends ConsumerWidget {
   const _DetailBody({required this.session});
 
   final CashSession session;
 
+  /// The content column's widest (#415).
+  static const maxWidth = 1120.0;
+
+  /// The Resumen card's width beside the count card.
+  static const summaryWidth = 340.0;
+
+  /// The narrowest the count card gets before the cards stack.
+  static const countMinWidth = 560.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final fmt = ref.watch(formattersProvider);
+    final spacing = Theme.of(context).spacing;
     final status = cashSessionStatusOf(session, today: DateTime.now());
     final access = ref.watch(accessControlProvider);
     final canClose = access.can(
       SystemObject.cashSessionClose,
       AccessRight.update,
     );
+    final open = status != CashSessionStatus.closed;
+    final counting = open && canClose;
+    final compact = LayoutBreakpoints.isCompact(context);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        // Uniform 24px gap, present only when the conditional block below
-        // actually renders something (spec 028 US2 collection-if case).
-        spacing: 24,
-        children: [
-          ResponsiveFormGrid(
-            maxColumns: 2,
-            children: [
-              FormGridChild(
-                span: FormGridSpan.full,
-                CashSessionStatusChip(status: status),
+    if (counting) {
+      final formState = ref.watch(closeSessionFormControllerProvider);
+      // Seeded from inside this build(), which is what watches the provider
+      // — seeding from a StatefulWidget's initState risks the seed landing
+      // on a transient, zero-listener autoDispose instance that gets
+      // disposed before this widget ever mounts (research.md §19). Guarded
+      // by `cashSessionId == null` so it never re-fires once loaded.
+      if (formState.cashSessionId == null) {
+        final controller = ref.read(
+          closeSessionFormControllerProvider.notifier,
+        );
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => controller.loadSession(session),
+        );
+      }
+    }
+
+    final supervisorRequired = open && !canClose
+        ? Text(
+            l10n.cashSessionSupervisorRequiredMessage,
+            key: const Key('cash_session_supervisor_required_message'),
+          )
+        : null;
+
+    if (compact) {
+      final body = SingleChildScrollView(
+        padding: EdgeInsets.all(spacing.screenMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing.md,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CashSessionStatusChip(status: status),
+            ),
+            _FactsGrid(session: session),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: EdgeInsets.all(spacing.md),
+                child: _Payments(session: session, status: status),
               ),
-              FormGridChild(
-                _LabeledText(
-                  l10n.cashSessionDrawerFieldLabel,
-                  session.cashDrawerName,
-                ),
-              ),
-              FormGridChild(
-                _LabeledText(
-                  l10n.cashSessionCashierFieldLabel,
-                  session.cashierName,
-                ),
-              ),
-              FormGridChild(
-                _LabeledText(
-                  l10n.cashSessionStartFieldLabel,
-                  fmt.display.dateTime(session.start),
-                ),
-              ),
-              if (session.end != null)
-                FormGridChild(
-                  _LabeledText(
-                    l10n.cashSessionEndFieldLabel,
-                    fmt.display.dateTime(session.end),
-                  ),
-                ),
-              if (session.cashSupervisorName != null)
-                FormGridChild(
-                  _LabeledText(
-                    l10n.cashSessionClosedByFieldLabel,
-                    session.cashSupervisorName!,
-                  ),
-                ),
-              FormGridChild(
-                _LabeledText(
-                  l10n.cashSessionOpeningAmountFieldLabel,
-                  fmt.display.currency(session.openingAmount),
-                ),
-              ),
-              FormGridChild(
-                span: FormGridSpan.full,
-                _PaymentsByMethodSection(session: session),
-              ),
-              // spec 044 FR-006: the cut of a closed session, viewable again
-              // at any time. Inside the grid so it shares its width, and at
-              // the end, under the amounts it summarizes. Absent — not
-              // disabled — without point-of-sale read.
-              if (status == CashSessionStatus.closed &&
-                  canOpenDocument(access, DocumentKind.cashCut))
-                FormGridChild(
-                  span: FormGridSpan.full,
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: OutlinedButton.icon(
-                      key: const Key('cash_session_view_cut_button'),
-                      onPressed: () => ref
-                          .read(documentActionsProvider)
-                          .preview(context, _cutRef(l10n, session)),
-                      icon: const Icon(Icons.receipt_long_outlined),
-                      label: Text(l10n.cashSessionViewCutAction),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (status != CashSessionStatus.closed)
-            if (canClose)
-              _CloseSection(session: session)
-            else
+            ),
+            if (counting) ...[
               Text(
-                l10n.cashSessionSupervisorRequiredMessage,
-                key: const Key('cash_session_supervisor_required_message'),
+                l10n.cashSessionCountTitle,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_CloseError(), _CountTables(columns: 1)],
+              ),
+            ],
+            ?supervisorRequired,
+          ],
+        ),
+      );
+      if (!counting) return body;
+      return Column(
+        children: [
+          Expanded(child: body),
+          _TotalsBar(session: session, pinned: true),
         ],
+      );
+    }
+
+    final summary = _SummaryCard(session: session, status: status);
+    final Widget? count = counting
+        ? _CountCard(session: session)
+        : supervisorRequired;
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(spacing.lg),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: maxWidth),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final side =
+                  constraints.maxWidth >=
+                  summaryWidth + spacing.lg + countMinWidth;
+              if (count == null) {
+                return Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(
+                    width: side ? summaryWidth : null,
+                    child: summary,
+                  ),
+                );
+              }
+              if (!side) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: spacing.lg,
+                  children: [summary, count],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: spacing.lg,
+                children: [
+                  SizedBox(width: summaryWidth, child: summary),
+                  Expanded(child: count),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -175,48 +229,181 @@ DocumentRef _cutRef(AppLocalizations l10n, CashSession session) => DocumentRef(
   ),
 );
 
-class _LabeledText extends StatelessWidget {
-  const _LabeledText(this.label, this.value);
+/// The session's facts, label and value, in order: Caja, Cajero, Inicio,
+/// then Fin and Cerrada por once closed, and Monto inicial.
+List<(String, String)> _facts(
+  AppLocalizations l10n,
+  AppFormatters fmt,
+  CashSession session,
+) => [
+  (l10n.cashSessionDrawerFieldLabel, session.cashDrawerName),
+  (l10n.cashSessionCashierFieldLabel, session.cashierName),
+  (l10n.cashSessionStartFieldLabel, fmt.display.dateTime(session.start)),
+  if (session.end != null)
+    (l10n.cashSessionEndFieldLabel, fmt.display.dateTime(session.end)),
+  if (session.cashSupervisorName case final name?)
+    (l10n.cashSessionClosedByFieldLabel, name),
+  (
+    l10n.cashSessionOpeningAmountFieldLabel,
+    fmt.display.currency(session.openingAmount),
+  ),
+];
 
-  final String label;
-  final String value;
+/// Wide: Resumen — the facts as label/value rows, then the payments taken
+/// this shift and, on a closed session, "Ver corte".
+class _SummaryCard extends ConsumerWidget {
+  const _SummaryCard({required this.session, required this.status});
+
+  final CashSession session;
+  final CashSessionStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
-        Text(value),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final fmt = ref.watch(formattersProvider);
+    final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+    return Card(
+      key: const Key('cash_session_summary_card'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: EdgeInsets.all(spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing.md,
+          children: [
+            Text(
+              l10n.cashSessionSummaryTitle,
+              style: theme.textTheme.titleMedium,
+            ),
+            Column(
+              spacing: spacing.xs,
+              children: [
+                for (final (label, value) in _facts(l10n, fmt, session))
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: spacing.sm,
+                    children: [
+                      Text(label, style: muted),
+                      Expanded(child: Text(value, textAlign: TextAlign.end)),
+                    ],
+                  ),
+              ],
+            ),
+            const Divider(height: 1),
+            _Payments(session: session, status: status),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _PaymentsByMethodSection extends ConsumerWidget {
-  const _PaymentsByMethodSection({required this.session});
+/// Compact: the facts in a two-column grid.
+class _FactsGrid extends ConsumerWidget {
+  const _FactsGrid({required this.session});
 
   final CashSession session;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
+    final facts = _facts(l10n, fmt, session);
+    Widget fact((String, String)? f) => f == null
+        ? const SizedBox.shrink()
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                f.$1,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(f.$2),
+            ],
+          );
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.xs,
+      children: [
+        for (var i = 0; i < facts.length; i += 2)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing.md,
+            children: [
+              Expanded(child: fact(facts[i])),
+              Expanded(child: fact(i + 1 < facts.length ? facts[i + 1] : null)),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// "Pagos recibidos en este turno": one row per method, or "Sin pagos en
+/// este turno."; then, on a closed session, "Ver corte" under the amounts.
+class _Payments extends ConsumerWidget {
+  const _Payments({required this.session, required this.status});
+
+  final CashSession session;
+  final CashSessionStatus status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final fmt = ref.watch(formattersProvider);
+    final access = ref.watch(accessControlProvider);
+    final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing.xs,
       children: [
         Text(
           l10n.cashSessionPaymentsByMethodLabel,
-          style: Theme.of(context).textTheme.titleSmall,
+          style: theme.textTheme.titleSmall,
         ),
+        if (session.paymentsByMethod.isEmpty)
+          Text(
+            l10n.cashSessionNoPaymentsMessage,
+            key: const Key('cash_session_no_payments'),
+            style: muted,
+          ),
         for (final total in session.paymentsByMethod)
+          Row(
+            spacing: spacing.sm,
+            children: [
+              Expanded(
+                child: Text(
+                  paymentMethodLabel(l10n, total.method),
+                  style: muted,
+                ),
+              ),
+              Text(fmt.display.currency(total.total), style: _figures),
+            ],
+          ),
+        // spec 044 FR-006: the cut of a closed session, viewable again at
+        // any time, under the amounts it summarizes. Absent — not disabled
+        // — without point-of-sale read.
+        if (status == CashSessionStatus.closed &&
+            canOpenDocument(access, DocumentKind.cashCut))
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              children: [
-                Expanded(child: Text(paymentMethodLabel(l10n, total.method))),
-                Text(fmt.display.currency(total.total)),
-              ],
+            padding: EdgeInsets.only(top: spacing.xs),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: OutlinedButton.icon(
+                key: const Key('cash_session_view_cut_button'),
+                onPressed: () => ref
+                    .read(documentActionsProvider)
+                    .preview(context, _cutRef(l10n, session)),
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: Text(l10n.cashSessionViewCutAction),
+              ),
             ),
           ),
       ],
@@ -224,177 +411,380 @@ class _PaymentsByMethodSection extends ConsumerWidget {
   }
 }
 
-class _CloseSection extends ConsumerWidget {
-  const _CloseSection({required this.session});
+const _figures = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+
+/// Wide: Conteo de efectivo — bills and coins side by side when they fit,
+/// then the totals bar with the close button last.
+class _CountCard extends StatelessWidget {
+  const _CountCard({required this.session});
 
   final CashSession session;
+
+  /// The narrowest a bills or coins table gets beside the other.
+  static const tableMinWidth = 260.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    return Card(
+      key: const Key('cash_session_count_card'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(spacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: spacing.md,
+              children: [
+                Wrap(
+                  spacing: spacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    Text(
+                      l10n.cashSessionCountTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      l10n.cashSessionCountHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _CloseError(),
+                    LayoutBuilder(
+                      builder: (context, constraints) => _CountTables(
+                        columns:
+                            constraints.maxWidth >=
+                                2 * tableMinWidth + spacing.xl
+                            ? 2
+                            : 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _TotalsBar(session: session, pinned: false),
+        ],
+      ),
+    );
+  }
+}
+
+/// The close form's refusal, when there is one, with the gap under it: it
+/// sits in a column without spacing, so an absent banner leaves no gap.
+class _CloseError extends ConsumerWidget {
+  const _CloseError();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final fmt = ref.watch(formattersProvider);
     final formState = ref.watch(closeSessionFormControllerProvider);
-    final controller = ref.read(closeSessionFormControllerProvider.notifier);
-
-    // Seeded from inside this build(), which is what watches the provider —
-    // seeding from a StatefulWidget's initState risks the seed landing on a
-    // transient, zero-listener autoDispose instance that gets disposed
-    // before this widget ever mounts (research.md §19). Guarded by
-    // `cashSessionId == null` so it never re-fires once loaded.
-    if (formState.cashSessionId == null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => controller.loadSession(session),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (formState.error != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: FormErrorBanner(
-              headline: _localizeCloseFormError(l10n, formState.error!),
-              cause: formState.errorCause,
-            ),
-          ),
-        DenominationCountTable(
-          quantities: formState.quantities,
-          onQuantityChanged: controller.quantityChanged,
-          enabled: !formState.submitting,
-        ),
-        const SizedBox(height: 16),
-        _TotalsRow(
-          label: l10n.cashSessionCountedTotalLabel,
-          value: fmt.display.currency(formState.countedTotal),
-        ),
-        _TotalsRow(
-          label: l10n.cashSessionExpectedCashLabel,
-          value: fmt.display.currency(formState.expectedCash),
-        ),
-        _TotalsRow(
-          label: l10n.cashSessionDifferenceLabel,
-          value: _differenceDisplay(l10n, formState.difference, fmt),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.cashSessionAdvisoryNote,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          key: const Key('cash_session_close_button'),
-          onPressed: formState.submitting
-              ? null
-              : () => _handleClose(context, ref, l10n, fmt),
-          child: Text(l10n.cashSessionCloseButtonLabel),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _handleClose(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    AppFormatters fmt,
-  ) async {
-    final controller = ref.read(closeSessionFormControllerProvider.notifier);
-    final quantities = ref.read(closeSessionFormControllerProvider).quantities;
-    final allZero = quantities.values.every((q) => q == 0);
-
-    if (allZero) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.cashSessionEmptyCountConfirmTitle),
-          content: Text(l10n.cashSessionEmptyCountConfirmMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancelButton),
-            ),
-            FilledButton(
-              key: const Key('cash_session_confirm_empty_count_button'),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.cashSessionConfirmEmptyCountButton),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
-
-    await controller.submit();
-    if (!context.mounted) return;
-
-    final state = ref.read(closeSessionFormControllerProvider);
-    if (!state.closed) return;
-
-    // spec 044: closing refreshes the detail to its closed state, which
-    // unmounts this section while the dialog below is still up. So what is
-    // needed after the dialog is captured before it: the root navigator's
-    // context and the actions object both outlive this widget, and neither
-    // reads this widget's `ref` or `context` afterwards.
-    final rootContext = Navigator.of(context, rootNavigator: true).context;
-    final documentActions = ref.read(documentActionsProvider);
-    final canViewCut = canOpenDocument(
-      ref.read(accessControlProvider),
-      DocumentKind.cashCut,
-    );
-
-    final viewCut = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.cashSessionCloseSuccessTitle),
-        content: Text(
-          l10n.cashSessionCloseSuccessMessage(
-            fmt.display.currency(state.countedTotal),
-            fmt.display.currency(state.expectedCash),
-            fmt.display.currency(state.difference),
-          ),
-        ),
-        actions: [
-          if (canViewCut)
-            OutlinedButton(
-              key: const Key('cash_session_view_cut_dialog_button'),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.cashSessionViewCutAction),
-            ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.okButton),
-          ),
-        ],
+    final error = formState.error;
+    if (error == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(bottom: Theme.of(context).spacing.md),
+      child: FormErrorBanner(
+        headline: _localizeCloseFormError(l10n, error),
+        cause: formState.errorCause,
       ),
     );
-
-    // The dialog is gone before the preview opens, so they never stack
-    // (FR-005).
-    if (viewCut == true && rootContext.mounted) {
-      await documentActions.preview(rootContext, _cutRef(l10n, session));
-    }
   }
 }
 
-class _TotalsRow extends StatelessWidget {
-  const _TotalsRow({required this.label, required this.value});
+/// The count: bills and coins as two tables side by side ([columns] 2), or
+/// every denomination in one table ([columns] 1).
+class _CountTables extends ConsumerWidget {
+  const _CountTables({required this.columns});
 
-  final String label;
-  final String value;
+  final int columns;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.titleSmall),
-          Text(value, style: Theme.of(context).textTheme.titleMedium),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = Theme.of(context).spacing;
+    final formState = ref.watch(closeSessionFormControllerProvider);
+    final controller = ref.read(closeSessionFormControllerProvider.notifier);
+    DenominationCountTable table(String heading, List<String> rows) =>
+        DenominationCountTable(
+          heading: heading,
+          denominations: rows,
+          quantities: formState.quantities,
+          onQuantityChanged: controller.quantityChanged,
+          enabled: !formState.submitting,
+        );
+    if (columns == 1) {
+      return table(l10n.cashSessionDenominationHeader, kMxnDenominations);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing.xl,
+      children: [
+        Expanded(child: table(l10n.cashSessionBillsHeader, kMxnBills)),
+        Expanded(child: table(l10n.cashSessionCoinsHeader, kMxnCoins)),
+      ],
+    );
+  }
+}
+
+/// Total contado · Efectivo esperado (ⓘ: how it is computed) · Diferencia
+/// with its Exacto/Faltante/Sobrante chip, then "Cerrar caja" last, so the
+/// difference and the action read together. [pinned] (compact) adds a top
+/// border and keeps clear of the system's bottom inset.
+class _TotalsBar extends ConsumerWidget {
+  const _TotalsBar({required this.session, required this.pinned});
+
+  final CashSession session;
+  final bool pinned;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final scheme = theme.colorScheme;
+    final fmt = ref.watch(formattersProvider);
+    final formState = ref.watch(closeSessionFormControllerProvider);
+    final labelStyle = theme.textTheme.labelMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    final valueStyle =
+        (pinned ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)
+            ?.merge(_figures);
+    final difference = num.tryParse(formState.difference) ?? 0;
+
+    // Label over value; each is text that wraps rather than overflowing.
+    Widget figure({
+      required Key key,
+      required String label,
+      required String value,
+      InlineSpan? labelTrailing,
+      Widget? valueTrailing,
+    }) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: label),
+              if (labelTrailing != null) ...[
+                const TextSpan(text: ' '),
+                labelTrailing,
+              ],
+            ],
+          ),
+          style: labelStyle,
+        ),
+        Wrap(
+          spacing: spacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(value, key: key, style: valueStyle),
+            ?valueTrailing,
+          ],
+        ),
+      ],
+    );
+
+    final counted = figure(
+      key: const Key('cash_session_counted_total'),
+      label: l10n.cashSessionCountedTotalLabel,
+      value: fmt.display.currency(formState.countedTotal),
+    );
+    final expected = figure(
+      key: const Key('cash_session_expected_cash'),
+      label: l10n.cashSessionExpectedCashLabel,
+      value: fmt.display.currency(formState.expectedCash),
+      labelTrailing: WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Tooltip(
+          key: const Key('cash_session_advisory_note'),
+          message: l10n.cashSessionAdvisoryNote,
+          triggerMode: TooltipTriggerMode.tap,
+          child: Icon(
+            Icons.info_outline,
+            size: 16,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+    final differenceFigure = figure(
+      key: const Key('cash_session_difference'),
+      label: l10n.cashSessionDifferenceLabel,
+      value: fmt.display.currency(formState.difference),
+      valueTrailing: StatusChip<String>(
+        key: const Key('cash_session_difference_chip'),
+        value: 'difference',
+        label: difference > 0
+            ? l10n.cashSessionDifferenceOver
+            : difference < 0
+            ? l10n.cashSessionDifferenceShort
+            : l10n.cashSessionDifferenceZero,
+        tone: difference > 0
+            ? StatusTone.warning
+            : difference < 0
+            ? StatusTone.error
+            : StatusTone.neutral,
+      ),
+    );
+    final close = FilledButton(
+      key: const Key('cash_session_close_button'),
+      onPressed: formState.submitting
+          ? null
+          : () => _handleClose(context, ref, session),
+      child: Text(l10n.cashSessionCloseButtonLabel),
+    );
+
+    // Wide: the three figures, then the button last. Compact: counted and
+    // expected on the first line, the difference and the button below.
+    final content = pinned
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: spacing.xs,
+            children: [
+              Wrap(
+                spacing: spacing.md,
+                runSpacing: spacing.xs,
+                children: [counted, expected],
+              ),
+              Row(
+                spacing: spacing.md,
+                children: [
+                  Expanded(child: differenceFigure),
+                  close,
+                ],
+              ),
+            ],
+          )
+        : Row(
+            spacing: spacing.md,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: spacing.xl,
+                  runSpacing: spacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [counted, expected, differenceFigure],
+                ),
+              ),
+              close,
+            ],
+          );
+
+    return Material(
+      key: const Key('cash_session_totals_bar'),
+      color: scheme.surfaceContainerLow,
+      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
+      child: SafeArea(
+        top: false,
+        bottom: pinned,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: pinned ? spacing.screenMargin : spacing.lg,
+            vertical: pinned ? spacing.sm : spacing.md,
+          ),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
+/// Closes the session after the empty-count check, then offers its cut.
+Future<void> _handleClose(
+  BuildContext context,
+  WidgetRef ref,
+  CashSession session,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final fmt = ref.read(formattersProvider);
+  final controller = ref.read(closeSessionFormControllerProvider.notifier);
+  final quantities = ref.read(closeSessionFormControllerProvider).quantities;
+  final allZero = quantities.values.every((q) => q == 0);
+
+  if (allZero) {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.cashSessionEmptyCountConfirmTitle),
+        content: Text(l10n.cashSessionEmptyCountConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            key: const Key('cash_session_confirm_empty_count_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.cashSessionConfirmEmptyCountButton),
+          ),
         ],
       ),
     );
+    if (confirmed != true) return;
+  }
+
+  await controller.submit();
+  if (!context.mounted) return;
+
+  final state = ref.read(closeSessionFormControllerProvider);
+  if (!state.closed) return;
+
+  // spec 044: closing refreshes the detail to its closed state, which
+  // unmounts this section while the dialog below is still up. So what is
+  // needed after the dialog is captured before it: the root navigator's
+  // context and the actions object both outlive this widget, and neither
+  // reads this widget's `ref` or `context` afterwards.
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  final documentActions = ref.read(documentActionsProvider);
+  final canViewCut = canOpenDocument(
+    ref.read(accessControlProvider),
+    DocumentKind.cashCut,
+  );
+
+  final viewCut = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.cashSessionCloseSuccessTitle),
+      content: Text(
+        l10n.cashSessionCloseSuccessMessage(
+          fmt.display.currency(state.countedTotal),
+          fmt.display.currency(state.expectedCash),
+          fmt.display.currency(state.difference),
+        ),
+      ),
+      actions: [
+        if (canViewCut)
+          OutlinedButton(
+            key: const Key('cash_session_view_cut_dialog_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.cashSessionViewCutAction),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.okButton),
+        ),
+      ],
+    ),
+  );
+
+  // The dialog is gone before the preview opens, so they never stack
+  // (FR-005).
+  if (viewCut == true && rootContext.mounted) {
+    await documentActions.preview(rootContext, _cutRef(l10n, session));
   }
 }
 
@@ -413,16 +803,4 @@ String _localizeCloseFormError(AppLocalizations l10n, String code) {
     default:
       return code;
   }
-}
-
-String _differenceDisplay(
-  AppLocalizations l10n,
-  String difference,
-  AppFormatters fmt,
-) {
-  final amount = num.tryParse(difference) ?? 0;
-  final formatted = fmt.display.currency(difference);
-  if (amount > 0) return '$formatted (${l10n.cashSessionDifferenceOver})';
-  if (amount < 0) return '$formatted (${l10n.cashSessionDifferenceShort})';
-  return '$formatted (${l10n.cashSessionDifferenceZero})';
 }

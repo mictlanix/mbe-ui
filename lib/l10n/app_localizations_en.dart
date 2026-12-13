@@ -2942,7 +2942,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You already have an open session. Close it before opening another.';
 
   @override
-  String get cashSessionCloseButtonLabel => 'Close session';
+  String get cashSessionCloseButtonLabel => 'Close drawer';
 
   @override
   String get cashSessionShiftSheetTitle => 'Shift';
@@ -2952,6 +2952,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashSessionPaymentsByMethodLabel => 'Payments taken this shift';
+
+  @override
+  String get cashSessionNoPaymentsMessage => 'No payments this shift.';
+
+  @override
+  String get cashSessionSummaryTitle => 'Summary';
+
+  @override
+  String get cashSessionCountTitle => 'Cash count';
+
+  @override
+  String get cashSessionCountHint =>
+      'Enter how many pieces of each denomination there are.';
+
+  @override
+  String get cashSessionBillsHeader => 'Bills';
+
+  @override
+  String get cashSessionCoinsHeader => 'Coins';
+
+  @override
+  String get cashSessionDenominationHeader => 'Denomination';
+
+  @override
+  String get cashSessionQuantityHeader => 'Quantity';
+
+  @override
+  String get cashSessionSubtotalHeader => 'Subtotal';
+
+  @override
+  String cashSessionQuantityFieldLabel(String denomination) {
+    return 'Quantity of $denomination';
+  }
 
   @override
   String get cashSessionStaleWarningMessage =>
@@ -3022,7 +3055,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You no longer have permission to close a cash session.';
 
   @override
-  String get cashSessionCloseSuccessTitle => 'Session closed';
+  String get cashSessionCloseSuccessTitle => 'Drawer closed';
 
   @override
   String cashSessionCloseSuccessMessage(
@@ -3909,7 +3942,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cash session has expired. Close it to take payments.';
 
   @override
-  String get posSessionCloseAction => 'Close session';
+  String get posSessionCloseAction => 'Close drawer';
 
   @override
   String posCaptureShortLines(int count) {

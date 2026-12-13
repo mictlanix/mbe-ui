@@ -145,7 +145,7 @@ void main() {
         find.text('La sesión de caja está vencida. Ciérrala para cobrar.'),
         findsOneWidget,
       );
-      expect(find.text('Cerrar sesión'), findsOneWidget);
+      expect(find.text('Cerrar caja'), findsOneWidget);
     });
 
     testWidgets('the action goes to that session\'s close screen', (
