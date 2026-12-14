@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/record_form_actions.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -186,10 +187,7 @@ class _TaxpayerBatchDialog extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton(
                 key: const Key('taxpayer_batch_delete_button'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                  side: BorderSide(color: Theme.of(context).colorScheme.error),
-                ),
+                style: DestructiveActionButton.styleOf(context),
                 onPressed: state.submitting
                     ? null
                     : () async {

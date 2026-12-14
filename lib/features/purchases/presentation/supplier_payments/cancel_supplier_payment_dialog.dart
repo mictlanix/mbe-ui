@@ -142,6 +142,7 @@ class _CancelSupplierPaymentDialogState
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('sp_cancel_confirm'),
+        destructive: true,
         label: l10n.supplierPaymentCancelConfirm,
         busy: _busy,
         onPressed: reasonLength == 0 ? null : _confirm,

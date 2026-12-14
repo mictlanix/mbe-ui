@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -269,26 +270,23 @@ class _CountBodyState extends ConsumerState<_CountBody> {
   /// The action area, left to right (ui-contract "Action area"). Each
   /// follows data-model "Action availability" and is absent, never
   /// disabled, without its right.
-  List<Widget> _actionButtons({
+  Widget? _actionButtons({
     required bool canEdit,
     required bool canCancel,
     required bool canReadProducts,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final error = Theme.of(context).colorScheme.error;
-    return [
+    final destructive = [
       // PhysicalCountAdjustment (74) delete, on a draft only: a completed
       // count can't be cancelled (FR-014).
       if (canCancel)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('inventory_count_cancel'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: error,
-            side: BorderSide(color: error),
-          ),
+          label: l10n.inventoryCountActionCancel,
           onPressed: _busy ? null : _cancel,
-          child: Text(l10n.inventoryCountActionCancel),
         ),
+    ];
+    final actions = [
       // PhysicalCountAdjustment (74) update on a draft.
       if (canEdit)
         OutlinedButton(
@@ -321,6 +319,12 @@ class _CountBodyState extends ConsumerState<_CountBody> {
           child: Text(l10n.inventoryCountActionConfirm),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('inventory_count_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -333,7 +337,7 @@ class _CountBodyState extends ConsumerState<_CountBody> {
     final canEdit =
         count.isDraft &&
         access.can(SystemObject.physicalCountAdjustment, AccessRight.update);
-    final buttons = _actionButtons(
+    final actionBar = _actionButtons(
       canEdit: canEdit,
       // PhysicalCountAdjustment (74) delete.
       canCancel:
@@ -370,17 +374,7 @@ class _CountBodyState extends ConsumerState<_CountBody> {
               key: const Key('inventory_count_refusal'),
               error: actionError,
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('inventory_count_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

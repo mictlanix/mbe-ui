@@ -13,6 +13,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
@@ -179,20 +180,19 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
   /// The action area, left to right: Cancelar pago, then Aplicar. Each follows
   /// [SupplierPaymentAvailability] and is absent, never disabled, without its
   /// right (§IV).
-  List<Widget> _actionButtons(SupplierPaymentAvailability can) {
+  Widget? _actionButtons(SupplierPaymentAvailability can) {
     final l10n = AppLocalizations.of(context)!;
-    return [
+    final destructive = [
       // SupplierPayment (21) delete, on an active payment. A cash payment
       // whose session is closed shows the note instead (FR-014).
       if (can.canCancel)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('sp_cancel'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
+          label: l10n.supplierPaymentCancelAction,
           onPressed: _cancel,
-          child: Text(l10n.supplierPaymentCancelAction),
         ),
+    ];
+    final actions = [
       // SupplierPayment (21) update, on an active payment with credit.
       if (can.canApply)
         FilledButton(
@@ -201,6 +201,12 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
           child: Text(l10n.supplierPaymentApplyAction),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('supplier_payment_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   /// Asks why, then cancels: the payment stays on screen cancelled, with every
@@ -283,7 +289,7 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
       payment: head,
       sessionClosed: session == null ? null : session.end != null,
     );
-    final buttons = _actionButtons(can);
+    final actionBar = _actionButtons(can);
     final actionError = _actionError;
     final l10n = AppLocalizations.of(context)!;
 
@@ -315,17 +321,7 @@ class _PaymentBodyState extends ConsumerState<_PaymentBody> {
               key: const Key('supplier_payment_refusal'),
               error: actionError,
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('supplier_payment_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

@@ -127,6 +127,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog>
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('purchase_request_line_remove_submit'),
+        destructive: true,
         label: l10n.purchaseRequestRemoveAction,
         busy: busy,
         onPressed: () => run((a) => a.removeLine(widget.requestId, line.id)),
@@ -247,6 +248,7 @@ _decisionActions<T extends ConsumerStatefulWidget>(
   required Key key,
   required String label,
   required VoidCallback? onPressed,
+  bool destructive = false,
 }) {
   final l10n = AppLocalizations.of(state.context)!;
   final navigator = Navigator.of(state.context);
@@ -265,6 +267,7 @@ _decisionActions<T extends ConsumerStatefulWidget>(
       key: key,
       label: label,
       busy: state.busy,
+      destructive: destructive,
       onPressed: onPressed,
     ),
     secondary: ResponsiveDialogAction(
@@ -405,6 +408,7 @@ class _RejectDialogState extends ConsumerState<_RejectDialog>
       this,
       key: const Key('purchase_request_reject_submit'),
       label: l10n.purchaseRequestRejectAction,
+      destructive: true,
       onPressed: reason.isEmpty
           ? null
           : () => run((a) => a.reject(target.id, reason: reason)),
@@ -479,6 +483,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog>
       this,
       key: const Key('purchase_request_cancel_submit'),
       label: l10n.purchaseRequestCancelAction,
+      destructive: true,
       onPressed: () => run((a) => a.cancel(request.id)),
     );
 

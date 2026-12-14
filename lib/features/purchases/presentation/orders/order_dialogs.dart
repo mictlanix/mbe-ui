@@ -137,6 +137,7 @@ Future<bool> showRemoveOrderLineDialog(
           ),
           primaryAction: ResponsiveDialogAction(
             key: const Key('purchase_order_line_remove_submit'),
+            destructive: true,
             label: l10n.purchaseOrderRemoveAction,
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -168,6 +169,7 @@ Future<bool> showCancelOrderDialog(
           ),
           primaryAction: ResponsiveDialogAction(
             key: const Key('purchase_order_cancel_submit'),
+            destructive: true,
             label: l10n.purchaseOrderCancelAction,
             onPressed: () => Navigator.of(context).pop(true),
           ),

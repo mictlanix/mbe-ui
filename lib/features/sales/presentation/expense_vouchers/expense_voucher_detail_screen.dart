@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/documents/presentation/document_actions.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -297,20 +298,18 @@ class _VoucherBody extends ConsumerWidget {
                 // ExpenseTicket (82) delete, on a confirmed voucher whose
                 // session is open.
                 if (can.canVoid)
-                  _warningButton(
-                    context,
-                    const Key('expense_voucher_void'),
-                    l10n.expenseVoucherVoidAction,
-                    () => _void(context),
+                  DestructiveActionButton(
+                    key: const Key('expense_voucher_void'),
+                    label: l10n.expenseVoucherVoidAction,
+                    onPressed: () => _void(context),
                   ),
                 // ExpenseTicket (82) update, on the creator's own draft,
                 // with or without a session.
                 if (can.canCancel)
-                  _warningButton(
-                    context,
-                    const Key('expense_voucher_cancel'),
-                    l10n.expenseVoucherCancelAction,
-                    () => _cancel(context),
+                  DestructiveActionButton(
+                    key: const Key('expense_voucher_cancel'),
+                    label: l10n.expenseVoucherCancelAction,
+                    onPressed: () => _cancel(context),
                   ),
               ],
               showDraftControls: can.canEditDraft,
@@ -359,7 +358,6 @@ class _ActionArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
 
     // Expenses (81): without Read, no reason to look at the catalog.
     final catalogEmpty = addLineReadable
@@ -371,77 +369,46 @@ class _ActionArea extends ConsumerWidget {
         ? l10n.expenseVoucherAddDisabledEmpty
         : null;
 
-    return Row(
+    return DocumentActionBar(
       key: const Key('expense_voucher_actions'),
-      children: [
-        Expanded(
-          child: Wrap(
-            spacing: spacing.sm,
-            runSpacing: spacing.sm,
-            children: leading,
+      destructive: leading,
+      actions: [
+        if (showDraftControls)
+          _withReason(
+            addDisabledReason,
+            OutlinedButton.icon(
+              key: const Key('expense_voucher_add_line'),
+              onPressed: addDisabledReason == null ? onAddLine : null,
+              icon: Icon(CatalogAction.create.icon),
+              label: Text(l10n.expenseVoucherAddAction),
+            ),
           ),
-        ),
-        Flexible(
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: spacing.sm,
-            runSpacing: spacing.sm,
-            children: [
-              if (showDraftControls)
-                _withReason(
-                  addDisabledReason,
-                  OutlinedButton.icon(
-                    key: const Key('expense_voucher_add_line'),
-                    onPressed: addDisabledReason == null ? onAddLine : null,
-                    icon: Icon(CatalogAction.create.icon),
-                    label: Text(l10n.expenseVoucherAddAction),
-                  ),
-                ),
-              // ExpenseTicket (82) update plus a valid caller session. The
-              // total must be above zero: disabled with the reason.
-              if (onConfirm != null)
-                _withReason(
-                  confirmNeedsTotal
-                      ? l10n.expenseVoucherConfirmDisabledTooltip
-                      : null,
-                  FilledButton(
-                    key: const Key('expense_voucher_confirm'),
-                    onPressed: confirmNeedsTotal ? null : onConfirm,
-                    child: Text(l10n.expenseVoucherConfirmAction),
-                  ),
-                ),
-              // ExpenseTicket (82) read and the document gate, on a
-              // confirmed voucher; kept when its session is closed.
-              if (onPrint != null)
-                OutlinedButton.icon(
-                  key: const Key('expense_voucher_print'),
-                  onPressed: onPrint,
-                  icon: const Icon(Icons.print_outlined),
-                  label: Text(l10n.expenseVoucherPrintAction),
-                ),
-            ],
+        // ExpenseTicket (82) update plus a valid caller session. The
+        // total must be above zero: disabled with the reason.
+        if (onConfirm != null)
+          _withReason(
+            confirmNeedsTotal
+                ? l10n.expenseVoucherConfirmDisabledTooltip
+                : null,
+            FilledButton(
+              key: const Key('expense_voucher_confirm'),
+              onPressed: confirmNeedsTotal ? null : onConfirm,
+              child: Text(l10n.expenseVoucherConfirmAction),
+            ),
           ),
-        ),
+        // ExpenseTicket (82) read and the document gate, on a
+        // confirmed voucher; kept when its session is closed.
+        if (onPrint != null)
+          OutlinedButton.icon(
+            key: const Key('expense_voucher_print'),
+            onPressed: onPrint,
+            icon: const Icon(Icons.print_outlined),
+            label: Text(l10n.expenseVoucherPrintAction),
+          ),
       ],
     );
   }
 }
-
-/// A warning-styled (tertiary, as the order warnings) action: Anular and
-/// Cancelar ticket.
-Widget _warningButton(
-  BuildContext context,
-  Key key,
-  String label,
-  VoidCallback onPressed,
-) => OutlinedButton(
-  key: key,
-  onPressed: onPressed,
-  style: OutlinedButton.styleFrom(
-    foregroundColor: Theme.of(context).colorScheme.tertiary,
-  ),
-  child: Text(label),
-);
 
 /// [child] with [reason] as its tooltip, when there is one: why a control is
 /// disabled.

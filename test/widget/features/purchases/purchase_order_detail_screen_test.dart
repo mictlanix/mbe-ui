@@ -261,10 +261,12 @@ void main() {
       expect(key(confirm), findsOneWidget);
       final buttons = tester
           .widget<Wrap>(
-            find.descendant(
-              of: key('purchase_order_actions'),
-              matching: find.byType(Wrap),
-            ),
+            find
+                .descendant(
+                  of: key('purchase_order_actions'),
+                  matching: find.byType(Wrap),
+                )
+                .last,
           )
           .children;
       expect(buttons.last.key, const Key(confirm));
@@ -626,10 +628,12 @@ void main() {
       expect(key(print), findsOneWidget);
       final keys = tester
           .widget<Wrap>(
-            find.descendant(
-              of: key('purchase_order_actions'),
-              matching: find.byType(Wrap),
-            ),
+            find
+                .descendant(
+                  of: key('purchase_order_actions'),
+                  matching: find.byType(Wrap),
+                )
+                .last,
           )
           .children
           .map((w) => w.key)
@@ -739,16 +743,19 @@ void main() {
       expect(key(editHeader), findsOneWidget);
       expect(key(editLine), findsOneWidget);
       expect(key(removeLine), findsOneWidget);
-      final buttons = tester
-          .widget<Wrap>(
-            find.descendant(
-              of: key('purchase_order_actions'),
-              matching: find.byType(Wrap),
-            ),
-          )
-          .children;
-      expect(buttons.first.key, const Key(cancel));
-      expect(buttons[1].key, const Key(editHeader));
+      // Cancelar leads in the destructive group; the others trail.
+      final groups = find.descendant(
+        of: key('purchase_order_actions'),
+        matching: find.byType(Wrap),
+      );
+      expect(
+        tester.widget<Wrap>(groups.first).children.first.key,
+        const Key(cancel),
+      );
+      expect(
+        tester.widget<Wrap>(groups.last).children.first.key,
+        const Key(editHeader),
+      );
     });
 
     testWidgets('Editar encabezado needs Suppliers read', (tester) async {

@@ -292,7 +292,14 @@ void main() {
         );
         // Pinned: the bar's bottom is the screen's bottom.
         expect(tester.getBottomLeft(bar).dy, phone.height);
-        final style = tester.widget<OutlinedButton>(reject).style!;
+        final style = tester
+            .widget<OutlinedButton>(
+              find.descendant(
+                of: reject,
+                matching: find.byType(OutlinedButton),
+              ),
+            )
+            .style!;
         final scheme = Theme.of(tester.element(reject)).colorScheme;
         expect(style.foregroundColor?.resolve({}), scheme.error);
         expect(tester.takeException(), isNull);
@@ -806,11 +813,14 @@ void main() {
     ) async {
       await h.pumpRequest(tester, draft);
 
+      // Cancelar leads, in the destructive group.
       final wrap = tester.widget<Wrap>(
-        find.descendant(
-          of: key('purchase_request_actions'),
-          matching: find.byType(Wrap),
-        ),
+        find
+            .descendant(
+              of: key('purchase_request_actions'),
+              matching: find.byType(Wrap),
+            )
+            .first,
       );
       expect(wrap.children.first.key, const Key('purchase_request_cancel'));
     });

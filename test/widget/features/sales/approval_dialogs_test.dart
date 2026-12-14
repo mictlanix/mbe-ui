@@ -427,8 +427,8 @@ void main() {
         'reject',
         'delivery_order_reject',
         (BuildContext c) => showRejectDeliveryOrderDialog(c, _pickup),
-        // Rejecting is destructive: outlined, in the error colour.
-        isA<OutlinedButton>(),
+        // Rejecting is destructive: filled, in the error colour.
+        isA<FilledButton>(),
       ),
     ]) {
       testWidgets('$name: the folio shows in the body and the button sits '

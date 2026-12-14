@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -289,7 +290,7 @@ class _TransferBodyState extends ConsumerState<_TransferBody> {
   /// stories add their buttons at their place in this order: Cancelar and
   /// Cerrar pendiente first, Editar encabezado and Agregar desde pedido
   /// before Agregar producto, Recibir last.
-  List<Widget> _actionButtons({
+  Widget? _actionButtons({
     VoidCallback? onCancel,
     VoidCallback? onClose,
     VoidCallback? onEditHeader,
@@ -299,19 +300,16 @@ class _TransferBodyState extends ConsumerState<_TransferBody> {
     VoidCallback? onReceive,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final error = Theme.of(context).colorScheme.error;
-    return [
+    final destructive = [
       // InventoryTransfers (17) delete on a transfer that isn't cancelled.
       if (onCancel != null)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('inventory_transfer_cancel'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: error,
-            side: BorderSide(color: error),
-          ),
+          label: l10n.inventoryTransferCancel,
           onPressed: onCancel,
-          child: Text(l10n.inventoryTransferCancel),
         ),
+    ];
+    final actions = [
       // InventoryTransfers (17) delete on an in-transit transfer.
       if (onClose != null)
         OutlinedButton(
@@ -357,6 +355,12 @@ class _TransferBodyState extends ConsumerState<_TransferBody> {
           child: Text(l10n.inventoryTransferReceive),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('inventory_transfer_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -378,7 +382,7 @@ class _TransferBodyState extends ConsumerState<_TransferBody> {
       SystemObject.inventoryTransfers,
       AccessRight.delete,
     );
-    final buttons = _actionButtons(
+    final actionBar = _actionButtons(
       onCancel:
           canDelete && transfer.status != InventoryTransferStatus.cancelled
           ? _cancel
@@ -440,17 +444,7 @@ class _TransferBodyState extends ConsumerState<_TransferBody> {
                   ),
               ],
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('inventory_transfer_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

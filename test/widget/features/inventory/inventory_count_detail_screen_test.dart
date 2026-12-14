@@ -504,7 +504,14 @@ void main() {
       isNull,
     );
     expect(
-      tester.widget<OutlinedButton>(key('inventory_count_cancel')).onPressed,
+      tester
+          .widget<OutlinedButton>(
+            find.descendant(
+              of: key('inventory_count_cancel'),
+              matching: find.byType(OutlinedButton),
+            ),
+          )
+          .onPressed,
       isNull,
     );
     await tester.tap(key('inventory_count_confirm'), warnIfMissed: false);
@@ -560,7 +567,10 @@ void main() {
       await h.pumpCount(tester, aCount());
 
       final button = tester.widget<OutlinedButton>(
-        key('inventory_count_cancel'),
+        find.descendant(
+          of: key('inventory_count_cancel'),
+          matching: find.byType(OutlinedButton),
+        ),
       );
       final error = Theme.of(
         tester.element(key('inventory_count_cancel')),

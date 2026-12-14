@@ -385,16 +385,19 @@ void main() {
     testWidgets('is first in the action area', (tester) async {
       await h.pumpIssue(tester, anIssue());
 
-      final buttons = tester
-          .widget<Wrap>(
-            find.descendant(
-              of: key('inventory_issue_actions'),
-              matching: find.byType(Wrap),
-            ),
-          )
-          .children;
-      expect(buttons.first.key, const Key('inventory_issue_cancel'));
-      expect(buttons[1].key, const Key('inventory_issue_edit_header'));
+      // Cancelar leads, in the destructive group; the others trail.
+      final groups = find.descendant(
+        of: key('inventory_issue_actions'),
+        matching: find.byType(Wrap),
+      );
+      expect(
+        tester.widget<Wrap>(groups.first).children.first.key,
+        const Key('inventory_issue_cancel'),
+      );
+      expect(
+        tester.widget<Wrap>(groups.last).children.first.key,
+        const Key('inventory_issue_edit_header'),
+      );
     });
 
     testWidgets('a draft shows Cancelada afterwards, with no actions', (

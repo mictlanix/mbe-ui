@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -261,6 +262,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
           ),
           FilledButton(
             key: const Key('refund_cancel_dialog_confirm'),
+            style: DestructiveActionButton.confirmStyleOf(context),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.refundCancelAction),
           ),
@@ -394,38 +396,39 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
           if (_sessionInvalid != null)
             _SessionBanner(staleSessionId: _sessionInvalid!.staleSessionId),
           if (canEdit || (canConfirm && refund.hasReturn))
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: [
-                  if (canEdit)
-                    OutlinedButton(
-                      key: const Key('refund_cancel_button'),
-                      onPressed: _cancelling || _confirming ? null : _cancel,
-                      child: _cancelling
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.refundCancelAction),
+            DocumentActionBar(
+              destructive: [
+                if (canEdit)
+                  OutlinedButton(
+                    key: const Key('refund_cancel_button'),
+                    style: DestructiveActionButton.styleOf(
+                      context,
+                      enabled: !(_cancelling || _confirming),
                     ),
-                  if (canConfirm && refund.hasReturn)
-                    FilledButton(
-                      key: const Key('refund_confirm_button'),
-                      onPressed: _confirming || _cancelling ? null : _confirm,
-                      child: _confirming
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.refundConfirmAction),
-                    ),
-                ],
-              ),
+                    onPressed: _cancelling || _confirming ? null : _cancel,
+                    child: _cancelling
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.refundCancelAction),
+                  ),
+              ],
+              actions: [
+                if (canConfirm && refund.hasReturn)
+                  FilledButton(
+                    key: const Key('refund_confirm_button'),
+                    onPressed: _confirming || _cancelling ? null : _confirm,
+                    child: _confirming
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.refundConfirmAction),
+                  ),
+              ],
             ),
           if (canEdit &&
               !access.can(

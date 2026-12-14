@@ -235,6 +235,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('inventory_transfer_line_remove_submit'),
+        destructive: true,
         label: l10n.inventoryTransferRemoveAction,
         busy: _busy,
         onPressed: _remove,
@@ -338,6 +339,7 @@ class _SettleDialog extends ConsumerStatefulWidget {
     required this.body,
     required this.action,
     required this.run,
+    this.destructive = false,
   });
 
   final Key dialogKey;
@@ -346,6 +348,9 @@ class _SettleDialog extends ConsumerStatefulWidget {
   final String body;
   final String action;
   final Future<AppError?> Function(InventoryTransferActions actions) run;
+
+  /// Cancel: the commit button in the error style (constitution §VI).
+  final bool destructive;
 
   @override
   ConsumerState<_SettleDialog> createState() => _SettleDialogState();
@@ -380,6 +385,7 @@ class _SettleDialogState extends ConsumerState<_SettleDialog> {
       primaryAction: ResponsiveDialogAction(
         key: widget.submitKey,
         label: widget.action,
+        destructive: widget.destructive,
         busy: _busy,
         onPressed: _submit,
       ),
@@ -468,6 +474,7 @@ class _CancelDialog extends ConsumerWidget {
             )
           : l10n.inventoryTransferCancelDispatchedBody(folio, source),
       action: l10n.inventoryTransferCancelAction,
+      destructive: true,
       run: (actions) => actions.cancel(transfer.id),
     );
   }

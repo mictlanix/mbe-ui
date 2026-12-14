@@ -149,7 +149,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('a destructive primary action is outlined in the error '
+    testWidgets('a destructive primary action is filled in the error '
         'colour', (tester) async {
       await _open(
         tester,
@@ -160,12 +160,13 @@ void main() {
       );
       final context = tester.element(find.byKey(_primaryKey));
       final error = Theme.of(context).colorScheme.error;
-      final button = tester.widget<OutlinedButton>(find.byKey(_primaryKey));
-      expect(button.style!.foregroundColor!.resolve({}), error);
-      expect(button.style!.side!.resolve({})!.color, error);
+      final onError = Theme.of(context).colorScheme.onError;
+      final button = tester.widget<FilledButton>(find.byKey(_primaryKey));
+      expect(button.style!.backgroundColor!.resolve({}), error);
+      expect(button.style!.foregroundColor!.resolve({}), onError);
     });
 
-    testWidgets('a disabled destructive action drops the red border', (
+    testWidgets('a disabled destructive action is not pressable', (
       tester,
     ) async {
       await _open(
@@ -174,9 +175,8 @@ void main() {
         compactActionBelow: true,
         destructive: true,
       );
-      final disabled = tester.widget<OutlinedButton>(find.byKey(_primaryKey));
+      final disabled = tester.widget<FilledButton>(find.byKey(_primaryKey));
       expect(disabled.onPressed, isNull);
-      expect(disabled.style!.side, isNull);
     });
 
     testWidgets('renders full screen with the primary action in the top bar', (

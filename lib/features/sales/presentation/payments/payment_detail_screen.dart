@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
@@ -192,20 +193,6 @@ class _PaymentBody extends ConsumerWidget {
                     ),
                   ),
                   PaymentVerifiedChip(verified: payment.isVerified),
-                  if (canVerify) ...[
-                    OutlinedButton.icon(
-                      key: const Key('payment_verify_button'),
-                      onPressed: () => _verify(context, payment),
-                      icon: const Icon(Icons.check_circle_outline),
-                      label: Text(l10n.paymentVerifyAction),
-                    ),
-                    OutlinedButton.icon(
-                      key: const Key('payment_reject_button'),
-                      onPressed: () => _reject(context, payment),
-                      icon: const Icon(Icons.block),
-                      label: Text(l10n.paymentRejectAction),
-                    ),
-                  ],
                 ],
               ),
               Wrap(
@@ -254,11 +241,25 @@ class _PaymentBody extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (canApply || canIssueReceipt)
-                Wrap(
-                  spacing: spacing.md,
-                  runSpacing: spacing.sm,
-                  children: [
+              if (canVerify || canApply || canIssueReceipt)
+                DocumentActionBar(
+                  destructive: [
+                    if (canVerify)
+                      DestructiveActionButton(
+                        key: const Key('payment_reject_button'),
+                        onPressed: () => _reject(context, payment),
+                        icon: Icons.block,
+                        label: l10n.paymentRejectAction,
+                      ),
+                  ],
+                  actions: [
+                    if (canVerify)
+                      OutlinedButton.icon(
+                        key: const Key('payment_verify_button'),
+                        onPressed: () => _verify(context, payment),
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: Text(l10n.paymentVerifyAction),
+                      ),
                     if (canApply)
                       OutlinedButton.icon(
                         key: const Key('payment_apply_button'),

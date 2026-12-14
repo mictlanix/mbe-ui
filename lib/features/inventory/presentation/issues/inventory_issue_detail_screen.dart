@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
@@ -243,26 +244,23 @@ class _IssueBodyState extends ConsumerState<_IssueBody> {
   /// Editar encabezado, Agregar producto, Confirmar. Each follows data-model
   /// "Action availability" and is absent, never disabled, without its right:
   /// a `null` callback builds nothing.
-  List<Widget> _actionButtons({
+  Widget? _actionButtons({
     required bool canEdit,
     required bool canReadProducts,
     VoidCallback? onCancel,
     VoidCallback? onEditHeader,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final error = Theme.of(context).colorScheme.error;
-    return [
+    final destructive = [
       // InventoryIssues (16) delete, on any issue not yet cancelled.
       if (onCancel != null)
-        OutlinedButton(
+        DestructiveActionButton(
           key: const Key('inventory_issue_cancel'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: error,
-            side: BorderSide(color: error),
-          ),
+          label: l10n.inventoryIssueCancel,
           onPressed: onCancel,
-          child: Text(l10n.inventoryIssueCancel),
         ),
+    ];
+    final actions = [
       // InventoryIssues (16) update on a draft.
       if (onEditHeader != null)
         OutlinedButton(
@@ -287,6 +285,12 @@ class _IssueBodyState extends ConsumerState<_IssueBody> {
           child: Text(l10n.inventoryIssueConfirm),
         ),
     ];
+    if (destructive.isEmpty && actions.isEmpty) return null;
+    return DocumentActionBar(
+      key: const Key('inventory_issue_actions'),
+      destructive: destructive,
+      actions: actions,
+    );
   }
 
   @override
@@ -300,7 +304,7 @@ class _IssueBodyState extends ConsumerState<_IssueBody> {
     final canEdit =
         issue.isDraft &&
         access.can(SystemObject.inventoryIssues, AccessRight.update);
-    final buttons = _actionButtons(
+    final actionBar = _actionButtons(
       canEdit: canEdit,
       canReadProducts: access.can(SystemObject.products, AccessRight.read),
       // InventoryIssues (16) delete, on a draft or completed issue.
@@ -353,17 +357,7 @@ class _IssueBodyState extends ConsumerState<_IssueBody> {
                   ),
               ],
             ),
-          if (buttons.isNotEmpty)
-            Align(
-              key: const Key('inventory_issue_actions'),
-              alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: spacing.sm,
-                runSpacing: spacing.sm,
-                children: buttons,
-              ),
-            ),
+          ?actionBar,
         ],
       ),
     );

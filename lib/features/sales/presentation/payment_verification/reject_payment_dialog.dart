@@ -136,6 +136,7 @@ class _RejectPaymentDialogState extends ConsumerState<_RejectPaymentDialog> {
             )
           : ResponsiveDialogAction(
               key: const Key('reject_payment_confirm'),
+              destructive: true,
               label: l10n.paymentRejectAction,
               busy: _busy,
               onPressed: _canConfirm ? _confirm : null,

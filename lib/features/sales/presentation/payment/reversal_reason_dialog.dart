@@ -179,6 +179,7 @@ class _ReversalReasonDialogState extends State<_ReversalReasonDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('reversal_reason_confirm'),
+        destructive: true,
         label: l10n.paymentReverseConfirm,
         busy: _busy,
         onPressed: _controller.text.trim().isEmpty ? null : _confirm,
