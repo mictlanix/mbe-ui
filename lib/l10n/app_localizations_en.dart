@@ -13144,4 +13144,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payableStatementEmailContactsUnavailable =>
       'The supplier\'s contacts aren\'t available. Type an address.';
+
+  @override
+  String get crashPanelTitle => 'Something went wrong';
+
+  @override
+  String get crashPanelMessage =>
+      'This screen hit an unexpected error. Go to home to keep working.';
+
+  @override
+  String get crashPanelGoHome => 'Go to home';
+
+  @override
+  String get crashPanelReload => 'Reload';
 }

@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mbe_ui/app/app.dart';
+import 'package:mbe_ui/core/errors/crash_panel.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 
 /// Opt out with `--dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=false` for a
@@ -36,6 +37,9 @@ Future<void> main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
+  // A widget that fails to build shows a way out instead of a dead red or
+  // grey screen, and uncaught errors are logged (#428).
+  installCrashHandlers();
   // Required by MoneyFormatters.date (package:intl's DateFormat throws
   // LocaleDataException without this) — the feature's first use of intl's
   // DateFormat beyond the generated l10n code (specs/011-product-pricing

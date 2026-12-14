@@ -13211,4 +13211,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get payableStatementEmailContactsUnavailable =>
       'Los contactos del proveedor no están disponibles. Escribe una dirección.';
+
+  @override
+  String get crashPanelTitle => 'Algo salió mal';
+
+  @override
+  String get crashPanelMessage =>
+      'Esta pantalla tuvo un error inesperado. Ve al inicio para seguir trabajando.';
+
+  @override
+  String get crashPanelGoHome => 'Ir al inicio';
+
+  @override
+  String get crashPanelReload => 'Recargar';
 }

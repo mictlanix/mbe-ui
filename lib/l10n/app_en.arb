@@ -7585,5 +7585,13 @@
   "payableStatementEmailNoContacts": "The supplier has no contacts with an email. Type an address.",
   "@payableStatementEmailNoContacts": {"description": "spec 084: accounts payable"},
   "payableStatementEmailContactsUnavailable": "The supplier's contacts aren't available. Type an address.",
-  "@payableStatementEmailContactsUnavailable": {"description": "spec 084: accounts payable"}
+  "@payableStatementEmailContactsUnavailable": {"description": "spec 084: accounts payable"},
+  "crashPanelTitle": "Something went wrong",
+  "@crashPanelTitle": {"description": "#428: global crash panel title"},
+  "crashPanelMessage": "This screen hit an unexpected error. Go to home to keep working.",
+  "@crashPanelMessage": {"description": "#428: global crash panel message"},
+  "crashPanelGoHome": "Go to home",
+  "@crashPanelGoHome": {"description": "#428: global crash panel action"},
+  "crashPanelReload": "Reload",
+  "@crashPanelReload": {"description": "#428: global crash panel action, web only"}
 }

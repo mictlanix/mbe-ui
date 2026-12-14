@@ -21726,6 +21726,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The supplier\'s contacts aren\'t available. Type an address.'**
   String get payableStatementEmailContactsUnavailable;
+
+  /// #428: global crash panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get crashPanelTitle;
+
+  /// #428: global crash panel message
+  ///
+  /// In en, this message translates to:
+  /// **'This screen hit an unexpected error. Go to home to keep working.'**
+  String get crashPanelMessage;
+
+  /// #428: global crash panel action
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get crashPanelGoHome;
+
+  /// #428: global crash panel action, web only
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get crashPanelReload;
 }
 
 class _AppLocalizationsDelegate
