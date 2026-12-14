@@ -205,7 +205,7 @@ class LineDistributionPanel extends ConsumerWidget {
             ),
           Text(
             fmt.field.quantity(line.ordered),
-            style: typeRoles.recordId.copyWith(
+            style: typeRoles.tableCell.copyWith(
               color: overClaimed
                   ? theme.colorScheme.error
                   : outstanding
@@ -226,7 +226,7 @@ class LineDistributionPanel extends ConsumerWidget {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: theme.shapes.smRadius,
       ),
-      child: Text(label, style: theme.typeRoles.recordId),
+      child: Text(label, style: theme.typeRoles.tableCell),
     );
   }
 }
