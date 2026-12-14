@@ -71,8 +71,6 @@
     "placeholders": {"name": {"type": "String"}}
   },
 
-  "homeNewSaleButton": "New sale",
-  "@homeNewSaleButton": {"description": "XBE default-branding dashboard hero action button"},
   "usersMenuTitle": "Users",
   "@usersMenuTitle": {},
 

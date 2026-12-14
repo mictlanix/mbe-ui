@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:mbe_ui/core/access/privilege.dart';
-import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/branding/brand_config_provider.dart';
@@ -27,15 +25,6 @@ const _user = User(
   status: EntityStatus.active,
   sessionVersion: 1,
   privileges: [],
-);
-
-const _cashier = User(
-  userId: 'cajero',
-  email: 'cajero@example.com',
-  administrator: false,
-  status: EntityStatus.active,
-  sessionVersion: 1,
-  privileges: [Privilege(systemObject: SystemObject.pos, rawValue: 2)],
 );
 
 void main() {
@@ -161,35 +150,11 @@ void main() {
           'Listas por autorizar',
           'Corte de caja CMC3 cerrado',
           'Review pending',
+          'New sale',
         ]) {
           expect(find.text(mockup), findsNothing, reason: mockup);
         }
         expect(find.textContaining('pending approval'), findsNothing);
-      });
-
-      testWidgets('New sale is absent without the point-of-sale read right', (
-        tester,
-      ) async {
-        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
-        when(() => authRepository.me()).thenAnswer((_) async => _user);
-
-        await pumpWelcome(tester, brand: defaultBrand);
-
-        expect(find.byKey(const Key('home_new_sale_button')), findsNothing);
-        expect(find.text('New sale'), findsNothing);
-      });
-
-      testWidgets('New sale is an enabled shortcut with the point-of-sale '
-          'read right', (tester) async {
-        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
-        when(() => authRepository.me()).thenAnswer((_) async => _cashier);
-
-        await pumpWelcome(tester, brand: defaultBrand);
-
-        final button = tester.widget<FilledButton>(
-          find.byKey(const Key('home_new_sale_button')),
-        );
-        expect(button.onPressed, isNotNull);
       });
     },
   );

@@ -87,9 +87,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeNewSaleButton => 'New sale';
-
-  @override
   String get usersMenuTitle => 'Users';
 
   @override

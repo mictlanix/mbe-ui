@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:mbe_ui/core/access/access_control.dart';
-import 'package:mbe_ui/core/access/access_right.dart';
-import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/branding/brand_config_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
@@ -127,7 +123,7 @@ class _XbeDashboard extends ConsumerWidget {
   }
 }
 
-class _GreetingCard extends ConsumerWidget {
+class _GreetingCard extends StatelessWidget {
   const _GreetingCard({
     required this.greetingName,
     required this.l10n,
@@ -139,11 +135,7 @@ class _GreetingCard extends ConsumerWidget {
   final ThemeData theme;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Constitution IV: a shortcut the user has no right to follow is absent.
-    final canSell = ref
-        .watch(accessControlProvider)
-        .can(SystemObject.pos, AccessRight.read);
+  Widget build(BuildContext context) {
     return Container(
       key: const Key('home_greeting_card'),
       clipBehavior: Clip.antiAlias,
@@ -169,14 +161,6 @@ class _GreetingCard extends ConsumerWidget {
                   l10n.homeGreeting(greetingName),
                   style: theme.typeRoles.pageHeading,
                 ),
-                if (canSell) ...[
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    key: const Key('home_new_sale_button'),
-                    onPressed: () => context.go('/sales/pos'),
-                    child: Text(l10n.homeNewSaleButton),
-                  ),
-                ],
               ],
             ),
           ),

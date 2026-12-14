@@ -30,7 +30,6 @@
   "homeMenuTitle": "Inicio",
   "homeWelcomeMessage": "Bienvenido",
   "homeGreeting": "Hola, {name}",
-  "homeNewSaleButton": "Nueva venta",
   "usersMenuTitle": "Usuarios",
 
   "userMenuLogout": "Salir",

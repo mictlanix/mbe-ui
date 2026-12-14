@@ -242,12 +242,6 @@ abstract class AppLocalizations {
   /// **'Hello, {name}'**
   String homeGreeting(String name);
 
-  /// XBE default-branding dashboard hero action button
-  ///
-  /// In en, this message translates to:
-  /// **'New sale'**
-  String get homeNewSaleButton;
-
   /// No description provided for @usersMenuTitle.
   ///
   /// In en, this message translates to:
