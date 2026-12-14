@@ -135,41 +135,26 @@ void main() {
         },
       );
 
-      testWidgets('renders all 4 static indicator tiles verbatim', (
-        tester,
-      ) async {
+      testWidgets('shows no invented figures, activity or pending notice '
+          '(#420)', (tester) async {
+        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
+        when(() => authRepository.me()).thenAnswer((_) async => _user);
+
         await pumpWelcome(tester, brand: defaultBrand);
 
-        expect(find.byKey(const Key('home_dashboard_tiles')), findsOneWidget);
-        expect(find.text('Ventas de hoy'), findsOneWidget);
-        expect(find.text(r'$184,320'), findsOneWidget);
-        expect(find.text('Listas por autorizar'), findsOneWidget);
-        expect(find.text('3'), findsOneWidget);
-        expect(find.text('Productos activos'), findsOneWidget);
-        expect(find.text('21,542'), findsOneWidget);
-        expect(find.text('Instalaciones activas'), findsOneWidget);
-        expect(find.text('9 / 14'), findsOneWidget);
-      });
-
-      testWidgets('renders all 4 static recent-activity entries verbatim', (
-        tester,
-      ) async {
-        await pumpWelcome(tester, brand: defaultBrand);
-
-        expect(find.byKey(const Key('home_activity_feed')), findsOneWidget);
-        expect(
-          find.text('Lista de precios «Mayoreo Q3» enviada a autorización'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('38 productos GREENFIELD actualizados por importación'),
-          findsOneWidget,
-        );
-        expect(find.text('Corte de caja CMC3 cerrado'), findsOneWidget);
-        expect(
-          find.text('Alta de empleado: J. Domínguez · CMHU'),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('home_dashboard_tiles')), findsNothing);
+        expect(find.byKey(const Key('home_activity_feed')), findsNothing);
+        for (final mockup in [
+          r'$184,320',
+          'Ventas de hoy',
+          'Listas por autorizar',
+          'Corte de caja CMC3 cerrado',
+          'Review pending',
+          'New sale',
+        ]) {
+          expect(find.text(mockup), findsNothing, reason: mockup);
+        }
+        expect(find.textContaining('pending approval'), findsNothing);
       });
     },
   );

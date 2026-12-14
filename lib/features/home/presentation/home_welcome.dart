@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/branding/brand_config_provider.dart';
@@ -8,8 +7,6 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/widgets/brand_logo.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/home/presentation/home_activity_feed.dart';
-import 'package:mbe_ui/features/home/presentation/home_dashboard_tiles.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The Home destination body: a branded welcome that never renders blank
@@ -19,8 +16,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// `welcomeAsset` reconciliation): a deployment that configured its own
 /// welcome image keeps today's simple image + display name layout
 /// unchanged (that deployment's own branding, not XBE's); the XBE default
-/// build (no welcome asset configured) renders the brand guide's dashboard
-/// instead — greeting card, indicator tiles, and recent activity.
+/// build (no welcome asset configured) renders the brand guide's greeting
+/// card instead.
 class HomeWelcome extends ConsumerWidget {
   const HomeWelcome({super.key});
 
@@ -91,9 +88,10 @@ class _BrandedWelcome extends StatelessWidget {
   );
 }
 
-/// The XBE default build's dashboard: greeting card + indicator tiles +
-/// recent activity (spec 019 FR-015). Tile/activity content is static
-/// placeholder data (FR-016) — see [HomeDashboardTiles]/[HomeActivityFeed].
+/// The XBE default build's Home: the greeting card (spec 019 FR-015). The
+/// brand guide's indicator tiles and activity feed were static mockup data
+/// shown to every user whatever their rights, so they are gone (#420); real
+/// indicators belong to their own feature on `/analytics`.
 class _XbeDashboard extends ConsumerWidget {
   const _XbeDashboard();
 
@@ -110,14 +108,10 @@ class _XbeDashboard extends ConsumerWidget {
       padding: const EdgeInsets.all(32),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1200),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 24,
-          children: [
-            _GreetingCard(greetingName: greetingName, l10n: l10n, theme: theme),
-            const HomeDashboardTiles(),
-            const HomeActivityFeed(),
-          ],
+        child: _GreetingCard(
+          greetingName: greetingName,
+          l10n: l10n,
+          theme: theme,
         ),
       ),
     );
@@ -166,33 +160,6 @@ class _GreetingCard extends StatelessWidget {
                 Text(
                   l10n.homeGreeting(greetingName),
                   style: theme.typeRoles.pageHeading,
-                ),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Text(
-                    l10n.homeSummary,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    FilledButton(
-                      onPressed: () => context.push('/price-lists'),
-                      child: Text(l10n.homeReviewPendingButton),
-                    ),
-                    // No sales/order-creation screen exists yet in this
-                    // catalog-management app — the button renders (matching
-                    // the brand guide's mockup) but stays inert rather than
-                    // navigating to a fabricated destination.
-                    OutlinedButton(
-                      onPressed: null,
-                      child: Text(l10n.homeNewSaleButton),
-                    ),
-                  ],
                 ),
               ],
             ),

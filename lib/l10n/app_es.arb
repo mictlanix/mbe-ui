@@ -30,9 +30,6 @@
   "homeMenuTitle": "Inicio",
   "homeWelcomeMessage": "Bienvenido",
   "homeGreeting": "Hola, {name}",
-  "homeSummary": "Tienes listas de precios por autorizar e instalaciones con el corte de caja de ayer pendiente.",
-  "homeReviewPendingButton": "Revisar pendientes",
-  "homeNewSaleButton": "Nueva venta",
   "usersMenuTitle": "Usuarios",
 
   "userMenuLogout": "Salir",
