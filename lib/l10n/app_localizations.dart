@@ -10096,23 +10096,11 @@ abstract class AppLocalizations {
   /// **'Recording…'**
   String get paymentRecordSaving;
 
-  /// spec 059: Record dialog: no customer
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a customer.'**
-  String get paymentRecordErrorCustomer;
-
   /// spec 059: Record dialog: walk-in customer refused (FR-012)
   ///
   /// In en, this message translates to:
   /// **'Choose a named customer: the general public can\'t hold advances or credit payments.'**
   String get paymentRecordErrorWalkIn;
-
-  /// spec 059: Record dialog: no method
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a payment method.'**
-  String get paymentRecordErrorMethod;
 
   /// spec 059: Record dialog: reference required
   ///
@@ -20651,26 +20639,8 @@ abstract class AppLocalizations {
   /// spec 082: validation
   ///
   /// In en, this message translates to:
-  /// **'Choose a supplier.'**
-  String get supplierPaymentSupplierRequired;
-
-  /// spec 082: validation
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a payment method.'**
-  String get supplierPaymentMethodRequired;
-
-  /// spec 082: validation
-  ///
-  /// In en, this message translates to:
   /// **'Enter an amount above zero, with at most two decimals.'**
   String get supplierPaymentAmountInvalid;
-
-  /// spec 082: validation
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the payment\'s facility.'**
-  String get supplierPaymentFacilityRequired;
 
   /// spec 082: supplier balance figure
   ///

@@ -203,6 +203,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  bool saveEnabled(WidgetTester tester) =>
+      tester
+          .widget<FilledButton>(find.byKey(const Key('record_payment_save')))
+          .onPressed !=
+      null;
+
   void verifyNoPayment() => verifyNever(
     () => mocks.payments.createPayment(
       customer: any(named: 'customer'),
@@ -215,17 +221,20 @@ void main() {
     ),
   );
 
-  testWidgets('an empty form names each missing field and records nothing', (
-    tester,
-  ) async {
+  testWidgets('Save is disabled until customer, method and amount are given, '
+      'with no error shown on open (#424)', (tester) async {
     await open(tester);
 
-    await save(tester);
+    expect(saveEnabled(tester), isFalse);
+    expect(find.text('Escribe un monto mayor que cero.'), findsNothing);
 
-    expect(find.text('Elige un cliente.'), findsOneWidget);
-    expect(find.text('Elige un método de pago.'), findsOneWidget);
-    expect(find.text('Escribe un monto mayor que cero.'), findsOneWidget);
-    verifyNoPayment();
+    await pickCustomer(tester, 'C-12 — Ferretería Sol');
+    expect(saveEnabled(tester), isFalse);
+    await pickMethod(tester, 'Efectivo caja');
+    expect(saveEnabled(tester), isFalse);
+    await typeAmount(tester, '100');
+
+    expect(saveEnabled(tester), isTrue);
   });
 
   testWidgets('the general-public customer is refused under the field', (
@@ -236,13 +245,11 @@ void main() {
     await pickMethod(tester, 'Efectivo caja');
     await typeAmount(tester, '100');
 
-    await save(tester);
-
     expect(
       find.textContaining('el público en general no puede tener anticipos'),
       findsOneWidget,
     );
-    verifyNoPayment();
+    expect(saveEnabled(tester), isFalse);
   });
 
   testWidgets('a method that needs a reference refuses without one', (
@@ -253,10 +260,20 @@ void main() {
     await pickMethod(tester, 'Transferencia SPEI');
     await typeAmount(tester, '100');
 
-    await save(tester);
+    // Untouched, the field is only marked required; Save says the rest.
+    expect(saveEnabled(tester), isFalse);
+    expect(find.text('Este método necesita una referencia.'), findsNothing);
 
+    final reference = find.byKey(const Key('record_payment_reference'));
+    await tester.enterText(reference, 'x');
+    await tester.enterText(reference, '');
+    await tester.pump();
     expect(find.text('Este método necesita una referencia.'), findsOneWidget);
-    verifyNoPayment();
+    expect(saveEnabled(tester), isFalse);
+
+    await tester.enterText(reference, 'SPEI-1');
+    await tester.pump();
+    expect(saveEnabled(tester), isTrue);
   });
 
   testWidgets('zero, negative or text amounts are refused', (tester) async {
@@ -266,14 +283,13 @@ void main() {
 
     for (final text in ['0', '-5', 'abc']) {
       await typeAmount(tester, text);
-      await save(tester);
       expect(
         find.text('Escribe un monto mayor que cero.'),
         findsOneWidget,
         reason: text,
       );
+      expect(saveEnabled(tester), isFalse, reason: text);
     }
-    verifyNoPayment();
   });
 
   testWidgets('cash without an open session today is refused, with a way to '

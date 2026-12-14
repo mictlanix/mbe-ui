@@ -585,6 +585,18 @@ rule addresses. Each rule is now scoped by the criterion it protects:
    Stamp), not only create/update/delete. A missing right makes the action
    absent. An unmet precondition the user can resolve (no lines yet, total
    is zero, no open session) disables it, with a tooltip naming the reason.
+   **Input is a precondition too** (v1.19.0, #424). A dialog's primary
+   action is disabled while its input can't be sent. That covers a missing
+   required field, a field or cross-field error (a row above its balance,
+   a total above the amount) and a blocking state (no open session). An
+   untouched field shows no error on open; its error appears once it has
+   been edited, and the inline error then names the reason, so no tooltip
+   is added. An empty required field is marked required (label or `*`)
+   and needs no error text. A check that only the server or a fresh read
+   can answer (the cash session re-read just before posting) still runs on
+   press and shows its refusal inline. Full-screen form records
+   (`RecordFormActions` with `Form.validate()`) keep validate-on-save,
+   because their errors map to fields the user may have to scroll to.
 3. **Truncation anywhere.** §4.2.4's fallback and never-truncate criteria
    bind any text the app shortens: fact strips, cards, chips, record
    headers, dialog summaries. They are not limited to table cells.
@@ -619,6 +631,11 @@ three issues that a correctly scoped rule would have prevented:
 
 Items 3, 5 and 6 were already followed in most places by convention. Item 2
 writes down a practice the voucher and purchase order screens already use.
+Item 2's input clause came from the spec 082 manual checks (#319, #424):
+the supplier payment dialog kept Registrar enabled with a total above the
+amount, so a click did nothing visible. Every other record dialog already
+disabled its primary action; the customer payment and new-refund dialogs
+were the other two outliers.
 The pattern repeats §4.2.3's v1.14.0 lesson: a rule stated through its
 current examples reads as if the examples were the rule.
 

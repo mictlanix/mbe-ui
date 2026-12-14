@@ -6080,14 +6080,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentRecordSaving => 'Recording…';
 
   @override
-  String get paymentRecordErrorCustomer => 'Choose a customer.';
-
-  @override
   String get paymentRecordErrorWalkIn =>
       'Choose a named customer: the general public can\'t hold advances or credit payments.';
-
-  @override
-  String get paymentRecordErrorMethod => 'Choose a payment method.';
 
   @override
   String get paymentRecordErrorReference => 'This method needs a reference.';
@@ -12489,18 +12483,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supplierPaymentRecordSubmit => 'Record';
 
   @override
-  String get supplierPaymentSupplierRequired => 'Choose a supplier.';
-
-  @override
-  String get supplierPaymentMethodRequired => 'Choose a payment method.';
-
-  @override
   String get supplierPaymentAmountInvalid =>
       'Enter an amount above zero, with at most two decimals.';
-
-  @override
-  String get supplierPaymentFacilityRequired =>
-      'Choose the payment\'s facility.';
 
   @override
   String get supplierPaymentBalanceOwed => 'Owed';

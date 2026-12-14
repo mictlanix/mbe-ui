@@ -626,9 +626,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(key('refund_new_dialog'), findsOneWidget);
       await tester.enterText(key('refund_new_order_input'), number);
+      await tester.pump();
       await tester.tap(key('refund_new_continue'));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('Continuar is disabled until an order number is typed (#424)', (
+      tester,
+    ) async {
+      serve(const []);
+      await pumpList(tester);
+      await tester.tap(key('refunds_new_button'));
+      await tester.pumpAndSettle();
+
+      FilledButton button() =>
+          tester.widget<FilledButton>(key('refund_new_continue'));
+      expect(button().onPressed, isNull);
+
+      await tester.enterText(key('refund_new_order_input'), '42');
+      await tester.pump();
+      expect(button().onPressed, isNotNull);
+    });
 
     testWidgets('opens a refund for a paid order and goes to it', (
       tester,
@@ -739,6 +757,7 @@ void main() {
       expect(key('refund_new_refusal'), findsOneWidget);
 
       await tester.enterText(key('refund_new_order_input'), '43');
+      await tester.pump();
       await tester.tap(key('refund_new_continue'));
       await tester.pumpAndSettle();
 

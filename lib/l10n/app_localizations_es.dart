@@ -6130,14 +6130,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentRecordSaving => 'Registrando…';
 
   @override
-  String get paymentRecordErrorCustomer => 'Elige un cliente.';
-
-  @override
   String get paymentRecordErrorWalkIn =>
       'Elige un cliente con nombre: el público en general no puede tener anticipos ni abonos.';
-
-  @override
-  String get paymentRecordErrorMethod => 'Elige un método de pago.';
 
   @override
   String get paymentRecordErrorReference =>
@@ -12554,17 +12548,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get supplierPaymentRecordSubmit => 'Registrar';
 
   @override
-  String get supplierPaymentSupplierRequired => 'Elige un proveedor.';
-
-  @override
-  String get supplierPaymentMethodRequired => 'Elige un método de pago.';
-
-  @override
   String get supplierPaymentAmountInvalid =>
       'Escribe un monto mayor que cero, con dos decimales como máximo.';
-
-  @override
-  String get supplierPaymentFacilityRequired => 'Elige la sucursal del pago.';
 
   @override
   String get supplierPaymentBalanceOwed => 'Se le debe';

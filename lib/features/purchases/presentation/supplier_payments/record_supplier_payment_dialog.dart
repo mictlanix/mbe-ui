@@ -95,8 +95,8 @@ class _RecordSupplierPaymentDialogState
   /// The user changed something: leaving asks first.
   bool _touched = false;
 
-  /// "Registrar" was pressed once: the field errors show from then on.
-  bool _submitted = false;
+  /// The amount was edited: its error shows from then on, not on open.
+  bool _amountEdited = false;
   bool _busy = false;
   AppError? _refusal;
 
@@ -186,9 +186,31 @@ class _RecordSupplierPaymentDialogState
     }
   }
 
+  /// The typed applications checked against the orders on offer, which are
+  /// only those of a loaded balance that is counting (a cutoff is set).
+  ApplicationsCheck _applications(int supplierId, Decimal amount) {
+    final balance = ref.read(supplierBalanceProvider(supplierId)).value;
+    final offered = balance != null && balance.cutoff != null
+        ? balance.orders
+        : const <SupplierBalanceOrder>[];
+    return validateApplications(typed: _typed, orders: offered, bound: amount);
+  }
+
+  /// Registrar is enabled only when the input can be sent (#424): supplier,
+  /// method and a valid amount, a facility when one is needed, and no row
+  /// above its balance nor a total above the amount. The inline errors name
+  /// what is wrong; an empty required field speaks for itself.
+  bool _canSubmit({required bool cashBlocked}) {
+    final supplierId = _supplierId;
+    final amount = _parsedAmount;
+    if (_busy || cashBlocked) return false;
+    if (supplierId == null || _method == null || amount == null) return false;
+    if (_needsFacility && _facility == null) return false;
+    return _applications(supplierId, amount).isValid;
+  }
+
   Future<void> _submit() async {
     if (_busy) return;
-    setState(() => _submitted = true);
     final supplierId = _supplierId;
     final method = _method;
     final amount = _parsedAmount;
@@ -202,16 +224,7 @@ class _RecordSupplierPaymentDialogState
       if (!mounted || fresh == null || !fresh.isValid) return;
     }
 
-    // The orders are only on offer once the balance is loaded and counting.
-    final balance = ref.read(supplierBalanceProvider(supplierId)).value;
-    final offered = balance != null && balance.cutoff != null
-        ? balance.orders
-        : const <SupplierBalanceOrder>[];
-    final check = validateApplications(
-      typed: _typed,
-      orders: offered,
-      bound: amount,
-    );
+    final check = _applications(supplierId, amount);
     if (!check.isValid) return;
 
     setState(() {
@@ -253,7 +266,7 @@ class _RecordSupplierPaymentDialogState
     final fmt = ref.watch(formattersProvider);
     final supplierId = _supplierId;
     final needsFacility = _needsFacility;
-    final amountInvalid = _submitted && _parsedAmount == null;
+    final amountInvalid = _amountEdited && _parsedAmount == null;
     final refusal = _refusal;
     // Only a cash payment needs the caller's session.
     final current = _isCash
@@ -285,9 +298,6 @@ class _RecordSupplierPaymentDialogState
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: l10n.supplierPaymentFieldMethod,
-                    errorText: _submitted && _method == null
-                        ? l10n.supplierPaymentMethodRequired
-                        : null,
                   ),
                   items: [
                     for (final m in supplierPaymentMethods)
@@ -319,7 +329,7 @@ class _RecordSupplierPaymentDialogState
                         ? l10n.supplierPaymentAmountInvalid
                         : null,
                   ),
-                  onChanged: (_) => _touch(() {}),
+                  onChanged: (_) => _touch(() => _amountEdited = true),
                 ),
               ),
               // A cash payment is dated now: no date to pick (FR-009).
@@ -356,9 +366,6 @@ class _RecordSupplierPaymentDialogState
                     key: const Key('sp_record_facility'),
                     label: l10n.supplierPaymentFieldFacility,
                     enabled: !_busy,
-                    errorText: _submitted && _facility == null
-                        ? l10n.supplierPaymentFacilityRequired
-                        : null,
                     displayStringForOption: (f) => f.name,
                     optionsBuilder: (search) async {
                       final result = await ref
@@ -404,9 +411,9 @@ class _RecordSupplierPaymentDialogState
         key: const Key('sp_record_submit'),
         label: l10n.supplierPaymentRecordSubmit,
         busy: _busy,
-        // The one disabled control: a cash payment with no valid session. That
-        // is state, not a right (§IV); the notice above says why.
-        onPressed: cashBlocked ? null : _submit,
+        // Disabled while the input can't be sent (#424). A cash payment with
+        // no valid session is state, not a right (§IV); its notice says why.
+        onPressed: _canSubmit(cashBlocked: cashBlocked) ? _submit : null,
       ),
     );
   }
@@ -451,9 +458,6 @@ class _RecordSupplierPaymentDialogState
       key: const Key('sp_record_supplier'),
       label: l10n.supplierPaymentFieldSupplier,
       enabled: !_busy,
-      errorText: _submitted && supplier == null
-          ? l10n.supplierPaymentSupplierRequired
-          : null,
       displayStringForOption: (s) => '${s.code} — ${s.name}',
       optionsBuilder: (search) async {
         final result = await ref

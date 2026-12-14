@@ -178,12 +178,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  bool submitEnabled(WidgetTester tester) =>
+      tester.widget<FilledButton>(key('sp_record_submit')).onPressed != null;
+
   Finder rowField(int orderId) => find.descendant(
     of: key('sp_order_amount_$orderId'),
     matching: find.byType(TextField),
   );
 
-  testWidgets('the empty form shows every field, and Registrar is enabled', (
+  testWidgets('the empty form shows every field, and Registrar is disabled', (
     tester,
   ) async {
     await open(tester);
@@ -201,10 +204,7 @@ void main() {
     }
     expect(key('sp_record_facility'), findsNothing);
     expect(key('sp_orders_block'), findsNothing);
-    expect(
-      tester.widget<FilledButton>(key('sp_record_submit')).onPressed,
-      isNotNull,
-    );
+    expect(submitEnabled(tester), isFalse);
   });
 
   testWidgets('the method list leaves out "No aplica" and "Por definir"', (
@@ -220,30 +220,31 @@ void main() {
     expect(find.text('No aplica'), findsNothing);
   });
 
-  testWidgets('Registrar on an empty form says what is missing and sends '
-      'nothing', (tester) async {
+  testWidgets('Registrar is enabled once supplier, method and amount are '
+      'given, with no error shown on open (#424)', (tester) async {
     await open(tester);
+    const amountError =
+        'Escribe un monto mayor que cero, con dos decimales como máximo.';
+    expect(find.text(amountError), findsNothing);
 
-    await submit(tester);
+    await pickSupplier(tester);
+    expect(submitEnabled(tester), isFalse);
+    await chooseMethod(tester);
+    expect(submitEnabled(tester), isFalse);
+    await typeAmount(tester, '50');
 
-    expect(find.text('Elige un proveedor.'), findsOneWidget);
-    expect(find.text('Elige un método de pago.'), findsOneWidget);
-    expect(
-      find.text(
-        'Escribe un monto mayor que cero, con dos decimales como máximo.',
-      ),
-      findsOneWidget,
-    );
-    expect(creates, isEmpty);
+    expect(submitEnabled(tester), isTrue);
+    expect(find.text(amountError), findsNothing);
   });
 
-  testWidgets('an amount of zero is refused before sending', (tester) async {
+  testWidgets('an amount of zero shows its error and disables Registrar', (
+    tester,
+  ) async {
     await open(tester);
     await pickSupplier(tester);
     await chooseMethod(tester);
 
     await typeAmount(tester, '0');
-    await submit(tester);
 
     expect(
       find.text(
@@ -251,7 +252,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(creates, isEmpty);
+    expect(submitEnabled(tester), isFalse);
   });
 
   testWidgets('a supplier shows its balance and its open orders', (
@@ -317,10 +318,13 @@ void main() {
 
     await tester.enterText(rowField(11081), '580.01');
     await tester.pumpAndSettle();
-    await submit(tester);
 
     expect(key('sp_order_error_11081'), findsOneWidget);
-    expect(creates, isEmpty);
+    expect(submitEnabled(tester), isFalse);
+
+    await tester.enterText(rowField(11081), '580');
+    await tester.pumpAndSettle();
+    expect(submitEnabled(tester), isTrue);
   });
 
   testWidgets('a total above the amount blocks Registrar', (tester) async {
@@ -331,13 +335,16 @@ void main() {
 
     await tester.enterText(rowField(11080), '1000.01');
     await tester.pumpAndSettle();
-    await submit(tester);
 
     expect(
       tester.widget<Text>(key('sp_orders_footer')).data,
       'Lo aplicado supera el monto del pago.',
     );
-    expect(creates, isEmpty);
+    expect(submitEnabled(tester), isFalse);
+
+    // Raising the amount to cover the total enables it again (#424).
+    await typeAmount(tester, '1000.01');
+    expect(submitEnabled(tester), isTrue);
   });
 
   testWidgets('with no cutoff, the form says nothing is applicable and still '
@@ -440,9 +447,7 @@ void main() {
       await typeAmount(tester, '10');
       expect(key('sp_record_facility'), findsOneWidget);
 
-      await submit(tester);
-      expect(find.text('Elige la sucursal del pago.'), findsOneWidget);
-      expect(creates, isEmpty);
+      expect(submitEnabled(tester), isFalse);
 
       await tester.enterText(pickerField('sp_record_facility'), 'Cen');
       await tester.pumpAndSettle();
