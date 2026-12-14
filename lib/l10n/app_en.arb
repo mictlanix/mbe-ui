@@ -2499,6 +2499,8 @@
   "@posDistributionClaimable": {"placeholders": {"quantity": {"type": "String"}}},
   "posDistributionOverClaimed": "More than is left",
   "@posDistributionOverClaimed": {},
+  "posDistributionOutstanding": "Not assigned yet",
+  "@posDistributionOutstanding": {"description": "Tooltip of the mark on a delivery line not fully assigned to destinations (#299)"},
   "posDistributionClaimAll": "Take everything left",
   "@posDistributionClaimAll": {},
   "posDestinationBadge": "D{ordinal}",

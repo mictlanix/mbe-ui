@@ -67,7 +67,8 @@ class PaymentVerifiedChip extends StatelessWidget {
 
 /// The verified state as an icon, for the list column (spec 055): a filled
 /// badge in the primary colour when verified, a greyed outline circle when
-/// not. Unlike [PaymentVerifiedChip] it fits any column width, whatever the
+/// not. Kept as an icon after #299: a chip does not fit the Pagos table at
+/// laptop width (1280 px) without it scrolling sideways. Unlike [PaymentVerifiedChip] it fits any column width, whatever the
 /// label's length or language. The label is still there for a pointer
 /// (tooltip) and a screen reader (semantics).
 class PaymentVerifiedIcon extends StatelessWidget {
@@ -96,11 +97,11 @@ class PaymentVerifiedIcon extends StatelessWidget {
   }
 }
 
-/// The mark on a queue row whose payment a verifier rejected (spec 060,
-/// mbe-api#310): an icon, with "Rechazado", the date and the reason in its
-/// tooltip and semantics, so it fits the narrow folio column.
-class PaymentRejectedIcon extends ConsumerWidget {
-  const PaymentRejectedIcon({super.key, required this.rejection});
+/// The chip on a queue row whose payment a verifier rejected (spec 060,
+/// mbe-api#310): "Rechazado" with its icon (#299), and the date and reason
+/// in its tooltip and semantics.
+class PaymentRejectedChip extends ConsumerWidget {
+  const PaymentRejectedChip({super.key, required this.rejection});
 
   final PaymentRejection rejection;
 
@@ -109,19 +110,23 @@ class PaymentRejectedIcon extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final fmt = ref.watch(formattersProvider);
     final at = rejection.rejectedAt;
-    final label = [
+    final details = [
       l10n.paymentRejected,
       if (at != null) fmt.display.dateTime(at),
       ?rejection.reason,
     ].join(' · ');
     return Tooltip(
-      message: label,
-      child: Icon(
-        Icons.block,
-        key: const Key('payment_icon_rejected'),
-        size: 18,
-        color: Theme.of(context).colorScheme.error,
-        semanticLabel: label,
+      message: details,
+      child: Semantics(
+        label: details,
+        excludeSemantics: true,
+        child: StatusChip<bool>(
+          key: const Key('payment_chip_rejected'),
+          value: true,
+          label: l10n.paymentRejected,
+          tone: StatusTone.error,
+          icon: Icons.block,
+        ),
       ),
     );
   }

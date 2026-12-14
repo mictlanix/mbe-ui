@@ -195,8 +195,8 @@ void main() {
       expect(find.text('Instalación #4'), findsOneWidget);
     });
 
-    testWidgets('a rejected payment carries the rejection mark, with date and '
-        'reason in its tooltip (mbe-api#310)', (tester) async {
+    testWidgets('a rejected payment carries a "Rechazado" chip, with date and '
+        'reason in its tooltip (mbe-api#310, #299)', (tester) async {
       stubQueue([
         _row(9131).copyWith(
           lastRejection: PaymentRejection(
@@ -209,8 +209,12 @@ void main() {
       ]);
       await pump(tester);
 
-      final icon = find.byKey(const Key('payment_icon_rejected'));
+      final icon = find.byKey(const Key('payment_chip_rejected'));
       expect(icon, findsOneWidget);
+      expect(
+        find.descendant(of: icon, matching: find.text('Rechazado')),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<Tooltip>(
@@ -220,6 +224,37 @@ void main() {
         'Rechazado · 2026-11-14 09:30 · Sin comprobante',
       );
     });
+
+    testWidgets(
+      'at laptop width a rejected row fits the table with no sideways '
+      'scroll (#299)',
+      (tester) async {
+        stubQueue([
+          _row(9131).copyWith(
+            lastRejection: PaymentRejection(
+              reason: 'Sin comprobante',
+              rejectedById: 12,
+              rejectedAt: DateTime(2026, 11, 14, 9, 30),
+            ),
+          ),
+        ]);
+        await pump(tester, size: const Size(1280, 900));
+
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('payment_chip_rejected')), findsOneWidget);
+        final extents = tester
+            .stateList<ScrollableState>(
+              find.descendant(
+                of: find.byKey(const Key('verification_table')),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .where((s) => s.widget.axis == Axis.horizontal)
+            .map((s) => s.position.maxScrollExtent)
+            .toList();
+        expect(extents, everyElement(lessThan(0.5)));
+      },
+    );
 
     testWidgets('a missing reference shows a dash', (tester) async {
       stubQueue([_row(9131, reference: null)]);

@@ -154,6 +154,19 @@ void main() {
       );
     });
 
+    testWidgets('the outstanding mark names itself in a tooltip (#299)', (
+      tester,
+    ) async {
+      await pumpPanel(tester, [d1]);
+
+      final mark = find.byKey(const Key('distribution_row_mark_6'));
+      expect(mark, findsOneWidget);
+      final tip = tester.widget<Tooltip>(
+        find.ancestor(of: mark, matching: find.byType(Tooltip)).first,
+      );
+      expect(tip.message, 'Falta asignar');
+    });
+
     testWidgets('a mixed sale with the same remainder shows no warning icon '
         '— it is the counter\'s legitimate share', (tester) async {
       await pumpPanel(tester, [d1], isMixed: true);

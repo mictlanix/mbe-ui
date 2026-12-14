@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -216,6 +217,20 @@ void main() {
 
     expect(find.text('admin'), findsOneWidget);
     expect(find.text('jdoe'), findsOneWidget);
+  });
+
+  testWidgets('an administrator row carries an Admin chip, others none '
+      '(#299)', (tester) async {
+    await pumpScreen(tester, signedInAs: _adminUser);
+
+    final chip = find.byKey(const Key('user_admin_chip_admin'));
+    expect(chip, findsOneWidget);
+    expect(tester.widget(chip), isA<StatusChip<bool>>());
+    expect(
+      find.descendant(of: chip, matching: find.text('Admin')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('user_admin_chip_jdoe')), findsNothing);
   });
 
   testWidgets('shows New user button for administrator with create right', (

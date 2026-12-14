@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/auth/data/user_profile_repository_impl.dart';
 import 'package:mbe_ui/features/auth/domain/entities/user_profile.dart';
 import 'package:mbe_ui/features/auth/presentation/admin/users_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 
 const _usersPath = '/users';
 
@@ -123,11 +124,18 @@ class UsersListScreen extends ConsumerWidget {
                   text: (u) => u.email,
                   size: ColumnSize.L,
                 ),
+                // A word, not a bare check (#299); blank when not admin.
                 DataTableColumn(
                   label: l10n.columnAdmin,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [l10n.columnAdmin]),
                   cellBuilder: (_, u) => u.administrator
-                      ? const Icon(Icons.check)
+                      ? StatusChip<bool>(
+                          key: Key('user_admin_chip_${u.userId}'),
+                          value: true,
+                          label: l10n.columnAdmin,
+                          tone: StatusTone.info,
+                          icon: Icons.admin_panel_settings_outlined,
+                        )
                       : const SizedBox.shrink(),
                 ),
                 // Provenance only — never a live description of the

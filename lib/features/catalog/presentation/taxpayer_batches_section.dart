@@ -15,6 +15,7 @@ import 'package:mbe_ui/features/catalog/presentation/fiscal_document_kind_label.
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_batch_dialog.dart';
 import 'package:mbe_ui/features/catalog/presentation/taxpayer_batches_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 
 /// A Taxpayer Issuer's folio Series section (spec 065 US1–US4) — a
 /// divider-delimited **child collection** rendered inside the issuer detail,
@@ -144,16 +145,19 @@ class _BatchesTable extends StatelessWidget {
             text: (b) => b.template.name,
             size: ColumnSize.L,
           ),
+        // A word, not a bare lock (#299); blank when not in use.
         DataTableColumn(
           label: l10n.taxpayerBatchColumnInUse,
-          fixedWidth: compact ? 72 : 96,
+          fixedWidth: statusColumnWidth(context, [
+            l10n.taxpayerBatchColumnInUse,
+          ]),
           cellBuilder: (context, b) => b.inUse
-              ? Tooltip(
-                  message: l10n.taxpayerBatchColumnInUse,
-                  child: Icon(
-                    Icons.lock_outline,
-                    key: Key('taxpayer_batch_in_use_${b.taxpayerBatchId}'),
-                  ),
+              ? StatusChip<bool>(
+                  key: Key('taxpayer_batch_in_use_${b.taxpayerBatchId}'),
+                  value: true,
+                  label: l10n.taxpayerBatchColumnInUse,
+                  tone: StatusTone.neutral,
+                  icon: Icons.lock_outline,
                 )
               : const SizedBox.shrink(),
         ),

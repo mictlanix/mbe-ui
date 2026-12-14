@@ -193,14 +193,25 @@ class LineDistributionPanel extends ConsumerWidget {
           if (overClaimed || outstanding)
             Padding(
               padding: EdgeInsets.only(right: spacing.xxs),
-              child: Icon(
-                overClaimed
-                    ? Icons.error_outline
-                    : Icons.warning_amber_outlined,
-                size: 16,
-                color: overClaimed
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.tertiary,
+              // Its word in the tooltip and semantics, so the mark is never
+              // a bare glyph (#299).
+              child: Tooltip(
+                message: overClaimed
+                    ? l10n.posDistributionOverClaimed
+                    : l10n.posDistributionOutstanding,
+                child: Icon(
+                  overClaimed
+                      ? Icons.error_outline
+                      : Icons.warning_amber_outlined,
+                  key: Key('distribution_row_mark_${line.saleLineId}'),
+                  size: 16,
+                  color: overClaimed
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.tertiary,
+                  semanticLabel: overClaimed
+                      ? l10n.posDistributionOverClaimed
+                      : l10n.posDistributionOutstanding,
+                ),
               ),
             ),
           Text(

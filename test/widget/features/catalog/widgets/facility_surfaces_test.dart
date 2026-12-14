@@ -5,6 +5,7 @@ import 'package:mbe_ui/app/theme/app_theme.dart';
 import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/catalog/presentation/widgets/facility_child_row.dart';
@@ -127,4 +128,33 @@ void main() {
       expect(ink.borderRadius, theme.shapes.mdRadius);
     },
   );
+
+  testWidgets('the compact status dot names its status in a tooltip (#299)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: FacilityStatusDot(status: EntityStatus.inactive),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(FacilityStatusDot)),
+    )!;
+    final tip = tester.widget<Tooltip>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('status_dot_inactive')),
+            matching: find.byType(Tooltip),
+          )
+          .first,
+    );
+    expect(tip.message, entityStatusLabel(l10n, EntityStatus.inactive));
+    expect(tip.message, isNotEmpty);
+  });
 }

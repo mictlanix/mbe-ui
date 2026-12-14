@@ -6415,6 +6415,12 @@ abstract class AppLocalizations {
   /// **'More than is left'**
   String get posDistributionOverClaimed;
 
+  /// Tooltip of the mark on a delivery line not fully assigned to destinations (#299)
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned yet'**
+  String get posDistributionOutstanding;
+
   /// No description provided for @posDistributionClaimAll.
   ///
   /// In en, this message translates to:
