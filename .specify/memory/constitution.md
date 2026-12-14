@@ -1,7 +1,12 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.19.0
+Version change: 1.0.0 → 1.20.0
 Modified principles:
+  - Technology Stack, Navigation — shell routes by go [1.20.0, MINOR]. A
+    route inside the navigation shell is reached with `go`, never pushed
+    from outside the shell, enforced by `ShellSafeGoRouter` (mbe-ui#450,
+    after the #426 crash). DESIGN.md §2.4 amended first. Templates restate
+    none of this; no change.
   - IV — input as a precondition [1.19.0, MINOR]. "Rights vs.
     preconditions" now covers dialog input: the primary action is disabled
     while the input cannot be sent; untouched fields show no error on open;
@@ -881,7 +886,10 @@ document representation (DESIGN.md §3.5-§3.6).
 
 - **HTTP client**: `dio`.
 - **Navigation**: `go_router`; route structure mirrors feature folders
-  (`/auth`, `/sales`, `/inventory`, `/invoicing`, `/accounting`).
+  (`/auth`, `/sales`, `/inventory`, `/invoicing`, `/accounting`). A route
+  inside the navigation shell MUST be reached with `go`, never pushed from
+  a page outside the shell (the push would clone the shell); the app's
+  router enforces this (`ShellSafeGoRouter`, DESIGN.md §2.4).
 - **Domain models**: `freezed` (+ `json_serializable` as needed) for
   immutable entities mapped from generated OpenAPI DTOs.
 - **Token storage**: `flutter_secure_storage` for the access token on
@@ -930,4 +938,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.19.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13
+**Version**: 1.20.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13

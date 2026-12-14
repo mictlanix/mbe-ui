@@ -94,6 +94,16 @@ Route structure should mirror the feature folders:
 `/sales/...`, `/inventory/...`, `/invoicing/...`, `/accounting/...`,
 `/auth/...`.
 
+**Shell tabs are reached with `go`** (constitution v1.20.0, #450). A route
+inside the `StatefulShellRoute` (a side-nav tab or a route nested in one)
+is opened with `go` from any page outside the shell. `push` is for pages
+outside the shell (records, forms) and for routes nested in the tab that
+is already showing. A push of a shell route from outside the shell makes
+go_router clone the shell onto the root navigator; the duplicate page keys
+break the navigator until a reload (#426). `ShellSafeGoRouter` enforces
+this: debug builds and tests throw with the fix in the message, and
+release builds fall back to `go`.
+
 ### 2.5 Dependency injection
 
 Riverpod's provider graph doubles as DI: repositories, API clients, and
