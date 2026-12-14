@@ -242,18 +242,6 @@ abstract class AppLocalizations {
   /// **'Hello, {name}'**
   String homeGreeting(String name);
 
-  /// XBE default-branding dashboard summary line — static placeholder copy (spec 019 FR-016)
-  ///
-  /// In en, this message translates to:
-  /// **'You have price lists pending approval and facilities with yesterday\'s cash cut still open.'**
-  String get homeSummary;
-
-  /// XBE default-branding dashboard hero action button
-  ///
-  /// In en, this message translates to:
-  /// **'Review pending'**
-  String get homeReviewPendingButton;
-
   /// XBE default-branding dashboard hero action button
   ///
   /// In en, this message translates to:

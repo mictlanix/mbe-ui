@@ -87,13 +87,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeSummary =>
-      'Tienes listas de precios por autorizar e instalaciones con el corte de caja de ayer pendiente.';
-
-  @override
-  String get homeReviewPendingButton => 'Revisar pendientes';
-
-  @override
   String get homeNewSaleButton => 'Nueva venta';
 
   @override

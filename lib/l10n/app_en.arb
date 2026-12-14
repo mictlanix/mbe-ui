@@ -71,12 +71,6 @@
     "placeholders": {"name": {"type": "String"}}
   },
 
-  "homeSummary": "You have price lists pending approval and facilities with yesterday's cash cut still open.",
-  "@homeSummary": {"description": "XBE default-branding dashboard summary line — static placeholder copy (spec 019 FR-016)"},
-
-  "homeReviewPendingButton": "Review pending",
-  "@homeReviewPendingButton": {"description": "XBE default-branding dashboard hero action button"},
-
   "homeNewSaleButton": "New sale",
   "@homeNewSaleButton": {"description": "XBE default-branding dashboard hero action button"},
   "usersMenuTitle": "Users",

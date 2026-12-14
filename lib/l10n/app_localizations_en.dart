@@ -87,13 +87,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeSummary =>
-      'You have price lists pending approval and facilities with yesterday\'s cash cut still open.';
-
-  @override
-  String get homeReviewPendingButton => 'Review pending';
-
-  @override
   String get homeNewSaleButton => 'New sale';
 
   @override

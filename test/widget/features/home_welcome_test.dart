@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/access/privilege.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/branding/brand_config_provider.dart';
@@ -25,6 +27,15 @@ const _user = User(
   status: EntityStatus.active,
   sessionVersion: 1,
   privileges: [],
+);
+
+const _cashier = User(
+  userId: 'cajero',
+  email: 'cajero@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [Privilege(systemObject: SystemObject.pos, rawValue: 2)],
 );
 
 void main() {
@@ -135,41 +146,50 @@ void main() {
         },
       );
 
-      testWidgets('renders all 4 static indicator tiles verbatim', (
-        tester,
-      ) async {
+      testWidgets('shows no invented figures, activity or pending notice '
+          '(#420)', (tester) async {
+        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
+        when(() => authRepository.me()).thenAnswer((_) async => _user);
+
         await pumpWelcome(tester, brand: defaultBrand);
 
-        expect(find.byKey(const Key('home_dashboard_tiles')), findsOneWidget);
-        expect(find.text('Ventas de hoy'), findsOneWidget);
-        expect(find.text(r'$184,320'), findsOneWidget);
-        expect(find.text('Listas por autorizar'), findsOneWidget);
-        expect(find.text('3'), findsOneWidget);
-        expect(find.text('Productos activos'), findsOneWidget);
-        expect(find.text('21,542'), findsOneWidget);
-        expect(find.text('Instalaciones activas'), findsOneWidget);
-        expect(find.text('9 / 14'), findsOneWidget);
+        expect(find.byKey(const Key('home_dashboard_tiles')), findsNothing);
+        expect(find.byKey(const Key('home_activity_feed')), findsNothing);
+        for (final mockup in [
+          r'$184,320',
+          'Ventas de hoy',
+          'Listas por autorizar',
+          'Corte de caja CMC3 cerrado',
+          'Review pending',
+        ]) {
+          expect(find.text(mockup), findsNothing, reason: mockup);
+        }
+        expect(find.textContaining('pending approval'), findsNothing);
       });
 
-      testWidgets('renders all 4 static recent-activity entries verbatim', (
+      testWidgets('New sale is absent without the point-of-sale read right', (
         tester,
       ) async {
+        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
+        when(() => authRepository.me()).thenAnswer((_) async => _user);
+
         await pumpWelcome(tester, brand: defaultBrand);
 
-        expect(find.byKey(const Key('home_activity_feed')), findsOneWidget);
-        expect(
-          find.text('Lista de precios «Mayoreo Q3» enviada a autorización'),
-          findsOneWidget,
+        expect(find.byKey(const Key('home_new_sale_button')), findsNothing);
+        expect(find.text('New sale'), findsNothing);
+      });
+
+      testWidgets('New sale is an enabled shortcut with the point-of-sale '
+          'read right', (tester) async {
+        when(() => tokenStorage.read()).thenAnswer((_) async => 'token');
+        when(() => authRepository.me()).thenAnswer((_) async => _cashier);
+
+        await pumpWelcome(tester, brand: defaultBrand);
+
+        final button = tester.widget<FilledButton>(
+          find.byKey(const Key('home_new_sale_button')),
         );
-        expect(
-          find.text('38 productos GREENFIELD actualizados por importación'),
-          findsOneWidget,
-        );
-        expect(find.text('Corte de caja CMC3 cerrado'), findsOneWidget);
-        expect(
-          find.text('Alta de empleado: J. Domínguez · CMHU'),
-          findsOneWidget,
-        );
+        expect(button.onPressed, isNotNull);
       });
     },
   );
