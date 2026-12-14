@@ -99,6 +99,7 @@ import 'package:mbe_ui/features/sales/presentation/quotes/sales_quotes_list_scre
 import 'package:mbe_ui/features/sales/presentation/pos_sales_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/pos_workspace_screen.dart';
 import 'package:mbe_ui/features/settings/presentation/user_settings_screen.dart';
+import 'package:mbe_ui/app/router/shell_safe_router.dart';
 
 /// Redirect guard skeleton (contracts/routes.md "Redirect guard summary").
 /// Routes are registered by later phases; this provider gives them a
@@ -113,7 +114,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   // push() unless this is set; it has no effect on native builds.
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
-  return GoRouter(
+  // Refuses a push that would clone the shell (#450): shell tabs are
+  // reached with go().
+  return ShellSafeGoRouter(
     initialLocation: '/',
     refreshListenable: refreshListenable,
     redirect: (context, state) => _redirect(ref, state),

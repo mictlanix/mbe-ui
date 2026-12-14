@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
+import 'package:mbe_ui/app/router/shell_safe_router.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
@@ -3638,6 +3639,57 @@ void main() {
       router.go('/suppliers');
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pushing a shell tab from a page outside the shell is refused '
+        'with a message naming go() (#450)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierAndPaymentsReaderUser,
+        '/purchases/supplier-payments',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+      final router = handle.router as ShellSafeGoRouter;
+
+      router.push('/suppliers/1?view=true');
+      await tester.pumpAndSettle();
+
+      expect(router.pushClonesShell('/purchases/supplier-payments'), isTrue);
+      expect(
+        () => router.push('/purchases/supplier-payments'),
+        throwsA(
+          isA<FlutterError>().having(
+            (e) => e.message,
+            'message',
+            contains('Use go("/purchases/supplier-payments")'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(router.state.uri.path, '/suppliers/1');
+      expect(find.byType(AppShell), findsNothing);
+    });
+
+    testWidgets('from inside the shell, pushing a record or a route of the tab '
+        'showing is allowed (#450)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _supplierAndPaymentsReaderUser,
+        '/purchases/supplier-payments',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+      final router = handle.router as ShellSafeGoRouter;
+
+      expect(router.pushClonesShell('/purchases/supplier-payments/9'), isFalse);
+      expect(router.pushClonesShell('/suppliers/1?view=true'), isFalse);
+
+      router.push('/suppliers/1?view=true');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(router.state.uri.path, '/suppliers/1');
     });
 
     testWidgets('a non-numeric id gives the not-found state', (tester) async {
