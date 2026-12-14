@@ -294,7 +294,7 @@ class _DestinationCardState extends ConsumerState<DestinationCard> {
         color: theme.colorScheme.secondaryContainer,
         borderRadius: theme.shapes.smRadius,
       ),
-      child: Text(widget.badge, style: theme.typeRoles.recordId),
+      child: Text(widget.badge, style: theme.typeRoles.tableCell),
     );
   }
 
@@ -479,7 +479,7 @@ class _DestinationCardState extends ConsumerState<DestinationCard> {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: theme.shapes.smRadius,
       ),
-      child: Text(label, style: theme.typeRoles.recordId),
+      child: Text(label, style: theme.typeRoles.tableCell),
     );
   }
 }
