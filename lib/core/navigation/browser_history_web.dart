@@ -8,3 +8,11 @@ bool platformHistoryBack() {
       .callMethod<JSAny?>('back'.toJS);
   return true;
 }
+
+/// Reloads the page, which always recovers a crashed app (#428).
+bool platformReload() {
+  globalContext
+      .getProperty<JSObject>('location'.toJS)
+      .callMethod<JSAny?>('reload'.toJS);
+  return true;
+}

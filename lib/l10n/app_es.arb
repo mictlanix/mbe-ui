@@ -4931,5 +4931,9 @@
   "payableStatementEmailNoContacts": "El proveedor no tiene contactos con correo. Escribe una dirección.",
   "@payableStatementEmailNoContacts": {"description": "spec 084: accounts payable"},
   "payableStatementEmailContactsUnavailable": "Los contactos del proveedor no están disponibles. Escribe una dirección.",
-  "@payableStatementEmailContactsUnavailable": {"description": "spec 084: accounts payable"}
+  "@payableStatementEmailContactsUnavailable": {"description": "spec 084: accounts payable"},
+  "crashPanelTitle": "Algo salió mal",
+  "crashPanelMessage": "Esta pantalla tuvo un error inesperado. Ve al inicio para seguir trabajando.",
+  "crashPanelGoHome": "Ir al inicio",
+  "crashPanelReload": "Recargar"
 }
