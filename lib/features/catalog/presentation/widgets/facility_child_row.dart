@@ -42,7 +42,9 @@ class FacilityCodeChip extends StatelessWidget {
 /// A colored status dot, used in place of [EntityStatusCell]'s badge on the
 /// compact tier (contracts/ui-contracts.md §6). Shares [EntityStatusCell]'s
 /// active/inactive/archived color intent but as a compact indicator rather
-/// than a labeled chip — all color from the theme (FR-030).
+/// than a labeled chip — all color from the theme (FR-030). The status word
+/// is in its tooltip and semantics, so it is never told by colour alone
+/// (#299).
 class FacilityStatusDot extends StatelessWidget {
   const FacilityStatusDot({super.key, required this.status});
 
@@ -57,11 +59,18 @@ class FacilityStatusDot extends StatelessWidget {
       EntityStatus.inactive => scheme.error,
       EntityStatus.archived => scheme.outline,
     };
-    return Container(
-      key: Key('status_dot_${status.name}'),
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    final label = entityStatusLabel(AppLocalizations.of(context)!, status);
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        label: label,
+        child: Container(
+          key: Key('status_dot_${status.name}'),
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      ),
     );
   }
 }

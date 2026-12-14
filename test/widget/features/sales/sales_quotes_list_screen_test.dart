@@ -185,6 +185,13 @@ void main() {
           find.byKey(const Key('sales_quote_expired_marker')),
           findsOneWidget,
         );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('sales_quote_expired_marker')),
+            matching: find.text('Vencida'),
+          ),
+          findsOneWidget,
+        );
       },
     );
 

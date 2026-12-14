@@ -135,16 +135,7 @@ class PaymentVerificationScreen extends ConsumerWidget {
                       DataTableColumn(
                         label: l10n.paymentsColumnFolio,
                         fixedWidth: 90,
-                        // A rejected payment carries its mark here
-                        // (mbe-api#310).
-                        cellBuilder: (context, p) => Row(
-                          spacing: 4,
-                          children: [
-                            Flexible(child: Text('${p.serial}')),
-                            if (p.lastRejection case final rejection?)
-                              PaymentRejectedIcon(rejection: rejection),
-                          ],
-                        ),
+                        cellBuilder: (context, p) => Text('${p.serial}'),
                       ),
                       DataTableColumn(
                         label: l10n.paymentsColumnFacility,
@@ -190,6 +181,21 @@ class PaymentVerificationScreen extends ConsumerWidget {
                         size: ColumnSize.L,
                         cellBuilder: (context, p) =>
                             Text(paymentAmountLabel(fmt, p.amount, p.currency)),
+                      ),
+                      // A rejected payment says so in words (mbe-api#310,
+                      // #299); the date and reason are in the tooltip.
+                      DataTableColumn(
+                        label: l10n.paymentFieldLastRejection,
+                        fixedWidth: statusColumnWidth(context, [
+                          l10n.paymentRejected,
+                          l10n.paymentFieldLastRejection,
+                        ]),
+                        cellBuilder: (context, p) => switch (p.lastRejection) {
+                          final rejection? => PaymentRejectedChip(
+                            rejection: rejection,
+                          ),
+                          null => const SizedBox.shrink(),
+                        },
                       ),
                     ],
                     rows: page.items,

@@ -25,6 +25,7 @@ import 'package:mbe_ui/features/sales/domain/entities/sales_quote_summary.dart';
 import 'package:mbe_ui/features/sales/presentation/quotes/sales_quotes_list_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/widgets/sales_quote_status_chip.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 
 const _quotesPath = '/sales/quotes';
 
@@ -147,11 +148,18 @@ class SalesQuotesListScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.salesQuotesColumnExpiry,
-                  size: ColumnSize.L,
                   // FR-024, FR-037: the expired marker sits beside the date
                   // here, never folded into the status chip's own column.
-                  // Wider than the plain Date column since it sometimes
-                  // carries this marker too.
+                  // Sized for the date plus the "Vencida" chip (#299), so
+                  // neither is cut.
+                  fixedWidth:
+                      textColumnWidth(context, [
+                        fmt.display.date(DateTime(2026, 12, 28)),
+                      ], style: Theme.of(context).typeRoles.timestamp) +
+                      2 +
+                      StatusChip.widthFor(context, [
+                        l10n.salesQuoteExpiredBadge,
+                      ]),
                   cellBuilder: (context, quote) => Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

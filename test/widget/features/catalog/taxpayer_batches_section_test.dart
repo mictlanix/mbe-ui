@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 
@@ -113,6 +114,15 @@ void main() {
       expect(find.text('Sucursal'), findsOneWidget);
       expect(find.byKey(const Key('taxpayer_batch_in_use_4')), findsOneWidget);
       expect(find.byKey(const Key('taxpayer_batch_in_use_3')), findsOneWidget);
+      final inUse = find.byKey(const Key('taxpayer_batch_in_use_4'));
+      expect(tester.widget(inUse), isA<StatusChip<bool>>());
+      expect(
+        find.descendant(
+          of: inUse,
+          matching: find.text(l10n.taxpayerBatchColumnInUse),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('taxpayer_batch_in_use_2')), findsNothing);
       expect(find.byKey(const Key('taxpayer_batch_in_use_1')), findsNothing);
     });

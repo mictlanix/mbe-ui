@@ -3520,6 +3520,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posDistributionOverClaimed => 'More than is left';
 
   @override
+  String get posDistributionOutstanding => 'Not assigned yet';
+
+  @override
   String get posDistributionClaimAll => 'Take everything left';
 
   @override

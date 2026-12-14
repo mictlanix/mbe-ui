@@ -3567,6 +3567,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posDistributionOverClaimed => 'Más de lo disponible';
 
   @override
+  String get posDistributionOutstanding => 'Falta asignar';
+
+  @override
   String get posDistributionClaimAll => 'Tomar todo lo disponible';
 
   @override

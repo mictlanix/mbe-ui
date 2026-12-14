@@ -145,6 +145,19 @@ void main() {
     expect(find.text('John Smith'), findsOneWidget);
   });
 
+  testWidgets('a salesperson row carries a chip with the word, others none '
+      '(#299)', (tester) async {
+    await pumpScreen(tester, signedInAs: _fullAccessUser);
+
+    final chip = find.byKey(const Key('employee_sales_person_chip_1'));
+    expect(chip, findsOneWidget);
+    expect(
+      find.descendant(of: chip, matching: find.text('Sales person')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('employee_sales_person_chip_2')), findsNothing);
+  });
+
   testWidgets('search box, filter button, and pagination are present', (
     tester,
   ) async {

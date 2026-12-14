@@ -22,6 +22,7 @@ import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart'
 import 'package:mbe_ui/features/catalog/presentation/employee_form.dart';
 import 'package:mbe_ui/features/catalog/presentation/employees_list_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 
 const _employeesPath = '/employees';
 
@@ -145,11 +146,22 @@ class EmployeesListScreen extends ConsumerWidget {
                   text: (e) => e.nickname,
                   size: ColumnSize.M,
                 ),
+                // A word, not a bare check (#299); blank when not one.
                 DataTableColumn(
                   label: l10n.salesPersonLabel,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    l10n.salesPersonLabel,
+                  ]),
                   cellBuilder: (_, e) => e.salesPerson
-                      ? const Icon(Icons.check)
+                      ? StatusChip<bool>(
+                          key: Key(
+                            'employee_sales_person_chip_${e.employeeId}',
+                          ),
+                          value: true,
+                          label: l10n.salesPersonLabel,
+                          tone: StatusTone.info,
+                          icon: Icons.storefront_outlined,
+                        )
                       : const SizedBox.shrink(),
                 ),
                 DataTableColumn(

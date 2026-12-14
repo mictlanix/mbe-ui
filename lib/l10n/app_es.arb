@@ -1118,6 +1118,7 @@
   "posDistributionAtCounter": "En tienda: {quantity}",
   "posDistributionClaimable": "Disponible: {quantity}",
   "posDistributionOverClaimed": "Más de lo disponible",
+  "posDistributionOutstanding": "Falta asignar",
   "posDistributionClaimAll": "Tomar todo lo disponible",
   "posDestinationBadge": "D{ordinal}",
   "posDeliveryDestinationsTitle": "Destinos de entrega",

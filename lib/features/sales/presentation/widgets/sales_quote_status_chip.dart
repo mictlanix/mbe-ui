@@ -59,14 +59,13 @@ class SalesQuoteExpiredMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!hasExpired) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    return Tooltip(
+    // A word with its icon, not a bare glyph (#299).
+    return StatusChip<bool>(
       key: const Key('sales_quote_expired_marker'),
-      message: l10n.salesQuoteExpiredBadge,
-      child: Icon(
-        Icons.event_busy,
-        size: 16,
-        color: Theme.of(context).colorScheme.error,
-      ),
+      value: true,
+      label: l10n.salesQuoteExpiredBadge,
+      tone: StatusTone.warning,
+      icon: Icons.event_busy,
     );
   }
 }
