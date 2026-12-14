@@ -1,7 +1,14 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.20.0
+Version change: 1.0.0 → 1.21.0
 Modified principles:
+  - IV — related record without its name [1.21.0, MINOR]. A related
+    record the user cannot read is shown by kind and number through
+    `entityRef` ("Warehouse #12"), never a bare `#12`; a document's own
+    number, and a message that already names the kind, are exempt
+    (mbe-ui#429, found in the #319 spec 082 checks).
+    DESIGN.md §4.2.6 item 9 amended first. Templates restate none of this;
+    no change.
   - Technology Stack, Navigation — shell routes by go [1.20.0, MINOR]. A
     route inside the navigation shell is reached with `go`, never pushed
     from outside the shell, enforced by `ShellSafeGoRouter` (mbe-ui#450,
@@ -479,7 +486,12 @@ mbe-api's `SystemObjects`/`AccessRight` bitmask model.
   read can answer MAY run on press and refuse inline. Full-screen form
   records (`RecordFormActions` + `Form.validate()`) MAY keep
   validate-on-save. A link into a record the user cannot read MUST render
-  as plain text.
+  as plain text. A related record whose name the user cannot read MUST be
+  shown by its kind and number through `entityRef` ("Warehouse #12"),
+  never a bare `#12`. Exempt: a document's own number (a folio, a draft
+  number, a sales order or cash session referred to by number), which is
+  its name, and a message whose own words name the kind right before the
+  value ("Facility {name}").
 - Each feature module's routes/screens MUST document which `SystemObject`
   code(s) they correspond to.
 
@@ -938,4 +950,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.20.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13
+**Version**: 1.21.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13

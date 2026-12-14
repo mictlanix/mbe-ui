@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -169,7 +170,8 @@ class _NewInvoiceDialogState extends ConsumerState<_NewInvoiceDialog> {
             Text(
               l10n.fiscalDocumentIssueReceiptPaymentSummary(
                 payment.serial,
-                payment.customerName ?? '#${payment.customerId}',
+                payment.customerName ??
+                    entityRef(l10n, EntityKind.customer, payment.customerId),
                 paymentAmountLabel(fmt, payment.amount, payment.currency),
                 fmt.display.date(payment.date),
               ),

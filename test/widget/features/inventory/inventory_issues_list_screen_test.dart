@@ -125,13 +125,13 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('a failed name lookup shows "#id"', (tester) async {
+  testWidgets('a failed name lookup shows the kind and number', (tester) async {
     h.serveIssues(rows);
     await h.pumpIssues(tester, namesFail: true);
 
-    expect(find.text('#3'), findsNWidgets(2));
-    expect(find.text('#2'), findsNWidgets(2));
-    expect(find.text('#5'), findsNWidgets(2));
+    expect(find.text('Almacén #3'), findsNWidgets(2));
+    expect(find.text('Instalación #2'), findsNWidgets(2));
+    expect(find.text('Empleado #5'), findsNWidgets(2));
   });
 
   group('facets', () {

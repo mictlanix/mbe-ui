@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -229,7 +230,7 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
           ),
           for (final (:line, :message) in errors)
             Text(
-              '${line.productCode ?? '#${line.productId}'} · $message',
+              '${line.productCode ?? entityRef(l10n, EntityKind.product, line.productId)} · $message',
               key: Key('inventory_transfer_receive_error_${line.id}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,

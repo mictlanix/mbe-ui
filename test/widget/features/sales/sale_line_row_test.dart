@@ -293,12 +293,13 @@ void main() {
       expect(find.text('Bodega Norte · Norte'), findsOneWidget);
     });
 
-    testWidgets('an uncached other-facility warehouse shows #id (#182)', (
-      tester,
-    ) async {
-      await pumpRow(tester, warehouse: 20);
-      expect(find.text('#20'), findsOneWidget);
-    });
+    testWidgets(
+      'an uncached other-facility warehouse shows its kind and number (#182)',
+      (tester) async {
+        await pumpRow(tester, warehouse: 20);
+        expect(find.text('Almacén #20'), findsOneWidget);
+      },
+    );
 
     testWidgets('a confirmed sale renders every control disabled (FR-041)', (
       tester,

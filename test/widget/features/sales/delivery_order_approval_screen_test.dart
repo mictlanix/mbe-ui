@@ -268,8 +268,8 @@ void main() {
             throw const AppError.server(statusCode: 403),
       );
 
-      expect(find.text('#7'), findsOneWidget, reason: 'customer');
-      expect(find.text('#11'), findsOneWidget, reason: 'ship-to');
+      expect(find.text('Cliente #7'), findsOneWidget, reason: 'customer');
+      expect(find.text('Dirección #11'), findsOneWidget, reason: 'ship-to');
     });
   });
 

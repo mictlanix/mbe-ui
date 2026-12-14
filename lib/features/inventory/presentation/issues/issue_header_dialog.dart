@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -202,7 +203,7 @@ class _WarehousePicker extends ConsumerWidget {
     final scope = ref.watch(inventoryWarehouseScopeProvider);
     final current =
         ref.watch(warehouseDisplayNameProvider(issue.warehouseId)).value ??
-        '#${issue.warehouseId}';
+        entityRef(l10n, EntityKind.warehouse, issue.warehouseId);
     return CatalogEntityPicker<Warehouse>(
       key: const Key('inventory_issue_header_warehouse'),
       label: l10n.inventoryIssueFieldWarehouse,

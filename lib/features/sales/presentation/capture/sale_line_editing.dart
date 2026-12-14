@@ -362,6 +362,7 @@ mixin SaleLineEditing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
             ? ''
             : line.warehouseName ??
                   lineWarehouseLabel(
+                    l10n,
                     line.warehouse!,
                     facilityWarehouses: list,
                     stock: ref.watch(productStockCacheProvider)[line.product],

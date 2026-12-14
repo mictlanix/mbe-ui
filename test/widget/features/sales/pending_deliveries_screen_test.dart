@@ -330,8 +330,8 @@ void main() {
         warehouseName: (_) async => null,
       );
 
-      expect(find.text('#7'), findsOneWidget);
-      expect(find.text('#3'), findsOneWidget);
+      expect(find.text('Cliente #7'), findsOneWidget);
+      expect(find.text('Almacén #3'), findsOneWidget);
     });
 
     testWidgets('has no search box, no row actions and no tap affordance '

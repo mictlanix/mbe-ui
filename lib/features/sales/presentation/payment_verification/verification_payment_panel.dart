@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart'
     show emptyValuePlaceholder;
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/record_sheet.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
@@ -28,9 +29,7 @@ Future<void> showVerificationPaymentPanel(
   CustomerPayment payment,
 ) => showRecordSheet(
   context,
-  title: AppLocalizations.of(
-    context,
-  )!.paymentHeaderTitle(payment.serial),
+  title: AppLocalizations.of(context)!.paymentHeaderTitle(payment.serial),
   isDirty: () => false,
   form: (_) => VerificationPaymentPanel(payment: payment),
 );
@@ -174,6 +173,10 @@ class _FacilityName extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Text(
     name ??
         ref.watch(facilityDisplayNameProvider(facilityId)).value ??
-        '#$facilityId',
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.facility,
+          facilityId,
+        ),
   );
 }

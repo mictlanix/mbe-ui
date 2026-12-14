@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -598,7 +599,7 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
               initialDisplayText: _facility == null
                   ? null
                   : (ref.watch(facilityDisplayNameProvider(_facility!)).value ??
-                        '#$_facility'),
+                        entityRef(l10n, EntityKind.facility, _facility!)),
               displayStringForOption: (f) => f.name,
               optionsBuilder: (query) async {
                 final result = await ref

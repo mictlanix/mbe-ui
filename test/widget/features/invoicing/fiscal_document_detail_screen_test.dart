@@ -925,7 +925,10 @@ void main() {
 
       expect(
         find.text(
-          l10n.fiscalDocumentCancellationRequestedBy('#6', '2026-11-17 12:30'),
+          l10n.fiscalDocumentCancellationRequestedBy(
+            'Empleado #6',
+            '2026-11-17 12:30',
+          ),
         ),
         findsOneWidget,
       );

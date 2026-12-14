@@ -217,18 +217,21 @@ void main() {
     },
   );
 
-  test('an empty product with no Products read shows its id', () async {
-    when(() => products.get(productId: 7)).thenThrow(const AppError.server());
-    when(() => stock.product(7)).thenAnswer(
-      (_) async =>
-          const ProductStock(productId: 7, warehouses: [], inTransit: []),
-    );
+  test(
+    'an empty product with no Products read leaves the code empty',
+    () async {
+      when(() => products.get(productId: 7)).thenThrow(const AppError.server());
+      when(() => stock.product(7)).thenAnswer(
+        (_) async =>
+            const ProductStock(productId: 7, warehouses: [], inTransit: []),
+      );
 
-    final view = await load();
+      final view = await load();
 
-    expect(view.code, '#7');
-    expect(view.name, '');
-  });
+      expect(view.code, '');
+      expect(view.name, '');
+    },
+  );
 
   test('a not-found product is kept as an AppError', () async {
     when(() => stock.product(7)).thenThrow(const AppError.notFound());

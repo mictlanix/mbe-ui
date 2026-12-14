@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -193,14 +194,14 @@ class _ExpenseVouchersListScreenState
                     size: ColumnSize.S,
                     text: (v) => fmt.display.dateTime(v.date),
                   ),
-                // Truncated with a tooltip; `#<id>` when the name is unknown.
+                // Truncated with a tooltip; kind and number when the name is unknown.
                 DataTableColumn.text(
                   label: l10n.expenseVoucherColCreator,
                   size: ColumnSize.L,
                   text: (v) {
                     final name = v.creatorName;
                     return name == null || name.isEmpty
-                        ? '#${v.creatorId}'
+                        ? entityRef(l10n, EntityKind.employee, v.creatorId)
                         : name;
                   },
                 ),
@@ -380,7 +381,10 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
               },
               onSelected: (e) => goTo(filter.withCreator(e.employeeId)),
               initialDisplayText:
-                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+                  creatorName ??
+                  (creatorId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.employee, creatorId)),
             ),
           ),
         facet(
@@ -413,7 +417,10 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
               onSelected: (f) =>
                   goTo(filter.copyWith(facilityId: f.facilityId, pageIndex: 0)),
               initialDisplayText:
-                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+                  facilityName ??
+                  (facilityId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.facility, facilityId)),
             ),
           ),
       ],

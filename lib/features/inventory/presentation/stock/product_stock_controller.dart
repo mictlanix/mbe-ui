@@ -41,8 +41,8 @@ class ProductStockController extends _$ProductStockController {
 
     // Each stock row carries the product's code and name, so the catalog is
     // asked only when there is no row (#345). A stock-only supervisor may
-    // lack Products read: then the id stands in.
-    var code = '#$productId';
+    // lack Products read: then the code stays empty and the screen shows the id.
+    var code = '';
     var name = '';
     if (stock.warehouses.isNotEmpty) {
       code = stock.warehouses.first.productCode;

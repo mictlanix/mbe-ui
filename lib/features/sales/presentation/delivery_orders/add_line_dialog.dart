@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
@@ -298,10 +299,10 @@ class _AddLineDialogState extends ConsumerState<_AddLineDialog> {
     final fmt = ref.watch(formattersProvider);
     final customer =
         ref.watch(customerDisplayNameProvider(_order.customerId)).value ??
-        '#${_order.customerId}';
+        entityRef(l10n, EntityKind.customer, _order.customerId);
     final facility =
         ref.watch(facilityDisplayNameProvider(_order.facilityId)).value ??
-        '#${_order.facilityId}';
+        entityRef(l10n, EntityKind.facility, _order.facilityId);
     final sales = _sales;
 
     final Widget list;

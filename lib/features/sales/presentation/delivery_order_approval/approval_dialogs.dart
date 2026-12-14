@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
@@ -323,7 +324,7 @@ class _RejectSummary extends ConsumerWidget {
     // number stands in (spec 061 R4).
     final customer =
         ref.watch(customerDisplayNameProvider(target.customerId)).value ??
-        '#${target.customerId}';
+        entityRef(l10n, EntityKind.customer, target.customerId);
     return Text(
       l10n.deliveryOrderRejectSummary(customer, fmt.display.date(target.date)),
       key: const Key('delivery_order_reject_summary'),

@@ -138,8 +138,8 @@ void main() {
   ) async {
     await pump(tester, namesReadable: false);
 
-    expect(find.text('#3'), findsOneWidget);
-    expect(find.text('#5'), findsOneWidget);
+    expect(find.text('Almacén #3'), findsOneWidget);
+    expect(find.text('Almacén #5'), findsOneWidget);
   });
 
   testWidgets('a warehouse from another facility shows its name and '
@@ -202,7 +202,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(run.results.single!.warehouseId, 3);
-    expect(run.results.single!.warehouseName, '#3');
+    expect(run.results.single!.warehouseName, 'Almacén #3');
   });
 
   testWidgets('"Cancelar" resolves to null', (tester) async {

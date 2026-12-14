@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
@@ -450,7 +451,9 @@ class _RecordSupplierPaymentDialogState
           labelText: l10n.supplierPaymentFieldSupplier,
           enabled: false,
         ),
-        child: Text(name?.supplierName ?? '#$fixed'),
+        child: Text(
+          name?.supplierName ?? entityRef(l10n, EntityKind.supplier, fixed),
+        ),
       );
     }
     final supplier = _supplier;

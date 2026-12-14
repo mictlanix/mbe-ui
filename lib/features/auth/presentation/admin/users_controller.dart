@@ -222,7 +222,8 @@ class UserFormController extends _$UserFormController {
               .get(employeeId: user.employeeId!);
           employeeDisplayText = '${employee.firstName} ${employee.lastName}';
         } on AppError {
-          employeeDisplayText = '#${user.employeeId}';
+          // Left empty: the screen names it by kind and number.
+          employeeDisplayText = '';
         }
       }
       state = UserFormState(

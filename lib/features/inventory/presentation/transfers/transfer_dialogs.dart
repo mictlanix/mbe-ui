@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
@@ -17,8 +18,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 // `InventoryTransferActions`, which puts the returned transfer on screen.
 
 /// A line's product for a sentence: its name, else its code, else its id.
-String _productLabel(InventoryTransferLine line) =>
-    line.productName ?? line.productCode ?? '#${line.productId}';
+String _productLabel(AppLocalizations l10n, InventoryTransferLine line) =>
+    line.productName ??
+    line.productCode ??
+    entityRef(l10n, EntityKind.product, line.productId);
 
 /// The refusal inside a dialog, localized from its code (§III).
 class _Refusal extends StatelessWidget {
@@ -219,7 +222,9 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
 
     return ResponsiveDialog(
       key: const Key('inventory_transfer_line_remove_dialog'),
-      title: l10n.inventoryTransferRemoveTitle(_productLabel(widget.line)),
+      title: l10n.inventoryTransferRemoveTitle(
+        _productLabel(l10n, widget.line),
+      ),
       dismissible: !_busy,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -297,11 +302,11 @@ class _DispatchDialogState extends ConsumerState<_DispatchDialog> {
     final source =
         transfer.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(transfer.warehouseId)).value ??
-        '#${transfer.warehouseId}';
+        entityRef(l10n, EntityKind.warehouse, transfer.warehouseId);
     final destination =
         transfer.warehouseToName ??
         ref.watch(warehouseDisplayNameProvider(transfer.warehouseToId)).value ??
-        '#${transfer.warehouseToId}';
+        entityRef(l10n, EntityKind.warehouse, transfer.warehouseToId);
 
     return ResponsiveDialog(
       key: const Key('inventory_transfer_dispatch_dialog'),
@@ -393,9 +398,10 @@ class _SettleDialogState extends ConsumerState<_SettleDialog> {
   }
 }
 
-/// The name of warehouse [id] for a sentence: its name, else `#id`.
-String _warehouseLabel(WidgetRef ref, int id) =>
-    ref.watch(warehouseDisplayNameProvider(id)).value ?? '#$id';
+/// The name of warehouse [id] for a sentence: its name, else its kind and id.
+String _warehouseLabel(AppLocalizations l10n, WidgetRef ref, int id) =>
+    ref.watch(warehouseDisplayNameProvider(id)).value ??
+    entityRef(l10n, EntityKind.warehouse, id);
 
 /// "Cerrar pendiente" (spec 069 FR-015): says that what is still outstanding
 /// goes back to the origin and the transfer becomes Recibido, then closes it.
@@ -423,7 +429,8 @@ class _CloseDialog extends ConsumerWidget {
       title: l10n.inventoryTransferCloseTitle,
       body: l10n.inventoryTransferCloseBody(
         transfer.outstandingLines.length,
-        transfer.warehouseName ?? _warehouseLabel(ref, transfer.warehouseId),
+        transfer.warehouseName ??
+            _warehouseLabel(l10n, ref, transfer.warehouseId),
       ),
       action: l10n.inventoryTransferCloseAction,
       run: (actions) => actions.close(transfer.id),
@@ -455,7 +462,8 @@ class _CancelDialog extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final folio = '${transfer.serial}';
     final source =
-        transfer.warehouseName ?? _warehouseLabel(ref, transfer.warehouseId);
+        transfer.warehouseName ??
+        _warehouseLabel(l10n, ref, transfer.warehouseId);
     final anyReceived = transfer.lines.any(
       (line) => line.quantityReceived > Decimal.zero,
     );
@@ -470,7 +478,7 @@ class _CancelDialog extends ConsumerWidget {
               folio,
               source,
               transfer.warehouseToName ??
-                  _warehouseLabel(ref, transfer.warehouseToId),
+                  _warehouseLabel(l10n, ref, transfer.warehouseToId),
             )
           : l10n.inventoryTransferCancelDispatchedBody(folio, source),
       action: l10n.inventoryTransferCancelAction,

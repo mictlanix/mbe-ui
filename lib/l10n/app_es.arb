@@ -602,6 +602,7 @@
 
   "facilityTypeStore": "Tienda",
   "facilityTypeProductionSite": "Planta",
+  "entityRefLabel": "{kind, select, warehouse{Almacén} facility{Instalación} supplier{Proveedor} customer{Cliente} employee{Empleado} product{Producto} label{Etiqueta} expense{Gasto} paymentMethod{Forma de pago} vehicle{Vehículo} vehicleOperator{Operador} contact{Contacto} address{Dirección} other{Registro}} #{id}",
   "columnFacility": "Instalación",
   "columnWarehouse": "Almacén",
   "columnComment": "Comentario",

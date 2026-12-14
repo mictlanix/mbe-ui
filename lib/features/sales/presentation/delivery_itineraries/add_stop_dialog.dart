@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
@@ -280,7 +281,9 @@ class _OrderPickerState extends ConsumerState<_OrderPicker> {
             DataTableColumn.text(
               label: l10n.itineraryAddStopColumnCustomer,
               size: ColumnSize.L,
-              text: (o) => o.customerName ?? '#${o.customerId}',
+              text: (o) =>
+                  o.customerName ??
+                  entityRef(l10n, EntityKind.customer, o.customerId),
             ),
             DataTableColumn.text(
               label: l10n.itineraryAddStopColumnAddress,

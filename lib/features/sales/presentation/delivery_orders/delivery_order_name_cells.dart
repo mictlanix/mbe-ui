@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -10,6 +11,7 @@ import 'package:mbe_ui/features/catalog/domain/entities/customer.dart';
 import 'package:mbe_ui/features/sales/domain/entities/destination.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/sale_customer_controller.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The read-only names behind a delivery order's ids, shared by the list and
 /// the detail screen (spec 061 research R4, FR-025).
@@ -43,10 +45,15 @@ class _NameText extends StatelessWidget {
 String _serverOr(String? name, String Function() lookup) =>
     name != null && name.isNotEmpty ? name : lookup();
 
-String _resolved(AsyncValue<String?> value, int id) => value.when(
-  data: (name) => name ?? '#$id',
+String _resolved(
+  AppLocalizations l10n,
+  EntityKind kind,
+  AsyncValue<String?> value,
+  int id,
+) => value.when(
+  data: (name) => name ?? entityRef(l10n, kind, id),
   loading: () => '…',
-  error: (_, _) => '#$id',
+  error: (_, _) => entityRef(l10n, kind, id),
 );
 
 /// The customer's name (Customers read).
@@ -67,6 +74,8 @@ class DeliveryOrderCustomerName extends ConsumerWidget {
     _serverOr(
       name,
       () => _resolved(
+        AppLocalizations.of(context)!,
+        EntityKind.customer,
         ref.watch(customerDisplayNameProvider(customerId)),
         customerId,
       ),
@@ -93,6 +102,8 @@ class DeliveryOrderFacilityName extends ConsumerWidget {
     _serverOr(
       name,
       () => _resolved(
+        AppLocalizations.of(context)!,
+        EntityKind.facility,
         ref.watch(facilityDisplayNameProvider(facilityId)),
         facilityId,
       ),
@@ -120,6 +131,8 @@ class DeliveryOrderEmployeeName extends ConsumerWidget {
     _serverOr(
       name,
       () => _resolved(
+        AppLocalizations.of(context)!,
+        EntityKind.employee,
         ref.watch(employeeDisplayNameProvider(employeeId)),
         employeeId,
       ),
@@ -159,11 +172,17 @@ class DeliveryOrderWarehouseName extends ConsumerWidget {
       data: (list) =>
           list.where((w) => w.warehouseId == warehouseId).firstOrNull?.name ??
           _resolved(
+            AppLocalizations.of(context)!,
+            EntityKind.warehouse,
             ref.watch(warehouseDisplayNameProvider(warehouseId)),
             warehouseId,
           ),
       loading: () => '…',
-      error: (_, _) => '#$warehouseId',
+      error: (_, _) => entityRef(
+        AppLocalizations.of(context)!,
+        EntityKind.warehouse,
+        warehouseId,
+      ),
     );
     return _NameText(resolved, truncate: true);
   }
@@ -244,6 +263,8 @@ class DeliveryOrderCustomerAddress extends ConsumerWidget {
     }
     return _NameText(
       _fromCustomer(
+        AppLocalizations.of(context)!,
+        EntityKind.address,
         ref.watch(saleCustomerControllerProvider(customerId)),
         id,
         (customer) => customer.addresses
@@ -270,6 +291,8 @@ class WarehouseNameById extends ConsumerWidget {
     _serverOr(
       name,
       () => _resolved(
+        AppLocalizations.of(context)!,
+        EntityKind.warehouse,
         ref.watch(warehouseDisplayNameProvider(warehouseId)),
         warehouseId,
       ),
@@ -299,29 +322,35 @@ class DeliveryOrderContact extends ConsumerWidget {
       return _NameText(emptyValuePlaceholder, truncate: truncate);
     }
     return _NameText(
-      _fromCustomer(ref.watch(saleCustomerControllerProvider(customerId)), id, (
-        customer,
-      ) {
-        final contact = customer.contacts
-            .where((c) => c.contactId == id)
-            .firstOrNull;
-        if (contact == null) return null;
-        final phone = contact.phone ?? contact.mobile;
-        return phone == null || phone.isEmpty
-            ? contact.name
-            : '${contact.name} · $phone';
-      }),
+      _fromCustomer(
+        AppLocalizations.of(context)!,
+        EntityKind.contact,
+        ref.watch(saleCustomerControllerProvider(customerId)),
+        id,
+        (customer) {
+          final contact = customer.contacts
+              .where((c) => c.contactId == id)
+              .firstOrNull;
+          if (contact == null) return null;
+          final phone = contact.phone ?? contact.mobile;
+          return phone == null || phone.isEmpty
+              ? contact.name
+              : '${contact.name} · $phone';
+        },
+      ),
       truncate: truncate,
     );
   }
 }
 
 String _fromCustomer(
+  AppLocalizations l10n,
+  EntityKind kind,
   AsyncValue<Customer> customer,
   int id,
   String? Function(Customer customer) pick,
 ) => customer.when(
-  data: (value) => pick(value) ?? '#$id',
+  data: (value) => pick(value) ?? entityRef(l10n, kind, id),
   loading: () => '…',
-  error: (_, _) => '#$id',
+  error: (_, _) => entityRef(l10n, kind, id),
 );

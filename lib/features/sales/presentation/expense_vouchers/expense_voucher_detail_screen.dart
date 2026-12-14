@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/documents/domain/document_ref.dart';
 import 'package:mbe_ui/core/documents/presentation/document_actions.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
@@ -636,7 +637,9 @@ class _LinesSection extends ConsumerWidget {
               DataTableColumn.text(
                 label: l10n.expenseVoucherLineColExpense,
                 size: ColumnSize.M,
-                text: (line) => line.expenseName ?? '#${line.expenseId}',
+                text: (line) =>
+                    line.expenseName ??
+                    entityRef(l10n, EntityKind.expense, line.expenseId),
               ),
               DataTableColumn.text(
                 label: l10n.expenseVoucherLineColNote,

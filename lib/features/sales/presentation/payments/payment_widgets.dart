@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/documents/presentation/document_access.dart';
 import 'package:mbe_ui/core/domain/currency.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
@@ -139,7 +140,11 @@ class PaymentRejectionDetails extends ConsumerWidget {
     final at = rejection.rejectedAt;
     final by =
         ref.watch(employeeDisplayNameProvider(rejection.rejectedById)).value ??
-        '#${rejection.rejectedById}';
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.employee,
+          rejection.rejectedById,
+        );
     return Column(
       key: const Key('payment_last_rejection'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,6 +190,7 @@ class PaymentCustomerName extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final projected = name;
     final String text;
     if (projected != null) {
@@ -193,9 +199,10 @@ class PaymentCustomerName extends ConsumerWidget {
       text = ref
           .watch(customerDisplayNameProvider(customerId))
           .when(
-            data: (value) => value ?? '#$customerId',
+            data: (value) =>
+                value ?? entityRef(l10n, EntityKind.customer, customerId),
             loading: () => '…',
-            error: (_, _) => '#$customerId',
+            error: (_, _) => entityRef(l10n, EntityKind.customer, customerId),
           );
     }
     return Tooltip(
@@ -220,7 +227,7 @@ class PaymentMethodText extends ConsumerWidget {
     final option = optionId == null
         ? null
         : ref.watch(paymentMethodOptionNameProvider(optionId)).value ??
-              '#$optionId';
+              entityRef(l10n, EntityKind.paymentMethod, optionId);
     final text = option == null ? method : '$method · $option';
     return Tooltip(
       message: text,

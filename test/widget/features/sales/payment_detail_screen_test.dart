@@ -359,7 +359,7 @@ void main() {
 
       await pumpDetail(tester);
 
-      expect(find.text('#3'), findsOneWidget);
+      expect(find.text('Forma de pago #3'), findsOneWidget);
     });
   });
 

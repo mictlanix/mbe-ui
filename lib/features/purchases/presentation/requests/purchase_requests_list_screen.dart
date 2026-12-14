@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -347,7 +348,10 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
               onSelected: (f) =>
                   goTo(query.withFacet('facility', '${f.facilityId}')),
               initialDisplayText:
-                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+                  facilityName ??
+                  (facilityId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.facility, facilityId)),
             ),
           ),
         if (canReadWarehouses)
@@ -366,7 +370,9 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                   goTo(query.withFacet('warehouse', '${w.warehouseId}')),
               initialDisplayText:
                   warehouseName ??
-                  (warehouseId == null ? null : '#$warehouseId'),
+                  (warehouseId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.warehouse, warehouseId)),
             ),
           ),
         if (canReadEmployees)
@@ -384,7 +390,10 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
               onSelected: (e) =>
                   goTo(query.withFacet('creator', '${e.employeeId}')),
               initialDisplayText:
-                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+                  creatorName ??
+                  (creatorId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.employee, creatorId)),
             ),
           ),
         facet(

@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/sales/domain/entities/product_lookup_result.dart';
@@ -73,6 +74,7 @@ class _WarehousePickerDialog extends ConsumerWidget {
     final saleIds = {for (final w in warehouses) w.warehouseId};
     final groups = stock != null && stock!.stockable
         ? otherFacilityStock(
+            l10n,
             stock!,
             saleFacilityId: facilityId,
             saleWarehouseIds: saleIds,
@@ -177,7 +179,11 @@ class _WarehousePickerDialog extends ConsumerWidget {
                             row(
                               key: Key('warehouse_other_$selected'),
                               warehouseId: selected!,
-                              name: '#$selected',
+                              name: entityRef(
+                                l10n,
+                                EntityKind.warehouse,
+                                selected!,
+                              ),
                             ),
                           for (final group in groups) ...[
                             Padding(
@@ -193,7 +199,13 @@ class _WarehousePickerDialog extends ConsumerWidget {
                               row(
                                 key: Key('warehouse_other_${r.warehouse}'),
                                 warehouseId: r.warehouse,
-                                name: r.warehouseName ?? '#${r.warehouse}',
+                                name:
+                                    r.warehouseName ??
+                                    entityRef(
+                                      l10n,
+                                      EntityKind.warehouse,
+                                      r.warehouse,
+                                    ),
                               ),
                           ],
                           if (!currentUnlisted && groups.isEmpty)

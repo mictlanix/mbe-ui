@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -658,7 +659,8 @@ class _WarehouseCell extends ConsumerWidget {
       error: (_, _) => Text(
         warehouseId == null
             ? l10n.refundNoValue
-            : warehouseName ?? '#$warehouseId',
+            : warehouseName ??
+                  entityRef(l10n, EntityKind.warehouse, warehouseId!),
       ),
       data: (list) {
         String name = l10n.refundNoValue;
@@ -671,7 +673,7 @@ class _WarehouseCell extends ConsumerWidget {
                   ?.name ??
               // A line can come from another facility's stock (#332).
               ref.watch(warehouseDisplayNameProvider(warehouseId!)).value ??
-              '#$warehouseId';
+              entityRef(l10n, EntityKind.warehouse, warehouseId!);
         }
         final text = Text(name, overflow: TextOverflow.ellipsis);
         if (onTap == null) return text;

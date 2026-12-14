@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart'
     show emptyValuePlaceholder;
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -285,12 +286,13 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
 
   String _employee(int? id) {
     if (id == null) return emptyValuePlaceholder;
+    final l10n = AppLocalizations.of(context)!;
     return ref
         .watch(employeeDisplayNameProvider(id))
         .when(
-          data: (name) => name ?? '#$id',
+          data: (name) => name ?? entityRef(l10n, EntityKind.employee, id),
           loading: () => '…',
-          error: (_, _) => '#$id',
+          error: (_, _) => entityRef(l10n, EntityKind.employee, id),
         );
   }
 

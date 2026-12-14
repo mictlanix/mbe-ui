@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -126,7 +127,8 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
         .watch(accessControlProvider)
         .can(SystemObject.warehouses, AccessRight.read);
     String name(int id) =>
-        ref.watch(warehouseDisplayNameProvider(id)).value ?? '#$id';
+        ref.watch(warehouseDisplayNameProvider(id)).value ??
+        entityRef(l10n, EntityKind.warehouse, id);
 
     return ResponsiveDialog(
       key: const Key('inventory_transfer_header_dialog'),

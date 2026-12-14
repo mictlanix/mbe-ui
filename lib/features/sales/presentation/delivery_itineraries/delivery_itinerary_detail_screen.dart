@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
@@ -292,8 +293,11 @@ class _HeaderBand extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final fmt = ref.watch(formattersProvider);
-    String name(String? text, int? id, {String? none}) =>
-        text ?? (id == null ? (none ?? emptyValuePlaceholder) : '#$id');
+    String name(EntityKind kind, String? text, int? id, {String? none}) =>
+        text ??
+        (id == null
+            ? (none ?? emptyValuePlaceholder)
+            : entityRef(l10n, kind, id));
 
     return FactStripRow(
       key: const Key('itinerary_facts'),
@@ -308,12 +312,15 @@ class _HeaderBand extends ConsumerWidget {
         ),
         CompactField(
           label: l10n.itineraryColumnVehicle,
-          child: Text(name(trip.vehicleName, trip.vehicleId)),
+          child: Text(
+            name(EntityKind.vehicle, trip.vehicleName, trip.vehicleId),
+          ),
         ),
         CompactField(
           label: l10n.itineraryColumnOperator,
           child: Text(
             name(
+              EntityKind.vehicleOperator,
               trip.operatorName,
               trip.vehicleOperatorId,
               none: l10n.itineraryNoOperator,
@@ -322,7 +329,9 @@ class _HeaderBand extends ConsumerWidget {
         ),
         CompactField(
           label: l10n.itineraryColumnWarehouse,
-          child: Text(name(trip.warehouseName, trip.warehouseId)),
+          child: Text(
+            name(EntityKind.warehouse, trip.warehouseName, trip.warehouseId),
+          ),
         ),
         if (trip.departedAt != null)
           CompactField(

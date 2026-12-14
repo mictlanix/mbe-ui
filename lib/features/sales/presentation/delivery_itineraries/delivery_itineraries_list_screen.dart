@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -146,9 +147,10 @@ class DeliveryItinerariesListScreen extends ConsumerWidget {
   }
 }
 
-/// A row's name: the server's, else the number, else "—" when none is set.
-String _name(String? name, int? id) =>
-    name ?? (id == null ? emptyValuePlaceholder : '#$id');
+/// A row's name: the server's, else the kind and number, else "—" when none
+/// is set.
+String _name(AppLocalizations l10n, EntityKind kind, String? name, int? id) =>
+    name ?? (id == null ? emptyValuePlaceholder : entityRef(l10n, kind, id));
 
 List<DataTableColumn<ItinerarySummary>> _wideColumns(
   BuildContext context,
@@ -169,17 +171,23 @@ List<DataTableColumn<ItinerarySummary>> _wideColumns(
   DataTableColumn.text(
     label: l10n.itineraryColumnVehicle,
     size: ColumnSize.M,
-    text: (t) => _name(t.vehicleName, t.vehicleId),
+    text: (t) => _name(l10n, EntityKind.vehicle, t.vehicleName, t.vehicleId),
   ),
   DataTableColumn.text(
     label: l10n.itineraryColumnOperator,
     size: ColumnSize.M,
-    text: (t) => _name(t.operatorName, t.vehicleOperatorId),
+    text: (t) => _name(
+      l10n,
+      EntityKind.vehicleOperator,
+      t.operatorName,
+      t.vehicleOperatorId,
+    ),
   ),
   DataTableColumn.text(
     label: l10n.itineraryColumnWarehouse,
     size: ColumnSize.M,
-    text: (t) => _name(t.warehouseName, t.warehouseId),
+    text: (t) =>
+        _name(l10n, EntityKind.warehouse, t.warehouseName, t.warehouseId),
   ),
   DataTableColumn(
     label: l10n.itineraryColumnStatus,
@@ -221,8 +229,13 @@ List<DataTableColumn<ItinerarySummary>> _compactColumns(
         ),
         Text(
           [
-            _name(t.vehicleName, t.vehicleId),
-            _name(t.operatorName, t.vehicleOperatorId),
+            _name(l10n, EntityKind.vehicle, t.vehicleName, t.vehicleId),
+            _name(
+              l10n,
+              EntityKind.vehicleOperator,
+              t.operatorName,
+              t.vehicleOperatorId,
+            ),
             if (t.departedAt != null) fmt.display.dateTime(t.departedAt),
           ].join(' · '),
           style: Theme.of(context).textTheme.bodySmall,
@@ -348,7 +361,12 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                 label: l10n.itineraryFilterVehicle,
                 initialDisplayText: filter.vehicleId == null
                     ? l10n.itineraryFilterAny
-                    : (vehicleName ?? '#${filter.vehicleId}'),
+                    : (vehicleName ??
+                          entityRef(
+                            l10n,
+                            EntityKind.vehicle,
+                            filter.vehicleId!,
+                          )),
                 onSelected: (v) =>
                     goTo(query.withFacet('vehicle', '${v.vehicleId}')),
               ),
@@ -365,7 +383,12 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                 label: l10n.itineraryFilterOperator,
                 initialDisplayText: filter.operatorId == null
                     ? l10n.itineraryFilterAny
-                    : (operatorName ?? '#${filter.operatorId}'),
+                    : (operatorName ??
+                          entityRef(
+                            l10n,
+                            EntityKind.vehicleOperator,
+                            filter.operatorId!,
+                          )),
                 onSelected: (o) =>
                     goTo(query.withFacet('operator', '${o.vehicleOperatorId}')),
               ),
@@ -382,7 +405,12 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                 label: l10n.itineraryFilterWarehouse,
                 initialDisplayText: filter.warehouseId == null
                     ? l10n.itineraryFilterAny
-                    : (warehouseName ?? '#${filter.warehouseId}'),
+                    : (warehouseName ??
+                          entityRef(
+                            l10n,
+                            EntityKind.warehouse,
+                            filter.warehouseId!,
+                          )),
                 onSelected: (w) =>
                     goTo(query.withFacet('warehouse', '${w.warehouseId}')),
               ),

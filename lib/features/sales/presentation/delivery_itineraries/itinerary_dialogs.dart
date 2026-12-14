@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
@@ -229,11 +230,17 @@ Future<ItineraryActionResult?> showDepartDialog(
       Text(
         l10n.itineraryDepartVehicleOperator(
           trip.vehicleName ??
-              (trip.vehicleId == null ? '—' : '#${trip.vehicleId}'),
+              (trip.vehicleId == null
+                  ? '—'
+                  : entityRef(l10n, EntityKind.vehicle, trip.vehicleId!)),
           trip.operatorName ??
               (trip.vehicleOperatorId == null
                   ? l10n.itineraryNoOperator
-                  : '#${trip.vehicleOperatorId}'),
+                  : entityRef(
+                      l10n,
+                      EntityKind.vehicleOperator,
+                      trip.vehicleOperatorId!,
+                    )),
         ),
         key: const Key('itinerary_depart_summary'),
       ),

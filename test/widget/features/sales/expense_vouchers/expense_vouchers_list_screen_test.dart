@@ -92,8 +92,8 @@ void main() {
     }
     expect(find.text('410'), findsOneWidget);
     expect(find.text('409'), findsOneWidget);
-    // The creator's name, or `#<id>` when the server sent none.
-    expect(find.text('#8'), findsOneWidget);
+    // The creator's name, or kind and number when the server sent none.
+    expect(find.text('Empleado #8'), findsOneWidget);
     expect(find.text('Ana Perez'), findsNWidgets(2));
     expect(tester.widget<Text>(key('expense_voucher_lines_409')).data, '12');
     expect(

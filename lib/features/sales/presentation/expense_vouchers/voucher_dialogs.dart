@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/sales/domain/entities/expense_voucher.dart';
@@ -201,7 +202,8 @@ Future<bool> showRemoveVoucherLineDialog(
             children: [
               Text(
                 l10n.expenseVoucherRemoveBody(
-                  line.expenseName ?? '#${line.expenseId}',
+                  line.expenseName ??
+                      entityRef(l10n, EntityKind.expense, line.expenseId),
                   fmt.display.currency(line.amount.toString()),
                 ),
                 key: const Key('voucher_line_remove_body'),

@@ -280,8 +280,8 @@ void main() {
 
       expect(key('kardex_product_filter'), findsNothing);
       expect(key('kardex_warehouse_filter'), findsOneWidget);
-      // The strip falls back to the id.
-      expect(inStrip('kardex_selection', '#7'), findsOneWidget);
+      // The strip falls back to its kind and number.
+      expect(inStrip('kardex_selection', 'Producto #7'), findsOneWidget);
     });
 
     testWidgets('the bar has the filters button only', (tester) async {

@@ -153,7 +153,7 @@ void main() {
       ]);
       await pumpList(tester);
 
-      expect(find.text('#4'), findsOneWidget);
+      expect(find.text('Vehículo #4'), findsOneWidget);
       // Operator, warehouse, departure and return are all unset.
       expect(find.text('—'), findsWidgets);
     });
