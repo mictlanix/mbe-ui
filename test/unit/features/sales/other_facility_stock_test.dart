@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/domain/entity_status.dart';
@@ -5,6 +6,9 @@ import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/sales/domain/entities/product_lookup_result.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/other_facility_stock.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/product_stock_cache.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 WarehouseStock _row(
   int id,
@@ -32,6 +36,7 @@ Warehouse _warehouse(int id, String name) => Warehouse(
 
 List<OtherFacilityGroup> _others(List<WarehouseStock> rows, {int? current}) =>
     otherFacilityStock(
+      _l10n,
       ProductStock(warehouses: rows),
       saleFacilityId: 1,
       saleWarehouseIds: const {3},
@@ -84,24 +89,27 @@ void main() {
 
     test('the facility list name wins', () {
       expect(
-        lineWarehouseLabel(3, facilityWarehouses: list, stock: stock),
+        lineWarehouseLabel(_l10n, 3, facilityWarehouses: list, stock: stock),
         'Principal',
       );
     });
 
     test('then the stock row with its facility', () {
       expect(
-        lineWarehouseLabel(4, facilityWarehouses: list, stock: stock),
+        lineWarehouseLabel(_l10n, 4, facilityWarehouses: list, stock: stock),
         'Bodega · Norte',
       );
     });
 
-    test('then #id, never empty', () {
+    test('then the kind and number, never empty', () {
       expect(
-        lineWarehouseLabel(9, facilityWarehouses: list, stock: stock),
-        '#9',
+        lineWarehouseLabel(_l10n, 9, facilityWarehouses: list, stock: stock),
+        'Warehouse #9',
       );
-      expect(lineWarehouseLabel(9, facilityWarehouses: const []), '#9');
+      expect(
+        lineWarehouseLabel(_l10n, 9, facilityWarehouses: const []),
+        'Warehouse #9',
+      );
     });
   });
 }

@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/domain/currency.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
@@ -465,7 +466,12 @@ class _OptionName extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Text(
-    ref.watch(paymentMethodOptionNameProvider(optionId)).value ?? '#$optionId',
+    ref.watch(paymentMethodOptionNameProvider(optionId)).value ??
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.paymentMethod,
+          optionId,
+        ),
   );
 }
 
@@ -480,7 +486,11 @@ class _FacilityName extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Text(
     name ??
         ref.watch(facilityDisplayNameProvider(facilityId)).value ??
-        '#$facilityId',
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.facility,
+          facilityId,
+        ),
   );
 }
 
@@ -490,7 +500,12 @@ class _EmployeeName extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Text(
-    ref.watch(employeeDisplayNameProvider(employeeId)).value ?? '#$employeeId',
+    ref.watch(employeeDisplayNameProvider(employeeId)).value ??
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.employee,
+          employeeId,
+        ),
   );
 }
 

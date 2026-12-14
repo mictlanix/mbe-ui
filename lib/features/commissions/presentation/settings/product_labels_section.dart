@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
@@ -139,7 +140,9 @@ class _CommissionProductLabelsSectionState
             DataTableColumn.text(
               label: l10n.commissionProductLabelLabel,
               size: ColumnSize.M,
-              text: (p) => labelNames[p.labelId] ?? '#${p.labelId}',
+              text: (p) =>
+                  labelNames[p.labelId] ??
+                  entityRef(l10n, EntityKind.label, p.labelId),
             ),
           ],
           rows: page.items,

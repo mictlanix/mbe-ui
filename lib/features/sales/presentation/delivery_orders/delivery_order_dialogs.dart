@@ -7,6 +7,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
@@ -47,10 +48,11 @@ class DeliveryOrderRefusal extends StatelessWidget {
   }
 }
 
-/// The customer's name for a sentence, falling back to `#id` while it loads
+/// The customer's name for a sentence, falling back to the kind and number while it loads
 /// or when it can't be read (research R4).
-String _customerName(WidgetRef ref, int customerId) =>
-    ref.watch(customerDisplayNameProvider(customerId)).value ?? '#$customerId';
+String _customerName(AppLocalizations l10n, WidgetRef ref, int customerId) =>
+    ref.watch(customerDisplayNameProvider(customerId)).value ??
+    entityRef(l10n, EntityKind.customer, customerId);
 
 // ---------------------------------------------------------------------------
 // Confirmar (C5, FR-016, FR-017)
@@ -124,7 +126,7 @@ class _ConfirmDialogState extends ConsumerState<_ConfirmDialog> {
         children: [
           Text(
             l10n.deliveryOrderConfirmSummary(
-              _customerName(ref, order.customerId),
+              _customerName(l10n, ref, order.customerId),
               fmt.display.date(order.date),
               order.lines.length,
             ),
@@ -238,7 +240,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
           ),
           Text(
             l10n.deliveryOrderCancelSummary(
-              _customerName(ref, order.customerId),
+              _customerName(l10n, ref, order.customerId),
               fmt.display.date(order.date),
             ),
             key: const Key('delivery_order_cancel_summary'),
@@ -362,7 +364,7 @@ class _StatusActionDialogState extends ConsumerState<_StatusActionDialog> {
       // A confirmation: on a phone the button goes under the text (#330).
       compactActionBelow: true,
       body: Text(
-        widget.body(l10n, _customerName(ref, widget.order.customerId)),
+        widget.body(l10n, _customerName(l10n, ref, widget.order.customerId)),
         key: Key('${widget.keyPrefix}_body'),
       ),
       secondaryAction: ResponsiveDialogAction(

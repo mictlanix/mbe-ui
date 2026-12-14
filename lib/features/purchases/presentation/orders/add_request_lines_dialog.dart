@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -73,11 +74,21 @@ class _AddRequestLinesDialogState
     final facility = facilityId == null
         ? null
         : r.facilityName ??
-              await _name(facilityDisplayNameProvider(facilityId), facilityId);
+              await _name(
+                l10n,
+                EntityKind.facility,
+                facilityDisplayNameProvider(facilityId),
+                facilityId,
+              );
     if (!mounted) return null;
     final warehouse =
         r.warehouseName ??
-        await _name(warehouseDisplayNameProvider(r.warehouseId), r.warehouseId);
+        await _name(
+          l10n,
+          EntityKind.warehouse,
+          warehouseDisplayNameProvider(r.warehouseId),
+          r.warehouseId,
+        );
     if (!mounted) return null;
     return l10n.purchaseOrderRequestOption(
       '${r.serial ?? '#${r.id}'}',
@@ -86,12 +97,17 @@ class _AddRequestLinesDialogState
     );
   }
 
-  Future<String> _name(FutureProvider<String?> provider, int id) async {
+  Future<String> _name(
+    AppLocalizations l10n,
+    EntityKind kind,
+    FutureProvider<String?> provider,
+    int id,
+  ) async {
     try {
       final String? name = await ref.read(provider.future);
-      return name ?? '#$id';
+      return name ?? entityRef(l10n, kind, id);
     } catch (_) {
-      return '#$id';
+      return entityRef(l10n, kind, id);
     }
   }
 

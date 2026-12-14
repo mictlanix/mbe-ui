@@ -113,7 +113,7 @@ void main() {
   ) async {
     await open(tester, _payment(), facilityName: null);
 
-    expect(find.text('#9'), findsOneWidget);
+    expect(find.text('Instalación #9'), findsOneWidget);
   });
 
   testWidgets("another facility's payment opens with no payment request at "

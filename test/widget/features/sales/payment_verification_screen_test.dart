@@ -192,7 +192,7 @@ void main() {
       stubQueue([_row(9131, facility: 4)]);
       await pump(tester, facilityName: (_) => null);
 
-      expect(find.text('#4'), findsOneWidget);
+      expect(find.text('Instalación #4'), findsOneWidget);
     });
 
     testWidgets('a rejected payment carries the rejection mark, with date and '

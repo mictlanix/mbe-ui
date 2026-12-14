@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -209,9 +210,9 @@ void _goTo(
     ? context.replace(selection.toUri(kardexPagePath).toString())
     : context.go(selection.toUri(kardexPath).toString());
 
-/// The product's "{code} {name}", or `#id` without Products read or when it
+/// The product's "{code} {name}", or its kind and id without Products read or when it
 /// can't be read.
-String _productLabel(WidgetRef ref, int productId) {
+String _productLabel(AppLocalizations l10n, WidgetRef ref, int productId) {
   // Products (0) read: the name comes from the catalog.
   final canRead = ref
       .watch(accessControlProvider)
@@ -219,7 +220,7 @@ String _productLabel(WidgetRef ref, int productId) {
   final label = canRead
       ? ref.watch(kardexProductLabelProvider(productId)).value
       : null;
-  return label ?? '#$productId';
+  return label ?? entityRef(l10n, EntityKind.product, productId);
 }
 
 /// Producto · Almacén · Rango, always shown (research R2).
@@ -242,7 +243,7 @@ class _SelectionStrip extends ConsumerWidget {
           child: Text(
             productId == null
                 ? emptyValuePlaceholder
-                : _productLabel(ref, productId),
+                : _productLabel(l10n, ref, productId),
           ),
         ),
         CompactField(
@@ -563,7 +564,7 @@ class _KardexFiltersPanel extends ConsumerWidget {
               onSelected: (p) => goTo(s.copyWith(productId: () => p.productId)),
               initialDisplayText: productId == null
                   ? null
-                  : _productLabel(ref, productId),
+                  : _productLabel(l10n, ref, productId),
             ),
           ),
         if (canReadWarehouses)
@@ -581,7 +582,9 @@ class _KardexFiltersPanel extends ConsumerWidget {
                   goTo(s.copyWith(warehouseId: () => w.warehouseId)),
               initialDisplayText:
                   warehouseName ??
-                  (warehouseId == null ? null : '#$warehouseId'),
+                  (warehouseId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.warehouse, warehouseId)),
             ),
           ),
         Column(

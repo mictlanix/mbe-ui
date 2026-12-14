@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -117,7 +118,7 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
     final facilityName = request.serial == null || facilityId == null
         ? null
         : ref.watch(facilityDisplayNameProvider(facilityId)).value ??
-              '#$facilityId';
+              entityRef(l10n, EntityKind.facility, facilityId);
 
     return ResponsiveDialog(
       key: const Key('purchase_request_header_dialog'),
@@ -204,7 +205,7 @@ class _WarehousePicker extends ConsumerWidget {
     final scope = ref.watch(inventoryWarehouseScopeProvider);
     final current =
         ref.watch(warehouseDisplayNameProvider(request.warehouseId)).value ??
-        '#${request.warehouseId}';
+        entityRef(l10n, EntityKind.warehouse, request.warehouseId);
     return CatalogEntityPicker<Warehouse>(
       key: const Key('purchase_request_header_warehouse'),
       label: l10n.purchaseRequestFieldWarehouse,

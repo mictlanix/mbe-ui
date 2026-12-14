@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -91,7 +92,8 @@ class _NewRequestDialogState extends ConsumerState<_NewRequestDialog> {
     final start = ref.watch(inventoryStartingWarehouseProvider).value;
     final startName = start == null
         ? null
-        : (ref.watch(warehouseDisplayNameProvider(start)).value ?? '#$start');
+        : (ref.watch(warehouseDisplayNameProvider(start)).value ??
+              entityRef(l10n, EntityKind.warehouse, start));
     final warehouseId = _picked?.warehouseId ?? start;
     final commentLength = _comment.text.trim().length;
     final commentTooLong = commentLength > _commentMaxLength;

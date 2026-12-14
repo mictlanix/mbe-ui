@@ -5,6 +5,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -200,7 +201,11 @@ class _CountBodyState extends ConsumerState<_CountBody> {
     final warehouse =
         _count.warehouseName ??
         ref.read(warehouseDisplayNameProvider(warehouseId)).value ??
-        '#$warehouseId';
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.warehouse,
+          warehouseId,
+        );
     final includeUncounted = await showConfirmCountDialog(
       context,
       warehouse: warehouse,

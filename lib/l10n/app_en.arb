@@ -1474,6 +1474,8 @@
   "@facilityTypeStore": {},
   "facilityTypeProductionSite": "Production Site",
   "@facilityTypeProductionSite": {},
+  "entityRefLabel": "{kind, select, warehouse{Warehouse} facility{Facility} supplier{Supplier} customer{Customer} employee{Employee} product{Product} label{Label} expense{Expense} paymentMethod{Payment method} vehicle{Vehicle} vehicleOperator{Operator} contact{Contact} address{Address} other{Record}} #{id}",
+  "@entityRefLabel": {"description": "Stands in for a related record's name the user cannot read: its kind and number, e.g. Warehouse #12 (#429). Use entityRef() in lib/core/formatting/entity_ref.dart.", "placeholders": {"kind": {"type": "String"}, "id": {"type": "String"}}},
   "columnFacility": "Facility",
   "@columnFacility": {},
   "columnWarehouse": "Warehouse",

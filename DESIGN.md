@@ -629,6 +629,16 @@ rule addresses. Each rule is now scoped by the criterion it protects:
    loaded data waits for that data. It shows the region's loading state
    meanwhile, and an error resolves to the shared error display, never to a
    default branch.
+9. **A number standing in for a name says what it numbers** (v1.21.0,
+   #429). When a screen can't read a related record's name (no catalog
+   right, a deleted record, a failed lookup), it shows the record's kind
+   and number through `entityRef`: "Warehouse #12" / "Almacén #12", never a
+   bare "#12". This holds even in a column or field already headed by the
+   kind, so there is one rule to keep. Two cases keep the bare number. A
+   document's own number is its name: a folio, "Draft #12", or a sales
+   order or cash session referred to by number. And a sentence that names
+   the kind right before the value ("Facility {name}", "Product: {code}")
+   would otherwise read "Facility Facility #51".
 
 **Rationale**: the spec 081 manual checks (mbe-ui#314, 2026-12-12) turned up
 three issues that a correctly scoped rule would have prevented:
@@ -646,6 +656,9 @@ the supplier payment dialog kept Registrar enabled with a total above the
 amount, so a click did nothing visible. Every other record dialog already
 disabled its primary action; the customer payment and new-refund dialogs
 were the other two outliers.
+Item 9 came from the same checks (#429): a user without Warehouses or
+Facilities read saw a purchase order's receipt as "Receipt 32091 · Draft ·
+#12 · #51". The bare fallback had been hand-written over 110 times.
 The pattern repeats §4.2.3's v1.14.0 lesson: a rule stated through its
 current examples reads as if the examples were the rule.
 

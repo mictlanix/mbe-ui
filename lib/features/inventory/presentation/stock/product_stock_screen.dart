@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -14,7 +15,6 @@ import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
@@ -58,7 +58,14 @@ class ProductStockScreen extends ConsumerWidget {
         title: Text(
           view == null
               ? l10n.navInventoryStock
-              : l10n.inventoryStockProductTitle(view.code, view.name).trim(),
+              : l10n
+                    .inventoryStockProductTitle(
+                      view.code.isEmpty
+                          ? entityRef(l10n, EntityKind.product, id)
+                          : view.code,
+                      view.name,
+                    )
+                    .trim(),
         ),
       ),
       body: async.when(
@@ -182,7 +189,9 @@ class _ProductStockBody extends ConsumerWidget {
                   final facility = view.facilities[r.warehouseId];
                   // An unresolved warehouse keeps its id (T011).
                   return facility == null
-                      ? RecordIdText('#${r.warehouseId}')
+                      ? Text(
+                          entityRef(l10n, EntityKind.warehouse, r.warehouseId),
+                        )
                       : InventoryFacilityName(
                           facilityId: facility.facilityId,
                           name: facility.facilityName,

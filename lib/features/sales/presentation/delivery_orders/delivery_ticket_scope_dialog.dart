@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
@@ -67,7 +68,7 @@ class _DeliveryTicketScopeDialogState
   /// The chosen warehouse; null is "Todos los almacenes".
   int? _selected;
 
-  /// The warehouse's name for the title, or `#id` when the user can't read the
+  /// The warehouse's name for the title, or the kind and number when the user can't read the
   /// catalog (as [DeliveryOrderWarehouseName] shows it).
   String _nameOf(int warehouseId) {
     final warehouses = ref
@@ -79,7 +80,11 @@ class _DeliveryTicketScopeDialogState
             ?.name ??
         // Another facility's warehouse (#332), already fetched by its option.
         ref.read(warehouseDisplayNameProvider(warehouseId)).value ??
-        '#$warehouseId';
+        entityRef(
+          AppLocalizations.of(context)!,
+          EntityKind.warehouse,
+          warehouseId,
+        );
   }
 
   void _confirm() {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -106,7 +107,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog>
     final spacing = Theme.of(context).spacing;
     final line = widget.line;
     final code = line.productCode.isEmpty
-        ? '#${line.productId}'
+        ? entityRef(l10n, EntityKind.product, line.productId)
         : line.productCode;
 
     return ResponsiveDialog(
@@ -311,11 +312,11 @@ class _ApproveDialogState extends ConsumerState<_ApproveDialog>
         ? emptyValuePlaceholder
         : target.facilityName ??
               ref.watch(facilityDisplayNameProvider(facilityId)).value ??
-              '#$facilityId';
+              entityRef(l10n, EntityKind.facility, facilityId);
     final warehouse =
         target.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(target.warehouseId)).value ??
-        '#${target.warehouseId}';
+        entityRef(l10n, EntityKind.warehouse, target.warehouseId);
     final actions = _decisionActions(
       this,
       key: const Key('purchase_request_approve_submit'),

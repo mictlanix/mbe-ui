@@ -1918,6 +1918,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get facilityTypeProductionSite => 'Planta';
 
   @override
+  String entityRefLabel(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'warehouse': 'Almacén',
+      'facility': 'Instalación',
+      'supplier': 'Proveedor',
+      'customer': 'Cliente',
+      'employee': 'Empleado',
+      'product': 'Producto',
+      'label': 'Etiqueta',
+      'expense': 'Gasto',
+      'paymentMethod': 'Forma de pago',
+      'vehicle': 'Vehículo',
+      'vehicleOperator': 'Operador',
+      'contact': 'Contacto',
+      'address': 'Dirección',
+      'other': 'Registro',
+    });
+    return '$_temp0 #$id';
+  }
+
+  @override
   String get columnFacility => 'Instalación';
 
   @override

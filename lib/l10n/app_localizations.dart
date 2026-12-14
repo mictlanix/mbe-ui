@@ -3447,6 +3447,12 @@ abstract class AppLocalizations {
   /// **'Production Site'**
   String get facilityTypeProductionSite;
 
+  /// Stands in for a related record's name the user cannot read: its kind and number, e.g. Warehouse #12 (#429). Use entityRef() in lib/core/formatting/entity_ref.dart.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, warehouse{Warehouse} facility{Facility} supplier{Supplier} customer{Customer} employee{Employee} product{Product} label{Label} expense{Expense} paymentMethod{Payment method} vehicle{Vehicle} vehicleOperator{Operator} contact{Contact} address{Address} other{Record}} #{id}'**
+  String entityRefLabel(String kind, String id);
+
   /// No description provided for @columnFacility.
   ///
   /// In en, this message translates to:

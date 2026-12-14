@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
@@ -746,7 +747,9 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
                       goTo(query.withFacet('supplier', '${s.supplierId}')),
                   initialDisplayText:
                       supplierName ??
-                      (supplierId == null ? null : '#$supplierId'),
+                      (supplierId == null
+                          ? null
+                          : entityRef(l10n, EntityKind.supplier, supplierId)),
                 ),
             ],
           ),

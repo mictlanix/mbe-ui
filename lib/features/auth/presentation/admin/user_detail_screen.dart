@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -210,7 +211,15 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                 },
                 onSelected: (e) =>
                     controller.employeeSelected(e.employeeId, e.fullName),
-                initialDisplayText: formState.employeeDisplayText,
+                initialDisplayText:
+                    formState.employeeDisplayText.isEmpty &&
+                        formState.employeeId != null
+                    ? entityRef(
+                        l10n,
+                        EntityKind.employee,
+                        formState.employeeId!,
+                      )
+                    : formState.employeeDisplayText,
                 enabled: fieldsEnabled,
               ),
               const SizedBox(height: 12),

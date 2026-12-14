@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
@@ -154,7 +155,7 @@ class PayablesFiltersPanel extends ConsumerWidget {
                   : ref
                             .watch(supplierDisplayNameProvider(filter.partyId!))
                             .value ??
-                        '#${filter.partyId}',
+                        entityRef(l10n, EntityKind.supplier, filter.partyId!),
             ),
           ),
       ],

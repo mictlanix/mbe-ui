@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -340,7 +341,10 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
               onSelected: (s) =>
                   goTo(query.withFacet('supplier', '${s.supplierId}')),
               initialDisplayText:
-                  supplierName ?? (supplierId == null ? null : '#$supplierId'),
+                  supplierName ??
+                  (supplierId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.supplier, supplierId)),
             ),
           ),
         if (canReadEmployees)
@@ -358,7 +362,10 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
               onSelected: (e) =>
                   goTo(query.withFacet('creator', '${e.employeeId}')),
               initialDisplayText:
-                  creatorName ?? (creatorId == null ? null : '#$creatorId'),
+                  creatorName ??
+                  (creatorId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.employee, creatorId)),
             ),
           ),
         facet(

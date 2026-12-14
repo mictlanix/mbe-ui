@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
@@ -17,8 +18,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 // `InventoryReceiptActions`, which puts the returned receipt on screen.
 
 /// A line's product for a sentence: its name, else its code, else its id.
-String _productLabel(InventoryReceiptLine line) =>
-    line.productName ?? line.productCode ?? '#${line.productId}';
+String _productLabel(AppLocalizations l10n, InventoryReceiptLine line) =>
+    line.productName ??
+    line.productCode ??
+    entityRef(l10n, EntityKind.product, line.productId);
 
 /// The refusal inside a dialog, localized from its code (§III).
 class _Refusal extends StatelessWidget {
@@ -218,7 +221,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
 
     return ResponsiveDialog(
       key: const Key('inventory_receipt_line_remove_dialog'),
-      title: l10n.inventoryReceiptRemoveTitle(_productLabel(widget.line)),
+      title: l10n.inventoryReceiptRemoveTitle(_productLabel(l10n, widget.line)),
       dismissible: !_busy,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

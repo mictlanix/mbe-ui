@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -50,7 +51,7 @@ class InTransitScreen extends ConsumerWidget {
     final title = canPick || facilityId == null
         ? l10n.inventoryTransferInTransitTitle
         : l10n.inventoryTransferInTransitTitleFacility(
-            facilityName ?? '#$facilityId',
+            facilityName ?? entityRef(l10n, EntityKind.facility, facilityId),
           );
 
     return Scaffold(
@@ -86,7 +87,12 @@ class InTransitScreen extends ConsumerWidget {
                             .select(f.facilityId),
                         initialDisplayText: facilityId == null
                             ? null
-                            : (facilityName ?? '#$facilityId'),
+                            : (facilityName ??
+                                  entityRef(
+                                    l10n,
+                                    EntityKind.facility,
+                                    facilityId,
+                                  )),
                       ),
                     ),
                   ),

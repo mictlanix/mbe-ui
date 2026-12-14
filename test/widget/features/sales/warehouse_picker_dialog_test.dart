@@ -209,20 +209,21 @@ void main() {
       );
     });
 
-    testWidgets('a current warehouse in neither list is a selected #id row', (
-      tester,
-    ) async {
-      await openPicker(tester, productStock: other, selected: 99);
+    testWidgets(
+      'a current warehouse in neither list is a selected row named by its kind and number',
+      (tester) async {
+        await openPicker(tester, productStock: other, selected: 99);
 
-      expect(find.text('#99'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('warehouse_other_99')),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('Almacén #99'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('warehouse_other_99')),
+            matching: find.byIcon(Icons.check),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     for (final (label, productStock) in [
       ('a non-stockable product', const ProductStock(stockable: false)),
@@ -237,7 +238,7 @@ void main() {
           find.byKey(const Key('warehouse_other_facilities')),
           findsOneWidget,
         );
-        expect(find.text('#77'), findsOneWidget);
+        expect(find.text('Almacén #77'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(const Key('warehouse_other_77')),

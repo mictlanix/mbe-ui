@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
@@ -46,7 +47,8 @@ class _ConfirmOrderDialog extends ConsumerWidget {
         for (final line in order.lines)
           if (line.warehouseId != null) line.warehouseId!,
       })
-        ref.watch(warehouseDisplayNameProvider(id)).value ?? '#$id',
+        ref.watch(warehouseDisplayNameProvider(id)).value ??
+            entityRef(l10n, EntityKind.warehouse, id),
     ];
     final zeroPrice = zeroPriceLines(order.lines);
 
@@ -122,7 +124,7 @@ Future<bool> showRemoveOrderLineDialog(
       builder: (context) {
         final l10n = AppLocalizations.of(context)!;
         final code = line.productCode.isEmpty
-            ? '#${line.productId}'
+            ? entityRef(l10n, EntityKind.product, line.productId)
             : line.productCode;
         return ResponsiveDialog(
           key: const Key('purchase_order_line_remove_dialog'),

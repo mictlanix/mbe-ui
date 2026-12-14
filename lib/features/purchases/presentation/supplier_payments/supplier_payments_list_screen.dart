@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -148,7 +149,7 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
                   text: (p) {
                     final name = p.supplierName;
                     return name == null || name.isEmpty
-                        ? '#${p.supplierId}'
+                        ? entityRef(l10n, EntityKind.supplier, p.supplierId)
                         : name;
                   },
                 ),
@@ -277,7 +278,10 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
               onSelected: (s) =>
                   goTo(query.withFacet('supplier', '${s.supplierId}')),
               initialDisplayText:
-                  supplierName ?? (supplierId == null ? null : '#$supplierId'),
+                  supplierName ??
+                  (supplierId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.supplier, supplierId)),
             ),
           ),
         DropdownButtonFormField<int?>(
@@ -342,7 +346,10 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
               onSelected: (f) =>
                   goTo(query.withFacet('facility', '${f.facilityId}')),
               initialDisplayText:
-                  facilityName ?? (facilityId == null ? null : '#$facilityId'),
+                  facilityName ??
+                  (facilityId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.facility, facilityId)),
             ),
           ),
         facet(

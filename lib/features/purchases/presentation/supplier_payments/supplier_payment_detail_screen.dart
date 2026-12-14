@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
@@ -397,7 +398,7 @@ class _HeaderFacts extends ConsumerWidget {
                 label: l10n.supplierPaymentFactSupplier,
                 child: text(
                   supplier == null || supplier.isEmpty
-                      ? '#${head.supplierId}'
+                      ? entityRef(l10n, EntityKind.supplier, head.supplierId)
                       : supplier,
                   'supplier_payment_supplier',
                 ),

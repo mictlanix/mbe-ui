@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
@@ -17,8 +18,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 // `InventoryIssueActions`, which puts the returned issue on screen.
 
 /// A line's product for a sentence: its name, else its code, else its id.
-String _productLabel(InventoryIssueLine line) =>
-    line.productName ?? line.productCode ?? '#${line.productId}';
+String _productLabel(AppLocalizations l10n, InventoryIssueLine line) =>
+    line.productName ??
+    line.productCode ??
+    entityRef(l10n, EntityKind.product, line.productId);
 
 /// The refusal inside a dialog, localized from its code (§III).
 class _Refusal extends StatelessWidget {
@@ -217,7 +220,7 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
 
     return ResponsiveDialog(
       key: const Key('inventory_issue_line_remove_dialog'),
-      title: l10n.inventoryIssueRemoveTitle(_productLabel(widget.line)),
+      title: l10n.inventoryIssueRemoveTitle(_productLabel(l10n, widget.line)),
       dismissible: !_busy,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,7 +297,7 @@ class _ConfirmDialogState extends ConsumerState<_ConfirmDialog> {
     final warehouse =
         widget.issue.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(warehouseId)).value ??
-        '#$warehouseId';
+        entityRef(l10n, EntityKind.warehouse, warehouseId);
 
     return ResponsiveDialog(
       key: const Key('inventory_issue_confirm_dialog'),
@@ -366,7 +369,7 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
     final warehouse =
         issue.warehouseName ??
         ref.watch(warehouseDisplayNameProvider(issue.warehouseId)).value ??
-        '#${issue.warehouseId}';
+        entityRef(l10n, EntityKind.warehouse, issue.warehouseId);
 
     return ResponsiveDialog(
       key: const Key('inventory_issue_cancel_dialog'),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -293,7 +294,9 @@ class _InventoryTransfersFiltersPanel extends ConsumerWidget {
                   goTo(query.withFacet('warehouse', '${w.warehouseId}')),
               initialDisplayText:
                   warehouseName ??
-                  (warehouseId == null ? null : '#$warehouseId'),
+                  (warehouseId == null
+                      ? null
+                      : entityRef(l10n, EntityKind.warehouse, warehouseId)),
             ),
           ),
       ],

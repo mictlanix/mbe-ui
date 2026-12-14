@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
@@ -242,7 +243,11 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
                                       ),
                                     )
                                     .value ??
-                                '#${order.facilityId}',
+                                entityRef(
+                                  l10n,
+                                  EntityKind.facility,
+                                  order.facilityId,
+                                ),
                           ),
                           key: const Key('delivery_order_header_ship_to_store'),
                         )

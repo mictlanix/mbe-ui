@@ -336,7 +336,7 @@ void main() {
               : throw const AppError.server(statusCode: 403),
         ),
         // A warehouse outside the facility's list is looked up by id (#332);
-        // none is known here, so it reads "#id".
+        // none is known here, so it reads its kind and number.
         warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
       ],
     );
@@ -707,26 +707,26 @@ void main() {
 
     final facts = key('delivery_order_facts');
     expect(
-      find.descendant(of: facts, matching: find.text('#7')),
+      find.descendant(of: facts, matching: find.text('Cliente #7')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: facts, matching: find.text('#1')),
+      find.descendant(of: facts, matching: find.text('Instalación #1')),
       findsOneWidget,
     );
     final band = key('delivery_order_detail_band');
     expect(
-      find.descendant(of: band, matching: find.text('#11')),
+      find.descendant(of: band, matching: find.text('Dirección #11')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: band, matching: find.text('#12')),
+      find.descendant(of: band, matching: find.text('Contacto #12')),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: key('delivery_order_lines_table'),
-        matching: find.text('#3'),
+        matching: find.text('Almacén #3'),
       ),
       findsOneWidget,
     );
@@ -1276,7 +1276,7 @@ void main() {
       expect(
         find.descendant(
           of: key('delivery_order_event_1'),
-          matching: find.text('#5'),
+          matching: find.text('Empleado #5'),
         ),
         findsOneWidget,
       );
@@ -1992,7 +1992,7 @@ void main() {
 
     group('warehouse choice (US3)', () {
       // Warehouse 3 is "Bodega 1" in the pump's catalog; 4 is unknown there,
-      // so it reads "#4".
+      // so it reads "Almacén #4".
       DeliveryOrderDetail twoWarehouses() => detailOf(
         _order(
           status: DeliveryOrderStatus.approved,
@@ -2011,7 +2011,7 @@ void main() {
 
         expect(key('delivery_ticket_scope_dialog'), findsOneWidget);
         expect(find.text('Bodega 1'), findsWidgets);
-        expect(find.text('#4'), findsWidgets);
+        expect(find.text('Almacén #4'), findsWidgets);
         expect(documents.fetched, isEmpty);
         expect(find.byType(DocumentPreviewDialog), findsNothing);
       });

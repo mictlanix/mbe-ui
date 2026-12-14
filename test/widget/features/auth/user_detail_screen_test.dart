@@ -353,7 +353,7 @@ void main() {
     });
 
     testWidgets(
-      'falls back to "#id" when the assigned employeeId is stale/orphaned',
+      'falls back to its kind and number when the assigned employeeId is stale/orphaned',
       (tester) async {
         when(
           () => userRepository.get(userId: any(named: 'userId')),
@@ -375,7 +375,7 @@ void main() {
             matching: find.byType(TextFormField),
           ),
         );
-        expect(field.initialValue, '#7');
+        expect(field.initialValue, 'Employee #7');
       },
     );
   });

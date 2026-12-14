@@ -424,19 +424,20 @@ void main() {
       expect(find.text('Aceros del Bajío'), findsOneWidget);
     });
 
-    testWidgets('falls back to #<id> when the lookup fails, keeping the row', (
-      tester,
-    ) async {
-      when(
-        () => mocks.customers.get(customerId: 7),
-      ).thenThrow(const AppError.notFound());
-      stubPayments(mocks.payments, [testPayment()]);
+    testWidgets(
+      'falls back to its kind and number when the lookup fails, keeping the row',
+      (tester) async {
+        when(
+          () => mocks.customers.get(customerId: 7),
+        ).thenThrow(const AppError.notFound());
+        stubPayments(mocks.payments, [testPayment()]);
 
-      await pumpPayments(tester, mocks);
+        await pumpPayments(tester, mocks);
 
-      expect(find.text('#7'), findsOneWidget);
-      expect(find.text('501'), findsOneWidget);
-    });
+        expect(find.text('Cliente #7'), findsOneWidget);
+        expect(find.text('501'), findsOneWidget);
+      },
+    );
 
     testWidgets('looks each distinct customer up once', (tester) async {
       stubPayments(mocks.payments, [

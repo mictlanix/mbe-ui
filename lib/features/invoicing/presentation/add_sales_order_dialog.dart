@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -148,7 +149,7 @@ class _AddSalesOrderDialogState extends ConsumerState<_AddSalesOrderDialog> {
     final fmt = ref.watch(formattersProvider);
     final customer =
         ref.watch(customerDisplayNameProvider(widget.customerId)).value ??
-        '#${widget.customerId}';
+        entityRef(l10n, EntityKind.customer, widget.customerId);
     final orders = _orders;
 
     final Widget list;

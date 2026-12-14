@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -1037,7 +1038,7 @@ class _HeaderFacts extends ConsumerWidget {
                 label: l10n.fiscalDocumentFactCustomer,
                 child: _ResolvedName(
                   key: const Key('fiscal_document_customer'),
-                  fallback: '#$customerId',
+                  fallback: entityRef(l10n, EntityKind.customer, customerId),
                   value: document.customerName == null
                       ? ref.watch(customerDisplayNameProvider(customerId))
                       : AsyncData(document.customerName),
@@ -1048,7 +1049,7 @@ class _HeaderFacts extends ConsumerWidget {
                 label: l10n.fiscalDocumentFactFacility,
                 child: _ResolvedName(
                   key: const Key('fiscal_document_facility'),
-                  fallback: '#$facilityId',
+                  fallback: entityRef(l10n, EntityKind.facility, facilityId),
                   value: document.facilityName == null
                       ? ref.watch(facilityDisplayNameProvider(facilityId))
                       : AsyncData(document.facilityName),
@@ -1487,7 +1488,7 @@ class _CancellationsSection extends ConsumerWidget {
                                   employeeDisplayNameProvider(c.requestedBy),
                                 )
                                 .value ??
-                            '#${c.requestedBy}',
+                            entityRef(l10n, EntityKind.employee, c.requestedBy),
                         fmt.display.dateTime(c.requestedAt),
                       ),
                     ),

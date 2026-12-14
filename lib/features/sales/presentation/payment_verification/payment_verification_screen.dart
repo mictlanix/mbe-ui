@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart'
     show emptyValuePlaceholder;
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
@@ -312,10 +313,11 @@ class _FacilityNameCell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final text =
         name ??
         ref.watch(facilityDisplayNameProvider(facilityId)).value ??
-        '#$facilityId';
+        entityRef(l10n, EntityKind.facility, facilityId);
     return Tooltip(
       message: text,
       child: Text(text, overflow: TextOverflow.ellipsis, maxLines: 1),

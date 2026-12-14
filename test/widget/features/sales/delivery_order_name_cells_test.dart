@@ -15,6 +15,7 @@ import 'package:mbe_ui/features/sales/presentation/capture/sale_customer_control
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
 import 'package:mbe_ui/features/sales/presentation/capture/facility_warehouses_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_orders/delivery_order_name_cells.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
 
 Customer _customer(int id) => Customer(
   customerId: id,
@@ -48,7 +49,12 @@ void main() {
         ),
         ...overrides,
       ],
-      child: MaterialApp(home: Scaffold(body: cell)),
+      child: MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: cell),
+      ),
     ),
   );
 
@@ -64,18 +70,19 @@ void main() {
       expect(find.text('Av. Juárez 120, Centro'), findsOneWidget);
     });
 
-    testWidgets('an address the customer does not hold falls back to #id', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        const DeliveryOrderCustomerAddress(customerId: 7, shipToId: 99),
-        const [],
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'an address the customer does not hold falls back to its kind and number',
+      (tester) async {
+        await pump(
+          tester,
+          const DeliveryOrderCustomerAddress(customerId: 7, shipToId: 99),
+          const [],
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('#99'), findsOneWidget);
-    });
+        expect(find.text('Dirección #99'), findsOneWidget);
+      },
+    );
 
     testWidgets('no ship-to shows the placeholder', (tester) async {
       await pump(
@@ -99,16 +106,17 @@ void main() {
       expect(find.text('Centro'), findsOneWidget);
     });
 
-    testWidgets('falls back to #id when the name cannot be read', (
-      tester,
-    ) async {
-      await pump(tester, const WarehouseNameById(warehouseId: 3), [
-        warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
-      ]);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'falls back to its kind and number when the name cannot be read',
+      (tester) async {
+        await pump(tester, const WarehouseNameById(warehouseId: 3), [
+          warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
+        ]);
+        await tester.pumpAndSettle();
 
-      expect(find.text('#3'), findsOneWidget);
-    });
+        expect(find.text('Almacén #3'), findsOneWidget);
+      },
+    );
   });
 
   group('DeliveryOrderWarehouseName', () {
@@ -158,22 +166,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Concreto 1'), findsOneWidget);
-      expect(find.text('#8'), findsNothing);
+      expect(find.text('Almacén #8'), findsNothing);
     });
 
-    testWidgets('falls back to #id when neither lookup has it', (tester) async {
-      await pump(
-        tester,
-        const DeliveryOrderWarehouseName(facilityId: 51, warehouseId: 8),
-        [
-          facilityWarehouses,
-          warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
-        ],
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'falls back to its kind and number when neither lookup has it',
+      (tester) async {
+        await pump(
+          tester,
+          const DeliveryOrderWarehouseName(facilityId: 51, warehouseId: 8),
+          [
+            facilityWarehouses,
+            warehouseDisplayNameProvider.overrideWith((ref, id) async => null),
+          ],
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('#8'), findsOneWidget);
-    });
+        expect(find.text('Almacén #8'), findsOneWidget);
+      },
+    );
   });
 
   group('server names (mbe-api#324–#326)', () {

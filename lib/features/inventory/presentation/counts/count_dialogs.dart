@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -46,11 +47,12 @@ AppError countLineRefusal(AppError error) {
 }
 
 /// A line's product for a sentence: its name, else its code, else its id.
-String _productLabel(InventoryCountLine line) => line.productName.isNotEmpty
+String _productLabel(AppLocalizations l10n, InventoryCountLine line) =>
+    line.productName.isNotEmpty
     ? line.productName
     : line.productCode.isNotEmpty
     ? line.productCode
-    : '#${line.productId}';
+    : entityRef(l10n, EntityKind.product, line.productId);
 
 /// The refusal inside a dialog, localized from its code (§III).
 class _Refusal extends StatelessWidget {
@@ -250,7 +252,11 @@ class _RemoveLineDialogState extends ConsumerState<_RemoveLineDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
         children: [
-          Text(l10n.inventoryCountDialogRemoveBody(_productLabel(widget.line))),
+          Text(
+            l10n.inventoryCountDialogRemoveBody(
+              _productLabel(l10n, widget.line),
+            ),
+          ),
           if (_refusal != null) _Refusal(error: _refusal!),
         ],
       ),
