@@ -26,8 +26,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/inline_error_text.dart';
 import 'package:mbe_ui/core/design/design_theme_extensions.dart';
 
-/// What the record form can refuse (spec 059 FR-012, FR-015), each shown
-/// under the field it is about.
+/// What the record form can refuse (spec 059 FR-012, FR-015). Save stays
+/// disabled while any input issue holds (#424); an edited field shows its own
+/// error, and the cash session is re-read when Save is pressed.
 enum RecordPaymentIssue {
   customer,
   walkIn,
@@ -93,7 +94,11 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
   // field is left out and the server applies its own default.
   Currency _currency = Currency.mxn;
 
+  /// Only the cash session, found when Save is pressed: the input issues
+  /// are computed live by [_inputIssues].
   Set<RecordPaymentIssue> _issues = const {};
+  bool _amountEdited = false;
+  bool _referenceEdited = false;
   bool _busy = false;
   AppError? _refusal;
   bool _unknownResult = false;
@@ -148,7 +153,8 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
     }
   }
 
-  Future<Set<RecordPaymentIssue>> _validate(_Tender? tender) async {
+  /// What the input itself fails, without the cash session.
+  Set<RecordPaymentIssue> _inputIssues(_Tender? tender) {
     final issues = <RecordPaymentIssue>{};
     final customer = _customer;
     if (customer == null) {
@@ -167,29 +173,28 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
     if (amount == null || compareAmounts(amount, '0') <= 0) {
       issues.add(RecordPaymentIssue.amount);
     }
-    if (tender != null && tender.isCash && !await _hasOpenSession()) {
-      issues.add(RecordPaymentIssue.cashSession);
-    }
     return issues;
   }
 
   Future<void> _save(List<_Tender> tenders) async {
     if (_busy) return;
     final tender = _tenderIndex == null ? null : tenders[_tenderIndex!];
+    if (_inputIssues(tender).isNotEmpty) return;
     setState(() {
       _busy = true;
       _refusal = null;
       _unknownResult = false;
     });
-    final issues = await _validate(tender);
-    if (!mounted) return;
-    if (issues.isNotEmpty) {
+    // A cash payment needs the caller's session open today: read it fresh.
+    if (tender!.isCash && !await _hasOpenSession()) {
+      if (!mounted) return;
       setState(() {
         _busy = false;
-        _issues = issues;
+        _issues = const {RecordPaymentIssue.cashSession};
       });
       return;
     }
+    if (!mounted) return;
     setState(() => _issues = const {});
 
     final navigator = Navigator.of(context);
@@ -201,7 +206,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
           .createPayment(
             customer: _customer!.customerId,
             amount: tryParseAmount(_amount.text)!,
-            method: tender!.methodCode,
+            method: tender.methodCode,
             currency: ref.read(multiCurrencyEnabledProvider) ? _currency : null,
             paymentCharge: tender.optionId,
             reference: reference.isEmpty ? null : reference,
@@ -222,16 +227,6 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
     }
   }
 
-  String? _issueText(AppLocalizations l10n, Set<RecordPaymentIssue> hit) {
-    if (hit.contains(RecordPaymentIssue.walkIn)) {
-      return l10n.paymentRecordErrorWalkIn;
-    }
-    if (hit.contains(RecordPaymentIssue.customer)) {
-      return l10n.paymentRecordErrorCustomer;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -243,6 +238,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
         ? _tenderIndex
         : null;
     final tender = index == null ? null : tenders[index];
+    final inputIssues = _inputIssues(tender);
 
     return ResponsiveDialog(
       key: const Key('record_payment_dialog'),
@@ -257,7 +253,9 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
             key: const Key('record_payment_customer'),
             label: l10n.paymentsColumnCustomer,
             enabled: !_busy,
-            errorText: _issueText(l10n, _issues),
+            errorText: inputIssues.contains(RecordPaymentIssue.walkIn)
+                ? l10n.paymentRecordErrorWalkIn
+                : null,
             displayStringForOption: (c) => '${c.code} — ${c.name}',
             optionsBuilder: (search) async {
               final result = await ref
@@ -265,13 +263,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                   .list(search: search.isEmpty ? null : search, limit: 10);
               return result.items;
             },
-            onSelected: (c) => setState(() {
-              _customer = c;
-              _issues = _issues.difference({
-                RecordPaymentIssue.customer,
-                RecordPaymentIssue.walkIn,
-              });
-            }),
+            onSelected: (c) => setState(() => _customer = c),
           ),
           SegmentedButton<PaymentType>(
             key: const Key('record_payment_type'),
@@ -302,9 +294,6 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: l10n.paymentsColumnMethod,
-                    errorText: _issues.contains(RecordPaymentIssue.method)
-                        ? l10n.paymentRecordErrorMethod
-                        : null,
                   ),
                   items: [
                     for (var i = 0; i < tenders.length; i++)
@@ -314,10 +303,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                       ? null
                       : (value) => setState(() {
                           _tenderIndex = value;
-                          _issues = _issues.difference({
-                            RecordPaymentIssue.method,
-                            RecordPaymentIssue.cashSession,
-                          });
+                          _issues = const {};
                         }),
                 ),
               ),
@@ -331,10 +317,13 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                     labelText: (tender?.requiresReference ?? false)
                         ? '${l10n.paymentsColumnReference} *'
                         : l10n.paymentsColumnReference,
-                    errorText: _issues.contains(RecordPaymentIssue.reference)
+                    errorText:
+                        _referenceEdited &&
+                            inputIssues.contains(RecordPaymentIssue.reference)
                         ? l10n.paymentRecordErrorReference
                         : null,
                   ),
+                  onChanged: (_) => setState(() => _referenceEdited = true),
                 ),
               ),
               FormGridChild(
@@ -348,10 +337,13 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
                   ),
                   decoration: InputDecoration(
                     labelText: l10n.paymentsColumnAmount,
-                    errorText: _issues.contains(RecordPaymentIssue.amount)
+                    errorText:
+                        _amountEdited &&
+                            inputIssues.contains(RecordPaymentIssue.amount)
                         ? l10n.paymentRecordErrorAmount
                         : null,
                   ),
+                  onChanged: (_) => setState(() => _amountEdited = true),
                 ),
               ),
               if (multiCurrency)
@@ -415,7 +407,10 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
         key: const Key('record_payment_save'),
         label: _busy ? l10n.paymentRecordSaving : l10n.paymentRecordSave,
         busy: _busy,
-        onPressed: () => _save(tenders),
+        // Disabled while the input can't be sent (#424).
+        onPressed: _busy || inputIssues.isNotEmpty
+            ? null
+            : () => _save(tenders),
       ),
     );
   }

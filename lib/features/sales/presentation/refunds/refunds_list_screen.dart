@@ -520,6 +520,7 @@ class _NewRefundDialogState extends ConsumerState<_NewRefundDialog> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(labelText: l10n.refundNewOrderLabel),
+            onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _submit(),
           ),
           if (_refusal != null)
@@ -535,7 +536,10 @@ class _NewRefundDialogState extends ConsumerState<_NewRefundDialog> {
         key: const Key('refund_new_continue'),
         label: l10n.refundNewContinue,
         busy: _busy,
-        onPressed: _submit,
+        // Disabled until there is an order number to look up (#424).
+        onPressed: int.tryParse(_controller.text.trim()) == null
+            ? null
+            : _submit,
       ),
     );
   }

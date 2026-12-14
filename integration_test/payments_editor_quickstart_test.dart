@@ -358,16 +358,17 @@ void main() {
 
     // ---- 1: record button and form validation (US2) ----------------------
     await step(
-      '1 Pagos offers "Registrar pago"; an empty form is refused',
+      '1 Pagos offers "Registrar pago"; an empty form cannot be saved',
       () async {
         await go('/sales/payments');
         await pumpUntil(byKey('payments_record_button'));
         await tapKey('payments_record_button');
         await pumpUntil(byKey('record_payment_dialog'));
-        await tapKey('record_payment_save');
-        await pumpUntil(find.text('Elige un cliente.'));
-        expect(find.text('Elige un método de pago.'), findsOneWidget);
-        expect(find.text('Escribe un monto mayor que cero.'), findsOneWidget);
+        // Save is disabled while the input can't be sent (#424).
+        expect(
+          tester.widget<FilledButton>(byKey('record_payment_save')).onPressed,
+          isNull,
+        );
         await tester.tap(find.text('Cancelar'));
         await pumpUntilGone(byKey('record_payment_dialog'));
       },

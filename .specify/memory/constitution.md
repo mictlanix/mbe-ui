@@ -1,7 +1,16 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.18.1
+Version change: 1.0.0 → 1.19.0
 Modified principles:
+  - IV — input as a precondition [1.19.0, MINOR]. "Rights vs.
+    preconditions" now covers dialog input: the primary action is disabled
+    while the input cannot be sent; untouched fields show no error on open;
+    a fresh-read check (cash session) may still refuse on press; full-screen
+    form records may keep validate-on-save (mbe-ui#424, found in the #319
+    spec 082 checks). DESIGN.md §4.2.6 item 2 was amended first.
+    Templates: plan/spec/tasks templates restate none of this; no change.
+    Applied in the same change to the three outlier dialogs (supplier
+    payment, customer payment, new refund).
   - VI — filter panel presentation [1.18.1, PATCH]. "The shared filter
     drawer" becomes "the shared filter panel": a centred dialog from 600 px
     up and a bottom sheet on phones, no longer a right-hand side sheet
@@ -457,8 +466,15 @@ mbe-api's `SystemObjects`/`AccessRight` bitmask model.
   be absent, never disabled. An action the user holds the right for but
   whose precondition is unmet MUST be shown disabled, with a tooltip naming
   the reason. Examples of preconditions: a draft with no lines, a zero
-  total, no open cash session. A link into a record the user cannot read
-  MUST render as plain text.
+  total, no open cash session. Input is a precondition too: a dialog's
+  primary action MUST be disabled while its input cannot be sent (a missing
+  required field, a field or cross-field error, a blocking state). An
+  untouched field MUST NOT show an error on open; once edited, its inline
+  error names the reason and replaces the tooltip. A check only a fresh
+  read can answer MAY run on press and refuse inline. Full-screen form
+  records (`RecordFormActions` + `Form.validate()`) MAY keep
+  validate-on-save. A link into a record the user cannot read MUST render
+  as plain text.
 - Each feature module's routes/screens MUST document which `SystemObject`
   code(s) they correspond to.
 
@@ -914,4 +930,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.18.1 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13
+**Version**: 1.19.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13
