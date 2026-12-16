@@ -1,7 +1,13 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.21.0
+Version change: 1.0.0 → 1.22.0
 Modified principles:
+  - VI — identifiers align like text [1.22.0, MINOR]. A column of record
+    identifiers (number, folio, serial, draft `#id`) is leading-aligned;
+    right alignment is for figures compared or summed (mbe-ui#469, found
+    in the #461 fix: purchases/inventory right-aligned, sales did not).
+    DESIGN.md §4.2.6 item 10 amended first. Templates restate none of
+    this; no change.
   - IV — related record without its name [1.21.0, MINOR]. A related
     record the user cannot read is shown by kind and number through
     `entityRef` ("Warehouse #12"), never a bare `#12`; a document's own
@@ -591,7 +597,11 @@ multi-column forms.
   regardless of which feature module renders it: row hover highlighting,
   consistent bottom/row borders, and consistent header alignment (text
   columns left-aligned, numeric/currency columns right-aligned, action
-  columns centered). These behaviors MUST be implemented once in the
+  columns centered). A column is numeric when its values are figures that
+  are compared or summed (amounts, quantities, counts, percentages). A
+  column of record identifiers (an order number, a folio, a serial, a
+  draft's `#id`) is not: it is leading-aligned like text, header included,
+  however it is built. These behaviors MUST be implemented once in the
   shared `core/widgets/` table component, not re-implemented per screen.
 - Any list of a dataset that can grow unbounded MUST use the shared
   pagination component from `core/widgets/`, wherever it renders: a list
@@ -950,4 +960,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.21.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-13
+**Version**: 1.22.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-15

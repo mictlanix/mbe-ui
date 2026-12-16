@@ -639,6 +639,14 @@ rule addresses. Each rule is now scoped by the criterion it protects:
    order or cash session referred to by number. And a sentence that names
    the kind right before the value ("Facility {name}", "Product: {code}")
    would otherwise read "Facility Facility #51".
+10. **An identifier is not a number to compare** (v1.22.0, #469). A column
+    whose values identify records (an order number, a folio, a serial, a
+    draft's `#id`) starts at the leading edge, like text, header included.
+    Right alignment is for figures that are compared or summed: amounts,
+    quantities, counts, percentages. A row's number is read and matched, so
+    it lines up with its header and with the record links of #461. This
+    holds whether the column is built with `DataTableColumn.id`, a
+    `DocumentFolio` or a link.
 
 **Rationale**: the spec 081 manual checks (mbe-ui#314, 2026-12-12) turned up
 three issues that a correctly scoped rule would have prevented:
@@ -659,6 +667,10 @@ were the other two outliers.
 Item 9 came from the same checks (#429): a user without Warehouses or
 Facilities read saw a purchase order's receipt as "Receipt 32091 · Draft ·
 #12 · #51". The bare fallback had been hand-written over 110 times.
+Item 10 came from the #461 fix: sales lists put their numbers at the start
+of the cell, while purchases, inventory, expense vouchers and itineraries
+right-aligned them as numbers. "Numeric columns right-aligned" read either
+way, so each screen copied the one it was modelled on.
 The pattern repeats §4.2.3's v1.14.0 lesson: a rule stated through its
 current examples reads as if the examples were the rule.
 

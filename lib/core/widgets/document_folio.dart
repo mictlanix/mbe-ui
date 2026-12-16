@@ -13,7 +13,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 ///
 /// The marker replaces the word "Borrador", which wrapped the cell onto a
 /// second line the row cut off; the Estado chip already names the status.
-/// Detail titles keep "· Borrador #id".
+/// Detail titles keep "· Borrador #id". Like every identifier, it starts at
+/// the leading edge of its cell (constitution §VI, #469).
 class DocumentFolio extends StatelessWidget {
   const DocumentFolio({
     super.key,
@@ -43,9 +44,9 @@ class DocumentFolio extends StatelessWidget {
   Widget build(BuildContext context) {
     final serial = this.serial;
     if (serial != null) {
-      return RecordIdText('$serial', key: textKey, textAlign: TextAlign.end);
+      return RecordIdText('$serial', key: textKey);
     }
-    final number = RecordIdText('#$id', key: textKey, textAlign: TextAlign.end);
+    final number = RecordIdText('#$id', key: textKey);
     if (!isDraft) return number;
 
     final draft = AppLocalizations.of(context)!.documentDraftMarker;
@@ -53,7 +54,6 @@ class DocumentFolio extends StatelessWidget {
       message: draft,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Icon(
             Icons.edit_note,

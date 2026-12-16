@@ -223,7 +223,6 @@ class _InTransitBody extends ConsumerWidget {
             DataTableColumn(
               label: l10n.inventoryTransferColFolio,
               size: ColumnSize.S,
-              numeric: true,
               cellBuilder: (context, r) => RecordIdText(
                 r.serial == null ? '#${r.transferId}' : '${r.serial}',
               ),

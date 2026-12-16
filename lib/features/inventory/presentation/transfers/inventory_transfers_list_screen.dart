@@ -135,7 +135,6 @@ class InventoryTransfersListScreen extends ConsumerWidget {
                 DataTableColumn(
                   label: l10n.inventoryTransferColFolio,
                   fixedWidth: DocumentFolio.columnWidth,
-                  numeric: true,
                   // The draft marker, not the word "Borrador" (#337).
                   cellBuilder: (context, r) => DocumentFolio(
                     id: r.id,

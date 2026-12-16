@@ -267,7 +267,6 @@ class _PurchaseRequestApprovalScreenState
                       DataTableColumn(
                         label: l10n.purchaseRequestColFolio,
                         fixedWidth: DocumentFolio.columnWidth,
-                        numeric: true,
                         // A legacy submitted request has no folio: `#id`, never
                         // "Borrador" (#410).
                         cellBuilder: (context, r) => DocumentFolio(

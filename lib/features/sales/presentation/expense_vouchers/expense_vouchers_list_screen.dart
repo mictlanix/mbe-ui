@@ -181,11 +181,9 @@ class _ExpenseVouchersListScreenState
                 DataTableColumn(
                   label: l10n.expenseVoucherColNumber,
                   size: ColumnSize.S,
-                  numeric: true,
                   cellBuilder: (context, v) => RecordIdText(
                     '${v.id}',
                     key: Key('expense_voucher_number_${v.id}'),
-                    textAlign: TextAlign.end,
                   ),
                 ),
                 if (!compact)
