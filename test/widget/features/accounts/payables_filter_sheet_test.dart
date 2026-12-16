@@ -163,4 +163,53 @@ void main() {
       },
     );
   });
+
+  group('a supplier in the address with the picker hidden (#462)', () {
+    testWidgets('shows read-only as "Proveedor #id" and its ✕ clears only it', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(
+          partyId: 86,
+          overdueOnly: true,
+          pageIndex: 2,
+        ),
+      );
+
+      expect(key('payables_filter_supplier'), findsNothing);
+      final applied = key('payables_filter_supplier_applied');
+      expect(applied, findsOneWidget);
+      expect(
+        find.descendant(of: applied, matching: find.text('Proveedor #86')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Quitar este filtro'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(of: applied, matching: find.byIcon(Icons.close)),
+      );
+      await tester.pump();
+      expect(changes.last.partyId, isNull);
+      expect(changes.last.overdueOnly, isTrue);
+    });
+
+    testWidgets('is absent when no supplier is set, or when the picker shows', (
+      tester,
+    ) async {
+      await pumpPanel(tester);
+      expect(key('payables_filter_supplier_applied'), findsNothing);
+
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(partyId: 86),
+        rights: {
+          SystemObject.accountsPayable: _read,
+          SystemObject.suppliers: _read,
+        },
+      );
+      expect(key('payables_filter_supplier'), findsOneWidget);
+      expect(key('payables_filter_supplier_applied'), findsNothing);
+    });
+  });
 }

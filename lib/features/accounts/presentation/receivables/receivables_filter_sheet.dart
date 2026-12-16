@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/applied_filter_field.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
@@ -71,8 +73,11 @@ class ReceivablesFiltersButton extends StatelessWidget {
 /// - facility: the wide scope only, with Read on Facilities. A scoped user is
 ///   always held to their own.
 ///
-/// A facet already in the address still filters when its control is hidden.
-/// [onChanged] returns the whole new filter; the caller resets the page.
+/// A facet already in the address still filters when its control is hidden;
+/// it then shows read-only, as the record's kind and number, with a ✕
+/// (#462). A facility only does so in the wide scope, the only one where it
+/// filters. [onChanged] returns the whole new filter; the caller resets the
+/// page.
 class ReceivablesFiltersPanel extends ConsumerWidget {
   const ReceivablesFiltersPanel({
     super.key,
@@ -168,7 +173,17 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
                   : ref
                             .watch(customerDisplayNameProvider(filter.partyId!))
                             .value ??
-                        '${filter.partyId}',
+                        entityRef(l10n, EntityKind.customer, filter.partyId!),
+            ),
+          )
+        else if (filter.partyId != null)
+          WideFilterField(
+            child: AppliedFilterField(
+              key: const Key('receivables_filter_customer_applied'),
+              label: l10n.receivablesFilterCustomer,
+              value: entityRef(l10n, EntityKind.customer, filter.partyId!),
+              removeTooltip: l10n.removeFilterTooltip,
+              onRemove: () => onChanged(filter.copyWith(partyId: null)),
             ),
           ),
         if (canPickAgent)
@@ -195,7 +210,21 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
                               employeeDisplayNameProvider(filter.salesAgentId!),
                             )
                             .value ??
-                        '${filter.salesAgentId}',
+                        entityRef(
+                          l10n,
+                          EntityKind.employee,
+                          filter.salesAgentId!,
+                        ),
+            ),
+          )
+        else if (filter.salesAgentId != null)
+          WideFilterField(
+            child: AppliedFilterField(
+              key: const Key('receivables_filter_agent_applied'),
+              label: l10n.receivablesFilterAgent,
+              value: entityRef(l10n, EntityKind.employee, filter.salesAgentId!),
+              removeTooltip: l10n.removeFilterTooltip,
+              onRemove: () => onChanged(filter.copyWith(salesAgentId: null)),
             ),
           ),
         if (canPickFacility)
@@ -219,7 +248,21 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
                               facilityDisplayNameProvider(filter.facilityId!),
                             )
                             .value ??
-                        '${filter.facilityId}',
+                        entityRef(
+                          l10n,
+                          EntityKind.facility,
+                          filter.facilityId!,
+                        ),
+            ),
+          )
+        else if (filter.facilityId != null && scope is WideAccountsScope)
+          WideFilterField(
+            child: AppliedFilterField(
+              key: const Key('receivables_filter_facility_applied'),
+              label: l10n.receivablesFilterFacility,
+              value: entityRef(l10n, EntityKind.facility, filter.facilityId!),
+              removeTooltip: l10n.removeFilterTooltip,
+              onRemove: () => onChanged(filter.copyWith(facilityId: null)),
             ),
           ),
       ],

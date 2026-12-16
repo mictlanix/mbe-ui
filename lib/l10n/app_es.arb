@@ -369,6 +369,7 @@
   "exchangeRateDeletePermissionDeniedError": "Ya no tienes permiso para eliminar tipos de cambio.",
   "dateRangeFilterLabel": "Rango de fechas",
   "currencyFilterLabel": "Par de monedas",
+  "removeFilterTooltip": "Quitar este filtro",
   "clearDateRangeTooltip": "Limpiar rango de fechas",
 
   "currencyMxnLabel": "MXN — Peso Mexicano",

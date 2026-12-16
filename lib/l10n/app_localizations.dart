@@ -2145,6 +2145,12 @@ abstract class AppLocalizations {
   /// **'Currency pair'**
   String get currencyFilterLabel;
 
+  /// Tooltip of the ✕ on a filter that is in force but whose picker the user cannot use (#462).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this filter'**
+  String get removeFilterTooltip;
+
   /// No description provided for @clearDateRangeTooltip.
   ///
   /// In en, this message translates to:

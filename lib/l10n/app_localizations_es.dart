@@ -1193,6 +1193,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get currencyFilterLabel => 'Par de monedas';
 
   @override
+  String get removeFilterTooltip => 'Quitar este filtro';
+
+  @override
   String get clearDateRangeTooltip => 'Limpiar rango de fechas';
 
   @override

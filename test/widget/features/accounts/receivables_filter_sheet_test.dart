@@ -190,4 +190,69 @@ void main() {
     expect(find.text('Todos'), findsNWidgets(2));
     expect(find.text('Todas las sucursales'), findsOneWidget);
   });
+
+  group('facets in the address with their pickers hidden (#462)', () {
+    testWidgets('a scoped reader sees the customer and agent read-only, by '
+        'kind and number, and no facility (it does not filter for them)', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(
+          partyId: 5,
+          salesAgentId: 7,
+          facilityId: 51,
+        ),
+      );
+
+      expect(key('receivables_filter_customer'), findsNothing);
+      expect(key('receivables_filter_agent'), findsNothing);
+      expect(
+        find.descendant(
+          of: key('receivables_filter_customer_applied'),
+          matching: find.text('Cliente #5'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: key('receivables_filter_agent_applied'),
+          matching: find.text('Empleado #7'),
+        ),
+        findsOneWidget,
+      );
+      expect(key('receivables_filter_facility_applied'), findsNothing);
+
+      await tester.tap(
+        find.descendant(
+          of: key('receivables_filter_agent_applied'),
+          matching: find.byIcon(Icons.close),
+        ),
+      );
+      await tester.pump();
+      expect(changes.last.salesAgentId, isNull);
+      expect(changes.last.partyId, 5);
+    });
+
+    testWidgets('a wide reader without Facilities read sees the facility '
+        'read-only, and its ✕ clears only it', (tester) async {
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(facilityId: 51, overdueOnly: true),
+        rights: {..._reader, SystemObject.searchCreditsFromAllStores: _read},
+      );
+
+      final applied = key('receivables_filter_facility_applied');
+      expect(
+        find.descendant(of: applied, matching: find.text('Instalación #51')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: applied, matching: find.byIcon(Icons.close)),
+      );
+      await tester.pump();
+      expect(changes.last.facilityId, isNull);
+      expect(changes.last.overdueOnly, isTrue);
+    });
+  });
 }

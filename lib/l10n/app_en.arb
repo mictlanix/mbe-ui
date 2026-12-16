@@ -1001,6 +1001,10 @@
   "@dateRangeFilterLabel": {},
   "currencyFilterLabel": "Currency pair",
   "@currencyFilterLabel": {},
+  "removeFilterTooltip": "Remove this filter",
+  "@removeFilterTooltip": {
+    "description": "Tooltip of the ✕ on a filter that is in force but whose picker the user cannot use (#462)."
+  },
   "clearDateRangeTooltip": "Clear date range",
   "@clearDateRangeTooltip": {},
 
