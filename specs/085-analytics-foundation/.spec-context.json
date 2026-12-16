@@ -1,0 +1,24 @@
+{
+  "workflow": "speckit",
+  "specName": "Analytics Foundation (Análisis: Tablero, drill-down, exports)",
+  "branch": "085-analytics-foundation",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T16:45:15.039Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T16:47:10.107Z"
+    }
+  ],
+  "telemetryInstanceId": "233d05c4-afc5-4789-8229-bd35f6f09785"
+}
