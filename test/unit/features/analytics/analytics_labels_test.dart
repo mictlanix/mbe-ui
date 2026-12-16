@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/l10n/app_localizations_en.dart';
+import 'package:mbe_ui/l10n/app_localizations_es.dart';
+
+/// The keys mbe-api's dashboard sends (`app/services/analytics/dashboard.py`).
+const _kpis = [
+  'net_sales',
+  'margin_pct',
+  'cost_coverage',
+  'orders',
+  'average_ticket',
+  'refunds',
+  'collected',
+  'collected_today',
+  'stock_value',
+  'receivable_overdue',
+  'dso',
+  'uninvoiced_sales',
+];
+const _series = [
+  'sales_over_time',
+  'sales_by_facility',
+  'sales_by_label',
+  'sales_by_brand',
+  'top_products',
+  'top_customers',
+  'payment_mix',
+  'heatmap',
+  'stock_value_by_facility',
+  'receivable_overdue_trend',
+  'top_debtors',
+  'collected_vs_due',
+  'invoice_coverage',
+];
+const _alerts = [
+  'overdue_credit_orders',
+  'lines_below_cost',
+  'lines_without_cost',
+  'refund_rate',
+  'stock_outs',
+  'below_reorder',
+  'dead_stock',
+  'uncosted_stock',
+  'payables_overdue',
+];
+
+void main() {
+  final languages = <String, AppLocalizations>{
+    'es': AppLocalizationsEs(),
+    'en': AppLocalizationsEn(),
+  };
+
+  for (final MapEntry(key: language, value: l10n) in languages.entries) {
+    group(language, () {
+      test('every known KPI key has its own text', () {
+        for (final key in _kpis) {
+          expect(kpiLabel(l10n, key), isNot(key), reason: key);
+          expect(kpiLabel(l10n, key), isNotEmpty, reason: key);
+        }
+      });
+
+      test('every known series key has its own text', () {
+        for (final key in _series) {
+          expect(seriesLabel(l10n, key), isNot(key), reason: key);
+          expect(seriesLabel(l10n, key), isNotEmpty, reason: key);
+        }
+      });
+
+      test('every known alert key has its own text', () {
+        for (final key in _alerts) {
+          expect(alertLabel(l10n, key), isNot(key), reason: key);
+          expect(alertLabel(l10n, key), isNotEmpty, reason: key);
+        }
+      });
+
+      test('every family has a heading', () {
+        for (final f in AnalyticsFamily.values) {
+          expect(familyLabel(l10n, f), isNotEmpty, reason: f.name);
+        }
+        expect(
+          AnalyticsFamily.values.map((f) => familyLabel(l10n, f)).toSet(),
+          hasLength(AnalyticsFamily.values.length),
+        );
+      });
+    });
+  }
+
+  test('the refund alert names its branch', () {
+    final es = AppLocalizationsEs();
+    expect(
+      alertLabel(es, 'refund_rate', facilityName: 'Centro'),
+      contains('Centro'),
+    );
+  });
+
+  test('an unknown key shows the key itself', () {
+    final es = AppLocalizationsEs();
+    expect(kpiLabel(es, 'new_kpi'), 'new_kpi');
+    expect(seriesLabel(es, 'new_series'), 'new_series');
+    expect(alertLabel(es, 'new_alert'), 'new_alert');
+  });
+
+  test('every known KPI has an icon; an unknown one the fallback', () {
+    for (final key in _kpis) {
+      expect(kKpiIcons, contains(key));
+      expect(kpiIcon(key), kKpiIcons[key]);
+    }
+    expect(kpiIcon('new_kpi'), kKpiFallbackIcon);
+    expect(kKpiFallbackIcon, isA<IconData>());
+  });
+}

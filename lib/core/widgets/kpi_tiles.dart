@@ -18,6 +18,9 @@ class KpiTile {
     this.key,
     this.alert,
     this.tooltip,
+    this.change,
+    this.sparkline,
+    this.onTap,
   });
 
   final IconData icon;
@@ -34,6 +37,32 @@ class KpiTile {
 
   /// Shown when the figure is hovered or long-pressed.
   final String? tooltip;
+
+  /// The change against a comparison, drawn under the figure with an arrow
+  /// for its direction. `null` draws no change line.
+  final KpiChange? change;
+
+  /// Drawn under the change, such as a `KpiSparkline`.
+  final Widget? sparkline;
+
+  /// Makes the card tappable, with a trailing chevron. `null` leaves the
+  /// card inert.
+  final VoidCallback? onTap;
+}
+
+/// Which way a [KpiChange] went. Direction only, never good or bad: a cost
+/// going up takes the same tone as sales going up.
+enum KpiChangeDirection { up, down, flat }
+
+/// A [KpiTile]'s change against a comparison: [text] is the caller's
+/// formatted, unsigned magnitude, and [direction] its sign, which the card
+/// draws as ▲ or ▼.
+@immutable
+class KpiChange {
+  const KpiChange({required this.text, required this.direction});
+
+  final String text;
+  final KpiChangeDirection direction;
 }
 
 /// Tiles that share one card in a [KpiTileRow], shown one at a time: a
@@ -226,46 +255,107 @@ class KpiTileCard extends StatelessWidget {
     if (tile.tooltip != null) {
       figure = Tooltip(message: tile.tooltip, child: figure);
     }
-    return Container(
-      width: width,
-      padding: const EdgeInsets.all(KpiTileRow._padding),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: KpiTileRow._borderWidth,
+    final change = tile.change;
+    final onTap = tile.onTap;
+    final radius = BorderRadius.circular(16);
+    final decoration = BoxDecoration(
+      color: theme.colorScheme.surfaceContainerLow,
+      borderRadius: radius,
+      border: Border.all(
+        color: theme.colorScheme.outlineVariant,
+        width: KpiTileRow._borderWidth,
+      ),
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: _iconSize,
+          child: Row(
+            children: [
+              Icon(
+                tile.icon,
+                size: _iconSize,
+                color: alert ? scheme.error : theme.brandInk.primary,
+                semanticLabel: tile.alert,
+              ),
+              const Spacer(),
+              ?headerTrailing,
+              if (onTap != null)
+                Icon(
+                  Icons.chevron_right,
+                  size: _iconSize,
+                  color: scheme.onSurfaceVariant,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        figure,
+        Text(
+          tile.label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (change != null) ...[
+          SizedBox(height: theme.spacing.xxs),
+          _KpiChangeLine(change: change),
+        ],
+        if (tile.sparkline != null) ...[
+          SizedBox(height: theme.spacing.xs),
+          tile.sparkline!,
+        ],
+      ],
+    );
+    if (onTap == null) {
+      return Container(
+        width: width,
+        padding: const EdgeInsets.all(KpiTileRow._padding),
+        decoration: decoration,
+        child: content,
+      );
+    }
+    // Ink paints the card on the Material, so the splash shows above it.
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Ink(
+          width: width,
+          padding: const EdgeInsets.all(KpiTileRow._padding),
+          decoration: decoration,
+          child: content,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: _iconSize,
-            child: Row(
-              children: [
-                Icon(
-                  tile.icon,
-                  size: _iconSize,
-                  color: alert ? scheme.error : theme.brandInk.primary,
-                  semanticLabel: tile.alert,
-                ),
-                const Spacer(),
-                ?headerTrailing,
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          figure,
-          Text(
-            tile.label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+    );
+  }
+}
+
+/// A [KpiChange] as one line: ▲ or ▼ and the text, in the tertiary tone
+/// going up, the error tone going down and the neutral tone when flat
+/// (no arrow).
+class _KpiChangeLine extends StatelessWidget {
+  const _KpiChangeLine({required this.change});
+
+  final KpiChange change;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final (arrow, color) = switch (change.direction) {
+      KpiChangeDirection.up => ('▲ ', scheme.tertiary),
+      KpiChangeDirection.down => ('▼ ', scheme.error),
+      KpiChangeDirection.flat => ('', scheme.onSurfaceVariant),
+    };
+    return Text(
+      '$arrow${change.text}',
+      style: theme.textTheme.bodySmall?.copyWith(color: color),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

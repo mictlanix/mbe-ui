@@ -24,7 +24,8 @@
 | `holdsCostProvider` | `Provider<bool>` | access | |
 | `measureUnitsProvider` | `FutureProvider`, keepAlive | `sessionKeyProvider` | catalog once per session |
 | `dashboardChoiceStoreProvider` | `Provider<DashboardChoiceStore>` | user id | prefs read/write, `analytics.dashboard.<userId>` |
-| `familyDashboardProvider` | autoDispose `FutureProvider.family<FamilyDashboard, (DashboardRequest, AnalyticsFamily)>` | resolved request + family | one per section, with retry via `ref.invalidate` |
+| `familyDashboardProvider` | autoDispose `FutureProvider.family<FamilyDashboardView, (DashboardRequest, AnalyticsFamily)>` | resolved request + family | one per section, with retry via `ref.invalidate`; `FamilyDashboardView{dashboard, facilityRefused}` says the chosen branch was refused and the family was read without it |
+| `dashboardRequestProvider` | `Provider.family<DashboardRequest?, DashboardChoice>` | choice | null = a scoped user with no facility: request nothing |
 | `detailPageProvider` | autoDispose `FutureProvider.family<DetailPage, DetailQuery>` | the query | |
 | `exportTrackerProvider` | `NotifierProvider<ExportTracker, Map<int, ExportJob>>`, keepAlive | `sessionKeyProvider` | polling timers, notices via `appMessengerKeyProvider` |
 | `appMessengerKeyProvider` | `Provider<GlobalKey<ScaffoldMessengerState>>` | — | given to `MaterialApp.router(scaffoldMessengerKey:)` |

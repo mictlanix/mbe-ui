@@ -92,6 +92,17 @@ class DisplayFormatters {
     return '${_percent.format(asPercent)} %';
   }
 
+  /// A difference of two rates as unsigned percentage points, with
+  /// [percent]'s scaling and decimals and no `%` sign, e.g. `"-0.0110"` →
+  /// `"1.10"` (the caller shows the sign and the unit). `null` or
+  /// unparseable → [emptyValuePlaceholder].
+  String percentPoints(String? fraction) {
+    if (fraction == null) return emptyValuePlaceholder;
+    final parsed = Decimal.tryParse(fraction);
+    if (parsed == null) return emptyValuePlaceholder;
+    return _percent.format((parsed.abs() * Decimal.fromInt(100)).toDouble());
+  }
+
   /// A date, e.g. `2026-08-17` (ISO default). `null` → [emptyValuePlaceholder].
   String date(DateTime? value) {
     if (value == null) return emptyValuePlaceholder;
