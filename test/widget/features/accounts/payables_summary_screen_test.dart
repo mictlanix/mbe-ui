@@ -17,6 +17,38 @@ void main() {
   String path(GoRouter router) => currentRouteUri(router).toString();
 
   group('populated', () {
+    testWidgets('a seven-digit amount is never cut at desktop width (#460)', (
+      tester,
+    ) async {
+      harness.repository.pageResult = defaultPayablesPage(
+        items: [
+          domainSupplierSummary(
+            name: 'DEACERO, S.A. DE C.V. y una razón social larga',
+            owed: '1315024.33',
+            net: '1314949.20',
+          ),
+        ],
+      );
+      await harness.pump(tester, surface: const Size(1280, 900));
+
+      for (final k in ['payables_owed_318', 'payables_net_318']) {
+        final text = tester.widget<Text>(key(k)).data!;
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: DefaultTextStyle.of(tester.element(key(k))).style,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        // The cell gives the amount at least the room it needs on one line.
+        expect(
+          tester.getSize(key(k)).width,
+          greaterThanOrEqualTo(painter.width),
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows the cutoff, the totals, the rows and the utilization '
         'of each, and no scope banner', (tester) async {
       await harness.pump(tester);
