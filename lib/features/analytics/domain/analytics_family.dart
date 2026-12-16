@@ -73,10 +73,32 @@ const List<SystemObject> kCostObjects = [
 ];
 
 /// Every object of every tile family as READ pairs, for the nav and route
-/// `AnyPrivilegeGate`.
-final List<(SystemObject, AccessRight)> kTileFamilyReadPairs = [
-  for (final objects in kFamilyObjects.values)
-    for (final o in objects) (o, AccessRight.read),
+/// `AnyPrivilegeGate`. Written out, not derived from [kFamilyObjects], because
+/// the navigation tree is `const`; a unit test keeps the two equal.
+const List<(SystemObject, AccessRight)> kTileFamilyReadPairs = [
+  (SystemObject.salesByCustomer, AccessRight.read), // 34
+  (SystemObject.salesBySalesPerson, AccessRight.read), // 35
+  (SystemObject.salesByProduct, AccessRight.read), // 36
+  (SystemObject.bestSellingProductsByCustomer, AccessRight.read), // 40
+  (SystemObject.bestSellingProductsBySalesPerson, AccessRight.read), // 41
+  (SystemObject.salesOrderSummaryReport, AccessRight.read), // 47
+  (SystemObject.productSalesByCustomerReport, AccessRight.read), // 51
+  (SystemObject.productSalesByModelReport, AccessRight.read), // 52
+  (SystemObject.productSalesByBrandReport, AccessRight.read), // 53
+  (SystemObject.productSalesBySalesPerson, AccessRight.read), // 55
+  (SystemObject.productSalesBySalesPersonAndLabel, AccessRight.read), // 61
+  (SystemObject.productSalesBySalesPersonAndBrand, AccessRight.read), // 62
+  (SystemObject.productSalesBySalesPersonAndModel, AccessRight.read), // 63
+  (SystemObject.receivedPayments, AccessRight.read), // 33
+  (SystemObject.receivedPaymentsSummary, AccessRight.read), // 109
+  (SystemObject.warehouseStockReport, AccessRight.read), // 67
+  (SystemObject.kardex, AccessRight.read), // 32
+  (SystemObject.storeMovementsSummary, AccessRight.read), // 99
+  (SystemObject.accountsReceivable, AccessRight.read), // 18
+  (SystemObject.customerDebtReport, AccessRight.read), // 46
+  (SystemObject.accountsPayable, AccessRight.read), // 19
+  (SystemObject.fiscalDocuments, AccessRight.read), // 23
+  (SystemObject.fiscalDocumentsReport, AccessRight.read), // 48
 ];
 
 /// The tile families the user holds, in section order. Administrators hold

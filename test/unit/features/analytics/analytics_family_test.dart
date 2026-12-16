@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 
@@ -81,10 +82,10 @@ void main() {
   });
 
   test('read pairs cover every tile object, none of cost', () {
-    expect(
-      kTileFamilyReadPairs.length,
-      kFamilyObjects.values.fold<int>(0, (n, l) => n + l.length),
-    );
+    expect(kTileFamilyReadPairs, [
+      for (final objects in kFamilyObjects.values)
+        for (final o in objects) (o, AccessRight.read),
+    ]);
     expect(
       kTileFamilyReadPairs.any((p) => kCostObjects.contains(p.$1)),
       isFalse,

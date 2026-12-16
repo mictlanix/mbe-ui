@@ -39,8 +39,8 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
     expect(find.byType(InkWell), findsNothing);
     expect(find.byType(Ink), findsNothing);
-    expect(find.textContaining('▲'), findsNothing);
-    expect(find.textContaining('▼'), findsNothing);
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
     final card = find.ancestor(
       of: find.byKey(const Key('figure')),
       matching: find.byType(Container),
@@ -78,11 +78,19 @@ void main() {
       ]),
     );
 
-    expect(colorOf(tester, '▲ 8.20 %'), scheme.tertiary);
-    expect(colorOf(tester, '▼ 1.10 pts'), scheme.error);
+    expect(colorOf(tester, '8.20 %'), scheme.tertiary);
+    expect(colorOf(tester, '1.10 pts'), scheme.error);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.arrow_upward)).color,
+      scheme.tertiary,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.arrow_downward)).color,
+      scheme.error,
+    );
     expect(colorOf(tester, '0.00 %'), scheme.onSurfaceVariant);
     expect(
-      tester.getTopLeft(find.text('▲ 8.20 %')).dy,
+      tester.getTopLeft(find.text('8.20 %')).dy,
       greaterThan(tester.getTopLeft(find.text('1')).dy),
     );
   });
@@ -103,7 +111,7 @@ void main() {
     expect(find.byKey(const Key('spark')), findsOneWidget);
     expect(
       tester.getTopLeft(find.byKey(const Key('spark'))).dy,
-      greaterThan(tester.getTopLeft(find.text('▲ 3.00 %')).dy),
+      greaterThan(tester.getTopLeft(find.text('3.00 %')).dy),
     );
   });
 

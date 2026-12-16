@@ -21799,6 +21799,18 @@ abstract class AppLocalizations {
   /// **'Dashboard'**
   String get analyticsDashboardTitle;
 
+  /// Tooltip of the Tablero reload button (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh the figures'**
+  String get analyticsReload;
+
+  /// Tablero message for a branch-scoped user with no facility (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'Your user has no facility assigned, so the dashboard figures can\'t be shown.'**
+  String get analyticsNoFacility;
+
   /// spec 085: analytics
   ///
   /// In en, this message translates to:

@@ -57,6 +57,9 @@ import 'package:mbe_ui/features/accounts/presentation/payables/payables_summary_
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_screen.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_screen.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
@@ -694,6 +697,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 path: payablesPath,
                 builder: (context, state) =>
                     PayablesSummaryScreen(query: ListQuery.fromUri(state.uri)),
+              ),
+            ],
+          ),
+          // 085-analytics-foundation: appended last (index 46), same rationale
+          // as `payments` above. Gated on any tile family's read right, see
+          // `_routeGate`.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsPath,
+                builder: (context, state) => AnalyticsDashboardScreen(
+                  query: ListQuery.fromUri(state.uri),
+                ),
               ),
             ],
           ),
@@ -1426,6 +1442,13 @@ NavGate? _routeGate(String location) {
   // `/purchases/supplier-payments`, and no earlier clause matches it.
   if (location.startsWith(payablesPath)) {
     return PrivilegeGate(SystemObject.accountsPayable, AccessRight.read);
+  }
+  // 085-analytics-foundation: any tile family's read right (research R3),
+  // the same gate as the menu entry. Cost (37/38/39) alone opens no family.
+  // The prefix covers Tablero and its drill-down; no other route starts with
+  // it.
+  if (location.startsWith(analyticsPath)) {
+    return const AnyPrivilegeGate(kTileFamilyReadPairs);
   }
   // 081-expense-vouchers: SystemObject 82 (`expenseTicket`) read, matching
   // the server's GET /expense-vouchers. The prefix covers the list and every

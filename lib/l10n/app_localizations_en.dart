@@ -13193,6 +13193,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsDashboardTitle => 'Dashboard';
 
   @override
+  String get analyticsReload => 'Refresh the figures';
+
+  @override
+  String get analyticsNoFacility =>
+      'Your user has no facility assigned, so the dashboard figures can\'t be shown.';
+
+  @override
   String get analyticsPeriodToday => 'Today';
 
   @override

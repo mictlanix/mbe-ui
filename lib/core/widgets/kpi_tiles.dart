@@ -56,7 +56,7 @@ enum KpiChangeDirection { up, down, flat }
 
 /// A [KpiTile]'s change against a comparison: [text] is the caller's
 /// formatted, unsigned magnitude, and [direction] its sign, which the card
-/// draws as ▲ or ▼.
+/// draws as an up or down arrow icon.
 @immutable
 class KpiChange {
   const KpiChange({required this.text, required this.direction});
@@ -334,9 +334,10 @@ class KpiTileCard extends StatelessWidget {
   }
 }
 
-/// A [KpiChange] as one line: ▲ or ▼ and the text, in the tertiary tone
-/// going up, the error tone going down and the neutral tone when flat
-/// (no arrow).
+/// A [KpiChange] as one line: an up or down arrow and the text, in the
+/// tertiary tone going up, the error tone going down and the neutral tone
+/// when flat (no arrow). The arrow is an icon, not a ▲/▼ glyph, so it never
+/// depends on the font having that character.
 class _KpiChangeLine extends StatelessWidget {
   const _KpiChangeLine({required this.change});
 
@@ -347,15 +348,24 @@ class _KpiChangeLine extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final (arrow, color) = switch (change.direction) {
-      KpiChangeDirection.up => ('▲ ', scheme.tertiary),
-      KpiChangeDirection.down => ('▼ ', scheme.error),
-      KpiChangeDirection.flat => ('', scheme.onSurfaceVariant),
+      KpiChangeDirection.up => (Icons.arrow_upward, scheme.tertiary),
+      KpiChangeDirection.down => (Icons.arrow_downward, scheme.error),
+      KpiChangeDirection.flat => (null, scheme.onSurfaceVariant),
     };
-    return Text(
-      '$arrow${change.text}',
-      style: theme.textTheme.bodySmall?.copyWith(color: color),
+    final style = theme.textTheme.bodySmall?.copyWith(color: color);
+    final text = Text(
+      change.text,
+      style: style,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+    );
+    if (arrow == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(arrow, size: style?.fontSize, color: color),
+        Flexible(child: text),
+      ],
     );
   }
 }

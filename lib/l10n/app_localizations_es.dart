@@ -13261,6 +13261,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsDashboardTitle => 'Tablero';
 
   @override
+  String get analyticsReload => 'Actualizar las cifras';
+
+  @override
+  String get analyticsNoFacility =>
+      'Tu usuario no tiene una sucursal asignada, así que no se pueden mostrar las cifras del tablero.';
+
+  @override
   String get analyticsPeriodToday => 'Hoy';
 
   @override
