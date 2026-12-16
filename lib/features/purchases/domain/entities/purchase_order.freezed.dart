@@ -322,7 +322,9 @@ as Decimal,
 /// @nodoc
 mixin _$PurchaseOrderLine {
 
- int get id; int get productId; String get productCode; String get productName; int? get warehouseId;/// More than 0, up to 4 decimals.
+ int get id; int get productId; String get productCode; String get productName; int? get warehouseId;/// Server-joined name (mbe-api#378); null when the server sends none,
+/// and the screens then look the id up.
+ String? get warehouseName;/// More than 0, up to 4 decimals.
  Decimal get quantity;/// Unit price before tax, 0 or more, up to 7 decimals.
  Decimal get price;/// A fraction: 0 up to (not including) 1.
  Decimal get taxRate; Decimal get amount;/// The request line this line came from.
@@ -339,20 +341,20 @@ $PurchaseOrderLineCopyWith<PurchaseOrderLine> get copyWith => _$PurchaseOrderLin
 @override
 bool operator ==(Object other) {
   final _this = this as PurchaseOrderLine;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.requestLineId, _this.requestLineId) || other.requestLineId == _this.requestLineId)&&(identical(other.requestId, _this.requestId) || other.requestId == _this.requestId)&&(identical(other.quantityReceived, _this.quantityReceived) || other.quantityReceived == _this.quantityReceived)&&(identical(other.quantityPending, _this.quantityPending) || other.quantityPending == _this.quantityPending));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderLine&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.requestLineId, _this.requestLineId) || other.requestLineId == _this.requestLineId)&&(identical(other.requestId, _this.requestId) || other.requestId == _this.requestId)&&(identical(other.quantityReceived, _this.quantityReceived) || other.quantityReceived == _this.quantityReceived)&&(identical(other.quantityPending, _this.quantityPending) || other.quantityPending == _this.quantityPending));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PurchaseOrderLine;
-  return Object.hash(runtimeType,_this.id,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.quantity,_this.price,_this.taxRate,_this.amount,_this.requestLineId,_this.requestId,_this.quantityReceived,_this.quantityPending);
+  return Object.hash(runtimeType,_this.id,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.warehouseName,_this.quantity,_this.price,_this.taxRate,_this.amount,_this.requestLineId,_this.requestId,_this.quantityReceived,_this.quantityPending);
 }
 
 @override
 String toString() {
   final _this = this as PurchaseOrderLine;
-  return 'PurchaseOrderLine(id: ${_this.id}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, quantity: ${_this.quantity}, price: ${_this.price}, taxRate: ${_this.taxRate}, amount: ${_this.amount}, requestLineId: ${_this.requestLineId}, requestId: ${_this.requestId}, quantityReceived: ${_this.quantityReceived}, quantityPending: ${_this.quantityPending})';
+  return 'PurchaseOrderLine(id: ${_this.id}, productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, warehouseName: ${_this.warehouseName}, quantity: ${_this.quantity}, price: ${_this.price}, taxRate: ${_this.taxRate}, amount: ${_this.amount}, requestLineId: ${_this.requestLineId}, requestId: ${_this.requestId}, quantityReceived: ${_this.quantityReceived}, quantityPending: ${_this.quantityPending})';
 }
 
 
@@ -363,7 +365,7 @@ abstract mixin class $PurchaseOrderLineCopyWith<$Res>  {
   factory $PurchaseOrderLineCopyWith(PurchaseOrderLine value, $Res Function(PurchaseOrderLine) _then) = _$PurchaseOrderLineCopyWithImpl;
 @useResult
 $Res call({
- int id, int productId, String productCode, String productName, int? warehouseId, Decimal quantity, Decimal price, Decimal taxRate, Decimal amount, int? requestLineId, int? requestId, Decimal? quantityReceived, Decimal? quantityPending
+ int id, int productId, String productCode, String productName, int? warehouseId, String? warehouseName, Decimal quantity, Decimal price, Decimal taxRate, Decimal amount, int? requestLineId, int? requestId, Decimal? quantityReceived, Decimal? quantityPending
 });
 
 
@@ -380,14 +382,15 @@ class _$PurchaseOrderLineCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = freezed,Object? quantity = null,Object? price = null,Object? taxRate = null,Object? amount = null,Object? requestLineId = freezed,Object? requestId = freezed,Object? quantityReceived = freezed,Object? quantityPending = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = freezed,Object? warehouseName = freezed,Object? quantity = null,Object? price = null,Object? taxRate = null,Object? amount = null,Object? requestLineId = freezed,Object? requestId = freezed,Object? quantityReceived = freezed,Object? quantityPending = freezed,}) {
   return _then(PurchaseOrderLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as int,productCode: null == productCode ? _self.productCode : productCode // ignore: cast_nullable_to_non_nullable
 as String,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
 as String,warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int?,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as Decimal,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as Decimal,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as Decimal,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -480,10 +483,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  String? warehouseName,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PurchaseOrderLine() when $default != null:
-return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
+return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.warehouseName,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
   return orElse();
 
 }
@@ -501,10 +504,10 @@ return $default(_that.id,_that.productId,_that.productCode,_that.productName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  String? warehouseName,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrderLine():
-return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
+return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.warehouseName,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -521,10 +524,10 @@ return $default(_that.id,_that.productId,_that.productCode,_that.productName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int productId,  String productCode,  String productName,  int? warehouseId,  String? warehouseName,  Decimal quantity,  Decimal price,  Decimal taxRate,  Decimal amount,  int? requestLineId,  int? requestId,  Decimal? quantityReceived,  Decimal? quantityPending)?  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseOrderLine() when $default != null:
-return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
+return $default(_that.id,_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.warehouseName,_that.quantity,_that.price,_that.taxRate,_that.amount,_that.requestLineId,_that.requestId,_that.quantityReceived,_that.quantityPending);case _:
   return null;
 
 }
@@ -536,7 +539,7 @@ return $default(_that.id,_that.productId,_that.productCode,_that.productName,_th
 
 
 class _PurchaseOrderLine implements PurchaseOrderLine {
-  const _PurchaseOrderLine({required this.id, required this.productId, required this.productCode, required this.productName, this.warehouseId, required this.quantity, required this.price, required this.taxRate, required this.amount, this.requestLineId, this.requestId, this.quantityReceived, this.quantityPending});
+  const _PurchaseOrderLine({required this.id, required this.productId, required this.productCode, required this.productName, this.warehouseId, this.warehouseName, required this.quantity, required this.price, required this.taxRate, required this.amount, this.requestLineId, this.requestId, this.quantityReceived, this.quantityPending});
   
 
 @override final  int id;
@@ -544,6 +547,9 @@ class _PurchaseOrderLine implements PurchaseOrderLine {
 @override final  String productCode;
 @override final  String productName;
 @override final  int? warehouseId;
+/// Server-joined name (mbe-api#378); null when the server sends none,
+/// and the screens then look the id up.
+@override final  String? warehouseName;
 /// More than 0, up to 4 decimals.
 @override final  Decimal quantity;
 /// Unit price before tax, 0 or more, up to 7 decimals.
@@ -568,18 +574,18 @@ _$PurchaseOrderLineCopyWith<_PurchaseOrderLine> get copyWith => __$PurchaseOrder
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.price, price) || other.price == price)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.requestLineId, requestLineId) || other.requestLineId == requestLineId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.quantityReceived, quantityReceived) || other.quantityReceived == quantityReceived)&&(identical(other.quantityPending, quantityPending) || other.quantityPending == quantityPending));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.price, price) || other.price == price)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.requestLineId, requestLineId) || other.requestLineId == requestLineId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.quantityReceived, quantityReceived) || other.quantityReceived == quantityReceived)&&(identical(other.quantityPending, quantityPending) || other.quantityPending == quantityPending));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,productId,productCode,productName,warehouseId,quantity,price,taxRate,amount,requestLineId,requestId,quantityReceived,quantityPending);
+    return Object.hash(runtimeType,id,productId,productCode,productName,warehouseId,warehouseName,quantity,price,taxRate,amount,requestLineId,requestId,quantityReceived,quantityPending);
 }
 
 @override
 String toString() {
-    return 'PurchaseOrderLine(id: $id, productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, quantity: $quantity, price: $price, taxRate: $taxRate, amount: $amount, requestLineId: $requestLineId, requestId: $requestId, quantityReceived: $quantityReceived, quantityPending: $quantityPending)';
+    return 'PurchaseOrderLine(id: $id, productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, warehouseName: $warehouseName, quantity: $quantity, price: $price, taxRate: $taxRate, amount: $amount, requestLineId: $requestLineId, requestId: $requestId, quantityReceived: $quantityReceived, quantityPending: $quantityPending)';
 }
 
 
@@ -590,7 +596,7 @@ abstract mixin class _$PurchaseOrderLineCopyWith<$Res> implements $PurchaseOrder
   factory _$PurchaseOrderLineCopyWith(_PurchaseOrderLine value, $Res Function(_PurchaseOrderLine) _then) = __$PurchaseOrderLineCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int productId, String productCode, String productName, int? warehouseId, Decimal quantity, Decimal price, Decimal taxRate, Decimal amount, int? requestLineId, int? requestId, Decimal? quantityReceived, Decimal? quantityPending
+ int id, int productId, String productCode, String productName, int? warehouseId, String? warehouseName, Decimal quantity, Decimal price, Decimal taxRate, Decimal amount, int? requestLineId, int? requestId, Decimal? quantityReceived, Decimal? quantityPending
 });
 
 
@@ -607,14 +613,15 @@ class __$PurchaseOrderLineCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = freezed,Object? quantity = null,Object? price = null,Object? taxRate = null,Object? amount = null,Object? requestLineId = freezed,Object? requestId = freezed,Object? quantityReceived = freezed,Object? quantityPending = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = freezed,Object? warehouseName = freezed,Object? quantity = null,Object? price = null,Object? taxRate = null,Object? amount = null,Object? requestLineId = freezed,Object? requestId = freezed,Object? quantityReceived = freezed,Object? quantityPending = freezed,}) {
   return _then(_PurchaseOrderLine(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as int,productCode: null == productCode ? _self.productCode : productCode // ignore: cast_nullable_to_non_nullable
 as String,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
 as String,warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int?,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as Decimal,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as Decimal,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as Decimal,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -632,7 +639,9 @@ as Decimal?,
 /// @nodoc
 mixin _$OrderReceipt {
 
- int get id; int get warehouseId; int get facilityId; int get lineCount; InventoryDocumentStatus get status;
+ int get id; int get warehouseId; int get facilityId; int get lineCount; InventoryDocumentStatus get status;/// Server-joined names (mbe-api#378); null when the server sends none,
+/// and the screens then look the ids up.
+ String? get warehouseName; String? get facilityName;
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -644,20 +653,20 @@ $OrderReceiptCopyWith<OrderReceipt> get copyWith => _$OrderReceiptCopyWithImpl<O
 @override
 bool operator ==(Object other) {
   final _this = this as OrderReceipt;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderReceipt&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.lineCount, _this.lineCount) || other.lineCount == _this.lineCount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.facilityName, _this.facilityName) || other.facilityName == _this.facilityName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OrderReceipt;
-  return Object.hash(runtimeType,_this.id,_this.warehouseId,_this.facilityId,_this.lineCount,_this.status);
+  return Object.hash(runtimeType,_this.id,_this.warehouseId,_this.facilityId,_this.lineCount,_this.status,_this.warehouseName,_this.facilityName);
 }
 
 @override
 String toString() {
   final _this = this as OrderReceipt;
-  return 'OrderReceipt(id: ${_this.id}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, lineCount: ${_this.lineCount}, status: ${_this.status})';
+  return 'OrderReceipt(id: ${_this.id}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, lineCount: ${_this.lineCount}, status: ${_this.status}, warehouseName: ${_this.warehouseName}, facilityName: ${_this.facilityName})';
 }
 
 
@@ -668,7 +677,7 @@ abstract mixin class $OrderReceiptCopyWith<$Res>  {
   factory $OrderReceiptCopyWith(OrderReceipt value, $Res Function(OrderReceipt) _then) = _$OrderReceiptCopyWithImpl;
 @useResult
 $Res call({
- int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status
+ int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status, String? warehouseName, String? facilityName
 });
 
 
@@ -685,14 +694,16 @@ class _$OrderReceiptCopyWithImpl<$Res>
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,Object? warehouseName = freezed,Object? facilityName = freezed,}) {
   return _then(OrderReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InventoryDocumentStatus,
+as InventoryDocumentStatus,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -777,10 +788,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status,  String? warehouseName,  String? facilityName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderReceipt() when $default != null:
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status,_that.warehouseName,_that.facilityName);case _:
   return orElse();
 
 }
@@ -798,10 +809,10 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status,  String? warehouseName,  String? facilityName)  $default,) {final _that = this;
 switch (_that) {
 case _OrderReceipt():
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status,_that.warehouseName,_that.facilityName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -818,10 +829,10 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int warehouseId,  int facilityId,  int lineCount,  InventoryDocumentStatus status,  String? warehouseName,  String? facilityName)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderReceipt() when $default != null:
-return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status);case _:
+return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_that.status,_that.warehouseName,_that.facilityName);case _:
   return null;
 
 }
@@ -833,7 +844,7 @@ return $default(_that.id,_that.warehouseId,_that.facilityId,_that.lineCount,_tha
 
 
 class _OrderReceipt implements OrderReceipt {
-  const _OrderReceipt({required this.id, required this.warehouseId, required this.facilityId, required this.lineCount, required this.status});
+  const _OrderReceipt({required this.id, required this.warehouseId, required this.facilityId, required this.lineCount, required this.status, this.warehouseName, this.facilityName});
   
 
 @override final  int id;
@@ -841,6 +852,10 @@ class _OrderReceipt implements OrderReceipt {
 @override final  int facilityId;
 @override final  int lineCount;
 @override final  InventoryDocumentStatus status;
+/// Server-joined names (mbe-api#378); null when the server sends none,
+/// and the screens then look the ids up.
+@override final  String? warehouseName;
+@override final  String? facilityName;
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
@@ -852,18 +867,18 @@ _$OrderReceiptCopyWith<_OrderReceipt> get copyWith => __$OrderReceiptCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderReceipt&&(identical(other.id, id) || other.id == id)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.lineCount, lineCount) || other.lineCount == lineCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.facilityName, facilityName) || other.facilityName == facilityName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,warehouseId,facilityId,lineCount,status);
+    return Object.hash(runtimeType,id,warehouseId,facilityId,lineCount,status,warehouseName,facilityName);
 }
 
 @override
 String toString() {
-    return 'OrderReceipt(id: $id, warehouseId: $warehouseId, facilityId: $facilityId, lineCount: $lineCount, status: $status)';
+    return 'OrderReceipt(id: $id, warehouseId: $warehouseId, facilityId: $facilityId, lineCount: $lineCount, status: $status, warehouseName: $warehouseName, facilityName: $facilityName)';
 }
 
 
@@ -874,7 +889,7 @@ abstract mixin class _$OrderReceiptCopyWith<$Res> implements $OrderReceiptCopyWi
   factory _$OrderReceiptCopyWith(_OrderReceipt value, $Res Function(_OrderReceipt) _then) = __$OrderReceiptCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status
+ int id, int warehouseId, int facilityId, int lineCount, InventoryDocumentStatus status, String? warehouseName, String? facilityName
 });
 
 
@@ -891,14 +906,16 @@ class __$OrderReceiptCopyWithImpl<$Res>
 
 /// Create a copy of OrderReceipt
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? warehouseId = null,Object? facilityId = null,Object? lineCount = null,Object? status = null,Object? warehouseName = freezed,Object? facilityName = freezed,}) {
   return _then(_OrderReceipt(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int,facilityId: null == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int,lineCount: null == lineCount ? _self.lineCount : lineCount // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InventoryDocumentStatus,
+as InventoryDocumentStatus,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,facilityName: freezed == facilityName ? _self.facilityName : facilityName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

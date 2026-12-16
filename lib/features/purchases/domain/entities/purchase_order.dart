@@ -44,6 +44,10 @@ abstract class PurchaseOrderLine with _$PurchaseOrderLine {
     required String productName,
     int? warehouseId,
 
+    /// Server-joined name (mbe-api#378); null when the server sends none,
+    /// and the screens then look the id up.
+    String? warehouseName,
+
     /// More than 0, up to 4 decimals.
     required Decimal quantity,
 
@@ -74,6 +78,11 @@ abstract class OrderReceipt with _$OrderReceipt {
     required int facilityId,
     required int lineCount,
     required InventoryDocumentStatus status,
+
+    /// Server-joined names (mbe-api#378); null when the server sends none,
+    /// and the screens then look the ids up.
+    String? warehouseName,
+    String? facilityName,
   }) = _OrderReceipt;
 }
 

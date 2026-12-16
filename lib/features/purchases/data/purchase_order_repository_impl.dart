@@ -249,11 +249,15 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   Future<PurchaseOrder> createFromGroup({
     required int supplierId,
     required int facilityId,
+    List<int>? requestLineIds,
   }) => _order(
     () => _api.createPurchaseOrderFromGroupApiV1PurchaseOrdersToPurchasePost(
       toPurchaseCreate: api.ToPurchaseCreate((b) {
         b.supplier = supplierId;
         b.facility = facilityId;
+        if (requestLineIds != null) {
+          b.purchaseRequestDetailIds.replace(requestLineIds);
+        }
       }),
     ),
   );
@@ -428,6 +432,7 @@ PurchaseOrderLine _line(api.PurchaseOrderLine l) => PurchaseOrderLine(
   productCode: l.productCode,
   productName: l.productName,
   warehouseId: l.warehouse,
+  warehouseName: l.warehouseName,
   quantity: _decimal(l.quantity),
   price: _decimal(l.price),
   taxRate: _decimal(l.taxRate),
@@ -446,6 +451,8 @@ OrderReceipt _receipt(api.GeneratedReceipt r) => OrderReceipt(
   id: r.inventoryReceiptId,
   warehouseId: r.warehouse,
   facilityId: r.facility,
+  warehouseName: r.warehouseName,
+  facilityName: r.facilityName,
   lineCount: r.lineCount,
   status: _status(r.status),
 );

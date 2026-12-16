@@ -85,18 +85,24 @@ class PurchaseOrderActions extends _$PurchaseOrderActions {
   }
 
   /// `POST /purchase-orders/to-purchase`: a draft holding a Por comprar
-  /// group's pending lines.
+  /// group's pending lines, or only [requestLineIds] of them (mbe-api#382).
   Future<PurchaseOrderOpened> createFromGroup({
     required int supplierId,
     required int facilityId,
+    List<int>? requestLineIds,
   }) async {
     final (:error, :order) = await _run(
       null,
-      (r) => r.createFromGroup(supplierId: supplierId, facilityId: facilityId),
+      (r) => r.createFromGroup(
+        supplierId: supplierId,
+        facilityId: facilityId,
+        requestLineIds: requestLineIds,
+      ),
     );
     // The group shown is stale: its lines went onto another order meanwhile.
-    if (error?.problem?.code ==
-        api.ErrorCode.purchaseOrderPeriodNothingPending) {
+    final code = error?.problem?.code;
+    if (code == api.ErrorCode.purchaseOrderPeriodNothingPending ||
+        code == api.ErrorCode.purchaseOrderPeriodLinesNotInGroup) {
       ref.invalidate(toPurchaseControllerProvider);
     }
     return _opened(error, order);

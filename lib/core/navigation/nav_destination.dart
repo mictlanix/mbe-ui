@@ -32,6 +32,16 @@ class PrivilegeGate extends NavGate {
   final AccessRight right;
 }
 
+/// Reachable when the signed-in user satisfies any one of [pairs]: a route
+/// the server opens to either of two rights (mbe-api#381: a purchase request
+/// opens to PurchaseRequest read, or to PurchaseRequestApproval read while it
+/// is queued; the server enforces the queued part).
+class AnyPrivilegeGate extends NavGate {
+  const AnyPrivilegeGate(this.pairs);
+
+  final List<(SystemObject, AccessRight)> pairs;
+}
+
 /// Visible/reachable only for the signed-in user's `administrator` flag —
 /// used where mbe-api exposes no `SystemObject` for the resource (e.g. user
 /// profiles).

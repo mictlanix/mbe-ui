@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/access/access_right.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
@@ -38,6 +40,7 @@ import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
+import 'package:mbe_ui/features/purchases/presentation/approval/purchase_request_approval_screen.dart';
 
 /// One purchase request (spec 079 contracts/ui-contract.md "Solicitud
 /// detail"): the header facts, the minimum-quantity band, the lines and the
@@ -57,10 +60,18 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final id = requestId;
+    // An approver with 96 alone opened this from the queue (mbe-api#381) and
+    // can't open the request list, so their way back is the queue.
+    final back =
+        ref
+            .watch(accessControlProvider)
+            .can(SystemObject.purchaseRequest, AccessRight.read)
+        ? purchaseRequestsPath
+        : purchaseRequestApprovalPath;
     if (id == null) {
       return Scaffold(
         appBar: AppBar(
-          leading: const RecordBackButton(fallback: purchaseRequestsPath),
+          leading: RecordBackButton(fallback: back),
           title: Text(l10n.navPurchaseRequests),
         ),
         body: const _NotFound(),
@@ -71,7 +82,7 @@ class PurchaseRequestDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const RecordBackButton(fallback: purchaseRequestsPath),
+        leading: RecordBackButton(fallback: back),
         // FR-005: a request never submitted has no folio yet. A legacy
         // request submitted without one shows `#id`, not "Borrador" (#410).
         title: Text(
@@ -823,7 +834,10 @@ class _LinesSection extends ConsumerWidget {
                   final warehouseId = line.warehouseId;
                   return warehouseId == null
                       ? const Text(emptyValuePlaceholder)
-                      : InventoryWarehouseName(warehouseId: warehouseId);
+                      : InventoryWarehouseName(
+                          warehouseId: warehouseId,
+                          name: line.warehouseName,
+                        );
                 },
               ),
               DataTableColumn(

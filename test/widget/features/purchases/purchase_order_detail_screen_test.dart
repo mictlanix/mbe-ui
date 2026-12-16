@@ -37,6 +37,24 @@ void main() {
 
   final buyer = PurchasesHarness.user(requestRights: 2, orderRights: 15);
 
+  testWidgets("a line shows the server's warehouse name before the lookup "
+      '(mbe-api#378)', (tester) async {
+    await h.pumpOrder(
+      tester,
+      anOrder(
+        lines: [
+          anOrderLine(
+            warehouseId: 6,
+          ).copyWith(warehouseName: 'ZUMPANGO 1 (Materiales)'),
+        ],
+      ),
+      who: buyer,
+    );
+
+    expect(find.text('ZUMPANGO 1 (Materiales)'), findsOneWidget);
+    expect(find.text('Almacén 6'), findsNothing);
+  });
+
   testWidgets('a draft shows its title, facts, totals and lines', (
     tester,
   ) async {

@@ -703,7 +703,10 @@ class _LinesSection extends ConsumerWidget {
                   final warehouseId = line.warehouseId;
                   return warehouseId == null
                       ? const Text(emptyValuePlaceholder)
-                      : InventoryWarehouseName(warehouseId: warehouseId);
+                      : InventoryWarehouseName(
+                          warehouseId: warehouseId,
+                          name: line.warehouseName,
+                        );
                 },
               ),
               DataTableColumn(

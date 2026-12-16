@@ -11157,10 +11157,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una solicitud para revisar sus partidas y aprobarla o rechazarla.';
 
   @override
-  String get purchaseRequestQueueHintNoDetail =>
-      'Puedes aprobar desde aquí; abrir una solicitud requiere otro permiso.';
-
-  @override
   String get purchaseRequestLineColCode => 'Código';
 
   @override
@@ -11511,38 +11507,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get toPurchaseWholeGroupTitle => '¿Crear la orden con todo el grupo?';
-
-  @override
-  String toPurchaseWholeGroupBody(
-    int shown,
-    String shownAmount,
-    int total,
-    String totalAmount,
-    int hidden,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      shown,
-      locale: localeName,
-      other: '$shown partidas',
-      one: '1 partida',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      hidden,
-      locale: localeName,
-      other: 'las $hidden que la búsqueda oculta',
-      one: 'la partida que la búsqueda oculta',
-    );
-    return 'La búsqueda muestra $_temp0 de este grupo (est. $shownAmount). La orden incluirá las $total partidas pendientes (est. $totalAmount), también $_temp1.';
-  }
-
-  @override
-  String toPurchaseWholeGroupSubmit(int total) {
-    return 'Crear orden con $total partidas';
-  }
-
-  @override
   String get toPurchaseCreateOrder => 'Crear orden';
+
+  @override
+  String toPurchaseCreateOrderWith(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Crear orden con $n partidas',
+      one: 'Crear orden con 1 partida',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get toPurchaseCreateOrderNoSelection =>
@@ -12077,6 +12053,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderNothingPending =>
       'No hay partidas pendientes por comprar para ese proveedor y sucursal.';
+
+  @override
+  String get apiErrorPurchaseOrderLinesNotInGroup =>
+      'Algunas de esas partidas ya no están pendientes en este grupo. Se recargó la lista; revísala e inténtalo de nuevo.';
 
   @override
   String get apiErrorPurchaseOrderNothingToAdd =>

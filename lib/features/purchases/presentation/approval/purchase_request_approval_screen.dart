@@ -43,13 +43,13 @@ const purchaseRequestApprovalPath = '/purchases/request-approval';
 /// The filter row has no search (the endpoint has none). Its one facet,
 /// Sucursal, lives in the filter drawer (§VI), which needs Facilities read.
 /// Approving (the checkbox column, the row ✓ and "Aprobar seleccionadas")
-/// needs 96 update; opening a row needs PurchaseRequest (86) read.
+/// needs 96 update. Every row opens its detail: 96 read is enough for a
+/// queued request (mbe-api#381), so it needs no PurchaseRequest (86) read.
 /// Rejecting happens on the detail (Clarification 1).
 ///
 /// Compact (#408): a two-line list instead of the table, with no selection
 /// and no row ✓: a tap opens the detail, where the request is approved or
-/// rejected after seeing its lines. An approver without 86 can't open it,
-/// so their rows keep the ✓ until mbe-api#381 lets 96 read queued requests.
+/// rejected after seeing its lines.
 class PurchaseRequestApprovalScreen extends ConsumerStatefulWidget {
   const PurchaseRequestApprovalScreen({super.key, required this.query});
 
@@ -159,10 +159,6 @@ class _PurchaseRequestApprovalScreenState
           access: access,
           userFacilityId: userFacilityId,
         );
-    // PurchaseRequest (86) read opens a row's detail
-    // (`PurchaseRequestAvailability.canOpenFromQueue`, the same for every
-    // row).
-    final canOpen = access.can(SystemObject.purchaseRequest, AccessRight.read);
     // PurchaseRequestApproval (96) update: the checkbox column, the row ✓
     // and "Aprobar seleccionadas" (FR-021, FR-023, FR-025).
     final canDecide = access.can(
@@ -230,9 +226,7 @@ class _PurchaseRequestApprovalScreenState
         ),
         if (compact && canDecide)
           Text(
-            canOpen
-                ? l10n.purchaseRequestQueueHintOpen
-                : l10n.purchaseRequestQueueHintNoDetail,
+            l10n.purchaseRequestQueueHintOpen,
             key: const Key('purchase_request_queue_hint'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -249,13 +243,8 @@ class _PurchaseRequestApprovalScreenState
             onData: (page) => compact
                 ? _CompactQueue(
                     page: page,
-                    onOpen: canOpen
-                        ? (r) => context.push('$purchaseRequestsPath/${r.id}')
-                        : null,
-                    // The fallback ✓ (#408): only for an approver who can't
-                    // open the request. Drop it once mbe-api#381 ships.
-                    onApprove: canDecide && !canOpen ? _approve : null,
-                    approvable: (r) => can(r).canApproveFromQueue,
+                    onOpen: (r) =>
+                        context.push('$purchaseRequestsPath/${r.id}'),
                     onPageChanged: (index) => context.go(
                       widget.query
                           .copyWith(pageIndex: index)
@@ -373,12 +362,11 @@ class _PurchaseRequestApprovalScreenState
                           .toUri(purchaseRequestApprovalPath)
                           .toString(),
                     ),
-                    // PurchaseRequest (86) read opens the detail; push, so back
-                    // returns to the queue (FR-020). Without it rows don't respond
-                    // (Clarification 1).
-                    onRowTap: canOpen
-                        ? (r) => context.push('$purchaseRequestsPath/${r.id}')
-                        : null,
+                    // Opens the detail, with 86 read or with 96 read alone
+                    // (mbe-api#381); push, so back returns to the queue
+                    // (FR-020).
+                    onRowTap: (r) =>
+                        context.push('$purchaseRequestsPath/${r.id}'),
                     // The row's one icon is ✓ "Aprobar" (96 update). There is no
                     // row ✕: rejecting needs the detail.
                     rowActionsBuilder: canDecide
@@ -439,21 +427,16 @@ class _PurchaseRequestApprovalScreenState
 /// The compact queue (#408): one two-line row per request. Line 1 is the
 /// folio (`#id` for a legacy request, #410), the warehouse and the date;
 /// line 2 the "Rechazada antes" marker when it was sent back before, then
-/// who asked and how many lines. A row opens the detail ([onOpen]); without
-/// that, an approvable row keeps a ✓ ([onApprove]).
+/// who asked and how many lines. A row opens the detail ([onOpen]).
 class _CompactQueue extends ConsumerWidget {
   const _CompactQueue({
     required this.page,
     required this.onOpen,
-    required this.onApprove,
-    required this.approvable,
     required this.onPageChanged,
   });
 
   final PurchaseRequestPage page;
-  final ValueChanged<PurchaseRequestSummary>? onOpen;
-  final ValueChanged<PurchaseRequestSummary>? onApprove;
-  final bool Function(PurchaseRequestSummary r) approvable;
+  final ValueChanged<PurchaseRequestSummary> onOpen;
   final ValueChanged<int> onPageChanged;
 
   @override
@@ -467,12 +450,10 @@ class _CompactQueue extends ConsumerWidget {
     final pages = (page.total - 1) ~/ page.pageSize + 1;
 
     Widget row(PurchaseRequestSummary r) {
-      final open = onOpen;
-      final approve = onApprove;
       final rejection = r.lastRejection;
       return InkWell(
         key: Key('purchase_request_queue_row_${r.id}'),
-        onTap: open == null ? null : () => open(r),
+        onTap: () => onOpen(r),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             spacing.md,
@@ -544,15 +525,7 @@ class _CompactQueue extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (open != null)
-                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant)
-              else if (approve != null && approvable(r))
-                IconButton.outlined(
-                  key: Key('purchase_request_approve_${r.id}'),
-                  tooltip: l10n.purchaseRequestApprove,
-                  icon: const Icon(Icons.check),
-                  onPressed: () => approve(r),
-                ),
+              Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

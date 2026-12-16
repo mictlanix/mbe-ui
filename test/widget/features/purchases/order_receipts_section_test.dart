@@ -55,6 +55,40 @@ void main() {
     );
   });
 
+  testWidgets("a receipt shows the server's names before the lookups "
+      '(mbe-api#378)', (tester) async {
+    await h.pumpOrder(
+      tester,
+      anOrder(
+        status: InventoryDocumentStatus.completed,
+        receipts: [
+          aReceipt(
+            id: 8812,
+            status: InventoryDocumentStatus.completed,
+          ).copyWith(
+            warehouseName: 'ZUMPANGO 1 (Materiales)',
+            facilityName: 'CASA MAESTRA ZUMPANGO',
+          ),
+        ],
+      ),
+      who: PurchasesHarness.user(orderRights: 2, receiptsRead: true),
+    );
+
+    final row = key('purchase_order_receipt_8812');
+    expect(
+      find.descendant(of: row, matching: find.text('ZUMPANGO 1 (Materiales)')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('CASA MAESTRA ZUMPANGO')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Almacén 3')),
+      findsNothing,
+    );
+  });
+
   testWidgets('a row per receipt: number, warehouse, facility and lines', (
     tester,
   ) async {

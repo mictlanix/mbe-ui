@@ -68,12 +68,14 @@ class OrderReceiptsSection extends ConsumerWidget {
                       Flexible(
                         child: InventoryWarehouseName(
                           warehouseId: receipt.warehouseId,
+                          name: receipt.warehouseName,
                         ),
                       ),
                       const Text('·'),
                       Flexible(
                         child: InventoryFacilityName(
                           facilityId: receipt.facilityId,
+                          name: receipt.facilityName,
                         ),
                       ),
                     ],
