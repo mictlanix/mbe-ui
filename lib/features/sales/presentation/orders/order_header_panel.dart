@@ -20,6 +20,7 @@ import 'package:mbe_ui/core/widgets/confirmable_text_field.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/taxpayer_recipient_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer.dart';
@@ -465,16 +466,14 @@ class _OrderHeaderPanelState extends ConsumerState<OrderHeaderPanel> {
           label: l10n.salesOrderStatusLabel,
           child: Text(posSaleStatusLabel(l10n, sale.status)),
         ),
-        // FR-016d: no longer the mono `timestamp` role — monospace is
-        // the reference's alone, so every date on the screen reads the
-        // same.
+        // #453: a date that stands alone is mono, like the reference.
         CompactField(
           label: l10n.salesOrderDateLabel,
-          child: Text(fmt.display.dateTime(sale.date)),
+          child: TimestampText.inherit(fmt.display.dateTime(sale.date)),
         ),
         CompactField(
           label: l10n.salesOrderDueDateLabel,
-          child: Text(fmt.display.dateTime(sale.dueDate)),
+          child: TimestampText.inherit(fmt.display.dateTime(sale.dueDate)),
         ),
         // FR-016e: editable, but carries no affordance — the formatted
         // date-time already fills its column at the compact tier, and

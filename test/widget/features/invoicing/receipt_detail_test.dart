@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/domain/repositories/fiscal_document_repository.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -73,7 +74,11 @@ void main() {
 
         expectReceiptShape();
         expect(
-          tester.widget<Text>(key('fiscal_document_receipt_payment_date')).data,
+          tester
+              .widget<TimestampText>(
+                key('fiscal_document_receipt_payment_date'),
+              )
+              .text,
           '2026-11-12',
         );
         expect(
@@ -303,7 +308,10 @@ void main() {
         'fiscal_document_receipt_operation_number',
         'fiscal_document_receipt_ordering_bank',
       ]) {
-        expect(tester.widget<Text>(key(k)).data, '—', reason: k);
+        final shown = k == 'fiscal_document_receipt_payment_date'
+            ? tester.widget<TimestampText>(key(k)).text
+            : tester.widget<Text>(key(k)).data;
+        expect(shown, '—', reason: k);
       }
       expect(key('fiscal_document_receipt_source_payment'), findsNothing);
       expect(key('fiscal_document_banner_receipt_no_proposal'), findsNothing);

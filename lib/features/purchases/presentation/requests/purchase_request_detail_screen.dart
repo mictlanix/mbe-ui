@@ -607,7 +607,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.purchaseRequestFactFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 request.serial == null
                     ? emptyValuePlaceholder
                     : '${request.serial}',

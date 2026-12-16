@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_documents_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart';
@@ -39,13 +40,22 @@ class ReceiptPaymentSection extends ConsumerWidget {
         .watch(accessControlProvider)
         .can(SystemObject.customerPayments, AccessRight.read);
 
-    Widget fact(String label, String? value, {Key? key}) => CompactField(
-      label: label,
-      child: Text(
-        value == null || value.isEmpty ? emptyValuePlaceholder : value,
-        key: key,
-      ),
-    );
+    Widget fact(
+      String label,
+      String? value, {
+      Key? key,
+      bool timestamp = false,
+    }) {
+      final shown = value == null || value.isEmpty
+          ? emptyValuePlaceholder
+          : value;
+      return CompactField(
+        label: label,
+        child: timestamp
+            ? TimestampText.inherit(shown, key: key)
+            : Text(shown, key: key),
+      );
+    }
 
     final amount = document.paymentAmount;
     final sourceId = document.customerPaymentId;
@@ -67,6 +77,7 @@ class ReceiptPaymentSection extends ConsumerWidget {
               document.paymentDate == null
                   ? null
                   : fmt.display.date(document.paymentDate),
+              timestamp: true,
               key: const Key('fiscal_document_receipt_payment_date'),
             ),
             fact(

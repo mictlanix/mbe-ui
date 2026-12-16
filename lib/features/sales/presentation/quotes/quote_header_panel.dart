@@ -19,6 +19,7 @@ import 'package:mbe_ui/core/widgets/confirmable_text_field.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
 import 'package:mbe_ui/features/sales/presentation/quotes/quote_editor_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/quotes/quote_email_dialog.dart';
@@ -294,7 +295,7 @@ class _QuoteHeaderPanelState extends ConsumerState<QuoteHeaderPanel> {
         ),
         CompactField(
           label: l10n.salesQuoteDateLabel,
-          child: Text(fmt.display.dateTime(sale.date)),
+          child: TimestampText.inherit(fmt.display.dateTime(sale.date)),
         ),
         CompactField(
           label: l10n.salesQuoteExpiryLabel,

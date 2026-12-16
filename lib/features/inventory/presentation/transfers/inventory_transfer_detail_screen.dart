@@ -488,7 +488,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryTransferFactFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 transfer.serial == null
                     ? emptyValuePlaceholder
                     : '${transfer.serial}',

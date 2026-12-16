@@ -21,6 +21,7 @@ import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/payment_method_option_repository_impl.dart';
@@ -298,7 +299,9 @@ class _PaymentBody extends ConsumerWidget {
               FormGridChild(
                 _Labeled(
                   label: l10n.paymentsColumnDate,
-                  child: Text(fmt.display.dateTime(payment.date)),
+                  child: TimestampText.inherit(
+                    fmt.display.dateTime(payment.date),
+                  ),
                 ),
               ),
               FormGridChild(

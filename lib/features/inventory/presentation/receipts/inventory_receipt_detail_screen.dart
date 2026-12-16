@@ -451,7 +451,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryReceiptFactFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 receipt.serial == null
                     ? emptyValuePlaceholder
                     : '${receipt.serial}',

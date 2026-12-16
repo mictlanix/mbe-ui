@@ -329,6 +329,22 @@ deployment rather than hardcoded:
   assets, not layout/structure, to keep the design system consistent across
   customers.
 
+**Identifiers and dates in mono** (#453): record identifiers (numbers,
+folios, serials, RFCs, UUIDs, a draft's `#id`) and dates or date-times are
+set in the bundled `RobotoMono` face (`typeRoles.recordId`,
+`typeRoles.timestamp`) wherever they stand alone as a displayed value:
+
+- table cells (`DataTableColumn.id`, `DataTableColumn.timestamp`);
+- the value of a read-only detail field (`CompactField`) or fact, through
+  `RecordIdText.inherit` / `TimestampText.inherit`, which keep the field's
+  size and color and change only the face;
+- a document header's folio (`RecordIdText.inherit`).
+
+One that sits inside a sentence ("Solicitado por Ana el 2026-12-16") or
+shares a line with other text ("Ana · 2026-12-16") stays in that text's face:
+a line never switches face midway. Editable date inputs, amounts (the
+tabular `money` role) and product codes (spec 022 FR-028) are not covered.
+
 **Light/dark mode**: Generate both a light and dark `ColorScheme` from the
 same per-customer seed color (`ColorScheme.fromSeed(seedColor: ..., brightness: Brightness.light/.dark)`),
 and let the end user choose Light / Dark / System in app settings via

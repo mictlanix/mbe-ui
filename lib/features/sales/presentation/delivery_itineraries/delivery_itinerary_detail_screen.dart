@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/sales/domain/entities/delivery_itinerary.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/add_stop_dialog.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_itineraries/close_stop_dialog.dart';
@@ -308,7 +309,7 @@ class _HeaderBand extends ConsumerWidget {
         ),
         CompactField(
           label: l10n.itineraryColumnDate,
-          child: Text(fmt.display.date(trip.date)),
+          child: TimestampText.inherit(fmt.display.date(trip.date)),
         ),
         CompactField(
           label: l10n.itineraryColumnVehicle,
@@ -336,12 +337,12 @@ class _HeaderBand extends ConsumerWidget {
         if (trip.departedAt != null)
           CompactField(
             label: l10n.itineraryColumnDeparture,
-            child: Text(fmt.display.dateTime(trip.departedAt)),
+            child: TimestampText.inherit(fmt.display.dateTime(trip.departedAt)),
           ),
         if (trip.returnedAt != null)
           CompactField(
             label: l10n.itineraryColumnReturn,
-            child: Text(fmt.display.dateTime(trip.returnedAt)),
+            child: TimestampText.inherit(fmt.display.dateTime(trip.returnedAt)),
           ),
         if (trip.comment != null && trip.comment!.isNotEmpty)
           CompactField(

@@ -21,6 +21,7 @@ import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_document_status_chip.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
@@ -517,7 +518,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.purchaseOrderFactDelivery,
-              child: Text(
+              child: TimestampText.inherit(
                 fmt.display.date(order.estimatedReceiptDate),
                 key: const Key('purchase_order_delivery'),
               ),
