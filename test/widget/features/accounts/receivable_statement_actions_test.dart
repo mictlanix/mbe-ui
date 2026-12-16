@@ -68,7 +68,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: key('receivable_account_buckets'),
+        of: key('receivable_account_actions'),
         matching: key('receivable_statement_view'),
       ),
       findsOneWidget,
@@ -133,7 +133,7 @@ void main() {
     await pump(tester, surface: const Size(400, 900));
 
     expect(tester.takeException(), isNull);
-    expect(key('receivable_account_limits'), findsNothing);
+    expect(key('receivable_account_details'), findsNothing);
     expect(key('receivable_statement_view'), findsOneWidget);
     expect(key('receivable_statement_email'), findsOneWidget);
   });
