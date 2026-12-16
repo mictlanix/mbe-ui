@@ -216,7 +216,6 @@ class _Loaded extends ConsumerWidget {
               DataTableColumn(
                 label: l10n.supplierPaymentColPayment,
                 size: ColumnSize.S,
-                numeric: true,
                 cellBuilder: (context, a) =>
                     SupplierPaymentLink(paymentId: a.paymentId),
               ),

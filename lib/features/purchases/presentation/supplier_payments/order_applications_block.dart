@@ -120,7 +120,6 @@ class OrderApplicationsBlock extends ConsumerWidget {
             DataTableColumn(
               label: l10n.supplierPaymentColOrder,
               size: ColumnSize.S,
-              numeric: true,
               cellBuilder: (context, o) =>
                   PurchaseOrderLink(orderId: o.orderId),
             ),

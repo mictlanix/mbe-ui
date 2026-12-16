@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_screen.dart';
 
 /// A purchase order's number where another screen mentions it (spec 080
@@ -22,17 +23,11 @@ class PurchaseOrderLink extends ConsumerWidget {
         .watch(accessControlProvider)
         .can(SystemObject.purchasesOrders, AccessRight.read);
     if (!canOpen) return RecordIdText('$orderId');
-    return TextButton(
+    return RecordLink(
       key: Key('purchase_order_link_$orderId'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: '$orderId',
+      mono: true,
       onPressed: () => context.push('$purchaseOrdersPath/$orderId'),
-      // Inherits the button's link color; only the font becomes mono.
-      child: RecordIdText.inherit('$orderId'),
     );
   }
 }

@@ -54,6 +54,21 @@ void main() {
     );
   });
 
+  testWidgets('the Payment column sits at the leading edge (#461)', (
+    tester,
+  ) async {
+    await harness.pumpChild(
+      tester,
+      PayablePaymentsTable(payments: [domainSupplierPayment()]),
+      who: PayablesHarness.user(rights: reader),
+    );
+
+    expect(
+      tester.getTopLeft(find.text('#212')).dx,
+      closeTo(tester.getTopLeft(find.text('Pago')).dx, 0.5),
+    );
+  });
+
   testWidgets('no payment with credit says so, with no table', (tester) async {
     await harness.pumpChild(
       tester,

@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/domain/repositories/fiscal_document_repository.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -166,7 +167,7 @@ void main() {
       );
       expect(
         tester.widget(key('fiscal_document_receipt_source_payment')),
-        isA<TextButton>(),
+        isA<RecordLink>(),
       );
       await tester.tap(key('fiscal_document_receipt_source_payment'));
       await tester.pumpAndSettle();

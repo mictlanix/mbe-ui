@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/open_orders_table.dart'
@@ -172,21 +173,20 @@ class _NumberCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final number = RecordIdText.inherit(
-      '${order.id}',
-      key: Key('payable_order_${order.id}'),
-      overflow: TextOverflow.visible,
-    );
     final open = onOpen;
-    if (open == null) return number;
-    return TextButton(
+    if (open == null) {
+      return RecordIdText.inherit(
+        '${order.id}',
+        key: Key('payable_order_${order.id}'),
+        overflow: TextOverflow.visible,
+      );
+    }
+    return RecordLink(
       key: Key('payable_order_link_${order.id}'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      labelKey: Key('payable_order_${order.id}'),
+      label: '${order.id}',
+      mono: true,
       onPressed: () => open(order),
-      child: number,
     );
   }
 }

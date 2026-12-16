@@ -52,12 +52,8 @@ class ApplicablePaymentsTable extends ConsumerWidget {
         DataTableColumn<ApplicablePayment>(
           label: l10n.receivableColPayment,
           size: ColumnSize.S,
-          numeric: true,
-          cellBuilder: (context, p) => RecordIdText(
-            '#${p.id}',
-            key: Key('receivable_payment_${p.id}'),
-            textAlign: TextAlign.end,
-          ),
+          cellBuilder: (context, p) =>
+              RecordIdText('#${p.id}', key: Key('receivable_payment_${p.id}')),
         ),
         DataTableColumn.timestamp(
           label: l10n.receivableColDate,

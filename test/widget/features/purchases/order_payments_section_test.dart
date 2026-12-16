@@ -88,6 +88,24 @@ void main() {
     expect(key('po_payments_apply_credit'), findsOneWidget);
   });
 
+  testWidgets('the Payment column and its link sit at the leading edge '
+      '(#461)', (tester) async {
+    await pump(tester);
+
+    final header = find.descendant(
+      of: key('po_payments_table'),
+      matching: find.text('Pago'),
+    );
+    final number = find.descendant(
+      of: key('sp_link_501'),
+      matching: find.text('501'),
+    );
+    expect(
+      tester.getTopLeft(number).dx,
+      closeTo(tester.getTopLeft(header).dx, 0.5),
+    );
+  });
+
   testWidgets('total equals paid plus balance, to the cent (SC-002)', (
     tester,
   ) async {

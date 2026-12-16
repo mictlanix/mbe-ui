@@ -27,6 +27,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
@@ -1610,18 +1611,13 @@ class _RelationsSection extends StatelessWidget {
                         Text(invoiceRelationTypeLabel(l10n, r.type!)),
                       // The folio opens the related document (spec 073 C28);
                       // Back returns here.
-                      TextButton(
+                      RecordLink(
                         key: Key('fiscal_document_relation_link_${r.id}'),
-                        style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                        ),
+                        label: r.serial == null
+                            ? '#${r.documentId}'
+                            : '${r.series ?? ''}${r.serial}',
                         onPressed: () => context.push(
                           '$fiscalDocumentsPath/${r.documentId}',
-                        ),
-                        child: Text(
-                          r.serial == null
-                              ? '#${r.documentId}'
-                              : '${r.series ?? ''}${r.serial}',
                         ),
                       ),
                       if (r.stampUuid != null) RecordIdText(r.stampUuid!),

@@ -15,6 +15,7 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
@@ -341,16 +342,12 @@ class _PaymentBody extends ConsumerWidget {
                   child: payment.cashSessionId == null
                       ? const Text(emptyValuePlaceholder)
                       : canOpenSession
-                      ? TextButton(
+                      ? RecordLink(
                           key: const Key('payment_cash_session_link'),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            alignment: AlignmentDirectional.centerStart,
-                          ),
+                          label: '#${payment.cashSessionId}',
                           onPressed: () => context.push(
                             '/sales/cash-sessions/${payment.cashSessionId}',
                           ),
-                          child: Text('#${payment.cashSessionId}'),
                         )
                       : Text('#${payment.cashSessionId}'),
                 ),
@@ -652,18 +649,15 @@ class _OrderCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final target = ref.watch(orderLinkTargetProvider(saleId)).value;
     final label = '#$saleId';
-    final style = reversed
-        ? TextStyle(color: Theme.of(context).disabledColor)
-        : null;
-    if (target == null) return Text(label, style: style);
-    return TextButton(
+    final color = reversed ? Theme.of(context).disabledColor : null;
+    if (target == null) {
+      return Text(label, style: color == null ? null : TextStyle(color: color));
+    }
+    return RecordLink(
       key: Key('payment_order_link_$saleId'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: label,
+      color: color,
       onPressed: () => context.push(target),
-      child: Text(label, style: style),
     );
   }
 }

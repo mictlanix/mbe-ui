@@ -22,6 +22,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
@@ -615,16 +616,10 @@ class _OrderLink extends ConsumerWidget {
     final target = ref.watch(orderLinkTargetProvider(orderId)).value;
     final label = '#$orderId';
     if (target == null) return Text(label);
-    return TextButton(
+    return RecordLink(
       key: const Key('refund_order_link'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: label,
       onPressed: () => context.push(target),
-      child: Text(label),
     );
   }
 }
@@ -767,16 +762,11 @@ class _PayoutLine extends ConsumerWidget {
       RefundOutcomeUnknown() || null => Text(l10n.refundPayoutLineUnknown),
       RefundOutcomeCreditNote(:final customerPaymentId) =>
         access.can(SystemObject.customerPayments, AccessRight.read)
-            ? TextButton(
+            ? RecordLink(
                 key: const Key('refund_payout_link'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                label: l10n.refundPayoutLineCreditNote(customerPaymentId),
                 onPressed: () =>
                     context.push('/sales/payments/$customerPaymentId'),
-                child: Text(l10n.refundPayoutLineCreditNote(customerPaymentId)),
               )
             : Text(l10n.refundPayoutLineCreditNote(customerPaymentId)),
     };

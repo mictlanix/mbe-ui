@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_documents_list_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart';
@@ -92,23 +93,15 @@ class ReceiptPaymentSection extends ConsumerWidget {
               CompactField(
                 label: l10n.fiscalDocumentReceiptSourcePayment,
                 child: canOpenPayment
-                    ? TextButton(
+                    ? RecordLink(
                         key: const Key(
                           'fiscal_document_receipt_source_payment',
                         ),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          alignment: AlignmentDirectional.centerStart,
+                        label: l10n.fiscalDocumentReceiptSourcePaymentValue(
+                          sourceId,
                         ),
                         onPressed: () =>
                             context.push('$paymentsPath/$sourceId'),
-                        child: Text(
-                          l10n.fiscalDocumentReceiptSourcePaymentValue(
-                            sourceId,
-                          ),
-                        ),
                       )
                     : Text(
                         l10n.fiscalDocumentReceiptSourcePaymentValue(sourceId),
@@ -168,16 +161,10 @@ class PaidInvoicesSection extends ConsumerWidget {
     final paidInvoices = document.paidInvoices;
 
     String money(Object v) => fmt.display.currency(v.toString());
-    Widget link(PaidInvoice p) => TextButton(
+    Widget link(PaidInvoice p) => RecordLink(
       key: Key('fiscal_document_paid_invoice_link_${p.relationId}'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: p.folioLabel,
       onPressed: () => context.push('$fiscalDocumentsPath/${p.invoiceId}'),
-      child: Text(p.folioLabel),
     );
 
     final Widget table;
