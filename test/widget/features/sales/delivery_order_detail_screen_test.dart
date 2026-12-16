@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
@@ -418,7 +419,7 @@ void main() {
 
       expect(find.text(l10n.deliveryOrderTitleDraft), findsOneWidget);
       expect(
-        tester.widget<Text>(key('delivery_order_serial')).data,
+        tester.widget<RecordIdText>(key('delivery_order_serial')).text,
         l10n.deliveryOrderDraftFolio,
       );
     });

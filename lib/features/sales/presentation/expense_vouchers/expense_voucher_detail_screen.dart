@@ -20,6 +20,7 @@ import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/expense_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/expense_voucher.dart';
 import 'package:mbe_ui/features/sales/presentation/expense_vouchers/expense_line_dialog.dart';
@@ -471,7 +472,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.expenseVoucherFactDate,
-              child: Text(
+              child: TimestampText.inherit(
                 fmt.display.dateTime(voucher.date),
                 key: const Key('expense_voucher_date'),
               ),

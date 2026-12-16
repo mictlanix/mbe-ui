@@ -403,7 +403,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryIssueFactFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 issue.serial == null
                     ? emptyValuePlaceholder
                     : '${issue.serial}',

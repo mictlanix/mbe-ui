@@ -1,7 +1,13 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.22.0
+Version change: 1.0.0 → 1.23.0
 Modified principles:
+  - V — identifiers and dates in mono [1.23.0, MINOR]. An identifier or a
+    date that stands alone as a displayed value (table cell, field or fact
+    value, header folio) is set in the mono face; one inside a sentence or
+    a mixed line stays body text (mbe-ui#453, split from #298: spec 077
+    FR-019 covered list columns and folio headers only). DESIGN.md §4.1
+    amended first. Templates restate none of this; no change.
   - VI — identifiers align like text [1.22.0, MINOR]. A column of record
     identifiers (number, folio, serial, draft `#id`) is leading-aligned;
     right alignment is for figures compared or summed (mbe-ui#469, found
@@ -540,6 +546,16 @@ Cupertino-specific branches.
   carries no currency symbol and MUST round-trip to the stored value), and
   MUST render one placeholder for absent/unparseable input everywhere,
   never a screen-specific improvisation.
+- **Identifiers and dates in mono.** A record identifier (a number, folio,
+  serial, RFC, UUID, a draft's `#id`) or a date or date-time that stands
+  alone as a displayed value MUST be set in the mono face: a table cell, a
+  detail field's or fact's value, a document header's folio. The shared
+  widgets carry it (`RecordIdText`, `TimestampText`, the table's `id` and
+  `timestamp` columns); a value inside a field takes the field's size and
+  only changes face (`.inherit`). One inside a sentence or sharing a line
+  with other text ("Rechazado por Ana · 2026-12-16") stays in that text's
+  face, so no line switches face midway. Editable inputs, amounts and
+  product codes are not covered (spec 022 FR-028).
 - Deployment configuration and personal preference are two distinct levels
   and MUST NOT be conflated:
   - **App settings** (formatting options, default locale, endpoints, brand
@@ -960,4 +976,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.22.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-15
+**Version**: 1.23.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-16

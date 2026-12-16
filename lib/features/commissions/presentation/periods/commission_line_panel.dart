@@ -5,6 +5,7 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/record_sheet.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 import 'package:mbe_ui/features/commissions/presentation/shared/commission_employee_name.dart';
@@ -61,8 +62,17 @@ class CommissionLinePanel extends ConsumerWidget {
         ],
       ),
     );
-    FormGridChild text(String id, String name, String value) =>
-        field(name, Text(value, key: Key('commission_line_$id')));
+    FormGridChild text(
+      String id,
+      String name,
+      String value, {
+      bool timestamp = false,
+    }) => field(
+      name,
+      timestamp
+          ? TimestampText.inherit(value, key: Key('commission_line_$id'))
+          : Text(value, key: Key('commission_line_$id')),
+    );
 
     return Padding(
       key: Key('commission_line_panel_${line.salesOrderDetailId}'),
@@ -88,11 +98,13 @@ class CommissionLinePanel extends ConsumerWidget {
             'order_date',
             l10n.commissionLineFieldOrderDate,
             fmt.display.date(line.orderDate),
+            timestamp: true,
           ),
           text(
             'paid_date',
             l10n.commissionLineFieldPaidDate,
             fmt.display.date(line.paidDate),
+            timestamp: true,
           ),
           text('customer', l10n.commissionLineFieldCustomer, line.customerName),
           text('product', l10n.commissionLineFieldProduct, line.productName),

@@ -5,7 +5,9 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/destination.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_order_approval/approval_target.dart';
@@ -268,7 +270,7 @@ class _ApproveFacts extends ConsumerWidget {
         ),
         _Fact(
           label: l10n.deliveryOrderColumnScheduled,
-          value: Text(fmt.display.date(target.date)),
+          value: TimestampText.inherit(fmt.display.date(target.date)),
         ),
       ],
     );
@@ -306,7 +308,7 @@ class _FolioFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Fact(
     label: AppLocalizations.of(context)!.deliveryOrderColumnSerial,
-    value: Text(target.folio),
+    value: RecordIdText.inherit(target.folio),
   );
 }
 

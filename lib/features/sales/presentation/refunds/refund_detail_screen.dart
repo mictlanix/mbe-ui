@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -356,7 +357,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
             facts: [
               CompactField(
                 label: l10n.refundFieldNumber,
-                child: Text(
+                child: RecordIdText.inherit(
                   refund.serial == null
                       ? l10n.refundDraftNumber
                       : '${refund.serial}',
@@ -364,7 +365,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
               ),
               CompactField(
                 label: l10n.refundFieldDate,
-                child: Text(
+                child: TimestampText.inherit(
                   refund.date == null
                       ? l10n.refundNoValue
                       : fmt.display.dateTime(refund.date),

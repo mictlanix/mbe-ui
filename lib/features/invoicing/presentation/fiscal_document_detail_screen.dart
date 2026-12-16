@@ -34,6 +34,7 @@ import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/status_chip.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -919,14 +920,29 @@ class _HeaderFacts extends ConsumerWidget {
     final facilityId = document.facilityId;
     final currency = Currency.fromValue(document.currencyCode);
 
-    CompactField fact(String label, String? value, {Key? key}) => CompactField(
-      key: key,
-      label: label,
-      child: Text(
-        value == null || value.isEmpty ? emptyValuePlaceholder : value,
-        key: key == null ? null : Key('${(key as ValueKey).value}_value'),
-      ),
-    );
+    CompactField fact(
+      String label,
+      String? value, {
+      Key? key,
+      bool timestamp = false,
+      bool id = false,
+    }) {
+      final shown = value == null || value.isEmpty
+          ? emptyValuePlaceholder
+          : value;
+      final valueKey = key == null
+          ? null
+          : Key('${(key as ValueKey).value}_value');
+      return CompactField(
+        key: key,
+        label: label,
+        child: timestamp
+            ? TimestampText.inherit(shown, key: valueKey)
+            : id
+            ? RecordIdText.inherit(shown, key: valueKey)
+            : Text(shown, key: valueKey),
+      );
+    }
 
     // Only the RFC is an identifier (mono); the legal name stays body text.
     Widget party(String rfc, String? name) => Text.rich(
@@ -965,7 +981,7 @@ class _HeaderFacts extends ConsumerWidget {
           facts: [
             CompactField(
               label: l10n.fiscalDocumentFactSeriesFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 s.folioLabel ?? l10n.fiscalDocumentDraftFolio,
                 key: const Key('fiscal_document_folio'),
               ),
@@ -1087,12 +1103,14 @@ class _HeaderFacts extends ConsumerWidget {
               fact(
                 l10n.fiscalDocumentFactUuid,
                 s.stampUuid,
+                id: true,
                 key: const ValueKey('fiscal_document_uuid'),
               ),
             if (document.stamped != null)
               fact(
                 l10n.fiscalDocumentFactStamped,
                 fmt.display.dateTime(document.stamped),
+                timestamp: true,
                 key: const ValueKey('fiscal_document_stamped'),
               ),
             // A legacy stamp may lack either; the placeholder says so.
@@ -1100,11 +1118,13 @@ class _HeaderFacts extends ConsumerWidget {
               fact(
                 l10n.fiscalDocumentFactSatCertificate,
                 stamp.satCertificate,
+                id: true,
                 key: const ValueKey('fiscal_document_sat_certificate'),
               ),
               fact(
                 l10n.fiscalDocumentFactProviderRfc,
                 stamp.providerRfc,
+                id: true,
                 key: const ValueKey('fiscal_document_provider_rfc'),
               ),
             ],
@@ -1112,6 +1132,7 @@ class _HeaderFacts extends ConsumerWidget {
               fact(
                 l10n.fiscalDocumentFactSubstitution,
                 document.cancellationSubstitution,
+                id: true,
                 key: const ValueKey('fiscal_document_substitution'),
               ),
           ],

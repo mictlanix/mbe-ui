@@ -423,7 +423,7 @@ class _HeaderFacts extends ConsumerWidget {
             ),
             CompactField(
               label: l10n.inventoryCountColFolio,
-              child: RecordIdText(
+              child: RecordIdText.inherit(
                 count.serial == null
                     ? emptyValuePlaceholder
                     : '${count.serial}',

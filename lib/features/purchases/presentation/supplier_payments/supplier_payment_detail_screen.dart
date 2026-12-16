@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -21,6 +22,7 @@ import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
 import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_link.dart';
@@ -345,10 +347,14 @@ class _HeaderFacts extends ConsumerWidget {
     final head = payment.head;
     final supplier = head.supplierName;
 
-    Widget text(String? value, String key) => Text(
-      value == null || value.isEmpty ? emptyValuePlaceholder : value,
-      key: Key(key),
-    );
+    Widget text(String? value, String key, {bool id = false}) {
+      final shown = value == null || value.isEmpty
+          ? emptyValuePlaceholder
+          : value;
+      return id
+          ? RecordIdText.inherit(shown, key: Key(key))
+          : Text(shown, key: Key(key));
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -417,7 +423,7 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.supplierPaymentFactDate,
-                child: Text(
+                child: TimestampText.inherit(
                   fmt.display.dateTime(head.date),
                   key: const Key('supplier_payment_date'),
                 ),
@@ -437,7 +443,11 @@ class _HeaderFacts extends ConsumerWidget {
             FormGridChild(
               CompactField(
                 label: l10n.supplierPaymentFactSerial,
-                child: text(head.serial?.toString(), 'supplier_payment_serial'),
+                child: text(
+                  head.serial?.toString(),
+                  'supplier_payment_serial',
+                  id: true,
+                ),
               ),
             ),
             FormGridChild(

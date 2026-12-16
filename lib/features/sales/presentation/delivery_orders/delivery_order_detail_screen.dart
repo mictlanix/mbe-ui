@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -24,6 +25,7 @@ import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/sales/domain/entities/delivery_order.dart';
 import 'package:mbe_ui/features/sales/domain/entities/destination.dart';
 import 'package:mbe_ui/features/sales/presentation/delivery_order_approval/approval_dialogs.dart';
@@ -618,7 +620,7 @@ class _HeaderFacts extends ConsumerWidget {
       facts: [
         CompactField(
           label: l10n.deliveryOrderColumnSerial,
-          child: Text(
+          child: RecordIdText.inherit(
             order.serial == null
                 ? l10n.deliveryOrderDraftFolio
                 : '${order.serial}',
@@ -649,7 +651,7 @@ class _HeaderFacts extends ConsumerWidget {
         ),
         CompactField(
           label: l10n.deliveryOrderColumnScheduled,
-          child: Text(fmt.display.date(order.date)),
+          child: TimestampText.inherit(fmt.display.date(order.date)),
         ),
         CompactField(
           label: l10n.deliveryOrderFactPriority,
@@ -1080,7 +1082,9 @@ class _ProofSection extends ConsumerWidget {
                   ),
                   CompactField(
                     label: l10n.deliveryOrderProofCapturedAt,
-                    child: Text(fmt.display.dateTime(proof.capturedAt)),
+                    child: TimestampText.inherit(
+                      fmt.display.dateTime(proof.capturedAt),
+                    ),
                   ),
                   CompactField(
                     label: l10n.deliveryOrderProofCapturedBy,
@@ -1165,7 +1169,7 @@ class _HistorySection extends ConsumerWidget {
         : deliveryOrderStatusLabel(l10n, status);
 
     Widget row(DeliveryOrderEvent event) {
-      final when = Text(fmt.display.dateTime(event.at));
+      final when = TimestampText.inherit(fmt.display.dateTime(event.at));
       final transition = Text(
         '${label(event.from)} → ${label(event.to)}',
         key: Key('delivery_order_event_transition_${event.id}'),

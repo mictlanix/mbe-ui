@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
 
 import '../../../unit/features/purchases/supplier_payment_fixtures.dart';
 import 'supplier_payments_harness.dart';
@@ -43,7 +44,10 @@ void main() {
     expect(find.text('Transferencia electrónica de fondos'), findsOneWidget);
     expect(find.text('SPEI-889'), findsOneWidget);
     expect(find.text('Sucursal 2'), findsOneWidget);
-    expect(tester.widget<Text>(key('supplier_payment_serial')).data, '17');
+    expect(
+      tester.widget<RecordIdText>(key('supplier_payment_serial')).text,
+      '17',
+    );
     expect(key('supplier_payment_application_amount_9001'), findsOneWidget);
     expect(find.text('Revertida'), findsNothing);
     expect(key('supplier_payment_legacy_banner'), findsNothing);
@@ -109,7 +113,10 @@ void main() {
     await h.pump(tester, location: '/purchases/supplier-payments/12');
 
     expect(key('supplier_payment_legacy_banner'), findsOneWidget);
-    expect(tester.widget<Text>(key('supplier_payment_serial')).data, '—');
+    expect(
+      tester.widget<RecordIdText>(key('supplier_payment_serial')).text,
+      '—',
+    );
     expect(find.text('Sucursal 2'), findsNothing);
     expect(key('supplier_payment_applications_empty'), findsOneWidget);
   });

@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/record_sheet.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/customer_payment.dart';
 import 'package:mbe_ui/features/sales/domain/payment_type.dart';
@@ -81,7 +82,7 @@ class VerificationPaymentPanel extends ConsumerWidget {
               FormGridChild(
                 labeled(
                   l10n.paymentsColumnDate,
-                  Text(fmt.display.dateTime(payment.date)),
+                  TimestampText.inherit(fmt.display.dateTime(payment.date)),
                 ),
               ),
               FormGridChild(
