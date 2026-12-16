@@ -1,6 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_provider.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_controller.dart';
 import 'package:mbe_ui/features/sales/data/customer_payment_repository_impl.dart';
 import 'package:mbe_ui/features/sales/presentation/orders/order_editor_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/payment/order_payments_controller.dart';
@@ -86,6 +88,11 @@ class PaymentEditor extends _$PaymentEditor {
     ref.invalidate(paymentsListControllerProvider);
     ref.invalidate(orderPaymentsControllerProvider(saleId));
     ref.invalidate(orderEditorControllerProvider(saleId));
+    // The customer's account may sit under the payment (#474). Every
+    // customer's: the payment's customer isn't known here, and only the
+    // accounts that are on screen read again.
+    ref.invalidate(receivableAccountProvider);
+    ref.invalidate(receivablesSummaryControllerProvider);
     return refusal;
   }
 }

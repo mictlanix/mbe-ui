@@ -3,6 +3,8 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/accounts/presentation/payables/payable_account_provider.dart';
+import 'package:mbe_ui/features/accounts/presentation/payables/payables_summary_controller.dart';
 import 'package:mbe_ui/features/purchases/data/supplier_payment_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
 import 'package:mbe_ui/features/purchases/domain/repositories/supplier_payment_repository.dart';
@@ -134,6 +136,9 @@ class SupplierPaymentActions extends _$SupplierPaymentActions {
     if (ref.exists(detail)) ref.read(detail.notifier).put(payment);
     ref.invalidate(supplierPaymentsListControllerProvider);
     ref.invalidate(supplierBalanceProvider(payment.head.supplierId));
+    // The supplier's account may sit under the payment (#474).
+    ref.invalidate(payableAccountProvider(payment.head.supplierId));
+    ref.invalidate(payablesSummaryControllerProvider);
     final touched = {
       ...orders,
       for (final a in payment.applications) a.orderId,
@@ -156,9 +161,12 @@ class SupplierPaymentActions extends _$SupplierPaymentActions {
     }
     if (supplierId != null) {
       ref.invalidate(supplierBalanceProvider(supplierId));
+      ref.invalidate(payableAccountProvider(supplierId));
     } else {
       ref.invalidate(supplierBalanceProvider);
+      ref.invalidate(payableAccountProvider);
     }
+    ref.invalidate(payablesSummaryControllerProvider);
     ref.invalidate(purchaseOrderPaymentsProvider);
     ref.invalidate(supplierPaymentsListControllerProvider);
   }
