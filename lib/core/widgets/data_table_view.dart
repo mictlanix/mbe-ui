@@ -18,7 +18,8 @@ class DataTableColumn<T> {
     this.size = ColumnSize.M,
     this.fixedWidth,
     this.header,
-  }) : _fitText = null;
+  }) : _fitText = null,
+       _fitStyle = null;
 
   /// A column sized to its content: [DataTableView] measures [fitText] of
   /// each shown row, and the label, so every value reads whole (#368).
@@ -26,12 +27,34 @@ class DataTableColumn<T> {
     required this.label,
     required this.cellBuilder,
     required String Function(T item) fitText,
+    TextStyle? Function(ThemeData theme)? fitStyle,
     this.comparator,
     this.numeric = false,
     this.size = ColumnSize.M,
   }) : fixedWidth = null,
        header = null,
-       _fitText = fitText;
+       _fitText = fitText,
+       _fitStyle = fitStyle;
+
+  /// A column as wide as its widest shown value (and its label), for content
+  /// that must never be cut and whose width depends on the data, such as an
+  /// amount (#460). [fitText] is the text [cellBuilder] shows, measured in
+  /// the table's cell font; [size] then doesn't apply.
+  factory DataTableColumn.fitted({
+    required String label,
+    required Widget Function(BuildContext context, T item) cellBuilder,
+    required String Function(T item) fitText,
+    Comparator<T>? comparator,
+    bool numeric = false,
+  }) => DataTableColumn<T>._fitted(
+    label: label,
+    cellBuilder: cellBuilder,
+    fitText: fitText,
+    fitStyle: (theme) =>
+        theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium,
+    comparator: comparator,
+    numeric: numeric,
+  );
 
   /// Convenience for a plain-text cell: wraps [text] in an ellipsis-on-
   /// overflow [Text] with a hover-tooltip fallback showing the full value
@@ -161,6 +184,10 @@ class DataTableColumn<T> {
 
   /// The text a content-sized column is measured by (#368), or `null`.
   final String Function(T item)? _fitText;
+
+  /// The style [_fitText] is measured in; `null` means the mono `timestamp`
+  /// role of [DataTableColumn.timestamp].
+  final TextStyle? Function(ThemeData theme)? _fitStyle;
 }
 
 /// The [DataTableColumn.fixedWidth] of a status column whose chips can read
@@ -382,13 +409,11 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     final theme = Theme.of(context);
     final heading =
         theme.dataTableTheme.headingTextStyle ?? theme.textTheme.titleSmall;
+    final cellStyle =
+        column._fitStyle?.call(theme) ?? theme.typeRoles.timestamp;
     var widest = _textWidth(context, column.label, heading);
     for (final item in widget.rows) {
-      final width = _textWidth(
-        context,
-        fitText(item),
-        theme.typeRoles.timestamp,
-      );
+      final width = _textWidth(context, fitText(item), cellStyle);
       if (width > widest) widest = width;
     }
     return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;

@@ -108,15 +108,16 @@ class _SummaryTable extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
 
-    // Never truncated: every amount.
+    // Never truncated: every amount. Each column is as wide as its widest
+    // amount on the page, so a seven-digit balance reads whole (#460).
     DataTableColumn<PartyAccountSummary> money(
       String label,
       String keyName,
       String Function(PartyAccountSummary) amount,
-    ) => DataTableColumn<PartyAccountSummary>(
+    ) => DataTableColumn<PartyAccountSummary>.fitted(
       label: label,
-      size: ColumnSize.M,
       numeric: true,
+      fitText: (s) => fmt.display.currency(amount(s)),
       cellBuilder: (context, s) => Text(
         fmt.display.currency(amount(s)),
         key: Key('payables_${keyName}_${s.partyId}'),
