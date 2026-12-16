@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/accounts/presentation/payables/payable_account_provider.dart';
+import 'package:mbe_ui/features/accounts/presentation/payables/payables_summary_controller.dart';
 import 'package:mbe_ui/features/purchases/data/supplier_payment_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/supplier_payment.dart';
 import 'package:mbe_ui/features/purchases/domain/repositories/supplier_payment_repository.dart';
@@ -28,6 +34,16 @@ var _balanceBuilds = 0;
 var _order1Builds = 0;
 var _order2Builds = 0;
 var _sessionBuilds = 0;
+var _accountBuilds = 0;
+var _summaryBuilds = 0;
+
+class _CountingSummary extends PayablesSummaryController {
+  @override
+  Future<PayablesView> build(AccountsFilter filter) {
+    _summaryBuilds++;
+    return Completer<PayablesView>().future;
+  }
+}
 
 class _CountingList extends SupplierPaymentsListController {
   @override
@@ -90,6 +106,13 @@ void main() {
           const SupplierPaymentsFilter(),
         ).overrideWith(_CountingList.new),
         currentSessionControllerProvider.overrideWith(_CountingSession.new),
+        payableAccountProvider(12).overrideWith((ref) {
+          _accountBuilds++;
+          return Completer<PartyAccount>().future;
+        }),
+        payablesSummaryControllerProvider(
+          const AccountsFilter(),
+        ).overrideWith(_CountingSummary.new),
       ],
     );
     addTearDown(container.dispose);
@@ -103,6 +126,12 @@ void main() {
     container.listen(purchaseOrderPaymentsProvider(11080), (_, _) {});
     container.listen(purchaseOrderPaymentsProvider(11081), (_, _) {});
     container.listen(currentSessionControllerProvider, (_, _) {});
+    // The supplier's account and the summary, open under the payment (#474).
+    container.listen(payableAccountProvider(12), (_, _) {});
+    container.listen(
+      payablesSummaryControllerProvider(const AccountsFilter()),
+      (_, _) {},
+    );
     await container.read(detail.future);
     await container.read(supplierBalanceProvider(12).future);
     await container.read(purchaseOrderPaymentsProvider(11080).future);
@@ -114,7 +143,7 @@ void main() {
       ).future,
     );
     _listBuilds = _balanceBuilds = _order1Builds = _order2Builds = 0;
-    _sessionBuilds = 0;
+    _sessionBuilds = _accountBuilds = _summaryBuilds = 0;
     clearInteractions(repository);
   });
 
@@ -139,6 +168,8 @@ void main() {
     expect(_order1Builds, 1);
     expect(_order2Builds, 1, reason: 'the response names order 11081 too');
     expect(_sessionBuilds, 0, reason: 'not a cash payment');
+    expect(_accountBuilds, 1, reason: "the supplier's account (#474)");
+    expect(_summaryBuilds, 1, reason: 'the payables summary (#474)');
   });
 
   test('create answers the new payment and refreshes the same views', () async {
@@ -204,6 +235,8 @@ void main() {
     expect(container.read(detail).value, reversed);
     await container.pump();
     expect(_order1Builds, 1, reason: 'the reverse refreshed its order');
+    expect(_accountBuilds, 1, reason: "the supplier's account (#474)");
+    expect(_summaryBuilds, 1, reason: 'the payables summary (#474)');
 
     final cancelled = cancelledPayment();
     when(
@@ -214,6 +247,8 @@ void main() {
     expect(container.read(detail).value, cancelled);
     await container.pump();
     expect(_order1Builds, 2, reason: 'the cancel refreshed it again');
+    expect(_accountBuilds, 2);
+    expect(_summaryBuilds, 2);
   });
 
   test(
@@ -229,6 +264,8 @@ void main() {
       verifyNever(() => repository.get(501));
       expect(_listBuilds, 0);
       expect(_balanceBuilds, 0);
+      expect(_accountBuilds, 0);
+      expect(_summaryBuilds, 0);
     },
   );
 
@@ -240,6 +277,7 @@ void main() {
       api.ErrorCode.supplierPaymentPeriodAmountsExceedCredit,
     ]) {
       _listBuilds = _balanceBuilds = _order1Builds = 0;
+      _accountBuilds = _summaryBuilds = 0;
       clearInteractions(repository);
       when(() => repository.apply(501, applied)).thenThrow(_refusal(code));
 
@@ -251,6 +289,8 @@ void main() {
       expect(_balanceBuilds, 1, reason: '$code');
       expect(_order1Builds, 1, reason: '$code');
       expect(_listBuilds, 1, reason: '$code');
+      expect(_accountBuilds, 1, reason: '$code');
+      expect(_summaryBuilds, 1, reason: '$code');
     }
   });
 
