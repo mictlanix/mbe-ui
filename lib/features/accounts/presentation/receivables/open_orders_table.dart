@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/order_salesperson_name.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
@@ -187,18 +188,11 @@ class _FolioCell extends ConsumerWidget {
         softWrap: false,
       );
     }
-    return TextButton(
+    return RecordLink(
       key: Key('receivable_order_link_${order.id}'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      labelKey: Key('receivable_order_${order.id}'),
+      label: order.folio,
       onPressed: () => context.push(target),
-      child: Text(
-        order.folio,
-        key: Key('receivable_order_${order.id}'),
-        softWrap: false,
-      ),
     );
   }
 }

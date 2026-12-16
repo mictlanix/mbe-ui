@@ -17,6 +17,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
@@ -820,16 +821,10 @@ class _Links extends StatelessWidget {
         for (final link in links)
           link.target == null
               ? Text(link.label, key: link.key)
-              : TextButton(
+              : RecordLink(
                   key: link.key,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    alignment: AlignmentDirectional.centerStart,
-                  ),
+                  label: link.label,
                   onPressed: () => context.push(link.target!),
-                  child: Text(link.label),
                 ),
       ],
     );

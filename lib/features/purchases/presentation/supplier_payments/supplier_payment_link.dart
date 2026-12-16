@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
 
 /// A supplier payment's number where another screen mentions it (spec 082
@@ -23,17 +24,11 @@ class SupplierPaymentLink extends ConsumerWidget {
         .watch(accessControlProvider)
         .can(SystemObject.supplierPayment, AccessRight.read);
     if (!canOpen) return RecordIdText('$paymentId');
-    return TextButton(
+    return RecordLink(
       key: Key('sp_link_$paymentId'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: '$paymentId',
+      mono: true,
       onPressed: () => context.push(supplierPaymentPath(paymentId)),
-      // Inherits the button's link color; only the font becomes mono.
-      child: RecordIdText.inherit('$paymentId'),
     );
   }
 }

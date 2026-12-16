@@ -166,6 +166,22 @@ void main() {
     expect(router.state.uri.path, '/purchases/orders/11080');
   });
 
+  testWidgets('the Order column and its link sit at the leading edge '
+      '(#461)', (tester) async {
+    h.stubPayment(payment());
+
+    await h.pump(tester, location: _location);
+
+    final number = find.descendant(
+      of: key('purchase_order_link_11080'),
+      matching: find.text('11080'),
+    );
+    expect(
+      tester.getTopLeft(number).dx,
+      closeTo(tester.getTopLeft(find.text('Orden')).dx, 0.5),
+    );
+  });
+
   testWidgets('without Read on orders the order is plain text', (tester) async {
     h.stubPayment(payment());
 

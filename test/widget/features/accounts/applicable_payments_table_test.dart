@@ -51,6 +51,21 @@ void main() {
     );
   });
 
+  testWidgets('the Payment column sits at the leading edge (#461)', (
+    tester,
+  ) async {
+    await harness.pumpChild(
+      tester,
+      ApplicablePaymentsTable(payments: [domainPayment()]),
+      who: ReceivablesHarness.user(rights: reader),
+    );
+
+    expect(
+      tester.getTopLeft(find.text('#4410')).dx,
+      closeTo(tester.getTopLeft(find.text('Pago')).dx, 0.5),
+    );
+  });
+
   testWidgets('an unknown method shows its raw code, a missing one "—"', (
     tester,
   ) async {

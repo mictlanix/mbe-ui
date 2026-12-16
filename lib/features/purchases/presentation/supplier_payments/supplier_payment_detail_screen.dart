@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
@@ -487,16 +488,10 @@ class _CashSessionFact extends StatelessWidget {
     if (!can.canOpenSession) {
       return Text(label, key: const Key('supplier_payment_cash_session'));
     }
-    return TextButton(
+    return RecordLink(
       key: const Key('supplier_payment_cash_session'),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: AlignmentDirectional.centerStart,
-      ),
+      label: label,
       onPressed: () => context.push('/sales/cash-sessions/$sessionId'),
-      child: Text(label),
     );
   }
 }
@@ -567,7 +562,6 @@ class _ApplicationsSection extends ConsumerWidget {
               DataTableColumn(
                 label: l10n.supplierPaymentColOrder,
                 size: ColumnSize.S,
-                numeric: true,
                 cellBuilder: (context, a) =>
                     PurchaseOrderLink(orderId: a.orderId),
               ),
