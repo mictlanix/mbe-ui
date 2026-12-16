@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/branding/brand_config_provider.dart';
 import 'package:mbe_ui/core/design/design_theme.dart';
 import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/notifications/app_messenger.dart';
 import 'package:mbe_ui/core/settings/user_display_preferences_controller.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -25,10 +26,12 @@ class App extends ConsumerWidget {
     final locale = ref.watch(resolvedLocaleProvider);
     final brand = ref.watch(brandConfigProvider);
     final appTheme = ref.watch(appThemeProvider);
+    final messengerKey = ref.watch(appMessengerKeyProvider);
 
     return MaterialApp.router(
       title: brand.displayName,
       routerConfig: router,
+      scaffoldMessengerKey: messengerKey,
       theme: appTheme.light,
       darkTheme: appTheme.dark,
       themeMode: preferences.themeMode,
