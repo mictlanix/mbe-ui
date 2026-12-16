@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/applied_filter_field.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
@@ -71,8 +72,8 @@ class PayablesFiltersButton extends StatelessWidget {
 /// no agent and no facility facet: payables are company-wide.
 ///
 /// A supplier already in the address still filters when its control is
-/// hidden. [onChanged] returns the whole new filter; the caller resets the
-/// page.
+/// hidden; it then shows read-only, as "Proveedor #id", with a ✕ (#462).
+/// [onChanged] returns the whole new filter; the caller resets the page.
 class PayablesFiltersPanel extends ConsumerWidget {
   const PayablesFiltersPanel({
     super.key,
@@ -156,6 +157,16 @@ class PayablesFiltersPanel extends ConsumerWidget {
                             .watch(supplierDisplayNameProvider(filter.partyId!))
                             .value ??
                         entityRef(l10n, EntityKind.supplier, filter.partyId!),
+            ),
+          )
+        else if (filter.partyId != null)
+          WideFilterField(
+            child: AppliedFilterField(
+              key: const Key('payables_filter_supplier_applied'),
+              label: l10n.payablesFilterSupplier,
+              value: entityRef(l10n, EntityKind.supplier, filter.partyId!),
+              removeTooltip: l10n.removeFilterTooltip,
+              onRemove: () => onChanged(filter.copyWith(partyId: null)),
             ),
           ),
       ],
