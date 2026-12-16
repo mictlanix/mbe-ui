@@ -128,7 +128,7 @@ void main() {
       await pump(tester, surface: const Size(400, 900));
 
       expect(tester.takeException(), isNull);
-      expect(key('receivable_account_limits'), findsNothing);
+      expect(key('receivable_account_details'), findsNothing);
       expect(key('payable_statement_view'), findsOneWidget);
       expect(key('payable_statement_email'), findsOneWidget);
     });

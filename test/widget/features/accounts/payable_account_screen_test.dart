@@ -86,6 +86,8 @@ void main() {
 
       router.pop();
       await tester.pumpAndSettle();
+      // The header's two rows of tiles (#476) put the payments below the fold.
+      await tester.ensureVisible(find.text('#212'));
       await tester.tap(find.text('#212'));
       await tester.pumpAndSettle();
       expect(currentRouteUri(router).path, '/purchases/supplier-payments/212');

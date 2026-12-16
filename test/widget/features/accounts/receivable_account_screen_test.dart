@@ -112,6 +112,8 @@ void main() {
   ) async {
     final router = await pumpAdmin(tester);
 
+    // The header's two rows of tiles (#476) put the payments below the fold.
+    await tester.ensureVisible(find.text('#4410'));
     await tester.tap(find.text('#4410'));
     await tester.pumpAndSettle();
 
@@ -204,7 +206,7 @@ void main() {
     await pumpAdmin(tester, surface: const Size(400, 900));
 
     expect(tester.takeException(), isNull);
-    expect(key('receivable_account_limits'), findsNothing);
+    expect(key('receivable_account_details'), findsNothing);
     expect(find.text('Más detalles'), findsOneWidget);
     expect(key('receivable_orders_table'), findsOneWidget);
   });

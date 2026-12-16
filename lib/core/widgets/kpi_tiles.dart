@@ -16,6 +16,8 @@ class KpiTile {
     required this.value,
     required this.label,
     this.key,
+    this.alert,
+    this.tooltip,
   });
 
   final IconData icon;
@@ -24,6 +26,14 @@ class KpiTile {
 
   /// Keys the tile's figure, for tests.
   final Key? key;
+
+  /// Marks the figure as needing attention, such as credit used past the
+  /// limit: the icon and the figure take the error tone, and [alert] is the
+  /// icon's spoken label.
+  final String? alert;
+
+  /// Shown when the figure is hovered or long-pressed.
+  final String? tooltip;
 }
 
 /// Tiles that share one card in a [KpiTileRow], shown one at a time: a
@@ -65,6 +75,7 @@ class KpiTileRow extends StatelessWidget {
     this.group,
     this.tileWidth,
     this.fillRow = false,
+    this.groupSpan = 1,
   });
 
   final List<KpiTile> tiles;
@@ -78,6 +89,10 @@ class KpiTileRow extends StatelessWidget {
 
   /// Stretch the cards to the row's full width when they all fit on it.
   final bool fillRow;
+
+  /// How many columns [group]'s card takes, gap included, so a row with one
+  /// card fewer still lines up with a full row above it (#476).
+  final int groupSpan;
 
   static const _minTileWidth = 220.0;
 
@@ -120,44 +135,49 @@ class KpiTileRow extends StatelessWidget {
           ...?group?.tiles.map((t) => t.value),
         ]);
     final cards = tiles.length + (group == null ? 0 : 1);
+    final span = group == null ? 0 : groupSpan;
+    final slots = tiles.length + span;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = ((constraints.maxWidth + spacing) / (width + spacing))
-            .floor()
-            .clamp(1, cards);
-        if (fillRow && columns == cards && cards > 1) {
-          // Expanded rather than a computed width: fractional widths could
-          // add up past the row and wrap the last card.
+        final fit = ((constraints.maxWidth + spacing) / (width + spacing))
+            .floor();
+        final columns = fit.clamp(1, slots);
+        if (fillRow && columns == slots && cards > 1) {
+          // Each column's share of the row; the last card is Expanded so the
+          // fractional widths never add up past the row.
+          final cell = (constraints.maxWidth - (slots - 1) * spacing) / slots;
+          final last = group == null ? tiles.length - 1 : tiles.length;
+          Widget sized(int i, Widget Function(double width) card) =>
+              i == last ? Expanded(child: card(double.infinity)) : card(cell);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (i, tile) in tiles.indexed) ...[
                 if (i > 0) const SizedBox(width: spacing),
-                Expanded(
-                  child: KpiTileCard(tile: tile, width: double.infinity),
-                ),
+                sized(i, (w) => KpiTileCard(tile: tile, width: w)),
               ],
               if (group != null) ...[
                 if (tiles.isNotEmpty) const SizedBox(width: spacing),
-                Expanded(
-                  child: _KpiPagedCard(
-                    key: group.key,
-                    group: group,
-                    width: double.infinity,
-                  ),
+                sized(
+                  last,
+                  (w) => _KpiPagedCard(key: group.key, group: group, width: w),
                 ),
               ],
             ],
           );
         }
         final tileWidth = columns == 1 ? constraints.maxWidth : width;
+        final groupColumns = math.min(span, columns);
+        final groupWidth = columns == 1
+            ? constraints.maxWidth
+            : groupColumns * width + (groupColumns - 1) * spacing;
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: [
             for (final tile in tiles) KpiTileCard(tile: tile, width: tileWidth),
             if (group != null)
-              _KpiPagedCard(key: group.key, group: group, width: tileWidth),
+              _KpiPagedCard(key: group.key, group: group, width: groupWidth),
           ],
         );
       },
@@ -188,6 +208,24 @@ class KpiTileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final alert = tile.alert != null;
+    Widget figure = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        tile.value,
+        key: tile.key,
+        style: alert
+            ? theme.typeRoles.metricValue.copyWith(color: scheme.error)
+            : theme.typeRoles.metricValue,
+        maxLines: 1,
+        softWrap: false,
+      ),
+    );
+    if (tile.tooltip != null) {
+      figure = Tooltip(message: tile.tooltip, child: figure);
+    }
     return Container(
       width: width,
       padding: const EdgeInsets.all(KpiTileRow._padding),
@@ -207,24 +245,19 @@ class KpiTileCard extends StatelessWidget {
             height: _iconSize,
             child: Row(
               children: [
-                Icon(tile.icon, size: _iconSize, color: theme.brandInk.primary),
+                Icon(
+                  tile.icon,
+                  size: _iconSize,
+                  color: alert ? scheme.error : theme.brandInk.primary,
+                  semanticLabel: tile.alert,
+                ),
                 const Spacer(),
                 ?headerTrailing,
               ],
             ),
           ),
           const SizedBox(height: 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              tile.value,
-              key: tile.key,
-              style: theme.typeRoles.metricValue,
-              maxLines: 1,
-              softWrap: false,
-            ),
-          ),
+          figure,
           Text(
             tile.label,
             style: theme.textTheme.bodySmall?.copyWith(
