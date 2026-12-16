@@ -19,6 +19,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
@@ -411,6 +412,23 @@ void main() {
             ?.color,
         isNot(disabled),
       );
+    });
+
+    testWidgets('the "Revertida" chip is never cut (#475)', (tester) async {
+      stubGet(testPayment());
+      stubApps([_app(1, 10, '200.00'), _app(3, 12, '999.00', reversed: true)]);
+
+      await pumpDetail(tester);
+
+      final chip = find.byKey(const Key('payment_chip_reversed'));
+      // A column narrower than the chip squeezes it, and the cell clips the
+      // label; the column is as wide as the chip, so it keeps its full width.
+      final context = tester.element(chip);
+      final fullWidth = StatusChip.widthFor(context, [
+        AppLocalizations.of(context)!.paymentApplicationReversed,
+      ]);
+      // widthFor rounds the measured width up to a whole pixel.
+      expect(tester.getSize(chip).width, greaterThan(fullWidth - 1));
     });
 
     testWidgets('an empty list shows the "not applied" message', (

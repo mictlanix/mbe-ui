@@ -623,7 +623,10 @@ class _ApplicationsSection extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.paymentApplicationsColumnStatus,
-                  fixedWidth: 130,
+                  // As wide as the chip, so "Revertida" is never cut (#475).
+                  fixedWidth: statusColumnWidth(context, [
+                    l10n.paymentApplicationReversed,
+                  ]),
                   cellBuilder: (context, a) => a.reversed
                       ? const PaymentReversedChip()
                       : const Text(emptyValuePlaceholder),
