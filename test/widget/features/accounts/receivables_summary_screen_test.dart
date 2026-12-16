@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -97,7 +98,7 @@ void main() {
       expect(banner.right, surface.right);
       expect(totals.right, surface.right);
       expect(
-        tester.getTopLeft(key('receivables_totals_figures')).dx,
+        tester.getTopLeft(find.byType(KpiTileCard).first).dx,
         surface.left,
       );
     });

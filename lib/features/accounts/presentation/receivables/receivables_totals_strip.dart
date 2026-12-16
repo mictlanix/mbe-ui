@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
@@ -13,10 +12,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// The totals of the whole current filter (spec 083 FR-004): owed, overdue and
 /// the five aging buckets, as the server sums them. Owed, overdue and current
 /// are Home's tiles (#342, #446); the four overdue buckets, which break
-/// overdue down, are tiles on a row below that pages as a carousel when they
-/// don't all fit. Every tile is as wide as the widest figure, so none wraps
-/// and the two rows' columns line up. A phone keeps all seven in one strip,
-/// so the list below keeps its room.
+/// overdue down, share one paged card beside them, so the totals take a
+/// single row and the list keeps its room. Every card is as wide as the
+/// widest figure, so none wraps. A phone keeps all seven in one strip.
 class ReceivablesTotalsStrip extends ConsumerWidget {
   const ReceivablesTotalsStrip({super.key, required this.totals});
 
@@ -82,25 +80,15 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
           label: label,
         ),
     ];
-    final tileWidth = KpiTileRow.widthFor(context, tiles.map((t) => t.value));
-    return Column(
+    return KpiTileRow(
       key: const Key('receivables_totals'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Theme.of(context).spacing.fieldGapVertical,
-      children: [
-        KpiTileRow(
-          key: const Key('receivables_totals_figures'),
-          tiles: tiles.sublist(0, 3),
-          tileWidth: tileWidth,
-        ),
-        KpiTileCarousel(
-          key: const Key('receivables_totals_buckets'),
-          tiles: tiles.sublist(3),
-          tileWidth: tileWidth,
-          previousButtonKey: const Key('receivables_totals_buckets_previous'),
-          nextButtonKey: const Key('receivables_totals_buckets_next'),
-        ),
-      ],
+      tiles: tiles.sublist(0, 3),
+      group: KpiTileGroup(
+        key: const Key('receivables_totals_buckets'),
+        tiles: tiles.sublist(3),
+        previousButtonKey: const Key('receivables_totals_buckets_previous'),
+        nextButtonKey: const Key('receivables_totals_buckets_next'),
+      ),
     );
   }
 }
