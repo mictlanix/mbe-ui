@@ -24,14 +24,14 @@ The layout follows [../wireframes.md](../wireframes.md), as amended by the clari
    - The filters button (`analytics_filters`) is badged with the count of non-default comparison or branch choices. Its panel (`showCatalogFilterSheet`) holds Comparar con (two `ChoiceChip`s) and Sucursal.
    - Sucursal is the facility picker for wide scope and `AppliedFilterField` read-only for scoped users.
 2. **Scope line** (`analytics_scope_line`): `analyticsScopeLine`, in body face.
-3. **Alertas** (`analytics_alerts`): a `KpiTileRow` of alert tiles keyed `analytics_alert_<key>[_<facility>]`, or `analyticsNoAlerts`. A tile with `detail` pushes the drill-down URL built from it plus `alert=<key>`.
+3. **Alertas** (`analytics_alerts`): a `KpiTileRow` of alert tiles keyed `analytics_alert_<key>[_<facility>]`, or `analyticsNoAlerts`. A tile with `detail` whose documents the user may read (`canOpenDetail`, research R13) pushes the drill-down URL built from it plus `alert=<key>`; any other alert tile has no `onTap` and no chevron.
 4. **One section per held family**, keyed `analytics_section_<family>`:
    - a heading;
    - `KpiTileRow` of KPI tiles keyed `analytics_kpi_<key>`, not tappable (FR-015);
    - chart cards keyed `analytics_series_<key>`, laid out by `ResponsiveFormGrid`-style columns: 2 at expanded and up, 1 below;
    - loading: a per-section progress placeholder;
    - error: `ErrorBanner` with `analyticsSectionFailed` and retry (`analytics_section_retry_<family>`);
-   - an empty answer removes the section.
+   - a family that answers with no KPIs and no series gets no section (its alerts still appear under Alertas); Cuentas por pagar never has one.
 5. **No data** (`analytics_no_data`): shown when every held family answered empty.
 
 **Other states**:
@@ -86,4 +86,5 @@ A notice is shown only when no export dialog for that job is open (FR-025a).
 | `lib/core/navigation/nav_destinations.dart` | `NavBranch.analyticsDashboard = 46`, the `analytics` group | — |
 | `lib/app/router/app_router.dart` | branch 46, the detail route, a `_routeGate` clause | — |
 | `lib/core/errors/localize_problem.dart` | six codes (contracts/error-messages.md) | — |
+| `lib/core/formatting/app_formatters.dart` | `DisplayFormatters.percentPoints(String? fraction)`: `percent`'s scaling and decimals, unsigned, no `%` (research R10) | — |
 | `pubspec.yaml` | + `fl_chart: ^1.3.2`, + `web` (already locked; made direct) | — |

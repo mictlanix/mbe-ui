@@ -39,7 +39,7 @@ Codes these screens can receive, with their row in `specs/058-localized-api-erro
 | `analyticsKpi*` (one per known KPI key) | Venta neta, Margen, Cobertura de costo, Pedidos, Ticket promedio, Devoluciones, Cobrado, Cobrado hoy, Valor del inventario, Vencido por cobrar, Días de cobro (DSO), Ventas sin facturar | Net sales, Margin, Cost coverage, Orders, Average ticket, Refunds, Collected, Collected today, Stock value, Overdue receivables, Days sales outstanding, Uninvoiced sales |
 | `analyticsSeries*` (one per known series key) | Ventas en el tiempo, Ventas por sucursal, por etiqueta, por marca, Top productos, Top clientes, Mezcla de pago, Pedidos por día y hora, Valor por sucursal, Tendencia del vencido, Top deudores, Cobrado vs. vencido, Cobertura de facturación | (English twins) |
 | `analyticsAlert*` (one per known alert key) | Pedidos a crédito vencidos, Partidas bajo costo, Partidas sin costo, Devoluciones en {branch}, Sin existencia, Bajo punto de reorden, Inventario sin movimiento, Inventario sin costo, Por pagar vencido | (English twins) |
-| `analyticsChangePoints(value)` | {value} pts | {value} pts |
+| `analyticsChangePoints(value)` (`value` from `fmt.display.percentPoints`) | {value} pts | {value} pts |
 | `analyticsDays(value)` | {value} días | {value} days |
 | `analyticsOthers` | Otros | Others |
 | `analyticsDetailDocuments` / `Amount` / `Balance` / `Quantity` / `Discount` / `Cost` / `Margin` | Documentos / Importe / Saldo / Cantidad / Descuento / Costo / Margen | Documents / Amount / Balance / Quantity / Discount / Cost / Margin |

@@ -42,7 +42,12 @@ Every SystemObject listed already exists in `lib/core/access/system_object.dart`
 
 - **Requests**: Tablero requests only the held tile families, one call each, in parallel.
 - **Cost**: `cost` is computed the same way. It decides whether cost columns may appear (R13), but the app never *adds* a cost figure because of it; it only shows what the server sent.
-- **Removing empty sections**: a held family whose answer has no KPIs, series or alerts is removed after it answers (FR-009). This covers inventory before 2025-02-07, inventory without cost (its only KPI needs cost), and payables before its cutoff is set.
+- **Sections hold only KPIs and series**: a family's alerts always go to the alerts area, so a held family whose answer has no KPIs and no series gets no section once it answers, even when it sent alerts (FR-009). Server facts (mbe-api `dashboard.py`):
+  - **payables** never sends a KPI or a series, only `payables_overdue`, and only once the cutoff is set. Cuentas por pagar therefore never has a section; it contributes that one alert.
+  - **inventory** sends `stock_value` and `stock_value_by_facility` only with cost (`if inventory and cost`), and its stock alerts without it. Without cost, Inventario has no section, only alerts.
+  - **inventory before 2025-02-07** sends nothing.
+
+  The "no data" state is shown when every held family sent no KPIs, series or alerts.
 
 **Rationale**: the user chose this in clarification so the layout is stable from the first frame. It is how the app already mirrors server rights (§IV), and the server still enforces them.
 
@@ -67,7 +72,7 @@ Every SystemObject listed already exists in `lib/core/access/system_object.dart`
 - **Model**: `DashboardChoice` (freezed) holds `period` (a `PeriodPreset`, or custom with `start`/`end`), `comparison` (`previousPeriod` | `samePeriodLastYear`) and `facilityId` (`int?`, where null means every facility the user may see).
 - **URL**: the URL carries the choice as `period=este-mes|hoy|semana|mes-pasado|año` or `period=custom&from=YYYY-MM-DD&to=YYYY-MM-DD`, plus `vs=ly` and `facility=12`. Defaults are omitted, as `ListQuery` does. The URL is the source of truth while on the screen, so reload and back work.
 - **Memory**: every change is written to `SharedPreferences` under `analytics.dashboard.<userId>` as JSON (FR-006). Opening `/analytics` with no query restores the remembered choice by redirecting to its URL once. A custom range is remembered as dates; a preset as the preset, so it resolves against today.
-- **Resolving a preset**, with today in business time:
+- **Resolving a preset**, against `analyticsTodayProvider` (the device's local date, which spec 043 treats as business time; overridden in tests, never `DateTime.now()` at the call site):
 
   | Preset | Start | End |
   |---|---|---|
@@ -112,7 +117,7 @@ Every SystemObject listed already exists in `lib/core/access/system_object.dart`
 - `KpiSparkline`: a `LineChart` with axes, grid and touch off.
 - `HeatmapChart`: a `CustomPainter` over 7×24 `RRect`s, colour lerped from `surfaceContainerHighest` to `primary`, with labels as `Text` and a hover/long-press tooltip. fl_chart has no heatmap.
 
-All colours come from `ColorScheme`, and sizes from the spacing tokens. Every chart takes `animate: false` in tests (`duration: Duration.zero`) so goldens are deterministic. Tooltips appear on hover or long-press; tapping a bar does nothing in 085, since bars' `drill` is Explorar's (wireframes Q4).
+All colours come from `ColorScheme`, and sizes from the spacing tokens. **No chart formats text.** Axis labels, x-axis dates and tooltip text are callbacks supplied by the caller (`String Function(double)` / `String Function(int index)`), which `series_chart_card.dart` builds with `formattersProvider` and T014's helpers, so `core/widgets/charts/` never touches `intl` (§V's formatting guard). Every chart takes `animate: false` in tests (`duration: Duration.zero`) so goldens are deterministic. Tooltips appear on hover or long-press; tapping a bar does nothing in 085, since bars' `drill` is Explorar's (wireframes Q4).
 
 **Rationale**: fl_chart is MIT, adds one transitive package (`equatable`), very active, all platforms including web, plain `Color` parameters (so tokens pass straight through), and deterministic rendering.
 
@@ -146,13 +151,13 @@ All colours come from `ColorScheme`, and sizes from the spacing tokens. Every ch
 - **Formatting by unit**, all through `formattersProvider` (§V):
   - money: `currency(String)`.
   - ratio: `percent(String fraction)`.
-  - count: `count(int.parse(...))`.
+  - count: `count(...)` of the value read with `Decimal.tryParse` and truncated to `int`, so `"1482.0000"` works; an unreadable value shows the placeholder.
   - quantity: `quantity`.
   - days: `quantity` plus " días".
   - null: `emptyValuePlaceholder`.
 - **Change**:
   - For money, count, quantity and days: `change_pct` formatted as a percentage, e.g. "▲ 8.20 %".
-  - For ratio KPIs: `change` (a difference of fractions) formatted as percentage points, e.g. "▼ 1.10 pts", so "margin went from 26.4 % to 25.3 %" never reads as "−4.2 %".
+  - For ratio KPIs: `change` (a difference of fractions) formatted as percentage points, e.g. "▼ 1.10 pts", so "margin went from 26.4 % to 25.3 %" never reads as "−4.2 %". The formatting surface gains `DisplayFormatters.percentPoints(String? fraction)`: the same scaling and decimals as `percent`, without the `%` sign, and the unsigned magnitude (the arrow carries the sign). `analyticsChangePoints(value)` adds "pts". Scaling inside the formatter is formatting, as `percent` already does; the app never derives a figure.
   - When `comparison` is null: no change line (FR-010).
   - The direction is the sign of the string as received; the app compares nothing itself (FR-012).
 
@@ -213,6 +218,16 @@ Parsing never throws: an unknown kind or flag sends the screen to its "not found
 - **stock**: no target.
 
 Rows without a target get no `onRowTap`.
+
+**Alert tap** (FR-017, §IV): for non-admins the server's detail route also needs READ on the document behind each kind (`KIND_PRIVILEGE`, mbe-api `detail.py:90`). An alert is tappable only when the user holds it:
+
+| Detail kind | Needs |
+|---|---|
+| orders, lines | SalesOrders (7) READ |
+| refunds | CustomerRefunds (22) READ |
+| stock | nothing beyond the inventory family |
+
+Without it, the alert still shows its count and amount, with no chevron (`canOpenDetail`, data-model). A drill-down URL opened by hand without the right shows the server's `auth.forbidden` text.
 
 **Scope**: only the four kinds the dashboard's alerts use (orders, lines, refunds, stock) are built. credit_notes, payments and the other 038 kinds have no alert, and get their columns when Explorar or the report extensions need them.
 

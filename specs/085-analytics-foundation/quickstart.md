@@ -19,7 +19,7 @@ This is the run guide for proving the feature works end to end. The behaviour is
 flutter test test/unit/features/analytics test/widget/features/analytics \
   test/unit/core/navigation test/unit/app/router test/unit/core/files \
   test/unit/core/errors/catalog_coverage_test.dart test/widget/core/kpi_tiles_test.dart \
-  test/golden/charts
+  test/golden/analytics_charts_golden_test.dart
 
 # live repository test (read-only, plus one small XLSX export)
 flutter test test/integration/analytics_live_test.dart \
@@ -36,7 +36,7 @@ Expected: all pass. The golden suite has known local failures on main; compare o
 
 1. **Menu and access.** As `qanoaccess`, Análisis is absent and `/#/analytics` redirects home. As admin, Análisis › Tablero is shown between Finanzas and Sistema. (FR-001, FR-002)
 2. **Sections and figures.** As admin, on "Este mes", every family section appears, each loading on its own. Compare three KPIs and one chart's top row with the step 0 response: they are identical, formatted. (Story 1; SC-001, SC-003)
-3. **Families by privilege.** As `qa085payments`, only Cobranza shows, with no placeholder for other sections. As `qa085salesnocost`, Ventas shows with no Margen or Cobertura de costo tile and no cost alerts. (Story 1 scenarios 1–2; SC-002)
+3. **Families by privilege.** As `qa085payments`, only Cobranza shows, with no placeholder for other sections. As `qa085salesnocost`, Ventas shows with no Margen or Cobertura de costo tile and no cost alerts, and the overdue-credit-orders alert (if it fires) shows its count with no chevron, because the account lacks SalesOrders (7) read. (Story 1 scenarios 1–2; SC-002)
 4. **Choices.**
    - Tap "Mes pasado": every section reloads, and the scope line shows last month and its comparison.
    - In the filter panel, pick "Mismo periodo del año pasado" and one branch.

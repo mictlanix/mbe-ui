@@ -74,7 +74,7 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 ├────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Inventario      [Valor del inventario]      [Valor por sucursal (bar)]                     │
 │ Cuentas por cobrar [Vencido · DSO]          [Tendencia vencido (line)] [Top deudores (bar)]│
-│ Cuentas por pagar  … (only KPIs/alerts the server sends)                                   │
+│ (Cuentas por pagar: no section; its only output is the overdue-payables alert, above)      │
 │ Fiscal          [Ventas sin facturar]       [Cobertura de facturación (bar)]               │
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -152,7 +152,7 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 │ Sin alertas para este periodo.                                                             │
 ```
 
-- One line instead of cards (FR-016, story 3 scenario 7).
+- One line instead of cards (FR-016, story 3 scenario 8).
 
 ### State: no sections for this period
 

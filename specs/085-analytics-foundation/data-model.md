@@ -1,6 +1,6 @@
 # Data Model: Analytics Foundation (085)
 
-Client-side shapes only; the server owns every figure. Decimal values stay `String` as the generated client gives them (`"0.2530"`, `"1204330.10"`), and are formatted, never parsed into arithmetic (FR-012). The one exception is `count`-unit values, which are parsed to `int` purely to format them.
+Client-side shapes only; the server owns every figure. Decimal values stay `String` as the generated client gives them (`"0.2530"`, `"1204330.10"`), and are formatted, never parsed into arithmetic (FR-012). The one exception is `count`-unit values, which are read with `Decimal.tryParse` and truncated to `int` purely to format them, so `"1482"`, `"1482.0000"` and `"0"` all format; an unreadable string shows the placeholder.
 
 ## Families
 
@@ -48,7 +48,8 @@ FamilyDashboard {          // mapped from AnalyticsDashboardResponse for one fam
   List<KpiFigure> kpis
   List<SeriesFigure> series
   List<AlertFigure> alerts
-  bool get isEmpty => kpis, series, alerts all empty      // → section removed (FR-009)
+  bool get hasSection => kpis.isNotEmpty || series.isNotEmpty   // false → no section; alerts still go to the alerts area (FR-009, FR-016)
+  bool get isEmpty => !hasSection && alerts.isEmpty             // every held family isEmpty → the "no data" state
 }
 
 KpiFigure { String key; String? value, comparison, change, changePct; List<(DateTime, String?)> sparkline }
@@ -77,7 +78,15 @@ measureUnitsProvider (keepAlive per session) : Map<String, MeasureUnit>   // fro
 unitForKpi(key) = catalog[key] ?? {collected_today: money, stock_value: money, dso: days}[key] ?? unknown
 ```
 
-Formatting is in research R10; `unknown` uses `quantity`.
+Formatting is in research R10; `unknown` uses `quantity`. Ratio changes use the new `DisplayFormatters.percentPoints(String? fraction)` (the fraction × 100 with the percent decimals, no `%` sign), wrapped in `analyticsChangePoints`.
+
+## Today
+
+```
+analyticsTodayProvider : Provider<DateTime>   // DateUtils.dateOnly(DateTime.now()); overridden in tests
+```
+
+The device's wall clock is business time (spec 043), so "today" is the device's local date. Every preset resolves against this provider, never against `DateTime.now()` directly.
 
 ## Detail (drill-down)
 
@@ -91,6 +100,10 @@ DetailQuery {             // the route's query (research R11)
   int pageIndex = 0
 }
 toRequest() -> AnalyticsDetailRequest(skip: pageIndex*20, limit: 20, …)
+
+canOpenDetail(AccessControlService a, DetailKind kind) -> bool   // research R13 alert gate
+  orders, lines -> a.can(salesOrders(7), read); refunds -> a.can(customerRefunds(22), read); stock -> true
+  (administrators pass, as with every can)
 
 DetailPage {
   DateTime asOf

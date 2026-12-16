@@ -91,9 +91,10 @@ Above the sections, Tablero shows the alerts the server raised for the period: o
 2. **Given** a drill-down of more than one page, **When** the user moves between pages or changes the sort (date, amount, document), **Then** the rows and order update and the sums stay those of the whole list, not of the page.
 3. **Given** a row in the drill-down, **When** the user opens it, **Then** the existing screen for that document opens (sales order, customer refund, fiscal document or customer payment); rows without a document of their own (stock pairs) are not openable.
 4. **Given** the overdue-payables alert, **When** it is shown, **Then** it shows its count and amount but offers no drill-down.
-5. **Given** a user without the cost privilege, **When** they open any drill-down, **Then** no cost or margin column or sum is shown.
-6. **Given** a drill-down, **When** it is shown, **Then** it states what it lists: the alert, the period, the branch and the VAT treatment the server applied.
-7. **Given** no alerts fire for the period, **When** Tablero loads, **Then** the alerts area says so briefly instead of showing empty cards.
+5. **Given** a user with a sales report privilege but not the sales orders privilege, **When** the overdue-credit-orders alert is shown, **Then** it shows its count and amount but offers no drill-down.
+6. **Given** a user without the cost privilege, **When** they open any drill-down, **Then** no cost or margin column or sum is shown.
+7. **Given** a drill-down, **When** it is shown, **Then** it states what it lists: the alert, the period, the branch and the VAT treatment the server applied.
+8. **Given** no alerts fire for the period, **When** Tablero loads, **Then** the alerts area says so briefly instead of showing empty cards.
 
 ---
 
@@ -111,7 +112,7 @@ From a drill-down, the user exports the full list (every page) as a spreadsheet 
 2. **Given** a drill-down with more than 10,000 rows, **When** the user exports it to CSV, **Then** the app shows the export is being prepared, keeps checking without blocking the user, and offers the download once it is ready.
 3. **Given** a drill-down with more than 2,000 rows, **When** the user picks PDF, **Then** they are told a PDF can hold at most 2,000 rows and are offered XLSX or CSV instead.
 4. **Given** an export failed or its file expired (files are kept 24 hours), **When** the user tries to download it, **Then** they are told which of the two happened and can start a new export.
-5. **Given** an export the user lacks the privilege for (for example a bulk export of lines or payments over more than one day without other filters), **When** they request it, **Then** they are told they lack the privilege, in the app's language.
+5. **Given** an export the user lacks the privilege for (for example a bulk export of lines or payments over more than one day without other filters; no alert's drill-down in this spec is one, so here it is covered by the error-text test only, and it becomes reachable with Explorar), **When** they request it, **Then** they are told they lack the privilege, in the app's language.
 
 ---
 
@@ -162,7 +163,7 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 
 **Tablero: sections**
 
-- **FR-009**: Tablero MUST show one section per family the user holds, in the order Ventas, Cobranza, Inventario, Cuentas por cobrar, Cuentas por pagar, Fiscal, and MUST load each family separately so each section appears, fails or retries on its own. Which families the user holds MUST be decided from the user's privileges, mirroring the server's family rules, so the app requests and shows loading placeholders only for those families, and the layout does not shift as answers arrive. A held family whose answer has no tiles for the period MUST be removed once it answers.
+- **FR-009**: Tablero MUST show one section per family the user holds, in the order Ventas, Cobranza, Inventario, Cuentas por cobrar, Cuentas por pagar, Fiscal, and MUST load each family separately so each section appears, fails or retries on its own. Which families the user holds MUST be decided from the user's privileges, mirroring the server's family rules, so the app requests and shows loading placeholders only for those families, and the layout does not shift as answers arrive. A held family's section shows only its key figures and series; its alerts go to the alerts area (FR-016). A section with no key figures and no series once its family answers MUST be removed, even if the family sent alerts. This is always the case for Cuentas por pagar, whose family sends only the overdue-payables alert, and for Inventario without the cost privilege, whose family sends only stock alerts.
 - **FR-010**: Each section MUST show the key figures the server sent for it, each with its value, its comparison value and its change (absolute and percentage), and its trend line; a missing comparison MUST show no change indicator.
 - **FR-011**: Each section MUST show the series the server sent for it, drawn as the chart kind the server names (line, bar, donut, heatmap); a series with an unknown chart kind MUST be shown as a table of its rows.
 - **FR-012**: Tablero MUST show every figure as the server sent it, formatted with the app's money, number, percentage and date rules, and MUST NOT compute any figure (totals, differences, percentages or shares) itself.
@@ -173,7 +174,7 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 **Alerts and drill-down**
 
 - **FR-016**: Tablero MUST show the alerts the server sent, each with a label in the app's language, its count, its amount when it has one, and its branch when it names one; with no alerts it MUST say so briefly.
-- **FR-017**: Opening an alert that carries a detail definition MUST show the drill-down for exactly that definition; an alert without one (overdue payables) MUST NOT be openable.
+- **FR-017**: Opening an alert that carries a detail definition MUST show the drill-down for exactly that definition; an alert without one (overdue payables) MUST NOT be openable. An alert whose documents the user may not read MUST NOT be openable either: the server lists orders and order lines only to holders of the sales orders privilege, and refunds only to holders of the customer refunds privilege; stock alerts need no extra privilege.
 - **FR-018**: The drill-down MUST list the rows in pages, let the user change the page and the sort (date, amount, document; ascending or descending), and show the server's sums for the whole list and its total row count.
 - **FR-019**: The drill-down MUST show the columns that apply to its kind of document (orders, lines, refunds, credit notes, payments, stock) and MUST NOT show columns the server left out.
 - **FR-020**: The drill-down MUST state the alert, the period, the branch and the VAT treatment it lists.

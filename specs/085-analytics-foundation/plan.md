@@ -51,7 +51,7 @@ New dependencies:
 - Figures are shown as received, never recomputed (FR-012). Decimal strings are only formatted.
 - Cost is shown only when the server sent it (FR-014). In detail, `sums` key presence is the signal, because the generated items can't tell absent from null.
 - UI text in Spanish, with errors from codes (§III).
-- Rights mirrored for families and record links (§IV).
+- Rights mirrored for families, alert drill-downs (SalesOrders 7, CustomerRefunds 22) and record links (§IV).
 
 **Scale/Scope**:
 - 2 screens, 1 dialog, 2 filter panels, and 1 repository with 6 methods.
@@ -74,7 +74,7 @@ New dependencies:
 | **VII. Online-only** | Pass | Exports are server-rendered files. Nothing is cached past the session, except the remembered choice, which is a display preference. |
 
 **Post-design re-check (after Phase 1)**: Pass, with the one §VI exception.
-- **Shared code changes are additive.** `KpiTile` gains three optional fields, with existing callers and goldens unchanged. `FileSaverImpl` gains a web branch. `MaterialApp` gains a messenger key. The nav and router gain one branch.
+- **Shared code changes are additive.** `KpiTile` gains three optional fields, with existing callers and goldens unchanged. `FileSaverImpl` gains a web branch. `MaterialApp` gains a messenger key. `DisplayFormatters` gains `percentPoints`. The nav and router gain one branch.
 - **One existing defect is fixed**, and it is user-visible: web file saving (research R15). It is called out in the PR.
 
 ## Project Structure
@@ -136,6 +136,7 @@ lib/core/widgets/charts/                       # analytics_line_chart, analytics
 lib/core/files/file_saver_impl.dart (+ file_saver_web.dart, file_saver_stub.dart)
 lib/core/notifications/app_messenger.dart
 lib/core/errors/localize_problem.dart
+lib/core/formatting/app_formatters.dart          # + percentPoints (research R10)
 lib/app/app.dart, lib/app/router/app_router.dart, lib/core/navigation/nav_destinations.dart
 lib/l10n/app_es.arb, app_en.arb
 pubspec.yaml                                   # fl_chart, web
@@ -145,7 +146,7 @@ tool/seed_test_accounts.py                     # qa085payments, qa085salesnocost
 test/unit/features/analytics/      # family map, choice resolve/codec/store, detail codec, mapper, value format, repository, tracker (fake timers)
 test/widget/features/analytics/    # dashboard states, chips + panel, compact, large text, detail states/columns/targets/sort, export dialog, notice
 test/widget/core/kpi_tiles_test.dart, test/unit/core/files/file_saver_test.dart
-test/golden/charts/                # one per chart kind + KPI tile with change/sparkline
+test/golden/analytics_charts_golden_test.dart   # one per chart kind + KPI tile with change/sparkline
 test/unit/core/navigation, test/unit/app/router, test/unit/core/errors/catalog_coverage_test.dart
 test/integration/analytics_live_test.dart
 integration_test/analytics_quickstart_test.dart
