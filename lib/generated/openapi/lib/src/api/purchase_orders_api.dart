@@ -516,7 +516,7 @@ class PurchaseOrdersApi {
   }
 
   /// Create Purchase Order From Group
-  /// One draft PO from a supplier and facility&#39;s pending lines (FR-025).
+  /// One draft PO from a supplier and facility&#39;s pending lines (FR-025).  &#x60;purchase_request_detail_ids&#x60; takes only those lines, which must all be pending in the group; the rest stay pending (#382).
   ///
   /// Parameters:
   /// * [toPurchaseCreate]

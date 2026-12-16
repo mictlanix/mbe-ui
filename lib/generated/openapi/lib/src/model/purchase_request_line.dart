@@ -18,6 +18,7 @@ part 'purchase_request_line.g.dart';
 /// * [productName]
 /// * [quantity]
 /// * [warehouse]
+/// * [warehouseName]
 /// * [toPurchase]
 /// * [minOrderQty]
 /// * [purchaseOrderDetail]
@@ -43,6 +44,9 @@ abstract class PurchaseRequestLine
 
   @BuiltValueField(wireName: r'warehouse')
   int? get warehouse;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
 
   @BuiltValueField(wireName: r'to_purchase')
   bool get toPurchase;
@@ -125,6 +129,13 @@ class _$PurchaseRequestLineSerializer
             object.warehouse,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'to_purchase';
     yield serializers.serialize(
       object.toPurchase,
@@ -235,6 +246,16 @@ class _$PurchaseRequestLineSerializer
                   as int?;
           if (valueDes == null) continue;
           result.warehouse = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
           break;
         case r'to_purchase':
           final valueDes =

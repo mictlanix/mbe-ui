@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,6 +14,7 @@ part 'to_purchase_create.g.dart';
 /// Properties:
 /// * [supplier]
 /// * [facility]
+/// * [purchaseRequestDetailIds]
 @BuiltValue()
 abstract class ToPurchaseCreate
     implements Built<ToPurchaseCreate, ToPurchaseCreateBuilder> {
@@ -21,6 +23,9 @@ abstract class ToPurchaseCreate
 
   @BuiltValueField(wireName: r'facility')
   int get facility;
+
+  @BuiltValueField(wireName: r'purchase_request_detail_ids')
+  BuiltList<int>? get purchaseRequestDetailIds;
 
   ToPurchaseCreate._();
 
@@ -58,6 +63,13 @@ class _$ToPurchaseCreateSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.purchaseRequestDetailIds != null) {
+      yield r'purchase_request_detail_ids';
+      yield serializers.serialize(
+        object.purchaseRequestDetailIds,
+        specifiedType: const FullType.nullable(BuiltList, [FullType(int)]),
+      );
+    }
   }
 
   @override
@@ -96,6 +108,18 @@ class _$ToPurchaseCreateSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.facility = valueDes;
+          break;
+        case r'purchase_request_detail_ids':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(int),
+                    ]),
+                  )
+                  as BuiltList<int>?;
+          if (valueDes == null) continue;
+          result.purchaseRequestDetailIds.replace(valueDes);
           break;
         default:
           unhandled.add(key);
