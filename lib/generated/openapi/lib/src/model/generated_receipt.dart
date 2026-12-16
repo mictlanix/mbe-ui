@@ -15,6 +15,8 @@ part 'generated_receipt.g.dart';
 /// * [inventoryReceiptId]
 /// * [warehouse]
 /// * [facility]
+/// * [warehouseName]
+/// * [facilityName]
 /// * [lineCount]
 /// * [status]
 @BuiltValue()
@@ -28,6 +30,12 @@ abstract class GeneratedReceipt
 
   @BuiltValueField(wireName: r'facility')
   int get facility;
+
+  @BuiltValueField(wireName: r'warehouse_name')
+  String? get warehouseName;
+
+  @BuiltValueField(wireName: r'facility_name')
+  String? get facilityName;
 
   @BuiltValueField(wireName: r'line_count')
   int get lineCount;
@@ -77,6 +85,20 @@ class _$GeneratedReceiptSerializer
       object.facility,
       specifiedType: const FullType(int),
     );
+    if (object.warehouseName != null) {
+      yield r'warehouse_name';
+      yield serializers.serialize(
+        object.warehouseName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.facilityName != null) {
+      yield r'facility_name';
+      yield serializers.serialize(
+        object.facilityName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'line_count';
     yield serializers.serialize(
       object.lineCount,
@@ -131,6 +153,26 @@ class _$GeneratedReceiptSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.facility = valueDes;
+          break;
+        case r'warehouse_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.warehouseName = valueDes;
+          break;
+        case r'facility_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.facilityName = valueDes;
           break;
         case r'line_count':
           final valueDes =

@@ -604,6 +604,9 @@ class ErrorCode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'purchase_order.line_without_quantity')
   static const ErrorCode purchaseOrderPeriodLineWithoutQuantity =
       _$purchaseOrderPeriodLineWithoutQuantity;
+  @BuiltValueEnumConst(wireName: r'purchase_order.lines_not_in_group')
+  static const ErrorCode purchaseOrderPeriodLinesNotInGroup =
+      _$purchaseOrderPeriodLinesNotInGroup;
   @BuiltValueEnumConst(wireName: r'purchase_order.no_lines')
   static const ErrorCode purchaseOrderPeriodNoLines =
       _$purchaseOrderPeriodNoLines;
