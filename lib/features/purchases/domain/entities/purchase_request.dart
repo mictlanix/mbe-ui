@@ -72,6 +72,10 @@ abstract class PurchaseRequestLine with _$PurchaseRequestLine {
     /// The line's destination: any facility, never in transit.
     int? warehouseId,
 
+    /// Server-joined name (mbe-api#378); null when the server sends none,
+    /// and the screens then look the id up.
+    String? warehouseName,
+
     /// The purchase mark.
     required bool toPurchase,
     int? minOrderQty,

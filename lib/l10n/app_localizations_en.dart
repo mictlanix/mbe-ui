@@ -11095,10 +11095,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a request to review its lines and approve or reject it.';
 
   @override
-  String get purchaseRequestQueueHintNoDetail =>
-      'You can approve from here; opening a request needs another permission.';
-
-  @override
   String get purchaseRequestLineColCode => 'Code';
 
   @override
@@ -11446,39 +11442,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get toPurchaseWholeGroupTitle =>
-      'Create the order with the whole group?';
-
-  @override
-  String toPurchaseWholeGroupBody(
-    int shown,
-    String shownAmount,
-    int total,
-    String totalAmount,
-    int hidden,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      shown,
-      locale: localeName,
-      other: '$shown lines',
-      one: '1 line',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      hidden,
-      locale: localeName,
-      other: '$hidden lines',
-      one: '1 line',
-    );
-    return 'The search shows $_temp0 of this group (est. $shownAmount). The order will include all $total pending lines (est. $totalAmount), including the $_temp1 the search hides.';
-  }
-
-  @override
-  String toPurchaseWholeGroupSubmit(int total) {
-    return 'Create order with $total lines';
-  }
-
-  @override
   String get toPurchaseCreateOrder => 'Create order';
+
+  @override
+  String toPurchaseCreateOrderWith(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Create order with $n lines',
+      one: 'Create order with 1 line',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get toPurchaseCreateOrderNoSelection =>
@@ -12012,6 +11987,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorPurchaseOrderNothingPending =>
       'There are no pending lines to order for that supplier and facility.';
+
+  @override
+  String get apiErrorPurchaseOrderLinesNotInGroup =>
+      'Some of those lines are no longer pending in this group. The list was reloaded; check it and try again.';
 
   @override
   String get apiErrorPurchaseOrderNothingToAdd =>

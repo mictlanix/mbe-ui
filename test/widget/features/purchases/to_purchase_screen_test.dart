@@ -469,8 +469,8 @@ void main() {
   });
 
   group('a search that hides some of a group\'s lines (#412)', () {
-    // The search shows 1 of the group's 3 lines; the whole group is what
-    // Crear orden takes.
+    // The search shows 1 of the group's 3 lines; Crear orden takes just that
+    // one (mbe-api#382).
     final shown = aToPurchaseGroup();
     final whole = aToPurchaseGroup(
       lines: [
@@ -517,71 +517,77 @@ void main() {
       );
     });
 
-    testWidgets('Crear orden asks first; cancelling creates nothing', (
-      tester,
-    ) async {
+    testWidgets('Crear orden says how many lines it takes and orders only '
+        'the ones shown (mbe-api#382)', (tester) async {
       serveSearch();
+      when(
+        () => h.orders.createFromGroup(
+          supplierId: 12,
+          facilityId: 2,
+          requestLineIds: [900],
+        ),
+      ).thenAnswer((_) async => anOrder(id: 402));
+      h.stubOrder(anOrder(id: 402));
       await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
-
-      await tester.tap(createButton());
-      await tester.pumpAndSettle();
 
       expect(
-        tester.widget<Text>(key('to_purchase_whole_group_body')).data,
-        l10n.toPurchaseWholeGroupBody(1, r'$1,000.00', 3, r'$5,000.00', 2),
+        find.descendant(
+          of: createButton(),
+          matching: find.text(l10n.toPurchaseCreateOrderWith(1)),
+        ),
+        findsOneWidget,
       );
-      expect(find.text(l10n.toPurchaseWholeGroupSubmit(3)), findsOneWidget);
-
-      await tester.tap(find.text(l10n.cancelButton));
+      await tester.tap(createButton());
       await tester.pumpAndSettle();
 
-      verifyNever(
+      verify(
         () => h.orders.createFromGroup(
-          supplierId: any(named: 'supplierId'),
-          facilityId: any(named: 'facilityId'),
+          supplierId: 12,
+          facilityId: 2,
+          requestLineIds: [900],
         ),
+      ).called(1);
+      verifyNever(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
       );
-      expect(createEnabled(tester), isTrue);
     });
 
-    testWidgets('confirming creates the order with the whole group', (
-      tester,
-    ) async {
+    testWidgets('a line no longer in the group: the refusal shows from its '
+        'code and Por comprar reloads', (tester) async {
       serveSearch();
       when(
-        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
-      ).thenAnswer((_) async => anOrder(id: 402));
-      h.stubOrder(anOrder(id: 402));
+        () => h.orders.createFromGroup(
+          supplierId: 12,
+          facilityId: 2,
+          requestLineIds: [900],
+        ),
+      ).thenAnswer(
+        (_) async => throw aRefusal(
+          api.ErrorCode.purchaseOrderPeriodLinesNotInGroup,
+          'purchase_order.lines_not_in_group',
+        ),
+      );
       await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
+      clearInteractions(h.orders);
 
       await tester.tap(createButton());
       await tester.pumpAndSettle();
-      await tester.tap(key('to_purchase_whole_group_submit'));
-      await tester.pumpAndSettle();
 
+      expect(key('to_purchase_refusal'), findsOneWidget);
+      expect(
+        find.textContaining(l10n.apiErrorPurchaseOrderLinesNotInGroup),
+        findsOneWidget,
+      );
       verify(
-        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
-      ).called(1);
-    });
-
-    testWidgets('no prompt when the search hides none of the lines', (
-      tester,
-    ) async {
-      serve([norte]);
-      when(
-        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
-      ).thenAnswer((_) async => anOrder(id: 402));
-      h.stubOrder(anOrder(id: 402));
-      await pumpScreen(tester, location: '$toPurchasePath?search=A-100');
-
-      expect(key('to_purchase_group_whole_12_2'), findsNothing);
-      await tester.tap(createButton());
-      await tester.pumpAndSettle();
-
-      expect(key('to_purchase_whole_group_dialog'), findsNothing);
-      verify(
-        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
-      ).called(1);
+        () => h.orders.toPurchase(
+          facilityId: any(named: 'facilityId'),
+          supplierId: any(named: 'supplierId'),
+          noSupplier: any(named: 'noSupplier'),
+          search: 'A-100',
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).called(greaterThan(0));
     });
   });
 

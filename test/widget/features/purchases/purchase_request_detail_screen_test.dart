@@ -43,6 +43,23 @@ void main() {
     ],
   );
 
+  testWidgets("a line shows the server's warehouse name before the lookup "
+      '(mbe-api#378)', (tester) async {
+    await h.pumpRequest(
+      tester,
+      aRequest(
+        lines: [
+          aRequestLine(
+            warehouseId: 6,
+          ).copyWith(warehouseName: 'ZUMPANGO 1 (Materiales)'),
+        ],
+      ),
+    );
+
+    expect(find.text('ZUMPANGO 1 (Materiales)'), findsOneWidget);
+    expect(find.text('Almacén 6'), findsNothing);
+  });
+
   group('a draft', () {
     testWidgets('shows its title, facts, lines and the minimum band', (
       tester,

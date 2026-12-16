@@ -1126,6 +1126,7 @@ String? _redirect(Ref ref, GoRouterState state) {
   final allowed = switch (gate) {
     null => true,
     PrivilegeGate(:final object, :final right) => access.can(object, right),
+    AnyPrivilegeGate(:final pairs) => pairs.any((p) => access.can(p.$1, p.$2)),
     AdministratorGate() => access.isAdministrator,
   };
   if (!allowed) return '/';
@@ -1370,8 +1371,16 @@ NavGate? _routeGate(String location) {
     return PrivilegeGate(SystemObject.deliveryItineraries, AccessRight.read);
   }
   // 079-purchase-requests: SystemObject 86 (`purchaseRequest`) read,
-  // matching the server's GET /purchase-requests. The prefix covers the list
-  // and every `/purchases/requests/:requestId`.
+  // matching the server's GET /purchase-requests. A request's detail
+  // (`/purchases/requests/:requestId`) also opens to 96
+  // (`purchaseRequestApproval`) read, which the server allows while the
+  // request is in the approval queue (mbe-api#381).
+  if (location.startsWith('$purchaseRequestsPath/')) {
+    return const AnyPrivilegeGate([
+      (SystemObject.purchaseRequest, AccessRight.read),
+      (SystemObject.purchaseRequestApproval, AccessRight.read),
+    ]);
+  }
   if (location.startsWith(purchaseRequestsPath)) {
     return PrivilegeGate(SystemObject.purchaseRequest, AccessRight.read);
   }

@@ -190,7 +190,8 @@ class _LineDialogState extends ConsumerState<_LineDialog> {
     final lineWarehouse = line.warehouseId;
     final lineWarehouseName = lineWarehouse == null
         ? null
-        : (ref.watch(warehouseDisplayNameProvider(lineWarehouse)).value ??
+        : (line.warehouseName ??
+              ref.watch(warehouseDisplayNameProvider(lineWarehouse)).value ??
               entityRef(l10n, EntityKind.warehouse, lineWarehouse));
 
     return ResponsiveDialog(

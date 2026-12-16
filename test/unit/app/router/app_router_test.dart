@@ -2960,6 +2960,24 @@ void main() {
       expect(handle.router.state.uri.path, '/');
     });
 
+    testWidgets('an approver with 96 read alone reaches a request (the '
+        'server limits it to queued ones, mbe-api#381) but not the list', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _purchaseRequestApprovalReaderUser,
+        '/purchases/requests/9',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+      expect(handle.router.state.uri.path, '/purchases/requests/9');
+
+      handle.router.go('/purchases/requests');
+      await tester.pumpAndSettle();
+      expect(handle.router.state.uri.path, '/');
+    });
+
     testWidgets('a non-numeric id gives the not-found state', (tester) async {
       final handle = await pumpAt(
         tester,

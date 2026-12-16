@@ -191,6 +191,7 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.purchaseOrderPeriodNotConfirmed,
   api.ErrorCode.purchaseOrderPeriodNotDraft,
   api.ErrorCode.purchaseOrderPeriodNothingPending,
+  api.ErrorCode.purchaseOrderPeriodLinesNotInGroup,
   api.ErrorCode.purchaseOrderPeriodNothingToAdd,
   api.ErrorCode.purchaseOrderPeriodRequestNotApproved,
   // Expense vouchers (spec 081).
@@ -864,6 +865,8 @@ String? localizeProblem(
       l10n.apiErrorPurchaseOrderNotDraft,
     api.ErrorCode.purchaseOrderPeriodNothingPending =>
       l10n.apiErrorPurchaseOrderNothingPending,
+    api.ErrorCode.purchaseOrderPeriodLinesNotInGroup =>
+      l10n.apiErrorPurchaseOrderLinesNotInGroup,
     api.ErrorCode.purchaseOrderPeriodNothingToAdd =>
       l10n.apiErrorPurchaseOrderNothingToAdd,
     api.ErrorCode.purchaseOrderPeriodRequestNotApproved =>

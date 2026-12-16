@@ -124,8 +124,8 @@ void main() {
       expect(router.state.uri.path, '/purchases/requests/1');
     });
 
-    testWidgets('96 update without 86 read: checkboxes and ✓, but rows '
-        "don't respond", (tester) async {
+    testWidgets('96 update without 86 read: checkboxes and ✓, and rows '
+        'open the detail (mbe-api#381)', (tester) async {
       h.serveQueue(rows);
       final router = await pumpQueue(tester, requestRights: 0);
 
@@ -134,7 +134,7 @@ void main() {
 
       await tester.tap(key('purchase_request_folio_1'));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, purchaseRequestApprovalPath);
+      expect(router.state.uri.path, '/purchases/requests/1');
     });
 
     testWidgets('a legacy submitted request with no folio shows its #id, '
@@ -248,40 +248,22 @@ void main() {
       );
     });
 
-    testWidgets('96 update without 86 read: rows keep the ✓ and its prompt '
-        'says why it was rejected before', (tester) async {
+    testWidgets('96 update without 86 read: a row opens the detail, with '
+        'no row ✓ (mbe-api#381)', (tester) async {
       h.serveQueue([
         aRequestSummary(
           id: 4,
           serial: 600,
           status: PurchaseRequestStatus.submitted,
-          lastRejection: rejection,
         ),
       ]);
-      when(() => h.requests.approve(4)).thenAnswer(
-        (_) async => aRequest(
-          id: 4,
-          serial: 600,
-          status: PurchaseRequestStatus.approved,
-        ),
-      );
       final router = await pumpQueue(tester, requestRights: 0, surface: phone);
 
-      expect(find.text(l10n.purchaseRequestQueueHintNoDetail), findsOneWidget);
+      expect(find.text(l10n.purchaseRequestQueueHintOpen), findsOneWidget);
+      expect(key('purchase_request_approve_4'), findsNothing);
       await tester.tap(key('purchase_request_queue_row_4'));
       await tester.pumpAndSettle();
-      expect(router.state.uri.path, purchaseRequestApprovalPath);
-
-      await tester.tap(key('purchase_request_approve_4'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text(l10n.purchaseRequestRejectedTooltip('Falta la cotización')),
-        findsOneWidget,
-      );
-      h.serveQueue(const []);
-      await tester.tap(key('purchase_request_approve_submit'));
-      await tester.pumpAndSettle();
-      verify(() => h.requests.approve(4)).called(1);
+      expect(router.state.uri.path, '/purchases/requests/4');
     });
 
     testWidgets('fits at the largest text size', (tester) async {
@@ -299,7 +281,7 @@ void main() {
       ]);
       await pumpQueue(tester, requestRights: 0, surface: phone);
 
-      expect(key('purchase_request_approve_4'), findsOneWidget);
+      expect(key('purchase_request_queue_row_4'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

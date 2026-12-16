@@ -75,17 +75,20 @@ class PurchaseRequestAvailability {
       (_isSubmitted || status == PurchaseRequestStatus.approved) &&
       _can(SystemObject.purchasesOrders, AccessRight.update);
 
-  /// Aprobar on the detail: update on 96, plus read on 86 to be there.
+  /// Aprobar on the detail: update on 96. Being there takes read on 86, or
+  /// read on 96 for a queued request (mbe-api#381).
   bool get canApprove =>
       _isSubmitted &&
       _can(SystemObject.purchaseRequestApproval, AccessRight.update) &&
-      _can(SystemObject.purchaseRequest, AccessRight.read);
+      canOpenFromQueue;
 
   bool get canReject => canApprove;
 
-  /// Whether a queue row opens the detail.
+  /// Whether a queue row opens the detail: read on 86, or read on 96, which
+  /// the server allows for a queued request (mbe-api#381).
   bool get canOpenFromQueue =>
-      _can(SystemObject.purchaseRequest, AccessRight.read);
+      _can(SystemObject.purchaseRequest, AccessRight.read) ||
+      _can(SystemObject.purchaseRequestApproval, AccessRight.read);
 
   /// The queue's row ✓ and its checkbox.
   bool get canApproveFromQueue =>

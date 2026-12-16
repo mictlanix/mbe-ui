@@ -18438,12 +18438,6 @@ abstract class AppLocalizations {
   /// **'Tap a request to review its lines and approve or reject it.'**
   String get purchaseRequestQueueHintOpen;
 
-  /// #408: hint above the compact approval queue for an approver who cannot open requests (until mbe-api#381)
-  ///
-  /// In en, this message translates to:
-  /// **'You can approve from here; opening a request needs another permission.'**
-  String get purchaseRequestQueueHintNoDetail;
-
   /// spec 079: lines table header
   ///
   /// In en, this message translates to:
@@ -18954,35 +18948,17 @@ abstract class AppLocalizations {
   /// **'Whole group: {total, plural, =1{1 line} other{{total} lines}} · est. {amount}'**
   String toPurchaseWholeGroup(int total, String amount);
 
-  /// #412: prompt before Create order takes lines the search hides
-  ///
-  /// In en, this message translates to:
-  /// **'Create the order with the whole group?'**
-  String get toPurchaseWholeGroupTitle;
-
-  /// #412: prompt body
-  ///
-  /// In en, this message translates to:
-  /// **'The search shows {shown, plural, =1{1 line} other{{shown} lines}} of this group (est. {shownAmount}). The order will include all {total} pending lines (est. {totalAmount}), including the {hidden, plural, =1{1 line} other{{hidden} lines}} the search hides.'**
-  String toPurchaseWholeGroupBody(
-    int shown,
-    String shownAmount,
-    int total,
-    String totalAmount,
-    int hidden,
-  );
-
-  /// #412: prompt's confirm button; total is at least 2
-  ///
-  /// In en, this message translates to:
-  /// **'Create order with {total} lines'**
-  String toPurchaseWholeGroupSubmit(int total);
-
   /// spec 080: Por comprar: toolbar action over the selected group
   ///
   /// In en, this message translates to:
   /// **'Create order'**
   String get toPurchaseCreateOrder;
+
+  /// mbe-api#382: Por comprar: Crear orden while a search narrows the group, with how many lines it takes
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Create order with 1 line} other{Create order with {n} lines}}'**
+  String toPurchaseCreateOrderWith(int n);
 
   /// spec 080: Por comprar: tooltip while no group is selected
   ///
@@ -19783,6 +19759,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There are no pending lines to order for that supplier and facility.'**
   String get apiErrorPurchaseOrderNothingPending;
+
+  /// mbe-api#382: error code `purchase_order.lines_not_in_group`
+  ///
+  /// In en, this message translates to:
+  /// **'Some of those lines are no longer pending in this group. The list was reloaded; check it and try again.'**
+  String get apiErrorPurchaseOrderLinesNotInGroup;
 
   /// spec 080: mbe-api error code `purchase_order.nothing_to_add`
   ///

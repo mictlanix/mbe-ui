@@ -372,6 +372,7 @@ PurchaseRequestLine _line(api.PurchaseRequestLine l) => PurchaseRequestLine(
   productName: l.productName ?? '',
   quantity: Decimal.parse(l.quantity),
   warehouseId: l.warehouse,
+  warehouseName: l.warehouseName,
   toPurchase: l.toPurchase,
   minOrderQty: l.minOrderQty,
   purchaseOrderId: l.purchaseOrder,

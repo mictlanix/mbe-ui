@@ -294,6 +294,11 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
     'supplier_id': 3,
     'facility_id': 1,
   },
+  api.ErrorCode.purchaseOrderPeriodLinesNotInGroup: {
+    'supplier_id': 3,
+    'facility_id': 1,
+    'purchase_request_detail_ids': [4715],
+  },
   api.ErrorCode.purchaseOrderPeriodNothingToAdd: {'purchase_request_id': 7},
   api.ErrorCode.purchaseOrderPeriodRequestNotApproved: {
     'purchase_request_id': 7,

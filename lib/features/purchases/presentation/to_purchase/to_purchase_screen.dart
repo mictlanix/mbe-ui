@@ -1,5 +1,4 @@
 import 'package:data_table_2/data_table_2.dart';
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +22,6 @@ import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
@@ -55,9 +53,9 @@ ToPurchaseGroupKey? _keyOf(ToPurchaseGroup g) {
 }
 
 /// The filter that loads [g] whole: its supplier and facility, no search.
-/// While a search is active the list shows only a group's matching lines, but
-/// Crear orden takes all of them (FR-008), so the header and the prompt show
-/// both figures (#412).
+/// While a search is active the list shows only a group's matching lines,
+/// and Crear orden takes just those (mbe-api#382); the header still shows
+/// the whole group's figures beside them (#412).
 ToPurchaseFilter _wholeGroupFilter(ToPurchaseGroup g) => ToPurchaseFilter(
   facilityId: g.facilityId,
   supplierId: g.supplierId,
@@ -122,9 +120,8 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
   /// left out (FR-018). Por comprar reloads by itself (the write invalidates
   /// it), which clears the selection.
   ///
-  /// When the search hides some of [shown]'s lines, it first asks whether to
-  /// create the order with the whole group, which is what the server does
-  /// (#412).
+  /// While a search is active the order holds only the lines [shown] lists,
+  /// and the group's other lines stay pending (mbe-api#382, #412).
   Future<void> _create(ToPurchaseGroupKey key, ToPurchaseGroup shown) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -132,40 +129,15 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
       _creating = true;
       _error = null;
     });
-    if (_filter.search.trim().isNotEmpty) {
-      final ToPurchaseGroup? whole;
-      try {
-        whole = (await ref.read(
-          toPurchaseControllerProvider(_wholeGroupFilter(shown)).future,
-        )).items.firstOrNull;
-      } catch (e) {
-        if (!mounted) return;
-        setState(() {
-          _creating = false;
-          _error = toAppError(e);
-        });
-        return;
-      }
-      if (!mounted) return;
-      if (whole != null && whole.lineCount > shown.lineCount) {
-        final go =
-            await showResponsiveDialog<bool>(
-              context,
-              builder: (_) => _WholeGroupDialog(shown: shown, whole: whole!),
-            ) ??
-            false;
-        if (!mounted) return;
-        if (!go) {
-          setState(() => _creating = false);
-          return;
-        }
-      }
-    }
+    final searching = _filter.search.trim().isNotEmpty;
     final (:error, :id, :lines, :skipped) = await ref
         .read(purchaseOrderActionsProvider.notifier)
         .createFromGroup(
           supplierId: key.supplierId,
           facilityId: key.facilityId,
+          requestLineIds: searching
+              ? [for (final line in shown.lines) line.requestLineId]
+              : null,
         );
     if (!mounted) return;
     setState(() {
@@ -278,7 +250,15 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
                       ? null
                       : () => _create(selected!, selectedGroup),
                   icon: const Icon(Icons.add),
-                  label: Text(l10n.toPurchaseCreateOrder),
+                  // Says how many lines it takes while a search narrows
+                  // the group (mbe-api#382).
+                  label: Text(
+                    selectedGroup != null && filter.search.trim().isNotEmpty
+                        ? l10n.toPurchaseCreateOrderWith(
+                            selectedGroup.lines.length,
+                          )
+                        : l10n.toPurchaseCreateOrder,
+                  ),
                 ),
               ),
           ],
@@ -322,46 +302,6 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Asks before Crear orden takes lines the search hides (#412): how many the
-/// search shows and how many the order will hold, with both estimates.
-/// `true` to create.
-class _WholeGroupDialog extends ConsumerWidget {
-  const _WholeGroupDialog({required this.shown, required this.whole});
-
-  final ToPurchaseGroup shown;
-  final ToPurchaseGroup whole;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final fmt = ref.watch(formattersProvider);
-    String money(Decimal d) => fmt.display.currency(d.toString());
-    return ResponsiveDialog(
-      key: const Key('to_purchase_whole_group_dialog'),
-      title: l10n.toPurchaseWholeGroupTitle,
-      body: Text(
-        l10n.toPurchaseWholeGroupBody(
-          shown.lineCount,
-          money(shown.estimatedTotal),
-          whole.lineCount,
-          money(whole.estimatedTotal),
-          whole.lineCount - shown.lineCount,
-        ),
-        key: const Key('to_purchase_whole_group_body'),
-      ),
-      secondaryAction: ResponsiveDialogAction(
-        label: l10n.cancelButton,
-        onPressed: () => Navigator.of(context).pop(false),
-      ),
-      primaryAction: ResponsiveDialogAction(
-        key: const Key('to_purchase_whole_group_submit'),
-        label: l10n.toPurchaseWholeGroupSubmit(whole.lineCount),
-        onPressed: () => Navigator.of(context).pop(true),
-      ),
     );
   }
 }

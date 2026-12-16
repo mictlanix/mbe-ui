@@ -92,10 +92,13 @@ abstract class PurchaseOrderRepository {
   });
 
   /// `POST /purchase-orders/to-purchase`; the result carries the lines left
-  /// out.
+  /// out. With [requestLineIds], only those pending lines of the group go on
+  /// the order and the rest stay pending (mbe-api#382); without, the whole
+  /// group.
   Future<PurchaseOrder> createFromGroup({
     required int supplierId,
     required int facilityId,
+    List<int>? requestLineIds,
   });
 
   /// `POST /purchase-orders/{id}/email`: 1 to 10 recipients, a message of up
