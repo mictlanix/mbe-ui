@@ -1,0 +1,194 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
+import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+
+DetailQuery _minimal() => DetailQuery(
+  kind: api.DetailKind.orders,
+  start: DateTime(2026, 12, 1),
+  end: DateTime(2026, 12, 16),
+);
+
+DetailQuery _roundTrip(DetailQuery q) =>
+    DetailQuery.fromUri(q.toUri('/analytics/detail'))!;
+
+void main() {
+  test('a minimal query round-trips and omits every default', () {
+    final q = _minimal();
+    expect(
+      q.toUri('/analytics/detail').toString(),
+      '/analytics/detail?kind=orders&from=2026-12-01&to=2026-12-16',
+    );
+    expect(_roundTrip(q), q);
+  });
+
+  test('every field round-trips', () {
+    final q = DetailQuery(
+      alertKey: 'overdue_credit_orders',
+      kind: api.DetailKind.creditNotes,
+      flag: api.DetailFlag.belowCost,
+      start: DateTime(2026, 1, 1),
+      end: DateTime(2026, 12, 31),
+      facilityId: 12,
+      vat: api.VatTreatment.included,
+      filters: [
+        (dimension: api.DimensionKey.customer, value: '5'),
+        (dimension: api.DimensionKey.paymentMethod, value: 'cash:x'),
+      ],
+      sort: DetailSort.amountAsc,
+      pageIndex: 3,
+    );
+    final uri = q.toUri('/analytics/detail');
+    expect(uri.queryParametersAll['kind'], ['credit_notes']);
+    expect(uri.queryParametersAll['flag'], ['below_cost']);
+    expect(uri.queryParametersAll['f'], [
+      'customer:5',
+      'payment_method:cash:x',
+    ]);
+    expect(uri.queryParametersAll['page'], ['4']);
+    expect(_roundTrip(q), q);
+  });
+
+  test('every kind, flag and dimension round-trips', () {
+    for (final k in api.DetailKind.values) {
+      expect(_roundTrip(_minimal().copyWith(kind: k)).kind, k);
+    }
+    for (final f in api.DetailFlag.values) {
+      expect(_roundTrip(_minimal().copyWith(flag: f)).flag, f);
+    }
+    for (final d in api.DimensionKey.values) {
+      final q = _minimal().copyWith(filters: [(dimension: d, value: 'v')]);
+      expect(_roundTrip(q).filters.single.dimension, d);
+    }
+  });
+
+  test('a repeated f becomes several filters, in order', () {
+    final q = DetailQuery.fromUri(
+      Uri.parse(
+        '/d?kind=lines&from=2026-01-01&to=2026-01-31&f=brand:Acme&f=customer:9',
+      ),
+    )!;
+    expect(q.filters, [
+      (dimension: api.DimensionKey.brand, value: 'Acme'),
+      (dimension: api.DimensionKey.customer, value: '9'),
+    ]);
+  });
+
+  test('unknown or missing kind gives null', () {
+    expect(
+      DetailQuery.fromUri(
+        Uri.parse('/d?kind=nope&from=2026-01-01&to=2026-01-31'),
+      ),
+      isNull,
+    );
+    expect(
+      DetailQuery.fromUri(Uri.parse('/d?from=2026-01-01&to=2026-01-31')),
+      isNull,
+    );
+  });
+
+  test('unknown flag gives null, no flag is fine', () {
+    expect(
+      DetailQuery.fromUri(
+        Uri.parse('/d?kind=orders&flag=nope&from=2026-01-01&to=2026-01-31'),
+      ),
+      isNull,
+    );
+    expect(
+      DetailQuery.fromUri(
+        Uri.parse('/d?kind=orders&from=2026-01-01&to=2026-01-31'),
+      )!.flag,
+      isNull,
+    );
+  });
+
+  test('bad dates give null', () {
+    expect(DetailQuery.fromUri(Uri.parse('/d?kind=orders')), isNull);
+    expect(
+      DetailQuery.fromUri(Uri.parse('/d?kind=orders&from=x&to=2026-01-31')),
+      isNull,
+    );
+  });
+
+  test('unknown vat, sort, filter entries and page fall back', () {
+    final q = DetailQuery.fromUri(
+      Uri.parse(
+        '/d?kind=orders&from=2026-01-01&to=2026-01-31&vat=x&sort=zzz&f=bogus:1&f=nocolon&page=abc',
+      ),
+    )!;
+    expect(q.vat, api.VatTreatment.excluded);
+    expect(q.sort, DetailSort.dateDesc);
+    expect(q.filters, isEmpty);
+    expect(q.pageIndex, 0);
+  });
+
+  test('the default sort is omitted and others are written', () {
+    expect(_minimal().toQuery().facet('sort'), isNull);
+    expect(
+      _minimal()
+          .copyWith(sort: DetailSort.documentDesc)
+          .toQuery()
+          .facet('sort'),
+      '-document',
+    );
+  });
+
+  test('sort wire values', () {
+    expect(DetailSort.values.map((s) => s.wire), [
+      '-date',
+      'date',
+      '-amount',
+      'amount',
+      '-document',
+      'document',
+    ]);
+    for (final s in DetailSort.values) {
+      expect(DetailSort.fromWire(s.wire), s);
+    }
+  });
+
+  test('toRequest pages by 20 and carries every field', () {
+    final r = _minimal()
+        .copyWith(
+          flag: api.DetailFlag.overdue,
+          facilityId: 4,
+          vat: api.VatTreatment.included,
+          sort: DetailSort.amountDesc,
+          pageIndex: 2,
+          filters: [(dimension: api.DimensionKey.customer, value: '5')],
+        )
+        .toRequest();
+    expect(r.skip, 40);
+    expect(r.limit, 20);
+    expect(r.kind, api.DetailKind.orders);
+    expect(r.flag, api.DetailFlag.overdue);
+    expect(r.facility, 4);
+    expect(r.vat, api.VatTreatment.included);
+    expect(r.sort, '-amount');
+    expect(r.start, api.Date(2026, 12, 1));
+    expect(r.end, api.Date(2026, 12, 16));
+    expect(r.filters!.single.dimension, api.DimensionKey.customer);
+    expect(r.filters!.single.values.toList(), ['5']);
+  });
+
+  test('DetailPage shows cost and margin only when sums carry them', () {
+    CatalogPage<api.AnalyticsDetailItem> page() =>
+        const CatalogPage(items: [], total: 0, pageIndex: 0, pageSize: 20);
+    final none = DetailPage(
+      asOf: DateTime(2026),
+      page: page(),
+      sums: const {'amount': '1.00'},
+    );
+    expect(none.showsCost, isFalse);
+    expect(none.showsMargin, isFalse);
+    final both = DetailPage(
+      asOf: DateTime(2026),
+      page: page(),
+      sums: const {'cost': '0.00', 'margin': '1.00'},
+    );
+    expect(both.showsCost, isTrue);
+    expect(both.showsMargin, isTrue);
+  });
+}

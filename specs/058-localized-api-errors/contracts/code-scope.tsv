@@ -1,10 +1,11 @@
 kind	name	status	params	verdict	example_routes	note
+code	analytics.before_history	422	history: str, requested: date, earliest: date	IN	GET /analytics/dashboard; POST /analytics/detail	spec 085 Tablero (custom period before stock or receivables history)
 code	analytics.dimension_not_applicable	422	measure: str, dimension: str	OUT		
-code	analytics.export_expired	410	expiry_time: datetime	OUT		
-code	analytics.export_not_ready	409	status: enum:ExportStatus	OUT		
-code	analytics.export_source_invalid	422	—	OUT		
-code	analytics.pdf_too_large	422	rows: int, max_rows: int	OUT		
-code	analytics.period_invalid	422	start: date, end: date, max_days: int	OUT		
+code	analytics.export_expired	410	expiry_time: datetime	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
+code	analytics.export_not_ready	409	status: enum:ExportStatus	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
+code	analytics.export_source_invalid	422	—	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
+code	analytics.pdf_too_large	422	rows: int, max_rows: int	IN	POST /analytics/exports	spec 085 Tablero, drill-down and export
+code	analytics.period_invalid	422	start: date, end: date, max_days: int	IN	GET /analytics/dashboard; POST /analytics/detail	spec 085 Tablero, drill-down and export
 code	analytics.sort_invalid	422	sort: str	OUT		
 code	analytics.too_many_dimensions	422	max: int, given: int	OUT		
 code	auth.administrator_required	403	—	IN	DELETE /user-profiles/{}; DELETE /users/{}	reachable from 12 UI route(s)

@@ -13253,4 +13253,398 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get crashPanelReload => 'Recargar';
+
+  @override
+  String get navAnalyticsGroup => 'Análisis';
+
+  @override
+  String get analyticsDashboardTitle => 'Tablero';
+
+  @override
+  String get analyticsPeriodToday => 'Hoy';
+
+  @override
+  String get analyticsPeriodThisWeek => 'Esta semana';
+
+  @override
+  String get analyticsPeriodThisMonth => 'Este mes';
+
+  @override
+  String get analyticsPeriodLastMonth => 'Mes pasado';
+
+  @override
+  String get analyticsPeriodThisYear => 'Este año';
+
+  @override
+  String get analyticsPeriodCustom => 'Personalizado';
+
+  @override
+  String get analyticsCompareWith => 'Comparar con';
+
+  @override
+  String get analyticsComparePrevious => 'Periodo anterior';
+
+  @override
+  String get analyticsCompareLastYear => 'Mismo periodo del año pasado';
+
+  @override
+  String get analyticsBranch => 'Sucursal';
+
+  @override
+  String get analyticsAllBranches => 'Todas las sucursales';
+
+  @override
+  String analyticsScopeLine(
+    String period,
+    String comparison,
+    String branch,
+    String asOf,
+  ) {
+    return '$period vs $comparison · $branch · Al $asOf';
+  }
+
+  @override
+  String get analyticsPeriodEndBeforeStart =>
+      'La fecha final es anterior a la inicial.';
+
+  @override
+  String get analyticsPeriodTooLong =>
+      'El periodo no puede pasar de cinco años.';
+
+  @override
+  String get analyticsAlertsTitle => 'Alertas';
+
+  @override
+  String get analyticsNoAlerts => 'Sin alertas para este periodo.';
+
+  @override
+  String get analyticsNoData => 'No hay datos de análisis para este periodo.';
+
+  @override
+  String analyticsNoDataStockHistory(String date) {
+    return 'El historial de inventario empieza el $date.';
+  }
+
+  @override
+  String analyticsSectionFailed(String section) {
+    return 'No se pudo cargar $section.';
+  }
+
+  @override
+  String get analyticsFamilySales => 'Ventas';
+
+  @override
+  String get analyticsFamilyPayments => 'Cobranza';
+
+  @override
+  String get analyticsFamilyInventory => 'Inventario';
+
+  @override
+  String get analyticsFamilyReceivables => 'Cuentas por cobrar';
+
+  @override
+  String get analyticsFamilyPayables => 'Cuentas por pagar';
+
+  @override
+  String get analyticsFamilyFiscal => 'Fiscal';
+
+  @override
+  String get analyticsKpiNetSales => 'Venta neta';
+
+  @override
+  String get analyticsKpiMarginPct => 'Margen';
+
+  @override
+  String get analyticsKpiCostCoverage => 'Cobertura de costo';
+
+  @override
+  String get analyticsKpiOrders => 'Pedidos';
+
+  @override
+  String get analyticsKpiAverageTicket => 'Ticket promedio';
+
+  @override
+  String get analyticsKpiRefunds => 'Devoluciones';
+
+  @override
+  String get analyticsKpiCollected => 'Cobrado';
+
+  @override
+  String get analyticsKpiCollectedToday => 'Cobrado hoy';
+
+  @override
+  String get analyticsKpiStockValue => 'Valor del inventario';
+
+  @override
+  String get analyticsKpiReceivableOverdue => 'Vencido por cobrar';
+
+  @override
+  String get analyticsKpiDso => 'Días de cobro (DSO)';
+
+  @override
+  String get analyticsKpiUninvoicedSales => 'Ventas sin facturar';
+
+  @override
+  String get analyticsSeriesSalesOverTime => 'Ventas en el tiempo';
+
+  @override
+  String get analyticsSeriesSalesByFacility => 'Ventas por sucursal';
+
+  @override
+  String get analyticsSeriesSalesByLabel => 'Ventas por etiqueta';
+
+  @override
+  String get analyticsSeriesSalesByBrand => 'Ventas por marca';
+
+  @override
+  String get analyticsSeriesTopProducts => 'Top productos';
+
+  @override
+  String get analyticsSeriesTopCustomers => 'Top clientes';
+
+  @override
+  String get analyticsSeriesPaymentMix => 'Mezcla de pago';
+
+  @override
+  String get analyticsSeriesHeatmap => 'Pedidos por día y hora';
+
+  @override
+  String get analyticsSeriesStockValueByFacility => 'Valor por sucursal';
+
+  @override
+  String get analyticsSeriesReceivableOverdueTrend => 'Tendencia del vencido';
+
+  @override
+  String get analyticsSeriesTopDebtors => 'Top deudores';
+
+  @override
+  String get analyticsSeriesCollectedVsDue => 'Cobrado vs. vencido';
+
+  @override
+  String get analyticsSeriesInvoiceCoverage => 'Cobertura de facturación';
+
+  @override
+  String get analyticsAlertOverdueCreditOrders => 'Pedidos a crédito vencidos';
+
+  @override
+  String get analyticsAlertLinesBelowCost => 'Partidas bajo costo';
+
+  @override
+  String get analyticsAlertLinesWithoutCost => 'Partidas sin costo';
+
+  @override
+  String analyticsAlertRefundRate(String branch) {
+    return 'Devoluciones en $branch';
+  }
+
+  @override
+  String get analyticsAlertStockOuts => 'Sin existencia';
+
+  @override
+  String get analyticsAlertBelowReorder => 'Bajo punto de reorden';
+
+  @override
+  String get analyticsAlertDeadStock => 'Inventario sin movimiento';
+
+  @override
+  String get analyticsAlertUncostedStock => 'Inventario sin costo';
+
+  @override
+  String get analyticsAlertPayablesOverdue => 'Por pagar vencido';
+
+  @override
+  String analyticsChangePoints(String value) {
+    return '$value pts';
+  }
+
+  @override
+  String analyticsDays(String value) {
+    return '$value días';
+  }
+
+  @override
+  String get analyticsOthers => 'Otros';
+
+  @override
+  String get analyticsDetailDocuments => 'Documentos';
+
+  @override
+  String get analyticsDetailAmount => 'Importe';
+
+  @override
+  String get analyticsDetailBalance => 'Saldo';
+
+  @override
+  String get analyticsDetailQuantity => 'Cantidad';
+
+  @override
+  String get analyticsDetailDiscount => 'Descuento';
+
+  @override
+  String get analyticsDetailCost => 'Costo';
+
+  @override
+  String get analyticsDetailMargin => 'Margen';
+
+  @override
+  String get analyticsDetailKindOrders => 'Pedidos';
+
+  @override
+  String get analyticsDetailKindLines => 'Partidas';
+
+  @override
+  String get analyticsDetailKindRefunds => 'Devoluciones';
+
+  @override
+  String get analyticsDetailKindStock => 'Existencias';
+
+  @override
+  String analyticsDetailScope(String period, String branch, String vat) {
+    return '$period · $branch · $vat';
+  }
+
+  @override
+  String analyticsDetailAsOf(String date, String branch, String vat) {
+    return 'Al $date · $branch · $vat';
+  }
+
+  @override
+  String get analyticsVatExcluded => 'Sin IVA';
+
+  @override
+  String get analyticsVatIncluded => 'Con IVA';
+
+  @override
+  String get analyticsDetailEmpty => 'No hay documentos para esta alerta.';
+
+  @override
+  String get analyticsSortBy => 'Ordenar por';
+
+  @override
+  String get analyticsSortDateDesc => 'Fecha (reciente)';
+
+  @override
+  String get analyticsSortDateAsc => 'Fecha (antigua)';
+
+  @override
+  String get analyticsSortAmountDesc => 'Importe (mayor)';
+
+  @override
+  String get analyticsSortAmountAsc => 'Importe (menor)';
+
+  @override
+  String get analyticsSortDocumentDesc => 'Documento (desc.)';
+
+  @override
+  String get analyticsSortDocumentAsc => 'Documento (asc.)';
+
+  @override
+  String get analyticsColStockOnHand => 'Existencia';
+
+  @override
+  String get analyticsColStockReorderPoint => 'Punto de reorden';
+
+  @override
+  String get analyticsColStockSuggested => 'Sugerido';
+
+  @override
+  String get analyticsColStockLastMovement => 'Último movimiento';
+
+  @override
+  String get analyticsColStockValue => 'Valor';
+
+  @override
+  String get analyticsExport => 'Exportar';
+
+  @override
+  String analyticsExportTitle(String title) {
+    return 'Exportar «$title»';
+  }
+
+  @override
+  String get analyticsExportFormat => 'Formato';
+
+  @override
+  String analyticsExportPdfLimit(String rows, String max) {
+    return 'Un PDF admite hasta $max renglones; este listado tiene $rows. Usa Excel o CSV.';
+  }
+
+  @override
+  String analyticsExportPreparing(String format) {
+    return 'Preparando archivo $format…';
+  }
+
+  @override
+  String get analyticsExportPreparingHint =>
+      'Puedes cerrar esta ventana; te avisaremos cuando esté listo.';
+
+  @override
+  String analyticsExportReady(String rows) {
+    return 'Archivo listo · $rows renglones';
+  }
+
+  @override
+  String analyticsExportAvailableUntil(String date) {
+    return 'Disponible hasta el $date';
+  }
+
+  @override
+  String get analyticsExportFailed => 'No se pudo generar el archivo.';
+
+  @override
+  String get analyticsExportAgain => 'Exportar de nuevo';
+
+  @override
+  String analyticsExportNoticeReady(String title) {
+    return 'Archivo listo: «$title»';
+  }
+
+  @override
+  String analyticsExportNoticeFailed(String title) {
+    return 'No se pudo generar «$title»';
+  }
+
+  @override
+  String get analyticsExportDownload => 'Descargar';
+
+  @override
+  String apiErrorAnalyticsPeriodInvalid(String maxDays) {
+    return 'El periodo no es válido: la fecha final debe ser posterior a la inicial y abarcar a lo más $maxDays días.';
+  }
+
+  @override
+  String apiErrorAnalyticsBeforeHistory(String history, String earliest) {
+    return 'No hay historial de $history antes del $earliest.';
+  }
+
+  @override
+  String apiErrorAnalyticsPdfTooLarge(String rows, String maxRows) {
+    return 'Un PDF admite hasta $maxRows renglones y este listado tiene $rows. Exporta a Excel o CSV.';
+  }
+
+  @override
+  String get apiErrorAnalyticsExportNotReady => 'El archivo aún no está listo.';
+
+  @override
+  String apiErrorAnalyticsExportExpired(String expiryTime) {
+    return 'El archivo expiró el $expiryTime. Exporta de nuevo.';
+  }
+
+  @override
+  String get apiErrorAnalyticsExportSourceInvalid =>
+      'No se pudo preparar la exportación.';
+
+  @override
+  String apiResourceAnalyticsExport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'exportaciones',
+      one: 'exportación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderAnalyticsExport => 'feminine';
 }

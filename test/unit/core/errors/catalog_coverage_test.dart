@@ -5,6 +5,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
+import 'package:mbe_ui/core/network/api_serializers.dart';
 
 import 'problem_fixtures.dart';
 import 'problem_test_env.dart';
@@ -24,6 +25,10 @@ void main() {
   /// The codes whose message needs a param. With none, they have no message;
   /// every other code is a fixed sentence.
   const needParams = {
+    'analytics.before_history',
+    'analytics.export_expired',
+    'analytics.pdf_too_large',
+    'analytics.period_invalid',
     'commission_agent.salesperson_not_agent',
     'commission_period.already_closed',
     'commission_period.already_paid',
@@ -134,7 +139,7 @@ void main() {
         missing.add(cells[1]);
       }
     }
-    expect(checked, 242);
+    expect(checked, 248);
     expect(missing, isEmpty);
   });
 
@@ -195,18 +200,8 @@ void main() {
   });
 }
 
-/// `customerPeriodCreditHold` → `customer.credit_hold`.
-String _wireName(api.ErrorCode code) {
-  // The last `Period` is the dot; an earlier one belongs to the noun
-  // (`commission_period.*`).
-  final cut = code.name.lastIndexOf('Period');
-  final parts = [
-    code.name.substring(0, cut),
-    code.name.substring(cut + 'Period'.length),
-  ];
-  String snake(String camel) => camel.replaceAllMapped(
-    RegExp('[A-Z]'),
-    (m) => '_${m.group(0)!.toLowerCase()}',
-  );
-  return '${snake(parts[0])}.${snake(parts[1]).replaceFirst('_', '')}';
-}
+/// `customerPeriodCreditHold` → `customer.credit_hold`, as the generated
+/// serializer writes it (`analytics.period_invalid` cannot be guessed from the
+/// name: its `Period` could be the noun's, as in `commission_period.*`).
+String _wireName(api.ErrorCode code) =>
+    appSerializers.serializeWith(api.ErrorCode.serializer, code)! as String;
