@@ -89,8 +89,20 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       spacing: spacing.fieldGapVertical,
       children: [
         CatalogFilterBar(filters: [ReceivablesFiltersButton(filter: filter)]),
-        if (view != null) _ScopeBanner(scope: view.scope),
-        if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
+        // The band and the totals share the filter bar's and the table's
+        // inset, so the screen has one leading edge (#446).
+        if (view != null)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: spacing.fieldGapVertical,
+              children: [
+                _ScopeBanner(scope: view.scope),
+                if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
+              ],
+            ),
+          ),
         Expanded(
           child: CatalogListStateView<PartyAccountSummary>(
             state: viewAsync.whenData((v) => v.page),

@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_filter_sheet.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_controller.dart';
 
 import '../../../unit/features/accounts/fake_receivables_repository.dart';
@@ -65,6 +66,40 @@ void main() {
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       // No limit.
       expect(find.text('Sin límite'), findsOneWidget);
+    });
+
+    testWidgets('the band and the totals share the filter button\'s and the '
+        'table\'s edges (#446)', (tester) async {
+      await harness.pump(
+        tester,
+        who: ReceivablesHarness.user(rights: const {}, administrator: true),
+        appTheme: true,
+      );
+
+      // The table's surface: the Card's material, inside its margin.
+      final surface = tester.getRect(
+        find
+            .descendant(
+              of: find.descendant(
+                of: key('receivables_table'),
+                matching: find.byType(Card),
+              ),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final filter = tester.getRect(find.byType(ReceivablesFiltersButton));
+      final banner = tester.getRect(key('receivables_scope'));
+      final totals = tester.getRect(key('receivables_totals'));
+      expect(filter.left, surface.left);
+      expect(banner.left, surface.left);
+      expect(totals.left, surface.left);
+      expect(banner.right, surface.right);
+      expect(totals.right, surface.right);
+      expect(
+        tester.getTopLeft(key('receivables_totals_figures')).dx,
+        surface.left,
+      );
     });
 
     testWidgets('a wide user sends no facility by default', (tester) async {
