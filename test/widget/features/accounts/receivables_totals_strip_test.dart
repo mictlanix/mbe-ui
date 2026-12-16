@@ -16,8 +16,8 @@ void main() {
   late ReceivablesHarness harness;
   setUp(() => harness = ReceivablesHarness());
 
-  // Wide enough for all four bucket tiles in the test font, whose glyphs are
-  // a full em wide.
+  // Wide enough for the four cards on one row in the test font, whose glyphs
+  // are a full em wide.
   const wide = Size(1600, 1000);
 
   AccountTotals totals() => AccountTotals(
@@ -32,8 +32,23 @@ void main() {
     ),
   );
 
-  testWidgets('shows owed, overdue and the five buckets as the server sums '
-      'them', (tester) async {
+  Finder previous() => key('receivables_totals_buckets_previous');
+  Finder next() => key('receivables_totals_buckets_next');
+  bool enabled(WidgetTester tester, Finder f) =>
+      tester.widget<IconButton>(f).onPressed != null;
+  // The bucket card shows one bucket; the others are out of the tree.
+  void expectBucket(String shown) {
+    for (final k in ['1_30', '31_60', '61_90', '90_plus']) {
+      expect(
+        key('receivables_totals_$k'),
+        k == shown ? findsOneWidget : findsNothing,
+        reason: k,
+      );
+    }
+  }
+
+  testWidgets('shows owed, overdue, current and, one at a time, the four '
+      'overdue buckets as the server sums them', (tester) async {
     await harness.pumpChild(
       tester,
       ReceivablesTotalsStrip(totals: totals()),
@@ -43,11 +58,6 @@ void main() {
     expect(find.text('Adeudo'), findsOneWidget);
     expect(find.text('Vencido'), findsOneWidget);
     expect(find.text('Al corriente'), findsOneWidget);
-    expect(find.text('1–30'), findsOneWidget);
-    expect(find.text('31–60'), findsOneWidget);
-    expect(find.text('61–90'), findsOneWidget);
-    expect(find.text('+90'), findsOneWidget);
-
     expect(
       tester.widget<Text>(key('receivables_totals_owed')).data,
       contains('147,420.00'),
@@ -60,22 +70,26 @@ void main() {
       tester.widget<Text>(key('receivables_totals_current')).data,
       contains('107,220.00'),
     );
-    expect(
-      tester.widget<Text>(key('receivables_totals_1_30')).data,
-      contains('30,000.00'),
-    );
-    expect(
-      tester.widget<Text>(key('receivables_totals_31_60')).data,
-      contains('10,200.00'),
-    );
-    expect(
-      tester.widget<Text>(key('receivables_totals_61_90')).data,
-      contains('0.00'),
-    );
-    expect(
-      tester.widget<Text>(key('receivables_totals_90_plus')).data,
-      contains('0.00'),
-    );
+
+    final expected = {
+      '1_30': ('Vencido 1–30 días', '30,000.00'),
+      '31_60': ('Vencido 31–60 días', '10,200.00'),
+      '61_90': ('Vencido 61–90 días', '0.00'),
+      '90_plus': ('Vencido +90 días', '0.00'),
+    };
+    for (final (i, MapEntry(key: k, value: (label, amount)))
+        in expected.entries.indexed) {
+      if (i > 0) {
+        await tester.tap(next());
+        await tester.pumpAndSettle();
+      }
+      expectBucket(k);
+      expect(find.text(label), findsOneWidget);
+      expect(
+        tester.widget<Text>(key('receivables_totals_$k')).data,
+        contains(amount),
+      );
+    }
   });
 
   testWidgets('wraps instead of overflowing at phone width', (tester) async {
@@ -86,50 +100,59 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    // The phone strip keeps the short labels.
     expect(find.text('+90'), findsOneWidget);
   });
 
-  testWidgets('owed, overdue and current are Home tiles above the bucket '
-      'tiles (#342, #446)', (tester) async {
+  testWidgets('owed, overdue, current and the bucket card share one row of '
+      'equal cards (#342, #446)', (tester) async {
     await harness.pumpChild(
       tester,
       ReceivablesTotalsStrip(totals: totals()),
       surface: wide,
     );
 
-    final figures = key('receivables_totals_figures');
-    expect(
-      find.descendant(of: figures, matching: find.byType(KpiTileCard)),
-      findsNWidgets(3),
+    final cards = find.descendant(
+      of: key('receivables_totals'),
+      matching: find.byType(KpiTileCard),
     );
-    for (final k in ['owed', 'overdue', 'current']) {
-      expect(
-        find.descendant(of: figures, matching: key('receivables_totals_$k')),
-        findsOneWidget,
-      );
-    }
-    final buckets = key('receivables_totals_buckets');
-    for (final k in ['1_30', '31_60', '61_90', '90_plus']) {
-      expect(
-        find.descendant(of: buckets, matching: key('receivables_totals_$k')),
-        findsOneWidget,
-      );
-    }
-    // All four fit on a wide window: no arrows, and no fact strip.
-    expect(key('receivables_totals_buckets_previous'), findsNothing);
-    expect(key('receivables_totals_buckets_next'), findsNothing);
+    expect(cards, findsNWidgets(4));
+    expect(
+      find.descendant(
+        of: key('receivables_totals_buckets'),
+        matching: key('receivables_totals_1_30'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(FactStripRow), findsNothing);
 
-    // One column grid: every tile is as wide, and the rows start together.
-    final widths = tester
-        .widgetList<KpiTileCard>(find.byType(KpiTileCard))
-        .map((c) => c.width)
-        .toSet();
-    expect(widths, hasLength(1));
-    expect(
-      tester.getTopLeft(find.byType(KpiTileCard).at(3)).dx,
-      tester.getTopLeft(find.byType(KpiTileCard).first).dx,
+    // One row: every card is as wide and as tall, on the same top edge.
+    final rects = [for (var i = 0; i < 4; i++) tester.getRect(cards.at(i))];
+    expect(rects.map((r) => r.width).toSet(), hasLength(1));
+    expect(rects.map((r) => r.height).toSet(), hasLength(1));
+    expect(rects.map((r) => r.top).toSet(), hasLength(1));
+
+    // And they fill it: no space left at the end.
+    final row = tester.getRect(key('receivables_totals'));
+    expect(rects.first.left, moreOrLessEquals(row.left));
+    expect(rects.last.right, moreOrLessEquals(row.right));
+  });
+
+  testWidgets('cards that do not all fit on one row keep their measured '
+      'width and wrap (#446)', (tester) async {
+    await harness.pumpChild(
+      tester,
+      ReceivablesTotalsStrip(totals: totals()),
+      surface: const Size(900, 1000),
     );
+
+    expect(tester.takeException(), isNull);
+    final cards = find.descendant(
+      of: key('receivables_totals'),
+      matching: find.byType(KpiTileCard),
+    );
+    final rects = [for (var i = 0; i < 4; i++) tester.getRect(cards.at(i))];
+    expect(rects.map((r) => r.top).toSet().length, greaterThan(1));
   });
 
   group('a figure stays on one line (#446)', () {
@@ -193,56 +216,63 @@ void main() {
     }
   });
 
-  group('the bucket carousel (#446)', () {
-    // 900 wide: room for two bucket tiles beside the arrows in the test font.
-    const narrow = Size(900, 1000);
-    Finder previous() => key('receivables_totals_buckets_previous');
-    Finder next() => key('receivables_totals_buckets_next');
-    bool enabled(WidgetTester tester, Finder f) =>
-        tester.widget<IconButton>(f).onPressed != null;
-    void expectPage(List<String> shown, List<String> hidden) {
-      for (final k in shown) {
-        expect(key('receivables_totals_$k'), findsOneWidget, reason: k);
-      }
-      for (final k in hidden) {
-        expect(key('receivables_totals_$k'), findsNothing, reason: k);
-      }
-    }
-
-    testWidgets('the arrows page through the buckets and are disabled at the '
+  group('the bucket card (#446)', () {
+    testWidgets('its arrows step through the buckets and are disabled at the '
         'ends', (tester) async {
       await harness.pumpChild(
         tester,
         ReceivablesTotalsStrip(totals: totals()),
-        surface: narrow,
+        surface: wide,
       );
 
-      expectPage(['1_30', '31_60'], ['61_90', '90_plus']);
+      expectBucket('1_30');
       expect(enabled(tester, previous()), isFalse);
       expect(enabled(tester, next()), isTrue);
       expect(find.byTooltip('Página anterior'), findsOneWidget);
       expect(find.byTooltip('Página siguiente'), findsOneWidget);
 
-      await tester.tap(next());
-      await tester.pumpAndSettle();
-      expectPage(['61_90', '90_plus'], ['1_30', '31_60']);
+      expect(find.text('1 / 4'), findsOneWidget);
+      for (final (i, k) in ['31_60', '61_90', '90_plus'].indexed) {
+        await tester.tap(next());
+        await tester.pumpAndSettle();
+        expectBucket(k);
+        expect(
+          tester.widget<Text>(key('receivables_totals_buckets_position')).data,
+          '${i + 2} / 4',
+        );
+      }
       expect(enabled(tester, previous()), isTrue);
       expect(enabled(tester, next()), isFalse);
 
       await tester.tap(previous());
       await tester.pumpAndSettle();
-      expectPage(['1_30', '31_60'], ['61_90', '90_plus']);
+      expectBucket('61_90');
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the arrows take keyboard focus', (tester) async {
+    testWidgets('a screen reader hears its position', (tester) async {
+      final semantics = tester.ensureSemantics();
       await harness.pumpChild(
         tester,
         ReceivablesTotalsStrip(totals: totals()),
-        surface: narrow,
+        surface: wide,
       );
 
-      // The previous arrow is disabled on the first page, so Tab lands on
+      expect(find.bySemanticsLabel('Página 1 de 4'), findsOneWidget);
+      await tester.tap(next());
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Página 2 de 4'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('its arrows take keyboard focus', (tester) async {
+      await harness.pumpChild(
+        tester,
+        ReceivablesTotalsStrip(totals: totals()),
+        surface: wide,
+      );
+
+      // The previous arrow is disabled on the first bucket, so Tab lands on
       // next; Enter turns the page.
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
@@ -258,41 +288,41 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expectPage(['61_90', '90_plus'], ['1_30', '31_60']);
+      expectBucket('31_60');
     });
 
-    testWidgets('a drag toward the start shows the next page, and back', (
+    testWidgets('a drag toward the start shows the next bucket, and back', (
       tester,
     ) async {
       await harness.pumpChild(
         tester,
         ReceivablesTotalsStrip(totals: totals()),
-        surface: narrow,
+        surface: wide,
       );
 
       await tester.drag(key('receivables_totals_1_30'), const Offset(-200, 0));
       await tester.pumpAndSettle();
-      expectPage(['61_90', '90_plus'], ['1_30', '31_60']);
+      expectBucket('31_60');
 
-      await tester.drag(key('receivables_totals_61_90'), const Offset(200, 0));
+      await tester.drag(key('receivables_totals_31_60'), const Offset(200, 0));
       await tester.pumpAndSettle();
-      expectPage(['1_30', '31_60'], ['61_90', '90_plus']);
+      expectBucket('1_30');
     });
 
     testWidgets('right to left, a drag toward the start (right) shows the '
-        'next page', (tester) async {
+        'next bucket', (tester) async {
       await harness.pumpChild(
         tester,
         Directionality(
           textDirection: TextDirection.rtl,
           child: ReceivablesTotalsStrip(totals: totals()),
         ),
-        surface: narrow,
+        surface: wide,
       );
 
       await tester.drag(key('receivables_totals_1_30'), const Offset(200, 0));
       await tester.pumpAndSettle();
-      expectPage(['61_90', '90_plus'], ['1_30', '31_60']);
+      expectBucket('31_60');
     });
   });
 

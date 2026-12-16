@@ -26,19 +26,58 @@ class KpiTile {
   final Key? key;
 }
 
-/// [tiles] in a wrapping row. Each tile is as wide as the widest figure in
-/// the row at the current text size (never narrower than a minimum), so a
-/// figure stays on one line: narrower viewports wrap tiles onto more rows.
-/// Below the width of a single tile, tiles stretch to the full width, so they
-/// line up with full-width content underneath.
-class KpiTileRow extends StatelessWidget {
-  const KpiTileRow({super.key, required this.tiles, this.tileWidth});
+/// Tiles that share one card in a [KpiTileRow], shown one at a time: a
+/// breakdown that would otherwise take a row of its own, such as the aging
+/// buckets (#446). The card pages with small previous/next buttons in its
+/// icon row and with a horizontal drag; each tile's label says which one
+/// shows.
+class KpiTileGroup {
+  const KpiTileGroup({
+    required this.tiles,
+    this.key,
+    this.previousButtonKey,
+    this.nextButtonKey,
+    this.positionKey,
+  });
 
   final List<KpiTile> tiles;
+
+  /// Keys the group's card.
+  final Key? key;
+  final Key? previousButtonKey;
+  final Key? nextButtonKey;
+
+  /// Keys the "n / m" position text.
+  final Key? positionKey;
+}
+
+/// [tiles] in a wrapping row, then [group]'s card if there is one. Each card
+/// is as wide as the widest figure at the current text size (never narrower
+/// than a minimum), so a figure stays on one line: narrower viewports wrap
+/// cards onto more rows. Below the width of a single card, cards stretch to
+/// the full width, so they line up with full-width content underneath.
+/// With [fillRow], when every card fits on one row they share its full width
+/// equally instead of leaving space at the end.
+class KpiTileRow extends StatelessWidget {
+  const KpiTileRow({
+    super.key,
+    required this.tiles,
+    this.group,
+    this.tileWidth,
+    this.fillRow = false,
+  });
+
+  final List<KpiTile> tiles;
+
+  /// Tiles shown one at a time in a last, paged card.
+  final KpiTileGroup? group;
 
   /// Every tile's width. `null` measures [tiles] with [widthFor]; a screen
   /// with several rows of tiles passes one width so their columns line up.
   final double? tileWidth;
+
+  /// Stretch the cards to the row's full width when they all fit on it.
+  final bool fillRow;
 
   static const _minTileWidth = 220.0;
 
@@ -73,18 +112,52 @@ class KpiTileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = tileWidth ?? widthFor(context, tiles.map((t) => t.value));
+    final group = this.group;
+    final width =
+        tileWidth ??
+        widthFor(context, [
+          ...tiles.map((t) => t.value),
+          ...?group?.tiles.map((t) => t.value),
+        ]);
+    final cards = tiles.length + (group == null ? 0 : 1);
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = ((constraints.maxWidth + spacing) / (width + spacing))
             .floor()
-            .clamp(1, tiles.length);
+            .clamp(1, cards);
+        if (fillRow && columns == cards && cards > 1) {
+          // Expanded rather than a computed width: fractional widths could
+          // add up past the row and wrap the last card.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, tile) in tiles.indexed) ...[
+                if (i > 0) const SizedBox(width: spacing),
+                Expanded(
+                  child: KpiTileCard(tile: tile, width: double.infinity),
+                ),
+              ],
+              if (group != null) ...[
+                if (tiles.isNotEmpty) const SizedBox(width: spacing),
+                Expanded(
+                  child: _KpiPagedCard(
+                    key: group.key,
+                    group: group,
+                    width: double.infinity,
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
         final tileWidth = columns == 1 ? constraints.maxWidth : width;
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: [
             for (final tile in tiles) KpiTileCard(tile: tile, width: tileWidth),
+            if (group != null)
+              _KpiPagedCard(key: group.key, group: group, width: tileWidth),
           ],
         );
       },
@@ -96,10 +169,21 @@ class KpiTileRow extends StatelessWidget {
 /// the card is narrower than the figure (a phone narrower than one tile) the
 /// figure scales down to fit instead of being cut (constitution §VI).
 class KpiTileCard extends StatelessWidget {
-  const KpiTileCard({super.key, required this.tile, required this.width});
+  static const _iconSize = 24.0;
+
+  const KpiTileCard({
+    super.key,
+    required this.tile,
+    required this.width,
+    this.headerTrailing,
+  });
 
   final KpiTile tile;
   final double width;
+
+  /// Sits at the end of the icon row, no taller than the icon, so the card
+  /// keeps the height of its neighbours.
+  final Widget? headerTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +203,16 @@ class KpiTileCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(tile.icon, color: theme.brandInk.primary),
+          SizedBox(
+            height: _iconSize,
+            child: Row(
+              children: [
+                Icon(tile.icon, size: _iconSize, color: theme.brandInk.primary),
+                const Spacer(),
+                ?headerTrailing,
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -144,31 +237,24 @@ class KpiTileCard extends StatelessWidget {
   }
 }
 
-/// [tiles] [tileWidth] wide on one row; when they don't all fit, a paged
-/// carousel (#446). Previous and next buttons sit at the row's start and
-/// end, focusable and named for screen readers, and are disabled on the
-/// first and last page. A horizontal drag (touch or trackpad) also pages:
-/// toward the start for the next page, as a list scrolls.
-class KpiTileCarousel extends StatefulWidget {
-  const KpiTileCarousel({
-    super.key,
-    required this.tiles,
-    required this.tileWidth,
-    this.previousButtonKey,
-    this.nextButtonKey,
-  });
+/// A [KpiTileGroup]'s card: one of its tiles at a time, the same size and
+/// layout as its neighbours. The previous and next buttons sit in the icon
+/// row, no taller than the icon, focusable and named for screen readers, and
+/// disabled on the first and last tile; between them an "n / m" says which
+/// tile shows, read out as "Page n of m". A horizontal drag (touch or
+/// trackpad) also pages: toward the start for the next tile, as a list
+/// scrolls.
+class _KpiPagedCard extends StatefulWidget {
+  const _KpiPagedCard({super.key, required this.group, required this.width});
 
-  final List<KpiTile> tiles;
-  final double tileWidth;
-  final Key? previousButtonKey;
-  final Key? nextButtonKey;
+  final KpiTileGroup group;
+  final double width;
 
   @override
-  State<KpiTileCarousel> createState() => _KpiTileCarouselState();
+  State<_KpiPagedCard> createState() => _KpiPagedCardState();
 }
 
-class _KpiTileCarouselState extends State<KpiTileCarousel> {
-  /// Clamped to the page count at each layout, so a resize never strands it.
+class _KpiPagedCardState extends State<_KpiPagedCard> {
   int _page = 0;
   double _dragDx = 0;
 
@@ -178,88 +264,75 @@ class _KpiTileCarouselState extends State<KpiTileCarousel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final gap = Theme.of(context).spacing.xs;
-    const s = KpiTileRow.spacing;
-    final tiles = widget.tiles;
-    final w = widget.tileWidth;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth;
-        if (tiles.length * w + (tiles.length - 1) * s <= maxWidth) {
-          return Row(
-            spacing: s,
-            children: [
-              for (final tile in tiles) KpiTileCard(tile: tile, width: w),
-            ],
-          );
-        }
-        final available = maxWidth - 2 * (kMinInteractiveDimension + gap);
-        final perPage = ((available + s) / (w + s)).floor().clamp(
-          1,
-          tiles.length,
-        );
-        final pageCount = (tiles.length / perPage).ceil();
-        final page = _page.clamp(0, pageCount - 1);
-        final first = page * perPage;
-        final visible = tiles.sublist(
-          first,
-          math.min(tiles.length, first + perPage),
-        );
-        // A tile wider than the room left by the arrows shrinks to it; its
-        // figure scales down rather than wrap.
-        final cardWidth = math.min(w, math.max(0.0, available));
-        final rtl = Directionality.of(context) == TextDirection.rtl;
+    final tiles = widget.group.tiles;
+    final page = _page.clamp(0, tiles.length - 1);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    void go(int to) {
+      if (to >= 0 && to < tiles.length) setState(() => _page = to);
+    }
 
-        void go(int to) => setState(() => _page = to);
-
-        return Row(
-          spacing: gap,
+    // Small enough to sit beside the icon without making the card taller.
+    final buttonStyle = IconButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(32, KpiTileCard._iconSize),
+      fixedSize: const Size(32, KpiTileCard._iconSize),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      iconSize: 20,
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: (_) => _dragDx = 0,
+      onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
+      onHorizontalDragEnd: (d) {
+        final velocity = d.primaryVelocity ?? 0;
+        // Positive is toward the end of the reading direction.
+        final towardEnd = rtl ? -_dragDx : _dragDx;
+        final flingTowardEnd = rtl ? -velocity : velocity;
+        final signal = towardEnd.abs() >= _dragThreshold
+            ? towardEnd
+            : flingTowardEnd.abs() >= kMinFlingVelocity
+            ? flingTowardEnd
+            : 0.0;
+        if (signal == 0) return;
+        // Dragging toward the start brings the next tile in.
+        go(signal < 0 ? page + 1 : page - 1);
+      },
+      child: KpiTileCard(
+        tile: tiles[page],
+        width: widget.width,
+        headerTrailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              key: widget.previousButtonKey,
+              key: widget.group.previousButtonKey,
+              style: buttonStyle,
               tooltip: l10n.previousPageTooltip,
               icon: const Icon(Icons.chevron_left),
               onPressed: page > 0 ? () => go(page - 1) : null,
             ),
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: (_) => _dragDx = 0,
-                onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
-                onHorizontalDragEnd: (d) {
-                  final velocity = d.primaryVelocity ?? 0;
-                  // Positive is toward the end of the reading direction.
-                  final towardEnd = rtl ? -_dragDx : _dragDx;
-                  final flingTowardEnd = rtl ? -velocity : velocity;
-                  final signal = towardEnd.abs() >= _dragThreshold
-                      ? towardEnd
-                      : flingTowardEnd.abs() >= kMinFlingVelocity
-                      ? flingTowardEnd
-                      : 0.0;
-                  if (signal == 0) return;
-                  // Dragging toward the start brings the next page in.
-                  final to = signal < 0 ? page + 1 : page - 1;
-                  if (to >= 0 && to < pageCount) go(to);
-                },
-                child: Row(
-                  key: ValueKey(page),
-                  spacing: s,
-                  children: [
-                    for (final tile in visible)
-                      KpiTileCard(tile: tile, width: cardWidth),
-                  ],
+            Semantics(
+              label: l10n.kpiGroupPositionLabel(page + 1, tiles.length),
+              container: true,
+              liveRegion: true,
+              excludeSemantics: true,
+              child: Text(
+                l10n.kpiGroupPosition(page + 1, tiles.length),
+                key: widget.group.positionKey,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
             IconButton(
-              key: widget.nextButtonKey,
+              key: widget.group.nextButtonKey,
+              style: buttonStyle,
               tooltip: l10n.nextPageTooltip,
               icon: const Icon(Icons.chevron_right),
-              onPressed: page < pageCount - 1 ? () => go(page + 1) : null,
+              onPressed: page < tiles.length - 1 ? () => go(page + 1) : null,
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }

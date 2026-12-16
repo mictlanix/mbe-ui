@@ -12861,6 +12861,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receivablesColBucket4 => '90+';
 
   @override
+  String get receivablesTileBucket1 => 'Overdue 1–30 days';
+
+  @override
+  String get receivablesTileBucket2 => 'Overdue 31–60 days';
+
+  @override
+  String get receivablesTileBucket3 => 'Overdue 61–90 days';
+
+  @override
+  String get receivablesTileBucket4 => 'Overdue 90+ days';
+
+  @override
+  String kpiGroupPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String kpiGroupPositionLabel(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
   String get receivablesColNet => 'Net';
 
   @override

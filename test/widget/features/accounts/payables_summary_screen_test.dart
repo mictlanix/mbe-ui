@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/presentation/payables/payables_filter_sheet.dart';
@@ -110,7 +111,7 @@ void main() {
       expect(banner.right, surface.right);
       expect(totals.right, surface.right);
       expect(
-        tester.getTopLeft(key('receivables_totals_figures')).dx,
+        tester.getTopLeft(find.byType(KpiTileCard).first).dx,
         surface.left,
       );
     });

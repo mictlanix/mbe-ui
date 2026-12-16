@@ -12927,6 +12927,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receivablesColBucket4 => '+90';
 
   @override
+  String get receivablesTileBucket1 => 'Vencido 1–30 días';
+
+  @override
+  String get receivablesTileBucket2 => 'Vencido 31–60 días';
+
+  @override
+  String get receivablesTileBucket3 => 'Vencido 61–90 días';
+
+  @override
+  String get receivablesTileBucket4 => 'Vencido +90 días';
+
+  @override
+  String kpiGroupPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String kpiGroupPositionLabel(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
   String get receivablesColNet => 'Neto';
 
   @override
