@@ -37,6 +37,7 @@ EMPLOYEES, SALES_ORDERS, CUSTOMER_PAYMENTS = 6, 7, 8
 FACILITIES, PAYMENT_METHOD_OPTIONS, USERS, PRICING = 29, 84, 92, 106
 ACCOUNTS_RECEIVABLE, ACCOUNTS_PAYABLE = 18, 19
 DELIVERY_ORDERS = 71
+RECEIVED_PAYMENTS, SALES_BY_CUSTOMER = 33, 34
 READ, UPDATE = 2, 4
 
 # (.env prefix, username, {system object: privileges}, needs a facility)
@@ -68,6 +69,18 @@ ACCOUNTS = [
     ('MBE_QA084', 'qa084payables', {
         ACCOUNTS_PAYABLE: READ,
     }, False),
+    # Spec 085: holds the payments family (33) and nothing else, so Tablero
+    # shows only Cobranza for it. Without 101 it sees its own facility only,
+    # so it needs one.
+    ('MBE_QA085PAY', 'qa085payments', {
+        RECEIVED_PAYMENTS: READ,
+    }, True),
+    # Spec 085: holds the sales family (34) but no cost privilege (37-39) and
+    # no SalesOrders (7), so Tablero shows Ventas with no margin or cost
+    # figures, and the overdue-credit-orders alert has no drill-down.
+    ('MBE_QA085SALES', 'qa085salesnocost', {
+        SALES_BY_CUSTOMER: READ,
+    }, True),
     # Spec 061 step 10 (FR-015): reads delivery orders (71) without update,
     # so a draft shows no edit control and no action button.
     ('MBE_QA061', 'qa061deliveryro', {
