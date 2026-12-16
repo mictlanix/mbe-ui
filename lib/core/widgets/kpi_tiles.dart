@@ -37,6 +37,7 @@ class KpiTileGroup {
     this.key,
     this.previousButtonKey,
     this.nextButtonKey,
+    this.positionKey,
   });
 
   final List<KpiTile> tiles;
@@ -45,6 +46,9 @@ class KpiTileGroup {
   final Key? key;
   final Key? previousButtonKey;
   final Key? nextButtonKey;
+
+  /// Keys the "n / m" position text.
+  final Key? positionKey;
 }
 
 /// [tiles] in a wrapping row, then [group]'s card if there is one. Each card
@@ -52,12 +56,15 @@ class KpiTileGroup {
 /// than a minimum), so a figure stays on one line: narrower viewports wrap
 /// cards onto more rows. Below the width of a single card, cards stretch to
 /// the full width, so they line up with full-width content underneath.
+/// With [fillRow], when every card fits on one row they share its full width
+/// equally instead of leaving space at the end.
 class KpiTileRow extends StatelessWidget {
   const KpiTileRow({
     super.key,
     required this.tiles,
     this.group,
     this.tileWidth,
+    this.fillRow = false,
   });
 
   final List<KpiTile> tiles;
@@ -68,6 +75,9 @@ class KpiTileRow extends StatelessWidget {
   /// Every tile's width. `null` measures [tiles] with [widthFor]; a screen
   /// with several rows of tiles passes one width so their columns line up.
   final double? tileWidth;
+
+  /// Stretch the cards to the row's full width when they all fit on it.
+  final bool fillRow;
 
   static const _minTileWidth = 220.0;
 
@@ -115,6 +125,31 @@ class KpiTileRow extends StatelessWidget {
         final columns = ((constraints.maxWidth + spacing) / (width + spacing))
             .floor()
             .clamp(1, cards);
+        if (fillRow && columns == cards && cards > 1) {
+          // Expanded rather than a computed width: fractional widths could
+          // add up past the row and wrap the last card.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, tile) in tiles.indexed) ...[
+                if (i > 0) const SizedBox(width: spacing),
+                Expanded(
+                  child: KpiTileCard(tile: tile, width: double.infinity),
+                ),
+              ],
+              if (group != null) ...[
+                if (tiles.isNotEmpty) const SizedBox(width: spacing),
+                Expanded(
+                  child: _KpiPagedCard(
+                    key: group.key,
+                    group: group,
+                    width: double.infinity,
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
         final tileWidth = columns == 1 ? constraints.maxWidth : width;
         return Wrap(
           spacing: spacing,
@@ -205,7 +240,8 @@ class KpiTileCard extends StatelessWidget {
 /// A [KpiTileGroup]'s card: one of its tiles at a time, the same size and
 /// layout as its neighbours. The previous and next buttons sit in the icon
 /// row, no taller than the icon, focusable and named for screen readers, and
-/// disabled on the first and last tile. A horizontal drag (touch or
+/// disabled on the first and last tile; between them an "n / m" says which
+/// tile shows, read out as "Page n of m". A horizontal drag (touch or
 /// trackpad) also pages: toward the start for the next tile, as a list
 /// scrolls.
 class _KpiPagedCard extends StatefulWidget {
@@ -273,6 +309,19 @@ class _KpiPagedCardState extends State<_KpiPagedCard> {
               tooltip: l10n.previousPageTooltip,
               icon: const Icon(Icons.chevron_left),
               onPressed: page > 0 ? () => go(page - 1) : null,
+            ),
+            Semantics(
+              label: l10n.kpiGroupPositionLabel(page + 1, tiles.length),
+              container: true,
+              liveRegion: true,
+              excludeSemantics: true,
+              child: Text(
+                l10n.kpiGroupPosition(page + 1, tiles.length),
+                key: widget.group.positionKey,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
             IconButton(
               key: widget.group.nextButtonKey,

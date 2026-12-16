@@ -72,10 +72,10 @@ void main() {
     );
 
     final expected = {
-      '1_30': ('1–30', '30,000.00'),
-      '31_60': ('31–60', '10,200.00'),
-      '61_90': ('61–90', '0.00'),
-      '90_plus': ('+90', '0.00'),
+      '1_30': ('Vencido 1–30 días', '30,000.00'),
+      '31_60': ('Vencido 31–60 días', '10,200.00'),
+      '61_90': ('Vencido 61–90 días', '0.00'),
+      '90_plus': ('Vencido +90 días', '0.00'),
     };
     for (final (i, MapEntry(key: k, value: (label, amount)))
         in expected.entries.indexed) {
@@ -100,6 +100,7 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    // The phone strip keeps the short labels.
     expect(find.text('+90'), findsOneWidget);
   });
 
@@ -130,6 +131,28 @@ void main() {
     expect(rects.map((r) => r.width).toSet(), hasLength(1));
     expect(rects.map((r) => r.height).toSet(), hasLength(1));
     expect(rects.map((r) => r.top).toSet(), hasLength(1));
+
+    // And they fill it: no space left at the end.
+    final row = tester.getRect(key('receivables_totals'));
+    expect(rects.first.left, moreOrLessEquals(row.left));
+    expect(rects.last.right, moreOrLessEquals(row.right));
+  });
+
+  testWidgets('cards that do not all fit on one row keep their measured '
+      'width and wrap (#446)', (tester) async {
+    await harness.pumpChild(
+      tester,
+      ReceivablesTotalsStrip(totals: totals()),
+      surface: const Size(900, 1000),
+    );
+
+    expect(tester.takeException(), isNull);
+    final cards = find.descendant(
+      of: key('receivables_totals'),
+      matching: find.byType(KpiTileCard),
+    );
+    final rects = [for (var i = 0; i < 4; i++) tester.getRect(cards.at(i))];
+    expect(rects.map((r) => r.top).toSet().length, greaterThan(1));
   });
 
   group('a figure stays on one line (#446)', () {
@@ -208,10 +231,15 @@ void main() {
       expect(find.byTooltip('Página anterior'), findsOneWidget);
       expect(find.byTooltip('Página siguiente'), findsOneWidget);
 
-      for (final k in ['31_60', '61_90', '90_plus']) {
+      expect(find.text('1 / 4'), findsOneWidget);
+      for (final (i, k) in ['31_60', '61_90', '90_plus'].indexed) {
         await tester.tap(next());
         await tester.pumpAndSettle();
         expectBucket(k);
+        expect(
+          tester.widget<Text>(key('receivables_totals_buckets_position')).data,
+          '${i + 2} / 4',
+        );
       }
       expect(enabled(tester, previous()), isTrue);
       expect(enabled(tester, next()), isFalse);
@@ -220,6 +248,21 @@ void main() {
       await tester.pumpAndSettle();
       expectBucket('61_90');
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a screen reader hears its position', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await harness.pumpChild(
+        tester,
+        ReceivablesTotalsStrip(totals: totals()),
+        surface: wide,
+      );
+
+      expect(find.bySemanticsLabel('Página 1 de 4'), findsOneWidget);
+      await tester.tap(next());
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Página 2 de 4'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('its arrows take keyboard focus', (tester) async {

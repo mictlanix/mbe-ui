@@ -21224,6 +21224,42 @@ abstract class AppLocalizations {
   /// **'90+'**
   String get receivablesColBucket4;
 
+  /// #446: the aging-bucket KPI card label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 1–30 days'**
+  String get receivablesTileBucket1;
+
+  /// #446: the aging-bucket KPI card label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 31–60 days'**
+  String get receivablesTileBucket2;
+
+  /// #446: the aging-bucket KPI card label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 61–90 days'**
+  String get receivablesTileBucket3;
+
+  /// #446: the aging-bucket KPI card label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 90+ days'**
+  String get receivablesTileBucket4;
+
+  /// #446: position in a paged KPI card (shown / screen-reader label)
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String kpiGroupPosition(int current, int total);
+
+  /// #446: position in a paged KPI card (shown / screen-reader label)
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String kpiGroupPositionLabel(int current, int total);
+
   /// spec 083: accounts receivable
   ///
   /// In en, this message translates to:
