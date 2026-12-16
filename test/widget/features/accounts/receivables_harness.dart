@@ -5,12 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mbe_ui/app/theme/app_theme.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
+import 'package:mbe_ui/core/branding/brand_config.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
+import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
@@ -127,6 +131,7 @@ class ReceivablesHarness {
     Size surface = const Size(1400, 1000),
     bool settle = true,
     List<Override> extraOverrides = const [],
+    bool appTheme = false,
   }) async {
     final router = GoRouter(
       initialLocation: location ?? receivablesPath,
@@ -155,6 +160,7 @@ class ReceivablesHarness {
       surface: surface,
       settle: settle,
       extraOverrides: extraOverrides,
+      appTheme: appTheme,
     );
     return router;
   }
@@ -218,6 +224,7 @@ class ReceivablesHarness {
     Size surface = const Size(1400, 1000),
     bool settle = true,
     List<Override> extraOverrides = const [],
+    bool appTheme = false,
   }) async {
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 1;
@@ -260,6 +267,20 @@ class ReceivablesHarness {
           locale: const Locale('es', 'MX'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The real theme, for geometry that depends on its tokens (a bare
+          // theme gives a Card Flutter's 4dp margin, not cardPadding).
+          theme: appTheme
+              ? AppTheme.of(const BrandConfig(displayName: 'Test')).light
+              : null,
+          builder: appTheme
+              ? (context, child) => Theme(
+                  data: DesignTheme.forTier(
+                    Theme.of(context),
+                    LayoutBreakpoints.tierOfContext(context),
+                  ),
+                  child: child!,
+                )
+              : null,
         ),
       ),
     );

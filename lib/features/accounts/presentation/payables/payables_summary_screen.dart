@@ -59,14 +59,25 @@ class PayablesSummaryScreen extends ConsumerWidget {
       spacing: spacing.fieldGapVertical,
       children: [
         CatalogFilterBar(filters: [PayablesFiltersButton(filter: filter)]),
+        // The band and the totals share the filter bar's and the table's
+        // inset, so the screen has one leading edge (#446).
         if (view != null)
-          InfoBanner(
-            key: const Key('payables_cutoff'),
-            message: beforeGoLive
-                ? l10n.payablesCutoffNotSet
-                : l10n.payablesCutoffSince(fmt.display.date(view.cutoff)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: spacing.fieldGapVertical,
+              children: [
+                InfoBanner(
+                  key: const Key('payables_cutoff'),
+                  message: beforeGoLive
+                      ? l10n.payablesCutoffNotSet
+                      : l10n.payablesCutoffSince(fmt.display.date(view.cutoff)),
+                ),
+                if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
+              ],
+            ),
           ),
-        if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
         Expanded(
           child: beforeGoLive
               ? const SizedBox.shrink()

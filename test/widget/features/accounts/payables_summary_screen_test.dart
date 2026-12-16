@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/accounts/presentation/payables/payables_filter_sheet.dart';
 import 'package:mbe_ui/features/accounts/presentation/payables/payables_summary_controller.dart';
 
 import '../../../unit/features/accounts/payables_fixtures.dart';
@@ -49,6 +50,36 @@ void main() {
       expect(
         tester.widget<Text>(key('payables_b1_318')).data,
         contains('220,000.00'),
+      );
+    });
+
+    testWidgets('the band and the totals share the filter button\'s and the '
+        'table\'s edges (#446)', (tester) async {
+      await harness.pump(tester, appTheme: true);
+
+      // The table's surface: the Card's material, inside its margin.
+      final surface = tester.getRect(
+        find
+            .descendant(
+              of: find.descendant(
+                of: key('payables_table'),
+                matching: find.byType(Card),
+              ),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final filter = tester.getRect(find.byType(PayablesFiltersButton));
+      final banner = tester.getRect(key('payables_cutoff'));
+      final totals = tester.getRect(key('receivables_totals'));
+      expect(filter.left, surface.left);
+      expect(banner.left, surface.left);
+      expect(totals.left, surface.left);
+      expect(banner.right, surface.right);
+      expect(totals.right, surface.right);
+      expect(
+        tester.getTopLeft(key('receivables_totals_figures')).dx,
+        surface.left,
       );
     });
 
