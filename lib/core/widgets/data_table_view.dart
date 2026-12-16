@@ -91,21 +91,21 @@ class DataTableColumn<T> {
   /// as [DataTableColumn.text]; the same rule applies: never for amounts or
   /// text the user needs in full. Product codes are *not* record IDs and stay
   /// in body text (spec 022 FR-028) — use [DataTableColumn.text] for them.
+  /// An identifier is not a figure to compare, so the column always starts
+  /// at the leading edge (constitution §VI, #469).
   factory DataTableColumn.id({
     required String label,
     required String Function(T item) text,
     Comparator<T>? comparator,
-    bool numeric = false,
     ColumnSize size = ColumnSize.M,
     double? fixedWidth,
   }) => DataTableColumn<T>(
     label: label,
-    numeric: numeric,
     comparator: comparator,
     size: size,
     fixedWidth: fixedWidth,
     cellBuilder: (context, item) =>
-        _monoCell(text(item), Theme.of(context).typeRoles.recordId, numeric),
+        _monoCell(text(item), Theme.of(context).typeRoles.recordId, false),
   );
 
   /// A plain-text cell for a date and/or time, set in the mono `timestamp`

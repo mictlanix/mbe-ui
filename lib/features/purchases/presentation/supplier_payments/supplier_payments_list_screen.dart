@@ -130,11 +130,9 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
                 DataTableColumn(
                   label: l10n.supplierPaymentColNumber,
                   size: ColumnSize.S,
-                  numeric: true,
                   cellBuilder: (context, p) => RecordIdText(
                     '${p.id}',
                     key: Key('supplier_payment_number_${p.id}'),
-                    textAlign: TextAlign.end,
                   ),
                 ),
                 DataTableColumn.timestamp(

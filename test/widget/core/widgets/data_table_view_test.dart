@@ -487,20 +487,15 @@ void main() {
       );
     });
 
-    testWidgets('mono cells truncate with a tooltip and honor numeric', (
-      tester,
-    ) async {
+    testWidgets('ID cells truncate with a tooltip and start at the leading '
+        'edge (#469)', (tester) async {
       await pump(tester, [
-        DataTableColumn<int>.id(
-          label: 'Folio',
-          numeric: true,
-          text: (i) => 'ABC-$i',
-        ),
+        DataTableColumn<int>.id(label: 'Folio', text: (i) => 'ABC-$i'),
       ]);
       final text = tester.widget<Text>(find.text('ABC-1'));
       expect(text.overflow, TextOverflow.ellipsis);
       expect(text.maxLines, 1);
-      expect(text.textAlign, TextAlign.end);
+      expect(text.textAlign, isNot(TextAlign.end));
       expect(find.byTooltip('ABC-1'), findsOneWidget);
     });
   });

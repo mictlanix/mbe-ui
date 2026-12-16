@@ -150,11 +150,9 @@ class PurchaseOrdersListScreen extends ConsumerWidget {
                 DataTableColumn(
                   label: l10n.purchaseOrderColNumber,
                   size: ColumnSize.S,
-                  numeric: true,
                   cellBuilder: (context, o) => RecordIdText(
                     '${o.id}',
                     key: Key('purchase_order_number_${o.id}'),
-                    textAlign: TextAlign.end,
                   ),
                 ),
                 // Truncated with a tooltip (FR-006).

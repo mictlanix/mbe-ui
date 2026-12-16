@@ -160,7 +160,6 @@ List<DataTableColumn<ItinerarySummary>> _wideColumns(
   DataTableColumn.id(
     label: l10n.itineraryColumnNumber,
     size: ColumnSize.S,
-    numeric: true,
     text: (t) => '${t.id}',
   ),
   DataTableColumn.timestamp(

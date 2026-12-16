@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/widgets/document_folio.dart';
@@ -90,4 +91,60 @@ void main() {
     expect(text(tester), '#32083');
     expect(find.byIcon(Icons.edit_note), findsNothing);
   });
+
+  // An identifier is not a figure: it starts at the cell's leading edge,
+  // like the sales lists' numbers (constitution §VI, #469).
+  for (final (name, serial, isDraft) in [
+    ('a folio', 1043, false),
+    ('a draft', null, true),
+  ]) {
+    testWidgets('$name starts at the leading edge of a wide cell (#469)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                key: const Key('cell'),
+                width: 300,
+                child: DocumentFolio(
+                  id: 32086,
+                  serial: serial,
+                  isDraft: isDraft,
+                  textKey: const Key('folio'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final cell = tester.getRect(find.byKey(const Key('cell')));
+      final shown = isDraft
+          ? find.byIcon(Icons.edit_note)
+          : find.descendant(
+              of: find.byKey(const Key('folio')),
+              matching: find.byType(RichText),
+            );
+      final paragraph = isDraft
+          ? null
+          : tester.renderObject<RenderParagraph>(shown);
+      // The text's first glyph, or the draft marker, sits at the cell's start.
+      final left = paragraph == null
+          ? tester.getRect(shown).left
+          : tester.getTopLeft(shown).dx +
+                paragraph
+                    .getBoxesForSelection(
+                      const TextSelection(baseOffset: 0, extentOffset: 1),
+                    )
+                    .first
+                    .left;
+      expect(left, closeTo(cell.left, 1));
+    });
+  }
 }

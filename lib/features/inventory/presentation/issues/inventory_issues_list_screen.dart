@@ -123,7 +123,6 @@ class InventoryIssuesListScreen extends ConsumerWidget {
                 DataTableColumn(
                   label: l10n.inventoryIssueColFolio,
                   fixedWidth: DocumentFolio.columnWidth,
-                  numeric: true,
                   // The draft marker, not the word "Borrador" (#337).
                   cellBuilder: (context, r) => DocumentFolio(
                     id: r.id,
