@@ -43,7 +43,7 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 ┌────────────────────────────────────────────────────────────────────────────────────────────┐
 │ Tablero                                                                        [⟳]        │
 ├────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [⚲ Filtros •]                                                                              │
+│ (Hoy) (Esta semana) (●Este mes) (Mes pasado) (Este año) (Personalizado)   [⚲ Filtros •]   │
 │ Este mes · 1–16 dic 2026 vs 1–16 nov 2026 · Todas las sucursales · Al 16 dic 2026 10:42   │
 ├────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Alertas                                                                                    │
@@ -81,10 +81,11 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 
 - **App bar**: title; reload `IconButton` (FR-008). No other actions in this spec
   (dashboard PDF export is out of scope).
-- **Filter row**: `CatalogFilterBar` with no search (the dashboard has none, §VI) and one
-  badged filters button opening the filter sheet below — the same shape as Cuentas por
-  cobrar (`ReceivablesFiltersButton`). Facet controls are **not** inline (§VI); the canvas's
-  inline period chips are a deviation, see Open Questions 1.
+- **Filter row**: `CatalogFilterBar` with no search (the dashboard has none, §VI), the
+  period `ChoiceChip`s inline (FR-003; a recorded §VI exception, clarified 2026-12-16), and
+  one badged filters button opening the filter sheet below for comparison and branch — the
+  same button as Cuentas por cobrar (`ReceivablesFiltersButton`). "Personalizado" opens the
+  date-range picker (`DateRangeFilterChip`'s picker); an invalid range shows FR-007's message.
 - **Scope line**: plain text under the filter row naming the period, the server's
   comparison dates, the branch and the `as_of` time (FR-008). Dates in this sentence stay
   in body face (§V, mono only for standalone values).
@@ -124,8 +125,9 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 - One request per family; each section shows its own `ListStateViews`-style loading
   placeholder until it answers (FR-009, SC-003). The comparison dates and `as_of` join the
   scope line when the first family answers.
-- Section headings for loading families are drawn because the families requested are known
-  before the answers arrive — see Open Questions 5 (which families to request).
+- Section headings for loading families are drawn because the families are known from the
+  user's privileges before the answers arrive (FR-009, clarified 2026-12-16); a family that
+  answers with no tiles is then removed.
 - Alerts merge into one area as families answer; their order is fixed by family order,
   not arrival order, so cards don't jump (assumed).
 
@@ -185,12 +187,6 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 ┌──────────────────────────────────────────────┐
 │ Filtros                                   ✕  │
 ├──────────────────────────────────────────────┤
-│ Periodo                                      │
-│ (Hoy) (Esta semana) (●Este mes) (Mes pasado) │
-│ (Este año) (Personalizado)                   │
-│   Desde [2026-12-01]  Hasta [2026-12-16]     │  ← only with Personalizado
-│   ⓘ La fecha final es anterior a la inicial. │  ← FR-007, inline error
-│                                              │
 │ Comparar con                                 │
 │ (●Periodo anterior) (Mismo periodo año ant.) │
 │                                              │
@@ -201,11 +197,10 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 └──────────────────────────────────────────────┘
 ```
 
-- `showCatalogFilterSheet` with `ChoiceChip`s for period and comparison,
-  `DateRangeFilterChip`/date fields for the custom range, and the facility picker used by
-  Cuentas por cobrar for branch (FR-003–FR-005, FR-007).
-- The badge on the filters button counts choices that differ from the defaults (Este mes,
-  previous period, all/own branch).
+- `showCatalogFilterSheet` with `ChoiceChip`s for comparison and the facility picker used
+  by Cuentas por cobrar for branch (FR-004, FR-005). The period is not here; it is inline.
+- The badge on the filters button counts the panel's choices that differ from the defaults
+  (previous period, all/own branch).
 - "Restablecer" returns to those defaults; applying stores the choice per user on the
   device (FR-006).
 
@@ -215,6 +210,7 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 ┌──────────────────────────────┐
 │ ☰  Tablero             [⟳]  │
 ├──────────────────────────────┤
+│ (Hoy)(Semana)(●Mes)(Mes p… ⇢ │
 │ [⚲ Filtros •]                │
 │ Este mes · 1–16 dic vs nov   │
 │ Todas · Al 10:42             │
@@ -252,6 +248,8 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 - Everything stacks in one column (FR-026); KPI tiles two per row; each chart takes the
   full width; the heatmap keeps 7 rows (weekdays) and scrolls its hour axis inside its own
   card, never the page (assumed; Open Questions 4).
+- The inline period chips scroll horizontally in their own row (labels shortened only if
+  the design system's chip allows it); the filters button sits on the next line.
 - Alerts stack one per row. Nothing is dropped at compact width.
 - The scope line wraps to two lines and abbreviates the comparison to the month name when
   the comparison is a whole month (assumed).
@@ -396,7 +394,7 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 
 - Shown when the job comes back pending/running (FR-023). Closing keeps polling in the
   background; readiness is announced with a `SnackBar` carrying a "Descargar" action
-  (assumed — Open Questions 9).
+  (FR-025a, clarified 2026-12-16).
 
 ### State: ready
 
@@ -430,11 +428,8 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
 
 ## Open Questions
 
-1. **Period presets inline or in the filter sheet?** The canvas shows period chips inline on
-   Tablero; constitution §VI forbids facet controls inline in the filter row and requires the
-   badged filters button + sheet. Options: (a) follow §VI — everything in the sheet, current
-   choice in the scope line; (b) treat Tablero as not a list screen and keep inline chips
-   (needs a recorded deviation or a constitution amendment). **Wireframe assumed (a).**
+1. ~~**Period presets inline or in the filter sheet?**~~ **Resolved 2026-12-16:** period
+   chips inline (a recorded §VI exception); comparison and branch in the filter panel.
 2. **KPI card with change and sparkline.** `KpiTile` has icon, value and label only. Options:
    (a) extend `KpiTile` in `core/widgets/` with an optional change line and sparkline slot;
    (b) a new analytics-only tile in the feature. **Wireframe assumed (a)** — the shared tile
@@ -448,12 +443,9 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
    with `CustomPaint`. **Wireframe assumed (a)**; the package choice belongs to the plan.
    Also undecided: chart interaction (tooltips on hover/long-press) — assumed tooltips only,
    no tapping a bar to drill (bars have `drill` filters, which is Explorar territory).
-5. **Which families to request.** The client can't know which families the user holds before
-   asking. Options: (a) one dashboard call per known family (6), sections whose answer is
-   empty disappear; (b) derive families from the user's privileges client-side and request
-   only those; (c) one unfiltered call first, then per family. **Wireframe assumed (a)**:
-   simplest, matches the API's "a family you lack gives nothing, not an error"; costs up to
-   6 requests per load.
+5. ~~**Which families to request.**~~ **Resolved 2026-12-16:** decided from the user's
+   privileges, mirroring the server's family rules; only those are requested and get
+   placeholders.
 6. **"No data" explanation.** Should Tablero explain *why* a family is missing (inventory
    history starts 2025-02-07)? Assumed: only in the all-empty state, and only that one known
    reason.
@@ -464,10 +456,9 @@ Surface: 1 navigation change, 3 screens/dialogs (Tablero, Detalle de alerta, Exp
    only sorts the loaded rows by `comparator`).
 8. **Menu position of Análisis.** Assumed between Finanzas and Sistema. Could also come first
    (it's the owner's landing view). Should Home link to it?
-9. **Notifying a background export when the dialog is closed.** Assumed: a `SnackBar` with
-   "Descargar" when ready, wherever the user is; lost if they sign out. Alternative: only
-   reopen the dialog from the drill-down's Export action to see its state (no global
-   notice). Spec FR-025 only requires the latter.
+9. ~~**Notifying a background export when the dialog is closed.**~~ **Resolved
+   2026-12-16:** an app-wide notice with "Descargar" wherever the user is, while signed in
+   (FR-025a); reopening Exportar also shows the state.
 10. **Saving XLSX/CSV.** The app's file output today (`PrintingDocumentOutput`) shares PDFs
     only. Downloading XLSX/CSV on web, desktop and phones needs a general "save/share a file"
     path. Options: (a) generalise the document output to any file type; (b) open the

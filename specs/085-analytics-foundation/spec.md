@@ -27,6 +27,15 @@ Rules from the API that shape what the user sees:
 - **What a user may see is decided by the server.** Each user sees only the families (Ventas, Cobranza, Inventario, Cuentas por cobrar, Cuentas por pagar, Fiscal) their privileges allow, and only the tiles inside them they may see. Cost and margin figures are left out entirely (not sent as zero) for users without the cost privilege.
 - **Branch scope is decided by the server.** Administrators and holders of the all-facilities privilege may pick a branch or see all of them; everyone else always sees their own branch.
 
+## Clarifications
+
+### Session 2026-12-16
+
+- Q: Where do the period, comparison and branch choices live on Tablero? → A: Period chips inline on the page (as the canvas shows); comparison and branch in the filter panel behind the badged filters button. Inline period chips are an exception to constitution §VI, recorded in the plan.
+- Q: How does Tablero decide which family sections to load and show while they're loading? → A: From the user's privileges, mirroring the server's family rules: it requests, and shows loading placeholders for, only the families the user holds; the server still enforces access.
+- Q: When a large export is being prepared and the user closes the export dialog, how do they find out it's ready? → A: An app-wide notice with a "Descargar" action appears when it's ready, wherever the user is in the app, while they stay signed in; reopening Exportar from the drill-down also shows its state.
+- Q: Should KPI cards open anything in this spec? → A: No. KPI cards are not tappable in 085; the next spec (Explorar) makes every card open Explorar with the card's own definition. Only alerts drill down in this spec.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how the business is doing at a glance (Priority: P1)
@@ -130,7 +139,7 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 - A series with a chart kind the app does not know: shown as a table of its rows instead of being hidden.
 - `refund_rate` alerts for several branches: one alert per branch, each naming its branch.
 - The drill-down's document is in another branch the user cannot open: the row opens the document screen, which shows its usual no-access state.
-- The session expires while a background export is running: after signing in again the user can still download it from the drill-down's export panel until it expires, if it is theirs.
+- The session expires or the user signs out while a background export is running: the app stops tracking it and shows no notice; after signing in again the user starts a new export.
 - The device is offline: each section shows the app's standard connection error with retry, and remembered choices are still applied when it reconnects.
 
 ## Requirements *(mandatory)*
@@ -144,16 +153,16 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 
 **Tablero: choices**
 
-- **FR-003**: Tablero MUST let the user choose a period from Hoy, Esta semana, Este mes, Mes pasado, Este año and a custom start–end range, defaulting to Este mes the first time.
-- **FR-004**: Tablero MUST let the user choose the comparison: previous period (default) or same period last year.
-- **FR-005**: Tablero MUST let users who may see more than their own branch choose one branch or all branches (default all); for everyone else it MUST show their own branch, fixed.
+- **FR-003**: Tablero MUST let the user choose a period from Hoy, Esta semana, Este mes, Mes pasado, Este año and a custom start–end range ("Personalizado"), defaulting to Este mes the first time. The period choices MUST be shown as chips directly on the page, next to the filters button, so one tap changes the period; this is a recorded exception to constitution §VI's rule that facet controls sit behind the filters button.
+- **FR-004**: Tablero MUST let the user choose the comparison, previous period (default) or same period last year, in the filter panel behind the badged filters button.
+- **FR-005**: Tablero MUST let users who may see more than their own branch choose one branch or all branches (default all), in the filter panel behind the badged filters button; for everyone else it MUST show their own branch, fixed.
 - **FR-006**: Tablero MUST remember each user's last period choice (as the relative choice, or the custom dates), branch and comparison on the device, per user, and restore them when that user opens Tablero again; a remembered branch the user may no longer see MUST fall back to the default.
 - **FR-007**: Tablero MUST refuse a custom range whose end is before its start or that is longer than five years, with a message saying which, before asking the server.
 - **FR-008**: Tablero MUST show the period and the comparison period the server answered for, and the "as of" time of the figures, and MUST offer a way to reload.
 
 **Tablero: sections**
 
-- **FR-009**: Tablero MUST show one section per family the user holds, in the order Ventas, Cobranza, Inventario, Cuentas por cobrar, Cuentas por pagar, Fiscal, and MUST load each family separately so each section appears, fails or retries on its own.
+- **FR-009**: Tablero MUST show one section per family the user holds, in the order Ventas, Cobranza, Inventario, Cuentas por cobrar, Cuentas por pagar, Fiscal, and MUST load each family separately so each section appears, fails or retries on its own. Which families the user holds MUST be decided from the user's privileges, mirroring the server's family rules, so the app requests and shows loading placeholders only for those families, and the layout does not shift as answers arrive. A held family whose answer has no tiles for the period MUST be removed once it answers.
 - **FR-010**: Each section MUST show the key figures the server sent for it, each with its value, its comparison value and its change (absolute and percentage), and its trend line; a missing comparison MUST show no change indicator.
 - **FR-011**: Each section MUST show the series the server sent for it, drawn as the chart kind the server names (line, bar, donut, heatmap); a series with an unknown chart kind MUST be shown as a table of its rows.
 - **FR-012**: Tablero MUST show every figure as the server sent it, formatted with the app's money, number, percentage and date rules, and MUST NOT compute any figure (totals, differences, percentages or shares) itself.
@@ -176,6 +185,7 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 - **FR-023**: An export that is ready at once MUST download (or be offered to save or share) without further steps; one that is still being prepared MUST show its state (pending, running, ready, failed) and keep checking in the background without blocking the user, and MUST offer the download once ready.
 - **FR-024**: The app MUST tell the user, in the app's language and from the server's error code, when a PDF would exceed 2,000 rows (offering XLSX or CSV), when an export failed, when its file expired, when they lack the privilege for it, and when the period is invalid.
 - **FR-025**: A user MUST be able to download a ready export they started until it expires (24 hours), including after leaving and returning to the drill-down during the same signed-in session.
+- **FR-025a**: When an export that was still being prepared becomes ready, or fails, the app MUST show a notice wherever the user is in the app, while they stay signed in. A ready notice MUST carry a "Descargar" action. The notice MUST NOT appear for an export the user already downloaded, or after they sign out.
 
 **Layout**
 
@@ -207,7 +217,7 @@ Everything in this spec (Tablero, its controls, alerts, sections, drill-down and
 
 ## Assumptions
 
-- **KPI drill-down moves to the next spec.** The server's drill for a key figure is a report definition (a query), not a document list; several key figures (net sales, margin, the ratios) have no single document list behind them. Opening a key figure therefore belongs to Explorar, which the next spec builds. In this spec only alerts drill down to documents.
+- **KPI drill-down moves to the next spec** (confirmed in Clarifications). The server's drill for a key figure is a report definition (a query), not a document list; several key figures (net sales, margin, the ratios) have no single document list behind them. Opening a key figure therefore belongs to Explorar, which the next spec builds. In this spec only alerts drill down to documents.
 - **Every export is a job.** Since mbe-api#364 every export answers with a job that is ready at once when it is small (at most 10,000 rows, and every PDF) and prepared in the background when larger; the file always downloads from the job.
 - **Dashboard PDF export is out of scope.** The server can export the whole dashboard to PDF; it is not part of the canvas's Tablero and is left for a later spec if asked.
 - **Period presets** follow the canvas chips: Hoy, Esta semana, Este mes, Mes pasado, Este año, Personalizado. Weeks start on Monday, as elsewhere in the app.
