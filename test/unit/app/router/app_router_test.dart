@@ -15,6 +15,8 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
@@ -3512,6 +3514,12 @@ void main() {
         tester,
         commissionsUser,
         '/analytics/reports',
+        extraOverrides: [
+          // The screens load the catalog; an empty one keeps them static.
+          exploreCatalogProvider.overrideWith(
+            (ref) async => const ExploreCatalog(),
+          ),
+        ],
       );
       await tester.pumpAndSettle();
 
@@ -3529,6 +3537,12 @@ void main() {
         tester,
         commissionsUser,
         '/analytics/explore',
+        extraOverrides: [
+          // The screens load the catalog; an empty one keeps them static.
+          exploreCatalogProvider.overrideWith(
+            (ref) async => const ExploreCatalog(),
+          ),
+        ],
       );
       await tester.pumpAndSettle();
 

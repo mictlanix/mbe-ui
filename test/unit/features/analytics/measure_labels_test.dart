@@ -1,6 +1,7 @@
 import 'package:built_value/serializer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mbe_ui/core/network/api_serializers.dart';
 
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -17,8 +18,7 @@ void main() {
   };
 
   String wire<T>(T value) =>
-      api.standardSerializers.serialize(value, specifiedType: FullType(T))!
-          as String;
+      appSerializers.serialize(value, specifiedType: FullType(T))! as String;
 
   for (final MapEntry(key: locale, value: l10n) in locales.entries) {
     test('every measure key has a $locale name', () {
