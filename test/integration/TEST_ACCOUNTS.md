@@ -32,6 +32,7 @@ explains why each account is shaped the way it is.
 | `MBE_QA084_*` | `qa084payables` | no | no facility; read (2) on `accountsPayable` (19) only. **No** `suppliers` (3), `purchasesOrders` (20) or `supplierPayment` (21) — the rights-limited payables reader of spec 084 (no supplier facet, no order or payment links, no apply, typed-address email only) |
 | `MBE_QA085PAY_*` | `qa085payments` | no | facility set (the admin's); read (2) on `receivedPayments` (33) only — the payments family alone, so Tablero (spec 085) shows only Cobranza |
 | `MBE_QA085SALES_*` | `qa085salesnocost` | no | facility set (the admin's); read (2) on `salesByCustomer` (34) only. **No** cost (37-39) and **no** `salesOrders` (7): Tablero shows Ventas with no margin or cost figures, and the overdue-credit-orders alert has no drill-down (spec 085) |
+| `MBE_QA085SALESDETAIL_*` | `qa085salesdetail` | no | facility set (the admin's); read (2) on `salesByCustomer` (34) and `salesOrders` (7). **No** cost (37-39): its overdue-credit-orders drill-down opens with no cost or margin sums (spec 085 live test) |
 | `MBE_QA061_*` | `qa061deliveryro` | no | facility set (the admin's); read (2) on `deliveryOrders` (71) only. **No** update — the read-only delivery-orders user of spec 061 step 10 (a draft shows no edit control and no action button) |
 | `MBE_CREATE_TEST_*` | `admin` | yes | needs `products` create + read + update + delete |
 | `MBE_CATALOG_TEST_*` | `admin` | yes | needs create + delete on `customers` (2), `priceLists` (5), `employees` (6), `taxpayerRecipients` (54) |

@@ -81,6 +81,12 @@ ACCOUNTS = [
     ('MBE_QA085SALES', 'qa085salesnocost', {
         SALES_BY_CUSTOMER: READ,
     }, True),
+    # Spec 085 T036: the sales family (34) and SalesOrders (7) but no cost
+    # privilege, so its overdue-credit-orders drill-down opens and the live
+    # test can check that the sums carry no cost or margin.
+    ('MBE_QA085SALESDETAIL', 'qa085salesdetail', {
+        SALES_BY_CUSTOMER: READ, SALES_ORDERS: READ,
+    }, True),
     # Spec 061 step 10 (FR-015): reads delivery orders (71) without update,
     # so a draft shows no edit control and no action button.
     ('MBE_QA061', 'qa061deliveryro', {
