@@ -99,19 +99,19 @@ specs/087-stock-kardex-analytics/
 ```text
 lib/features/inventory/
 ├── domain/
-│   ├── stock_analytics_query.dart      # StockAnalyticsQuery, StockView, StockSort (freezed)
-│   ├── stock_pair.dart                 # StockPair, StockPage, StockKpis, labels (R3)
-│   ├── kardex_analytics.dart           # KardexAnalyticsSelection, KardexPage, KardexEntry, KardexTotals
-│   └── repositories/stock_analytics_repository.dart
+│   ├── entities/stock_analytics.dart   # StockAnalyticsQuery, StockView, StockSort, StockPair, StockPage, StockKpis, labels (R3)
+│   ├── entities/kardex.dart            # replaced: KardexPage, KardexEntry, KardexTotals
+│   └── repositories/stock_analytics_repository.dart, kardex_repository.dart
 ├── data/
 │   ├── stock_analytics_repository_impl.dart
-│   ├── stock_analytics_mapper.dart
+│   ├── stock_analytics_mapper.dart     # stock and kardex mapping
 │   └── kardex_repository_impl.dart     # replaced: analytics kardex + movements totals
 └── presentation/
     ├── stock/stock_list_screen.dart    # reworked (chips, KPIs, columns, total, export)
-    ├── stock/stock_providers.dart      # page, counts, KPIs
+    ├── stock/stock_list_controller.dart # replaced: page, counts, KPIs providers
     ├── kardex/kardex_screen.dart       # reworked (cards, server paging, value, export)
-    └── kardex/kardex_selection.dart    # cap removed, beforeHistory
+    ├── kardex/kardex_controller.dart   # replaced: page and totals providers
+    └── kardex/kardex_selection.dart    # cap removed, beforeHistory, page
 
 lib/features/analytics/
 ├── domain/ready_reports.dart           # ReportGroup.inventario, ScreenTarget, 8 entries
