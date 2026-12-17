@@ -1,0 +1,24 @@
+{
+  "workflow": "speckit",
+  "specName": "Explorar and Reportes (report builder and index of ready-made reports)",
+  "branch": "086-explorar-reportes",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-17T02:40:48.697Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-17T02:43:12.278Z"
+    }
+  ],
+  "telemetryInstanceId": "f5d7b33e-348d-4e84-a385-3bb398aaa646"
+}
