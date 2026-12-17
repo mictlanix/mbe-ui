@@ -72,7 +72,7 @@ A manager opens Existencias for a warehouse, or for all of them. They see each p
    - Valor al costo;
    - Cobertura de costo, as a percentage;
    - Sin costo, as N productos;
-   - Rotación (anual).
+   - Rotación (anual); for one warehouse, the turnover of its branch, named in the label.
 
    A total row shows the product count, the sums and "N por pedir".
 3. **Given** a product without cost, **When** it is listed, **Then** its Valor cell reads "Sin costo", never zero, and the product counts in "Sin costo".
@@ -129,7 +129,8 @@ A manager opens a product's kardex for any range from 2025-02-07, page by page. 
 1. **Given** a product, a warehouse and a range from 2025-02-07 on, **When** the kardex loads, **Then** there are summary cards and a table.
    - The cards are Saldo inicial, Entradas, Salidas and Saldo final.
    - The table's columns are Fecha, Origen, Documento, Entrada, Salida and Saldo.
-   - With the cost privilege, the table adds Costo unitario, Valor del movimiento and Saldo valor.
+   - With the cost privilege, a card shows today's unit cost and the table adds Saldo valor (the balance at today's cost).
+   - Valor del movimiento and the opening and closing values appear once the server sends them (FR-012).
    - Every figure is one the server sent.
 2. **Given** more movements than one page, **When** the user pages, **Then** the server returns each page and the balance continues across pages.
 3. **Given** a range of more than a year, **When** it is chosen, **Then** it is accepted (no day cap). A start before 2025-02-07 is refused with the history message.
@@ -149,9 +150,9 @@ A manager sees, for a period, the movements of each branch grouped by movement t
 
 **Acceptance Scenarios**:
 
-1. **Given** a user with the movements privilege (99), **When** they open the movements summary (in Explorar) for a period, **Then** they see one row per branch and movement type, with the document count, units in, units out and, with the cost privilege, the value, all from the server.
+1. **Given** a user with an inventory privilege, **When** they open the movements summary (in Explorar) for a period, **Then** they see one row per branch and movement type, with the document count, units in and units out, all from the server.
 2. **Given** a row, **When** it is tapped, **Then** the list of that row's movements opens.
-3. **Given** Reportes › Resumen de movimientos, **When** it is opened, **Then** Explorar opens by sucursal × tipo de movimiento for last month, with documents, units in, units out and (with the cost privilege) value. There is no separate screen.
+3. **Given** Reportes › Resumen de movimientos, **When** it is opened, **Then** Explorar opens by sucursal × tipo de movimiento for last month, with documents, units in and units out, each movement type by its name. There is no separate screen. A value appears once the server offers a movement value measure.
 
 ---
 
@@ -171,7 +172,7 @@ A user opens Reportes and finds an Inventario group: Existencias valorizadas, Po
    - movements with 99;
    - value reports only with the cost privilege as well.
 2. **Given** a stock report (Existencias valorizadas, Por reabastecer, Agotados, Sin movimiento, Lentos), **When** it is opened, **Then** Existencias opens with the matching chip chosen.
-3. **Given** Rotación, **When** it is opened, **Then** Explorar opens with turnover and days of inventory by warehouse over the last 12 months.
+3. **Given** Rotación, **When** it is opened, **Then** Explorar opens with turnover and days of inventory by branch over the last 12 months (the server has no turnover by warehouse).
 4. **Given** Kardex, **When** it is opened, **Then** the Kardex screen opens, asking for the product.
 5. **Given** a search for "kardex" or "reabastecer", **When** it runs, **Then** the matching Inventario reports are found.
 
@@ -232,7 +233,9 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 - **FR-001**: Existencias MUST offer:
   - a warehouse choice that includes "Todos los almacenes";
   - an "Al día" date, from 2025-02-07 to today;
-  - the search, and the "Mostrar sin existencia" switch.
+  - a product filter, and a sort by code, on hand or last movement.
+
+  There is no "Mostrar sin existencia" switch: the list holds every pair with stock, sales or reservations.
 
   The choices MUST live in the address.
 - **FR-002**: Existencias MUST show, per product and warehouse:
@@ -249,7 +252,7 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 
   Sugerido MUST show the server's suggested quantity, or "—" when there is none.
 - **FR-004**: Existencias MUST show the quick-view chips with the server's count each: Todo, Por reabastecer, Agotados, Sin movimiento, Lentos, and Sin costo (cost privilege only). A chosen chip MUST limit the list to the server's pairs for its flag.
-- **FR-005**: A KPI row MUST show the server's Valor al costo, Cobertura de costo, Sin costo (N productos) and Rotación (anual), each only with the cost privilege. A total row MUST show the server's product count, its sums (quantity, value, suggested) and "N por pedir".
+- **FR-005**: A KPI row MUST show the server's Valor al costo, Cobertura de costo, Sin costo (N productos) and Rotación (anual), each only with the cost privilege. For one warehouse, Rotación is its branch's turnover, named in the label. A scope line MUST say the values are at today's cost. A total row MUST show the server's product count, its sums (quantity, value, suggested) and "N por pedir".
 - **FR-006**: Existencias MUST link "Parámetros (velocidad, cobertura, entrega)…" to Explorar, preset with the inventory measures and options. Existencias itself MUST use the server's default thresholds.
 - **FR-007**: Existencias's list MUST come from the server's analytics stock list, so Al día, value, cover, suggested and the chips apply to the whole list. Until the server offers text search on that list, the search MUST be a product picker, and this spec MUST ask mbe-api for text search. Por recibir MUST show the server's in-transit quantity.
 - **FR-008**: A row MUST still open the product's stock view and "Ver kardex", as today.
@@ -258,14 +261,14 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 **Kardex**
 
 - **FR-010**: Kardex MUST accept any range from 2025-02-07 to today, with no day cap, and MUST page through the server's movements. Balances MUST continue across pages.
-- **FR-011**: Kardex MUST show Saldo inicial, Entradas, Salidas and Saldo final as cards, and the columns Fecha, Origen, Documento, Entrada, Salida and Saldo. With the cost privilege it MUST add Costo unitario, Valor del movimiento and Saldo valor.
+- **FR-011**: Kardex MUST show Saldo inicial, Entradas, Salidas and Saldo final as cards, and the columns Fecha, Origen, Documento, Entrada, Salida and Saldo. With the cost privilege it MUST add a card with today's unit cost and a Saldo valor column, as the server sends them. Documento MUST show the movement type and document number.
 - **FR-012**: Every value shown MUST be one the server sent. A value the server doesn't send (for example an opening or closing value) MUST NOT be computed on the client: its place stays empty until the server provides it, and the gap is raised with mbe-api.
 - **FR-013**: Kardex MUST offer Exportar… for the whole range through 085's export, kardex source.
 - **FR-014**: A Documento that resolves MUST open its document, as today.
 
 **Movements summary**
 
-- **FR-015**: The movements summary MUST be a ready-made report that opens Explorar by sucursal × tipo de movimiento, with the server's documents, units in, units out, and value with the cost privilege. A cell MUST open its movements (FR-018). It MUST NOT be a separate screen.
+- **FR-015**: The movements summary MUST be a ready-made report that opens Explorar by sucursal × tipo de movimiento, with the server's documents, units in and units out, and movement types by name. A cell MUST open its movements (FR-018). It MUST NOT be a separate screen.
 
 **Reportes and Explorar**
 
@@ -278,7 +281,7 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 
 **Rights, figures and layout**
 
-- **FR-019**: Existencias MUST keep its stock privilege (67), Kardex its kardex privilege (32), and the movements summary MUST need 99. Value, cost coverage, the uncosted count, turnover and every kardex value MUST need the cost privilege. Without it, those figures MUST be absent, never zero.
+- **FR-019**: Existencias MUST keep its stock privilege (67), Kardex its kardex privilege (32), and the movements summary MUST follow Explorar's catalog (any inventory privilege). Value, cost coverage, the uncosted count, turnover and every kardex value MUST need the cost privilege. Without it, those figures MUST be absent, never zero.
 - **FR-020**: Every figure MUST come from the server, formatted by its unit. The app MUST NOT add, subtract or derive a figure.
 - **FR-021**: A date before 2025-02-07 MUST show the history message with the earliest date. Server refusals MUST show the localized message for their code.
 - **FR-022**: Every screen in this spec MUST be fully usable at phone width and at the largest text size, without sideways page scrolling.
@@ -310,11 +313,13 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 
 ## Assumptions
 
+- **Values are at today's cost.** The server values stock and kardex balances at the product's current cost, even on a past day. The screens say so.
+
 - **Two chips, one set:** "Por reabastecer" and "Bajo reorden" are drawn as separate chips on the canvas, but the server's rule makes them the same set: every pair below its reorder point gets a suggested quantity. They are one chip, "Por reabastecer".
 - **Existencias uses the server's default thresholds** (velocity 90 days, dead after 180, slow above 180 days of cover, lead time and cover from the tenant's settings), because the stock list takes no options. Other thresholds are tried in Explorar.
 - **Rotación (anual)** is the server's turnover over the twelve months ending on the Al día date.
 - **A branch-scoped user's "Todos los almacenes"** covers their own branch's warehouses.
-- **Kardex values:** the server sends each movement's value and today's unit cost, but no opening, closing or running value, and no in and out totals for the whole range. Those places stay empty until the server sends them (FR-012), and this spec raises the gap with mbe-api.
+- **Kardex values:** the server sends today's unit cost and each row's balance value at that cost, but no per-movement value, no opening or closing value, and no in and out totals. Entradas and Salidas come from the server's movement totals for the same range. The rest stays absent until the server sends it (FR-012), and this spec raises the gap with mbe-api.
 - **Product view:** the product's stock view across warehouses is not extended here, apart from what Existencias's rows open.
 - **The canvas is followed for layout and content**, including its "Exportar…" and its notes. Its "Guardar vista" button is left to spec 8.
 - **Lots and serials** (legacy §25, §26, §29) stay out, as spec 071 decided.
