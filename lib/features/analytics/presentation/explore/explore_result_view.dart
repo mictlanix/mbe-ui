@@ -3,23 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
+import 'package:mbe_ui/features/analytics/domain/ready_reports.dart'
+    show canPickNeed;
+import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart'
     show kStockHistoryStart;
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
+import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The view the result opens on: the chosen one when the definition's shape
@@ -71,6 +81,7 @@ class ExploreResultView extends ConsumerStatefulWidget {
     required this.onViewChanged,
     this.notes = const [],
     this.onViewUncosted,
+    this.onDefinitionChanged,
   });
 
   final ExploreDefinition definition;
@@ -85,6 +96,10 @@ class ExploreResultView extends ConsumerStatefulWidget {
   /// Opens the uncosted lines from the coverage note (T026); without it the
   /// note has no link.
   final VoidCallback? onViewUncosted;
+
+  /// The user met a need (FR-018): the definition with the picked filter
+  /// added and the need cleared. Without it the picker does nothing.
+  final ValueChanged<ExploreDefinition>? onDefinitionChanged;
 
   @override
   ConsumerState<ExploreResultView> createState() => _ExploreResultViewState();
@@ -101,6 +116,11 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     final definition = widget.definition;
 
     final children = <Widget>[];
+    final unmet = definition.needs
+        .where(
+          (n) => !definition.filters.any((f) => f.dimension == n.dimension),
+        )
+        .firstOrNull;
     final Widget? state;
     if (widget.catalog.measures.isEmpty) {
       state = _Message(
@@ -112,6 +132,8 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
         key: const Key('explore_empty_definition'),
         text: l10n.analyticsExploreEmptyDefinition,
       );
+    } else if (unmet != null) {
+      state = _needChoice(l10n, spacing, unmet);
     } else {
       state = null;
     }
@@ -134,8 +156,8 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     if (state != null) {
       return _column(spacing, [...notes, state]);
     }
-    // simplified: an unmet need (T022) or a scoped user with no facility
-    // sends no request and shows nothing yet.
+    // simplified: a scoped user with no facility sends no request and shows
+    // nothing yet.
     if (request == null || async == null) return _column(spacing, notes);
 
     children.add(_tabs(l10n, spacing));
@@ -221,6 +243,75 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     spacing: spacing.sm,
     children: children,
   );
+
+  /// "Este reporte necesita …" with the picker for [need] inline (FR-018);
+  /// the picker shows only with its right (083's rule). Picking adds the
+  /// filter with its name and clears the need.
+  Widget _needChoice(AppLocalizations l10n, Spacing spacing, NeedChoice need) {
+    final d = need.dimension;
+    final label = dimensionLabel(
+      l10n,
+      wireOf(d),
+      widget.catalog.dimensions[d]?.fallbackLabel,
+    );
+    void pick(String value, String name) {
+      final definition = widget.definition;
+      widget.onDefinitionChanged?.call(
+        definition.copyWith(
+          filters: [
+            ...definition.filters,
+            ExploreFilter(dimension: d, value: value, label: name),
+          ],
+          needs: {...definition.needs}..remove(need),
+        ),
+      );
+    }
+
+    final pickerKey = Key('explore_need_${need.urlValue}');
+    final Widget? picker = !canPickNeed(ref.watch(accessControlProvider), need)
+        ? null
+        : switch (need) {
+            NeedChoice.customer => CatalogEntityPicker<CustomerListItem>(
+              key: pickerKey,
+              label: label,
+              displayStringForOption: (c) => c.name,
+              optionsBuilder: (search) async =>
+                  (await ref
+                          .read(customerRepositoryProvider)
+                          .list(search: search.isEmpty ? null : search))
+                      .items,
+              onSelected: (c) => pick('${c.customerId}', c.name),
+            ),
+            NeedChoice.salesperson => CatalogEntityPicker<EmployeeListItem>(
+              key: pickerKey,
+              label: label,
+              displayStringForOption: (e) => e.fullName,
+              optionsBuilder: (search) async =>
+                  (await ref
+                          .read(employeeRepositoryProvider)
+                          .list(
+                            search: search.isEmpty ? null : search,
+                            salesPerson: true,
+                          ))
+                      .items,
+              onSelected: (e) => pick('${e.employeeId}', e.fullName),
+            ),
+          };
+    return Column(
+      key: const Key('explore_needs_choice'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing.sm,
+      children: [
+        _Message(
+          text: l10n.analyticsExploreNeedsChoice(switch (need) {
+            NeedChoice.customer => l10n.analyticsExploreNeedCustomer,
+            NeedChoice.salesperson => l10n.analyticsExploreNeedSalesperson,
+          }),
+        ),
+        ?picker,
+      ],
+    );
+  }
 
   Widget _tabs(AppLocalizations l10n, Spacing spacing) {
     final shape = widget.definition.chartShape;

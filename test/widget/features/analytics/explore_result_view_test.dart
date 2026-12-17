@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -13,6 +16,10 @@ import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_result_view.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
+import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/customer.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/repositories/customer_repository.dart';
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
 import 'analytics_harness.dart';
@@ -44,16 +51,27 @@ ExploreRow _row(String label, Map<String, String?> values) => ExploreRow(
   values: values,
 );
 
+class _MockCustomerRepository extends Mock implements CustomerRepository {}
+
+/// "Ventas por cliente" as a report that needs a customer (FR-018).
+const _needsCustomer = ExploreDefinition(
+  measures: [api.MeasureKey.netSales],
+  dimensions: [api.DimensionKey.salesperson],
+  needs: {NeedChoice.customer},
+);
+
 void main() {
   late AnalyticsHarness harness;
   late ValueNotifier<ExploreDefinition> definition;
   late List<ExploreView> picked;
+  late List<ExploreDefinition> changed;
   late int uncostedTaps;
 
   setUp(() {
     harness = AnalyticsHarness();
     definition = ValueNotifier(_bySalesperson);
     picked = [];
+    changed = [];
     uncostedTaps = 0;
   });
 
@@ -65,6 +83,7 @@ void main() {
     bool link = false,
     bool settle = true,
     bool admin = false,
+    List<Override> overrides = const [],
   }) async {
     if (start != null) definition.value = start;
     await harness.pumpChild(
@@ -77,9 +96,11 @@ void main() {
           notes: notes,
           onViewChanged: picked.add,
           onViewUncosted: link ? () => uncostedTaps++ : null,
+          onDefinitionChanged: changed.add,
         ),
       ),
       who: admin ? AnalyticsHarness.admin() : null,
+      extraOverrides: overrides,
       surface: _tall,
       settle: settle,
     );
@@ -499,6 +520,102 @@ void main() {
           .widget<Text>(find.byKey(const Key('explore_scope')))
           .data!;
       expect(text, isNot(contains('vs ')));
+    });
+  });
+
+  group('needs a choice (FR-018)', () {
+    late _MockCustomerRepository customers;
+
+    setUp(() {
+      customers = _MockCustomerRepository();
+      when(
+        () => customers.list(
+          search: any(named: 'search'),
+          status: any(named: 'status'),
+          priceList: any(named: 'priceList'),
+          salesperson: any(named: 'salesperson'),
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async => const CustomerPage(
+          items: [
+            CustomerListItem(
+              customerId: 12,
+              code: 'C-12',
+              name: 'Ferretería Sol',
+              creditLimit: '0',
+              creditDays: 0,
+              priceList: PriceListRef(id: 1, name: 'General'),
+              status: EntityStatus.active,
+            ),
+          ],
+          total: 1,
+        ),
+      );
+    });
+
+    testWidgets('an unmet need shows the message and picker, no request', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        start: _needsCustomer,
+        admin: true,
+        overrides: [customerRepositoryProvider.overrideWithValue(customers)],
+      );
+
+      expect(find.byKey(const Key('explore_needs_choice')), findsOneWidget);
+      expect(find.text('Este reporte necesita un cliente'), findsOneWidget);
+      expect(find.byKey(const Key('explore_need_customer')), findsOneWidget);
+      expect(find.byType(ExploreTable), findsNothing);
+      expect(harness.repository.queryCalls, isEmpty);
+    });
+
+    testWidgets('without the picker right, the message alone', (tester) async {
+      await pump(tester, start: _needsCustomer);
+
+      expect(find.text('Este reporte necesita un cliente'), findsOneWidget);
+      expect(find.byKey(const Key('explore_need_customer')), findsNothing);
+      expect(harness.repository.queryCalls, isEmpty);
+    });
+
+    testWidgets('picking adds the named filter and clears the need', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        start: _needsCustomer,
+        admin: true,
+        overrides: [customerRepositoryProvider.overrideWithValue(customers)],
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('explore_need_customer')),
+          matching: find.byType(TextFormField),
+        ),
+        'f',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ferretería Sol').last);
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.queryCalls, isEmpty);
+      expect(changed, hasLength(1));
+      expect(changed.single.needs, isEmpty);
+      expect(changed.single.filters, const [
+        ExploreFilter(
+          dimension: api.DimensionKey.customer,
+          value: '12',
+          label: 'Ferretería Sol',
+        ),
+      ]);
+
+      definition.value = changed.single;
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('explore_needs_choice')), findsNothing);
+      expect(harness.repository.queryCalls, hasLength(1));
     });
   });
 }
