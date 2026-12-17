@@ -1,4 +1,5 @@
-import 'package:built_value/serializer.dart';
+import 'dart:convert';
+
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,6 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
-import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
@@ -198,6 +198,8 @@ void main() {
       const scope = WideAccountsScope();
 
       final admin = await _signIn('admin', _adminUser, _adminPassword);
+      final capture = _RawQueryCapture();
+      admin.dio.interceptors.add(capture);
       final catalog = await admin.repo.catalog();
 
       /// Runs [def] as admin; the mapped result and the raw JSON.
@@ -256,7 +258,9 @@ void main() {
           }
           final diffs = _resultDiffs(result, raw);
           expect(diffs, isEmpty, reason: diffs.join('\n'));
-          return '${result.rows.length} rows, others '
+          return '${result.rows.length} rows, grain ${def.hasDate ? wireOf(def.grain) : '-'} → '
+              '${(raw['definition'] as Map?)?['grain']}, first keys '
+              '${result.rows.take(3).map((r) => r.keys.map((k) => k.value).join('|')).toList()}, others '
               '${result.others != null}, totals ${result.totals.values}'
               '${picked.isEmpty ? '' : ', $picked'}';
         });
