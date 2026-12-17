@@ -353,19 +353,21 @@ class _KpiChangeLine extends StatelessWidget {
       KpiChangeDirection.flat => (null, scheme.onSurfaceVariant),
     };
     final style = theme.textTheme.bodySmall?.copyWith(color: color);
-    final text = Text(
-      change.text,
-      style: style,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-    if (arrow == null) return text;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(arrow, size: style?.fontSize, color: color),
-        Flexible(child: text),
-      ],
+    final text = Text(change.text, style: style, maxLines: 1, softWrap: false);
+    // Like the figure, it scales down rather than being cut in a card
+    // narrower than it (two tiles a row on a phone at a large text size).
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: arrow == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(arrow, size: style?.fontSize, color: color),
+                text,
+              ],
+            ),
     );
   }
 }

@@ -103,12 +103,20 @@ class _Figures extends ConsumerWidget {
       spacing: spacing.fieldGapVertical,
       children: [
         if (dashboard.kpis.isNotEmpty)
-          // Not tappable in this spec (FR-015).
-          KpiTileRow(
-            tiles: [
-              for (final kpi in dashboard.kpis)
-                _kpiTile(kpi, unitForKpi(kpi.key, units), fmt, l10n),
-            ],
+          // Two per row at compact width (wireframes "Tablero" compact
+          // tier): narrower than a measured tile, the figure scales down.
+          LayoutBuilder(
+            builder: (context, constraints) => KpiTileRow(
+              tileWidth: LayoutBreakpoints.isCompact(context)
+                  ? ((constraints.maxWidth - KpiTileRow.spacing) / 2)
+                        .floorToDouble()
+                  : null,
+              // Not tappable in this spec (FR-015).
+              tiles: [
+                for (final kpi in dashboard.kpis)
+                  _kpiTile(kpi, unitForKpi(kpi.key, units), fmt, l10n),
+              ],
+            ),
           ),
         if (twoUp)
           for (var i = 0; i < series.length; i += 2)

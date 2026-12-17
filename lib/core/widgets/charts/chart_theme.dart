@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
@@ -68,6 +70,26 @@ class ChartTheme {
   TextStyle? get axisLabelStyle =>
       textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant);
 
+  /// The width the widest of [labels] takes in [axisLabelStyle] at the
+  /// current text size, rounded up, so an axis can reserve room for it
+  /// rather than cut it (constitution §V).
+  double axisLabelWidth(BuildContext context, Iterable<String> labels) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: axisLabelStyle),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return widest.ceilToDouble();
+  }
+
   Color get tooltipColor => scheme.inverseSurface;
 
   TextStyle get tooltipStyle => (textTheme.bodySmall ?? const TextStyle())
@@ -76,7 +98,7 @@ class ChartTheme {
   /// The height of a line chart's or a donut's plot.
   double get plotHeight => spacing.xxxl * 3;
 
-  /// Room left beside the plot for the value axis' labels.
+  /// The least room left beside the plot for the value axis' labels.
   double get valueAxisSize => spacing.xxxl;
 
   /// Room left under the plot for the category axis' labels.

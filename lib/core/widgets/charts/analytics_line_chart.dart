@@ -75,6 +75,21 @@ class AnalyticsLineChart extends StatelessWidget {
         child: ListEmptyView(message: emptyText),
       );
     }
+    // The value axis is as wide as its widest tick: the ticks lie between
+    // the lowest and the highest value, and those two are the longest.
+    final plotted = [
+      for (final l in lines)
+        for (final s in l.spots)
+          if (s.isNotNull()) s.y,
+    ];
+    final valueAxisSize = math.max(
+      chart.valueAxisSize,
+      chart.axisLabelWidth(context, [
+            yLabel(plotted.reduce(math.min)),
+            yLabel(plotted.reduce(math.max)),
+          ]) +
+          chart.spacing.xs,
+    );
     final points = [
       ...measures.map((m) => m.length),
       comparison?.length ?? 0,
@@ -99,7 +114,7 @@ class AnalyticsLineChart extends StatelessWidget {
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: chart.valueAxisSize,
+                    reservedSize: valueAxisSize,
                     // Only the even ticks: the bounds would crowd them.
                     minIncluded: false,
                     maxIncluded: false,

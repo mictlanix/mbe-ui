@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -44,75 +46,88 @@ class AnalyticsBarChart extends StatelessWidget {
       );
     }
     final thickness = chart.spacing.md;
+    final labelsWidth = chart.axisLabelWidth(context, [
+      for (var i = 0; i < bars.length; i++) label(i),
+    ]);
     return SizedBox(
       height: bars.length * (thickness + chart.spacing.sm),
-      child: BarChart(
-        BarChartData(
-          // A quarter turn clockwise: the first bar is at the top and bars
-          // grow toward the end of the line.
-          rotationQuarterTurns: 1,
-          alignment: BarChartAlignment.spaceAround,
-          barGroups: [
-            for (final (i, value) in bars.indexed)
-              BarChartGroupData(
-                x: i,
-                barRods: [
-                  BarChartRodData(
-                    toY: value,
-                    width: thickness,
-                    color: others != null && i == values.length
-                        ? chart.othersColor
-                        : chart.seriesColor(0),
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(chart.shapes.xs),
-                    ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Room for the widest label, but never more than half the chart:
+          // a longer name is cut, and its tooltip carries it whole.
+          final labelWidth = math.min(
+            math.max(labelsWidth, chart.spacing.xxxl * 2 - chart.spacing.xs),
+            constraints.maxWidth / 2 - chart.spacing.xs,
+          );
+          return BarChart(
+            BarChartData(
+              // A quarter turn clockwise: the first bar is at the top and bars
+              // grow toward the end of the line.
+              rotationQuarterTurns: 1,
+              alignment: BarChartAlignment.spaceAround,
+              barGroups: [
+                for (final (i, value) in bars.indexed)
+                  BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: value,
+                        width: thickness,
+                        color: others != null && i == values.length
+                            ? chart.othersColor
+                            : chart.seriesColor(0),
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(chart.shapes.xs),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-          ],
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(),
-            rightTitles: const AxisTitles(),
-            leftTitles: const AxisTitles(),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: chart.spacing.xxxl * 2,
-                getTitlesWidget: (value, meta) => SideTitleWidget(
-                  meta: meta,
-                  child: SizedBox(
-                    width: chart.spacing.xxxl * 2 - chart.spacing.xs,
-                    child: Text(
-                      label(value.round()),
-                      style: chart.axisLabelStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
+              ],
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: const AxisTitles(),
+                leftTitles: const AxisTitles(),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: labelWidth + chart.spacing.xs,
+                    getTitlesWidget: (value, meta) => SideTitleWidget(
+                      meta: meta,
+                      child: SizedBox(
+                        width: labelWidth,
+                        child: Text(
+                          label(value.round()),
+                          style: chart.axisLabelStyle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
+              gridData: const FlGridData(show: false),
+              borderData: FlBorderData(show: false),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  getTooltipColor: (_) => chart.tooltipColor,
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  maxContentWidth: chart.spacing.xxxl * 4,
+                  getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                      BarTooltipItem(
+                        tooltip(groupIndex),
+                        chart.tooltipStyle,
+                        textAlign: TextAlign.start,
+                        textDirection: Directionality.of(context),
+                      ),
+                ),
+              ),
             ),
-          ),
-          gridData: const FlGridData(show: false),
-          borderData: FlBorderData(show: false),
-          barTouchData: BarTouchData(
-            touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => chart.tooltipColor,
-              fitInsideHorizontally: true,
-              fitInsideVertically: true,
-              maxContentWidth: chart.spacing.xxxl * 4,
-              getTooltipItem: (group, groupIndex, rod, rodIndex) =>
-                  BarTooltipItem(
-                    tooltip(groupIndex),
-                    chart.tooltipStyle,
-                    textAlign: TextAlign.start,
-                    textDirection: Directionality.of(context),
-                  ),
-            ),
-          ),
-        ),
-        duration: ChartTheme.duration(animate),
+            duration: ChartTheme.duration(animate),
+          );
+        },
       ),
     );
   }
