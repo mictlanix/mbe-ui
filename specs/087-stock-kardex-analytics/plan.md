@@ -11,7 +11,7 @@ Spec 071's Existencias and Kardex move to the analytics routes, and Reportes and
 - **Existencias** reads `POST /analytics/detail` with kind `stock`:
   - a past day, every warehouse, or a product;
   - six quick-view chips with the server's counts;
-  - a KPI row from one query: value, cost coverage, uncosted count and turnover;
+  - a KPI row from the server's figures: value, cost coverage, uncosted count and turnover;
   - columns Valor, Cobertura and Sugerido, and a total row;
   - export.
 
@@ -45,7 +45,7 @@ The missing pieces are requested in one mbe-api issue (research R14). Nothing is
 - **Testing:** flutter_test unit and widget tests, the golden harness, one live test (`stock_kardex_live_test.dart`, extended), and one macOS device test (extended).
 - **Target platform:** the back office on macOS, web, iOS and Android; the compact tier is required.
 - **Project type:** a Flutter app, feature-first (`lib/features/inventory`, `lib/features/analytics`).
-- **Performance goals:** Existencias asks for at most 8 requests on open: the list, six counts, and the KPIs. A view or page change asks for the list only.
+- **Performance goals:** Existencias asks for at most 9 requests on open: the list, six counts, and the KPIs (one query, or two when one warehouse is chosen, because turnover is asked by branch). A view or page change asks for the list only.
 - **Constraints:**
   - every figure is a server decimal string through `formattersProvider`;
   - absent means hidden, and null means "Sin costo" or "—";

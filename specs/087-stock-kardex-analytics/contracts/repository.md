@@ -8,7 +8,7 @@
 |---|---|---|
 | `list(StockAnalyticsQuery, today)` | `POST /analytics/detail` with kind `stock` | `StockPage` |
 | `count(StockAnalyticsQuery, StockView, today)` | the same, with `limit 1` | `int` (`total`) |
-| `kpis(StockAnalyticsQuery, {required int? facilityForTurnover}, today)` | `POST /analytics/query` (see data-model StockKpis) | `StockKpis` |
+| `kpis(StockAnalyticsQuery, {required int? facilityForTurnover}, today)` | `POST /analytics/query`, once for all warehouses or twice for one warehouse (see data-model StockKpis) | `StockKpis` |
 
 **Errors:** a `DioException` is mapped through the existing problem mapper to `AppError` with `code`, as 085 does.
 

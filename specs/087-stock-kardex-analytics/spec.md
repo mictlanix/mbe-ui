@@ -37,7 +37,7 @@ The server now answers all of these.
   - their value at cost;
   - their sales velocity, days of cover, reorder point and suggested quantity;
   - flags for stock-outs, below reorder, dead stock, slow stock and uncosted products.
-- **Kardex:** it returns a product's kardex over any range since that day, paged, with each movement's value.
+- **Kardex:** it returns a product's kardex over any range since that day, paged, with each row's balance valued at today's cost.
 - **Movements:** it sums movements by type and branch.
 
 This spec brings those figures into the screens people already use, and adds an Inventario group to Reportes.
@@ -109,7 +109,7 @@ A buyer uses the quick-view chips to see only the products to reorder, the stock
 **Acceptance Scenarios**:
 
 1. **Given** the chips Todo, Por reabastecer, Agotados, Sin movimiento, Lentos and Sin costo, **When** the screen loads, **Then** each chip shows the server's count for its flag.
-2. **Given** a chip is chosen, **When** the list loads, **Then** it holds only the server's pairs for that flag, with the same KPIs and total row. The total row's "N por pedir" is the server's suggested sum.
+2. **Given** a chip is chosen, **When** the list loads, **Then** it holds only the server's pairs for that flag, with the same KPIs and total row. The total row's "N por pedir" is the server's count of products below their reorder point, beside the server's suggested total.
 3. **Given** "Por reabastecer", **When** it is chosen, **Then** every row has a Sugerido quantity, and the total row shows the server's suggested total.
 4. **Given** a user without the cost privilege, **When** the chips are shown, **Then** "Sin costo" is absent.
 5. **Given** the link "Parámetros (velocidad, cobertura, entrega)…", **When** it is followed, **Then** Explorar opens with the inventory measures and their options, so other thresholds can be tried. Existencias itself always uses the server's defaults.
@@ -118,7 +118,7 @@ A buyer uses the quick-view chips to see only the products to reorder, the stock
 
 ### User Story 4 - Read a product's kardex with value over any range (Priority: P1)
 
-A manager opens a product's kardex for any range from 2025-02-07, page by page. They see its opening and closing balance, the movements in and out, and each movement's cost and value.
+A manager opens a product's kardex for any range from 2025-02-07, page by page. They see its opening and closing balance, the movements in and out, today's unit cost, and the running balance's value.
 
 **Why this priority**: the valued kardex (§28) is the audit trail behind every stock figure.
 
@@ -142,7 +142,7 @@ A manager opens a product's kardex for any range from 2025-02-07, page by page. 
 
 ### User Story 5 - See how much moved, by type and branch (Priority: P2)
 
-A manager sees, for a period, the movements of each branch grouped by movement type: the number of documents, the quantity in and out, and the value.
+A manager sees, for a period, the movements of each branch grouped by movement type: the number of documents and the quantity in and out.
 
 **Why this priority**: the movements summary (§32) is a monthly review, less frequent than stock and kardex.
 
@@ -216,7 +216,7 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 - **Uncosted product:** with the cost privilege, its value reads "Sin costo" in Existencias and is empty in the kardex. It counts in "Sin costo".
 - **Past date:** Apartado and Disponible read "—", and Por recibir shows the server's in-transit at that day. The chips still work, because the server computes velocity and cover as of that day.
 - **Before history:** a date before 2025-02-07 shows the history message with the earliest date, never an empty list.
-- **Branch-scoped user:** "Todos los almacenes" means all the warehouses of their own branch. Another branch's warehouse is never offered, and if an address names one, it is refused with the server's message.
+- **Branch-scoped user:** "Todos los almacenes" means all the warehouses of their own branch. Another branch's warehouse is never offered. If an address names one, Existencias shows only the user's own branch (the server scopes the list), and Kardex shows the localized message for the refusal's code.
 - **Empty list:** a chip with zero pairs shows its empty message, not an error.
 - **Large lists:** a list of thousands of pairs pages through the server's results.
 - **Kardex range with no movements:** the opening and closing balances are shown with an empty table.
@@ -252,8 +252,8 @@ A manager checks the stock, the reorder list or a kardex on a phone.
 
   Sugerido MUST show the server's suggested quantity, or "—" when there is none.
 - **FR-004**: Existencias MUST show the quick-view chips with the server's count each: Todo, Por reabastecer, Agotados, Sin movimiento, Lentos, and Sin costo (cost privilege only). A chosen chip MUST limit the list to the server's pairs for its flag.
-- **FR-005**: A KPI row MUST show the server's Valor al costo, Cobertura de costo, Sin costo (N productos) and Rotación (anual), each only with the cost privilege. For one warehouse, Rotación is its branch's turnover, named in the label. A scope line MUST say the values are at today's cost. A total row MUST show the server's product count, its sums (quantity, value, suggested) and "N por pedir".
-- **FR-006**: Existencias MUST link "Parámetros (velocidad, cobertura, entrega)…" to Explorar, preset with the inventory measures and options. Existencias itself MUST use the server's default thresholds.
+- **FR-005**: A KPI row MUST show the server's Valor al costo, Cobertura de costo, Sin costo (N productos) and Rotación (anual), each only with the cost privilege. For one warehouse, Rotación is its branch's turnover, named in the label. A scope line MUST say the values are at today's cost. A total row MUST show the server's product count, its sums (quantity, value, suggested) and "N por pedir", the server's count of products below their reorder point.
+- **FR-006**: Existencias MUST link "Parámetros (velocidad, cobertura, entrega)…" to Explorar, preset with the inventory measures and the inventory options at the server's defaults, so they can be changed there. Existencias itself MUST use the server's default thresholds.
 - **FR-007**: Existencias's list MUST come from the server's analytics stock list, so Al día, value, cover, suggested and the chips apply to the whole list. Until the server offers text search on that list, the search MUST be a product picker, and this spec MUST ask mbe-api for text search. Por recibir MUST show the server's in-transit quantity.
 - **FR-008**: A row MUST still open the product's stock view and "Ver kardex", as today.
 - **FR-009**: Existencias MUST offer Exportar… with the list as shown, including value only with the cost privilege, through 085's export.

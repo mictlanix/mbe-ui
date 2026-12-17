@@ -43,7 +43,7 @@ The contract is mbe-api `specs/038-analytics-operations/contracts/api.md`.
 ## R2. KPIs and chip counts
 
 **Decision**:
-- **KPIs:** one `POST /analytics/query` with these measures:
+- **KPIs:** `POST /analytics/query` with these measures (one request for all warehouses; two for one warehouse, see Turnover below):
   - `stock_value`, `stock_cost_coverage`, `on_hand`, `suggested_quantity`;
   - `turnover`, over the 365 days ending on Al día.
   - `start` is Al día − 365 days and `end` is Al día. Balance measures return their value at the end of the range, which the probe confirmed matches the stock list's `sums`.
@@ -54,7 +54,7 @@ The contract is mbe-api `specs/038-analytics-operations/contracts/api.md`.
 **Rationale:** the probe matched every query figure to the list's `sums` and `total`: on hand, value, suggested, stock-out pairs and below-reorder pairs. Using the list's own `total` for every chip keeps a count and its list from ever disagreeing.
 
 **Turnover:** the server can't split it by warehouse. With a warehouse filter it answers `analytics.dimension_not_applicable`; its dimensions are date, facility, product, brand, model and label. So:
-- for a chosen warehouse, Rotación shows the turnover of that warehouse's branch, labelled "Rotación de {sucursal}";
+- for a chosen warehouse, Rotación shows the turnover of that warehouse's branch, labelled "Rotación de {sucursal}". A request has one filter set, so this is a second query with `facility` instead of `warehouse`;
 - for "Todos los almacenes" it shows the turnover for everything the user sees.
 
 This is recorded as a spec change, and turnover per warehouse is requested (R14).

@@ -41,7 +41,7 @@ Replaces 071's `StockQuery`.
   - `filters`: `warehouse` when one is chosen, and `product` when set;
   - the view's flag, sort, `skip = pageIndex * 50` and `limit = 50`.
 - `countRequest(view)`: the same request with that view's flag and `limit = 1`.
-- `kpiRequest(today)`: see StockKpis.
+- `kpiRequests(today, {int? facilityId})`: one or two requests; see StockKpis.
 - `isBeforeHistory`.
 
 **Invariants:**
@@ -72,11 +72,12 @@ Mapped from `AnalyticsDetailItem`.
 
 ### StockKpis
 
-From one `AnalyticsQueryRequest`:
-- **Measures:** `stock_value`, `stock_cost_coverage`, `on_hand`, `suggested_quantity`, and `turnover`.
-- **Period:** `start` is the day − 365 and `end` is the day.
-- **Filters:** a `warehouse` filter on everything except turnover.
-- **Turnover:** for a warehouse, the request becomes `facility = warehouse's facility`, and the KPI's label names the branch.
+A request has one filter set, so the KPIs come from one or two `AnalyticsQueryRequest`s:
+- **"Todos los almacenes":** one request with `stock_value`, `stock_cost_coverage`, `on_hand`, `suggested_quantity` and `turnover`, and no warehouse filter.
+- **One warehouse:** two requests.
+  - The stock request: the four stock measures, with `warehouse = id`.
+  - The turnover request: `turnover`, with `facility = the warehouse's facility`. The KPI's label names the branch.
+- **Period (both):** `start` is the day − 365 and `end` is the day.
 
 **Fields:**
 - `stockValue`, `costCoverage` (a ratio) and `turnover`. All three are absent without cost.

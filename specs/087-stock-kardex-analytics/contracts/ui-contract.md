@@ -13,7 +13,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
    - **Al día** `stock_as_of` (a date picker from 2025-02-07 to today; "Hoy" clears it);
    - **Producto** `stock_product_filter` (`CatalogEntityPicker<ProductListItem>`);
    - **Ordenar por** `stock_sort` (Código, Existencia, Último movimiento; asc/desc);
-   - with the cost privilege, the link **"Parámetros (velocidad, cobertura, entrega)…"** `stock_parameters`, which goes to Explorar with `on_hand`, `days_of_cover`, `suggested_quantity` and `dead_stock_quantity` by `warehouse`, and the stock options open.
+   - with the cost privilege, the link **"Parámetros (velocidad, cobertura, entrega)…"** `stock_parameters`, which goes to Explorar with `on_hand`, `days_of_cover`, `suggested_quantity` and `dead_stock_quantity` by `warehouse`, and the stock options set to the server's defaults (velocity 90, dead 180, slow cover 180).
 3. **Chip row** (`stock_views`): `ChoiceChip`s keyed `stock_view_<all|reorder|stockOut|dead|slow|uncosted>`, labelled "Todo 412", "Por reabastecer 47" and so on. A count loading shows the label without the number; a count that fails shows the label alone.
 4. **KPI row** (`stock_kpis`, one row, cost only):
    - Valor al costo `stock_kpi_value`;
@@ -30,7 +30,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
    Number columns are right-aligned, and the total row is bold:
    - "Total · {n} productos";
    - sums of Existencia, Valor (cost) and Sugerido;
-   - "{n} por pedir" under Sugerido, where n is the reorder count.
+   - "{n} por pedir" under Sugerido, where n is the server's count of products below their reorder point (the Por reabastecer count).
 6. **Pagination:** `CatalogPagination`, 50 per page.
 7. **Exportar…** `stock_export`, a body button in the title row (§VI: empty app-bar actions).
 

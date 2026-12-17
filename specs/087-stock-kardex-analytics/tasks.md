@@ -35,11 +35,11 @@ The canvas artboards "Existencias extendida" and "Kardex con valor" stand in for
 
 Do these sequentially, not in parallel:
 - **`lib/features/inventory/presentation/stock/stock_list_screen.dart`:**
-  - T012 (US1) rebuilds it;
+  - T012 (US1) rebuilds it, with the counts and KPIs;
   - T015 (US2) adds Al día and the history message;
   - T017 (US3) adds the chips and row labels;
   - T028 (US8) builds the compact tier.
-- **`lib/features/inventory/presentation/stock/stock_list_controller.dart`:** T010 (US1) replaces it, and T016 (US3) adds the counts provider.
+- **`lib/features/inventory/presentation/stock/stock_list_controller.dart`:** T010 (US1) replaces it with the page, counts and KPI providers, and T016 (US3) makes the view drive the list.
 - **`lib/features/inventory/presentation/kardex/kardex_screen.dart`:** T020 (US4) rebuilds it, and T029 (US8) builds the compact tier.
 - **`lib/features/analytics/domain/ready_reports.dart` and `presentation/reports/reports_screen.dart`:** T023 (US5) adds the movements summary, and T025 (US6) adds the group and `ScreenTarget`.
 - **`lib/features/analytics/domain/measure_detail.dart`, `domain/detail_query.dart` and `presentation/detail/detail_columns.dart`:** T026 (US7) touches `detail_query.dart` and `detail_columns.dart`, then T027 touches `measure_detail.dart`.
@@ -136,7 +136,7 @@ Read each file's API before copying:
 
 ## Phase 2: Foundational (blocks all user stories)
 
-**Purpose**: strings, domain types, the repositories and the error texts every story uses.
+**Purpose**: strings, domain types, the repositories, the error texts and the kardex export source the stories use.
 
 - [ ] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `inventoryStock*`, `inventoryKardex*` and `analyticsMeasure*` keys where the text matches. Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green.
   - **Existencias:**
@@ -152,7 +152,7 @@ Read each file's API before copying:
 - [ ] T004 [P] Move `kStockHistoryStart` from `lib/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart` to `lib/features/analytics/domain/analytics_family.dart`, beside `holdsCost`, and update its importers. It is a domain rule that inventory now needs, and the presentation file must not be imported across features.
 - [ ] T005 Create `lib/features/inventory/domain/entities/stock_analytics.dart` (freezed), following [data-model.md](data-model.md):
   - **Types:** `StockView` (with its URL value and `api.DetailFlag`), `StockSort`, `StockAnalyticsQuery`, `StockPair`, `StockPage`, `StockKpis`, and `StockRowLabels`.
-  - **Query methods:** `fromQuery(ListQuery, today, {int? startingWarehouse})` (reading 071's `warehouse` key too), `toQuery()`, `toDetailRequest(today)`, `countRequest(view, today)`, `kpiRequest(today, {int? facilityId})` and `isBeforeHistory`.
+  - **Query methods:** `fromQuery(ListQuery, today, {int? startingWarehouse})` (reading 071's `warehouse` key too), `toQuery()`, `toDetailRequest(today)`, `countRequest(view, today)`, `kpiRequests(today, {int? facilityId})` and `isBeforeHistory`.
   - **`StockRowLabels.of(pair, view)`** applies research R3's rules, with the `// simplified:` comment naming mbe-api#387.
   - **Kardex:** replace `lib/features/inventory/domain/entities/kardex.dart` with `KardexPage`, `KardexEntry` and `KardexTotals`. In `lib/features/inventory/presentation/kardex/kardex_selection.dart`:
     - remove `kardexMaxRangeDays` and `tooLong`;
@@ -197,6 +197,7 @@ Read each file's API before copying:
   - In `specs/058-localized-api-errors/contracts/code-scope.tsv`, add `GET /analytics/kardex` to the route column of `analytics.before_history`, `kardex.range_reversed`, `facility.other_facility` and `auth.forbidden`.
   - Confirm `lib/core/errors/localize_problem.dart` already localizes all four; add any that's missing.
   - Keep `test/unit/core/errors/catalog_coverage_test.dart` green.
+- [ ] T008 [P] Add `KardexExportSource` to `lib/features/analytics/domain/export_job.dart`, following [contracts/repository.md](contracts/repository.md): it sets `..kardex`, and its file name is `kardex-<code>-<from>-<to>`. Add a case to `test/unit/features/analytics/export_job_test.dart` (or the existing export source test). US4 (T020) uses it.
 
 **Checkpoint**: strings, entities, repositories and errors are done. The stories can start.
 
@@ -208,24 +209,26 @@ Read each file's API before copying:
 
 **Independent Test**: as admin, warehouse 7 today. Compare every column, the KPIs and the total row with quickstart step 0. As `qa071s`, no value column, KPI row or Parámetros link.
 
-- [ ] T008 [P] [US1] Add `KardexExportSource` to `lib/features/analytics/domain/export_job.dart`, following [contracts/repository.md](contracts/repository.md): it sets `..kardex`, and its file name is `kardex-<code>-<from>-<to>`. Add a case to `test/unit/features/analytics/export_job_test.dart` (or the existing export source test).
 - [ ] T009 [P] [US1] Update the product picker reuse: confirm the `CatalogEntityPicker<ProductListItem>` used by 071's kardex filter can be reused by Existencias. If it is private to `kardex_screen.dart`, move it to `lib/features/inventory/presentation/inventory_product_picker.dart` and update the kardex import. No behaviour change.
 - [ ] T010 [US1] Replace `lib/features/inventory/presentation/stock/stock_list_controller.dart` with providers:
   - `stockAnalyticsQueryProvider(ListQuery)`, which resolves the starting warehouse with 071's `stockStartingWarehouse`;
   - `stockPageProvider(StockAnalyticsQuery)`;
-  - `stockKpisProvider`, keyed on the warehouse and day, built only with `holdsCost`, and resolving the warehouse's facility for turnover from the warehouse list.
+  - `stockKpisProvider`, keyed on the warehouse and day, built only with `holdsCost`, and resolving the warehouse's facility for turnover from the warehouse list. For one warehouse it sends two queries (stock measures by warehouse, turnover by facility); for "Todos" one;
+  - `stockViewCountsProvider`, keyed on the warehouse, day and product only: one `count` call per visible view (Sin costo only with cost), each failing on its own. The KPI row's Sin costo and the total row's "N por pedir" read it.
 
   Remove 071's `StockListController` and `StockQuery`. Run build_runner. Rewrite `test/unit/features/inventory/stock_list_controller_test.dart` (rename it `stock_providers_test.dart`) to check:
   - one list request per page change;
   - no KPI request without cost;
-  - the KPIs not re-asked on a page change.
+  - the KPIs not re-asked on a page change;
+  - one KPI query for "Todos", two for one warehouse (the second filtered by facility);
+  - six counts with cost, five without, and one failed count leaving the others.
 - [ ] T011 [US1] Build the filter panel in `stock_list_screen.dart`'s `_StockFiltersPanel`:
   - Almacén, with "Todos los almacenes" (`stock_warehouse_all`). For a branch-scoped user, "Todos" means their own branch: the server scopes it silently;
   - Producto (`stock_product_filter`);
   - Ordenar por (`stock_sort`);
   - the Parámetros link (`stock_parameters`, cost only).
 
-  Remove the search field and "Mostrar sin existencia". The Parámetros link opens Explorar's location with `on_hand`, `days_of_cover`, `suggested_quantity` and `dead_stock_quantity` by `warehouse`; build it with 086's `ExploreDefinition.toQuery()`.
+  Remove the search field and "Mostrar sin existencia". The Parámetros link opens Explorar's location with `on_hand`, `days_of_cover`, `suggested_quantity` and `dead_stock_quantity` by `warehouse`; build it with 086's `ExploreDefinition.toQuery()`, with a `StockOptionsChoice` at the server's defaults so the options show and can be changed.
 - [ ] T012 [US1] Rebuild the body of `stock_list_screen.dart`, following [contracts/ui-contract.md](contracts/ui-contract.md):
   - **KPI row and scope line** (`stock_kpis`, `stock_scope`). Rotación is labelled with the branch for one warehouse; its `// simplified:` comment names mbe-api#387.
   - **Table** `stock_table`:
@@ -233,7 +236,7 @@ Read each file's API before copying:
     - Almacén only for "Todos";
     - Valor only with cost;
     - cells for Cobertura and Sugerido, with labels from `StockRowLabels`;
-    - a bold total row: "Total · {n} productos", the sums, and "{n} por pedir" from the reorder count (T016 supplies the count; until then omit that line).
+    - a bold total row: "Total · {n} productos", the sums, and "{n} por pedir" from `stockViewCountsProvider`'s reorder count.
   - **Pagination:** `CatalogPagination`, 50 per page.
   - **Exportar…** (`stock_export`): a body button in the title row that calls `showAnalyticsExportDialog` with a `DetailExportSource` built from the current request.
   - **Row tap:** opens the product stock view as before.
@@ -248,7 +251,8 @@ Read each file's API before copying:
   - paging;
   - the export dialog opens with the stock source;
   - a row opens the product view;
-  - an `ErrorBanner` from a code.
+  - an `ErrorBanner` from a code;
+  - a branch-scoped user's "Todos" sending no warehouse filter (the server scopes it).
 
 **Checkpoint**: US1 works on its own.
 
@@ -260,7 +264,7 @@ Read each file's API before copying:
 
 **Independent Test**: set 2025-06-30, then 2025-02-01, and compare with the server.
 
-- [ ] T014 [P] [US2] Add the Al día control (`stock_as_of`) to the filter panel: a date picker bounded by `kStockHistoryStart` and today, with "Hoy" clearing it. Add the day to the filter-row summary (`stock_selection`, `FactStripRow`, date in mono).
+- [ ] T014 [US2] Add the Al día control (`stock_as_of`) to the filter panel: a date picker bounded by `kStockHistoryStart` and today, with "Hoy" clearing it. Add the day to the filter-row summary (`stock_selection`, `FactStripRow`, date in mono).
 - [ ] T015 [US2] In `stock_list_screen.dart`:
   - show "—" for null `reserved` and `available`;
   - for `isBeforeHistory`, show `ListMessageView` (`stock_before_history`) with the formatted start date, and send no list, count or KPI request;
@@ -282,12 +286,9 @@ Read each file's API before copying:
 
 **Independent Test**: each chip's count equals the server's flag total, and its list holds only that flag's pairs.
 
-- [ ] T016 [US3] Add `stockViewCountsProvider` to `stock_list_controller.dart`, keyed on the warehouse, day and product only. It makes one `count` call per visible view (Sin costo only with cost), and each count fails on its own. Run build_runner. Add unit tests:
-  - six calls with cost, five without;
-  - no re-ask on a view or page change;
-  - one failed count leaves the others.
-
-  Feed the reorder count into T012's "{n} por pedir".
+- [ ] T016 [US3] In `stock_list_controller.dart`, make the chosen view drive the list: the page provider sends the view's flag, and a view change resets the page. Run build_runner. Add unit tests:
+  - each view's flag in the list request;
+  - a view change asks for the list only, with no counts or KPIs re-asked.
 - [ ] T017 [US3] Add the chip row (`stock_views`, `ChoiceChip`s `stock_view_<value>`) below the filter row in `stock_list_screen.dart`:
   - a label with its count, or without the number while loading or on failure;
   - selecting a chip writes `vista` and resets the page;
@@ -340,7 +341,7 @@ Read each file's API before copying:
   - a two-year range accepted;
   - before history;
   - the export source;
-  - an `ErrorBanner` for `facility.other_facility`.
+  - an `ErrorBanner` with the localized `facility.other_facility` message for another branch's warehouse in the address.
 
 **Checkpoint**: the MVP (US1–US4) is complete.
 
@@ -432,7 +433,8 @@ Read each file's API before copying:
   - opening + in − out = closing;
   - `qa071s`: no value keys;
   - `qa071k`: kardex without `unit_cost`;
-  - a before-history refusal.
+  - a before-history refusal;
+  - the movements summary: Explorar's `units_in` and `units_out` by facility for last month equal the `movements` detail's sums for the same facility and period (SC-001).
 - [ ] T032 [P] Extend `integration_test/stock_kardex_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
   - open Existencias;
   - pick Por reabastecer;
@@ -454,8 +456,8 @@ Read each file's API before copying:
 
 ## Dependencies & execution order
 
-- **Setup (T001–T002)** → **Foundational (T003–T007)** → the stories.
-- **US1 (T008–T013)** comes before US2 and US3, which extend its screen.
+- **Setup (T001–T002)** → **Foundational (T003–T008)** → the stories.
+- **US1 (T009–T013)** comes before US2 and US3, which extend its screen.
   - **US2 (T014–T015)** and **US3 (T016–T017)** are sequential on `stock_list_screen.dart`.
   - **US4 (T018–T021)** is independent of US1–US3 after the foundation.
 - **US5 (T022–T023)**, **US6 (T024–T025)** and **US7 (T026–T027)** need only the foundation, except that US6's chip entries need US3's `vista`. US5's T023 adds the group that T025 fills, so do T023 before T025.
@@ -466,7 +468,7 @@ Read each file's API before copying:
 
 - **After T004 and T003:** T005 (entities) runs while T007 (errors) and T008 (export source) run.
 - **After the foundation, two lanes:**
-  - Existencias: T009 → T010 → T011 → T012 → T013 → T014/T015 → T016/T017;
+  - Existencias: T009 → T010 → T011 → T012 → T013 → T014 → T015 → T016 → T017;
   - Kardex: T018 → T019 → T020 → T021.
 
   The analytics lane (T022, T024, T026) runs beside both: different files, no build_runner except where noted.
