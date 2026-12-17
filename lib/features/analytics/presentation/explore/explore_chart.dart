@@ -170,9 +170,7 @@ class _Format {
   String value(api.MeasureKey m, String? raw) =>
       formatValue(fmt, l10n, unit(m), raw);
 
-  /// The row's keys as the server labels them, "Sin valor" for none.
-  String rowLabel(ExploreRow row) => [
-    for (final k in row.keys)
-      k.value == null ? l10n.analyticsExploreNoValue : k.label,
-  ].join(' · ');
+  /// The row's keys as [rowKeyLabel] names them.
+  String rowLabel(ExploreRow row) =>
+      [for (final k in row.keys) rowKeyLabel(l10n, k)].join(' · ');
 }

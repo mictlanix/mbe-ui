@@ -296,7 +296,7 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
       }
       final key = r.row.keys.where((k) => k.dimension == dimension).firstOrNull;
       if (key == null) return '';
-      return key.value == null ? l10n.analyticsExploreNoValue : key.label;
+      return rowKeyLabel(l10n, key);
     }
 
     // A date is set in the mono timestamp role (constitution §VI) and never

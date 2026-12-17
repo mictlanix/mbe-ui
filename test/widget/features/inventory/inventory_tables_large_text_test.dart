@@ -9,6 +9,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/inventory/inventory_receipt_fixtures.dart';
 import '../../../unit/features/inventory/inventory_transfer_fixtures.dart';
+import '../../../unit/features/inventory/stock_fixtures.dart';
 import 'inventory_harness.dart';
 
 /// #330, #337, #340: at the largest text size, inventory tables keep every
@@ -91,5 +92,26 @@ void main() {
       paragraph.size.width,
       greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 1),
     );
+  });
+
+  testWidgets('Existencias: a long product name is one line inside its row, '
+      'with the full name on hover', (tester) async {
+    useExtraLargeText(tester);
+    const name = 'MANGO DE REPUESTO PARA HACHA TRUPER CON ACABADO BARNIZADO';
+    final h = InventoryHarness();
+    h.stockAnalytics.listResult = aStockAnalyticsPage(
+      items: [aStockPair(productName: name)],
+    );
+    await h.pumpStock(tester, location: '/inventory/stock?almacen=3');
+
+    expect(tester.takeException(), isNull);
+    final paragraph = paragraphOf(tester, find.text(name));
+    expect(paragraph.maxLines, 1);
+    expect(find.byTooltip(name), findsOneWidget);
+    // The row is tall enough for the one line at this text size.
+    final row = tester.getRect(find.text(name));
+    final table = tester.getRect(find.byKey(const Key('stock_table')));
+    expect(row.bottom, lessThanOrEqualTo(table.bottom));
+    expect(paragraph.size.height, lessThanOrEqualTo(44 * 1.3));
   });
 }

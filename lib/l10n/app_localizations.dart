@@ -24038,6 +24038,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Movements summary'**
   String get analyticsReportMovementsSummary;
+
+  /// spec 087: a kardex row's Documento cell, the movement type's name then the document number
+  ///
+  /// In en, this message translates to:
+  /// **'{type} {number}'**
+  String inventoryKardexDocumentRef(String type, String number);
+
+  /// spec 087: the drill-down title of an Explorar movements cell
+  ///
+  /// In en, this message translates to:
+  /// **'Movements'**
+  String get analyticsDetailKindMovements;
 }
 
 class _AppLocalizationsDelegate

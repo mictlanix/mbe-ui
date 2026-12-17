@@ -30,9 +30,10 @@ const _orderOrLines = MeasureDetail(
   lineLevelKind: api.DetailKind.lines,
 );
 
-/// The measure to documents map (research R8). Every measure not listed
-/// (payments, receivables, payables, commissions, fiscal, purchases,
-/// movements, dead and slow stock) has no list, so its cell is not tappable.
+/// The measure to documents map (research R8; spec 087 research R7 adds
+/// movements, dead and slow stock). Every measure not listed (payments,
+/// receivables, payables, commissions, fiscal, purchases) has no list, so its
+/// cell is not tappable.
 // simplified: a client-side map limited to the kinds spec 085 builds, because
 // the server has no measure-to-detail map; when the server publishes one,
 // read it from the catalog instead.
@@ -84,6 +85,36 @@ const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
   api.MeasureKey.uncostedQuantity: MeasureDetail(
     api.DetailKind.stock,
     flag: api.DetailFlag.uncosted,
+  ),
+  api.MeasureKey.unitsIn: MeasureDetail(
+    api.DetailKind.movements,
+    reconciles: true,
+  ),
+  api.MeasureKey.unitsOut: MeasureDetail(
+    api.DetailKind.movements,
+    reconciles: true,
+  ),
+  // The detail's total counts entries, not documents.
+  api.MeasureKey.movementDocuments: MeasureDetail(api.DetailKind.movements),
+  api.MeasureKey.deadStockQuantity: MeasureDetail(
+    api.DetailKind.stock,
+    flag: api.DetailFlag.dead,
+    reconciles: true,
+  ),
+  api.MeasureKey.deadStockValue: MeasureDetail(
+    api.DetailKind.stock,
+    flag: api.DetailFlag.dead,
+    reconciles: true,
+  ),
+  api.MeasureKey.slowStockQuantity: MeasureDetail(
+    api.DetailKind.stock,
+    flag: api.DetailFlag.slow,
+    reconciles: true,
+  ),
+  api.MeasureKey.slowStockValue: MeasureDetail(
+    api.DetailKind.stock,
+    flag: api.DetailFlag.slow,
+    reconciles: true,
   ),
 };
 

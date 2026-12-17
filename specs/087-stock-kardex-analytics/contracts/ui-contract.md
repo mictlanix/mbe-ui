@@ -27,7 +27,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
    - Existencia, Apartado, Disponible, Por recibir;
    - Valor (cost only), Cobertura, Sugerido.
 
-   Number columns are right-aligned, and the total row is bold:
+   Number columns are right-aligned. The totals sit in a strip directly under the table (`stock_total`), not in a table row:
    - "Total · {n} productos";
    - sums of Existencia, Valor (cost) and Sugerido;
    - "{n} por pedir" under Sugerido, where n is the server's count of products below their reorder point (the Por reabastecer count).

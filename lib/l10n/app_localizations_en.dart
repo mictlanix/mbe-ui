@@ -14452,4 +14452,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsReportMovementsSummary => 'Movements summary';
+
+  @override
+  String inventoryKardexDocumentRef(String type, String number) {
+    return '$type $number';
+  }
+
+  @override
+  String get analyticsDetailKindMovements => 'Movements';
 }

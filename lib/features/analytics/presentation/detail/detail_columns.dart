@@ -14,19 +14,23 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart'
+    show kardexSourceLabel;
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 import 'package:mbe_ui/features/sales/presentation/refunds/refunds_list_screen.dart'
     show refundsPath;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
-/// The drill-down kinds this spec builds: the ones the dashboard's alerts
-/// open (research R13 "Scope"). Any other kind shows the not-found state.
+/// The drill-down kinds built: the ones the dashboard's alerts open (research
+/// R13 "Scope"), and the movements behind Explorar's movement cells (spec 087
+/// research R7). Any other kind shows the not-found state.
 const kBuiltDetailKinds = {
   api.DetailKind.orders,
   api.DetailKind.lines,
   api.DetailKind.refunds,
   api.DetailKind.stock,
+  api.DetailKind.movements,
 };
 
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
@@ -197,6 +201,30 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         ),
         if (showsValue)
           money(l10n.analyticsColStockValue, (i) => figure(i, 'value')),
+      ];
+    case api.DetailKind.movements:
+      return [
+        folio(),
+        date(),
+        // Origen by the movement type's number, never the server's `source`
+        // name (§III); a missing or unreadable number is a dash.
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.inventoryKardexColumnSource,
+          size: ColumnSize.M,
+          text: (i) =>
+              switch (int.tryParse(i.figures?.values['movement_type'] ?? '')) {
+                final type? => kardexSourceLabel(l10n, type),
+                null => emptyValuePlaceholder,
+              },
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.analyticsColWarehouse,
+          size: ColumnSize.M,
+          cellBuilder: (context, i) => _WarehouseName(id: i.warehouse),
+        ),
+        product(),
+        // Signed as the server sends it: negative for an outgoing movement.
+        quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
       ];
     default:
       return const [];

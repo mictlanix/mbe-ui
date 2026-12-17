@@ -304,9 +304,6 @@ abstract class StockKpis with _$StockKpis {
     /// Over the 365 days ending on the day; of the warehouse's branch when a
     /// warehouse is chosen.
     String? turnover,
-
-    /// The Sin costo view's total, filled from the chip counts.
-    int? uncostedCount,
   }) = _StockKpis;
 }
 

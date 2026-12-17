@@ -39,7 +39,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// A top-level page pushed over Tablero, gated like it by any tile family's
 /// read right (`_routeGate`); the server also needs READ on the kind's
 /// documents: SalesOrders (7) for orders and lines, CustomerRefunds (22) for
-/// refunds. Read-only, so the app bar has no record actions.
+/// refunds; Kardex (32) or Store movements (99) for movements. Read-only, so
+/// the app bar has no record actions.
 ///
 /// [query] is null for an address that doesn't parse, which shows the
 /// not-found state, as does a kind this spec doesn't build.
@@ -130,6 +131,7 @@ String _title(AppLocalizations l10n, DetailQuery q, String? branch) {
     api.DetailKind.orders => l10n.analyticsDetailKindOrders,
     api.DetailKind.lines => l10n.analyticsDetailKindLines,
     api.DetailKind.refunds => l10n.analyticsDetailKindRefunds,
+    api.DetailKind.movements => l10n.analyticsDetailKindMovements,
     _ => l10n.analyticsDetailKindStock,
   };
 }
@@ -207,11 +209,29 @@ class _DetailBody extends ConsumerWidget {
               : l10n.analyticsDetailAmount,
           d.currency(sums['amount']),
         ),
+      // Movements (spec 087 research R7): units in, out and net, each the
+      // server's sum.
+      if (sums.containsKey('units_in'))
+        (
+          'units_in',
+          Icons.south_west,
+          l10n.analyticsMeasureUnitsIn,
+          d.quantity(sums['units_in']),
+        ),
+      if (sums.containsKey('units_out'))
+        (
+          'units_out',
+          Icons.north_east,
+          l10n.analyticsMeasureUnitsOut,
+          d.quantity(sums['units_out']),
+        ),
       if (sums.containsKey('quantity'))
         (
           'quantity',
           Icons.inventory_2_outlined,
-          l10n.analyticsDetailQuantity,
+          query.kind == api.DetailKind.movements
+              ? l10n.analyticsMeasureUnits
+              : l10n.analyticsDetailQuantity,
           d.quantity(sums['quantity']),
         ),
       if (sums.containsKey('value'))

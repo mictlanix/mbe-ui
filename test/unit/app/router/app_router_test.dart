@@ -56,6 +56,7 @@ import 'package:mbe_ui/features/inventory/presentation/transfers/in_transit_scre
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/warehouse_repository.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/stock_repository.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
@@ -128,6 +129,7 @@ import '../../../widget/features/purchases/supplier_payments_harness.dart'
 import '../../../widget/features/sales/pos_test_harness.dart'
     show MockCustomerRefundRepository, testRefund;
 import '../../features/inventory/fake_kardex_repository.dart';
+import '../../features/inventory/fake_stock_analytics_repository.dart';
 import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
@@ -1301,6 +1303,10 @@ void main() {
         ),
         inventoryCountRepositoryProvider.overrideWithValue(
           inventoryCountRepository,
+        ),
+        // The real Existencias screen reads the analytics stock list (087).
+        stockAnalyticsRepositoryProvider.overrideWithValue(
+          FakeStockAnalyticsRepository(),
         ),
         ...extraOverrides,
       ],

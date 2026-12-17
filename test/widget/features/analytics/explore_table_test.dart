@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
@@ -233,5 +235,103 @@ void main() {
 
     expect(find.byKey(const Key('explore_cell_49_net_sales')), findsOneWidget);
     expect(find.byIcon(Icons.chevron_right), findsNothing);
+  });
+
+  testWidgets('a movement type row is named by its number, an unreadable one '
+      'keeps the server label (spec 087 research R6)', (tester) async {
+    RowKey type(String value) => RowKey(
+      dimension: api.DimensionKey.movementType,
+      value: value,
+      label: value,
+    );
+    await pump(
+      tester,
+      const ExploreDefinition(
+        measures: [api.MeasureKey.unitsIn],
+        dimensions: [api.DimensionKey.movementType],
+      ),
+      ExploreResult(
+        asOf: DateTime(2026, 12, 16),
+        rows: [
+          ExploreRow(keys: [type('12')], values: const {'units_in': '3.0000'}),
+          ExploreRow(keys: [type('x9')], values: const {'units_in': '1.0000'}),
+        ],
+        totals: const ExploreRow(values: {'units_in': '4.0000'}),
+      ),
+    );
+
+    expect(find.text('Conteo físico'), findsOneWidget);
+    expect(find.text('12'), findsNothing);
+    expect(find.text('x9'), findsOneWidget);
+  });
+
+  testWidgets('a dead-stock cell opens the stock list with the dead flag '
+      '(spec 087 research R7)', (tester) async {
+    Uri? opened;
+    const definition = ExploreDefinition(
+      measures: [api.MeasureKey.deadStockQuantity],
+      dimensions: [api.DimensionKey.warehouse],
+    );
+    await harness.pumpRouter(
+      tester,
+      location: analyticsExplorePath,
+      who: AnalyticsHarness.admin(),
+      surface: _tall,
+      routes: [
+        GoRoute(
+          path: analyticsExplorePath,
+          builder: (_, _) => Scaffold(
+            body: SingleChildScrollView(
+              child: ExploreTable(
+                definition: definition,
+                catalog: catalogFixture(),
+                result: ExploreResult(
+                  asOf: DateTime(2026, 12, 16),
+                  rows: [
+                    ExploreRow(
+                      keys: const [
+                        RowKey(
+                          dimension: api.DimensionKey.warehouse,
+                          value: '3',
+                          label: 'Matriz',
+                        ),
+                      ],
+                      values: const {'dead_stock_quantity': '8.0000'},
+                      drill: [
+                        api.AnalyticsFilter(
+                          (b) => b
+                            ..dimension = api.DimensionKey.warehouse
+                            ..values.add('3'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  totals: const ExploreRow(
+                    values: {'dead_stock_quantity': '8.0000'},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: analyticsDetailPath,
+          builder: (_, state) {
+            opened = state.uri;
+            return const Scaffold(body: Text('Detalle'));
+          },
+        ),
+      ],
+    );
+
+    await tester.tap(
+      find.byKey(const Key('explore_cell_0_dead_stock_quantity')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(opened?.path, analyticsDetailPath);
+    expect(opened?.queryParameters['kind'], 'stock');
+    expect(opened?.queryParameters['flag'], 'dead');
+    expect(opened?.queryParametersAll['f'], ['warehouse:3']);
   });
 }

@@ -35,6 +35,7 @@ import 'package:mbe_ui/features/inventory/data/inventory_issue_repository_impl.d
 import 'package:mbe_ui/features/inventory/data/inventory_receipt_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/inventory_transfer_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_count.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_status.dart';
@@ -63,6 +64,9 @@ import 'package:mbe_ui/features/inventory/presentation/transfers/inventory_trans
 import 'package:mbe_ui/features/inventory/presentation/transfers/inventory_transfers_list_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+
+import '../../../unit/features/inventory/fake_stock_analytics_repository.dart';
 
 class MockInventoryReceiptRepository extends Mock
     implements InventoryReceiptRepository {}
@@ -154,6 +158,9 @@ class InventoryHarness {
   final transfers = MockInventoryTransferRepository();
   final counts = MockInventoryCountRepository();
   final stock = MockStockRepository();
+
+  /// Existencias's analytics list, counts and KPIs (spec 087).
+  final stockAnalytics = FakeStockAnalyticsRepository();
   final kardex = MockKardexRepository();
   final warehouses = MockWarehouseRepository();
   final facilities = MockFacilityRepository();
@@ -177,6 +184,9 @@ class InventoryHarness {
   /// Every counts `list` call, oldest first.
   final countRequests = <ReceiptListRequest>[];
 
+  /// The day `analyticsTodayProvider` answers; `null` leaves the clock's.
+  DateTime? today;
+
   /// The last [pump]'s providers, for reading the formatters in a test.
   late ProviderContainer container;
 
@@ -193,6 +203,7 @@ class InventoryHarness {
     bool warehousesRead = true,
     bool productsRead = true,
     bool administrator = false,
+    bool cost = false,
     int? facilityId = 2,
     int? pointSaleId,
     int? pointSaleWarehouseId,
@@ -241,6 +252,12 @@ class InventoryHarness {
         const Privilege(systemObject: SystemObject.warehouses, rawValue: 2),
       if (productsRead)
         const Privilege(systemObject: SystemObject.products, rawValue: 2),
+      // GrossProfitsByProduct (39) read: the cost privilege (spec 087).
+      if (cost)
+        const Privilege(
+          systemObject: SystemObject.grossProfitsByProduct,
+          rawValue: 2,
+        ),
     ],
   );
 
@@ -308,13 +325,14 @@ class InventoryHarness {
   );
 
   /// A session user holding only WarehouseStockReport (67): [stock] is its
-  /// raw right (2 = read).
+  /// raw right (2 = read). [cost] adds GrossProfitsByProduct (39) read.
   static User stockUser({
     int stock = 2,
     int kardex = 0,
     bool warehousesRead = true,
     bool productsRead = true,
     bool administrator = false,
+    bool cost = false,
     int? facilityId = 2,
     int? pointSaleId,
     int? pointSaleWarehouseId,
@@ -325,6 +343,7 @@ class InventoryHarness {
     warehousesRead: warehousesRead,
     productsRead: productsRead,
     administrator: administrator,
+    cost: cost,
     facilityId: facilityId,
     pointSaleId: pointSaleId,
     pointSaleWarehouseId: pointSaleWarehouseId,
@@ -714,6 +733,8 @@ class InventoryHarness {
         inventoryTransferRepositoryProvider.overrideWithValue(transfers),
         inventoryCountRepositoryProvider.overrideWithValue(counts),
         stockRepositoryProvider.overrideWithValue(stock),
+        stockAnalyticsRepositoryProvider.overrideWithValue(stockAnalytics),
+        if (today != null) analyticsTodayProvider.overrideWithValue(today!),
         kardexRepositoryProvider.overrideWithValue(kardex),
         warehouseRepositoryProvider.overrideWithValue(warehouses),
         facilityRepositoryProvider.overrideWithValue(facilities),

@@ -163,7 +163,9 @@ class DetailPage {
 /// tap"): for a non-administrator the server's detail route also needs READ
 /// on the documents behind the kind. Orders and lines need SalesOrders (7),
 /// refunds CustomerRefunds (22); stock needs nothing beyond the inventory
-/// family that showed the alert. Administrators pass, as with every `can`.
+/// family that showed the alert; movements need Kardex (32) or Store
+/// movements (99) read (spec 087 research R7). Administrators pass, as with
+/// every `can`.
 /// The kinds no alert uses are not built (research R13 "Scope"), so they
 /// are refused.
 bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
@@ -177,5 +179,8 @@ bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
         AccessRight.read,
       ),
       api.DetailKind.stock => true,
+      api.DetailKind.movements =>
+        access.can(SystemObject.kardex, AccessRight.read) ||
+            access.can(SystemObject.storeMovementsSummary, AccessRight.read),
       _ => false,
     };

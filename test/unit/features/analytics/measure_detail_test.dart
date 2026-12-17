@@ -3,6 +3,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/measure_detail.dart';
@@ -60,6 +61,25 @@ void main() {
         api.DetailKind.stock,
         api.DetailFlag.uncosted,
       ),
+      api.MeasureKey.unitsIn: (api.DetailKind.movements, null),
+      api.MeasureKey.unitsOut: (api.DetailKind.movements, null),
+      api.MeasureKey.movementDocuments: (api.DetailKind.movements, null),
+      api.MeasureKey.deadStockQuantity: (
+        api.DetailKind.stock,
+        api.DetailFlag.dead,
+      ),
+      api.MeasureKey.deadStockValue: (
+        api.DetailKind.stock,
+        api.DetailFlag.dead,
+      ),
+      api.MeasureKey.slowStockQuantity: (
+        api.DetailKind.stock,
+        api.DetailFlag.slow,
+      ),
+      api.MeasureKey.slowStockValue: (
+        api.DetailKind.stock,
+        api.DetailFlag.slow,
+      ),
     };
     expect(kMeasureDetail.keys.toSet(), expected.keys.toSet());
     for (final e in expected.entries) {
@@ -101,6 +121,72 @@ void main() {
         api.DetailKind.refunds,
       );
     }
+  });
+
+  group('inventory measures (spec 087 research R7)', () {
+    test('units in and out reconcile with the movements; documents do not', () {
+      expect(kMeasureDetail[api.MeasureKey.unitsIn]!.reconciles, isTrue);
+      expect(kMeasureDetail[api.MeasureKey.unitsOut]!.reconciles, isTrue);
+      expect(
+        kMeasureDetail[api.MeasureKey.movementDocuments]!.reconciles,
+        isFalse,
+      );
+      for (final m in [
+        api.MeasureKey.deadStockQuantity,
+        api.MeasureKey.deadStockValue,
+        api.MeasureKey.slowStockQuantity,
+        api.MeasureKey.slowStockValue,
+      ]) {
+        expect(kMeasureDetail[m]!.reconciles, isTrue, reason: m.name);
+      }
+    });
+
+    test('a product dimension keeps movements (no line-level kind)', () {
+      final t = cellTarget(
+        _row(),
+        api.MeasureKey.unitsIn,
+        _def([api.MeasureKey.unitsIn], dimensions: [api.DimensionKey.product]),
+        _admin,
+        today: _today,
+      );
+      expect(t?.kind, api.DetailKind.movements);
+    });
+
+    test('movement cells need Kardex (32) or Store movements (99) read', () {
+      final def = _def([api.MeasureKey.unitsIn, api.MeasureKey.unitsOut]);
+      DetailQuery? target(Map<SystemObject, int> grants) => cellTarget(
+        _row(),
+        api.MeasureKey.unitsIn,
+        def,
+        accessFor(grants),
+        today: _today,
+      );
+      expect(target({SystemObject.warehouseStockReport: read}), isNull);
+      expect(target({SystemObject.kardex: read}), isNotNull);
+      expect(target({SystemObject.storeMovementsSummary: read}), isNotNull);
+      // Every mapped measure agrees, so the whole row opens.
+      expect(
+        rowTarget(
+          _row(),
+          def,
+          accessFor({SystemObject.kardex: read}),
+          today: _today,
+        )?.kind,
+        api.DetailKind.movements,
+      );
+    });
+
+    test('a dead or slow cell needs no right beyond the family', () {
+      final t = cellTarget(
+        _row(),
+        api.MeasureKey.slowStockValue,
+        _def([api.MeasureKey.slowStockValue]),
+        accessFor({}),
+        today: _today,
+      );
+      expect(t?.kind, api.DetailKind.stock);
+      expect(t?.flag, api.DetailFlag.slow);
+    });
   });
 
   test('an unmapped measure has no target', () {

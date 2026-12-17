@@ -1,0 +1,405 @@
+import 'package:data_table_2/data_table_2.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
+import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// A `ready` selection's kardex (spec 087 US4, contracts/ui-contract.md
+/// "Kardex"): the cards, then the page's movements, paged by the server.
+/// The page is [kardexPageProvider]; Entradas and Salidas come from
+/// [kardexTotalsProvider], asked once per range.
+///
+/// With [sliver] (a phone) it builds a sliver for the screen's scroll view:
+/// the cards and the table sized to its rows, so the whole screen scrolls
+/// and the table scrolls sideways inside itself.
+class KardexReadyView extends ConsumerWidget {
+  const KardexReadyView({
+    super.key,
+    required this.selection,
+    required this.onPageChanged,
+    this.sliver = false,
+  });
+
+  final KardexSelection selection;
+
+  final bool sliver;
+
+  /// Called with the 0-based page to show; the screen writes it to the URL.
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final totalsKey = selection.copyWith(pageIndex: 0);
+    final page = ref.watch(kardexPageProvider(selection));
+    final totals = ref.watch(kardexTotalsProvider(totalsKey));
+
+    void retry() {
+      ref.invalidate(kardexPageProvider(selection));
+      ref.invalidate(kardexTotalsProvider(totalsKey));
+    }
+
+    Widget fill(Widget child) => sliver
+        ? SliverFillRemaining(hasScrollBody: false, child: child)
+        : child;
+
+    final error = page.error ?? totals.error;
+    if (error != null) {
+      return fill(
+        ListFailedView(
+          error: toAppError(error),
+          retryLabel: l10n.retryButton,
+          onRetry: retry,
+        ),
+      );
+    }
+    final data = page.value;
+    if (data == null || page.isLoading) {
+      return fill(const Center(child: CircularProgressIndicator()));
+    }
+    final body = _KardexBody(
+      page: data,
+      // Still loading: the two cards show the placeholder.
+      totals: totals.value,
+      onPageChanged: onPageChanged,
+      shrinkWrap: sliver,
+    );
+    return sliver ? SliverToBoxAdapter(child: body) : body;
+  }
+}
+
+/// Exportar… (`kardex_export`): the whole range as a file, through 085's
+/// export dialog. Disabled until a page with rows is shown.
+class KardexExportButton extends ConsumerWidget {
+  const KardexExportButton({
+    super.key,
+    required this.selection,
+    required this.productLabel,
+    required this.productCode,
+  });
+
+  final KardexSelection selection;
+
+  /// "{code} {name}", or the product's kind and number, for the scope line.
+  final String productLabel;
+
+  /// The file name's product part.
+  final String productCode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final ready = selection.state == KardexSelectionState.ready;
+    final page = ready ? ref.watch(kardexPageProvider(selection)) : null;
+    final data = page?.value;
+    final VoidCallback? onPressed =
+        data == null || page!.isLoading || page.hasError || data.total == 0
+        ? null
+        : () {
+            final fmt = ref.read(formattersProvider);
+            showAnalyticsExportDialog(
+              context,
+              source: KardexExportSource(
+                // The whole range: the export ignores the page.
+                selection.copyWith(pageIndex: 0).toKardexRequest(),
+                productCode: productCode,
+              ),
+              title: l10n.navInventoryKardex,
+              total: data.total,
+              scope: [
+                productLabel,
+                ?data.warehouseName,
+                l10n.dateRangeFilterRange(
+                  fmt.display.date(selection.from),
+                  fmt.display.date(selection.to),
+                ),
+              ].join(' · '),
+            );
+          };
+    const key = Key('kardex_export');
+    if (!LayoutBreakpoints.isExpanded(context)) {
+      return IconButton(
+        key: key,
+        icon: const Icon(Icons.download_outlined),
+        tooltip: l10n.analyticsExploreExport,
+        onPressed: onPressed,
+      );
+    }
+    return FilledButton.tonalIcon(
+      key: key,
+      icon: const Icon(Icons.download_outlined),
+      label: Text(l10n.analyticsExploreExport),
+      onPressed: onPressed,
+    );
+  }
+}
+
+/// The cards, then the movements in the server's order.
+class _KardexBody extends ConsumerWidget {
+  const _KardexBody({
+    required this.page,
+    required this.totals,
+    required this.onPageChanged,
+    required this.shrinkWrap,
+  });
+
+  final KardexPage page;
+  final KardexTotals? totals;
+  final ValueChanged<int> onPageChanged;
+
+  /// The table sized to its rows, inside a scrolling screen.
+  final bool shrinkWrap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final fmt = ref.watch(formattersProvider);
+    final access = ref.watch(accessControlProvider);
+    // Cost (37, 38 or 39 read, or administrator): the unit cost card and
+    // Saldo valor (research R11). Without it the server sends neither.
+    final withCost = holdsCost(access);
+
+    // Negative figures stay negative (FR-016).
+    String quantity(String? value) => fmt.display.quantity(value);
+
+    // simplified: Entradas and Salidas come from the movements detail's sums
+    // (a second request), because the kardex sends no totals in or out;
+    // mbe-api#387 asks for them in the kardex response.
+    final cards = [
+      (
+        Icons.history,
+        l10n.inventoryKardexSummaryOpening,
+        quantity(page.opening),
+        'kardex_opening',
+      ),
+      (
+        Icons.add_circle_outline,
+        l10n.inventoryKardexSummaryIn,
+        quantity(totals?.unitsIn),
+        'kardex_in',
+      ),
+      (
+        Icons.remove_circle_outline,
+        l10n.inventoryKardexSummaryOut,
+        quantity(totals?.unitsOut),
+        'kardex_out',
+      ),
+      (
+        Icons.inventory_2_outlined,
+        l10n.inventoryKardexSummaryClosing,
+        quantity(page.closing),
+        'kardex_closing',
+      ),
+      if (withCost)
+        (
+          Icons.sell_outlined,
+          l10n.inventoryKardexSummaryUnitCost,
+          // At today's cost (research R5); an uncosted product says so, never
+          // zero.
+          switch (page.unitCost) {
+            final cost? => fmt.display.currency(cost),
+            null => l10n.inventoryStockNoCost,
+          },
+          'kardex_unit_cost',
+        ),
+    ];
+
+    // A sales order's destination is fetched; its cell watches it, so by the
+    // time a row can be tapped it's here.
+    String? route(KardexEntry m) {
+      final ref0 = _documentRef(m);
+      return isKardexSalesOrder(ref0)
+          ? ref.read(orderLinkTargetProvider(ref0!.id)).value
+          : kardexDocumentRoute(ref0, access);
+    }
+
+    final linkStyle = TextStyle(
+      color: theme.colorScheme.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: theme.colorScheme.primary,
+    );
+
+    DataTableColumn<KardexEntry> figureColumn(
+      String label,
+      String Function(KardexEntry m) value,
+    ) => DataTableColumn(
+      label: label,
+      size: ColumnSize.S,
+      numeric: true,
+      cellBuilder: (context, m) => Text(value(m), textAlign: TextAlign.end),
+    );
+
+    final Widget table = page.total == 0
+        ? ListEmptyView(message: l10n.inventoryKardexEmpty)
+        : DataTableView<KardexEntry>(
+            key: const Key('kardex_table'),
+            rows: page.rows,
+            shrinkWrap: shrinkWrap,
+            pagination: CatalogPage<KardexEntry>(
+              items: page.rows,
+              total: page.total,
+              pageIndex: page.pageIndex,
+              pageSize: kardexPageSize,
+            ),
+            onPageChanged: onPageChanged,
+            onRowTap: (m) {
+              final target = route(m);
+              if (target != null) context.push(target);
+            },
+            columns: [
+              DataTableColumn.timestamp(
+                label: l10n.inventoryKardexColumnDate,
+                text: (m) => fmt.display.dateTime(m.date),
+              ),
+              DataTableColumn(
+                label: l10n.inventoryKardexColumnSource,
+                size: ColumnSize.M,
+                cellBuilder: (context, m) =>
+                    Text(kardexSourceLabel(l10n, m.movementType)),
+              ),
+              DataTableColumn(
+                label: l10n.inventoryKardexColumnDocument,
+                size: ColumnSize.M,
+                cellBuilder: (context, m) {
+                  final label = _documentLabel(l10n, m);
+                  if (isKardexSalesOrder(_documentRef(m))) {
+                    return _SalesOrderDocumentCell(
+                      entry: m,
+                      label: label,
+                      linkStyle: linkStyle,
+                    );
+                  }
+                  return route(m) == null
+                      ? Text(label)
+                      : Text(label, key: _documentKey(m), style: linkStyle);
+                },
+              ),
+              // One of Entrada and Salida is filled per row, unsigned;
+              // a zero one is left blank (wireframes).
+              figureColumn(
+                l10n.inventoryKardexColumnIn,
+                (m) => _sign(m) > 0 ? quantity(m.quantity) : '',
+              ),
+              figureColumn(
+                l10n.inventoryKardexColumnOut,
+                (m) => _sign(m) < 0
+                    ? quantity(m.quantity.replaceFirst('-', ''))
+                    : '',
+              ),
+              figureColumn(
+                l10n.inventoryKardexColumnBalance,
+                (m) => quantity(m.balance),
+              ),
+              if (withCost)
+                // The running balance at today's cost; empty for an
+                // uncosted product, never zero.
+                figureColumn(
+                  l10n.inventoryKardexColumnBalanceValue,
+                  (m) => switch (m.balanceValue) {
+                    final value? => fmt.display.currency(value),
+                    null => '',
+                  },
+                ),
+            ],
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing.fieldGapVertical,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+          // A phone wraps the cards two by two (T029).
+          child: LayoutBuilder(
+            builder: (context, constraints) => KpiTileRow(
+              key: const Key('kardex_summary'),
+              tileWidth: LayoutBreakpoints.isCompact(context)
+                  ? KpiTileRow.twoUpWidth(constraints.maxWidth)
+                  : null,
+              tiles: [
+                for (final (icon, label, value, key) in cards)
+                  KpiTile(
+                    key: Key(key),
+                    icon: icon,
+                    value: value,
+                    label: label,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (shrinkWrap) table else Expanded(child: table),
+      ],
+    );
+  }
+}
+
+/// A sales order's "{tipo} {número}": a link once `orderLinkTargetProvider`
+/// finds where the user can open it (the register for a register sale, else
+/// Pedidos), plain text otherwise (#344).
+class _SalesOrderDocumentCell extends ConsumerWidget {
+  const _SalesOrderDocumentCell({
+    required this.entry,
+    required this.label,
+    required this.linkStyle,
+  });
+
+  final KardexEntry entry;
+  final String label;
+  final TextStyle linkStyle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final target = ref.watch(orderLinkTargetProvider(entry.documentId!)).value;
+    return target == null
+        ? Text(label)
+        : Text(label, key: _documentKey(entry), style: linkStyle);
+  }
+}
+
+/// The row's document, for a link: its type and id (research R4). No id, no
+/// link.
+KardexDocumentRef? _documentRef(KardexEntry m) => switch (m.documentId) {
+  final id? => KardexDocumentRef(type: m.movementType, id: id),
+  null => null,
+};
+
+Key _documentKey(KardexEntry m) =>
+    Key('kardex_doc_${m.movementType}_${m.documentId}');
+
+/// "{tipo} {número}": the type's name and the document's number, else the
+/// row's reference when it has one, else "—".
+String _documentLabel(AppLocalizations l10n, KardexEntry m) {
+  final number = m.documentId ?? (m.reference != 0 ? m.reference : null);
+  if (number == null) return emptyValuePlaceholder;
+  return l10n.inventoryKardexDocumentRef(
+    kardexSourceLabel(l10n, m.movementType),
+    '$number',
+  );
+}
+
+/// The movement's direction: 1 in, -1 out, 0 neither.
+int _sign(KardexEntry m) =>
+    (Decimal.tryParse(m.quantity) ?? Decimal.zero).compareTo(Decimal.zero);

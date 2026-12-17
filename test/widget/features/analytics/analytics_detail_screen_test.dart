@@ -485,6 +485,37 @@ void main() {
     });
   });
 
+  group('movements (spec 087 research R7)', () {
+    final movements = DetailQuery(
+      kind: api.DetailKind.movements,
+      start: DateTime(2026, 12, 1),
+      end: DateTime(2026, 12, 16),
+    );
+
+    testWidgets('titled Movimientos, with units in, out and net', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.movements,
+        sums: const {
+          'quantity': '-2.0000',
+          'units_in': '5.0000',
+          'units_out': '7.0000',
+        },
+      );
+      await pump(tester, _url(movements));
+
+      expect(text(tester, 'analytics_detail_title'), 'Movimientos');
+      expect(text(tester, 'analytics_detail_sum_units_in'), '5');
+      expect(text(tester, 'analytics_detail_sum_units_out'), '7');
+      expect(text(tester, 'analytics_detail_sum_quantity'), '-2');
+      expect(find.text('Unidades que entran'), findsOne);
+      expect(find.text('Unidades que salen'), findsOne);
+      expect(find.text('Unidades netas'), findsOne);
+      expect(key('analytics_detail_not_found'), findsNothing);
+    });
+  });
+
   group('Export action', () {
     VoidCallback? onPressed(WidgetTester tester) =>
         tester.widget<ButtonStyleButton>(key('analytics_export')).onPressed;

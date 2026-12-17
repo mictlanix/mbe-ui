@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
@@ -20,8 +21,10 @@ import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
-import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
+import 'package:mbe_ui/features/inventory/presentation/inventory_product_picker.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_body.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
@@ -37,7 +40,8 @@ const kardexPath = '/inventory/kardex';
 const kardexPagePath = '$kardexPath/view';
 
 /// The Kardex: one product's movements in one warehouse over a date range
-/// (spec 071 US3, contracts/ui-contract.md "Kardex"). Gated by Kardex
+/// (spec 071 US3; spec 087 US4 reads the analytics kardex, valued and paged
+/// by the server; contracts/ui-contract.md "Kardex"). Gated by Kardex
 /// (SystemObject 32) read.
 ///
 /// Read-only. The product, warehouse and range live in the URL and are
@@ -94,6 +98,9 @@ class _KardexScreenState extends ConsumerState<KardexScreen> {
             ? 1
             : 0);
 
+    // A phone scrolls the whole screen, so the cards two by two never
+    // squeeze the table out; the table scrolls sideways inside itself (T029).
+    final compact = LayoutBreakpoints.isCompact(context);
     final Widget body;
     switch (selection.state) {
       case KardexSelectionState.incomplete:
@@ -113,37 +120,84 @@ class _KardexScreenState extends ConsumerState<KardexScreen> {
           text: l10n.inventoryKardexRangeReversed,
         );
       case KardexSelectionState.beforeHistory:
+        body = _RangeMessage(
+          key: const Key('kardex_before_history'),
+          text: l10n.analyticsNoDataStockHistory(
+            ref.watch(formattersProvider).display.date(kStockHistoryStart),
+          ),
+        );
       case KardexSelectionState.ready:
-        // TODO(087): rebuilt in T020 on the analytics kardex (071's body read
-        // the removed `GET /kardex`); beforeHistory gets its message there.
-        body = const SizedBox.shrink();
+        body = KardexReadyView(
+          selection: selection,
+          onPageChanged: (index) => _goTo(
+            context,
+            selection.copyWith(pageIndex: index),
+            pushed: widget.pushed,
+          ),
+          sliver: compact,
+        );
     }
+    final productId = selection.productId;
 
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
-      children: [
-        CatalogFilterBar(
-          filters: [
-            Badge.count(
-              count: activeFilterCount,
-              isLabelVisible: activeFilterCount > 0,
-              child: IconButton.outlined(
-                key: const Key('kardex_filter_button'),
-                icon: const Icon(Icons.tune),
-                tooltip: l10n.filtersTooltip,
-                onPressed: _openSheet,
-              ),
+    final header = <Widget>[
+      CatalogFilterBar(
+        actions: [
+          if (productId != null)
+            KardexExportButton(
+              selection: selection,
+              productLabel: _productLabel(l10n, ref, productId),
+              productCode:
+                  (canReadProducts
+                      ? ref.watch(productByIdProvider(productId)).value?.code
+                      : null) ??
+                  '$productId',
             ),
-          ],
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
-          child: _SelectionStrip(selection: selection),
-        ),
-        Expanded(child: body),
-      ],
-    );
+        ],
+        filters: [
+          Badge.count(
+            count: activeFilterCount,
+            isLabelVisible: activeFilterCount > 0,
+            child: IconButton.outlined(
+              key: const Key('kardex_filter_button'),
+              icon: const Icon(Icons.tune),
+              tooltip: l10n.filtersTooltip,
+              onPressed: _openSheet,
+            ),
+          ),
+        ],
+      ),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+        child: _SelectionStrip(selection: selection),
+      ),
+    ];
+    final Widget content = compact
+        ? CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: spacing.fieldGapVertical,
+                  children: header,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(height: spacing.fieldGapVertical),
+              ),
+              if (selection.state == KardexSelectionState.ready)
+                body
+              else
+                SliverFillRemaining(hasScrollBody: false, child: body),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing.fieldGapVertical,
+            children: [
+              ...header,
+              Expanded(child: body),
+            ],
+          );
     if (!widget.pushed) return content;
     // Read-only: no app bar actions (constitution §VI).
     return Scaffold(
@@ -285,34 +339,17 @@ class _KardexFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(warehouseDisplayNameProvider(warehouseId)).value;
 
+    // Another product, warehouse or range starts at page 1.
     void goTo(KardexSelection updated) =>
-        _goTo(context, updated, pushed: pushed);
+        _goTo(context, updated.copyWith(pageIndex: 0), pushed: pushed);
 
     return FilterFieldGrid(
       children: [
         if (canReadProducts)
           WideFilterField(
-            child: CatalogEntityPicker<ProductListItem>(
+            child: InventoryProductPicker(
               key: const Key('kardex_product_filter'),
               label: l10n.inventoryKardexFilterProduct,
-              // Suggestions as in the other product pickers: photo, name, and
-              // the code on a second line (#343). The chosen product still
-              // reads "{code} {name}", from [initialDisplayText].
-              displayStringForOption: (p) => p.name,
-              optionImageUrl: (p) => p.photo,
-              optionSubtitle: (p) => p.code,
-              // Stockable, active or not, so a discontinued product's history
-              // can still be read (research R12).
-              optionsBuilder: (search) async =>
-                  (await ref
-                          .read(productRepositoryProvider)
-                          .list(
-                            search: search.isEmpty ? null : search,
-                            stockable: true,
-                            status: null,
-                            limit: 10,
-                          ))
-                      .items,
               onSelected: (p) => goTo(s.copyWith(productId: () => p.productId)),
               initialDisplayText: productId == null
                   ? null
@@ -348,14 +385,12 @@ class _KardexFiltersPanel extends ConsumerWidget {
               style: theme.textTheme.titleSmall,
             ),
             // The real range, never "Hoy"; clearing returns to the last 30
-            // days. The 366-day limit is the screen's check (research R3).
+            // days. Any length from the stock history's start (spec 087 R4).
             DateRangeFilterChip(
               from: s.from,
               to: s.to,
               isToday: false,
-              firstDate: DateTime(
-                2000,
-              ), // TODO(087): kStockHistoryStart in T019
+              firstDate: kStockHistoryStart,
               onChanged: (range) => goTo(
                 s.copyWith(
                   from: DateUtils.dateOnly(range.start),

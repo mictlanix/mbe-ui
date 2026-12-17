@@ -916,8 +916,7 @@ mixin _$StockKpis {
  String? get stockValue;/// A ratio.
  String? get costCoverage; String? get onHand; String? get suggestedQuantity;/// Over the 365 days ending on the day; of the warehouse's branch when a
 /// warehouse is chosen.
- String? get turnover;/// The Sin costo view's total, filled from the chip counts.
- int? get uncostedCount;
+ String? get turnover;
 /// Create a copy of StockKpis
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -929,20 +928,20 @@ $StockKpisCopyWith<StockKpis> get copyWith => _$StockKpisCopyWithImpl<StockKpis>
 @override
 bool operator ==(Object other) {
   final _this = this as StockKpis;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockKpis&&(identical(other.stockValue, _this.stockValue) || other.stockValue == _this.stockValue)&&(identical(other.costCoverage, _this.costCoverage) || other.costCoverage == _this.costCoverage)&&(identical(other.onHand, _this.onHand) || other.onHand == _this.onHand)&&(identical(other.suggestedQuantity, _this.suggestedQuantity) || other.suggestedQuantity == _this.suggestedQuantity)&&(identical(other.turnover, _this.turnover) || other.turnover == _this.turnover)&&(identical(other.uncostedCount, _this.uncostedCount) || other.uncostedCount == _this.uncostedCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockKpis&&(identical(other.stockValue, _this.stockValue) || other.stockValue == _this.stockValue)&&(identical(other.costCoverage, _this.costCoverage) || other.costCoverage == _this.costCoverage)&&(identical(other.onHand, _this.onHand) || other.onHand == _this.onHand)&&(identical(other.suggestedQuantity, _this.suggestedQuantity) || other.suggestedQuantity == _this.suggestedQuantity)&&(identical(other.turnover, _this.turnover) || other.turnover == _this.turnover));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StockKpis;
-  return Object.hash(runtimeType,_this.stockValue,_this.costCoverage,_this.onHand,_this.suggestedQuantity,_this.turnover,_this.uncostedCount);
+  return Object.hash(runtimeType,_this.stockValue,_this.costCoverage,_this.onHand,_this.suggestedQuantity,_this.turnover);
 }
 
 @override
 String toString() {
   final _this = this as StockKpis;
-  return 'StockKpis(stockValue: ${_this.stockValue}, costCoverage: ${_this.costCoverage}, onHand: ${_this.onHand}, suggestedQuantity: ${_this.suggestedQuantity}, turnover: ${_this.turnover}, uncostedCount: ${_this.uncostedCount})';
+  return 'StockKpis(stockValue: ${_this.stockValue}, costCoverage: ${_this.costCoverage}, onHand: ${_this.onHand}, suggestedQuantity: ${_this.suggestedQuantity}, turnover: ${_this.turnover})';
 }
 
 
@@ -953,7 +952,7 @@ abstract mixin class $StockKpisCopyWith<$Res>  {
   factory $StockKpisCopyWith(StockKpis value, $Res Function(StockKpis) _then) = _$StockKpisCopyWithImpl;
 @useResult
 $Res call({
- String? stockValue, String? costCoverage, String? onHand, String? suggestedQuantity, String? turnover, int? uncostedCount
+ String? stockValue, String? costCoverage, String? onHand, String? suggestedQuantity, String? turnover
 });
 
 
@@ -970,15 +969,14 @@ class _$StockKpisCopyWithImpl<$Res>
 
 /// Create a copy of StockKpis
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? stockValue = freezed,Object? costCoverage = freezed,Object? onHand = freezed,Object? suggestedQuantity = freezed,Object? turnover = freezed,Object? uncostedCount = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? stockValue = freezed,Object? costCoverage = freezed,Object? onHand = freezed,Object? suggestedQuantity = freezed,Object? turnover = freezed,}) {
   return _then(StockKpis(
 stockValue: freezed == stockValue ? _self.stockValue : stockValue // ignore: cast_nullable_to_non_nullable
 as String?,costCoverage: freezed == costCoverage ? _self.costCoverage : costCoverage // ignore: cast_nullable_to_non_nullable
 as String?,onHand: freezed == onHand ? _self.onHand : onHand // ignore: cast_nullable_to_non_nullable
 as String?,suggestedQuantity: freezed == suggestedQuantity ? _self.suggestedQuantity : suggestedQuantity // ignore: cast_nullable_to_non_nullable
 as String?,turnover: freezed == turnover ? _self.turnover : turnover // ignore: cast_nullable_to_non_nullable
-as String?,uncostedCount: freezed == uncostedCount ? _self.uncostedCount : uncostedCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as String?,
   ));
 }
 
@@ -1063,10 +1061,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover,  int? uncostedCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StockKpis() when $default != null:
-return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover,_that.uncostedCount);case _:
+return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover);case _:
   return orElse();
 
 }
@@ -1084,10 +1082,10 @@ return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggested
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover,  int? uncostedCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover)  $default,) {final _that = this;
 switch (_that) {
 case _StockKpis():
-return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover,_that.uncostedCount);case _:
+return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1104,10 +1102,10 @@ return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggested
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover,  int? uncostedCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? stockValue,  String? costCoverage,  String? onHand,  String? suggestedQuantity,  String? turnover)?  $default,) {final _that = this;
 switch (_that) {
 case _StockKpis() when $default != null:
-return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover,_that.uncostedCount);case _:
+return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggestedQuantity,_that.turnover);case _:
   return null;
 
 }
@@ -1119,7 +1117,7 @@ return $default(_that.stockValue,_that.costCoverage,_that.onHand,_that.suggested
 
 
 class _StockKpis implements StockKpis {
-  const _StockKpis({this.stockValue, this.costCoverage, this.onHand, this.suggestedQuantity, this.turnover, this.uncostedCount});
+  const _StockKpis({this.stockValue, this.costCoverage, this.onHand, this.suggestedQuantity, this.turnover});
   
 
 @override final  String? stockValue;
@@ -1130,8 +1128,6 @@ class _StockKpis implements StockKpis {
 /// Over the 365 days ending on the day; of the warehouse's branch when a
 /// warehouse is chosen.
 @override final  String? turnover;
-/// The Sin costo view's total, filled from the chip counts.
-@override final  int? uncostedCount;
 
 /// Create a copy of StockKpis
 /// with the given fields replaced by the non-null parameter values.
@@ -1143,18 +1139,18 @@ _$StockKpisCopyWith<_StockKpis> get copyWith => __$StockKpisCopyWithImpl<_StockK
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockKpis&&(identical(other.stockValue, stockValue) || other.stockValue == stockValue)&&(identical(other.costCoverage, costCoverage) || other.costCoverage == costCoverage)&&(identical(other.onHand, onHand) || other.onHand == onHand)&&(identical(other.suggestedQuantity, suggestedQuantity) || other.suggestedQuantity == suggestedQuantity)&&(identical(other.turnover, turnover) || other.turnover == turnover)&&(identical(other.uncostedCount, uncostedCount) || other.uncostedCount == uncostedCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockKpis&&(identical(other.stockValue, stockValue) || other.stockValue == stockValue)&&(identical(other.costCoverage, costCoverage) || other.costCoverage == costCoverage)&&(identical(other.onHand, onHand) || other.onHand == onHand)&&(identical(other.suggestedQuantity, suggestedQuantity) || other.suggestedQuantity == suggestedQuantity)&&(identical(other.turnover, turnover) || other.turnover == turnover));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,stockValue,costCoverage,onHand,suggestedQuantity,turnover,uncostedCount);
+    return Object.hash(runtimeType,stockValue,costCoverage,onHand,suggestedQuantity,turnover);
 }
 
 @override
 String toString() {
-    return 'StockKpis(stockValue: $stockValue, costCoverage: $costCoverage, onHand: $onHand, suggestedQuantity: $suggestedQuantity, turnover: $turnover, uncostedCount: $uncostedCount)';
+    return 'StockKpis(stockValue: $stockValue, costCoverage: $costCoverage, onHand: $onHand, suggestedQuantity: $suggestedQuantity, turnover: $turnover)';
 }
 
 
@@ -1165,7 +1161,7 @@ abstract mixin class _$StockKpisCopyWith<$Res> implements $StockKpisCopyWith<$Re
   factory _$StockKpisCopyWith(_StockKpis value, $Res Function(_StockKpis) _then) = __$StockKpisCopyWithImpl;
 @override @useResult
 $Res call({
- String? stockValue, String? costCoverage, String? onHand, String? suggestedQuantity, String? turnover, int? uncostedCount
+ String? stockValue, String? costCoverage, String? onHand, String? suggestedQuantity, String? turnover
 });
 
 
@@ -1182,15 +1178,14 @@ class __$StockKpisCopyWithImpl<$Res>
 
 /// Create a copy of StockKpis
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? stockValue = freezed,Object? costCoverage = freezed,Object? onHand = freezed,Object? suggestedQuantity = freezed,Object? turnover = freezed,Object? uncostedCount = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? stockValue = freezed,Object? costCoverage = freezed,Object? onHand = freezed,Object? suggestedQuantity = freezed,Object? turnover = freezed,}) {
   return _then(_StockKpis(
 stockValue: freezed == stockValue ? _self.stockValue : stockValue // ignore: cast_nullable_to_non_nullable
 as String?,costCoverage: freezed == costCoverage ? _self.costCoverage : costCoverage // ignore: cast_nullable_to_non_nullable
 as String?,onHand: freezed == onHand ? _self.onHand : onHand // ignore: cast_nullable_to_non_nullable
 as String?,suggestedQuantity: freezed == suggestedQuantity ? _self.suggestedQuantity : suggestedQuantity // ignore: cast_nullable_to_non_nullable
 as String?,turnover: freezed == turnover ? _self.turnover : turnover // ignore: cast_nullable_to_non_nullable
-as String?,uncostedCount: freezed == uncostedCount ? _self.uncostedCount : uncostedCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as String?,
   ));
 }
 

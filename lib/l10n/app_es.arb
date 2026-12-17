@@ -5355,5 +5355,9 @@
   "analyticsReportInventoryTurnover": "Rotación de inventario",
   "@analyticsReportInventoryTurnover": {"description": "spec 087: stock and kardex analytics"},
   "analyticsReportMovementsSummary": "Resumen de movimientos",
-  "@analyticsReportMovementsSummary": {"description": "spec 087: stock and kardex analytics"}
+  "@analyticsReportMovementsSummary": {"description": "spec 087: stock and kardex analytics"},
+  "inventoryKardexDocumentRef": "{type} {number}",
+  "@inventoryKardexDocumentRef": {"description": "spec 087: a kardex row's Documento cell, the movement type's name then the document number", "placeholders": {"type": {"type": "String"}, "number": {"type": "String"}}},
+  "analyticsDetailKindMovements": "Movimientos",
+  "@analyticsDetailKindMovements": {"description": "spec 087: the drill-down title of an Explorar movements cell"}
 }

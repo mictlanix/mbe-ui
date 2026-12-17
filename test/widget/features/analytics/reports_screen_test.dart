@@ -17,6 +17,11 @@ import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/customer_repository.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart'
+    show kardexPath;
+import 'package:mbe_ui/features/inventory/presentation/stock/stock_list_screen.dart'
+    show stockPath;
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
 import 'analytics_harness.dart';
@@ -42,6 +47,39 @@ ExploreCatalog _fullCatalog() {
       sales(api.MeasureKey.units, 'quantity'),
     ],
     dimensions: base.dimensions,
+  );
+}
+
+/// [_fullCatalog] plus the movement and turnover measures and the movement
+/// type dimension, so every Inventario report is listed for an administrator.
+ExploreCatalog _inventoryCatalog() {
+  final full = _fullCatalog();
+  CatalogMeasure inventory(api.MeasureKey key, String unit) => CatalogMeasure(
+    key: key,
+    fallbackLabel: 'EN $key',
+    unit: MeasureUnit.fromWire(unit),
+    family: api.Family.inventory,
+    dimensions: const {
+      api.DimensionKey.facility,
+      api.DimensionKey.movementType,
+    },
+  );
+  return ExploreCatalog(
+    measures: [
+      ...full.measures,
+      inventory(api.MeasureKey.movementDocuments, 'count'),
+      inventory(api.MeasureKey.unitsIn, 'quantity'),
+      inventory(api.MeasureKey.unitsOut, 'quantity'),
+      inventory(api.MeasureKey.turnover, 'ratio'),
+      inventory(api.MeasureKey.daysOfInventory, 'days'),
+    ],
+    dimensions: {
+      ...full.dimensions,
+      api.DimensionKey.movementType: const CatalogDimension(
+        key: api.DimensionKey.movementType,
+        fallbackLabel: 'EN movement_type',
+      ),
+    },
   );
 }
 
@@ -103,6 +141,14 @@ void main() {
             pushed = state.uri;
             return const Scaffold(body: Text('detalle'));
           },
+        ),
+        GoRoute(
+          path: stockPath,
+          builder: (_, _) => const Scaffold(body: Text('existencias')),
+        ),
+        GoRoute(
+          path: kardexPath,
+          builder: (_, _) => const Scaffold(body: Text('kardex')),
         ),
       ],
     );
@@ -494,4 +540,120 @@ void main() {
   // /analytics/reports needs the real router gate, which this harness does
   // not host: test/unit/app/router/app_router_test.dart covers it ("a user
   // with no access is redirected home from /analytics/reports").
+
+  group('Inventario (spec 087 US5, US6)', () {
+    testWidgets('an administrator sees the eight reports after Utilidad', (
+      tester,
+    ) async {
+      await pump(tester, analyticsReportsPath, catalog: _inventoryCatalog());
+
+      expect(find.text('Inventario'), findsOne);
+      expect(itemsOf(tester, 'inventario'), [
+        'stock_valued',
+        'stock_reorder',
+        'stock_outs',
+        'stock_dead',
+        'stock_slow',
+        'stock_turnover',
+        'kardex',
+        'movements_summary',
+      ]);
+      final cards = tester
+          .widgetList<Card>(find.byType(Card))
+          .map((c) => (c.key! as ValueKey<String>).value)
+          .toList();
+      expect(cards.last, 'reports_group_inventario');
+    });
+
+    testWidgets('Warehouse stock report (67) alone lists the four views', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        analyticsReportsPath,
+        who: analyst({SystemObject.warehouseStockReport: 2}),
+      );
+
+      expect(itemsOf(tester, 'inventario'), [
+        'stock_reorder',
+        'stock_outs',
+        'stock_dead',
+        'stock_slow',
+      ]);
+    });
+
+    testWidgets('Por reabastecer lands on Existencias with its chip (SC-003)', (
+      tester,
+    ) async {
+      final router = await pump(tester, analyticsReportsPath);
+
+      await tester.tap(key('reports_item_stock_reorder'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, stockPath);
+      expect(find.text('existencias'), findsOne);
+      final query = StockAnalyticsQuery.fromQuery(
+        ListQuery.fromUri(uri),
+        AnalyticsHarness.today,
+      );
+      expect(query.view, StockView.reorder);
+    });
+
+    testWidgets('Kardex lands on the Kardex, asking for the product', (
+      tester,
+    ) async {
+      final router = await pump(tester, analyticsReportsPath);
+
+      await tester.tap(key('reports_item_kardex'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        kardexPath,
+      );
+    });
+
+    testWidgets('Resumen de movimientos opens Explorar by branch and type, '
+        'last month', (tester) async {
+      final router = await pump(
+        tester,
+        analyticsReportsPath,
+        catalog: _inventoryCatalog(),
+      );
+
+      await tester.tap(key('reports_item_movements_summary'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, analyticsExplorePath);
+      expect(uri.queryParametersAll['m'], [
+        'movement_documents',
+        'units_in',
+        'units_out',
+      ]);
+      expect(uri.queryParametersAll['d'], ['facility', 'movement_type']);
+      expect(uri.queryParameters['period'], 'mes-pasado');
+    });
+
+    testWidgets('Rotación opens Explorar over the last 12 months', (
+      tester,
+    ) async {
+      final router = await pump(
+        tester,
+        analyticsReportsPath,
+        catalog: _inventoryCatalog(),
+      );
+
+      await tester.tap(key('reports_item_stock_turnover'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, analyticsExplorePath);
+      expect(uri.queryParametersAll['m'], ['turnover', 'days_of_inventory']);
+      expect(uri.queryParameters['d'], 'facility');
+      expect(uri.queryParameters['from'], '2025-12-17');
+      expect(uri.queryParameters['to'], '2026-12-16');
+    });
+  });
 }

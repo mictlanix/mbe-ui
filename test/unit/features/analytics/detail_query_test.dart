@@ -228,9 +228,37 @@ void main() {
       expect(canOpenDetail(accessFor({}), stock), isTrue);
     });
 
+    test('movements need Kardex (32) or Store movements (99) read', () {
+      const movements = api.DetailKind.movements;
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.warehouseStockReport: read}),
+          movements,
+        ),
+        isFalse,
+      );
+      expect(
+        canOpenDetail(accessFor({SystemObject.kardex: read}), movements),
+        isTrue,
+      );
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.storeMovementsSummary: read}),
+          movements,
+        ),
+        isTrue,
+      );
+    });
+
     test('an administrator opens every built kind', () {
       final admin = accessFor({}, administrator: true);
-      for (final kind in [orders, lines, refunds, stock]) {
+      for (final kind in [
+        orders,
+        lines,
+        refunds,
+        stock,
+        api.DetailKind.movements,
+      ]) {
         expect(canOpenDetail(admin, kind), isTrue, reason: '$kind');
       }
     });
