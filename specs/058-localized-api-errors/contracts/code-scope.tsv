@@ -1,15 +1,17 @@
 kind	name	status	params	verdict	example_routes	note
-code	analytics.before_history	422	history: str, requested: date, earliest: date	IN	GET /analytics/dashboard; POST /analytics/detail	spec 085 Tablero (custom period before stock or receivables history)
-code	analytics.dimension_not_applicable	422	measure: str, dimension: str	OUT		
+code	analytics.before_history	422	history: str, requested: date, earliest: date	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query	spec 085 Tablero (custom period before stock or receivables history)
+code	analytics.dimension_not_applicable	422	measure: str, dimension: str	IN	POST /analytics/query	spec 086 Explorar
 code	analytics.export_expired	410	expiry_time: datetime	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.export_not_ready	409	status: enum:ExportStatus	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.export_source_invalid	422	—	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.pdf_too_large	422	rows: int, max_rows: int	IN	POST /analytics/exports	spec 085 Tablero, drill-down and export
-code	analytics.period_invalid	422	start: date, end: date, max_days: int	IN	GET /analytics/dashboard; POST /analytics/detail	spec 085 Tablero, drill-down and export
-code	analytics.sort_invalid	422	sort: str	OUT		
-code	analytics.too_many_dimensions	422	max: int, given: int	OUT		
+code	analytics.period_invalid	422	start: date, end: date, max_days: int	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query	spec 085 Tablero, drill-down and export
+code	analytics.period_not_month_end	422	measure: str, start: date, end: date	IN	POST /analytics/query	spec 086 Explorar
+code	analytics.sort_invalid	422	sort: str	IN	POST /analytics/query	spec 086 Explorar
+code	analytics.stock_options_invalid	422	option: str, value: int, min: int, max: int	IN	POST /analytics/query	spec 086 Explorar
+code	analytics.too_many_dimensions	422	max: int, given: int	IN	POST /analytics/query	spec 086 Explorar
 code	auth.administrator_required	403	—	IN	DELETE /user-profiles/{}; DELETE /users/{}	reachable from 12 UI route(s)
-code	auth.forbidden	403	required: list[{system_object: int, right: int}]	IN	every route except login/recover (privilege-gated)	generic/framework; also in call graph of 161 UI routes
+code	auth.forbidden	403	required: list[{system_object: int, right: int}]	IN	every route except login/recover (privilege-gated); POST /analytics/query	generic/framework; also in call graph of 161 UI routes
 code	auth.incorrect_current_password	400	—	IN	POST /auth/change-password	reachable from 1 UI route(s)
 code	auth.invalid_credentials	401	—	IN	POST /auth/login	reachable from 1 UI route(s)
 code	auth.not_authenticated	401	—	IN	every route	generic/framework; also in call graph of 179 UI routes
@@ -77,7 +79,7 @@ code	expense_voucher.total_not_positive	409	—	IN	POST /expense-vouchers/{}/con
 code	expense_voucher.unknown_category	422	expense_id: int	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
 code	facility.no_dispatch_warehouse	422	facility_id: int	IN	POST /delivery-orders; POST /delivery-orders/{}/lines	reachable from 2 UI route(s)
 code	facility.no_in_transit_location	422	facility_ids: list[int]	IN	POST /inventory-receipts	reachable from the Entradas de almacén screens (spec 067)
-code	facility.other_facility	403	resource: str, required?: list[{system_object: int, right: int}]	IN	GET /credit-notes; GET /customer-payments	reachable from 4 UI route(s)
+code	facility.other_facility	403	resource: str, required?: list[{system_object: int, right: int}]	IN	GET /credit-notes; GET /customer-payments; POST /analytics/query	reachable from 4 UI route(s)
 code	facility.required	422	—	IN	POST /customer-refunds	reachable from 1 UI route(s)
 code	fiscal_document.already_related	409	relation_id: int	IN	POST /fiscal-documents/{}/relations	reachable from the Facturas screens (spec 066)
 code	fiscal_document.amount_exceeds_balance	422	balance: decimal	IN	POST /fiscal-documents/{}/paid-invoices; PUT /fiscal-documents/{}/paid-invoices/{}; POST /fiscal-documents/{}/confirm	reachable from the Facturas screens (spec 074)

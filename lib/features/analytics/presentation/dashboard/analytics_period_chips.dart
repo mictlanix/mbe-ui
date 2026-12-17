@@ -23,10 +23,15 @@ class AnalyticsPeriodChips extends ConsumerWidget {
     super.key,
     required this.period,
     required this.onChanged,
+    this.keyPrefix = 'analytics_period',
   });
 
   final PeriodChoice period;
   final ValueChanged<PeriodChoice> onChanged;
+
+  /// Starts each chip's key (`<prefix>_<preset>`, `<prefix>_custom`), so
+  /// the drill-down's copy has keys of its own.
+  final String keyPrefix;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,13 +53,13 @@ class AnalyticsPeriodChips extends ConsumerWidget {
       children: [
         for (final preset in PeriodPreset.values)
           ChoiceChip(
-            key: Key('analytics_period_${preset.name}'),
+            key: Key('${keyPrefix}_${preset.name}'),
             label: Text(label(preset)),
             selected: period == PresetPeriod(preset),
             onSelected: (_) => onChanged(PresetPeriod(preset)),
           ),
         ChoiceChip(
-          key: const Key('analytics_period_custom'),
+          key: Key('${keyPrefix}_custom'),
           label: Text(l10n.analyticsPeriodCustom),
           selected: period is CustomPeriod,
           onSelected: (_) => _pickRange(context, today),
@@ -65,7 +70,7 @@ class AnalyticsPeriodChips extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) => constraints.hasBoundedWidth
           ? SingleChildScrollView(
-              key: const Key('analytics_period_scroll'),
+              key: Key('${keyPrefix}_scroll'),
               scrollDirection: Axis.horizontal,
               child: chips,
             )

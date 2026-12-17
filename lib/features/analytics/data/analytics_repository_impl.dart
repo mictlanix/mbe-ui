@@ -14,6 +14,8 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/repositories/analytics_repository.dart';
 
@@ -54,11 +56,25 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   });
 
   @override
-  Future<Map<String, MeasureUnit>> measureUnits() => _guard(() async {
+  Future<ExploreCatalog> catalog() => _guard(() async {
     final result = (await _api.readCatalogApiV1AnalyticsCatalogGet()).data;
     if (result == null) throw const AppError.server();
-    return mapMeasureUnits(result);
+    return mapExploreCatalog(result);
   });
+
+  @override
+  Future<Map<String, MeasureUnit>> measureUnits() async =>
+      catalogUnits(await catalog());
+
+  @override
+  Future<ExploreResult> query(api.AnalyticsQueryRequest request) =>
+      _guard(() async {
+        final result = (await _api.queryApiV1AnalyticsQueryPost(
+          analyticsQueryRequest: request,
+        )).data;
+        if (result == null) throw const AppError.server();
+        return mapExploreResult(result);
+      });
 
   @override
   Future<DetailPage> detail(DetailQuery query) => _guard(() async {
@@ -70,30 +86,27 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   });
 
   @override
-  Future<ExportJob> createDetailExport(
-    DetailQuery query,
-    ExportFormat format,
-  ) => _guard(() async {
-    final result = (await _api.createExportApiV1AnalyticsExportsPost(
-      analyticsExportRequest: api.AnalyticsExportRequest(
-        (b) => b
-          ..format = api.ExportFormat.valueOf(format.name)
-          ..detail = query.toRequest().toBuilder(),
-      ),
-    )).data;
-    if (result == null) throw const AppError.server();
-    final title = query.alertKey ?? wireOf(query.kind);
-    return mapExportJob(
-      result,
-      title: title,
-      filename: exportFileName(
-        title: title,
-        start: query.start,
-        end: query.end,
-        format: format,
-      ),
-    );
-  });
+  Future<ExportJob> createExport(ExportSource source, ExportFormat format) =>
+      _guard(() async {
+        final result = (await _api.createExportApiV1AnalyticsExportsPost(
+          analyticsExportRequest: source.toRequest(format),
+        )).data;
+        if (result == null) throw const AppError.server();
+        final title = switch (source) {
+          DetailExportSource(:final query) =>
+            query.alertKey ?? wireOf(query.kind),
+          QueryExportSource() => 'explorar',
+        };
+        return mapExportJob(
+          result,
+          title: title,
+          filename: source.fileName(
+            title: title,
+            format: format,
+            today: DateTime.now(),
+          ),
+        );
+      });
 
   @override
   Future<ExportJob> exportStatus(int id) => _guard(() async {

@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart'
     hide heldFamilies, holdsCost;
@@ -12,6 +13,7 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart'
     show heldFamilies, holdsCost;
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 
 part 'dashboard_providers.g.dart';
 
@@ -24,19 +26,12 @@ List<AnalyticsFamily> heldFamilies(Ref ref) =>
 @riverpod
 bool holdsCost(Ref ref) => family.holdsCost(ref.watch(accessControlProvider));
 
-/// Each measure's unit by key, read once per session (research R10). A
-/// catalog the server refuses (`auth.forbidden`) is an empty map: every
-/// figure is then formatted by its fallback unit.
+/// Each measure's unit by key, read from the session's one catalog call
+/// (research R10, 086 R4). A catalog the server refuses (`auth.forbidden`)
+/// is an empty map: every figure is then formatted by its fallback unit.
 @Riverpod(keepAlive: true)
-Future<Map<String, MeasureUnit>> measureUnits(Ref ref) async {
-  ref.watch(sessionKeyProvider);
-  try {
-    return await ref.watch(analyticsRepositoryProvider).measureUnits();
-  } on AppError catch (e) {
-    if (e.problem?.code == api.ErrorCode.authPeriodForbidden) return const {};
-    rethrow;
-  }
-}
+Future<Map<String, MeasureUnit>> measureUnits(Ref ref) async =>
+    catalogUnits(await ref.watch(exploreCatalogProvider.future));
 
 /// [choice] resolved against today and the user's branch scope
 /// (research R6), or null for a scoped user with no facility: there is

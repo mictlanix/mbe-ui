@@ -1108,14 +1108,23 @@ void main() {
       );
     });
 
-    test("Tablero is the group's only entry, on branch 46 at /analytics, "
-        'gated on every tile family read pair', () {
+    test('the group lists Tablero, Reportes and Explorar, in that order', () {
       final group = kNavigationTree.whereType<NavGroup>().firstWhere(
         (g) => g.id == 'analytics',
       );
-      expect(group.children, hasLength(1));
-      final entry = group.children.single;
-      expect(entry.id, 'analytics-dashboard');
+      expect(
+        [for (final d in group.children) d.id],
+        ['analytics-dashboard', 'analytics-reports', 'analytics-explore'],
+      );
+    });
+
+    test('Tablero is on branch 46 at /analytics, gated on every tile family '
+        'read pair', () {
+      final entry = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'analytics')
+          .children
+          .firstWhere((d) => d.id == 'analytics-dashboard');
       expect(entry.route, '/analytics');
       expect(entry.branchIndex, NavBranch.analyticsDashboard);
       expect(NavBranch.analyticsDashboard, 46);
@@ -1123,6 +1132,65 @@ void main() {
       expect(entry.selectedIcon, Icons.insights);
       final gate = entry.gate as AnyPrivilegeGate;
       expect(gate.pairs, kTileFamilyReadPairs);
+    });
+  });
+
+  group('Reportes and Explorar destinations (spec 086)', () {
+    NavDestination entry(String id) => kNavigationTree
+        .whereType<NavGroup>()
+        .firstWhere((g) => g.id == 'analytics')
+        .children
+        .firstWhere((d) => d.id == id);
+
+    test('Reportes is on branch 47 at /analytics/reports, gated on every '
+        'measure family read pair', () {
+      final d = entry('analytics-reports');
+      expect(d.route, '/analytics/reports');
+      expect(d.branchIndex, NavBranch.analyticsReports);
+      expect(NavBranch.analyticsReports, 47);
+      expect(d.icon, Icons.summarize_outlined);
+      expect((d.gate as AnyPrivilegeGate).pairs, kMeasureFamilyReadPairs);
+    });
+
+    test('Explorar is on branch 48 at /analytics/explore, gated on every '
+        'measure family read pair', () {
+      final d = entry('analytics-explore');
+      expect(d.route, '/analytics/explore');
+      expect(d.branchIndex, NavBranch.analyticsExplore);
+      expect(NavBranch.analyticsExplore, 48);
+      expect(d.icon, Icons.query_stats);
+      expect((d.gate as AnyPrivilegeGate).pairs, kMeasureFamilyReadPairs);
+    });
+
+    test('CommissionsBySalesPerson (112) read alone shows Reportes and '
+        'Explorar but not Tablero', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(
+            systemObject: SystemObject.commissionsBySalesPerson,
+            rawValue: 2,
+          ),
+        ],
+      );
+      expect(ids, containsAll(['analytics-reports', 'analytics-explore']));
+      expect(ids, isNot(contains('analytics-dashboard')));
+    });
+
+    test('cost (37/38/39) alone shows neither', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [
+          Privilege(
+            systemObject: SystemObject.grossProfitsByCustomer,
+            rawValue: 2,
+          ),
+        ],
+      );
+      expect(ids, isNot(contains('analytics-reports')));
+      expect(ids, isNot(contains('analytics-explore')));
     });
   });
 
@@ -1652,7 +1720,11 @@ void main() {
           'expenses',
           'commissions',
         ],
-        'analytics': ['analytics-dashboard'],
+        'analytics': [
+          'analytics-dashboard',
+          'analytics-reports',
+          'analytics-explore',
+        ],
         'system': ['users', 'user-profiles', 'employees', 'facilities'],
       },
     );
@@ -1667,11 +1739,11 @@ void main() {
           NavGroup() => item.children.map((d) => d.id),
         },
     ];
-    expect(all.length, 47);
-    expect(all.toSet().length, 47);
+    expect(all.length, 49);
+    expect(all.toSet().length, 49);
   });
 
-  test('the branch indices are 0..46 with no gap and no repeat: a shell '
+  test('the branch indices are 0..48 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1681,6 +1753,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(47, (i) => i));
+    expect(indices, List.generate(49, (i) => i));
   });
 }

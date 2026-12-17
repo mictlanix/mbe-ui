@@ -248,6 +248,7 @@ class DataTableView<T> extends StatefulWidget {
     required this.rows,
     this.rowActionsBuilder,
     this.onRowTap,
+    this.rowTappable,
     this.pagination,
     this.onPageChanged,
     this.minWidth,
@@ -266,6 +267,10 @@ class DataTableView<T> extends StatefulWidget {
   final List<T> rows;
   final List<Widget> Function(BuildContext context, T item)? rowActionsBuilder;
   final void Function(T item)? onRowTap;
+
+  /// With [onRowTap], decides per row whether it taps: a row it returns
+  /// false for gets no tap and no hover cursor. Null makes every row tap.
+  final bool Function(T item)? rowTappable;
 
   /// When non-null, renders via `PaginatedDataTable2` driven by this page
   /// state instead of a plain `DataTable2` (research.md §1/§2, FR-002).
@@ -451,7 +456,8 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
 
   DataRow _buildRow(T item) {
     return DataRow(
-      onSelectChanged: widget.onRowTap == null
+      onSelectChanged:
+          widget.onRowTap == null || !(widget.rowTappable?.call(item) ?? true)
           ? null
           : (_) => widget.onRowTap!(item),
       cells: [

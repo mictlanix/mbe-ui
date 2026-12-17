@@ -21,6 +21,7 @@ import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dart';
@@ -80,7 +81,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
                   when !detail.isLoading && page.page.total > 0 =>
                 () => showAnalyticsExportDialog(
                   context,
-                  query: q,
+                  source: DetailExportSource(q),
                   title: _title(l10n, q, branch),
                   total: page.page.total,
                   scope: _scopeLine(l10n, fmt, ref, q, branch, page.asOf),

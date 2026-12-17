@@ -1,9 +1,12 @@
+import 'package:built_value/built_value.dart' show EnumClass;
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 // ---- wire JSON, for the mapper and repository tests ----
@@ -355,3 +358,393 @@ ExportJob exportJobFixture({
   title: 'Pedidos a crédito vencidos',
   filename: 'pedidos-a-credito-vencidos_2026-12-01_2026-12-16.xlsx',
 );
+
+// ---- 086: catalog and query ----
+
+const _salesDims = [
+  'date',
+  'weekday',
+  'hour',
+  'facility',
+  'salesperson',
+  'customer',
+  'product',
+  'brand',
+  'label',
+  'payment_method',
+];
+const _stockDims = ['facility', 'warehouse', 'product', 'brand', 'label'];
+
+/// A realistic admin catalog, one row per measure: key, unit, family, kind,
+/// sensitive, vat, additive, dimensions. Cost measures are sensitive.
+const _catalogMeasures =
+    <(String, String, String, String, bool, bool, bool, List<String>)>[
+      ('net_sales', 'money', 'sales', 'flow', false, true, true, _salesDims),
+      ('gross_sales', 'money', 'sales', 'flow', false, true, true, _salesDims),
+      ('orders', 'count', 'sales', 'flow', false, false, true, _salesDims),
+      (
+        'average_ticket',
+        'money',
+        'sales',
+        'flow',
+        false,
+        true,
+        false,
+        _salesDims,
+      ),
+      (
+        'units_sold',
+        'quantity',
+        'sales',
+        'flow',
+        false,
+        false,
+        true,
+        _salesDims,
+      ),
+      ('cost_of_sales', 'money', 'cost', 'flow', true, false, true, _salesDims),
+      ('gross_margin', 'money', 'cost', 'flow', true, false, true, _salesDims),
+      ('margin_pct', 'ratio', 'cost', 'flow', true, false, false, _salesDims),
+      (
+        'cost_coverage',
+        'ratio',
+        'cost',
+        'flow',
+        true,
+        false,
+        false,
+        _salesDims,
+      ),
+      (
+        'collected',
+        'money',
+        'payments',
+        'flow',
+        false,
+        false,
+        true,
+        ['date', 'facility', 'payment_method'],
+      ),
+      (
+        'on_hand',
+        'quantity',
+        'inventory',
+        'balance',
+        false,
+        false,
+        true,
+        _stockDims,
+      ),
+      (
+        'stock_value',
+        'money',
+        'inventory',
+        'balance',
+        true,
+        false,
+        true,
+        _stockDims,
+      ),
+      (
+        'days_of_cover',
+        'days',
+        'inventory',
+        'balance',
+        false,
+        false,
+        false,
+        _stockDims,
+      ),
+      (
+        'dead_stock_quantity',
+        'quantity',
+        'inventory',
+        'balance',
+        false,
+        false,
+        true,
+        _stockDims,
+      ),
+      (
+        'receivable',
+        'money',
+        'receivables',
+        'balance',
+        false,
+        false,
+        true,
+        ['facility', 'customer', 'aging_bucket'],
+      ),
+      (
+        'invoiced',
+        'money',
+        'fiscal',
+        'flow',
+        false,
+        false,
+        true,
+        ['date', 'facility', 'customer', 'document_type'],
+      ),
+    ];
+
+const _catalogDimensions = [
+  'date',
+  'weekday',
+  'hour',
+  'facility',
+  'salesperson',
+  'customer',
+  'product',
+  'brand',
+  'label',
+  'payment_method',
+  'warehouse',
+  'aging_bucket',
+  'document_type',
+];
+
+const _allGrains = ['day', 'week', 'month', 'quarter', 'year'];
+
+String _fallbackLabel(String key) => 'EN $key';
+
+T _enum<T extends EnumClass>(Iterable<T> values, String wire) =>
+    values.firstWhere((e) => wireOf(e) == wire);
+
+/// [catalogFixture] as the server sends it, with one measure of a family this
+/// app does not know (`loyalty`), which the mapper skips.
+Map<String, Object?> catalogFixtureJson() => {
+  'as_of': '2026-12-16T10:00:00Z',
+  'measures': [
+    for (final (key, unit, family, kind, sensitive, vat, additive, dims)
+        in _catalogMeasures)
+      {
+        'key': key,
+        'label': _fallbackLabel(key),
+        'unit': unit,
+        'family': family,
+        'kind': kind,
+        'sensitive': sensitive,
+        'vat': vat,
+        'additive': additive,
+        'dimensions': dims,
+        'definition': 'English definition of $key',
+      },
+    {
+      'key': 'payments',
+      'label': 'Loyalty points',
+      'unit': 'count',
+      'family': 'loyalty',
+      'kind': 'flow',
+      'sensitive': false,
+      'vat': false,
+      'additive': true,
+      'dimensions': ['date'],
+      'definition': '',
+    },
+  ],
+  'dimensions': [
+    for (final key in _catalogDimensions)
+      {
+        'key': key,
+        'label': _fallbackLabel(key),
+        'grains': key == 'date' ? _allGrains : <String>[],
+      },
+  ],
+};
+
+/// The admin catalog: sales (net_sales, gross_sales, orders, average_ticket,
+/// units_sold), cost (cost_of_sales, gross_margin, margin_pct,
+/// cost_coverage: all sensitive), payments (collected), inventory (on_hand,
+/// stock_value [sensitive], days_of_cover, dead_stock_quantity: balances,
+/// with stock options), receivables (receivable) and fiscal (invoiced).
+/// `net_sales`, `gross_sales` and `average_ticket` are VAT-affected. `date`
+/// has all five grains; `weekday` and `hour` are offered for sales.
+ExploreCatalog catalogFixture() => ExploreCatalog(
+  measures: [
+    for (final (key, unit, family, kind, sensitive, vat, additive, dims)
+        in _catalogMeasures)
+      CatalogMeasure(
+        key: _enum(api.MeasureKey.values, key),
+        fallbackLabel: _fallbackLabel(key),
+        unit: MeasureUnit.fromWire(unit),
+        family: _enum(api.Family.values, family),
+        isBalance: kind == 'balance',
+        sensitive: sensitive,
+        vatAffected: vat,
+        additive: additive,
+        dimensions: {for (final d in dims) _enum(api.DimensionKey.values, d)},
+      ),
+  ],
+  dimensions: {
+    for (final key in _catalogDimensions)
+      _enum(api.DimensionKey.values, key): CatalogDimension(
+        key: _enum(api.DimensionKey.values, key),
+        fallbackLabel: _fallbackLabel(key),
+        grains: key == 'date'
+            ? [for (final g in _allGrains) _enum(api.Grain.values, g)]
+            : const [],
+      ),
+  },
+);
+
+/// A query of net_sales and gross_sales by salesperson, previous period,
+/// top 2: two rows (the second without a salesperson), Otros and the totals.
+/// Without [comparison] the comparison maps are absent. [grain] is the
+/// definition's grain as the server echoes it (it always sends one).
+Map<String, Object?> queryResponseJson({
+  bool comparison = true,
+  bool others = true,
+  bool overlapping = false,
+  String grain = 'day',
+}) {
+  Map<String, Object?> row({
+    List<Map<String, Object?>> keys = const [],
+    required Map<String, String?> values,
+    Map<String, String?> share = const {},
+    Map<String, String?>? cmp,
+    Map<String, String?>? change,
+    Map<String, String?>? changePct,
+    List<Map<String, Object?>> drill = const [],
+  }) => {
+    'keys': keys,
+    'values': values,
+    'share': share,
+    if (comparison) 'comparison': cmp,
+    if (comparison) 'change': change,
+    if (comparison) 'change_pct': changePct,
+    'drill': drill,
+  };
+
+  return {
+    'as_of': '2026-12-16T10:00:00Z',
+    'definition': {
+      'measures': ['net_sales', 'gross_sales'],
+      'dimensions': ['salesperson'],
+      'grain': grain,
+      'start': '2026-12-01',
+      'end': '2026-12-16',
+      'top': 2,
+      if (comparison) 'comparison': 'previous_period',
+    },
+    'rows': [
+      row(
+        keys: [
+          {'dimension': 'salesperson', 'value': '7', 'label': 'Ana López'},
+        ],
+        values: {'net_sales': '600000.00', 'gross_sales': '650000.50'},
+        share: {'net_sales': '0.5000', 'gross_sales': '0.5000'},
+        cmp: {'net_sales': '500000.00', 'gross_sales': null},
+        change: {'net_sales': '100000.00', 'gross_sales': null},
+        changePct: {'net_sales': '0.2000', 'gross_sales': null},
+        drill: [
+          {
+            'dimension': 'salesperson',
+            'values': ['7'],
+          },
+        ],
+      ),
+      row(
+        keys: [
+          {'dimension': 'salesperson', 'value': null, 'label': '(none)'},
+        ],
+        values: {'net_sales': '400000.00', 'gross_sales': null},
+        share: {'net_sales': '0.3333'},
+        cmp: {'net_sales': '400000.00'},
+        change: {'net_sales': '0.00'},
+        changePct: {'net_sales': '0.0000'},
+      ),
+    ],
+    'others': others
+        ? row(
+            values: {'net_sales': '200000.00', 'gross_sales': '210000.00'},
+            share: {'net_sales': '0.1667', 'gross_sales': '0.1615'},
+            cmp: {'net_sales': '100000.00'},
+            change: {'net_sales': '100000.00'},
+            changePct: {'net_sales': '1.0000'},
+          )
+        : null,
+    'totals': row(
+      values: {
+        'net_sales': '1200000.00',
+        'gross_sales': '1300000.50',
+        'cost_coverage': '0.9500',
+      },
+      share: {'net_sales': '1.0000', 'gross_sales': '1.0000'},
+      cmp: {'net_sales': '1000000.00'},
+      change: {'net_sales': '200000.00'},
+      changePct: {'net_sales': '0.2000'},
+    ),
+    'overlapping': overlapping,
+  };
+}
+
+/// [queryResponseJson] as a domain value, built by hand.
+ExploreResult exploreResultFixture({
+  bool comparison = true,
+  bool others = true,
+  bool overlapping = false,
+  api.Grain grain = api.Grain.day,
+}) {
+  Map<String, String?>? c(Map<String, String?> m) => comparison ? m : null;
+  return ExploreResult(
+    asOf: DateTime.utc(2026, 12, 16, 10).toLocal(),
+    effectiveGrain: grain,
+    rows: [
+      ExploreRow(
+        keys: const [
+          RowKey(
+            dimension: api.DimensionKey.salesperson,
+            value: '7',
+            label: 'Ana López',
+          ),
+        ],
+        values: const {'net_sales': '600000.00', 'gross_sales': '650000.50'},
+        share: const {'net_sales': '0.5000', 'gross_sales': '0.5000'},
+        comparison: c(const {'net_sales': '500000.00', 'gross_sales': null}),
+        change: c(const {'net_sales': '100000.00', 'gross_sales': null}),
+        changePct: c(const {'net_sales': '0.2000', 'gross_sales': null}),
+        drill: [
+          api.AnalyticsFilter(
+            (b) => b
+              ..dimension = api.DimensionKey.salesperson
+              ..values.add('7'),
+          ),
+        ],
+      ),
+      ExploreRow(
+        keys: const [
+          RowKey(dimension: api.DimensionKey.salesperson, label: '(none)'),
+        ],
+        values: const {'net_sales': '400000.00', 'gross_sales': null},
+        share: const {'net_sales': '0.3333'},
+        comparison: c(const {'net_sales': '400000.00'}),
+        change: c(const {'net_sales': '0.00'}),
+        changePct: c(const {'net_sales': '0.0000'}),
+      ),
+    ],
+    others: others
+        ? ExploreRow(
+            values: const {
+              'net_sales': '200000.00',
+              'gross_sales': '210000.00',
+            },
+            share: const {'net_sales': '0.1667', 'gross_sales': '0.1615'},
+            comparison: c(const {'net_sales': '100000.00'}),
+            change: c(const {'net_sales': '100000.00'}),
+            changePct: c(const {'net_sales': '1.0000'}),
+          )
+        : null,
+    totals: ExploreRow(
+      values: const {
+        'net_sales': '1200000.00',
+        'gross_sales': '1300000.50',
+        'cost_coverage': '0.9500',
+      },
+      share: const {'net_sales': '1.0000', 'gross_sales': '1.0000'},
+      comparison: c(const {'net_sales': '1000000.00'}),
+      change: c(const {'net_sales': '200000.00'}),
+      changePct: c(const {'net_sales': '0.2000'}),
+    ),
+    overlapping: overlapping,
+  );
+}

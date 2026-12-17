@@ -350,8 +350,8 @@ void main() {
       } else {
         final alert = exportable.first.key;
         await step('XLSX export of ${alert.key} downloads', () async {
-          var job = await admin.repo.createDetailExport(
-            detailQueryForAlert(alert)!,
+          var job = await admin.repo.createExport(
+            DetailExportSource(detailQueryForAlert(alert)!),
             ExportFormat.xlsx,
           );
           final deadline = DateTime.now().add(const Duration(minutes: 2));

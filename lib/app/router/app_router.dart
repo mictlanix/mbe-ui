@@ -62,6 +62,8 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
@@ -712,6 +714,27 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => AnalyticsDashboardScreen(
                   query: ListQuery.fromUri(state.uri),
                 ),
+              ),
+            ],
+          ),
+          // 086-explorar-reportes: appended last (indexes 47 and 48), same
+          // rationale as `payments` above. Gated on any measure family's read
+          // right, see `_routeGate`.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsReportsPath,
+                builder: (context, state) =>
+                    ReportsScreen(query: ListQuery.fromUri(state.uri)),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsExplorePath,
+                builder: (context, state) =>
+                    ExploreScreen(query: ListQuery.fromUri(state.uri)),
               ),
             ],
           ),
@@ -1454,6 +1477,14 @@ NavGate? _routeGate(String location) {
   // `/purchases/supplier-payments`, and no earlier clause matches it.
   if (location.startsWith(payablesPath)) {
     return PrivilegeGate(SystemObject.accountsPayable, AccessRight.read);
+  }
+  // 086-explorar-reportes: any measure family's read right (research R2),
+  // the same gate as the menu entries: the tile families plus Commissions 112
+  // and Purchases 20/75. These clauses must precede the `analyticsPath`
+  // prefix clause below, which would otherwise match them.
+  if (location.startsWith(analyticsReportsPath) ||
+      location.startsWith(analyticsExplorePath)) {
+    return const AnyPrivilegeGate(kMeasureFamilyReadPairs);
   }
   // 085-analytics-foundation: any tile family's read right (research R3),
   // the same gate as the menu entry. Cost (37/38/39) alone opens no family.

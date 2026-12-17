@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
@@ -40,6 +41,7 @@ void main() {
     WidgetTester tester, {
     int total = 41,
     Size surface = AnalyticsHarness.desktop,
+    ExportSource? source,
   }) => harness.pumpChild(
     tester,
     surface: surface,
@@ -49,7 +51,8 @@ void main() {
         key: const Key('open'),
         onPressed: () => showAnalyticsExportDialog(
           context,
-          query: detailQueryFixture(pageIndex: 1),
+          source:
+              source ?? DetailExportSource(detailQueryFixture(pageIndex: 1)),
           title: _title,
           total: total,
           scope: 'Al 2026-12-16 · Todas las sucursales · Sin IVA',
@@ -112,7 +115,7 @@ void main() {
 
     final call = harness.repository.createExportCalls.single;
     expect(call.format, ExportFormat.csv);
-    expect(call.query.pageIndex, 0);
+    expect((call.source as DetailExportSource).query.pageIndex, 0);
     expect(harness.repository.downloadCalls, [42]);
     expect(
       saver.saved.single.filename,
@@ -179,6 +182,40 @@ void main() {
       expect(key('analytics_export_pdf_limit'), findsNothing);
       expect(confirmPressed(tester), isNotNull);
     });
+  });
+
+  testWidgets('an Explorar result: rows, the PDF limit, the query and its '
+      'file name', (tester) async {
+    final request = api.AnalyticsQueryRequest(
+      (b) => b
+        ..measures.add(api.MeasureKey.netSales)
+        ..start = api.Date(2026, 12, 1)
+        ..end = api.Date(2026, 12, 16),
+    );
+    await pump(tester, total: 2001, source: QueryExportSource(request));
+    await open(tester);
+
+    expect(
+      find.text(
+        '2,001 renglones · Al 2026-12-16 · Todas las sucursales · Sin IVA',
+      ),
+      findsOne,
+    );
+    await tester.tap(key('analytics_export_format_pdf'));
+    await tester.pumpAndSettle();
+    expect(key('analytics_export_pdf_limit'), findsOne);
+    expect(confirmPressed(tester), isNull);
+
+    await tester.tap(key('analytics_export_format_csv'));
+    await tester.pumpAndSettle();
+    harness.repository.exportResult = exportJobFixture(
+      format: ExportFormat.csv,
+    );
+    await confirm(tester);
+
+    final call = harness.repository.createExportCalls.single;
+    expect(call.source, QueryExportSource(request));
+    expect(saver.saved.single.filename, 'explorar-2026-12-16.csv');
   });
 
   testWidgets('a running job shows preparing, still after reopening, then '

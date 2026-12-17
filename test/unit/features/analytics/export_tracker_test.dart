@@ -214,11 +214,17 @@ void main() {
     testWidgets('a $name removes the job as expired', (tester) async {
       await pumpApp(tester);
       repository.statusHandler = (_) async => throw error;
-      tracker().start(pendingJob, source: detailQueryFixture());
+      tracker().start(
+        pendingJob,
+        source: DetailExportSource(detailQueryFixture()),
+      );
 
       await advance(tester, 3);
       expect(jobs(), isEmpty);
-      expect(tracker().jobFor(detailQueryFixture()), isNull);
+      expect(
+        tracker().jobFor(DetailExportSource(detailQueryFixture())),
+        isNull,
+      );
       await advance(tester, 30);
       expect(repository.statusCalls, hasLength(1));
       expect(find.byType(SnackBar), findsNothing);
@@ -260,13 +266,13 @@ void main() {
     await pumpApp(tester);
     repository.statusHandler = (_) async => ready;
     tracker()
-      ..start(pendingJob, source: detailQueryFixture())
+      ..start(pendingJob, source: DetailExportSource(detailQueryFixture()))
       ..start(exportJobFixture(id: 43, status: ExportJobStatus.running));
     expect(jobs(), hasLength(2));
 
     container.read(_session.notifier).set(null);
     expect(jobs(), isEmpty);
-    expect(tracker().jobFor(detailQueryFixture()), isNull);
+    expect(tracker().jobFor(DetailExportSource(detailQueryFixture())), isNull);
     await advance(tester, 60);
     expect(repository.statusCalls, isEmpty);
     expect(find.byType(SnackBar), findsNothing);

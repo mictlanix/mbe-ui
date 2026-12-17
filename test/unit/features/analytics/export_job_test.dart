@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+
+import 'analytics_fixtures.dart';
 
 String _name(String title, [ExportFormat f = ExportFormat.xlsx]) =>
     exportFileName(
@@ -46,6 +49,86 @@ void main() {
           format: ExportFormat.csv,
         ),
         'x_2026-01-02_2026-03-04.csv',
+      );
+    });
+  });
+
+  group('ExportSource', () {
+    api.AnalyticsQueryRequest request({int top = 5}) =>
+        api.AnalyticsQueryRequest(
+          (b) => b
+            ..measures.add(api.MeasureKey.netSales)
+            ..dimensions.add(api.DimensionKey.salesperson)
+            ..start = api.Date(2026, 12, 1)
+            ..end = api.Date(2026, 12, 16)
+            ..top = top,
+        );
+    final today = DateTime(2026, 12, 17);
+
+    test('a drill-down source is the first page, by value', () {
+      final a = DetailExportSource(detailQueryFixture(pageIndex: 2));
+      final b = DetailExportSource(detailQueryFixture());
+      expect(a.query.pageIndex, 0);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(
+        a,
+        isNot(DetailExportSource(detailQueryFixture(alertKey: 'other'))),
+      );
+    });
+
+    test('a query source is equal by request', () {
+      expect(QueryExportSource(request()), QueryExportSource(request()));
+      expect(
+        QueryExportSource(request()).hashCode,
+        QueryExportSource(request()).hashCode,
+      );
+      expect(
+        QueryExportSource(request()),
+        isNot(QueryExportSource(request(top: 6))),
+      );
+      expect(
+        QueryExportSource(request()),
+        isNot(DetailExportSource(detailQueryFixture())),
+      );
+    });
+
+    test('toRequest fills detail for a drill-down', () {
+      final source = DetailExportSource(detailQueryFixture());
+      final body = source.toRequest(ExportFormat.pdf);
+      expect(body.format, api.ExportFormat.pdf);
+      expect(body.detail, detailQueryFixture().toRequest());
+      expect(body.query, isNull);
+    });
+
+    test('toRequest fills query for an Explorar result', () {
+      final body = QueryExportSource(request()).toRequest(ExportFormat.csv);
+      expect(body.format, api.ExportFormat.csv);
+      expect(body.query, request());
+      expect(body.detail, isNull);
+    });
+
+    test('file names', () {
+      expect(
+        DetailExportSource(detailQueryFixture()).fileName(
+          title: 'Pedidos a crédito vencidos',
+          format: ExportFormat.xlsx,
+          today: today,
+        ),
+        'pedidos-a-credito-vencidos_2026-12-01_2026-12-16.xlsx',
+      );
+      expect(
+        QueryExportSource(
+          request(),
+        ).fileName(title: 'Explorar', format: ExportFormat.xlsx, today: today),
+        'explorar-2026-12-17.xlsx',
+      );
+      expect(
+        queryExportFileName(
+          today: DateTime(2027, 1, 2),
+          format: ExportFormat.pdf,
+        ),
+        'explorar-2027-01-02.pdf',
       );
     });
   });

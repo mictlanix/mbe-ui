@@ -8,7 +8,7 @@ import 'problem_test_env.dart';
 
 /// Spec 085 contracts/error-messages.md: the six analytics codes the Tablero,
 /// the drill-down and the export can receive, and the `analytics_export`
-/// resource a not-found names.
+/// resource a not-found names. Spec 086: the five Explorar's query adds.
 void main() {
   late ProblemEnv env;
 
@@ -107,5 +107,77 @@ void main() {
       'resource': 'analytics_export',
     });
     expect(text, contains('exportación'));
+  });
+  test('too many dimensions names the limit', () {
+    const params = {'max': 3, 'given': 4};
+    expect(
+      es(api.ErrorCode.analyticsPeriodTooManyDimensions, params),
+      'Puedes agrupar por 3 dimensiones como máximo.',
+    );
+    expect(
+      en(api.ErrorCode.analyticsPeriodTooManyDimensions, params),
+      contains('3'),
+    );
+  });
+
+  test('a dimension that does not apply names both by the app names', () {
+    const params = {'measure': 'net_sales', 'dimension': 'salesperson'};
+    final text = es(
+      api.ErrorCode.analyticsPeriodDimensionNotApplicable,
+      params,
+    );
+    expect(text, contains('«Ventas netas»'));
+    expect(text, contains('«Vendedor»'));
+    expect(text, isNot(contains('net_sales')));
+    expect(
+      en(api.ErrorCode.analyticsPeriodDimensionNotApplicable, params),
+      contains('"Salesperson"'),
+    );
+  });
+
+  test('an unknown measure or dimension key shows itself', () {
+    final text = es(api.ErrorCode.analyticsPeriodDimensionNotApplicable, {
+      'measure': 'future_measure',
+      'dimension': 'future_dimension',
+    });
+    expect(text, contains('«future_measure»'));
+    expect(text, contains('«future_dimension»'));
+  });
+
+  test('an invalid sort names the measure or dimension without the sign', () {
+    expect(
+      es(api.ErrorCode.analyticsPeriodSortInvalid, {'sort': '-net_sales'}),
+      'No se puede ordenar por «Ventas netas».',
+    );
+    expect(
+      es(api.ErrorCode.analyticsPeriodSortInvalid, {'sort': 'salesperson'}),
+      contains('«Vendedor»'),
+    );
+    expect(
+      es(api.ErrorCode.analyticsPeriodSortInvalid, {'sort': '-mystery'}),
+      contains('«mystery»'),
+    );
+  });
+
+  test('the month-end and stock-option sentences read in both languages', () {
+    for (final code in [
+      api.ErrorCode.analyticsPeriodPeriodNotMonthEnd,
+      api.ErrorCode.analyticsPeriodStockOptionsInvalid,
+    ]) {
+      expect(es(code), isNotNull);
+      expect(en(code), isNotNull);
+      expect(es(code), isNot(en(code)));
+    }
+  });
+
+  test('a missing Explorar param gives no message', () {
+    expect(es(api.ErrorCode.analyticsPeriodTooManyDimensions), isNull);
+    expect(
+      es(api.ErrorCode.analyticsPeriodDimensionNotApplicable, {
+        'measure': 'net_sales',
+      }),
+      isNull,
+    );
+    expect(es(api.ErrorCode.analyticsPeriodSortInvalid), isNull);
   });
 }

@@ -21,6 +21,23 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
     'end': '2026-12-01',
     'max_days': 1826,
   },
+  api.ErrorCode.analyticsPeriodDimensionNotApplicable: {
+    'measure': 'on_hand',
+    'dimension': 'salesperson',
+  },
+  api.ErrorCode.analyticsPeriodPeriodNotMonthEnd: {
+    'measure': 'dso',
+    'start': '2026-12-02',
+    'end': '2026-12-10',
+  },
+  api.ErrorCode.analyticsPeriodSortInvalid: {'sort': '-net_sales'},
+  api.ErrorCode.analyticsPeriodStockOptionsInvalid: {
+    'option': 'dead_days',
+    'value': 100,
+    'min': 90,
+    'max': 365,
+  },
+  api.ErrorCode.analyticsPeriodTooManyDimensions: {'max': 3, 'given': 4},
   api.ErrorCode.authPeriodAdministratorRequired: {},
   api.ErrorCode.authPeriodForbidden: {},
   api.ErrorCode.authPeriodIncorrectCurrentPassword: {},

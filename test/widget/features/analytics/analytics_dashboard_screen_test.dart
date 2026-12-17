@@ -501,7 +501,9 @@ void main() {
     expect(find.text('Devoluciones en Sucursal 4'), findsOneWidget);
   });
 
-  testWidgets('KPI tiles are not tappable', (tester) async {
+  // 086 (FR-023) makes a KPI with a drill open Explorar
+  // (kpi_explore_link_test.dart); the fixture's KPIs carry none.
+  testWidgets('a KPI tile without a drill is not tappable', (tester) async {
     await pump(tester, who: AnalyticsHarness.user());
 
     expect(_card(tester, 'analytics_kpi_net_sales').tile.onTap, isNull);

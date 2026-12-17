@@ -1,6 +1,90 @@
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 
 enum ExportFormat { xlsx, pdf, csv }
+
+/// What an export holds (086 research R15). The tracker keys jobs by it, so
+/// both cases have value equality.
+sealed class ExportSource {
+  const ExportSource();
+
+  /// The body of `POST /analytics/exports`.
+  api.AnalyticsExportRequest toRequest(ExportFormat format);
+
+  /// The file's name. [title] names a drill-down's file; a query's file is
+  /// named by [today], the day it is made.
+  String fileName({
+    required String title,
+    required ExportFormat format,
+    required DateTime today,
+  });
+}
+
+/// A drill-down's list. Every page exports the same list, so the source is
+/// the first page's query.
+final class DetailExportSource extends ExportSource {
+  DetailExportSource(DetailQuery query) : query = query.copyWith(pageIndex: 0);
+
+  final DetailQuery query;
+
+  @override
+  api.AnalyticsExportRequest toRequest(ExportFormat format) =>
+      api.AnalyticsExportRequest(
+        (b) => b
+          ..format = api.ExportFormat.valueOf(format.name)
+          ..detail = query.toRequest().toBuilder(),
+      );
+
+  @override
+  String fileName({
+    required String title,
+    required ExportFormat format,
+    required DateTime today,
+  }) => exportFileName(
+    title: title,
+    start: query.start,
+    end: query.end,
+    format: format,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is DetailExportSource && other.query == query;
+
+  @override
+  int get hashCode => query.hashCode;
+}
+
+/// An Explorar result: the resolved query request.
+final class QueryExportSource extends ExportSource {
+  const QueryExportSource(this.request);
+
+  final api.AnalyticsQueryRequest request;
+
+  @override
+  api.AnalyticsExportRequest toRequest(ExportFormat format) =>
+      api.AnalyticsExportRequest(
+        (b) => b
+          ..format = api.ExportFormat.valueOf(format.name)
+          ..query = request.toBuilder(),
+      );
+
+  @override
+  String fileName({
+    required String title,
+    required ExportFormat format,
+    required DateTime today,
+  }) => queryExportFileName(today: today, format: format);
+
+  @override
+  bool operator ==(Object other) =>
+      other is QueryExportSource && other.request == request;
+
+  @override
+  int get hashCode => request.hashCode;
+}
 
 /// Named apart from the generated `api.ExportStatus`.
 enum ExportJobStatus { pending, running, ready, failed }
@@ -75,6 +159,11 @@ const _accents = {
   'ç': 'c',
 };
 
+/// [text] in lowercase with its accents removed, for file names and
+/// accent-insensitive search.
+String plainLowercase(String text) =>
+    text.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
+
 /// `<title-slug>_<from>_<to>.<ext>`: the server names files by id, so the app
 /// names them (research R14). Lowercase, accent-free, anything else a dash.
 String exportFileName({
@@ -83,13 +172,15 @@ String exportFileName({
   required DateTime end,
   required ExportFormat format,
 }) {
-  final plain = title
-      .toLowerCase()
-      .split('')
-      .map((c) => _accents[c] ?? c)
-      .join();
+  final plain = plainLowercase(title);
   final slug = plain
       .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
   return '${slug}_${formatIsoDate(start)}_${formatIsoDate(end)}.${format.name}';
 }
+
+/// `explorar-<fecha>.<ext>`: an Explorar export, named by the day it is made.
+String queryExportFileName({
+  required DateTime today,
+  required ExportFormat format,
+}) => 'explorar-${formatIsoDate(today)}.${format.name}';

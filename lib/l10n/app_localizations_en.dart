@@ -13580,6 +13580,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String analyticsExportQuerySummary(String count, String scope) {
+    return '$count rows · $scope';
+  }
+
+  @override
   String get analyticsExportFormatXlsx => 'Excel (XLSX)';
 
   @override
@@ -13628,4 +13633,701 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiResourceGenderAnalyticsExport => 'feminine';
+
+  @override
+  String get analyticsMeasureGrossSales => 'Gross sales';
+
+  @override
+  String get analyticsMeasureDiscounts => 'Discounts';
+
+  @override
+  String get analyticsMeasureRefunds => 'Refunds';
+
+  @override
+  String get analyticsMeasureCreditNotes => 'Credit notes';
+
+  @override
+  String get analyticsMeasureNetSales => 'Net sales';
+
+  @override
+  String get analyticsMeasureCostedNetSales => 'Net sales with cost';
+
+  @override
+  String get analyticsMeasureCostCoverage => 'Cost coverage';
+
+  @override
+  String get analyticsMeasureCostOfSales => 'Cost of sales';
+
+  @override
+  String get analyticsMeasureGrossMargin => 'Gross profit';
+
+  @override
+  String get analyticsMeasureMarginPct => 'Margin %';
+
+  @override
+  String get analyticsMeasureUnitsSold => 'Units sold';
+
+  @override
+  String get analyticsMeasureUnitsRefunded => 'Units refunded';
+
+  @override
+  String get analyticsMeasureUnits => 'Net units';
+
+  @override
+  String get analyticsMeasureOrders => 'Orders';
+
+  @override
+  String get analyticsMeasureAverageTicket => 'Average ticket';
+
+  @override
+  String get analyticsMeasureCollected => 'Collected';
+
+  @override
+  String get analyticsMeasureRefundsPaidOut => 'Refunds paid out';
+
+  @override
+  String get analyticsMeasureStoreCreditIssued => 'Store credit issued';
+
+  @override
+  String get analyticsMeasurePayments => 'Payments';
+
+  @override
+  String get analyticsMeasureOnHand => 'On hand';
+
+  @override
+  String get analyticsMeasureReserved => 'Reserved';
+
+  @override
+  String get analyticsMeasureAvailable => 'Available';
+
+  @override
+  String get analyticsMeasureInTransit => 'In transit';
+
+  @override
+  String get analyticsMeasureStockValue => 'Stock value';
+
+  @override
+  String get analyticsMeasureStockCostCoverage => 'Stock cost coverage';
+
+  @override
+  String get analyticsMeasureUncostedQuantity => 'Uncosted quantity';
+
+  @override
+  String get analyticsMeasureUnitsIn => 'Units in';
+
+  @override
+  String get analyticsMeasureUnitsOut => 'Units out';
+
+  @override
+  String get analyticsMeasureMovementDocuments => 'Movement documents';
+
+  @override
+  String get analyticsMeasureSalesVelocity => 'Sales velocity';
+
+  @override
+  String get analyticsMeasureDaysOfCover => 'Days of cover';
+
+  @override
+  String get analyticsMeasureStockOutPairs => 'Stock-out pairs';
+
+  @override
+  String get analyticsMeasureBelowReorderPairs => 'Pairs below reorder point';
+
+  @override
+  String get analyticsMeasureSuggestedQuantity => 'Suggested quantity';
+
+  @override
+  String get analyticsMeasureDeadStockQuantity => 'Dead stock quantity';
+
+  @override
+  String get analyticsMeasureDeadStockValue => 'Dead stock value';
+
+  @override
+  String get analyticsMeasureSlowStockQuantity => 'Slow stock quantity';
+
+  @override
+  String get analyticsMeasureSlowStockValue => 'Slow stock value';
+
+  @override
+  String get analyticsMeasureTurnover => 'Turnover';
+
+  @override
+  String get analyticsMeasureDaysOfInventory => 'Days of inventory';
+
+  @override
+  String get analyticsMeasureReceivable => 'Receivable';
+
+  @override
+  String get analyticsMeasureReceivableCurrent => 'Current receivable';
+
+  @override
+  String get analyticsMeasureReceivableOverdue => 'Overdue receivable';
+
+  @override
+  String get analyticsMeasureOpenOrders => 'Open orders';
+
+  @override
+  String get analyticsMeasureCreditSales => 'Credit sales';
+
+  @override
+  String get analyticsMeasureCollectedOnCredit => 'Collected on credit';
+
+  @override
+  String get analyticsMeasureDueInPeriod => 'Due in period';
+
+  @override
+  String get analyticsMeasureDueCollected => 'Due collected';
+
+  @override
+  String get analyticsMeasureDso => 'Days sales outstanding (DSO)';
+
+  @override
+  String get analyticsMeasureCei => 'Collection effectiveness (CEI)';
+
+  @override
+  String get analyticsMeasureCreditLimit => 'Credit limit';
+
+  @override
+  String get analyticsMeasureCreditUtilization => 'Credit utilization';
+
+  @override
+  String get analyticsMeasurePayable => 'Payable';
+
+  @override
+  String get analyticsMeasurePayableCurrent => 'Current payable';
+
+  @override
+  String get analyticsMeasurePayableOverdue => 'Overdue payable';
+
+  @override
+  String get analyticsMeasureOpenPurchaseOrders => 'Open purchase orders';
+
+  @override
+  String get analyticsMeasureCommission => 'Commission';
+
+  @override
+  String get analyticsMeasureCommissionBase => 'Commission base';
+
+  @override
+  String get analyticsMeasureCommissionLines => 'Commission lines';
+
+  @override
+  String get analyticsMeasureInvoiced => 'Invoiced';
+
+  @override
+  String get analyticsMeasureInvoices => 'Invoices';
+
+  @override
+  String get analyticsMeasureStandaloneInvoiced => 'Standalone invoiced';
+
+  @override
+  String get analyticsMeasurePaymentReceipts => 'Payment receipts';
+
+  @override
+  String get analyticsMeasureOutputVat => 'Output VAT';
+
+  @override
+  String get analyticsMeasureInvoicedSales => 'Invoiced sales';
+
+  @override
+  String get analyticsMeasureUninvoicedSales => 'Uninvoiced sales';
+
+  @override
+  String get analyticsMeasureInvoiceCoverage => 'Invoice coverage';
+
+  @override
+  String get analyticsMeasureInvoicingLag => 'Invoicing lag';
+
+  @override
+  String get analyticsMeasurePurchases => 'Purchases';
+
+  @override
+  String get analyticsMeasurePurchaseQuantity => 'Purchased quantity';
+
+  @override
+  String get analyticsMeasureReceivedQuantity => 'Received quantity';
+
+  @override
+  String get analyticsMeasurePurchaseOrders => 'Purchase orders';
+
+  @override
+  String get analyticsMeasureAveragePurchasePrice => 'Average purchase price';
+
+  @override
+  String get analyticsMeasureAverageSalePrice => 'Average sale price';
+
+  @override
+  String get analyticsMeasurePurchaseSaleSpread => 'Purchase-sale spread';
+
+  @override
+  String get analyticsMeasurePurchaseSaleSpreadPct => 'Purchase-sale spread %';
+
+  @override
+  String get analyticsDimensionDate => 'Date';
+
+  @override
+  String get analyticsDimensionWeekday => 'Weekday';
+
+  @override
+  String get analyticsDimensionHour => 'Hour';
+
+  @override
+  String get analyticsDimensionFacility => 'Branch';
+
+  @override
+  String get analyticsDimensionPointOfSale => 'Point of sale';
+
+  @override
+  String get analyticsDimensionSalesperson => 'Salesperson';
+
+  @override
+  String get analyticsDimensionCashSession => 'Cash session';
+
+  @override
+  String get analyticsDimensionCustomer => 'Customer';
+
+  @override
+  String get analyticsDimensionCustomerType => 'Customer type';
+
+  @override
+  String get analyticsDimensionProduct => 'Product';
+
+  @override
+  String get analyticsDimensionBrand => 'Brand';
+
+  @override
+  String get analyticsDimensionModel => 'Model';
+
+  @override
+  String get analyticsDimensionLabel => 'Label';
+
+  @override
+  String get analyticsDimensionPaymentTerms => 'Payment terms';
+
+  @override
+  String get analyticsDimensionPaymentMethod => 'Payment method';
+
+  @override
+  String get analyticsDimensionWarehouse => 'Warehouse';
+
+  @override
+  String get analyticsDimensionMovementType => 'Movement type';
+
+  @override
+  String get analyticsDimensionSupplier => 'Supplier';
+
+  @override
+  String get analyticsDimensionAgingBucket => 'Aging bucket';
+
+  @override
+  String get analyticsDimensionDueBucket => 'Due bucket';
+
+  @override
+  String get analyticsDimensionSalesAgent => 'Sales agent';
+
+  @override
+  String get analyticsDimensionCommissionParticipation =>
+      'Commission participation';
+
+  @override
+  String get analyticsDimensionCommissionStatus => 'Commission status';
+
+  @override
+  String get analyticsDimensionIssuer => 'Issuer';
+
+  @override
+  String get analyticsDimensionDocumentStatus => 'Document status';
+
+  @override
+  String get analyticsDimensionDocumentType => 'Document type';
+
+  @override
+  String get analyticsGrainDay => 'Day';
+
+  @override
+  String get analyticsGrainWeek => 'Week';
+
+  @override
+  String get analyticsGrainMonth => 'Month';
+
+  @override
+  String get analyticsGrainQuarter => 'Quarter';
+
+  @override
+  String get analyticsGrainYear => 'Year';
+
+  @override
+  String get analyticsReportsTitle => 'Reports';
+
+  @override
+  String get analyticsExploreTitle => 'Explore';
+
+  @override
+  String get analyticsPeriodLabel => 'Period';
+
+  @override
+  String get analyticsExploreComparison => 'Compare with';
+
+  @override
+  String get analyticsExploreNoComparison => 'No comparison';
+
+  @override
+  String get analyticsExploreMeasures => 'Measures';
+
+  @override
+  String get analyticsExploreSearchMeasures => 'Search measures';
+
+  @override
+  String get analyticsExploreMaxMeasures => 'Up to 12 measures';
+
+  @override
+  String get analyticsExploreGroupBy => 'Group by';
+
+  @override
+  String get analyticsExploreMaxDimensions => 'Up to 3 dimensions';
+
+  @override
+  String analyticsExploreDimensionDisabled(String measure, String dimension) {
+    return '\"$measure\" can\'t be grouped by \"$dimension\"';
+  }
+
+  @override
+  String get analyticsExploreGrain => 'Date grouping';
+
+  @override
+  String get analyticsExploreFilters => 'Filters';
+
+  @override
+  String get analyticsExploreAddFilter => 'Add';
+
+  @override
+  String get analyticsExploreSortBy => 'Sort by';
+
+  @override
+  String get analyticsExploreSortDefault => 'Default';
+
+  @override
+  String analyticsExploreSortAscending(String name) {
+    return '$name (ascending)';
+  }
+
+  @override
+  String analyticsExploreSortDescending(String name) {
+    return '$name (descending)';
+  }
+
+  @override
+  String get analyticsExploreShow => 'Show';
+
+  @override
+  String get analyticsExploreTop => 'Top';
+
+  @override
+  String get analyticsExploreTopHint => 'All rows';
+
+  @override
+  String get analyticsExploreOthers => 'Group the rest into \"Others\"';
+
+  @override
+  String get analyticsExploreAmounts => 'Amounts';
+
+  @override
+  String get analyticsExploreStockOptions => 'Inventory options';
+
+  @override
+  String get analyticsExploreStockVelocityDays => 'Days for sales velocity';
+
+  @override
+  String get analyticsExploreStockDeadDays => 'Days without movement';
+
+  @override
+  String get analyticsExploreStockSlowCoverDays => 'Slow-moving cover days';
+
+  @override
+  String get analyticsExploreStockLeadDays => 'Lead time days';
+
+  @override
+  String get analyticsExploreStockCoverDays => 'Cover days';
+
+  @override
+  String get analyticsExploreStockDefault => 'Default';
+
+  @override
+  String analyticsExploreBoundsHint(int min, int max) {
+    return 'Between $min and $max; empty uses the default';
+  }
+
+  @override
+  String analyticsExploreBoundsError(int min, int max) {
+    return 'Enter a number between $min and $max.';
+  }
+
+  @override
+  String get analyticsFamilyCost => 'Cost and margin';
+
+  @override
+  String get analyticsFamilyCommissions => 'Commissions';
+
+  @override
+  String get analyticsFamilyPurchases => 'Purchases';
+
+  @override
+  String get analyticsExploreSummary => 'Definition';
+
+  @override
+  String analyticsExploreSummaryBy(String measures, String dimensions) {
+    return '$measures by $dimensions';
+  }
+
+  @override
+  String get analyticsExploreApply => 'Apply';
+
+  @override
+  String get analyticsExploreClear => 'Clear';
+
+  @override
+  String get analyticsExploreViewChartTable => 'Chart and table';
+
+  @override
+  String get analyticsExploreViewTable => 'Table only';
+
+  @override
+  String get analyticsExploreViewHeatmap => 'Heatmap';
+
+  @override
+  String get analyticsExploreNoChart => 'No chart fits this combination.';
+
+  @override
+  String analyticsExploreScopeComputed(String date) {
+    return 'Computed $date';
+  }
+
+  @override
+  String get analyticsExploreTotal => 'Total';
+
+  @override
+  String get analyticsExploreNoValue => 'No value';
+
+  @override
+  String analyticsExploreColumnShare(String measure) {
+    return '$measure · % of total';
+  }
+
+  @override
+  String analyticsExploreColumnComparison(String measure) {
+    return '$measure · comparison';
+  }
+
+  @override
+  String analyticsExploreColumnChange(String measure) {
+    return '$measure · change';
+  }
+
+  @override
+  String analyticsExploreNoteDropped(String items) {
+    return 'Removed from the definition what you can\'t see or no longer exists: $items.';
+  }
+
+  @override
+  String get analyticsExploreNoteClamped =>
+      'The period was adjusted to the allowed range.';
+
+  @override
+  String get analyticsExploreNoteOverlap =>
+      'One document counts in several rows, so the rows can add up to more than the total.';
+
+  @override
+  String analyticsExploreNoteCoverage(String coverage) {
+    return 'Cost coverage: $coverage.';
+  }
+
+  @override
+  String get analyticsExploreNoteCoverageLink => 'View lines without cost';
+
+  @override
+  String get analyticsExploreNoteGrain =>
+      'Commissions are calculated by month; the monthly answer is shown.';
+
+  @override
+  String analyticsExploreDroppedMeasures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count measures',
+      one: '1 measure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsExploreDroppedDimensions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groupings',
+      one: '1 grouping',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsExploreScopeComparison(String period) {
+    return 'vs $period';
+  }
+
+  @override
+  String get analyticsExploreUpdating => 'Updating…';
+
+  @override
+  String get analyticsExploreEmptyDefinition => 'Choose at least one measure';
+
+  @override
+  String analyticsExploreNeedsChoice(String choice) {
+    return 'This report needs $choice';
+  }
+
+  @override
+  String get analyticsExploreNeedCustomer => 'a customer';
+
+  @override
+  String get analyticsExploreNeedSalesperson => 'a salesperson';
+
+  @override
+  String get analyticsExploreEmptyResult => 'No data in the period';
+
+  @override
+  String get analyticsExploreNoMeasures => 'You have no measures available';
+
+  @override
+  String get analyticsExploreRetry => 'Retry';
+
+  @override
+  String get analyticsExploreExport => 'Export…';
+
+  @override
+  String get analyticsReportsGroupSales => 'Sales';
+
+  @override
+  String get analyticsReportsGroupProducts => 'Sales by product';
+
+  @override
+  String get analyticsReportsGroupProfit => 'Profit and best sellers';
+
+  @override
+  String get analyticsReportsSearchHint => 'Search reports';
+
+  @override
+  String analyticsReportsNoMatch(String query) {
+    return 'No report matches \"$query\"';
+  }
+
+  @override
+  String get analyticsReportsNone => 'You have no reports available';
+
+  @override
+  String get analyticsReportSalesByDay => 'Sales summary by day';
+
+  @override
+  String get analyticsReportSalesByMonth => 'Sales summary by month';
+
+  @override
+  String get analyticsReportSalesByCustomer => 'Sales by customer';
+
+  @override
+  String get analyticsReportSalesBySalesperson => 'Sales by salesperson';
+
+  @override
+  String get analyticsReportSalesRefundsBySalesperson =>
+      'Sales and refunds by salesperson';
+
+  @override
+  String get analyticsReportOrdersOfCustomerOrSalesperson =>
+      'Orders of a customer or salesperson';
+
+  @override
+  String get analyticsReportLinesSold => 'Lines sold';
+
+  @override
+  String get analyticsReportSalesByProduct => 'Sales by product';
+
+  @override
+  String get analyticsReportSalesByBrand => 'Sales by brand';
+
+  @override
+  String get analyticsReportSalesByModel => 'Sales by model';
+
+  @override
+  String get analyticsReportSalesByLabel => 'Sales by label';
+
+  @override
+  String get analyticsReportProductsBySalesperson => 'Products by salesperson';
+
+  @override
+  String get analyticsReportLabelsBySalesperson => 'Labels by salesperson';
+
+  @override
+  String get analyticsReportBrandsBySalesperson => 'Brands by salesperson';
+
+  @override
+  String get analyticsReportModelsBySalesperson => 'Models by salesperson';
+
+  @override
+  String get analyticsReportUnitsSoldRefundedNet =>
+      'Units sold, refunded and net';
+
+  @override
+  String get analyticsReportProfitByCustomer => 'Profit by customer';
+
+  @override
+  String get analyticsReportProfitBySalesperson => 'Profit by salesperson';
+
+  @override
+  String get analyticsReportProfitByProduct => 'Profit by product';
+
+  @override
+  String get analyticsReportBestSellersOfCustomer =>
+      'Best sellers of a customer';
+
+  @override
+  String get analyticsReportBestSellersOfSalesperson =>
+      'Best sellers of a salesperson';
+
+  @override
+  String get analyticsReportsChoiceTitle =>
+      'Orders of a customer or salesperson';
+
+  @override
+  String get analyticsReportsChoiceCustomer => 'Customer';
+
+  @override
+  String get analyticsReportsChoiceSalesperson => 'Salesperson';
+
+  @override
+  String get analyticsReportsChoiceConfirm => 'View orders';
+
+  @override
+  String apiErrorAnalyticsTooManyDimensions(String max, String given) {
+    return 'You can group by at most $max dimensions.';
+  }
+
+  @override
+  String apiErrorAnalyticsDimensionNotApplicable(
+    String measure,
+    String dimension,
+  ) {
+    return '\"$measure\" can\'t be grouped or filtered by \"$dimension\".';
+  }
+
+  @override
+  String apiErrorAnalyticsSortInvalid(String sort) {
+    return 'Can\'t sort by \"$sort\".';
+  }
+
+  @override
+  String get apiErrorAnalyticsPeriodNotMonthEnd =>
+      'This measure needs a period from the 1st to a month end or today.';
+
+  @override
+  String get apiErrorAnalyticsStockOptionsInvalid =>
+      'The inventory options aren\'t valid.';
 }

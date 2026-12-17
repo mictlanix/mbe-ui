@@ -145,6 +145,86 @@ void main() {
     });
   });
 
+  group('catalog', () {
+    test('gets the catalog and maps it', () async {
+      final requests = <RequestOptions>[];
+      final repo = _repo((o) async {
+        requests.add(o);
+        return okJson(catalogFixtureJson());
+      });
+      final c = await repo.catalog();
+      expect(requests.single.method, 'GET');
+      expect(requests.single.path, '/api/v1/analytics/catalog');
+      expect(requests.single.headers.containsKey('If-None-Match'), isFalse);
+      expect(c.measures, hasLength(catalogFixture().measures.length));
+    });
+
+    test('measureUnits makes the one catalog call', () async {
+      var calls = 0;
+      final repo = _repo((_) async {
+        calls++;
+        return okJson(catalogFixtureJson());
+      });
+      final units = await repo.measureUnits();
+      expect(calls, 1);
+      expect(units['stock_value'], MeasureUnit.money);
+      expect(units['days_of_cover'], MeasureUnit.days);
+    });
+
+    test('a refusal is an AppError', () async {
+      final repo = _repo((_) async => _problem(403, 'auth.forbidden'));
+      await expectLater(repo.catalog(), throwsA(isA<AppError>()));
+    });
+  });
+
+  group('query', () {
+    final request = api.AnalyticsQueryRequest(
+      (b) => b
+        ..measures.addAll([api.MeasureKey.netSales, api.MeasureKey.grossSales])
+        ..dimensions.add(api.DimensionKey.salesperson)
+        ..start = api.Date(2026, 12, 1)
+        ..end = api.Date(2026, 12, 16)
+        ..comparison = api.Comparison.previousPeriod
+        ..top = 2,
+    );
+
+    test('posts the request and maps the answer', () async {
+      RequestOptions? sent;
+      final repo = _repo((o) async {
+        sent = o;
+        return okJson(queryResponseJson());
+      });
+      final result = await repo.query(request);
+      expect(sent!.method, 'POST');
+      expect(sent!.path, '/api/v1/analytics/query');
+      final body =
+          (sent!.data is String ? jsonDecode(sent!.data as String) : sent!.data)
+              as Map<String, Object?>;
+      expect(body['measures'], ['net_sales', 'gross_sales']);
+      expect(body['dimensions'], ['salesperson']);
+      expect(body['start'], '2026-12-01');
+      expect(body['comparison'], 'previous_period');
+      expect(body['top'], 2);
+      expect(result, exploreResultFixture());
+    });
+
+    test('a refusal is an AppError carrying its code', () async {
+      final repo = _repo(
+        (_) async => _problem(422, 'analytics.too_many_dimensions'),
+      );
+      await expectLater(
+        repo.query(request),
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.problem?.codeName,
+            'code',
+            'analytics.too_many_dimensions',
+          ),
+        ),
+      );
+    });
+  });
+
   group('detail', () {
     test('posts the request with skip and limit and maps sums', () async {
       Map<String, Object?>? body;
@@ -200,8 +280,10 @@ void main() {
           return okJson(exportResponseJson(status: 'pending', rowCount: null));
         });
 
-        final job = await repo.createDetailExport(
-          detailQueryFixture(alertKey: 'Pedidos a crédito vencidos'),
+        final job = await repo.createExport(
+          DetailExportSource(
+            detailQueryFixture(alertKey: 'Pedidos a crédito vencidos'),
+          ),
           ExportFormat.xlsx,
         );
 
@@ -219,7 +301,10 @@ void main() {
     test('a too-large PDF maps to an AppError', () async {
       final repo = _repo((_) async => _problem(422, 'analytics.pdf_too_large'));
       await expectLater(
-        repo.createDetailExport(detailQueryFixture(), ExportFormat.pdf),
+        repo.createExport(
+          DetailExportSource(detailQueryFixture()),
+          ExportFormat.pdf,
+        ),
         throwsA(isA<AppError>()),
       );
     });

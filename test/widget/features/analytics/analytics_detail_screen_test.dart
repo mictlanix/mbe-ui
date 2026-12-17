@@ -10,8 +10,10 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
@@ -194,6 +196,100 @@ void main() {
     expect(key('analytics_detail_row_10'), findsNothing);
     expect(text(tester, 'analytics_detail_sum_total'), '2');
     expect(text(tester, 'analytics_detail_sum_amount'), r'$5,900.50');
+  });
+
+  group('Periodo without an alert (spec 086 R10)', () {
+    // This month against the harness's today (2026-12-16), on page 2.
+    final lines = DetailQuery(
+      kind: api.DetailKind.lines,
+      start: DateTime(2026, 12, 1),
+      end: DateTime(2026, 12, 16),
+      pageIndex: 1,
+    );
+
+    Future<void> openFilters(WidgetTester tester) async {
+      await tester.tap(key('analytics_detail_filters'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an alert\'s drill-down has no period section', (tester) async {
+      await pump(tester, _url(_overdue));
+      await openFilters(tester);
+
+      expect(find.text('Ordenar por'), findsOne);
+      expect(find.text('Periodo'), findsNothing);
+      expect(key('detail_period_thisMonth'), findsNothing);
+    });
+
+    testWidgets('shows the presets with the matching one selected', (
+      tester,
+    ) async {
+      await pump(tester, _url(lines));
+      await openFilters(tester);
+
+      expect(find.text('Periodo'), findsOne);
+      expect(
+        tester.widget<ChoiceChip>(key('detail_period_thisMonth')).selected,
+        isTrue,
+      );
+      expect(key('detail_period_custom'), findsOne);
+    });
+
+    testWidgets('a preset replaces the dates and goes back to page 1', (
+      tester,
+    ) async {
+      final router = await pump(tester, _url(lines));
+      expect(harness.repository.detailCalls.last.pageIndex, 1);
+      await openFilters(tester);
+
+      await tester.tap(key('detail_period_lastMonth'));
+      await tester.pumpAndSettle();
+
+      final uri = currentRouteUri(router);
+      expect(uri.queryParameters['from'], '2026-11-01');
+      expect(uri.queryParameters['to'], '2026-11-30');
+      expect(uri.queryParameters.containsKey('page'), isFalse);
+      expect(uri.queryParameters['kind'], 'lines');
+      final last = harness.repository.detailCalls.last;
+      expect(last.start, DateTime(2026, 11, 1));
+      expect(last.end, DateTime(2026, 11, 30));
+      expect(last.pageIndex, 0);
+    });
+
+    testWidgets('a range over five years is refused with the message', (
+      tester,
+    ) async {
+      final router = await pump(tester, _url(lines));
+      final before = currentRouteUri(router).toString();
+      final calls = harness.repository.detailCalls.length;
+      await openFilters(tester);
+
+      tester
+          .widget<AnalyticsPeriodChips>(find.byType(AnalyticsPeriodChips))
+          .onChanged(CustomPeriod(DateTime(2018, 1, 1), DateTime(2026, 12, 1)));
+      await tester.pumpAndSettle();
+
+      expect(key('detail_period_problem'), findsOne);
+      expect(find.text('El periodo no puede pasar de cinco años.'), findsOne);
+      expect(currentRouteUri(router).toString(), before);
+      expect(harness.repository.detailCalls.length, calls);
+    });
+
+    testWidgets('an end before the start is refused with the message', (
+      tester,
+    ) async {
+      final router = await pump(tester, _url(lines));
+      final before = currentRouteUri(router).toString();
+      await openFilters(tester);
+
+      tester
+          .widget<AnalyticsPeriodChips>(find.byType(AnalyticsPeriodChips))
+          .onChanged(CustomPeriod(DateTime(2026, 5, 10), DateTime(2026, 5, 1)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('La fecha final es anterior a la inicial.'), findsOne);
+      expect(currentRouteUri(router).toString(), before);
+    });
   });
 
   testWidgets('without cost: no Costo, Margen, cost sum or empty column '

@@ -26,9 +26,12 @@ void main() {
   /// every other code is a fixed sentence.
   const needParams = {
     'analytics.before_history',
+    'analytics.dimension_not_applicable',
     'analytics.export_expired',
     'analytics.pdf_too_large',
     'analytics.period_invalid',
+    'analytics.sort_invalid',
+    'analytics.too_many_dimensions',
     'commission_agent.salesperson_not_agent',
     'commission_period.already_closed',
     'commission_period.already_paid',
@@ -139,7 +142,7 @@ void main() {
         missing.add(cells[1]);
       }
     }
-    expect(checked, 248);
+    expect(checked, 253);
     expect(missing, isEmpty);
   });
 
