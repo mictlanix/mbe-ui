@@ -268,6 +268,76 @@ void main() {
     });
   });
 
+  group('address (T030)', () {
+    test('an address rebuilds the same request', () {
+      final def = ExploreDefinition(
+        period: const PresetPeriod(PeriodPreset.lastMonth),
+        facility: 4,
+        comparison: ExploreComparison.none,
+        measures: const [api.MeasureKey.netSales, api.MeasureKey.grossMargin],
+        dimensions: const [api.DimensionKey.date, api.DimensionKey.customer],
+        grain: api.Grain.week,
+        filters: const [
+          ExploreFilter(dimension: api.DimensionKey.product, value: '3'),
+        ],
+        top: 20,
+        vatIncluded: true,
+        sort: const ExploreSort(key: 'gross_margin', descending: true),
+      );
+      final (back, notes) = _decode(def.toQuery().facets, _catalog);
+      expect(notes, isEmpty);
+      expect(
+        back.toRequest(_today, const WideAccountsScope(), catalog: _catalog),
+        def.toRequest(_today, const WideAccountsScope(), catalog: _catalog),
+      );
+    });
+
+    test('a sales-only catalog drops the measure and the dimension it does '
+        'not offer, noting both, and keeps the rest', () {
+      final salesOnly = ExploreCatalog(
+        measures: [_m(api.MeasureKey.netSales)],
+        dimensions: {
+          for (final e in _catalog.dimensions.entries)
+            if (e.key != api.DimensionKey.facility) e.key: e.value,
+        },
+      );
+      final (def, notes) = _decode({
+        'm': ['gross_margin', 'net_sales'],
+        'd': ['facility', 'customer'],
+        'top': ['5'],
+      }, salesOnly);
+      expect(def.measures, [api.MeasureKey.netSales]);
+      expect(def.dimensions, [api.DimensionKey.customer]);
+      expect(def.top, 5);
+      expect(notes, [
+        const DefinitionNote.droppedMeasures(1),
+        const DefinitionNote.droppedDimensions(1),
+      ]);
+    });
+
+    test('a period wholly in the future is clamped to today', () {
+      final (def, notes) = _decode({
+        'period': ['custom'],
+        'from': ['2027-03-01'],
+        'to': ['2027-04-01'],
+        'm': ['net_sales'],
+      });
+      expect(def.period, CustomPeriod(_today, _today));
+      expect(notes, [const DefinitionNote.clampedPeriod()]);
+    });
+
+    test('malformed and unknown filters are ignored silently', () {
+      final (def, notes) = _decode({
+        'm': ['net_sales'],
+        'f': ['nocolon', 'bogus:1', 'customer:7'],
+      }, _catalog);
+      expect(def.filters, const [
+        ExploreFilter(dimension: api.DimensionKey.customer, value: '7'),
+      ]);
+      expect(notes, isEmpty);
+    });
+  });
+
   group('limits', () {
     test('the 13th measure is refused', () {
       var def = const ExploreDefinition();

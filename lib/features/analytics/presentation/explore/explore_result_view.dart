@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -12,14 +13,17 @@ import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart'
+    show holdsCost;
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
-import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart'
     show canPickNeed;
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart'
     show kStockHistoryStart;
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dart';
@@ -93,8 +97,9 @@ class ExploreResultView extends ConsumerStatefulWidget {
   /// The user picked another tab; the screen writes it into the definition.
   final ValueChanged<ExploreView> onViewChanged;
 
-  /// Opens the uncosted lines from the coverage note (T026); without it the
-  /// note has no link.
+  /// Replaces what the coverage note's link does. Without it the link pushes
+  /// the uncosted lines over the definition's period, facility and filters,
+  /// and shows only to a user who holds cost and may open lines (FR-013).
   final VoidCallback? onViewUncosted;
 
   /// The user met a need (FR-018): the definition with the picked filter
@@ -399,6 +404,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     final coverage = result.coverage;
     final parsed = coverage == null ? null : Decimal.tryParse(coverage);
     final showCoverage = margin && parsed != null && parsed < Decimal.one;
+    final onViewUncosted = widget.onViewUncosted ?? _uncostedLines(definition);
     final grainRaised =
         definition.hasDate &&
         result.effectiveGrain != null &&
@@ -419,10 +425,10 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
                 fmt.display.percent(coverage),
               ),
             ),
-            if (widget.onViewUncosted != null)
+            if (onViewUncosted != null)
               TextButton(
                 key: const Key('explore_note_coverage_link'),
-                onPressed: widget.onViewUncosted,
+                onPressed: onViewUncosted,
                 child: Text(l10n.analyticsExploreNoteCoverageLink),
               ),
           ],
@@ -433,6 +439,33 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
           message: l10n.analyticsExploreNoteGrain,
         ),
     ];
+  }
+
+  /// Pushes the lines sold without cost over [definition]'s period, facility
+  /// and filters; null when the user lacks cost or may not open lines.
+  VoidCallback? _uncostedLines(ExploreDefinition definition) {
+    final access = ref.watch(accessControlProvider);
+    if (!holdsCost(access) || !canOpenDetail(access, api.DetailKind.lines)) {
+      return null;
+    }
+    final (start, end) = DashboardChoice(
+      period: definition.period,
+    ).resolve(ref.watch(analyticsTodayProvider));
+    final query = DetailQuery(
+      kind: api.DetailKind.lines,
+      flag: api.DetailFlag.withoutCost,
+      start: start,
+      end: end,
+      facilityId: definition.facility,
+      vat: definition.vatIncluded
+          ? api.VatTreatment.included
+          : api.VatTreatment.excluded,
+      filters: [
+        for (final f in definition.filters)
+          (dimension: f.dimension, value: f.value),
+      ],
+    );
+    return () => context.push(query.toUri(analyticsDetailPath).toString());
   }
 
   /// No row and nothing in Otros; without dimensions, also no total figure.
