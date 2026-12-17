@@ -428,7 +428,8 @@ Read each file's API before copying:
 
 ## Phase 11: Polish & cross-cutting
 
-- [ ] T031 [P] Extend `test/integration/stock_kardex_live_test.dart` (live, on its own). Cover:
+- [X] T031 [P] Extend `test/integration/stock_kardex_live_test.dart` (live, on its own). Cover:
+  - **Result** (2026-12-17): 11 steps pass against the dev API. Fixtures are found at run time (admin's warehouse W12, busiest product 18812). The list sums equal the KPI query; every chip count equals its list total; kardex page 2 continues page 1; 700 + 79,746 − 80,446 = 0 = closing; `qa071k` and `qa071s` get no cost keys; both before-history refusals return `analytics.before_history`; the movements summary by facility equals the movements detail sums. 071's stock-list and kardex cases were dropped with their repositories; the product stock view case was kept.
   - admin: the list sums equal the KPI query;
   - each chip's count equals its list's `total`;
   - kardex page 2 continues page 1's balance;
@@ -437,14 +438,16 @@ Read each file's API before copying:
   - `qa071k`: kardex without `unit_cost`;
   - a before-history refusal;
   - the movements summary: Explorar's `units_in` and `units_out` by facility for last month equal the `movements` detail's sums for the same facility and period (SC-001).
-- [ ] T032 [P] Extend `integration_test/stock_kardex_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
+- [X] T032 [P] Extend `integration_test/stock_kardex_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
+  - **Result** (2026-12-17): 6 steps pass on macOS in about 30 s. The test opens Existencias, picks Por reabastecer (21 rows, `vista=reabastecer`), sets 2026-12-01 ("—" shown), opens a row's kardex, pages it (widening to 365 days through the address when the row has one page), and opens Reportes › Inventario › Kardex.
   - open Existencias;
   - pick Por reabastecer;
   - set a past day;
   - open a row's kardex;
   - page it;
   - open Reportes › Inventario › Kardex.
-- [ ] T033 Run the final checks and write a **Result** line under this task:
+- [X] T033 Run the final checks and write a **Result** line under this task:
+  - **Result** (2026-12-17): `flutter analyze` clean. The unit, widget, contract and helper suites pass without the `.env` defines: 9,393 tests. Goldens: the 8 new inventory goldens pass; the 38 failures are the known machine drift on this Mac (mbe-ui#209) and the core-widgets coverage check, whose listed files all predate this branch. The live and device tests pass on their own (T031, T032). The guard greps over changed lib files find no `NumberFormat`, `DateFormat`, `toStringAsFixed` or `double.parse`, and no new spacing literal.
   - `flutter analyze`;
   - `dart format` on the changed files;
   - the guard tests (formatting, l10n parity, catalog coverage, serializers guard);

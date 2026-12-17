@@ -167,6 +167,21 @@ Each is corrected in spec.md:
 - **Movements summary** (FR-015): no value column; the server has no movement value measure.
 - **Values** are at today's cost, said in the scope line and the kardex card (R5).
 
+## Found during implementation
+
+- **Selection name:** the kardex selection kept its 071 name, `KardexSelection`, not `KardexAnalyticsSelection`.
+- **Absent versus null:** the generated client decodes an absent and a null figure the same way. `StockPair.costVisible` comes from whether the `value` key is present. Kardex cost visibility follows `holdsCost`.
+- **Existencias totals:** they sit in a strip under the paged table (`stock_total`), not in a table row. `DataTableView`'s pagination needs its rows to be exactly the page's items.
+- **Compact tier:** at phone width, both screens scroll as one page, with the table sized to its rows and scrolling sideways inside itself. Two-by-two KPI tiles plus a fixed table overflowed at the largest text size. `KpiTileRow.twoUpWidth` was added for the two-by-two wrap.
+- **Documento cell:** it uses a new string, "{tipo} {número}" (`inventoryKardexDocumentRef`). `entityRef` covers catalog kinds, not document numbers.
+- **Reportes:**
+  - `ScreenTarget`s open with `go`, because Existencias and Kardex are shell branches.
+  - `ExploreTarget` gained `lastMonths` for the rolling 12-month turnover report.
+  - The two locations are literals in the domain, pinned to `stockPath` and `kardexPath` by a test.
+- **Movements drill-down:** its first, frozen column is Folio, as for orders and lines.
+- **Quantity totals:** they print with every decimal the server sends and no grouping (for example 159110.4251). This is `formattersProvider`'s existing `quantity` behaviour, not new to this spec.
+- **071 tests:** the 071 live and device tests were rewritten for the analytics routes. Their stock-list and kardex cases went with the removed repositories.
+
 ## Known gaps (recorded, not built)
 
 - **Every server gap in research R14**, filed as one mbe-api issue during this plan's hand-off.
