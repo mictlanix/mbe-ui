@@ -180,6 +180,17 @@ integration_test/explore_quickstart_test.dart
 - **Commission agents**: a commission agent with no privileges gets the COMMISSIONS family from the server, but won't see the menu entries (R2). This goes to spec 6.
 - **Brand and model filters**: they can only be grouped, not filtered (clarification Q1; the server has no value list).
 
+Found during implementation:
+
+- **The date grain is ignored by the server** (T034): month, week and day all return daily rows, while `definition.grain` echoes the grain asked for. Until mbe-api fixes it, "Resumen de ventas por mes" and any month or week grouping show days. The UI sends the grain correctly.
+- **An unknown key fails the whole response**: the generated client throws on a measure, dimension or grain key it doesn't know, so the catalog (or Tablero) fails instead of skipping the key. The mapper can only skip an unknown family. Regenerating the client fixes it for each new key.
+- **Comparison dates are worked out on the client** (T017): the response doesn't carry the comparison period, so the scope line computes it the way mbe-api's `comparison_period` does. These are dates, not figures.
+- **Before-history text only for inventory** (T017): the app has no history-start date for receivables.
+- **The phone sheet applies on close** (T032): closing the definition sheet with X or the barrier applies the draft too, because the shared `showCatalogFilterSheet` can't tell Aplicar from a close.
+- **The URL key is `vista`, not `view`**: `ListQuery.fromUri` reserves `view` (R3 updated).
+- **An address filter on a dimension the user can't see is dropped with no note**: the spec asks for notes only on measures and dimensions.
+- **The paginator's count includes the Total row** (T016): each page carries Total, so "x–y de N" counts it.
+
 ## Complexity Tracking
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
