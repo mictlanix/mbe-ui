@@ -58,7 +58,8 @@ Mapped once per session from `api.AnalyticsCatalogResponse`.
 **Methods**:
 - `fromQuery(ListQuery, ExploreCatalog?, today) → (ExploreDefinition, List<DefinitionNote>)`: total. It returns notes for dropped measures and dimensions and for a clamped period.
 - `toQuery()`: leaves out defaults.
-- `toRequest(today, scope) → api.AnalyticsQueryRequest`.
+- `toRequest(today, scope) → api.AnalyticsQueryRequest`. When a margin measure (`gross_margin`, `margin_pct`) is chosen, `cost_coverage` is in the catalog, it isn't chosen, and fewer than 12 measures are chosen, the request adds it (FR-013).
+- `hiddenMeasures`: the measures `toRequest` added; the table and chart don't show them, and they never appear in the URL.
 - `toJson()` / `fromJson()`: the store, with the same keys as the URL.
 - `isRunnable`: at least one measure, and every `needs` has a filter on its dimension.
 - `chartShape → ChartShape` (R6): `line`, `bar`, `heatmap` or `none`.
@@ -81,18 +82,18 @@ Mapped from `api.AnalyticsQueryResponse`.
 | `effectiveGrain` | `api.Grain?` | from `definition.grain`; shows the commissions note when it differs |
 | `rows` | `List<ExploreRow>` | server order |
 | `others` | `ExploreRow?` | keys empty |
-| `totals` | `Map<String, String>` | measure wire key → decimal |
+| `totals` | `ExploreRow` | keys empty; carries share, comparison, change and change % like any row |
 | `overlapping` | `bool` | note (FR-013) |
-| `coverage` | `String?` | `cost_coverage` from totals when it was requested and is below 1 |
+| `coverage` | `String?` | `cost_coverage` from `totals.values`, whether the user chose it or the app added it (`hiddenMeasures`); shown when below 1 |
 
 **ExploreRow**
 
 | Field | Type | Notes |
 |---|---|---|
 | `keys` | `List<RowKey>` | `(dimension, value?, label)`; a null value is "(none)", shown as "Sin valor" |
-| `values` | `Map<String, String>` | an absent key is not shown (FR-014) |
-| `share` | `Map<String, String>` | |
-| `comparison`, `change`, `changePct` | `Map<String, String>` | present only with a comparison |
+| `values` | `Map<String, String?>` | an absent key is not shown (FR-014); a present null (e.g. an uncosted line's cost) shows an empty cell, never zero |
+| `share` | `Map<String, String?>` | same rule |
+| `comparison`, `change`, `changePct` | `Map<String, String?>?` | null when no comparison was requested; same rule per key |
 | `drill` | `List<api.AnalyticsFilter>` | |
 
 ## Drill mapping (R8)
@@ -132,7 +133,7 @@ Both have equality, because the tracker keys jobs by source. `toRequest(format)`
 
 ## KpiFigure (085, extended, R16)
 
-It gains `drill`, an `ExploreDefinition?`, built by `mapKpi` from `api.AnalyticsKpi.drill` and the dashboard's resolved period. It is null when the drill names a measure the generated enum doesn't know.
+It gains `drill`, an `ExploreDefinition?`, built by `mapKpi` from `api.AnalyticsKpi.drill` with the drill's own dates as a custom period. The Tablero section swaps that for its preset when the dates match (R16). It is null when the drill names a measure the generated enum doesn't know.
 
 ## DetailQuery (085, extended, R10)
 

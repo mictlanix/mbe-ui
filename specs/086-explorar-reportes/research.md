@@ -141,12 +141,13 @@ Server line references are to that commit.
 - **Per measure**: value; share % when `share` holds the key; comparison and change when a comparison is requested.
 - **Last rows**:
   - an "Otros" row when `others` is present and `otros` isn't `0`;
-  - a "Total" row from `totals`.
+  - a "Total" row from `totals`, which is a full row: it shows share, comparison and change like the others.
+  - A figure the server sends as null (for example an uncosted line's cost) shows as an empty cell, never zero.
   - Both are drawn in bold through `cellBuilder` and are never tappable.
 - **Paging**: the server returns every row (no paging on query). With no top N, the rows can be thousands, so the table pages them on the client, 50 a page, with `CatalogPagination`. "Total" shows on every page and "Otros" only on the last.
 - **Formatting by unit**: through 085's `formatValue`. `change_pct` is formatted as a percentage, and ratio changes as `percentPoints` (085 R10).
 - **Cost and margin (FR-014)**: a measure absent from a row's `values` shows as an empty cell. A measure absent from every row and from `totals` gets no column. In practice the catalog never offers it, so this is defence in depth.
-- **Sort (FR-011)**:
+- **Sort (FR-011, reworded to "by a chosen measure or dimension")**:
   - It lives in the definition panel, as "Ordenar por", listing each chosen measure and dimension with ascending and descending. The same pattern is used for 083/084/085's server sort.
   - The server accepts only those keys (engine.py:185-195).
   - The table's own `comparator` sorting is not used.
@@ -183,6 +184,7 @@ Server line references are to that commit.
   - Each measure cell with a mapping is a tap target.
   - The whole row is tappable when every mapped measure in it resolves to the same (kind, flag).
 - **The cost-coverage link** (FR-013): `lines` with flag `without_cost`, over the definition's period, facility and filters.
+- **The coverage figure** (FR-013): when a margin measure is chosen without `cost_coverage`, `toRequest` adds `cost_coverage` (if the catalog has it and fewer than 12 measures are chosen) and marks it hidden. The note reads it from `totals.values`. With 12 measures chosen and no coverage, there's no note: the 12-measure limit is the server's.
 
 **Spec change**: the derived measures (Ventas netas, margin, cost) have no single document list whose sum equals them. So:
 - SC-005 is narrowed to measures that reconcile (the table's third column);
@@ -194,7 +196,7 @@ Server line references are to that commit.
 - an id;
 - a group: ventas, productos or utilidad;
 - an l10n title;
-- a target, either an `ExploreDefinition` template (with no period, so the user's current or default period applies) or a document list;
+- a target, either an `ExploreDefinition` template or a document list. A template normally carries no period, so the default period (Este mes) applies. A template may set one (only "Resumen de ventas por mes" does: Este año), and the user changes it like any other part;
 - `needs`, the choice it asks for, if any.
 
 **The entries**:
@@ -251,7 +253,6 @@ Server line references are to that commit.
 |---|---|---|
 | customer | `CatalogEntityPicker` over `customerRepositoryProvider.list` (083) | Customers READ |
 | salesperson | `CatalogEntityPicker` over `employeeRepositoryProvider.list(salesPerson: true)` (083) | Employees READ or admin |
-| facility | the branch picker (085/083) | wide scope only |
 | product | `CatalogEntityPicker<ProductListItem>` (as in commissions/purchases) | Products READ |
 | supplier | `CatalogEntityPicker` (084) | Suppliers READ |
 | warehouse | `inventoryFilterWarehouseOptions` | as inventory (071) |
@@ -259,6 +260,7 @@ Server line references are to that commit.
 | paymentMethod | a dropdown over the `PaymentMethod` enum | none |
 
 - **Grouping only**: brand and model (free text on the server), and every other dimension.
+- **Facility is not a filter.** The panel's Sucursal choice already sets the request's `facility`. A facility filter arriving from an address or a row still shows as a removable chip.
 - **Where the filter section lives**: the definition panel, listing only the dimensions that apply to the chosen measures (engine.py:179-184 refuses a filter that doesn't apply).
 
 **Names on chips**: they come from where the filter was added.
@@ -321,7 +323,7 @@ The lead and cover defaults are tenant settings, so their hints say "predetermin
 
 **Decision**:
 - **Keeping the KPI's link**: `KpiFigure` gains `drill`, an `ExploreDefinition?` that `mapKpi` builds from `api.AnalyticsKpi.drill`. That drill holds a single measure, its own start and end, facility, comparison and VAT, and no dimensions (dashboard.py:172-179).
-- **Period**: when the drill's dates equal Tablero's resolved period, the definition keeps Tablero's preset (`este-mes`…). Otherwise it becomes a custom range. This covers collected_today, which uses today.
+- **Period**: the mapper keeps the drill's own dates. The Tablero section, which knows the `DashboardChoice`, decides the period when it builds the tap target: when the drill's dates equal Tablero's resolved period, the definition keeps Tablero's preset (`este-mes`…); otherwise it becomes a custom range. This covers collected_today, which uses today.
 - **When a tile is tappable**:
   - the tile has a drill;
   - the user passes `kMeasureFamilyReadPairs`;

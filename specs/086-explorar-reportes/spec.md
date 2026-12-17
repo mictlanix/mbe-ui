@@ -64,7 +64,7 @@ A manager opens Análisis › Explorar. They pick the measures (for example Vent
 5. **Given** a top N of 10 with "Otros" on, **When** the result has more than 10 rows, **Then** 10 rows show followed by one "Otros" row, both as the server sent them.
 6. **Given** a user without the cost privilege, **When** they open Explorar, **Then** no cost, margin or cost-coverage measure is offered, and no reachable definition shows one.
 7. **Given** a result the server marks as overlapping (one document counted in several rows), **When** it shows, **Then** a note says the rows can add up to more than the total.
-8. **Given** a margin measure in the result while some lines have no cost, **When** it shows, **Then** a note gives the cost coverage the server reports, and it links to the lines without cost.
+8. **Given** a margin measure in the result while some lines have no cost, **When** it shows, **Then** a note gives the cost coverage the server reports, and it links to the lines without cost. This holds even when the user didn't choose Cobertura de costo as a measure.
 9. **Given** an inventory measure is chosen, **When** the user opens the inventory options, **Then** they can change the velocity, dead-stock, slow-cover, lead-time and target-cover days. The result reflects them, and leaving them empty uses the server's defaults.
 
 ---
@@ -81,7 +81,7 @@ A salesperson's manager opens Análisis › Reportes. They search "utilidad por 
 
 1. **Given** a user holding the sales family, **When** they open Reportes, **Then** they see the groups Ventas, Ventas por producto, and Utilidad y más vendidos, each listing its reports.
 2. **Given** a user without the cost privilege, **When** they open Reportes, **Then** the profit reports (Utilidad por cliente, por vendedor, por producto) are not listed.
-3. **Given** a user holding no family that any report needs, **When** they open Análisis, **Then** neither Reportes nor Explorar is in the menu, and opening either address directly returns them to the home screen.
+3. **Given** a user whose catalog has no measure, **When** they open Análisis, **Then** neither Reportes nor Explorar is in the menu, and opening either address directly returns them to the home screen. A user with measures but no listed report (for example payments only) sees Reportes with a message saying no reports are available, and can still use Explorar.
 4. **Given** the search box, **When** the user types part of a report's name, **Then** only matching reports remain, across all groups. A search with no match shows a message saying so.
 5. **Given** a report that needs a choice (for example "Más vendidos de un cliente"), **When** it opens, **Then** Explorar asks for that choice (the customer) before it runs the query.
 
@@ -210,9 +210,9 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
   - the comparison value and the change, when a comparison is chosen.
 
   It MUST also show the "Otros" row and a total row. Every figure MUST be shown as the server sent it, formatted by its unit: money, quantity, count, ratio or days.
-- **FR-011**: Sorting by a column MUST ask the server for that order. The client MUST NOT reorder rows itself, because top N and "Otros" depend on the order.
+- **FR-011**: Sorting by a chosen measure or dimension MUST ask the server for that order. The client MUST NOT reorder rows itself, because top N and "Otros" depend on the order.
 - **FR-012**: A scope line MUST state the period, the comparison period, the branch, the VAT treatment and the time the figures were computed.
-- **FR-013**: The result MUST show the overlapping-rows note when the server marks the result as overlapping, and the cost-coverage note with a link to the uncosted lines when a margin measure is shown and coverage is below 100%.
+- **FR-013**: The result MUST show the overlapping-rows note when the server marks the result as overlapping, and the cost-coverage note with a link to the uncosted lines when a margin measure is shown and coverage is below 100%. When a margin measure is chosen without Cobertura de costo, the app MUST also ask the server for the coverage (within the 12-measure limit) without showing it as a column.
 - **FR-014**: Cost and margin figures absent from the server's answer MUST NOT be shown, as columns, totals, chart series or zeros.
 
 **Drill-down from a row**
