@@ -455,7 +455,7 @@ Read each file's API before copying:
   - the live and device tests on their own.
 
   Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Update plan.md's "Found during implementation" if anything new turns up.
-- [ ] T034 Manual walkthrough (quickstart steps 1–12) on desktop, web and phone, tracked in a manual-checks issue labelled `test`. Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T034 Manual walkthrough (quickstart steps 1–12) on desktop, web and phone, tracked in mbe-ui#488 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
