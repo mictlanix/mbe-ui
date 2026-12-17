@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+
+import '../accounts/accounts_test_access.dart';
 
 DetailQuery _minimal() => DetailQuery(
   kind: api.DetailKind.orders,
@@ -190,5 +193,51 @@ void main() {
     );
     expect(both.showsCost, isTrue);
     expect(both.showsMargin, isTrue);
+  });
+
+  group('canOpenDetail (research R13 "Alert tap")', () {
+    const orders = api.DetailKind.orders;
+    const lines = api.DetailKind.lines;
+    const refunds = api.DetailKind.refunds;
+    const stock = api.DetailKind.stock;
+
+    test('orders and lines need SalesOrders (7) read', () {
+      final without = accessFor({SystemObject.salesByCustomer: read});
+      final with_ = accessFor({
+        SystemObject.salesByCustomer: read,
+        SystemObject.salesOrders: read,
+      });
+      expect(canOpenDetail(without, orders), isFalse);
+      expect(canOpenDetail(without, lines), isFalse);
+      expect(canOpenDetail(with_, orders), isTrue);
+      expect(canOpenDetail(with_, lines), isTrue);
+    });
+
+    test('refunds need CustomerRefunds (22) read', () {
+      expect(
+        canOpenDetail(accessFor({SystemObject.salesOrders: read}), refunds),
+        isFalse,
+      );
+      expect(
+        canOpenDetail(accessFor({SystemObject.customerRefunds: read}), refunds),
+        isTrue,
+      );
+    });
+
+    test('stock needs nothing more', () {
+      expect(canOpenDetail(accessFor({}), stock), isTrue);
+    });
+
+    test('an administrator opens every built kind', () {
+      final admin = accessFor({}, administrator: true);
+      for (final kind in [orders, lines, refunds, stock]) {
+        expect(canOpenDetail(admin, kind), isTrue, reason: '$kind');
+      }
+    });
+
+    test('a kind no alert opens is refused', () {
+      final admin = accessFor({}, administrator: true);
+      expect(canOpenDetail(admin, api.DetailKind.payments), isFalse);
+    });
   });
 }

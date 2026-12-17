@@ -22356,6 +22356,54 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get analyticsColStockValue;
 
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Folio'**
+  String get analyticsColFolio;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get analyticsColDate;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get analyticsColCustomer;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get analyticsColSalesperson;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get analyticsColProduct;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get analyticsColWarehouse;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'This detail was not found. The link is incomplete or not valid.'**
+  String get analyticsDetailNotFound;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the dashboard'**
+  String get analyticsDetailBackToDashboard;
+
   /// spec 085: analytics
   ///
   /// In en, this message translates to:

@@ -1,0 +1,356 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
+import 'package:mbe_ui/core/access/user.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
+
+import 'analytics_harness.dart';
+
+/// Rows of one page, ids from [first], and the sums of the whole list.
+/// [total] defaults to [count]: a page short of it would draw the paged
+/// table's placeholder rows.
+DetailPage _page({
+  api.DetailKind kind = api.DetailKind.orders,
+  int first = 10,
+  int count = 2,
+  int? total,
+  int pageIndex = 0,
+  Map<String, String> sums = const {'amount': '5900.50'},
+}) => DetailPage(
+  asOf: DateTime(2026, 12, 15, 10),
+  page: CatalogPage(
+    items: [
+      for (var id = first; id < first + count; id++)
+        api.AnalyticsDetailItem(
+          (b) => b
+            ..kind = kind
+            ..id = id
+            ..folio = 'A-$id'
+            ..productCode = 'P-$id'
+            ..productName = 'Producto $id'
+            ..amount = '100.00',
+        ),
+    ],
+    total: total ?? count,
+    pageIndex: pageIndex,
+    pageSize: kDetailPageSize,
+  ),
+  sums: sums,
+);
+
+String _url(DetailQuery q) => q.toUri(analyticsDetailPath).toString();
+
+final _overdue = DetailQuery(
+  alertKey: 'overdue_credit_orders',
+  kind: api.DetailKind.orders,
+  flag: api.DetailFlag.overdue,
+  start: DateTime(2026, 12, 1),
+  end: DateTime(2026, 12, 16),
+);
+
+void main() {
+  late AnalyticsHarness harness;
+  setUp(() {
+    harness = AnalyticsHarness();
+    harness.repository.detailResult = _page();
+  });
+
+  Future<GoRouter> pump(
+    WidgetTester tester,
+    String location, {
+    User? who,
+    bool settle = true,
+    Size surface = AnalyticsHarness.desktop,
+  }) => harness.pumpRouter(
+    tester,
+    location: location,
+    who: who ?? AnalyticsHarness.admin(),
+    settle: settle,
+    surface: surface,
+    extraOverrides: [
+      orderLinkTargetProvider.overrideWith(
+        (ref, id) async => '/sales/orders/$id',
+      ),
+    ],
+    routes: [
+      GoRoute(
+        path: analyticsPath,
+        builder: (_, _) => const Scaffold(body: Text('tablero')),
+      ),
+      GoRoute(
+        path: analyticsDetailPath,
+        builder: (_, state) =>
+            AnalyticsDetailScreen(query: DetailQuery.fromUri(state.uri)),
+      ),
+      GoRoute(
+        path: '/sales/orders/:id',
+        builder: (_, state) =>
+            Scaffold(body: Text('pedido ${state.pathParameters['id']}')),
+      ),
+    ],
+  );
+
+  String text(WidgetTester tester, String k) =>
+      tester.widget<Text>(key(k)).data!;
+
+  group('states', () {
+    testWidgets('loading', (tester) async {
+      final pending = Completer<DetailPage>();
+      harness.repository.detailHandler = (_) => pending.future;
+      await pump(tester, _url(_overdue), settle: false);
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOne);
+      expect(key('analytics_detail_sums'), findsNothing);
+      pending.complete(_page());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('empty', (tester) async {
+      harness.repository.detailResult = _page(count: 0, total: 0, sums: {});
+      await pump(tester, _url(_overdue));
+
+      expect(find.text('No hay documentos para esta alerta.'), findsOne);
+      expect(key('analytics_detail_table'), findsNothing);
+    });
+
+    testWidgets('error, then retry', (tester) async {
+      var fail = true;
+      harness.repository.detailHandler = (_) async {
+        if (fail) throw const AppError.server();
+        return _page();
+      };
+      await pump(tester, _url(_overdue));
+
+      expect(key('list_state_failed'), findsOne);
+      fail = false;
+      await tester.tap(key('list_state_retry_button'));
+      await tester.pumpAndSettle();
+      expect(key('analytics_detail_row_10'), findsOne);
+    });
+  });
+
+  testWidgets('the sums are the whole list\'s, on every page (SC-005)', (
+    tester,
+  ) async {
+    harness.repository.detailHandler = (q) async => _page(
+      first: 10 + q.pageIndex * 20,
+      count: q.pageIndex == 2 ? 1 : 20,
+      total: 41,
+      pageIndex: q.pageIndex,
+    );
+    final router = await pump(tester, _url(_overdue));
+
+    expect(text(tester, 'analytics_detail_sum_total'), '41');
+    expect(text(tester, 'analytics_detail_sum_amount'), r'$5,900.50');
+    expect(find.text('Saldo'), findsWidgets);
+
+    // Paging.
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+
+    expect(currentRouteUri(router).queryParameters['page'], '2');
+    expect(harness.repository.detailCalls.last.pageIndex, 1);
+    expect(key('analytics_detail_row_30'), findsOne);
+    expect(key('analytics_detail_row_10'), findsNothing);
+    expect(text(tester, 'analytics_detail_sum_total'), '41');
+    expect(text(tester, 'analytics_detail_sum_amount'), r'$5,900.50');
+  });
+
+  testWidgets('changing the sort updates the address and rows, not the sums', (
+    tester,
+  ) async {
+    harness.repository.detailHandler = (q) async =>
+        _page(first: q.sort == DetailSort.amountAsc ? 50 : 10);
+    final router = await pump(tester, _url(_overdue));
+    expect(key('analytics_detail_row_10'), findsOne);
+
+    await tester.tap(key('analytics_detail_filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ordenar por'), findsOne);
+    await tester.tap(key('analytics_detail_sort_amountAsc'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('filter_sheet_apply_button'));
+    await tester.pumpAndSettle();
+
+    final uri = currentRouteUri(router);
+    expect(uri.path, analyticsDetailPath);
+    expect(uri.queryParameters['sort'], 'amount');
+    expect(uri.queryParameters['alert'], 'overdue_credit_orders');
+    expect(harness.repository.detailCalls.last.sort, DetailSort.amountAsc);
+    expect(key('analytics_detail_row_50'), findsOne);
+    expect(key('analytics_detail_row_10'), findsNothing);
+    expect(text(tester, 'analytics_detail_sum_total'), '2');
+    expect(text(tester, 'analytics_detail_sum_amount'), r'$5,900.50');
+  });
+
+  testWidgets('without cost: no Costo, Margen, cost sum or empty column '
+      '(SC-002)', (tester) async {
+    harness.repository.detailResult = _page(
+      kind: api.DetailKind.lines,
+      sums: const {'amount': '5900.50', 'quantity': '12.0000'},
+    );
+    final q = _overdue.copyWith(
+      alertKey: 'lines_below_cost',
+      kind: api.DetailKind.lines,
+      flag: api.DetailFlag.belowCost,
+    );
+    await pump(tester, _url(q));
+
+    expect(find.text('Costo'), findsNothing);
+    expect(find.text('Margen'), findsNothing);
+    expect(key('analytics_detail_sum_cost'), findsNothing);
+    expect(key('analytics_detail_sum_margin'), findsNothing);
+    expect(key('analytics_detail_sum_quantity'), findsOne);
+    final table = tester.widget<DataTableView<api.AnalyticsDetailItem>>(
+      key('analytics_detail_table'),
+    );
+    expect(
+      [for (final c in table.columns) c.label],
+      ['Folio', 'Fecha', 'Producto', 'Cantidad', 'Importe'],
+    );
+  });
+
+  testWidgets('with cost: the cost and margin sums and columns', (
+    tester,
+  ) async {
+    harness.repository.detailResult = _page(
+      kind: api.DetailKind.lines,
+      sums: const {'amount': '100.00', 'cost': '60.00', 'margin': '40.00'},
+    );
+    await pump(
+      tester,
+      _url(_overdue.copyWith(kind: api.DetailKind.lines, flag: null)),
+    );
+
+    expect(text(tester, 'analytics_detail_sum_cost'), r'$60.00');
+    expect(text(tester, 'analytics_detail_sum_margin'), r'$40.00');
+    expect(find.text('Costo'), findsWidgets);
+  });
+
+  group('scope line (FR-020)', () {
+    testWidgets('names the period, the branch and the VAT', (tester) async {
+      final q = _overdue.copyWith(
+        flag: null,
+        facilityId: 12,
+        vat: api.VatTreatment.included,
+      );
+      await pump(tester, _url(q));
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        '2026-12-01 – 2026-12-16 · Sucursal 12 · Con IVA',
+      );
+    });
+
+    testWidgets('overdue shows "Al <fecha>", the server\'s as-of date', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page();
+      await pump(tester, _url(_overdue));
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        'Al 2026-12-15 · Todas las sucursales · Sin IVA',
+      );
+    });
+  });
+
+  testWidgets('the title is the alert\'s label, with the branch for a refund '
+      'alert', (tester) async {
+    harness.repository.detailResult = _page(kind: api.DetailKind.refunds);
+    await pump(
+      tester,
+      _url(
+        _overdue.copyWith(
+          alertKey: 'refund_rate',
+          kind: api.DetailKind.refunds,
+          flag: null,
+          facilityId: 3,
+        ),
+      ),
+    );
+
+    expect(
+      text(tester, 'analytics_detail_title'),
+      'Devoluciones en Sucursal 3',
+    );
+  });
+
+  testWidgets('a row tap opens the document\'s screen', (tester) async {
+    final router = await pump(tester, _url(_overdue));
+
+    await tester.tap(key('analytics_detail_row_11'));
+    await tester.pumpAndSettle();
+
+    expect(currentRouteUri(router).path, '/sales/orders/11');
+    expect(find.text('pedido 11'), findsOne);
+  });
+
+  testWidgets('a stock row has no hover target', (tester) async {
+    harness.repository.detailResult = _page(
+      kind: api.DetailKind.stock,
+      sums: const {'quantity': '12.0000'},
+    );
+    await pump(
+      tester,
+      _url(
+        _overdue.copyWith(
+          alertKey: 'stock_outs',
+          kind: api.DetailKind.stock,
+          flag: api.DetailFlag.stockOut,
+        ),
+      ),
+    );
+
+    expect(key('analytics_detail_row_10'), findsOne);
+    final table = tester.widget<DataTableView<api.AnalyticsDetailItem>>(
+      key('analytics_detail_table'),
+    );
+    expect(table.onRowTap, isNull);
+  });
+
+  group('not found', () {
+    for (final (name, query) in [
+      ('an unknown kind', 'kind=bogus&from=2026-12-01&to=2026-12-16'),
+      (
+        'an unknown flag',
+        'kind=orders&flag=bogus&from=2026-12-01&to=2026-12-16',
+      ),
+      ('a kind no alert opens', 'kind=payments&from=2026-12-01&to=2026-12-16'),
+      ('a missing date', 'kind=orders&from=2026-12-01'),
+    ]) {
+      testWidgets(name, (tester) async {
+        await pump(tester, '$analyticsDetailPath?$query');
+
+        expect(key('analytics_detail_not_found'), findsOne);
+        expect(harness.repository.detailCalls, isEmpty);
+        await tester.tap(key('analytics_detail_back_to_dashboard'));
+        await tester.pumpAndSettle();
+        expect(find.text('tablero'), findsOne);
+      });
+    }
+  });
+
+  testWidgets('compact: the table and sums lay out at phone width', (
+    tester,
+  ) async {
+    await pump(tester, _url(_overdue), surface: AnalyticsHarness.phone);
+
+    expect(tester.takeException(), isNull);
+    expect(key('analytics_detail_sum_total'), findsOne);
+    expect(key('analytics_detail_row_10'), findsOne);
+  });
+}

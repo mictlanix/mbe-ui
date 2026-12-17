@@ -2,6 +2,9 @@ import 'package:built_value/built_value.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/access/access_right.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
@@ -121,12 +124,18 @@ abstract class DetailQuery with _$DetailQuery {
       ..sort = sort.wire
       ..skip = pageIndex * kDetailPageSize
       ..limit = kDetailPageSize
+      // One filter per dimension holding all its values, as the alert sent
+      // it: separate single-value filters on one dimension would narrow the
+      // rows instead of matching any of the values.
       ..filters.replace([
-        for (final f in filters)
+        for (final dimension in {for (final f in filters) f.dimension})
           api.AnalyticsFilter(
             (x) => x
-              ..dimension = f.dimension
-              ..values.replace([f.value]),
+              ..dimension = dimension
+              ..values.replace([
+                for (final f in filters)
+                  if (f.dimension == dimension) f.value,
+              ]),
           ),
       ]),
   );
@@ -149,3 +158,24 @@ class DetailPage {
   bool get showsCost => sums.containsKey('cost');
   bool get showsMargin => sums.containsKey('margin');
 }
+
+/// Whether the user may open a drill-down of [kind] (research R13 "Alert
+/// tap"): for a non-administrator the server's detail route also needs READ
+/// on the documents behind the kind. Orders and lines need SalesOrders (7),
+/// refunds CustomerRefunds (22); stock needs nothing beyond the inventory
+/// family that showed the alert. Administrators pass, as with every `can`.
+/// The kinds no alert uses are not built (research R13 "Scope"), so they
+/// are refused.
+bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
+    switch (kind) {
+      api.DetailKind.orders || api.DetailKind.lines => access.can(
+        SystemObject.salesOrders,
+        AccessRight.read,
+      ),
+      api.DetailKind.refunds => access.can(
+        SystemObject.customerRefunds,
+        AccessRight.read,
+      ),
+      api.DetailKind.stock => true,
+      _ => false,
+    };

@@ -13493,6 +13493,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsColStockValue => 'Value';
 
   @override
+  String get analyticsColFolio => 'Folio';
+
+  @override
+  String get analyticsColDate => 'Date';
+
+  @override
+  String get analyticsColCustomer => 'Customer';
+
+  @override
+  String get analyticsColSalesperson => 'Salesperson';
+
+  @override
+  String get analyticsColProduct => 'Product';
+
+  @override
+  String get analyticsColWarehouse => 'Warehouse';
+
+  @override
+  String get analyticsDetailNotFound =>
+      'This detail was not found. The link is incomplete or not valid.';
+
+  @override
+  String get analyticsDetailBackToDashboard => 'Back to the dashboard';
+
+  @override
   String get analyticsExport => 'Export';
 
   @override

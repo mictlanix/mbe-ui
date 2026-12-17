@@ -58,8 +58,10 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_acc
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_screen.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_paths.dart';
@@ -1067,6 +1069,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: advancedSearchPath,
         builder: (context, state) =>
             AdvancedSearchScreen(query: ListQuery.fromUri(state.uri)),
+      ),
+      // 085-analytics-foundation: an alert's drill-down, a top-level page
+      // pushed over Tablero (research R2). Its definition lives in the query;
+      // one that doesn't parse shows the not-found state. Sort and page
+      // replace its own location. Gated with Tablero by the `_routeGate`
+      // prefix `analyticsPath`.
+      GoRoute(
+        path: analyticsDetailPath,
+        builder: (context, state) =>
+            AnalyticsDetailScreen(query: DetailQuery.fromUri(state.uri)),
       ),
     ],
   );

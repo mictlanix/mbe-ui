@@ -13561,6 +13561,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsColStockValue => 'Valor';
 
   @override
+  String get analyticsColFolio => 'Folio';
+
+  @override
+  String get analyticsColDate => 'Fecha';
+
+  @override
+  String get analyticsColCustomer => 'Cliente';
+
+  @override
+  String get analyticsColSalesperson => 'Vendedor';
+
+  @override
+  String get analyticsColProduct => 'Producto';
+
+  @override
+  String get analyticsColWarehouse => 'Almacén';
+
+  @override
+  String get analyticsDetailNotFound =>
+      'No se encontró este detalle. El enlace está incompleto o no es válido.';
+
+  @override
+  String get analyticsDetailBackToDashboard => 'Volver al tablero';
+
+  @override
   String get analyticsExport => 'Exportar';
 
   @override
