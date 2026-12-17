@@ -93,7 +93,7 @@ From a result row ("SAL02 · Saltillo", or "Cliente X"), the user opens the list
 
 **Why this priority**: A figure nobody can check isn't trusted. Every legacy report let users reach the orders behind a total.
 
-**Independent Test**: In "Ventas netas by Cliente, Este mes", open a customer's row. Confirm the documents list shows only that customer's documents for the period, and that its sum equals the row's value.
+**Independent Test**: In "Ventas brutas by Cliente, Este mes", open a customer's row. Confirm the documents list shows only that customer's sold lines for the period, and that its sum equals the row's value.
 
 **Acceptance Scenarios**:
 
@@ -200,7 +200,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 **Explorar: result**
 
 - **FR-009**: The result MUST offer three views:
-  - "Gráfica y tabla", which draws the chart the server suggests, as Tablero's charts do;
+  - "Gráfica y tabla", which draws a chart chosen by the definition's shape (a line by date, bars by one other dimension), as Tablero's charts look; when no chart fits, this view is unavailable and says why;
   - "Solo tabla";
   - "Mapa de calor", offered only when the definition is a weekday-by-hour grouping.
 - **FR-010**: The table MUST show, per row:
@@ -231,7 +231,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
   - **Ventas (#89):** resumen de ventas por día o mes; ventas por cliente; ventas por vendedor; ventas y devoluciones por vendedor; pedidos de un cliente o vendedor; partidas vendidas.
   - **Ventas por producto (#91):** ventas por producto; por marca, modelo o etiqueta; productos por vendedor (and by label, brand or model); unidades vendidas, devueltas y netas.
   - **Utilidad y más vendidos (#93):** utilidad por cliente, por vendedor and por producto; más vendidos de un cliente; más vendidos de un vendedor.
-- **FR-018**: Each report MUST open Explorar with its definition, or 085's drill-down for a document list. A report that needs a choice (a customer or a salesperson) MUST ask for it in Explorar before running.
+- **FR-018**: Each report MUST open Explorar with its definition, or 085's drill-down for a document list. A report that needs a choice (a customer or a salesperson) MUST ask for it before running: in Explorar for a definition, or in a dialog before a document list. A document list opened this way MUST let the user change its period.
 - **FR-019**: A report MUST be listed only when every measure it uses is in the user's catalog and, for a report that needs a choice, the user has the rights to the picker for that choice. A group with no listed report MUST be hidden.
 - **FR-020**: A search box MUST filter reports by name across all groups.
 
@@ -262,7 +262,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 - **SC-002**: For every report in the index, every figure on screen equals the server's response for the same definition: 100% of cells, totals, "Otros" and changes checked in the live test.
 - **SC-003**: A user without the cost privilege sees no cost or margin figure, column, measure, report or empty slot anywhere in Explorar or Reportes.
 - **SC-004**: An address copied from Explorar reopens the identical definition and result in a new session, on desktop, web and phone.
-- **SC-005**: From any tappable result row, the documents list opens with a sum equal to that row's value.
+- **SC-005**: From any tappable cell of a measure that is a direct sum of documents (gross sales, discounts, units sold, orders, refunds, units refunded, stock on hand and value), the documents list opens with a sum equal to that cell's value. Derived measures (net sales, cost, margin) open the orders or lines behind them without a matching sum.
 - **SC-006**: A user can build "Ventas netas por vendedor, este mes contra el anterior" from an empty Explorar in under one minute.
 - **SC-007**: Every acceptance scenario of stories 1–5 can be completed at phone width without zooming or sideways page scrolling.
 
