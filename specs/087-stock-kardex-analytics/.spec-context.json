@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Stock and kardex analytics (valued stock, restock and history)",
   "branch": "087-stock-kardex-analytics",
-  "currentStep": "tasks",
-  "status": "ready-to-implement",
+  "currentStep": "implement",
+  "status": "implementing",
   "history": [
     {
       "step": "specify",
@@ -46,6 +46,13 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-17T16:24:33.324Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-17T16:31:42.305Z"
     }
   ],
   "telemetryInstanceId": "befc19fe-2af5-4132-ac8b-cbf4c1f068e9"

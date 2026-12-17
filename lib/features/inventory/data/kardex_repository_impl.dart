@@ -1,8 +1,6 @@
-import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
-import 'package:mbe_api_client/mbe_api_client.dart' show DateTimeToDate;
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
@@ -10,44 +8,49 @@ import 'package:mbe_ui/core/network/auth_interceptor.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/kardex_repository.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
 
 final kardexRepositoryProvider = Provider<KardexRepository>(
   (ref) => KardexRepositoryImpl(ref.watch(dioProvider)),
 );
 
-/// `KardexRepository` backed by the generated `KardexApi` (spec 071,
+/// `KardexRepository` backed by the generated `AnalyticsApi` (spec 087
 /// contracts/repository.md). Built with `appSerializers`, so each row's date
-/// is read as wall-clock time (research R13).
+/// is read as wall-clock time (071 research R13).
 class KardexRepositoryImpl implements KardexRepository {
-  KardexRepositoryImpl(Dio dio) : _api = api.KardexApi(dio, appSerializers);
+  KardexRepositoryImpl(Dio dio) : _api = api.AnalyticsApi(dio, appSerializers);
 
-  final api.KardexApi _api;
+  final api.AnalyticsApi _api;
 
   @override
-  Future<Kardex> read({
-    required int productId,
-    required int warehouseId,
-    required DateTime from,
-    required DateTime to,
-  }) async {
+  Future<KardexPage> page(KardexSelection selection) async {
+    final request = selection.toKardexRequest();
     try {
-      final result = (await _api.readKardexApiV1KardexGet(
-        product: productId,
-        warehouse: warehouseId,
-        from: from.toDate(),
-        to: to.toDate(),
+      final result = (await _api.readKardexApiV1AnalyticsKardexGet(
+        product: request.product,
+        warehouse: request.warehouse,
+        start: request.start,
+        end: request.end,
+        skip: request.skip,
+        limit: request.limit,
       )).data;
       if (result == null) throw const AppError.server();
-      return Kardex(
-        productId: result.product,
-        warehouseId: result.warehouse,
-        from: result.from.toDateTime(),
-        to: result.to.toDateTime(),
-        opening: Decimal.parse(result.opening),
-        movements: result.rows?.map(_movement).toList() ?? [],
-        totalIn: Decimal.parse(result.totalIn),
-        totalOut: Decimal.parse(result.totalOut),
-        closing: Decimal.parse(result.closing),
+      return mapKardexPage(result, pageIndex: selection.pageIndex);
+    } on DioException catch (e) {
+      throw _toAppError(e);
+    }
+  }
+
+  @override
+  Future<KardexTotals> totals(KardexSelection selection) async {
+    try {
+      final result = (await _api.readDetailApiV1AnalyticsDetailPost(
+        analyticsDetailRequest: selection.toMovementsRequest(),
+      )).data;
+      if (result == null) throw const AppError.server();
+      return KardexTotals(
+        unitsIn: result.sums['units_in'],
+        unitsOut: result.sums['units_out'],
       );
     } on DioException catch (e) {
       throw _toAppError(e);
@@ -55,24 +58,30 @@ class KardexRepositoryImpl implements KardexRepository {
   }
 }
 
-/// `source_name` is not mapped: it is server text (research R5).
-KardexMovement _movement(api.KardexRow r) => KardexMovement(
-  id: r.lotSerialTrackingId,
-  date: r.date,
-  sourceType: r.source_,
-  reference: r.reference,
-  quantityIn: Decimal.parse(r.quantityIn),
-  quantityOut: Decimal.parse(r.quantityOut),
-  balance: Decimal.parse(r.balance),
-  document: switch (r.document) {
-    null => null,
-    final d => KardexDocumentRef(
-      type: d.type,
-      id: d.id,
-      facilityId: d.facility,
-      serial: d.serial,
-    ),
-  },
+/// `source` is not mapped: it is server text (071 research R5).
+KardexPage mapKardexPage(
+  api.AnalyticsKardexResponse r, {
+  required int pageIndex,
+}) => KardexPage(
+  asOf: r.asOf,
+  warehouseName: r.warehouseName,
+  opening: r.opening,
+  closing: r.closing,
+  total: r.total,
+  pageIndex: pageIndex,
+  unitCost: r.unitCost,
+  rows: [
+    for (final row in r.rows)
+      KardexEntry(
+        date: row.date,
+        movementType: row.movementType,
+        documentId: row.documentId,
+        reference: row.reference,
+        quantity: row.quantity,
+        balance: row.balance,
+        balanceValue: row.value,
+      ),
+  ],
 );
 
 AppError _toAppError(DioException error) {

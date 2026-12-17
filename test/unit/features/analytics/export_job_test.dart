@@ -63,6 +63,13 @@ void main() {
             ..end = api.Date(2026, 12, 16)
             ..top = top,
         );
+    api.AnalyticsKardexRequest kardexRequest() => api.AnalyticsKardexRequest(
+      (b) => b
+        ..product = 7
+        ..warehouse = 3
+        ..start = api.Date(2026, 12, 1)
+        ..end = api.Date(2026, 12, 16),
+    );
     final today = DateTime(2026, 12, 17);
 
     test('a drill-down source is the first page, by value', () {
@@ -106,6 +113,44 @@ void main() {
       expect(body.format, api.ExportFormat.csv);
       expect(body.query, request());
       expect(body.detail, isNull);
+    });
+
+    test('toRequest fills kardex for a kardex export', () {
+      final source = KardexExportSource(kardexRequest(), productCode: 'A-100');
+      final body = source.toRequest(ExportFormat.xlsx);
+      expect(body.format, api.ExportFormat.xlsx);
+      expect(body.kardex, kardexRequest());
+      expect(body.query, isNull);
+      expect(body.detail, isNull);
+    });
+
+    test('a kardex source is equal by request and code', () {
+      expect(
+        KardexExportSource(kardexRequest(), productCode: 'A-100'),
+        KardexExportSource(kardexRequest(), productCode: 'A-100'),
+      );
+      expect(
+        KardexExportSource(kardexRequest(), productCode: 'A-100').hashCode,
+        KardexExportSource(kardexRequest(), productCode: 'A-100').hashCode,
+      );
+      expect(
+        KardexExportSource(kardexRequest(), productCode: 'A-100'),
+        isNot(KardexExportSource(kardexRequest(), productCode: 'B-1')),
+      );
+      expect(
+        KardexExportSource(kardexRequest(), productCode: 'A-100'),
+        isNot(QueryExportSource(request())),
+      );
+    });
+
+    test('a kardex file is named by the code and the range', () {
+      expect(
+        KardexExportSource(
+          kardexRequest(),
+          productCode: 'Tornillo/Ñ 1',
+        ).fileName(title: 'Kardex', format: ExportFormat.pdf, today: today),
+        'kardex-tornillo-n-1-2026-12-01-2026-12-16.pdf',
+      );
     });
 
     test('file names', () {

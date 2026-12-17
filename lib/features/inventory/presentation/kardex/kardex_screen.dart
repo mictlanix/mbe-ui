@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-
-import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,29 +13,21 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
-import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
-import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
-import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
-import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
-import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_name_cells.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_warehouse_options.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
-import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
-    show orderLinkTargetProvider;
 
 const kardexPath = '/inventory/kardex';
 
@@ -46,9 +35,6 @@ const kardexPath = '/inventory/kardex';
 /// product view's "Ver kardex"): pushing the shell branch from there would
 /// put a second shell on the root navigator.
 const kardexPagePath = '$kardexPath/view';
-
-/// Rows per in-memory page (research R8).
-const _pageSize = 100;
 
 /// The Kardex: one product's movements in one warehouse over a date range
 /// (spec 071 US3, contracts/ui-contract.md "Kardex"). Gated by Kardex
@@ -58,7 +44,6 @@ const _pageSize = 100;
 /// picked in the filter sheet; a facts strip above the table always shows
 /// them (research R2). A movement whose document has a screen the user can
 /// read opens it on tap (FR-011).
-// simplified: the whole range is held in memory (at most 366 days); if a product's range grows past a few thousand rows, ask mbe-api to page it.
 class KardexScreen extends ConsumerStatefulWidget {
   const KardexScreen({super.key, required this.selection, this.pushed = false});
 
@@ -74,15 +59,6 @@ class KardexScreen extends ConsumerStatefulWidget {
 }
 
 class _KardexScreenState extends ConsumerState<KardexScreen> {
-  int _pageIndex = 0;
-
-  @override
-  void didUpdateWidget(KardexScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Another product, warehouse or range: back to page 1.
-    if (oldWidget.selection != widget.selection) _pageIndex = 0;
-  }
-
   void _openSheet() {
     final l10n = AppLocalizations.of(context)!;
     showCatalogFilterSheet(
@@ -136,31 +112,11 @@ class _KardexScreenState extends ConsumerState<KardexScreen> {
           key: const Key('kardex_range_reversed'),
           text: l10n.inventoryKardexRangeReversed,
         );
-      case KardexSelectionState.tooLong:
-        body = _RangeMessage(
-          key: const Key('kardex_range_too_long'),
-          text: l10n.inventoryKardexRangeTooLong('$kardexMaxRangeDays'),
-        );
+      case KardexSelectionState.beforeHistory:
       case KardexSelectionState.ready:
-        body = ref
-            .watch(kardexControllerProvider(selection))
-            .when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => ListFailedView(
-                error: toAppError(error),
-                retryLabel: l10n.retryButton,
-                onRetry: () =>
-                    ref.invalidate(kardexControllerProvider(selection)),
-              ),
-              data: (kardex) => kardex == null
-                  ? const SizedBox.shrink()
-                  : _KardexBody(
-                      kardex: kardex,
-                      pageIndex: _pageIndex,
-                      onPageChanged: (index) =>
-                          setState(() => _pageIndex = index),
-                    ),
-            );
+        // TODO(087): rebuilt in T020 on the analytics kardex (071's body read
+        // the removed `GET /kardex`); beforeHistory gets its message there.
+        body = const SizedBox.shrink();
     }
 
     final content = Column(
@@ -291,210 +247,6 @@ class _RangeMessage extends StatelessWidget {
   }
 }
 
-/// The summary strip, then the movements a page at a time, in the server's
-/// order.
-class _KardexBody extends ConsumerWidget {
-  const _KardexBody({
-    required this.kardex,
-    required this.pageIndex,
-    required this.onPageChanged,
-  });
-
-  final Kardex kardex;
-  final int pageIndex;
-  final ValueChanged<int> onPageChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final spacing = theme.spacing;
-    final fmt = ref.watch(formattersProvider);
-    final access = ref.watch(accessControlProvider);
-
-    // Negative figures stay negative (FR-016).
-    String quantity(Object value) => fmt.display.quantity(value.toString());
-
-    final totals = [
-      (Icons.history, l10n.inventoryKardexSummaryOpening, kardex.opening),
-      (Icons.add_circle_outline, l10n.inventoryKardexSummaryIn, kardex.totalIn),
-      (
-        Icons.remove_circle_outline,
-        l10n.inventoryKardexSummaryOut,
-        kardex.totalOut,
-      ),
-      (
-        Icons.inventory_2_outlined,
-        l10n.inventoryKardexSummaryClosing,
-        kardex.closing,
-      ),
-    ];
-
-    final movements = kardex.movements;
-    final lastPage = math.max(0, (movements.length - 1) ~/ _pageSize);
-    final page = math.min(pageIndex, lastPage);
-    final rows = movements.skip(page * _pageSize).take(_pageSize).toList();
-
-    // A sales order's destination is fetched; its cell watches it, so by the
-    // time a row can be tapped it's here.
-    String? route(KardexMovement m) => isKardexSalesOrder(m.document)
-        ? ref.read(orderLinkTargetProvider(m.document!.id)).value
-        : kardexDocumentRoute(m.document, access);
-
-    final linkStyle = TextStyle(
-      color: theme.colorScheme.primary,
-      decoration: TextDecoration.underline,
-      decorationColor: theme.colorScheme.primary,
-    );
-
-    DataTableColumn<KardexMovement> quantityColumn(
-      String label,
-      String Function(KardexMovement m) value,
-    ) => DataTableColumn(
-      label: label,
-      size: ColumnSize.S,
-      numeric: true,
-      cellBuilder: (context, m) => Text(value(m), textAlign: TextAlign.end),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: spacing.fieldGapVertical,
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
-          // The period's totals are what the Kardex is for: Home's tiles
-          // (#342). A phone keeps the strip, so the table below keeps its
-          // room.
-          child: LayoutBreakpoints.isCompact(context)
-              ? FactStripRow(
-                  key: const Key('kardex_summary'),
-                  facts: [
-                    for (final (_, label, value) in totals)
-                      CompactField(label: label, child: Text(quantity(value))),
-                  ],
-                  trailing: const SizedBox.shrink(),
-                )
-              : KpiTileRow(
-                  key: const Key('kardex_summary'),
-                  tiles: [
-                    for (final (icon, label, value) in totals)
-                      KpiTile(icon: icon, value: quantity(value), label: label),
-                  ],
-                ),
-        ),
-        Expanded(
-          child: movements.isEmpty
-              ? ListEmptyView(message: l10n.inventoryKardexEmpty)
-              : DataTableView<KardexMovement>(
-                  key: const Key('kardex_table'),
-                  // The page is complete (paged here, not by the server),
-                  // so the table never draws placeholder rows.
-                  rows: rows,
-                  pagination: CatalogPage<KardexMovement>(
-                    items: rows,
-                    total: movements.length,
-                    pageIndex: page,
-                    pageSize: _pageSize,
-                  ),
-                  onPageChanged: onPageChanged,
-                  onRowTap: (m) {
-                    final target = route(m);
-                    if (target != null) context.push(target);
-                  },
-                  columns: [
-                    DataTableColumn(
-                      label: l10n.inventoryKardexColumnDate,
-                      size: ColumnSize.M,
-                      cellBuilder: (context, m) =>
-                          Text(fmt.display.dateTime(m.date)),
-                    ),
-                    DataTableColumn(
-                      label: l10n.inventoryKardexColumnSource,
-                      size: ColumnSize.M,
-                      cellBuilder: (context, m) =>
-                          Text(kardexSourceLabel(l10n, m.sourceType)),
-                    ),
-                    DataTableColumn(
-                      label: l10n.inventoryKardexColumnDocument,
-                      size: ColumnSize.S,
-                      cellBuilder: (context, m) =>
-                          isKardexSalesOrder(m.document)
-                          ? _SalesOrderDocumentCell(
-                              movement: m,
-                              linkStyle: linkStyle,
-                            )
-                          : route(m) == null
-                          ? Text(_documentLabel(m))
-                          : Text(
-                              _documentLabel(m),
-                              key: Key('kardex_doc_${m.id}'),
-                              style: linkStyle,
-                            ),
-                    ),
-                    // One of Entrada and Salida is filled per row; a zero
-                    // one is left blank (wireframes).
-                    quantityColumn(
-                      l10n.inventoryKardexColumnIn,
-                      (m) =>
-                          m.quantityIn.sign == 0 ? '' : quantity(m.quantityIn),
-                    ),
-                    quantityColumn(
-                      l10n.inventoryKardexColumnOut,
-                      (m) => m.quantityOut.sign == 0
-                          ? ''
-                          : quantity(m.quantityOut),
-                    ),
-                    quantityColumn(
-                      l10n.inventoryKardexColumnBalance,
-                      (m) => quantity(m.balance),
-                    ),
-                  ],
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A sales order's folio: a link once `orderLinkTargetProvider` finds where
-/// the user can open it (the register for a register sale, else Pedidos),
-/// plain text otherwise (#344).
-class _SalesOrderDocumentCell extends ConsumerWidget {
-  const _SalesOrderDocumentCell({
-    required this.movement,
-    required this.linkStyle,
-  });
-
-  final KardexMovement movement;
-  final TextStyle linkStyle;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final target = ref
-        .watch(orderLinkTargetProvider(movement.document!.id))
-        .value;
-    return target == null
-        ? Text(_documentLabel(movement))
-        : Text(
-            _documentLabel(movement),
-            key: Key('kardex_doc_${movement.id}'),
-            style: linkStyle,
-          );
-  }
-}
-
-/// The document's folio, else "#{id}", else "#{reference}" when the row has
-/// one, else "—".
-String _documentLabel(KardexMovement m) {
-  final document = m.document;
-  if (document != null) {
-    final serial = document.serial;
-    return serial != null ? '$serial' : '#${document.id}';
-  }
-  return m.reference != 0 ? '#${m.reference}' : emptyValuePlaceholder;
-}
-
 /// The sheet's facets (spec 071 ui-contract): Producto with Products read,
 /// Almacén with Warehouses (4) read, and Rango. Each change writes the URL.
 class _KardexFiltersPanel extends ConsumerWidget {
@@ -601,7 +353,9 @@ class _KardexFiltersPanel extends ConsumerWidget {
               from: s.from,
               to: s.to,
               isToday: false,
-              firstDate: DateTime(2000),
+              firstDate: DateTime(
+                2000,
+              ), // TODO(087): kStockHistoryStart in T019
               onChanged: (range) => goTo(
                 s.copyWith(
                   from: DateUtils.dateOnly(range.start),

@@ -24,10 +24,6 @@ import 'package:mbe_ui/features/analytics/presentation/dashboard/family_section.
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
-/// The first day of the server's stock history: inventory sends nothing for
-/// a period before it (research R3).
-final kStockHistoryStart = DateTime(2025, 2, 7);
-
 /// Tablero (spec 085 US1, contracts/ui-contract.md "Screen: Tablero"): the
 /// alerts, then one section per tile family the user holds, each loading on
 /// its own (research R4). Gated at the route by any tile family's read

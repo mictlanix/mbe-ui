@@ -22,13 +22,6 @@ abstract class StockRow with _$StockRow {
   }) = _StockRow;
 }
 
-/// A page of the Existencias list.
-@freezed
-abstract class StockPage with _$StockPage {
-  const factory StockPage({required List<StockRow> items, required int total}) =
-      _StockPage;
-}
-
 /// Stock held in an in-transit location (a transfer on its way).
 @freezed
 abstract class InTransitStock with _$InTransitStock {

@@ -115,7 +115,8 @@ Read each file's API before copying:
 
 **Purpose**: a known-good baseline and the data to check against.
 
-- [ ] T001 Establish the baseline.
+- [X] T001 Establish the baseline.
+  - **Result** (2026-12-17): `flutter analyze` shows 1 info, the known unnecessary import in `test/widget/features/inventory/stock_kardex_large_text_test.dart` (predates this feature). The listed suites pass: 1,715 tests, no failures.
   - Run `flutter analyze` and these tests:
     - `test/unit/features/inventory/`, `test/widget/features/inventory/`;
     - `test/unit/features/analytics/`, `test/widget/features/analytics/`;
@@ -123,7 +124,8 @@ Read each file's API before copying:
     - `test/unit/core/formatting_guard_test.dart`, `test/unit/core/l10n_parity_test.dart`.
   - Record any failure that predates this feature, so it isn't blamed on the new code.
   - Write the result (date, counts) as a **Result** line under this task.
-- [ ] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password.
+- [X] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password.
+  - **Result** (2026-12-17, admin `MBE_POS_*`, warehouse 7): stock total 6,963, `sums.value` 6159998.60, quantity 159110.4251, suggested 1044.1604; flag totals stock_out 57, below_reorder 79, dead 4468, slow 383, uncosted 283. The KPI query matches: stock_value 6159998.60, on_hand 159110.4251, suggested_quantity 1044.1604, coverage 0.9589. Turnover with `facility` 8 is 2.1332; the unfiltered five-measure query (incl. turnover) works. Kardex, product 18829 over 365 days: opening 2535, closing 2464, total 439, page 2 continues page 1 (443 − 150 = 293). Movements detail: units_in 124929, units_out 125000, total 439 (equals the kardex total); 2535 + 124929 − 125000 = 2464. All equalities hold.
   - Record as a **Result** line, for warehouse 7 today:
     - the stock list's `total` and `sums.value`;
     - each flag's `total`;
@@ -138,7 +140,7 @@ Read each file's API before copying:
 
 **Purpose**: strings, domain types, the repositories, the error texts and the kardex export source the stories use.
 
-- [ ] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `inventoryStock*`, `inventoryKardex*` and `analyticsMeasure*` keys where the text matches. Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green.
+- [X] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `inventoryStock*`, `inventoryKardex*` and `analyticsMeasure*` keys where the text matches. Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green.
   - **Existencias:**
     - columns Valor, Cobertura and Sugerido;
     - "Todos los almacenes", Al día, Hoy, Producto, Ordenar por and its three keys;

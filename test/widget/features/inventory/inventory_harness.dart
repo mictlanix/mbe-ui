@@ -41,7 +41,6 @@ import 'package:mbe_ui/features/inventory/domain/entities/inventory_document_sta
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_issue.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_receipt.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/inventory_transfer.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/inventory_count_repository.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/inventory_issue_repository.dart';
@@ -101,22 +100,6 @@ typedef ReceiptListRequest = ({
   InventoryDocumentStatus? status,
   int? warehouseId,
   int skip,
-});
-
-/// One transfers `list` call's filter, as the list screen sent it.
-typedef StockListRequest = ({
-  int warehouseId,
-  String q,
-  bool includeZero,
-  int skip,
-  int limit,
-});
-
-typedef KardexRequest = ({
-  int productId,
-  int warehouseId,
-  DateTime from,
-  DateTime to,
 });
 
 typedef TransferListRequest = ({
@@ -193,12 +176,6 @@ class InventoryHarness {
 
   /// Every counts `list` call, oldest first.
   final countRequests = <ReceiptListRequest>[];
-
-  /// Every stock `list` call, oldest first.
-  final stockRequests = <StockListRequest>[];
-
-  /// Every kardex `read` call, oldest first.
-  final kardexRequests = <KardexRequest>[];
 
   /// The last [pump]'s providers, for reading the formatters in a test.
   late ProviderContainer container;
@@ -372,35 +349,6 @@ class InventoryHarness {
     facilityId: facilityId,
   );
 
-  /// Serves [rows] from the stock `list`, recording each request.
-  void serveStock(List<StockRow> rows, {int? total}) => stubStockList(
-    (_) async => StockPage(items: rows, total: total ?? rows.length),
-  );
-
-  void stubStockList(
-    Future<StockPage> Function(StockListRequest request) answer,
-  ) {
-    when(
-      () => stock.list(
-        warehouseId: any(named: 'warehouseId'),
-        q: any(named: 'q'),
-        includeZero: any(named: 'includeZero'),
-        skip: any(named: 'skip'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer((i) {
-      final request = (
-        warehouseId: i.namedArguments[#warehouseId] as int,
-        q: (i.namedArguments[#q] as String?) ?? '',
-        includeZero: i.namedArguments[#includeZero] as bool,
-        skip: i.namedArguments[#skip] as int,
-        limit: i.namedArguments[#limit] as int,
-      );
-      stockRequests.add(request);
-      return answer(request);
-    });
-  }
-
   /// Pumps the app at [location] (Existencias by default), as a stock user
   /// unless [who] is given.
   Future<GoRouter> pumpStock(
@@ -447,29 +395,6 @@ class InventoryHarness {
       location: '$stockPath/products/${productStock.productId}',
       surface: surface,
     );
-  }
-
-  /// Answers [result] from every kardex `read`, recording each request.
-  void serveKardex(Kardex result) => stubKardex((_) async => result);
-
-  void stubKardex(Future<Kardex> Function(KardexRequest request) answer) {
-    when(
-      () => kardex.read(
-        productId: any(named: 'productId'),
-        warehouseId: any(named: 'warehouseId'),
-        from: any(named: 'from'),
-        to: any(named: 'to'),
-      ),
-    ).thenAnswer((i) {
-      final request = (
-        productId: i.namedArguments[#productId] as int,
-        warehouseId: i.namedArguments[#warehouseId] as int,
-        from: i.namedArguments[#from] as DateTime,
-        to: i.namedArguments[#to] as DateTime,
-      );
-      kardexRequests.add(request);
-      return answer(request);
-    });
   }
 
   /// Pumps the Kardex at [location], as a kardex user unless [who] is
