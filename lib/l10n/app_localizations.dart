@@ -21786,6 +21786,779 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get crashPanelReload;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get navAnalyticsGroup;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get analyticsDashboardTitle;
+
+  /// Tooltip of the Tablero reload button (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh the figures'**
+  String get analyticsReload;
+
+  /// Tablero message for a branch-scoped user with no facility (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'Your user has no facility assigned, so the dashboard figures can\'t be shown.'**
+  String get analyticsNoFacility;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get analyticsPeriodToday;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get analyticsPeriodThisWeek;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get analyticsPeriodThisMonth;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get analyticsPeriodLastMonth;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get analyticsPeriodThisYear;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get analyticsPeriodCustom;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get analyticsCompareWith;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get analyticsComparePrevious;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Same period last year'**
+  String get analyticsCompareLastYear;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get analyticsBranch;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get analyticsAllBranches;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{period} vs {comparison} · {branch} · As of {asOf}'**
+  String analyticsScopeLine(
+    String period,
+    String comparison,
+    String branch,
+    String asOf,
+  );
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date.'**
+  String get analyticsPeriodEndBeforeStart;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'The period can\'t be longer than five years.'**
+  String get analyticsPeriodTooLong;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get analyticsAlertsTitle;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts for this period.'**
+  String get analyticsNoAlerts;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No analytics data for this period.'**
+  String get analyticsNoData;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stock history starts on {date}.'**
+  String analyticsNoDataStockHistory(String date);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load {section}.'**
+  String analyticsSectionFailed(String section);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get analyticsFamilySales;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get analyticsFamilyPayments;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get analyticsFamilyInventory;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables'**
+  String get analyticsFamilyReceivables;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Payables'**
+  String get analyticsFamilyPayables;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal'**
+  String get analyticsFamilyFiscal;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales'**
+  String get analyticsKpiNetSales;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get analyticsKpiMarginPct;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Cost coverage'**
+  String get analyticsKpiCostCoverage;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get analyticsKpiOrders;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Average ticket'**
+  String get analyticsKpiAverageTicket;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get analyticsKpiRefunds;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get analyticsKpiCollected;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Collected today'**
+  String get analyticsKpiCollectedToday;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get analyticsKpiStockValue;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue receivables'**
+  String get analyticsKpiReceivableOverdue;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Days sales outstanding'**
+  String get analyticsKpiDso;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Uninvoiced sales'**
+  String get analyticsKpiUninvoicedSales;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sales over time'**
+  String get analyticsSeriesSalesOverTime;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by branch'**
+  String get analyticsSeriesSalesByFacility;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by label'**
+  String get analyticsSeriesSalesByLabel;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by brand'**
+  String get analyticsSeriesSalesByBrand;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Top products'**
+  String get analyticsSeriesTopProducts;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Top customers'**
+  String get analyticsSeriesTopCustomers;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mix'**
+  String get analyticsSeriesPaymentMix;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Orders by day and hour'**
+  String get analyticsSeriesHeatmap;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Value by branch'**
+  String get analyticsSeriesStockValueByFacility;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue trend'**
+  String get analyticsSeriesReceivableOverdueTrend;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Top debtors'**
+  String get analyticsSeriesTopDebtors;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Collected vs. overdue'**
+  String get analyticsSeriesCollectedVsDue;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice coverage'**
+  String get analyticsSeriesInvoiceCoverage;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue credit orders'**
+  String get analyticsAlertOverdueCreditOrders;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Lines below cost'**
+  String get analyticsAlertLinesBelowCost;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Lines without cost'**
+  String get analyticsAlertLinesWithoutCost;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds in {branch}'**
+  String analyticsAlertRefundRate(String branch);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get analyticsAlertStockOuts;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Below reorder point'**
+  String get analyticsAlertBelowReorder;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Dead stock'**
+  String get analyticsAlertDeadStock;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stock without cost'**
+  String get analyticsAlertUncostedStock;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Payables overdue'**
+  String get analyticsAlertPayablesOverdue;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{value} pts'**
+  String analyticsChangePoints(String value);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{value} days'**
+  String analyticsDays(String value);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get analyticsOthers;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get analyticsDetailDocuments;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get analyticsDetailAmount;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get analyticsDetailBalance;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get analyticsDetailQuantity;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get analyticsDetailDiscount;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get analyticsDetailCost;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get analyticsDetailMargin;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get analyticsDetailKindOrders;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get analyticsDetailKindLines;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get analyticsDetailKindRefunds;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get analyticsDetailKindStock;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{period} · {branch} · {vat}'**
+  String analyticsDetailScope(String period, String branch, String vat);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date} · {branch} · {vat}'**
+  String analyticsDetailAsOf(String date, String branch, String vat);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Excl. VAT'**
+  String get analyticsVatExcluded;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Incl. VAT'**
+  String get analyticsVatIncluded;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No documents for this alert.'**
+  String get analyticsDetailEmpty;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get analyticsSortBy;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Date (newest)'**
+  String get analyticsSortDateDesc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Date (oldest)'**
+  String get analyticsSortDateAsc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (highest)'**
+  String get analyticsSortAmountDesc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (lowest)'**
+  String get analyticsSortAmountAsc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Document (desc.)'**
+  String get analyticsSortDocumentDesc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Document (asc.)'**
+  String get analyticsSortDocumentAsc;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'On hand'**
+  String get analyticsColStockOnHand;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder point'**
+  String get analyticsColStockReorderPoint;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get analyticsColStockSuggested;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Last movement'**
+  String get analyticsColStockLastMovement;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get analyticsColStockValue;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Folio'**
+  String get analyticsColFolio;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get analyticsColDate;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get analyticsColCustomer;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get analyticsColSalesperson;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get analyticsColProduct;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get analyticsColWarehouse;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'This detail was not found. The link is incomplete or not valid.'**
+  String get analyticsDetailNotFound;
+
+  /// spec 085: analytics drill-down
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the dashboard'**
+  String get analyticsDetailBackToDashboard;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get analyticsExport;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Export “{title}”'**
+  String analyticsExportTitle(String title);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get analyticsExportFormat;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF holds up to {max} rows; this list has {rows}. Use Excel or CSV.'**
+  String analyticsExportPdfLimit(String rows, String max);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing {format} file…'**
+  String analyticsExportPreparing(String format);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this window; we\'ll let you know when it\'s ready.'**
+  String get analyticsExportPreparingHint;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'File ready · {rows} rows'**
+  String analyticsExportReady(String rows);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Available until {date}'**
+  String analyticsExportAvailableUntil(String date);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'The file couldn\'t be generated.'**
+  String get analyticsExportFailed;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Export again'**
+  String get analyticsExportAgain;
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'File ready: “{title}”'**
+  String analyticsExportNoticeReady(String title);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t generate “{title}”'**
+  String analyticsExportNoticeFailed(String title);
+
+  /// spec 085: analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get analyticsExportDownload;
+
+  /// spec 085: analytics export, the SnackBar once the file is saved
+  ///
+  /// In en, this message translates to:
+  /// **'File saved.'**
+  String get analyticsExportSaved;
+
+  /// spec 085: analytics export dialog, the list's row count and the drill-down's scope line
+  ///
+  /// In en, this message translates to:
+  /// **'{count} documents · {scope}'**
+  String analyticsExportSummary(String count, String scope);
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get analyticsExportFormatXlsx;
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get analyticsExportFormatPdf;
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get analyticsExportFormatCsv;
+
+  /// mbe-api error code `analytics.period_invalid`
+  ///
+  /// In en, this message translates to:
+  /// **'The period isn\'t valid: the end date must be after the start date and span at most {maxDays} days.'**
+  String apiErrorAnalyticsPeriodInvalid(String maxDays);
+
+  /// mbe-api error code `analytics.before_history`; history is pre-translated
+  ///
+  /// In en, this message translates to:
+  /// **'There is no {history} history before {earliest}.'**
+  String apiErrorAnalyticsBeforeHistory(String history, String earliest);
+
+  /// mbe-api error code `analytics.pdf_too_large`
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF holds up to {maxRows} rows and this list has {rows}. Export to Excel or CSV.'**
+  String apiErrorAnalyticsPdfTooLarge(String rows, String maxRows);
+
+  /// mbe-api error code `analytics.export_not_ready`
+  ///
+  /// In en, this message translates to:
+  /// **'The file isn\'t ready yet.'**
+  String get apiErrorAnalyticsExportNotReady;
+
+  /// mbe-api error code `analytics.export_expired`
+  ///
+  /// In en, this message translates to:
+  /// **'The file expired on {expiryTime}. Export again.'**
+  String apiErrorAnalyticsExportExpired(String expiryTime);
+
+  /// mbe-api error code `analytics.export_source_invalid`
+  ///
+  /// In en, this message translates to:
+  /// **'The export couldn\'t be prepared.'**
+  String get apiErrorAnalyticsExportSourceInvalid;
+
+  /// Record noun for the API resource name `analytics_export` (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{export} other{exports}}'**
+  String apiResourceAnalyticsExport(int count);
+
+  /// Grammatical gender of the noun for `analytics_export` in Spanish: `feminine` or `masculine` (spec 085)
+  ///
+  /// In en, this message translates to:
+  /// **'feminine'**
+  String get apiResourceGenderAnalyticsExport;
 }
 
 class _AppLocalizationsDelegate

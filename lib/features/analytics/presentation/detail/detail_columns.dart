@@ -1,0 +1,324 @@
+import 'package:data_table_2/data_table_2.dart' show ColumnSize;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/access/access_right.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/entity_ref.dart';
+import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
+    show orderLinkTargetProvider;
+import 'package:mbe_ui/features/sales/presentation/refunds/refunds_list_screen.dart'
+    show refundsPath;
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// The drill-down kinds this spec builds: the ones the dashboard's alerts
+/// open (research R13 "Scope"). Any other kind shows the not-found state.
+const kBuiltDetailKinds = {
+  api.DetailKind.orders,
+  api.DetailKind.lines,
+  api.DetailKind.refunds,
+  api.DetailKind.stock,
+};
+
+/// The table's columns for [kind] (research R13). Folio and Fecha are mono
+/// and lead; money and quantities are right-aligned and never cut. Costo and
+/// Margen appear only when [page]'s sums carry them, and the stock Valor
+/// column only when a shown row's figures have `value`. The first column's
+/// cell is keyed `analytics_detail_row_<id>`.
+List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
+  required AppLocalizations l10n,
+  required AppFormatters fmt,
+  required api.DetailKind kind,
+  api.DetailFlag? flag,
+  required DetailPage page,
+}) {
+  final d = fmt.display;
+
+  DataTableColumn<api.AnalyticsDetailItem> folio() =>
+      DataTableColumn<api.AnalyticsDetailItem>(
+        label: l10n.analyticsColFolio,
+        size: ColumnSize.S,
+        cellBuilder: (context, i) {
+          final text = i.folio ?? emptyValuePlaceholder;
+          return Tooltip(
+            message: text,
+            child: RecordIdText(
+              text,
+              key: Key('analytics_detail_row_${i.id}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        },
+      );
+
+  DataTableColumn<api.AnalyticsDetailItem> date() =>
+      DataTableColumn<api.AnalyticsDetailItem>.timestamp(
+        label: l10n.analyticsColDate,
+        text: (i) => d.date(i.date?.toLocal()),
+      );
+
+  DataTableColumn<api.AnalyticsDetailItem> money(
+    String label,
+    String? Function(api.AnalyticsDetailItem) value,
+  ) => DataTableColumn<api.AnalyticsDetailItem>.fitted(
+    label: label,
+    numeric: true,
+    fitText: (i) => d.currency(value(i)),
+    cellBuilder: (context, i) => Text(d.currency(value(i))),
+  );
+
+  DataTableColumn<api.AnalyticsDetailItem> quantity(
+    String label,
+    String? Function(api.AnalyticsDetailItem) value,
+  ) => DataTableColumn<api.AnalyticsDetailItem>.fitted(
+    label: label,
+    numeric: true,
+    fitText: (i) => d.quantity(value(i)),
+    cellBuilder: (context, i) => Text(d.quantity(value(i))),
+  );
+
+  DataTableColumn<api.AnalyticsDetailItem> facility() =>
+      DataTableColumn<api.AnalyticsDetailItem>(
+        label: l10n.analyticsBranch,
+        size: ColumnSize.S,
+        cellBuilder: (context, i) => _FacilityName(id: i.facility),
+      );
+
+  DataTableColumn<api.AnalyticsDetailItem> customer() =>
+      DataTableColumn<api.AnalyticsDetailItem>.text(
+        label: l10n.analyticsColCustomer,
+        size: ColumnSize.L,
+        text: (i) => i.customerName ?? emptyValuePlaceholder,
+      );
+
+  DataTableColumn<api.AnalyticsDetailItem> product({bool first = false}) =>
+      DataTableColumn<api.AnalyticsDetailItem>(
+        label: l10n.analyticsColProduct,
+        size: ColumnSize.L,
+        cellBuilder: (context, i) {
+          final text = [
+            i.productCode,
+            i.productName,
+          ].whereType<String>().join(' ');
+          final shown = text.isEmpty ? emptyValuePlaceholder : text;
+          return Tooltip(
+            message: shown,
+            child: Text(
+              shown,
+              key: first ? Key('analytics_detail_row_${i.id}') : null,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        },
+      );
+
+  final amountLabel = flag == api.DetailFlag.overdue
+      ? l10n.analyticsDetailBalance
+      : l10n.analyticsDetailAmount;
+
+  switch (kind) {
+    case api.DetailKind.orders:
+      return [
+        folio(),
+        date(),
+        facility(),
+        customer(),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.analyticsColSalesperson,
+          size: ColumnSize.M,
+          cellBuilder: (context, i) => _EmployeeName(id: i.salesperson),
+        ),
+        money(amountLabel, (i) => i.amount),
+      ];
+    case api.DetailKind.lines:
+      return [
+        folio(),
+        date(),
+        product(),
+        quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
+        money(amountLabel, (i) => i.amount),
+        if (page.showsCost) money(l10n.analyticsDetailCost, (i) => i.cost),
+        if (page.showsMargin)
+          money(l10n.analyticsDetailMargin, (i) => i.margin),
+      ];
+    case api.DetailKind.refunds:
+      return [
+        folio(),
+        date(),
+        facility(),
+        customer(),
+        quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
+        money(amountLabel, (i) => i.amount),
+      ];
+    case api.DetailKind.stock:
+      String? figure(api.AnalyticsDetailItem i, String key) =>
+          i.figures?.values[key];
+      final showsValue = page.page.items.any(
+        (i) => i.figures?.values.containsKey('value') ?? false,
+      );
+      return [
+        product(first: true),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.analyticsColWarehouse,
+          size: ColumnSize.M,
+          cellBuilder: (context, i) => _WarehouseName(id: i.warehouse),
+        ),
+        // On hand is a figure; the row's own quantity stands in when the
+        // server sends it there instead.
+        quantity(
+          l10n.analyticsColStockOnHand,
+          (i) => i.figures?.values.containsKey('on_hand') ?? false
+              ? figure(i, 'on_hand')
+              : i.quantity,
+        ),
+        quantity(
+          l10n.analyticsColStockReorderPoint,
+          (i) => figure(i, 'reorder_point'),
+        ),
+        quantity(
+          l10n.analyticsColStockSuggested,
+          (i) => figure(i, 'suggested'),
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.timestamp(
+          label: l10n.analyticsColStockLastMovement,
+          text: (i) =>
+              d.date(DateTime.tryParse(figure(i, 'last_movement') ?? '')),
+        ),
+        if (showsValue)
+          money(l10n.analyticsColStockValue, (i) => figure(i, 'value')),
+      ];
+    default:
+      return const [];
+  }
+}
+
+/// Whether [kind]'s rows open a document for this user (FR-021): orders and
+/// lines with SalesOrders (7) read, refunds with CustomerRefunds (22) read;
+/// stock rows have no document. Without it the table gets no `onRowTap`,
+/// so no row shows a hover target.
+bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
+    switch (kind) {
+      api.DetailKind.orders || api.DetailKind.lines => access.can(
+        SystemObject.salesOrders,
+        AccessRight.read,
+      ),
+      api.DetailKind.refunds => access.can(
+        SystemObject.customerRefunds,
+        AccessRight.read,
+      ),
+      _ => false,
+    };
+
+/// Where a drill-down row opens, or null (research R13 "Row tap"):
+/// - orders and lines: [orderLinkTargetProvider] of the order, which picks
+///   Pedidos or the register and is null without the right to either;
+/// - refunds: `/sales/refunds/<id>` with CustomerRefunds (22) read;
+/// - stock, and any other kind: none.
+final detailRowTargetProvider =
+    FutureProvider.family<String?, api.AnalyticsDetailItem>((ref, item) async {
+      switch (item.kind) {
+        case api.DetailKind.orders || api.DetailKind.lines:
+          // A line's `id` is the line; its order is `document_id`.
+          final orderId =
+              item.documentId ??
+              (item.kind == api.DetailKind.orders ? item.id : null);
+          if (orderId == null) return null;
+          return ref.watch(orderLinkTargetProvider(orderId).future);
+        case api.DetailKind.refunds:
+          return ref
+                  .watch(accessControlProvider)
+                  .can(SystemObject.customerRefunds, AccessRight.read)
+              ? '$refundsPath/${item.id}'
+              : null;
+        default:
+          return null;
+      }
+    });
+
+/// A facility's name with Facilities (29) read, otherwise (or while it
+/// loads, or when it can't be read) "Sucursal #id" through `entityRef`.
+class _FacilityName extends ConsumerWidget {
+  const _FacilityName({required this.id});
+
+  final int? id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = this.id;
+    final l10n = AppLocalizations.of(context)!;
+    if (id == null) return const _Cell(emptyValuePlaceholder);
+    final canRead = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.facilities, AccessRight.read);
+    final name = canRead
+        ? ref.watch(facilityDisplayNameProvider(id)).value
+        : null;
+    return _Cell(name ?? entityRef(l10n, EntityKind.facility, id));
+  }
+}
+
+/// A warehouse's name with Warehouses (4) read, otherwise "Almacén #id".
+class _WarehouseName extends ConsumerWidget {
+  const _WarehouseName({required this.id});
+
+  final int? id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = this.id;
+    final l10n = AppLocalizations.of(context)!;
+    if (id == null) return const _Cell(emptyValuePlaceholder);
+    final canRead = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.warehouses, AccessRight.read);
+    final name = canRead
+        ? ref.watch(warehouseDisplayNameProvider(id)).value
+        : null;
+    return _Cell(name ?? entityRef(l10n, EntityKind.warehouse, id));
+  }
+}
+
+/// A salesperson's name with Employees (6) read, otherwise "Empleado #id".
+class _EmployeeName extends ConsumerWidget {
+  const _EmployeeName({required this.id});
+
+  final int? id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = this.id;
+    final l10n = AppLocalizations.of(context)!;
+    if (id == null) return const _Cell(emptyValuePlaceholder);
+    final canRead = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.employees, AccessRight.read);
+    final name = canRead
+        ? ref.watch(employeeDisplayNameProvider(id)).value
+        : null;
+    return _Cell(name ?? entityRef(l10n, EntityKind.employee, id));
+  }
+}
+
+/// A one-line text cell with the full value on hover.
+class _Cell extends StatelessWidget {
+  const _Cell(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: text,
+    child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
+}

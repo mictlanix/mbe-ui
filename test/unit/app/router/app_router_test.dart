@@ -13,6 +13,8 @@ import 'package:mbe_ui/app/router/shell_safe_router.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
@@ -125,6 +127,7 @@ import '../../features/inventory/kardex_fixtures.dart';
 import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
+import '../../features/analytics/fake_analytics_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
 import '../../features/accounts/payables_fixtures.dart';
 
@@ -3124,7 +3127,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 46);
+      expect(shell.navigationShell.route.branches.length, 47);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3248,7 +3251,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 46);
+      expect(shell.navigationShell.route.branches.length, 47);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3419,6 +3422,68 @@ void main() {
         handle.router.state.uri.toString(),
         '/purchases/payables?sort=oldest&overdue=1',
       );
+    });
+  });
+
+  group('085-analytics-foundation — /analytics gates on any tile family '
+      'read', () {
+    List<Override> overrides() => [
+      analyticsRepositoryProvider.overrideWithValue(FakeAnalyticsRepository()),
+      analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+    ];
+
+    testWidgets('a ReceivedPayments (33) reader reaches Tablero, on shell '
+        'branch NavBranch.analyticsDashboard (46)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        const User(
+          userId: 'payments-analyst',
+          email: 'payments-analyst@example.com',
+          administrator: false,
+          status: EntityStatus.active,
+          sessionVersion: 1,
+          settings: UserSettings(facilityId: 51),
+          privileges: [
+            Privilege(systemObject: SystemObject.receivedPayments, rawValue: 2),
+          ],
+        ),
+        '/analytics',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/analytics');
+      expect(find.byKey(const Key('analytics_section_payments')), findsOne);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.analyticsDashboard, 46);
+      expect(shell.navigationShell.currentIndex, NavBranch.analyticsDashboard);
+    });
+
+    testWidgets('a user with no access is redirected home', (tester) async {
+      final handle = await pumpAt(tester, _noAccessUser, '/analytics');
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user without a tile family is redirected home: cost '
+        '(37) alone opens none', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        const User(
+          userId: 'cost-reader',
+          email: 'cost-reader@example.com',
+          administrator: false,
+          status: EntityStatus.active,
+          sessionVersion: 1,
+          privileges: [
+            Privilege(
+              systemObject: SystemObject.grossProfitsByCustomer,
+              rawValue: 2,
+            ),
+          ],
+        ),
+        '/analytics',
+      );
+      expect(handle.router.state.uri.path, '/');
     });
   });
 

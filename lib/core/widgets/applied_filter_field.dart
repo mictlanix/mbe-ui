@@ -11,8 +11,8 @@ class AppliedFilterField extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
-    required this.removeTooltip,
-    required this.onRemove,
+    this.removeTooltip,
+    this.onRemove,
   });
 
   /// The hidden picker's label, e.g. "Proveedor".
@@ -22,19 +22,24 @@ class AppliedFilterField extends StatelessWidget {
   /// (`entityRef`) when the name can't be read.
   final String value;
 
-  final String removeTooltip;
-  final VoidCallback onRemove;
+  final String? removeTooltip;
+
+  /// Null shows the value with no ✕: a filter the user can't remove, such
+  /// as a scoped user's own branch (spec 085).
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: label,
-        suffixIcon: IconButton(
-          icon: const Icon(Icons.close),
-          tooltip: removeTooltip,
-          onPressed: onRemove,
-        ),
+        suffixIcon: onRemove == null
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: removeTooltip,
+                onPressed: onRemove,
+              ),
       ),
       child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
     );

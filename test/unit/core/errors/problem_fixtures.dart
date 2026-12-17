@@ -5,6 +5,22 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 /// switch without an entry here, or with params that no longer satisfy its
 /// case, fails there.
 final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
+  api.ErrorCode.analyticsPeriodBeforeHistory: {
+    'history': 'stock',
+    'requested': '2025-01-01',
+    'earliest': '2025-02-07',
+  },
+  api.ErrorCode.analyticsPeriodExportExpired: {
+    'expiry_time': '2026-12-15T10:42:00',
+  },
+  api.ErrorCode.analyticsPeriodExportNotReady: {'status': 'running'},
+  api.ErrorCode.analyticsPeriodExportSourceInvalid: {},
+  api.ErrorCode.analyticsPeriodPdfTooLarge: {'rows': 3482, 'max_rows': 2000},
+  api.ErrorCode.analyticsPeriodPeriodInvalid: {
+    'start': '2026-12-16',
+    'end': '2026-12-01',
+    'max_days': 1826,
+  },
   api.ErrorCode.authPeriodAdministratorRequired: {},
   api.ErrorCode.authPeriodForbidden: {},
   api.ErrorCode.authPeriodIncorrectCurrentPassword: {},

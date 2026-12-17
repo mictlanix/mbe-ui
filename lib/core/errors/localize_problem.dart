@@ -12,6 +12,13 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// `test/unit/core/errors/catalog_coverage_test.dart` checks that every member
 /// renders in both languages.
 const Set<api.ErrorCode> localizedErrorCodes = {
+  // Spec 085: the analytics codes the Tablero, drill-down and export reach.
+  api.ErrorCode.analyticsPeriodBeforeHistory,
+  api.ErrorCode.analyticsPeriodExportExpired,
+  api.ErrorCode.analyticsPeriodExportNotReady,
+  api.ErrorCode.analyticsPeriodExportSourceInvalid,
+  api.ErrorCode.analyticsPeriodPdfTooLarge,
+  api.ErrorCode.analyticsPeriodPeriodInvalid,
   api.ErrorCode.authPeriodAdministratorRequired,
   api.ErrorCode.authPeriodForbidden,
   api.ErrorCode.authPeriodIncorrectCurrentPassword,
@@ -301,6 +308,28 @@ String? localizeProblem(
   final code = problem.code;
   if (code == null) return null;
   return switch (code) {
+    api.ErrorCode.analyticsPeriodPeriodInvalid => _ap1(
+      _count(problem, 'max_days', fmt),
+      l10n.apiErrorAnalyticsPeriodInvalid,
+    ),
+    api.ErrorCode.analyticsPeriodBeforeHistory => _ap2(
+      _analyticsHistory(problem.stringParam('history'), l10n),
+      _date(problem, 'earliest', fmt),
+      l10n.apiErrorAnalyticsBeforeHistory,
+    ),
+    api.ErrorCode.analyticsPeriodPdfTooLarge => _ap2(
+      _count(problem, 'rows', fmt),
+      _count(problem, 'max_rows', fmt),
+      l10n.apiErrorAnalyticsPdfTooLarge,
+    ),
+    api.ErrorCode.analyticsPeriodExportNotReady =>
+      l10n.apiErrorAnalyticsExportNotReady,
+    api.ErrorCode.analyticsPeriodExportExpired => _ap1(
+      _dateTime(problem, 'expiry_time', fmt),
+      l10n.apiErrorAnalyticsExportExpired,
+    ),
+    api.ErrorCode.analyticsPeriodExportSourceInvalid =>
+      l10n.apiErrorAnalyticsExportSourceInvalid,
     api.ErrorCode.authPeriodAdministratorRequired =>
       l10n.apiErrorAuthAdministratorRequired,
     api.ErrorCode.authPeriodForbidden => l10n.apiErrorAuthForbidden,
@@ -1049,6 +1078,7 @@ String resourceNoun(
   AppLocalizations l10n, {
   int count = 1,
 }) => switch (resource) {
+  'analytics_export' => l10n.apiResourceAnalyticsExport(count),
   'cash_drawer' => l10n.apiResourceCashDrawer(count),
   'cash_session' => l10n.apiResourceCashSession(count),
   'commission' => l10n.apiResourceCommission(count),
@@ -1121,6 +1151,7 @@ String resourceGender(
   String? resource,
   AppLocalizations l10n,
 ) => switch (resource) {
+  'analytics_export' => l10n.apiResourceGenderAnalyticsExport,
   'cash_drawer' => l10n.apiResourceGenderCashDrawer,
   'cash_session' => l10n.apiResourceGenderCashSession,
   'commission' => l10n.apiResourceGenderCommission,
@@ -1290,6 +1321,19 @@ List<int>? _intList(List<Object?>? list) =>
     : list.cast<int>();
 
 String? _ap1<A>(A? a, String Function(A) f) => a == null ? null : f(a);
+
+/// `analytics.before_history`'s `history` (spec 085): which history the
+/// period reaches before, named as the dashboard's section names it, in
+/// lower case for the middle of a sentence. An unknown value → `null`.
+String? _analyticsHistory(String? history, AppLocalizations l10n) {
+  final label = switch (history) {
+    'stock' => l10n.analyticsFamilyInventory,
+    'receivables' => l10n.analyticsFamilyReceivables,
+    _ => null,
+  };
+  if (label == null || label.isEmpty) return null;
+  return label[0].toLowerCase() + label.substring(1);
+}
 
 String? _ap2<A, B>(A? a, B? b, String Function(A, B) f) =>
     a == null || b == null ? null : f(a, b);

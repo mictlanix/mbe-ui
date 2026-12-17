@@ -111,6 +111,38 @@ void main() {
     });
   });
 
+  group('display.percentPoints (spec 085 research R10)', () {
+    test('a negative difference is the unsigned magnitude, no % sign', () {
+      expect(
+        display(locale: const Locale('en')).percentPoints('-0.0110'),
+        '1.10',
+      );
+    });
+
+    test('follows the locale: es-MX uses a point, es a comma', () {
+      expect(display().percentPoints('-0.0110'), '1.10');
+      expect(
+        display(locale: const Locale('es')).percentPoints('-0.0110'),
+        '1,10',
+      );
+    });
+
+    test('a configured decimal count is honored', () {
+      final custom = display(
+        settings: const FormattingSettings(percentDecimalDigits: 0),
+      );
+      expect(custom.percentPoints('0.0420'), '4');
+    });
+
+    test('null renders the empty placeholder', () {
+      expect(display().percentPoints(null), emptyValuePlaceholder);
+    });
+
+    test('unparseable input renders the empty placeholder', () {
+      expect(display().percentPoints('nope'), emptyValuePlaceholder);
+    });
+  });
+
   group('display.date (spec 028 FR-011 — ISO default)', () {
     final probe = DateTime(2026, 8, 17, 14, 30);
 

@@ -53,13 +53,41 @@ void main() {
     });
   }
 
-  test('web hands the bytes to the picker and counts as saved even without '
-      'a path', () async {
-    final t = build(web: true, answer: null);
+  test('web downloads through the browser with the bytes, name and MIME, '
+      'never asks the picker, and counts as saved', () async {
+    final downloads = <({Uint8List bytes, String filename, String mime})>[];
+    var asked = 0;
+    final saver = FileSaverImpl(
+      isWeb: true,
+      saveDialog: ({required fileName, bytes}) async {
+        asked++;
+        return null;
+      },
+      writeFile: (_, _) async => fail('web must not write a file'),
+      webDownload:
+          ({required bytes, required filename, required mimeType}) async =>
+              downloads.add((bytes: bytes, filename: filename, mime: mimeType)),
+    );
 
-    expect(await t.saver.save(bytes: bytes, filename: 'a.xml'), isTrue);
-    expect(t.asked.single.bytes, bytes);
-    expect(t.written, isEmpty);
+    expect(await saver.save(bytes: bytes, filename: 'ventas.xlsx'), isTrue);
+    expect(asked, 0);
+    expect(downloads.single.bytes, bytes);
+    expect(downloads.single.filename, 'ventas.xlsx');
+    expect(
+      downloads.single.mime,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+  });
+
+  test('mimeTypeFor maps each export extension, case-insensitively', () {
+    expect(
+      mimeTypeFor('a.XLSX'),
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    expect(mimeTypeFor('a.csv'), 'text/csv');
+    expect(mimeTypeFor('a.pdf'), 'application/pdf');
+    expect(mimeTypeFor('factura.A-1.xml'), 'application/xml');
+    expect(mimeTypeFor('noext'), 'application/octet-stream');
   });
 
   for (final platform in [

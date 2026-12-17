@@ -1,0 +1,334 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mocktail/mocktail.dart';
+
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/domain/currency.dart';
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dart';
+import 'package:mbe_ui/features/sales/data/sales_order_repository_impl.dart';
+import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
+import 'package:mbe_ui/features/sales/domain/entities/sale_origin.dart';
+import 'package:mbe_ui/features/sales/domain/repositories/sales_order_repository.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
+
+import '../../../unit/features/accounts/accounts_test_access.dart';
+import 'analytics_harness.dart';
+
+class _MockSalesOrderRepository extends Mock implements SalesOrderRepository {}
+
+api.AnalyticsDetailItem _item(
+  api.DetailKind kind, {
+  int id = 10,
+  int? documentId,
+  int? warehouse,
+  String? cost,
+  String? margin,
+  Map<String, String?>? figures,
+}) => api.AnalyticsDetailItem((b) {
+  b
+    ..kind = kind
+    ..id = id
+    ..documentId = documentId
+    ..warehouse = warehouse
+    ..folio = 'A-$id'
+    ..date = DateTime(2026, 12, 2)
+    ..productCode = 'P-9'
+    ..productName = 'Cemento'
+    ..quantity = '2.0000'
+    ..amount = '100.00'
+    ..cost = cost
+    ..margin = margin;
+  if (figures != null) b.figures.values.replace(figures);
+});
+
+DetailPage _page(
+  List<api.AnalyticsDetailItem> items, {
+  Map<String, String> sums = const {'amount': '100.00'},
+}) => DetailPage(
+  asOf: DateTime.utc(2026, 12, 16),
+  page: CatalogPage(
+    items: items,
+    total: items.length,
+    pageIndex: 0,
+    pageSize: kDetailPageSize,
+  ),
+  sums: sums,
+);
+
+Sale _sale(SaleOrigin origin) => Sale(
+  id: 55,
+  facility: 3,
+  pointSale: 3,
+  salesperson: 100,
+  customer: 7,
+  paymentTerms: PaymentTerms.immediate,
+  currency: Currency.mxn,
+  exchangeRate: '1',
+  promiseDate: DateTime(2026, 12, 2),
+  status: SaleStatus.completed,
+  subtotal: '100',
+  taxTotal: '16',
+  total: '116',
+  balance: '116',
+  date: DateTime(2026, 12, 2),
+  dueDate: DateTime(2026, 12, 2),
+  priority: Priority.normal,
+  origin: origin,
+);
+
+void main() {
+  late AnalyticsHarness harness;
+  setUp(() => harness = AnalyticsHarness());
+
+  /// Pumps the table of [page] for [kind] and returns its column labels.
+  Future<List<String>> pumpTable(
+    WidgetTester tester,
+    api.DetailKind kind,
+    DetailPage page, {
+    api.DetailFlag? flag,
+  }) async {
+    late List<String> labels;
+    await harness.pumpChild(
+      tester,
+      Consumer(
+        builder: (context, ref, _) {
+          final columns = detailColumns(
+            l10n: AppLocalizations.of(context)!,
+            fmt: ref.watch(formattersProvider),
+            kind: kind,
+            flag: flag,
+            page: page,
+          );
+          labels = [for (final c in columns) c.label];
+          return DataTableView<api.AnalyticsDetailItem>(
+            shrinkWrap: true,
+            rows: page.page.items,
+            columns: columns,
+          );
+        },
+      ),
+    );
+    return labels;
+  }
+
+  group('columns per kind (research R13)', () {
+    testWidgets('orders: Folio and Fecha lead; Saldo with overdue', (
+      tester,
+    ) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.orders,
+        _page([_item(api.DetailKind.orders)]),
+        flag: api.DetailFlag.overdue,
+      );
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Sucursal',
+        'Cliente',
+        'Vendedor',
+        'Saldo',
+      ]);
+      expect(find.byKey(const Key('analytics_detail_row_10')), findsOneWidget);
+    });
+
+    testWidgets('lines with cost: Costo and Margen', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.lines,
+        _page(
+          [_item(api.DetailKind.lines, cost: '60.00', margin: '40.00')],
+          sums: const {'amount': '100.00', 'cost': '60.00', 'margin': '40.00'},
+        ),
+      );
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Producto',
+        'Cantidad',
+        'Importe',
+        'Costo',
+        'Margen',
+      ]);
+      expect(find.text('P-9 Cemento'), findsOneWidget);
+    });
+
+    testWidgets('refunds', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.refunds,
+        _page([_item(api.DetailKind.refunds)]),
+      );
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Sucursal',
+        'Cliente',
+        'Cantidad',
+        'Importe',
+      ]);
+    });
+
+    testWidgets('stock: Producto leads; a missing figure is a dash; no Valor '
+        'without the value figure', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.stock,
+        _page([
+          _item(
+            api.DetailKind.stock,
+            id: 7,
+            warehouse: 2,
+            figures: {'on_hand': '3.0000', 'reorder_point': '20.0000'},
+          ),
+        ]),
+      );
+      expect(labels, [
+        'Producto',
+        'Almacén',
+        'Existencia',
+        'Punto de reorden',
+        'Sugerido',
+        'Último movimiento',
+      ]);
+      expect(find.byKey(const Key('analytics_detail_row_7')), findsOneWidget);
+      expect(find.text('Almacén #2'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('20'), findsOneWidget);
+      // Sugerido and Último movimiento are missing.
+      expect(find.text(emptyValuePlaceholder), findsNWidgets(2));
+    });
+
+    testWidgets('stock: Valor when a row has the value figure', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.stock,
+        _page([
+          _item(api.DetailKind.stock, figures: {'value': '1500.00'}),
+        ]),
+      );
+      expect(labels.last, 'Valor');
+    });
+  });
+
+  group('cost columns (FR-014)', () {
+    testWidgets('absent when the sums lack cost', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.lines,
+        _page([_item(api.DetailKind.lines)]),
+      );
+      expect(labels, isNot(contains('Costo')));
+      expect(labels, isNot(contains('Margen')));
+      expect(find.text(emptyValuePlaceholder), findsNothing);
+    });
+
+    testWidgets('a null cost shows a dash only where the column exists', (
+      tester,
+    ) async {
+      await pumpTable(
+        tester,
+        api.DetailKind.lines,
+        _page(
+          [_item(api.DetailKind.lines, margin: '40.00')],
+          sums: const {'amount': '100.00', 'cost': '60.00', 'margin': '40.00'},
+        ),
+      );
+      expect(find.text('Costo'), findsOneWidget);
+      expect(find.text(emptyValuePlaceholder), findsOneWidget);
+    });
+  });
+
+  group('row targets (FR-021)', () {
+    late _MockSalesOrderRepository orders;
+    setUp(() => orders = _MockSalesOrderRepository());
+
+    ProviderContainer container(Map<SystemObject, int> grants) {
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          salesOrderRepositoryProvider.overrideWithValue(orders),
+          accessControlProvider.overrideWithValue(accessFor(grants)),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    const salesAndPos = {
+      SystemObject.salesOrders: read,
+      SystemObject.pos: read,
+    };
+
+    test('a back-office order opens in Pedidos', () async {
+      when(
+        () => orders.getById(saleId: 55),
+      ).thenAnswer((_) async => _sale(SaleOrigin.backOffice));
+      final target = await container(salesAndPos).read(
+        detailRowTargetProvider(_item(api.DetailKind.orders, id: 55)).future,
+      );
+      expect(target, '/sales/orders/55');
+    });
+
+    test('a register sale opens in the register', () async {
+      when(
+        () => orders.getById(saleId: 55),
+      ).thenAnswer((_) async => _sale(SaleOrigin.pointOfSale));
+      final target = await container(salesAndPos).read(
+        detailRowTargetProvider(_item(api.DetailKind.orders, id: 55)).future,
+      );
+      expect(target, '/sales/pos/55');
+    });
+
+    test("a line opens its order, by document_id", () async {
+      when(
+        () => orders.getById(saleId: 55),
+      ).thenAnswer((_) async => _sale(SaleOrigin.backOffice));
+      final target = await container(salesAndPos).read(
+        detailRowTargetProvider(
+          _item(api.DetailKind.lines, id: 901, documentId: 55),
+        ).future,
+      );
+      expect(target, '/sales/orders/55');
+    });
+
+    test('a refund opens with CustomerRefunds (22) read only', () async {
+      final item = _item(api.DetailKind.refunds, id: 7);
+      expect(
+        await container({
+          SystemObject.customerRefunds: read,
+        }).read(detailRowTargetProvider(item).future),
+        '/sales/refunds/7',
+      );
+      expect(
+        await container({
+          SystemObject.salesOrders: read,
+        }).read(detailRowTargetProvider(item).future),
+        isNull,
+      );
+    });
+
+    test('a stock row has no target', () async {
+      final c = container(salesAndPos);
+      expect(
+        await c.read(
+          detailRowTargetProvider(_item(api.DetailKind.stock)).future,
+        ),
+        isNull,
+      );
+      expect(
+        detailRowsOpen(c.read(accessControlProvider), api.DetailKind.stock),
+        isFalse,
+      );
+      verifyNever(() => orders.getById(saleId: any(named: 'saleId')));
+    });
+  });
+}

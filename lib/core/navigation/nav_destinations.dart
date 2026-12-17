@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/navigation/nav_destination.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Branch indices for the router's `StatefulShellRoute` — the order here MUST
@@ -181,6 +182,11 @@ class NavBranch {
   // `deliveryItineraries` above — the destination follows Pagos a proveedores
   // in the Compras group of `kNavigationTree`.
   static const int accountsPayable = 45;
+
+  // 085-analytics-foundation: appended last, same rationale as
+  // `deliveryItineraries` above — the destination is Tablero, alone in the
+  // Análisis group of `kNavigationTree`, between Finanzas and Sistema.
+  static const int analyticsDashboard = 46;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -700,6 +706,27 @@ const List<NavItem> kNavigationTree = [
       ),
     ],
   ),
+  // Análisis (spec 085): figures across the business, between the
+  // operational groups and Sistema (mbe-ui#458).
+  NavGroup(
+    id: 'analytics',
+    label: _analyticsLabel,
+    children: [
+      // Gated on any tile family's read right (research R3): Sales
+      // 34/35/36/40/41/47/51/52/53/55/61/62/63, Payments 33/109, Inventory
+      // 67/32/99, Receivables 18/46, Payables 19, Fiscal 23/48. Cost
+      // (37/38/39) alone gives no tiles, so it doesn't open Tablero.
+      NavDestination(
+        id: 'analytics-dashboard',
+        label: _analyticsDashboardLabel,
+        icon: Icons.insights_outlined,
+        selectedIcon: Icons.insights,
+        route: '/analytics',
+        branchIndex: NavBranch.analyticsDashboard,
+        gate: AnyPrivilegeGate(kTileFamilyReadPairs),
+      ),
+    ],
+  ),
   // Sistema: administration of people and places.
   NavGroup(
     id: 'system',
@@ -756,6 +783,9 @@ String _homeLabel(AppLocalizations l10n) => l10n.homeMenuTitle;
 String _operationLabel(AppLocalizations l10n) => l10n.navOperationGroup;
 String _financeLabel(AppLocalizations l10n) => l10n.navFinanceGroup;
 String _systemLabel(AppLocalizations l10n) => l10n.navSystemGroup;
+String _analyticsLabel(AppLocalizations l10n) => l10n.navAnalyticsGroup;
+String _analyticsDashboardLabel(AppLocalizations l10n) =>
+    l10n.analyticsDashboardTitle;
 String _inventoryLabel(AppLocalizations l10n) => l10n.navInventoryGroup;
 String _inventoryReceiptsLabel(AppLocalizations l10n) =>
     l10n.navInventoryReceipts;

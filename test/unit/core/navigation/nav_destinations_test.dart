@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/navigation/nav_destination.dart';
 import 'package:mbe_ui/core/navigation/nav_destinations.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 
 /// Spec 049 FR-003/FR-004: the exchange-rates destination exists only on a
@@ -21,7 +22,7 @@ void main() {
     rawValue: 2,
   );
 
-  Set<String> visibleIds({
+  List<NavItem> visibleTree({
     required bool multiCurrency,
     required bool administrator,
     List<Privilege> privileges = const [],
@@ -43,14 +44,24 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    return {
-      for (final item in container.read(navDestinationsProvider))
-        ...switch (item) {
-          NavDestination() => [item.id],
-          NavGroup() => item.children.map((d) => d.id),
-        },
-    };
+    return container.read(navDestinationsProvider);
   }
+
+  Set<String> visibleIds({
+    required bool multiCurrency,
+    required bool administrator,
+    List<Privilege> privileges = const [],
+  }) => {
+    for (final item in visibleTree(
+      multiCurrency: multiCurrency,
+      administrator: administrator,
+      privileges: privileges,
+    ))
+      ...switch (item) {
+        NavDestination() => [item.id],
+        NavGroup() => item.children.map((d) => d.id),
+      },
+  };
 
   test('off: the entry is hidden even for an administrator', () {
     expect(
@@ -1030,6 +1041,91 @@ void main() {
     });
   });
 
+  group('Análisis group and Tablero destination (spec 085)', () {
+    Set<String> groupIds(List<Privilege> privileges) => {
+      for (final item in visibleTree(
+        multiCurrency: false,
+        administrator: false,
+        privileges: privileges,
+      ))
+        if (item is NavGroup) item.id,
+    };
+
+    test('ReceivedPayments (33) read alone shows the group and Tablero', () {
+      const privileges = [
+        Privilege(systemObject: SystemObject.receivedPayments, rawValue: 2),
+      ];
+      expect(groupIds(privileges), contains('analytics'));
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: privileges,
+        ),
+        contains('analytics-dashboard'),
+      );
+    });
+
+    test('an account with no tile family has no group: cost (37/38/39) '
+        'alone opens none', () {
+      expect(
+        groupIds(const [
+          Privilege(
+            systemObject: SystemObject.grossProfitsByCustomer,
+            rawValue: 2,
+          ),
+          Privilege(
+            systemObject: SystemObject.grossProfitsBySalesPerson,
+            rawValue: 2,
+          ),
+          Privilege(
+            systemObject: SystemObject.grossProfitsByProduct,
+            rawValue: 2,
+          ),
+          Privilege(systemObject: SystemObject.customerPayments, rawValue: 2),
+        ]),
+        isNot(contains('analytics')),
+      );
+    });
+
+    test('an account with no access at all has no group', () {
+      expect(groupIds(const []), isNot(contains('analytics')));
+    });
+
+    test('a right other than read on a family object does not open it', () {
+      expect(
+        groupIds(const [
+          Privilege(systemObject: SystemObject.receivedPayments, rawValue: 1),
+        ]),
+        isNot(contains('analytics')),
+      );
+    });
+
+    test('an administrator sees it', () {
+      expect(
+        visibleIds(multiCurrency: false, administrator: true),
+        contains('analytics-dashboard'),
+      );
+    });
+
+    test("Tablero is the group's only entry, on branch 46 at /analytics, "
+        'gated on every tile family read pair', () {
+      final group = kNavigationTree.whereType<NavGroup>().firstWhere(
+        (g) => g.id == 'analytics',
+      );
+      expect(group.children, hasLength(1));
+      final entry = group.children.single;
+      expect(entry.id, 'analytics-dashboard');
+      expect(entry.route, '/analytics');
+      expect(entry.branchIndex, NavBranch.analyticsDashboard);
+      expect(NavBranch.analyticsDashboard, 46);
+      expect(entry.icon, Icons.insights_outlined);
+      expect(entry.selectedIcon, Icons.insights);
+      final gate = entry.gate as AnyPrivilegeGate;
+      expect(gate.pairs, kTileFamilyReadPairs);
+    });
+  });
+
   group('Cuentas por cobrar destination (spec 083)', () {
     test('read on AccountsReceivable (18) alone shows the entry', () {
       final ids = visibleIds(
@@ -1497,87 +1593,85 @@ void main() {
     });
   });
 
-  test(
-    'five sections in order, Home first, every destination exactly once',
-    () {
-      expect(kNavigationTree.first, isA<NavDestination>());
-      expect((kNavigationTree.first as NavDestination).id, 'home');
-      final groups = kNavigationTree.whereType<NavGroup>().toList();
-      expect(kNavigationTree.length, 1 + groups.length);
-      expect(
-        {
-          for (final g in groups) g.id: [for (final d in g.children) d.id],
+  test('six sections in order, Home first, every destination exactly once', () {
+    expect(kNavigationTree.first, isA<NavDestination>());
+    expect((kNavigationTree.first as NavDestination).id, 'home');
+    final groups = kNavigationTree.whereType<NavGroup>().toList();
+    expect(kNavigationTree.length, 1 + groups.length);
+    expect(
+      {
+        for (final g in groups) g.id: [for (final d in g.children) d.id],
+      },
+      {
+        'operation': [
+          'pos',
+          'sales-orders',
+          'sales-quotes',
+          'pricing',
+          'customers',
+          'cash-sessions',
+          'expense-vouchers',
+          'delivery-orders',
+          'delivery-order-approval',
+          'for-delivery',
+          'delivery-itineraries',
+          'vehicles',
+          'vehicle-operators',
+        ],
+        'inventory': [
+          'inventory-receipts',
+          'inventory-issues',
+          'inventory-transfers',
+          'inventory-counts',
+          'inventory-stock',
+          'inventory-kardex',
+          'products',
+          'price-lists',
+          'suppliers',
+          'labels',
+        ],
+        'purchases': [
+          'purchase-requests',
+          'purchase-request-approval',
+          'to-purchase',
+          'purchase-orders',
+          'supplier-payments',
+          'accounts-payable',
+        ],
+        'finance': [
+          'payments',
+          'payment-verification',
+          'credit-notes',
+          'refunds',
+          'receivables',
+          'fiscal-documents',
+          'taxpayer-issuers',
+          'taxpayer-recipients',
+          'exchange-rates',
+          'payment-method-options',
+          'expenses',
+          'commissions',
+        ],
+        'analytics': ['analytics-dashboard'],
+        'system': ['users', 'user-profiles', 'employees', 'facilities'],
+      },
+    );
+    expect(
+      [for (final g in groups) g.id],
+      ['operation', 'inventory', 'purchases', 'finance', 'analytics', 'system'],
+    );
+    final all = [
+      for (final item in kNavigationTree)
+        ...switch (item) {
+          NavDestination() => [item.id],
+          NavGroup() => item.children.map((d) => d.id),
         },
-        {
-          'operation': [
-            'pos',
-            'sales-orders',
-            'sales-quotes',
-            'pricing',
-            'customers',
-            'cash-sessions',
-            'expense-vouchers',
-            'delivery-orders',
-            'delivery-order-approval',
-            'for-delivery',
-            'delivery-itineraries',
-            'vehicles',
-            'vehicle-operators',
-          ],
-          'inventory': [
-            'inventory-receipts',
-            'inventory-issues',
-            'inventory-transfers',
-            'inventory-counts',
-            'inventory-stock',
-            'inventory-kardex',
-            'products',
-            'price-lists',
-            'suppliers',
-            'labels',
-          ],
-          'purchases': [
-            'purchase-requests',
-            'purchase-request-approval',
-            'to-purchase',
-            'purchase-orders',
-            'supplier-payments',
-            'accounts-payable',
-          ],
-          'finance': [
-            'payments',
-            'payment-verification',
-            'credit-notes',
-            'refunds',
-            'receivables',
-            'fiscal-documents',
-            'taxpayer-issuers',
-            'taxpayer-recipients',
-            'exchange-rates',
-            'payment-method-options',
-            'expenses',
-            'commissions',
-          ],
-          'system': ['users', 'user-profiles', 'employees', 'facilities'],
-        },
-      );
-      expect(
-        [for (final g in groups) g.id],
-        ['operation', 'inventory', 'purchases', 'finance', 'system'],
-      );
-      final all = [
-        for (final item in kNavigationTree)
-          ...switch (item) {
-            NavDestination() => [item.id],
-            NavGroup() => item.children.map((d) => d.id),
-          },
-      ];
-      expect(all.length, 46);
-      expect(all.toSet().length, 46);
-    },
-  );
+    ];
+    expect(all.length, 47);
+    expect(all.toSet().length, 47);
+  });
 
-  test('the branch indices are 0..45 with no gap and no repeat: a shell '
+  test('the branch indices are 0..46 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1587,6 +1681,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(46, (i) => i));
+    expect(indices, List.generate(47, (i) => i));
   });
 }
