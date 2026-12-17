@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
-import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/explore_definition_store.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
@@ -90,23 +87,6 @@ Future<ExploreStart> exploreDefinition(Ref ref, ListQuery query) async {
   return ExploreStart(definition: defaultExploreDefinition(catalog));
 }
 
-/// [definition] as a server request, scoped to the user's branches as
-/// Tablero is (`accountsScopeProvider`, research R6). Null when it cannot run
-/// (no measure, an unmet need) or for a scoped user with no facility.
-@riverpod
-Future<api.AnalyticsQueryRequest?> exploreRequest(
-  Ref ref,
-  ExploreDefinition definition,
-) async {
-  if (!definition.isRunnable) return null;
-  final catalog = await ref.watch(exploreCatalogProvider.future);
-  return definition.toRequest(
-    ref.watch(analyticsTodayProvider),
-    ref.watch(accountsScopeProvider),
-    catalog: catalog,
-  );
-}
-
 /// The server's answer for one request (research R14). Auto-dispose and keyed
 /// by the request: the screen watches only the current key, so a superseded
 /// request's member is disposed and its late answer is never observed.
@@ -115,46 +95,3 @@ Future<ExploreResult> exploreResult(
   Ref ref,
   api.AnalyticsQueryRequest request,
 ) => ref.watch(analyticsRepositoryProvider).query(request);
-
-/// How long typed fields (top N, stock days) wait before applying (R14).
-const kExploreDebounce = Duration(milliseconds: 400);
-
-/// Runs the last action given to [call] once [delay] has passed with no
-/// newer call (research R14). Owned by a widget's state; [dispose] it there.
-class Debouncer {
-  Debouncer({this.delay = kExploreDebounce});
-
-  final Duration delay;
-  Timer? _timer;
-  void Function()? _action;
-
-  /// Whether an action is waiting.
-  bool get isPending => _timer?.isActive ?? false;
-
-  /// Schedules [action], replacing any waiting one.
-  void call(void Function() action) {
-    _timer?.cancel();
-    _action = action;
-    _timer = Timer(delay, _run);
-  }
-
-  /// Runs the waiting action now, if any (for example on submit).
-  void flush() {
-    if (isPending) _run();
-  }
-
-  /// Drops the waiting action.
-  void cancel() {
-    _timer?.cancel();
-    _action = null;
-  }
-
-  void dispose() => cancel();
-
-  void _run() {
-    _timer?.cancel();
-    final action = _action;
-    _action = null;
-    action?.call();
-  }
-}

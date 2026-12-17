@@ -34,9 +34,7 @@ void main() {
     store = ExploreDefinitionStore(prefs, 'u1');
   });
 
-  ProviderContainer container({
-    AccountsScope scope = const WideAccountsScope(),
-  }) {
+  ProviderContainer container() {
     final c = ProviderContainer(
       // Riverpod retries a failed provider by default; a test wants the failure.
       retry: (_, _) => null,
@@ -44,7 +42,7 @@ void main() {
         analyticsRepositoryProvider.overrideWithValue(repository),
         sessionKeyProvider.overrideWithValue('s'),
         analyticsTodayProvider.overrideWithValue(_today),
-        accountsScopeProvider.overrideWithValue(scope),
+        accountsScopeProvider.overrideWithValue(const WideAccountsScope()),
         exploreDefinitionStoreProvider.overrideWithValue(store),
       ],
     );
@@ -202,37 +200,6 @@ void main() {
     });
   });
 
-  group('exploreRequestProvider', () {
-    const def = ExploreDefinition(
-      measures: [api.MeasureKey.netSales],
-      facility: 9,
-    );
-
-    Future<api.AnalyticsQueryRequest?> request(
-      ProviderContainer c,
-      ExploreDefinition d,
-    ) {
-      final provider = exploreRequestProvider(d);
-      c.listen(provider, (_, _) {});
-      return c.read(provider.future);
-    }
-
-    test('a wide user sends the chosen facility', () async {
-      expect((await request(container(), def))!.facility, 9);
-    });
-
-    test('a scoped user always sends their own', () async {
-      final c = container(scope: const ScopedAccountsScope(51));
-      expect((await request(c, def))!.facility, 51);
-    });
-
-    test('nothing for a user with no facility or no measure', () async {
-      final c = container(scope: const NoFacilityScope());
-      expect(await request(c, def), isNull);
-      expect(await request(container(), const ExploreDefinition()), isNull);
-    });
-  });
-
   group('exploreResultProvider', () {
     api.AnalyticsQueryRequest req(int top) => const ExploreDefinition(
       measures: [api.MeasureKey.netSales],
@@ -264,45 +231,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(seen, [second]);
       expect(repository.queryCalls.map((r) => r.top), [1, 2]);
-    });
-  });
-
-  // testWidgets runs in flutter_test's fakeAsync zone; pump moves its clock
-  // (fake_async is not a direct dependency, as in export_tracker_test).
-  group('Debouncer', () {
-    testWidgets('runs only the last action, 400 ms after the last call', (
-      tester,
-    ) async {
-      final d = Debouncer();
-      final runs = <int>[];
-      d(() => runs.add(1));
-      await tester.pump(const Duration(milliseconds: 300));
-      d(() => runs.add(2));
-      await tester.pump(const Duration(milliseconds: 399));
-      expect(runs, isEmpty);
-      expect(d.isPending, isTrue);
-      await tester.pump(const Duration(milliseconds: 1));
-      expect(runs, [2]);
-      expect(d.isPending, isFalse);
-    });
-
-    testWidgets('flush runs the waiting action now; cancel drops it', (
-      tester,
-    ) async {
-      final d = Debouncer();
-      final runs = <int>[];
-      d(() => runs.add(1));
-      d.flush();
-      expect(runs, [1]);
-      await tester.pump(kExploreDebounce);
-      expect(runs, [1]);
-
-      d(() => runs.add(2));
-      d.dispose();
-      await tester.pump(kExploreDebounce);
-      expect(runs, [1]);
-      d.flush();
-      expect(runs, [1]);
     });
   });
 }

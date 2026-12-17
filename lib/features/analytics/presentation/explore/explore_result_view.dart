@@ -28,6 +28,7 @@ import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashb
     show kStockHistoryStart;
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_text.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -48,33 +49,13 @@ ExploreView _effectiveView(ExploreDefinition d) {
   };
 }
 
-/// The previous period of the same length, or the same dates a year earlier
-/// (Feb 29 → 28), as the server computes it (engine.py `comparison_period`).
-(DateTime, DateTime) _comparisonPeriod(
-  DateTime start,
-  DateTime end,
-  ExploreComparison comparison,
-) {
-  if (comparison == ExploreComparison.previous) {
-    final length = end.difference(start).inDays;
-    final previousEnd = DateTime(start.year, start.month, start.day - 1);
-    return (
-      DateTime(previousEnd.year, previousEnd.month, previousEnd.day - length),
-      previousEnd,
-    );
-  }
-  DateTime yearEarlier(DateTime d) => d.month == 2 && d.day == 29
-      ? DateTime(d.year - 1, 2, 28)
-      : DateTime(d.year - 1, d.month, d.day);
-  return (yearEarlier(start), yearEarlier(end));
-}
-
 /// Explorar's result area (contracts/ui-contract.md): the view tabs, the
 /// scope line, the notes, then the chart and the table, or the state that
 /// replaces them. It does not scroll; the screen around it does.
 ///
-/// The request is built here from [definition] (as `exploreRequestProvider`
-/// does, synchronously, so a tab change never drops the cached answer) and
+/// The request is built here from [definition] (synchronously, through
+/// `ExploreDefinition.toRequest`, so a tab change never drops the cached
+/// answer) and
 /// answered through `exploreResultProvider`. While a newer request loads,
 /// the last answer stays on screen with a progress bar (research R14).
 class ExploreResultView extends ConsumerStatefulWidget {
@@ -547,38 +528,20 @@ class _ScopeLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final fmt = ref.watch(formattersProvider);
-    String range(DateTime start, DateTime end) => start == end
-        ? fmt.display.date(start)
-        : l10n.dateRangeFilterRange(
-            fmt.display.date(start),
-            fmt.display.date(end),
-          );
-    final (start, end) = DashboardChoice(
-      period: definition.period,
-    ).resolve(ref.watch(analyticsTodayProvider));
     final id = request.facility;
     final branch = id == null
         ? l10n.analyticsAllBranches
         : ref.watch(facilityDisplayNameProvider(id)).value ??
               entityRef(l10n, EntityKind.facility, id);
-    final (cmpStart, cmpEnd) = _comparisonPeriod(
-      start,
-      end,
-      definition.comparison,
-    );
-    final parts = [
-      range(start, end),
-      if (definition.comparison != ExploreComparison.none)
-        l10n.analyticsExploreScopeComparison(range(cmpStart, cmpEnd)),
-      branch,
-      definition.vatIncluded
-          ? l10n.analyticsVatIncluded
-          : l10n.analyticsVatExcluded,
-      l10n.analyticsExploreScopeComputed(fmt.display.dateTime(result.asOf)),
-    ];
     return Text(
-      parts.join(' · '),
+      exploreScopeText(
+        l10n: l10n,
+        fmt: ref.watch(formattersProvider),
+        definition: definition,
+        today: ref.watch(analyticsTodayProvider),
+        branch: branch,
+        asOf: result.asOf,
+      ),
       key: const Key('explore_scope'),
       style: theme.textTheme.bodyMedium,
     );
