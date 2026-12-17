@@ -14225,6 +14225,33 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las comisiones se calculan por mes; se muestra la respuesta mensual.';
 
   @override
+  String analyticsExploreDroppedMeasures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medidas',
+      one: '1 medida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsExploreDroppedDimensions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agrupaciones',
+      one: '1 agrupación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsExploreScopeComparison(String period) {
+    return 'vs $period';
+  }
+
+  @override
   String get analyticsExploreUpdating => 'Actualizando…';
 
   @override

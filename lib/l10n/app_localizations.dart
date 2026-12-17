@@ -23538,6 +23538,24 @@ abstract class AppLocalizations {
   /// **'Commissions are calculated by month; the monthly answer is shown.'**
   String get analyticsExploreNoteGrain;
 
+  /// spec 086: Explorar and Reportes, an item of the dropped note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 measure} other{{count} measures}}'**
+  String analyticsExploreDroppedMeasures(int count);
+
+  /// spec 086: Explorar and Reportes, an item of the dropped note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 grouping} other{{count} groupings}}'**
+  String analyticsExploreDroppedDimensions(int count);
+
+  /// spec 086: Explorar and Reportes, the comparison period in the scope line
+  ///
+  /// In en, this message translates to:
+  /// **'vs {period}'**
+  String analyticsExploreScopeComparison(String period);
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
