@@ -15,6 +15,8 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
@@ -3127,7 +3129,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 47);
+      expect(shell.navigationShell.route.branches.length, 49);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3251,7 +3253,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 47);
+      expect(shell.navigationShell.route.branches.length, 49);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3485,6 +3487,94 @@ void main() {
       );
       expect(handle.router.state.uri.path, '/');
     });
+  });
+
+  group('086-explorar-reportes — /analytics/reports and /analytics/explore '
+      'gate on any measure family read', () {
+    const commissionsUser = User(
+      userId: 'commissions-analyst',
+      email: 'commissions-analyst@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: UserSettings(facilityId: 51),
+      privileges: [
+        Privilege(
+          systemObject: SystemObject.commissionsBySalesPerson,
+          rawValue: 2,
+        ),
+      ],
+    );
+
+    testWidgets('a CommissionsBySalesPerson (112) reader reaches Reportes, on '
+        'shell branch NavBranch.analyticsReports (47)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        commissionsUser,
+        '/analytics/reports',
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/analytics/reports');
+      expect(find.byType(ReportsScreen), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.analyticsReports, 47);
+      expect(shell.navigationShell.currentIndex, NavBranch.analyticsReports);
+      expect(shell.navigationShell.route.branches.length, 49);
+    });
+
+    testWidgets('a CommissionsBySalesPerson (112) reader reaches Explorar, on '
+        'shell branch NavBranch.analyticsExplore (48)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        commissionsUser,
+        '/analytics/explore',
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/analytics/explore');
+      expect(find.byType(ExploreScreen), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.analyticsExplore, 48);
+      expect(shell.navigationShell.currentIndex, NavBranch.analyticsExplore);
+    });
+
+    testWidgets('the same reader cannot open Tablero: commissions is not a '
+        'tile family', (tester) async {
+      final handle = await pumpAt(tester, commissionsUser, '/analytics');
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    for (final path in ['/analytics/reports', '/analytics/explore']) {
+      testWidgets('a user with no access is redirected home from $path', (
+        tester,
+      ) async {
+        final handle = await pumpAt(tester, _noAccessUser, path);
+        expect(handle.router.state.uri.path, '/');
+      });
+
+      testWidgets('a user with no measure family is redirected home from '
+          '$path: cost (37) alone opens none', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          const User(
+            userId: 'cost-reader',
+            email: 'cost-reader@example.com',
+            administrator: false,
+            status: EntityStatus.active,
+            sessionVersion: 1,
+            privileges: [
+              Privilege(
+                systemObject: SystemObject.grossProfitsByCustomer,
+                rawValue: 2,
+              ),
+            ],
+          ),
+          path,
+        );
+        expect(handle.router.state.uri.path, '/');
+      });
+    }
   });
 
   group('083-accounts-receivable — /sales/receivables gates on '

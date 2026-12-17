@@ -70,7 +70,7 @@ Server line references are to that commit.
 | `vat` | `1` = included | excluded |
 | `sort` | the server's sort string (`-net_sales`) | the server's default |
 | `vel`, `dead`, `slow`, `lead`, `cover` | stock options | server defaults |
-| `view` | `tabla`, `calor` | chart and table |
+| `vista` | `tabla`, `calor` | chart and table (not `view`: `ListQuery.fromUri` reserves it) |
 | `need` | `customer`, `salesperson` or `customer\|salesperson`: a choice a ready-made report needs | — |
 
 - **Decoding against the catalog** (FR-021, US4 AS2–3):

@@ -64,6 +64,19 @@ const Map<AnalyticsFamily, List<SystemObject>> kFamilyObjects = {
   ],
 };
 
+/// The families only Explorar and Reportes show: Tablero has no section for
+/// them, so they stay out of [AnalyticsFamily] (research R2; mirrors
+/// mbe-api's `MEASURE_FAMILIES` beyond the six tile families).
+const Map<api.Family, List<SystemObject>> kExploreOnlyFamilyObjects = {
+  api.Family.commissions: [
+    SystemObject.commissionsBySalesPerson, // 112
+  ],
+  api.Family.purchases: [
+    SystemObject.purchasesOrders, // 20
+    SystemObject.productsBySupplierReport, // 75
+  ],
+};
+
 /// The cost family (not a section): it decides whether cost columns may
 /// appear (research R13).
 const List<SystemObject> kCostObjects = [
@@ -99,6 +112,17 @@ const List<(SystemObject, AccessRight)> kTileFamilyReadPairs = [
   (SystemObject.accountsPayable, AccessRight.read), // 19
   (SystemObject.fiscalDocuments, AccessRight.read), // 23
   (SystemObject.fiscalDocumentsReport, AccessRight.read), // 48
+];
+
+/// Every object of every family that carries measures as READ pairs: the
+/// tile families plus [kExploreOnlyFamilyObjects]. It gates the Explorar and
+/// Reportes entries. Written out, not derived, because the navigation tree is
+/// `const`; a unit test keeps it equal to the maps.
+const List<(SystemObject, AccessRight)> kMeasureFamilyReadPairs = [
+  ...kTileFamilyReadPairs,
+  (SystemObject.commissionsBySalesPerson, AccessRight.read), // 112
+  (SystemObject.purchasesOrders, AccessRight.read), // 20
+  (SystemObject.productsBySupplierReport, AccessRight.read), // 75
 ];
 
 /// The tile families the user holds, in section order. Administrators hold

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 // The server's catalog labels are English, so the app keeps its own for every
@@ -71,6 +73,153 @@ String familyLabel(AppLocalizations l10n, AnalyticsFamily family) =>
       AnalyticsFamily.payables => l10n.analyticsFamilyPayables,
       AnalyticsFamily.fiscal => l10n.analyticsFamilyFiscal,
     };
+
+// Explorar and Reportes (spec 086, research R5): the app's own name for every
+// measure and dimension key the generated client knows. A key it doesn't know
+// shows the catalog's English label, then the raw key.
+
+/// A measure's name by its wire key; [fallback] (the catalog's label) or the
+/// key itself for an unknown key.
+String measureLabel(AppLocalizations l10n, String key, [String? fallback]) =>
+    switch (key) {
+      'gross_sales' => l10n.analyticsMeasureGrossSales,
+      'discounts' => l10n.analyticsMeasureDiscounts,
+      'refunds' => l10n.analyticsMeasureRefunds,
+      'credit_notes' => l10n.analyticsMeasureCreditNotes,
+      'net_sales' => l10n.analyticsMeasureNetSales,
+      'costed_net_sales' => l10n.analyticsMeasureCostedNetSales,
+      'cost_coverage' => l10n.analyticsMeasureCostCoverage,
+      'cost_of_sales' => l10n.analyticsMeasureCostOfSales,
+      'gross_margin' => l10n.analyticsMeasureGrossMargin,
+      'margin_pct' => l10n.analyticsMeasureMarginPct,
+      'units_sold' => l10n.analyticsMeasureUnitsSold,
+      'units_refunded' => l10n.analyticsMeasureUnitsRefunded,
+      'units' => l10n.analyticsMeasureUnits,
+      'orders' => l10n.analyticsMeasureOrders,
+      'average_ticket' => l10n.analyticsMeasureAverageTicket,
+      'collected' => l10n.analyticsMeasureCollected,
+      'refunds_paid_out' => l10n.analyticsMeasureRefundsPaidOut,
+      'store_credit_issued' => l10n.analyticsMeasureStoreCreditIssued,
+      'payments' => l10n.analyticsMeasurePayments,
+      'on_hand' => l10n.analyticsMeasureOnHand,
+      'reserved' => l10n.analyticsMeasureReserved,
+      'available' => l10n.analyticsMeasureAvailable,
+      'in_transit' => l10n.analyticsMeasureInTransit,
+      'stock_value' => l10n.analyticsMeasureStockValue,
+      'stock_cost_coverage' => l10n.analyticsMeasureStockCostCoverage,
+      'uncosted_quantity' => l10n.analyticsMeasureUncostedQuantity,
+      'units_in' => l10n.analyticsMeasureUnitsIn,
+      'units_out' => l10n.analyticsMeasureUnitsOut,
+      'movement_documents' => l10n.analyticsMeasureMovementDocuments,
+      'sales_velocity' => l10n.analyticsMeasureSalesVelocity,
+      'days_of_cover' => l10n.analyticsMeasureDaysOfCover,
+      'stock_out_pairs' => l10n.analyticsMeasureStockOutPairs,
+      'below_reorder_pairs' => l10n.analyticsMeasureBelowReorderPairs,
+      'suggested_quantity' => l10n.analyticsMeasureSuggestedQuantity,
+      'dead_stock_quantity' => l10n.analyticsMeasureDeadStockQuantity,
+      'dead_stock_value' => l10n.analyticsMeasureDeadStockValue,
+      'slow_stock_quantity' => l10n.analyticsMeasureSlowStockQuantity,
+      'slow_stock_value' => l10n.analyticsMeasureSlowStockValue,
+      'turnover' => l10n.analyticsMeasureTurnover,
+      'days_of_inventory' => l10n.analyticsMeasureDaysOfInventory,
+      'receivable' => l10n.analyticsMeasureReceivable,
+      'receivable_current' => l10n.analyticsMeasureReceivableCurrent,
+      'receivable_overdue' => l10n.analyticsMeasureReceivableOverdue,
+      'open_orders' => l10n.analyticsMeasureOpenOrders,
+      'credit_sales' => l10n.analyticsMeasureCreditSales,
+      'collected_on_credit' => l10n.analyticsMeasureCollectedOnCredit,
+      'due_in_period' => l10n.analyticsMeasureDueInPeriod,
+      'due_collected' => l10n.analyticsMeasureDueCollected,
+      'dso' => l10n.analyticsMeasureDso,
+      'cei' => l10n.analyticsMeasureCei,
+      'credit_limit' => l10n.analyticsMeasureCreditLimit,
+      'credit_utilization' => l10n.analyticsMeasureCreditUtilization,
+      'payable' => l10n.analyticsMeasurePayable,
+      'payable_current' => l10n.analyticsMeasurePayableCurrent,
+      'payable_overdue' => l10n.analyticsMeasurePayableOverdue,
+      'open_purchase_orders' => l10n.analyticsMeasureOpenPurchaseOrders,
+      'commission' => l10n.analyticsMeasureCommission,
+      'commission_base' => l10n.analyticsMeasureCommissionBase,
+      'commission_lines' => l10n.analyticsMeasureCommissionLines,
+      'invoiced' => l10n.analyticsMeasureInvoiced,
+      'invoices' => l10n.analyticsMeasureInvoices,
+      'standalone_invoiced' => l10n.analyticsMeasureStandaloneInvoiced,
+      'payment_receipts' => l10n.analyticsMeasurePaymentReceipts,
+      'output_vat' => l10n.analyticsMeasureOutputVat,
+      'invoiced_sales' => l10n.analyticsMeasureInvoicedSales,
+      'uninvoiced_sales' => l10n.analyticsMeasureUninvoicedSales,
+      'invoice_coverage' => l10n.analyticsMeasureInvoiceCoverage,
+      'invoicing_lag' => l10n.analyticsMeasureInvoicingLag,
+      'purchases' => l10n.analyticsMeasurePurchases,
+      'purchase_quantity' => l10n.analyticsMeasurePurchaseQuantity,
+      'received_quantity' => l10n.analyticsMeasureReceivedQuantity,
+      'purchase_orders' => l10n.analyticsMeasurePurchaseOrders,
+      'average_purchase_price' => l10n.analyticsMeasureAveragePurchasePrice,
+      'average_sale_price' => l10n.analyticsMeasureAverageSalePrice,
+      'purchase_sale_spread' => l10n.analyticsMeasurePurchaseSaleSpread,
+      'purchase_sale_spread_pct' => l10n.analyticsMeasurePurchaseSaleSpreadPct,
+      _ => fallback ?? key,
+    };
+
+/// A dimension's name by its wire key; [fallback] (the catalog's label) or the
+/// key itself for an unknown key.
+String dimensionLabel(AppLocalizations l10n, String key, [String? fallback]) =>
+    switch (key) {
+      'date' => l10n.analyticsDimensionDate,
+      'weekday' => l10n.analyticsDimensionWeekday,
+      'hour' => l10n.analyticsDimensionHour,
+      'facility' => l10n.analyticsDimensionFacility,
+      'point_of_sale' => l10n.analyticsDimensionPointOfSale,
+      'salesperson' => l10n.analyticsDimensionSalesperson,
+      'cash_session' => l10n.analyticsDimensionCashSession,
+      'customer' => l10n.analyticsDimensionCustomer,
+      'customer_type' => l10n.analyticsDimensionCustomerType,
+      'product' => l10n.analyticsDimensionProduct,
+      'brand' => l10n.analyticsDimensionBrand,
+      'model' => l10n.analyticsDimensionModel,
+      'label' => l10n.analyticsDimensionLabel,
+      'payment_terms' => l10n.analyticsDimensionPaymentTerms,
+      'payment_method' => l10n.analyticsDimensionPaymentMethod,
+      'warehouse' => l10n.analyticsDimensionWarehouse,
+      'movement_type' => l10n.analyticsDimensionMovementType,
+      'supplier' => l10n.analyticsDimensionSupplier,
+      'aging_bucket' => l10n.analyticsDimensionAgingBucket,
+      'due_bucket' => l10n.analyticsDimensionDueBucket,
+      'sales_agent' => l10n.analyticsDimensionSalesAgent,
+      'commission_participation' =>
+        l10n.analyticsDimensionCommissionParticipation,
+      'commission_status' => l10n.analyticsDimensionCommissionStatus,
+      'issuer' => l10n.analyticsDimensionIssuer,
+      'document_status' => l10n.analyticsDimensionDocumentStatus,
+      'document_type' => l10n.analyticsDimensionDocumentType,
+      _ => fallback ?? key,
+    };
+
+/// A catalog family's heading in Explorar's measure list; an unknown family
+/// shows its wire key.
+String catalogFamilyLabel(AppLocalizations l10n, api.Family family) =>
+    switch (family) {
+      api.Family.sales => l10n.analyticsFamilySales,
+      api.Family.cost => l10n.analyticsFamilyCost,
+      api.Family.payments => l10n.analyticsFamilyPayments,
+      api.Family.inventory => l10n.analyticsFamilyInventory,
+      api.Family.receivables => l10n.analyticsFamilyReceivables,
+      api.Family.payables => l10n.analyticsFamilyPayables,
+      api.Family.commissions => l10n.analyticsFamilyCommissions,
+      api.Family.fiscal => l10n.analyticsFamilyFiscal,
+      api.Family.purchases => l10n.analyticsFamilyPurchases,
+      _ => wireOf(family),
+    };
+
+/// A date grain's name.
+String grainLabel(AppLocalizations l10n, api.Grain grain) => switch (grain) {
+  api.Grain.day => l10n.analyticsGrainDay,
+  api.Grain.week => l10n.analyticsGrainWeek,
+  api.Grain.month => l10n.analyticsGrainMonth,
+  api.Grain.quarter => l10n.analyticsGrainQuarter,
+  api.Grain.year => l10n.analyticsGrainYear,
+  _ => grain.name,
+};
 
 /// Each known KPI's tile icon.
 const Map<String, IconData> kKpiIcons = {

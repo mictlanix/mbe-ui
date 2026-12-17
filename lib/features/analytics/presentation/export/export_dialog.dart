@@ -8,7 +8,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
-import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_tracker.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -17,20 +17,21 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// `analytics.pdf_too_large` says the same.
 const kExportPdfMaxRows = 2000;
 
-/// Opens the export dialog for the drill-down [query] (spec 085 US4,
-/// contracts/ui-contract.md "Dialog: Exportar"). [title] is the drill-down's
-/// title, which names the file and the notices; [total] its row count and
-/// [scope] its scope line.
+/// Opens the export dialog for [source] (spec 085 US4, 086 R15,
+/// contracts/ui-contract.md "Dialog: Exportar"): a drill-down's list or an
+/// Explorar result. [title] names the dialog and the notices (and a
+/// drill-down's file); [total] is the row count and [scope] the scope line.
+/// PDF is refused above [kExportPdfMaxRows] rows.
 Future<void> showAnalyticsExportDialog(
   BuildContext context, {
-  required DetailQuery query,
+  required ExportSource source,
   required String title,
   required int total,
   required String scope,
 }) => showResponsiveDialog<void>(
   context,
   builder: (_) => AnalyticsExportDialog(
-    query: query,
+    source: source,
     title: title,
     total: total,
     scope: scope,
@@ -39,17 +40,17 @@ Future<void> showAnalyticsExportDialog(
 
 /// Choose a format, then preparing, ready or failed. The job lives in
 /// [exportTrackerProvider], so closing and reopening the dialog from the
-/// same drill-down shows its current state.
+/// same source shows its current state.
 class AnalyticsExportDialog extends ConsumerStatefulWidget {
   const AnalyticsExportDialog({
     super.key,
-    required this.query,
+    required this.source,
     required this.title,
     required this.total,
     required this.scope,
   });
 
-  final DetailQuery query;
+  final ExportSource source;
   final String title;
   final int total;
   final String scope;
@@ -66,9 +67,7 @@ class _AnalyticsExportDialogState extends ConsumerState<AnalyticsExportDialog> {
   AppError? _error;
   int? _openJobId;
 
-  /// Every page of a drill-down exports the same list, so the job is linked
-  /// to the first page's query.
-  DetailQuery get _source => widget.query.copyWith(pageIndex: 0);
+  ExportSource get _source => widget.source;
 
   bool get _pdfOverLimit =>
       _format == ExportFormat.pdf && widget.total > kExportPdfMaxRows;
@@ -107,14 +106,13 @@ class _AnalyticsExportDialogState extends ConsumerState<AnalyticsExportDialog> {
       final source = _source;
       final created = await ref
           .read(analyticsRepositoryProvider)
-          .createDetailExport(source, _format);
+          .createExport(source, _format);
       final job = created.copyWith(
         title: widget.title,
-        filename: exportFileName(
+        filename: source.fileName(
           title: widget.title,
-          start: source.start,
-          end: source.end,
           format: _format,
+          today: ref.read(analyticsTodayProvider),
         ),
       );
       if (!mounted) return;
@@ -243,7 +241,16 @@ class _AnalyticsExportDialogState extends ConsumerState<AnalyticsExportDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
-        Text(l10n.analyticsExportSummary(d.count(widget.total), widget.scope)),
+        Text(switch (widget.source) {
+          DetailExportSource() => l10n.analyticsExportSummary(
+            d.count(widget.total),
+            widget.scope,
+          ),
+          QueryExportSource() => l10n.analyticsExportQuerySummary(
+            d.count(widget.total),
+            widget.scope,
+          ),
+        }),
         Text(l10n.analyticsExportFormat, style: theme.textTheme.titleSmall),
         Wrap(
           spacing: spacing.xs,

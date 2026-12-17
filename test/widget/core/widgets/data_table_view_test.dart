@@ -725,4 +725,53 @@ void main() {
       expect(table.border?.right.color, scheme.outlineVariant);
     });
   });
+
+  group('rowTappable (spec 086)', () {
+    Future<List<int>> pumpTable(
+      WidgetTester tester, {
+      bool Function(int item)? rowTappable,
+    }) async {
+      final taps = <int>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DataTableView<int>(
+              columns: [
+                DataTableColumn<int>.text(label: 'ID', text: (i) => 'ID-$i'),
+              ],
+              rows: const [1, 2],
+              onRowTap: taps.add,
+              rowTappable: rowTappable,
+            ),
+          ),
+        ),
+      );
+      return taps;
+    }
+
+    List<DataRow> rows(WidgetTester tester) =>
+        tester.widget<DataTable2>(find.byType(DataTable2)).rows;
+
+    testWidgets('null keeps every row tappable', (tester) async {
+      final taps = await pumpTable(tester);
+
+      expect(rows(tester).every((r) => r.onSelectChanged != null), isTrue);
+      await tester.tap(find.text('ID-1'));
+      await tester.tap(find.text('ID-2'));
+      expect(taps, [1, 2]);
+    });
+
+    testWidgets('a row it returns false for ignores taps, with no hover '
+        'cursor and no chevron', (tester) async {
+      final taps = await pumpTable(tester, rowTappable: (i) => i != 2);
+
+      expect(rows(tester)[0].onSelectChanged, isNotNull);
+      // No select callback: the row gets no ink, tap or click cursor.
+      expect(rows(tester)[1].onSelectChanged, isNull);
+      await tester.tap(find.text('ID-2'));
+      await tester.tap(find.text('ID-1'));
+      expect(taps, [1]);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+  });
 }

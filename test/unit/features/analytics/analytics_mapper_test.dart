@@ -5,7 +5,11 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 import 'analytics_fixtures.dart';
@@ -106,8 +110,10 @@ void main() {
 
   group('catalog', () {
     test('maps each measure key to its unit, unknown for the unrecognised', () {
-      final units = mapMeasureUnits(
-        _wire<api.AnalyticsCatalogResponse>(catalogResponseJson()),
+      final units = catalogUnits(
+        mapExploreCatalog(
+          _wire<api.AnalyticsCatalogResponse>(catalogResponseJson()),
+        ),
       );
       expect(units, {
         'net_sales': MeasureUnit.money,
@@ -116,6 +122,105 @@ void main() {
         'dso': MeasureUnit.days,
         'on_hand': MeasureUnit.unknown,
       });
+    });
+  });
+
+  group('explore catalog', () {
+    ExploreCatalog map() => mapExploreCatalog(
+      _wire<api.AnalyticsCatalogResponse>(catalogFixtureJson()),
+    );
+
+    test('maps every measure and dimension in catalog order', () {
+      final c = map();
+      final expected = catalogFixture();
+      expect(
+        [for (final m in c.measures) m.key],
+        [for (final m in expected.measures) m.key],
+      );
+      expect(c.dimensions.keys, expected.dimensions.keys);
+    });
+
+    test('skips a measure of a family this app does not know', () {
+      final c = map();
+      expect(
+        c.measures.where((m) => m.fallbackLabel == 'Loyalty points'),
+        isEmpty,
+      );
+      expect(c.measure(api.MeasureKey.payments), isNull);
+    });
+
+    test('keeps the flags, unit, family and allowed dimensions', () {
+      final c = map();
+      final margin = c.measure(api.MeasureKey.marginPct)!;
+      expect(margin.unit, MeasureUnit.ratio);
+      expect(margin.family, api.Family.cost);
+      expect(margin.sensitive, isTrue);
+      expect(margin.additive, isFalse);
+      expect(margin.isBalance, isFalse);
+
+      final net = c.measure(api.MeasureKey.netSales)!;
+      expect(net.vatAffected, isTrue);
+      expect(net.additive, isTrue);
+      expect(net.fallbackLabel, 'EN net_sales');
+      expect(net.dimensions, contains(api.DimensionKey.weekday));
+
+      final onHand = c.measure(api.MeasureKey.onHand)!;
+      expect(onHand.isBalance, isTrue);
+      expect(onHand.family, api.Family.inventory);
+      expect(onHand.dimensions, isNot(contains(api.DimensionKey.date)));
+    });
+
+    test('only date carries grains, all five of them', () {
+      final c = map();
+      expect(c.dimensions[api.DimensionKey.date]!.grains, api.Grain.values);
+      expect(c.dimensions[api.DimensionKey.hour]!.grains, isEmpty);
+      expect(c.dimensions[api.DimensionKey.date]!.fallbackLabel, 'EN date');
+    });
+  });
+
+  group('explore result', () {
+    ExploreResult map(Map<String, Object?> json) =>
+        mapExploreResult(_wire<api.AnalyticsQueryResponse>(json));
+
+    test('maps rows, Otros and totals as received', () {
+      expect(map(queryResponseJson()), exploreResultFixture());
+    });
+
+    test('a null row key keeps the server label', () {
+      final key = map(queryResponseJson()).rows[1].keys.single;
+      expect(key.value, isNull);
+      expect(key.label, '(none)');
+    });
+
+    test('absent keys stay absent and nulls stay null, never zero', () {
+      final r = map(queryResponseJson());
+      final second = r.rows[1];
+      expect(second.values.containsKey('gross_sales'), isTrue);
+      expect(second.values['gross_sales'], isNull);
+      expect(second.share.containsKey('gross_sales'), isFalse);
+      expect(second.comparison!.containsKey('gross_sales'), isFalse);
+      expect(r.coverage, '0.9500');
+    });
+
+    test('without a comparison the comparison maps are null', () {
+      final r = map(queryResponseJson(comparison: false, others: false));
+      expect(r, exploreResultFixture(comparison: false, others: false));
+      expect(r.rows.first.comparison, isNull);
+      expect(r.rows.first.change, isNull);
+      expect(r.rows.first.changePct, isNull);
+      expect(r.others, isNull);
+    });
+
+    test('the grain is the one the server used; overlapping is kept', () {
+      final r = map(queryResponseJson(grain: 'month', overlapping: true));
+      expect(r.effectiveGrain, api.Grain.month);
+      expect(r.overlapping, isTrue);
+    });
+
+    test('the drill filters are kept', () {
+      final drill = map(queryResponseJson()).rows.first.drill.single;
+      expect(drill.dimension, api.DimensionKey.salesperson);
+      expect(drill.values.toList(), ['7']);
     });
   });
 
@@ -212,6 +317,92 @@ void main() {
         familyDashboardFixture(AnalyticsFamily.payables).hasSection,
         isFalse,
       );
+    });
+  });
+
+  group('KPI drill (R16)', () {
+    KpiFigure kpi(String key, Map<String, Object?> drill) => mapKpi(
+      _wire<api.AnalyticsKpi>({
+        'key': key,
+        'value': '1.00',
+        'sparkline': <Object?>[],
+        'drill': drill,
+      }),
+    );
+
+    test('a KPI with a comparison: one measure, its own dates as a custom '
+        'period, no dimensions', () {
+      final d = kpi('net_sales', {
+        'measures': ['net_sales'],
+        'start': '2026-12-01',
+        'end': '2026-12-16',
+        'comparison': 'previous_period',
+        'vat': 'excluded',
+      }).drill!;
+      expect(d.measures, [api.MeasureKey.netSales]);
+      expect(d.dimensions, isEmpty);
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2026, 12, 1), DateTime(2026, 12, 16)),
+      );
+      expect(d.facility, isNull);
+      expect(d.comparison, ExploreComparison.previous);
+      expect(d.vatIncluded, isFalse);
+    });
+
+    test('last year, a facility and VAT included are kept', () {
+      final d = kpi('margin_pct', {
+        'measures': ['margin_pct'],
+        'start': '2026-11-01',
+        'end': '2026-11-30',
+        'facility': 3,
+        'comparison': 'same_period_last_year',
+        'vat': 'included',
+      }).drill!;
+      expect(d.measures, [api.MeasureKey.marginPct]);
+      expect(d.facility, 3);
+      expect(d.comparison, ExploreComparison.lastYear);
+      expect(d.vatIncluded, isTrue);
+    });
+
+    test('a drill without a comparison maps to none', () {
+      final d = kpi('stock_value', {
+        'measures': ['stock_value'],
+        'start': '2026-12-16',
+        'end': '2026-12-16',
+      }).drill!;
+      expect(d.comparison, ExploreComparison.none);
+    });
+
+    test('collected_today keeps its own day, not the dashboard period', () {
+      final d = kpi('collected_today', {
+        'measures': ['collected'],
+        'start': '2026-12-16',
+        'end': '2026-12-16',
+        'comparison': 'previous_period',
+      }).drill!;
+      expect(d.measures, [api.MeasureKey.collected]);
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2026, 12, 16), DateTime(2026, 12, 16)),
+      );
+    });
+
+    test('a drill with no measure is null', () {
+      expect(
+        kpi('net_sales', {
+          'measures': <String>[],
+          'start': '2026-12-01',
+          'end': '2026-12-16',
+        }).drill,
+        isNull,
+      );
+    });
+
+    test('the dashboard fixture KPIs carry their drills', () {
+      final d = mapFamilyDashboard(AnalyticsFamily.sales, _dash());
+      expect(d.kpis.first.drill!.measures, [api.MeasureKey.netSales]);
+      expect(d.kpis.last.drill!.measures, [api.MeasureKey.marginPct]);
     });
   });
 }

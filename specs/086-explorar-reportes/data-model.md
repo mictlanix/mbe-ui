@@ -50,7 +50,7 @@ Mapped once per session from `api.AnalyticsCatalogResponse`.
 | `vatIncluded` | `bool` | default false |
 | `sort` | `ExploreSort?` | `(key: measure or dimension wire key, descending)`; must name a chosen key |
 | `stock` | `StockOptionsChoice` | five nullable ints with the server's bounds |
-| `view` | `ExploreView` | `chartAndTable` (default), `table`, `heatmap` |
+| `vista` | `ExploreView` | `chartAndTable` (default), `table`, `heatmap` |
 | `needs` | `Set<NeedChoice>` | `customer`, `salesperson`, from a ready-made report |
 
 **ExploreFilter**: `dimension`, `value` (the wire string), `label` (`String?`, resolved per R11).

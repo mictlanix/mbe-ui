@@ -1,10 +1,15 @@
 import 'dart:typed_data';
 
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
 import 'package:mbe_ui/core/files/file_saver.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/repositories/analytics_repository.dart';
 
@@ -17,11 +22,8 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   /// fixture.
   final dashboards = <AnalyticsFamily, FamilyDashboard>{};
 
-  Map<String, MeasureUnit> unitsResult = const {
-    'net_sales': MeasureUnit.money,
-    'orders': MeasureUnit.count,
-    'margin_pct': MeasureUnit.ratio,
-  };
+  ExploreCatalog catalogResult = catalogFixture();
+  ExploreResult queryResult = exploreResultFixture();
   DetailPage detailResult = detailPageFixture();
   ExportJob exportResult = exportJobFixture();
   Uint8List downloadResult = Uint8List.fromList([1, 2, 3]);
@@ -31,18 +33,21 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
     AnalyticsFamily family,
   )?
   dashboardHandler;
-  Future<Map<String, MeasureUnit>> Function()? unitsHandler;
+  Future<ExploreCatalog> Function()? catalogHandler;
+  Future<ExploreResult> Function(api.AnalyticsQueryRequest request)?
+  queryHandler;
   Future<DetailPage> Function(DetailQuery query)? detailHandler;
-  Future<ExportJob> Function(DetailQuery query, ExportFormat format)?
+  Future<ExportJob> Function(ExportSource source, ExportFormat format)?
   createExportHandler;
   Future<ExportJob> Function(int id)? statusHandler;
   Future<Uint8List> Function(int id)? downloadHandler;
 
   final dashboardCalls =
       <({DashboardRequest request, AnalyticsFamily family})>[];
-  int unitsCalls = 0;
+  int catalogCalls = 0;
+  final queryCalls = <api.AnalyticsQueryRequest>[];
   final detailCalls = <DetailQuery>[];
-  final createExportCalls = <({DetailQuery query, ExportFormat format})>[];
+  final createExportCalls = <({ExportSource source, ExportFormat format})>[];
   final statusCalls = <int>[];
   final downloadCalls = <int>[];
 
@@ -58,10 +63,22 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   }
 
   @override
-  Future<Map<String, MeasureUnit>> measureUnits() async {
-    unitsCalls++;
-    final handler = unitsHandler;
-    return handler != null ? handler() : unitsResult;
+  Future<ExploreCatalog> catalog() async {
+    catalogCalls++;
+    final handler = catalogHandler;
+    return handler != null ? handler() : catalogResult;
+  }
+
+  /// Reads through [catalog], as the real repository does.
+  @override
+  Future<Map<String, MeasureUnit>> measureUnits() async =>
+      catalogUnits(await catalog());
+
+  @override
+  Future<ExploreResult> query(api.AnalyticsQueryRequest request) async {
+    queryCalls.add(request);
+    final handler = queryHandler;
+    return handler != null ? handler(request) : queryResult;
   }
 
   @override
@@ -72,13 +89,13 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   }
 
   @override
-  Future<ExportJob> createDetailExport(
-    DetailQuery query,
+  Future<ExportJob> createExport(
+    ExportSource source,
     ExportFormat format,
   ) async {
-    createExportCalls.add((query: query, format: format));
+    createExportCalls.add((source: source, format: format));
     final handler = createExportHandler;
-    return handler != null ? handler(query, format) : exportResult;
+    return handler != null ? handler(source, format) : exportResult;
   }
 
   @override

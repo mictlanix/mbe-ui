@@ -1,0 +1,149 @@
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
+import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
+
+/// Which documents stand behind a measure (research R8).
+class MeasureDetail {
+  const MeasureDetail(
+    this.kind, {
+    this.flag,
+    this.lineLevelKind,
+    this.reconciles = false,
+  });
+
+  final api.DetailKind kind;
+  final api.DetailFlag? flag;
+
+  /// The kind used instead of [kind] when a dimension is line-level.
+  final api.DetailKind? lineLevelKind;
+
+  /// Whether the detail's `sums` equal the measure (SC-005).
+  final bool reconciles;
+}
+
+const _orderOrLines = MeasureDetail(
+  api.DetailKind.orders,
+  lineLevelKind: api.DetailKind.lines,
+);
+
+/// The measure to documents map (research R8). Every measure not listed
+/// (payments, receivables, payables, commissions, fiscal, purchases,
+/// movements, dead and slow stock) has no list, so its cell is not tappable.
+// simplified: a client-side map limited to the kinds spec 085 builds, because
+// the server has no measure-to-detail map; when the server publishes one,
+// read it from the catalog instead.
+const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
+  api.MeasureKey.grossSales: MeasureDetail(
+    api.DetailKind.lines,
+    reconciles: true,
+  ),
+  api.MeasureKey.discounts: MeasureDetail(
+    api.DetailKind.lines,
+    reconciles: true,
+  ),
+  api.MeasureKey.unitsSold: MeasureDetail(
+    api.DetailKind.lines,
+    reconciles: true,
+  ),
+  api.MeasureKey.orders: MeasureDetail(
+    api.DetailKind.orders,
+    lineLevelKind: api.DetailKind.lines,
+    reconciles: true,
+  ),
+  api.MeasureKey.netSales: _orderOrLines,
+  api.MeasureKey.costedNetSales: _orderOrLines,
+  api.MeasureKey.costOfSales: _orderOrLines,
+  api.MeasureKey.grossMargin: _orderOrLines,
+  api.MeasureKey.marginPct: _orderOrLines,
+  api.MeasureKey.averageTicket: _orderOrLines,
+  api.MeasureKey.refunds: MeasureDetail(
+    api.DetailKind.refunds,
+    reconciles: true,
+  ),
+  api.MeasureKey.unitsRefunded: MeasureDetail(
+    api.DetailKind.refunds,
+    reconciles: true,
+  ),
+  api.MeasureKey.onHand: MeasureDetail(api.DetailKind.stock, reconciles: true),
+  api.MeasureKey.available: MeasureDetail(
+    api.DetailKind.stock,
+    reconciles: true,
+  ),
+  api.MeasureKey.stockValue: MeasureDetail(
+    api.DetailKind.stock,
+    reconciles: true,
+  ),
+  api.MeasureKey.suggestedQuantity: MeasureDetail(
+    api.DetailKind.stock,
+    reconciles: true,
+  ),
+  api.MeasureKey.uncostedQuantity: MeasureDetail(
+    api.DetailKind.stock,
+    flag: api.DetailFlag.uncosted,
+  ),
+};
+
+/// The dimensions that group at line level, which switch orders to lines.
+const _lineLevel = {
+  api.DimensionKey.product,
+  api.DimensionKey.brand,
+  api.DimensionKey.model,
+  api.DimensionKey.label,
+};
+
+/// The drill-down a tap on [measure] in [row] opens, or null when the
+/// measure is unmapped, the row is Otros or Total (no keys), or the user may
+/// not open that kind (FR-015, FR-016). [today] resolves a preset period.
+DetailQuery? cellTarget(
+  ExploreRow row,
+  api.MeasureKey measure,
+  ExploreDefinition definition,
+  AccessControlService access, {
+  required DateTime today,
+}) {
+  final detail = kMeasureDetail[measure];
+  if (detail == null || row.keys.isEmpty) return null;
+  final lineLevel = definition.dimensions.any(_lineLevel.contains);
+  final kind = lineLevel ? detail.lineLevelKind ?? detail.kind : detail.kind;
+  if (!canOpenDetail(access, kind)) return null;
+  final (start, end) = DashboardChoice(
+    period: definition.period,
+  ).resolve(today);
+  return DetailQuery(
+    kind: kind,
+    flag: detail.flag,
+    start: start,
+    end: end,
+    facilityId: definition.facility,
+    vat: definition.vatIncluded
+        ? api.VatTreatment.included
+        : api.VatTreatment.excluded,
+    filters: [
+      for (final f in row.drill)
+        for (final v in f.values) (dimension: f.dimension, value: v),
+    ],
+  );
+}
+
+/// The drill-down a tap on the whole [row] opens: non-null only when at
+/// least one chosen measure is mapped and every mapped measure's target is
+/// the same (clarification Q3).
+DetailQuery? rowTarget(
+  ExploreRow row,
+  ExploreDefinition definition,
+  AccessControlService access, {
+  required DateTime today,
+}) {
+  DetailQuery? common;
+  for (final m in definition.measures) {
+    if (!kMeasureDetail.containsKey(m)) continue;
+    final t = cellTarget(row, m, definition, access, today: today);
+    if (t == null || (common != null && t != common)) return null;
+    common = t;
+  }
+  return common;
+}

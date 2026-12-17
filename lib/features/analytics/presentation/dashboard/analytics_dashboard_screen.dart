@@ -213,6 +213,7 @@ class _AnalyticsDashboardScreenState
                           padding: EdgeInsets.only(top: spacing.sectionGap),
                           child: FamilySection(
                             family: f,
+                            choice: choice,
                             state: states[f]!,
                             onRetry: () => reload(f),
                           ),

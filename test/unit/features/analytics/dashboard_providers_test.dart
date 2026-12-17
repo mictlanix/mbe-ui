@@ -11,6 +11,7 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/dashboard_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/sales/presentation/register_controller.dart'
     show userFacilityIdProvider;
 
@@ -246,16 +247,39 @@ void main() {
       final units = await container.read(measureUnitsProvider.future);
       await container.read(measureUnitsProvider.future);
       expect(units['net_sales'], MeasureUnit.money);
-      expect(repository.unitsCalls, 1);
+      expect(repository.catalogCalls, 1);
 
       container.read(_sessionKey.notifier).set('second');
       await container.read(measureUnitsProvider.future);
-      expect(repository.unitsCalls, 2);
+      expect(repository.catalogCalls, 2);
+    });
+
+    test('units and the catalog share one call', () async {
+      final repository = FakeAnalyticsRepository();
+      final container = _container(repository, access: _admin);
+
+      final catalog = await container.read(exploreCatalogProvider.future);
+      final units = await container.read(measureUnitsProvider.future);
+      expect(repository.catalogCalls, 1);
+      expect(catalog.measures, hasLength(units.length));
+      expect(units['margin_pct'], MeasureUnit.ratio);
+    });
+
+    test('a refused catalog is an empty catalog', () async {
+      final repository = FakeAnalyticsRepository()
+        ..catalogHandler = () async =>
+            throw _problem('auth.forbidden', api.ErrorCode.authPeriodForbidden);
+      final container = _container(repository, access: _admin);
+
+      expect(
+        (await container.read(exploreCatalogProvider.future)).isEmpty,
+        isTrue,
+      );
     });
 
     test('a refused catalog is an empty map', () async {
       final repository = FakeAnalyticsRepository()
-        ..unitsHandler = () async =>
+        ..catalogHandler = () async =>
             throw _problem('auth.forbidden', api.ErrorCode.authPeriodForbidden);
       final container = _container(repository, access: _admin);
 
@@ -264,7 +288,7 @@ void main() {
 
     test('another failure is surfaced', () async {
       final repository = FakeAnalyticsRepository()
-        ..unitsHandler = () async => throw const AppError.network();
+        ..catalogHandler = () async => throw const AppError.network();
       final container = _container(repository, access: _admin);
 
       await expectLater(

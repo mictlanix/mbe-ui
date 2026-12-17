@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 
 /// How a measure's figure is formatted (research R10). Server decimals stay
 /// strings: the UI formats, never computes (FR-012).
@@ -45,6 +46,7 @@ class KpiFigure {
     this.change,
     this.changePct,
     this.sparkline = const [],
+    this.drill,
   });
 
   final String key;
@@ -54,6 +56,11 @@ class KpiFigure {
   final String? changePct;
   final List<SparklinePoint> sparkline;
 
+  /// The KPI's Explorar definition (research R16): its one measure, its own
+  /// dates as a custom period, facility, comparison and VAT. Null when the
+  /// server sent no measure this app knows.
+  final ExploreDefinition? drill;
+
   @override
   bool operator ==(Object other) =>
       other is KpiFigure &&
@@ -62,11 +69,19 @@ class KpiFigure {
       other.comparison == comparison &&
       other.change == change &&
       other.changePct == changePct &&
-      listEquals(other.sparkline, sparkline);
+      listEquals(other.sparkline, sparkline) &&
+      other.drill == drill;
 
   @override
-  int get hashCode =>
-      Object.hash(key, value, comparison, change, changePct, sparkline.length);
+  int get hashCode => Object.hash(
+    key,
+    value,
+    comparison,
+    change,
+    changePct,
+    sparkline.length,
+    drill,
+  );
 }
 
 /// One dimension value of a row: the dimension, its value (null for none)

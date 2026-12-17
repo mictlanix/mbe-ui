@@ -3,6 +3,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The codes [localizeProblem] renders (spec 058, contracts/message-catalog.md).
@@ -19,6 +20,12 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.analyticsPeriodExportSourceInvalid,
   api.ErrorCode.analyticsPeriodPdfTooLarge,
   api.ErrorCode.analyticsPeriodPeriodInvalid,
+  // Spec 086: the codes Explorar's query reaches.
+  api.ErrorCode.analyticsPeriodDimensionNotApplicable,
+  api.ErrorCode.analyticsPeriodPeriodNotMonthEnd,
+  api.ErrorCode.analyticsPeriodSortInvalid,
+  api.ErrorCode.analyticsPeriodStockOptionsInvalid,
+  api.ErrorCode.analyticsPeriodTooManyDimensions,
   api.ErrorCode.authPeriodAdministratorRequired,
   api.ErrorCode.authPeriodForbidden,
   api.ErrorCode.authPeriodIncorrectCurrentPassword,
@@ -330,6 +337,24 @@ String? localizeProblem(
     ),
     api.ErrorCode.analyticsPeriodExportSourceInvalid =>
       l10n.apiErrorAnalyticsExportSourceInvalid,
+    api.ErrorCode.analyticsPeriodTooManyDimensions => _ap2(
+      _count(problem, 'max', fmt),
+      _count(problem, 'given', fmt),
+      l10n.apiErrorAnalyticsTooManyDimensions,
+    ),
+    api.ErrorCode.analyticsPeriodDimensionNotApplicable => _ap2(
+      _ap1(problem.stringParam('measure'), (k) => measureLabel(l10n, k)),
+      _ap1(problem.stringParam('dimension'), (k) => dimensionLabel(l10n, k)),
+      l10n.apiErrorAnalyticsDimensionNotApplicable,
+    ),
+    api.ErrorCode.analyticsPeriodSortInvalid => _ap1(
+      _ap1(problem.stringParam('sort'), (s) => _analyticsSortKey(s, l10n)),
+      l10n.apiErrorAnalyticsSortInvalid,
+    ),
+    api.ErrorCode.analyticsPeriodPeriodNotMonthEnd =>
+      l10n.apiErrorAnalyticsPeriodNotMonthEnd,
+    api.ErrorCode.analyticsPeriodStockOptionsInvalid =>
+      l10n.apiErrorAnalyticsStockOptionsInvalid,
     api.ErrorCode.authPeriodAdministratorRequired =>
       l10n.apiErrorAuthAdministratorRequired,
     api.ErrorCode.authPeriodForbidden => l10n.apiErrorAuthForbidden,
@@ -1333,6 +1358,15 @@ String? _analyticsHistory(String? history, AppLocalizations l10n) {
   };
   if (label == null || label.isEmpty) return null;
   return label[0].toLowerCase() + label.substring(1);
+}
+
+/// `analytics.sort_invalid`'s `sort` (spec 086): a requested measure or
+/// dimension key, `-` meaning descending, named as Explorar names it; a key
+/// the app doesn't know shows itself.
+String _analyticsSortKey(String sort, AppLocalizations l10n) {
+  final key = sort.startsWith('-') ? sort.substring(1) : sort;
+  final measure = measureLabel(l10n, key);
+  return measure != key ? measure : dimensionLabel(l10n, key);
 }
 
 String? _ap2<A, B>(A? a, B? b, String Function(A, B) f) =>

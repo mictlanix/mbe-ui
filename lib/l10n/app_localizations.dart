@@ -22494,6 +22494,12 @@ abstract class AppLocalizations {
   /// **'{count} documents · {scope}'**
   String analyticsExportSummary(String count, String scope);
 
+  /// spec 086: analytics export dialog for an Explorar result, its row count and scope line
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rows · {scope}'**
+  String analyticsExportQuerySummary(String count, String scope);
+
   /// spec 085: analytics export format chip
   ///
   /// In en, this message translates to:
@@ -22559,6 +22565,1251 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'feminine'**
   String get apiResourceGenderAnalyticsExport;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Gross sales'**
+  String get analyticsMeasureGrossSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts'**
+  String get analyticsMeasureDiscounts;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get analyticsMeasureRefunds;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Credit notes'**
+  String get analyticsMeasureCreditNotes;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales'**
+  String get analyticsMeasureNetSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales with cost'**
+  String get analyticsMeasureCostedNetSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cost coverage'**
+  String get analyticsMeasureCostCoverage;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of sales'**
+  String get analyticsMeasureCostOfSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit'**
+  String get analyticsMeasureGrossMargin;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Margin %'**
+  String get analyticsMeasureMarginPct;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Units sold'**
+  String get analyticsMeasureUnitsSold;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Units refunded'**
+  String get analyticsMeasureUnitsRefunded;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Net units'**
+  String get analyticsMeasureUnits;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get analyticsMeasureOrders;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Average ticket'**
+  String get analyticsMeasureAverageTicket;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get analyticsMeasureCollected;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds paid out'**
+  String get analyticsMeasureRefundsPaidOut;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Store credit issued'**
+  String get analyticsMeasureStoreCreditIssued;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get analyticsMeasurePayments;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'On hand'**
+  String get analyticsMeasureOnHand;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get analyticsMeasureReserved;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get analyticsMeasureAvailable;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get analyticsMeasureInTransit;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get analyticsMeasureStockValue;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Stock cost coverage'**
+  String get analyticsMeasureStockCostCoverage;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Uncosted quantity'**
+  String get analyticsMeasureUncostedQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Units in'**
+  String get analyticsMeasureUnitsIn;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Units out'**
+  String get analyticsMeasureUnitsOut;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Movement documents'**
+  String get analyticsMeasureMovementDocuments;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales velocity'**
+  String get analyticsMeasureSalesVelocity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Days of cover'**
+  String get analyticsMeasureDaysOfCover;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Stock-out pairs'**
+  String get analyticsMeasureStockOutPairs;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs below reorder point'**
+  String get analyticsMeasureBelowReorderPairs;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested quantity'**
+  String get analyticsMeasureSuggestedQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Dead stock quantity'**
+  String get analyticsMeasureDeadStockQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Dead stock value'**
+  String get analyticsMeasureDeadStockValue;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Slow stock quantity'**
+  String get analyticsMeasureSlowStockQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Slow stock value'**
+  String get analyticsMeasureSlowStockValue;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Turnover'**
+  String get analyticsMeasureTurnover;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Days of inventory'**
+  String get analyticsMeasureDaysOfInventory;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Receivable'**
+  String get analyticsMeasureReceivable;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Current receivable'**
+  String get analyticsMeasureReceivableCurrent;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue receivable'**
+  String get analyticsMeasureReceivableOverdue;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get analyticsMeasureOpenOrders;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sales'**
+  String get analyticsMeasureCreditSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on credit'**
+  String get analyticsMeasureCollectedOnCredit;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Due in period'**
+  String get analyticsMeasureDueInPeriod;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Due collected'**
+  String get analyticsMeasureDueCollected;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Days sales outstanding (DSO)'**
+  String get analyticsMeasureDso;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Collection effectiveness (CEI)'**
+  String get analyticsMeasureCei;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get analyticsMeasureCreditLimit;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Credit utilization'**
+  String get analyticsMeasureCreditUtilization;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Payable'**
+  String get analyticsMeasurePayable;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Current payable'**
+  String get analyticsMeasurePayableCurrent;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue payable'**
+  String get analyticsMeasurePayableOverdue;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Open purchase orders'**
+  String get analyticsMeasureOpenPurchaseOrders;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get analyticsMeasureCommission;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commission base'**
+  String get analyticsMeasureCommissionBase;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commission lines'**
+  String get analyticsMeasureCommissionLines;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get analyticsMeasureInvoiced;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get analyticsMeasureInvoices;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone invoiced'**
+  String get analyticsMeasureStandaloneInvoiced;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Payment receipts'**
+  String get analyticsMeasurePaymentReceipts;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Output VAT'**
+  String get analyticsMeasureOutputVat;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced sales'**
+  String get analyticsMeasureInvoicedSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Uninvoiced sales'**
+  String get analyticsMeasureUninvoicedSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice coverage'**
+  String get analyticsMeasureInvoiceCoverage;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Invoicing lag'**
+  String get analyticsMeasureInvoicingLag;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get analyticsMeasurePurchases;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased quantity'**
+  String get analyticsMeasurePurchaseQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Received quantity'**
+  String get analyticsMeasureReceivedQuantity;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase orders'**
+  String get analyticsMeasurePurchaseOrders;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Average purchase price'**
+  String get analyticsMeasureAveragePurchasePrice;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Average sale price'**
+  String get analyticsMeasureAverageSalePrice;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase-sale spread'**
+  String get analyticsMeasurePurchaseSaleSpread;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase-sale spread %'**
+  String get analyticsMeasurePurchaseSaleSpreadPct;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get analyticsDimensionDate;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get analyticsDimensionWeekday;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get analyticsDimensionHour;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get analyticsDimensionFacility;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Point of sale'**
+  String get analyticsDimensionPointOfSale;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get analyticsDimensionSalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cash session'**
+  String get analyticsDimensionCashSession;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get analyticsDimensionCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Customer type'**
+  String get analyticsDimensionCustomerType;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get analyticsDimensionProduct;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get analyticsDimensionBrand;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get analyticsDimensionModel;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get analyticsDimensionLabel;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terms'**
+  String get analyticsDimensionPaymentTerms;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get analyticsDimensionPaymentMethod;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get analyticsDimensionWarehouse;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Movement type'**
+  String get analyticsDimensionMovementType;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get analyticsDimensionSupplier;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Aging bucket'**
+  String get analyticsDimensionAgingBucket;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Due bucket'**
+  String get analyticsDimensionDueBucket;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales agent'**
+  String get analyticsDimensionSalesAgent;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commission participation'**
+  String get analyticsDimensionCommissionParticipation;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commission status'**
+  String get analyticsDimensionCommissionStatus;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get analyticsDimensionIssuer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Document status'**
+  String get analyticsDimensionDocumentStatus;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get analyticsDimensionDocumentType;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get analyticsGrainDay;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get analyticsGrainWeek;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get analyticsGrainMonth;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get analyticsGrainQuarter;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get analyticsGrainYear;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get analyticsReportsTitle;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get analyticsExploreTitle;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get analyticsPeriodLabel;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get analyticsExploreComparison;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'No comparison'**
+  String get analyticsExploreNoComparison;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Measures'**
+  String get analyticsExploreMeasures;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Search measures'**
+  String get analyticsExploreSearchMeasures;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 12 measures'**
+  String get analyticsExploreMaxMeasures;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get analyticsExploreGroupBy;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 dimensions'**
+  String get analyticsExploreMaxDimensions;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'\"{measure}\" can\'t be grouped by \"{dimension}\"'**
+  String analyticsExploreDimensionDisabled(String measure, String dimension);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Date grouping'**
+  String get analyticsExploreGrain;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get analyticsExploreFilters;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get analyticsExploreAddFilter;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get analyticsExploreSortBy;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get analyticsExploreSortDefault;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (ascending)'**
+  String analyticsExploreSortAscending(String name);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (descending)'**
+  String analyticsExploreSortDescending(String name);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get analyticsExploreShow;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get analyticsExploreTop;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'All rows'**
+  String get analyticsExploreTopHint;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Group the rest into \"Others\"'**
+  String get analyticsExploreOthers;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get analyticsExploreAmounts;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory options'**
+  String get analyticsExploreStockOptions;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Days for sales velocity'**
+  String get analyticsExploreStockVelocityDays;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Days without movement'**
+  String get analyticsExploreStockDeadDays;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-moving cover days'**
+  String get analyticsExploreStockSlowCoverDays;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Lead time days'**
+  String get analyticsExploreStockLeadDays;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cover days'**
+  String get analyticsExploreStockCoverDays;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get analyticsExploreStockDefault;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}; empty uses the default'**
+  String analyticsExploreBoundsHint(int min, int max);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number between {min} and {max}.'**
+  String analyticsExploreBoundsError(int min, int max);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cost and margin'**
+  String get analyticsFamilyCost;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions'**
+  String get analyticsFamilyCommissions;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get analyticsFamilyPurchases;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get analyticsExploreSummary;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'{measures} by {dimensions}'**
+  String analyticsExploreSummaryBy(String measures, String dimensions);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get analyticsExploreApply;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get analyticsExploreClear;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Chart and table'**
+  String get analyticsExploreViewChartTable;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Table only'**
+  String get analyticsExploreViewTable;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap'**
+  String get analyticsExploreViewHeatmap;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'No chart fits this combination.'**
+  String get analyticsExploreNoChart;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Computed {date}'**
+  String analyticsExploreScopeComputed(String date);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get analyticsExploreTotal;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'No value'**
+  String get analyticsExploreNoValue;
+
+  /// spec 086: Explorar and Reportes, a result table column header
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · % of total'**
+  String analyticsExploreColumnShare(String measure);
+
+  /// spec 086: Explorar and Reportes, a result table column header
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · comparison'**
+  String analyticsExploreColumnComparison(String measure);
+
+  /// spec 086: Explorar and Reportes, a result table column header
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · change'**
+  String analyticsExploreColumnChange(String measure);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the definition what you can\'t see or no longer exists: {items}.'**
+  String analyticsExploreNoteDropped(String items);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'The period was adjusted to the allowed range.'**
+  String get analyticsExploreNoteClamped;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'One document counts in several rows, so the rows can add up to more than the total.'**
+  String get analyticsExploreNoteOverlap;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Cost coverage: {coverage}.'**
+  String analyticsExploreNoteCoverage(String coverage);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'View lines without cost'**
+  String get analyticsExploreNoteCoverageLink;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions are calculated by month; the monthly answer is shown.'**
+  String get analyticsExploreNoteGrain;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get analyticsExploreUpdating;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one measure'**
+  String get analyticsExploreEmptyDefinition;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'This report needs {choice}'**
+  String analyticsExploreNeedsChoice(String choice);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'a customer'**
+  String get analyticsExploreNeedCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'a salesperson'**
+  String get analyticsExploreNeedSalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'No data in the period'**
+  String get analyticsExploreEmptyResult;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'You have no measures available'**
+  String get analyticsExploreNoMeasures;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get analyticsExploreRetry;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Export…'**
+  String get analyticsExploreExport;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get analyticsReportsGroupSales;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by product'**
+  String get analyticsReportsGroupProducts;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Profit and best sellers'**
+  String get analyticsReportsGroupProfit;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Search reports'**
+  String get analyticsReportsSearchHint;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'No report matches \"{query}\"'**
+  String analyticsReportsNoMatch(String query);
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'You have no reports available'**
+  String get analyticsReportsNone;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales summary by day'**
+  String get analyticsReportSalesByDay;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales summary by month'**
+  String get analyticsReportSalesByMonth;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by customer'**
+  String get analyticsReportSalesByCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by salesperson'**
+  String get analyticsReportSalesBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and refunds by salesperson'**
+  String get analyticsReportSalesRefundsBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Orders of a customer or salesperson'**
+  String get analyticsReportOrdersOfCustomerOrSalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Lines sold'**
+  String get analyticsReportLinesSold;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by product'**
+  String get analyticsReportSalesByProduct;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by brand'**
+  String get analyticsReportSalesByBrand;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by model'**
+  String get analyticsReportSalesByModel;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by label'**
+  String get analyticsReportSalesByLabel;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Products by salesperson'**
+  String get analyticsReportProductsBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Labels by salesperson'**
+  String get analyticsReportLabelsBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Brands by salesperson'**
+  String get analyticsReportBrandsBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Models by salesperson'**
+  String get analyticsReportModelsBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Units sold, refunded and net'**
+  String get analyticsReportUnitsSoldRefundedNet;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Profit by customer'**
+  String get analyticsReportProfitByCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Profit by salesperson'**
+  String get analyticsReportProfitBySalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Profit by product'**
+  String get analyticsReportProfitByProduct;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Best sellers of a customer'**
+  String get analyticsReportBestSellersOfCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Best sellers of a salesperson'**
+  String get analyticsReportBestSellersOfSalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Orders of a customer or salesperson'**
+  String get analyticsReportsChoiceTitle;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get analyticsReportsChoiceCustomer;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get analyticsReportsChoiceSalesperson;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'View orders'**
+  String get analyticsReportsChoiceConfirm;
+
+  /// mbe-api error code
+  ///
+  /// In en, this message translates to:
+  /// **'You can group by at most {max} dimensions.'**
+  String apiErrorAnalyticsTooManyDimensions(String max, String given);
+
+  /// mbe-api error code
+  ///
+  /// In en, this message translates to:
+  /// **'\"{measure}\" can\'t be grouped or filtered by \"{dimension}\".'**
+  String apiErrorAnalyticsDimensionNotApplicable(
+    String measure,
+    String dimension,
+  );
+
+  /// mbe-api error code
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t sort by \"{sort}\".'**
+  String apiErrorAnalyticsSortInvalid(String sort);
+
+  /// mbe-api error code
+  ///
+  /// In en, this message translates to:
+  /// **'This measure needs a period from the 1st to a month end or today.'**
+  String get apiErrorAnalyticsPeriodNotMonthEnd;
+
+  /// mbe-api error code
+  ///
+  /// In en, this message translates to:
+  /// **'The inventory options aren\'t valid.'**
+  String get apiErrorAnalyticsStockOptionsInvalid;
 }
 
 class _AppLocalizationsDelegate

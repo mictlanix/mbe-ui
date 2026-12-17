@@ -187,6 +187,12 @@ class NavBranch {
   // `deliveryItineraries` above — the destination is Tablero, alone in the
   // Análisis group of `kNavigationTree`, between Finanzas and Sistema.
   static const int analyticsDashboard = 46;
+
+  // 086-explorar-reportes: appended last, same rationale as
+  // `deliveryItineraries` above — Reportes and Explorar follow Tablero in the
+  // Análisis group of `kNavigationTree`.
+  static const int analyticsReports = 47;
+  static const int analyticsExplore = 48;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -725,6 +731,25 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.analyticsDashboard,
         gate: AnyPrivilegeGate(kTileFamilyReadPairs),
       ),
+      // Gated on any measure family's read right (spec 086 research R2): the
+      // tile families above plus Commissions 112 and Purchases 20/75.
+      NavDestination(
+        id: 'analytics-reports',
+        label: _analyticsReportsLabel,
+        icon: Icons.summarize_outlined,
+        selectedIcon: Icons.summarize,
+        route: '/analytics/reports',
+        branchIndex: NavBranch.analyticsReports,
+        gate: AnyPrivilegeGate(kMeasureFamilyReadPairs),
+      ),
+      NavDestination(
+        id: 'analytics-explore',
+        label: _analyticsExploreLabel,
+        icon: Icons.query_stats,
+        route: '/analytics/explore',
+        branchIndex: NavBranch.analyticsExplore,
+        gate: AnyPrivilegeGate(kMeasureFamilyReadPairs),
+      ),
     ],
   ),
   // Sistema: administration of people and places.
@@ -786,6 +811,10 @@ String _systemLabel(AppLocalizations l10n) => l10n.navSystemGroup;
 String _analyticsLabel(AppLocalizations l10n) => l10n.navAnalyticsGroup;
 String _analyticsDashboardLabel(AppLocalizations l10n) =>
     l10n.analyticsDashboardTitle;
+String _analyticsReportsLabel(AppLocalizations l10n) =>
+    l10n.analyticsReportsTitle;
+String _analyticsExploreLabel(AppLocalizations l10n) =>
+    l10n.analyticsExploreTitle;
 String _inventoryLabel(AppLocalizations l10n) => l10n.navInventoryGroup;
 String _inventoryReceiptsLabel(AppLocalizations l10n) =>
     l10n.navInventoryReceipts;

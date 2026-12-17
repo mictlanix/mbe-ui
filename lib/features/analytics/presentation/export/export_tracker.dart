@@ -10,7 +10,6 @@ import 'package:mbe_ui/core/files/file_saver.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/notifications/app_messenger.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
-import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -39,7 +38,7 @@ const kExportNoticeDuration = Duration(seconds: 10);
 class ExportTracker extends _$ExportTracker {
   final _timers = <int, Timer>{};
   final _openDialogs = <int>{};
-  final _sources = <DetailQuery, int>{};
+  final _sources = <ExportSource, int>{};
 
   @override
   Map<int, ExportJob> build() {
@@ -58,22 +57,22 @@ class ExportTracker extends _$ExportTracker {
     _sources.clear();
   }
 
-  /// Registers [job], started from the drill-down [source] if given, and
-  /// polls it while it is pending or running.
-  void start(ExportJob job, {DetailQuery? source}) {
+  /// Registers [job], started from [source] if given, and polls it while it
+  /// is pending or running.
+  void start(ExportJob job, {ExportSource? source}) {
     if (source != null) _sources[source] = job.id;
     state = {...state, job.id: job};
     if (_inProgress(job)) _schedule(job.id, Duration.zero);
   }
 
   /// The job last started from [source], while the tracker still has it.
-  ExportJob? jobFor(DetailQuery source) {
+  ExportJob? jobFor(ExportSource source) {
     final id = _sources[source];
     return id == null ? null : state[id];
   }
 
   /// Forgets that [source] started a job, so its dialog starts afresh.
-  void detach(DetailQuery source) => _sources.remove(source);
+  void detach(ExportSource source) => _sources.remove(source);
 
   /// An export dialog shows job [id]: no notice while it is open.
   void dialogOpened(int id) => _openDialogs.add(id);
