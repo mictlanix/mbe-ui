@@ -10,8 +10,11 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
+import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
@@ -23,6 +26,7 @@ import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_filter_sheet.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -69,6 +73,22 @@ class AnalyticsDetailScreen extends ConsumerWidget {
           _title(l10n, q, branch),
           key: const Key('analytics_detail_title'),
         ),
+        actions: [
+          _ExportAction(
+            onPressed: switch (detail.value) {
+              final DetailPage page
+                  when !detail.isLoading && page.page.total > 0 =>
+                () => showAnalyticsExportDialog(
+                  context,
+                  query: q,
+                  title: _title(l10n, q, branch),
+                  total: page.page.total,
+                  scope: _scopeLine(l10n, fmt, ref, q, branch, page.asOf),
+                ),
+              _ => null,
+            },
+          ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,13 +189,59 @@ class _DetailBody extends ConsumerWidget {
       query.kind,
     );
 
-    KpiTile sum(String key, IconData icon, String label, String value) =>
-        KpiTile(
-          key: Key('analytics_detail_sum_$key'),
-          icon: icon,
-          value: value,
-          label: label,
-        );
+    // (key, icon, label, figure) of each sum the server sent.
+    final figures = <(String, IconData, String, String)>[
+      (
+        'total',
+        Icons.receipt_long_outlined,
+        l10n.analyticsDetailDocuments,
+        d.count(page.page.total),
+      ),
+      if (sums.containsKey('amount'))
+        (
+          'amount',
+          Icons.payments_outlined,
+          query.flag == api.DetailFlag.overdue
+              ? l10n.analyticsDetailBalance
+              : l10n.analyticsDetailAmount,
+          d.currency(sums['amount']),
+        ),
+      if (sums.containsKey('quantity'))
+        (
+          'quantity',
+          Icons.inventory_2_outlined,
+          l10n.analyticsDetailQuantity,
+          d.quantity(sums['quantity']),
+        ),
+      if (sums.containsKey('value'))
+        (
+          'value',
+          Icons.inventory_outlined,
+          l10n.analyticsColStockValue,
+          d.currency(sums['value']),
+        ),
+      if (sums.containsKey('discount'))
+        (
+          'discount',
+          Icons.percent_outlined,
+          l10n.analyticsDetailDiscount,
+          d.currency(sums['discount']),
+        ),
+      if (page.showsCost)
+        (
+          'cost',
+          Icons.price_change_outlined,
+          l10n.analyticsDetailCost,
+          d.currency(sums['cost']),
+        ),
+      if (page.showsMargin)
+        (
+          'margin',
+          Icons.trending_up,
+          l10n.analyticsDetailMargin,
+          d.currency(sums['margin']),
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,54 +249,25 @@ class _DetailBody extends ConsumerWidget {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
-          child: KpiTileRow(
-            key: const Key('analytics_detail_sums'),
-            tiles: [
-              sum(
-                'total',
-                Icons.receipt_long_outlined,
-                l10n.analyticsDetailDocuments,
-                d.count(page.page.total),
-              ),
-              if (sums.containsKey('amount'))
-                sum(
-                  'amount',
-                  Icons.payments_outlined,
-                  query.flag == api.DetailFlag.overdue
-                      ? l10n.analyticsDetailBalance
-                      : l10n.analyticsDetailAmount,
-                  d.currency(sums['amount']),
-                ),
-              if (sums.containsKey('quantity'))
-                sum(
-                  'quantity',
-                  Icons.inventory_2_outlined,
-                  l10n.analyticsDetailQuantity,
-                  d.quantity(sums['quantity']),
-                ),
-              if (sums.containsKey('discount'))
-                sum(
-                  'discount',
-                  Icons.percent_outlined,
-                  l10n.analyticsDetailDiscount,
-                  d.currency(sums['discount']),
-                ),
-              if (page.showsCost)
-                sum(
-                  'cost',
-                  Icons.price_change_outlined,
-                  l10n.analyticsDetailCost,
-                  d.currency(sums['cost']),
-                ),
-              if (page.showsMargin)
-                sum(
-                  'margin',
-                  Icons.trending_up,
-                  l10n.analyticsDetailMargin,
-                  d.currency(sums['margin']),
-                ),
-            ],
-          ),
+          // A phone shows the sums as a wrapping strip, as the Kardex does
+          // (#342): six tiles at the largest text size left the table no
+          // room (T035). Wider screens keep one row of tiles.
+          child: LayoutBreakpoints.isCompact(context)
+              ? FactStripRow(
+                  key: const Key('analytics_detail_sums'),
+                  facts: [
+                    for (final (key, _, label, value) in figures)
+                      CompactField(
+                        label: label,
+                        child: Text(
+                          value,
+                          key: Key('analytics_detail_sum_$key'),
+                        ),
+                      ),
+                  ],
+                  trailing: const SizedBox.shrink(),
+                )
+              : _SumsRow(figures: figures),
         ),
         Expanded(
           child: DataTableView<api.AnalyticsDetailItem>(
@@ -260,6 +297,84 @@ class _DetailBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The sums as one row of tiles (the list-screen convention, #446): when
+/// they don't all fit on it, the count and the first sum stay tiles and the
+/// rest page in one card. Six sums at the largest text size otherwise took
+/// two rows and left the table no room at 1280 × 800 (T035).
+class _SumsRow extends StatelessWidget {
+  const _SumsRow({required this.figures});
+
+  final List<(String, IconData, String, String)> figures;
+
+  @override
+  Widget build(BuildContext context) {
+    KpiTile tile((String, IconData, String, String) f) => KpiTile(
+      key: Key('analytics_detail_sum_${f.$1}'),
+      icon: f.$2,
+      label: f.$3,
+      value: f.$4,
+    );
+    final width = KpiTileRow.widthFor(context, [for (final f in figures) f.$4]);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = KpiTileRow.spacing;
+        final fit = ((constraints.maxWidth + gap) / (width + gap)).floor();
+        final fitsOneRow = figures.length <= fit;
+        return KpiTileRow(
+          key: const Key('analytics_detail_sums'),
+          tileWidth: width,
+          tiles: [
+            for (final f in fitsOneRow ? figures : figures.take(2)) tile(f),
+          ],
+          group: fitsOneRow
+              ? null
+              : KpiTileGroup(
+                  key: const Key('analytics_detail_sums_more'),
+                  previousButtonKey: const Key(
+                    'analytics_detail_sums_previous',
+                  ),
+                  nextButtonKey: const Key('analytics_detail_sums_next'),
+                  tiles: [for (final f in figures.skip(2)) tile(f)],
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// Exportar (FR-022): a tonal button at expanded width and up, an icon in
+/// narrower app bars. [onPressed] is null while loading or with no rows.
+class _ExportAction extends StatelessWidget {
+  const _ExportAction({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    const key = Key('analytics_export');
+    if (!LayoutBreakpoints.isExpanded(context)) {
+      return IconButton(
+        key: key,
+        icon: const Icon(Icons.download_outlined),
+        tooltip: l10n.analyticsExport,
+        onPressed: onPressed,
+      );
+    }
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        end: Theme.of(context).spacing.screenMargin,
+      ),
+      child: FilledButton.tonalIcon(
+        key: key,
+        icon: const Icon(Icons.download_outlined),
+        label: Text(l10n.analyticsExport),
+        onPressed: onPressed,
+      ),
     );
   }
 }

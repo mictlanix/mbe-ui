@@ -353,4 +353,89 @@ void main() {
     expect(key('analytics_detail_sum_total'), findsOne);
     expect(key('analytics_detail_row_10'), findsOne);
   });
+
+  group('stock value sum', () {
+    final stock = _overdue.copyWith(
+      alertKey: 'dead_stock',
+      kind: api.DetailKind.stock,
+      flag: api.DetailFlag.dead,
+    );
+
+    testWidgets('a stock page whose sums carry value shows it', (tester) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.stock,
+        sums: const {
+          'quantity': '12.0000',
+          'suggested': '3.0000',
+          'value': '186167786.78',
+        },
+      );
+      await pump(tester, _url(stock));
+
+      expect(text(tester, 'analytics_detail_sum_value'), r'$186,167,786.78');
+      expect(find.text('Valor'), findsWidgets);
+      expect(key('analytics_detail_sum_suggested'), findsNothing);
+    });
+
+    testWidgets('without value, no tile', (tester) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.stock,
+        sums: const {'quantity': '12.0000'},
+      );
+      await pump(tester, _url(stock));
+
+      expect(key('analytics_detail_sum_quantity'), findsOne);
+      expect(key('analytics_detail_sum_value'), findsNothing);
+    });
+  });
+
+  group('Export action', () {
+    VoidCallback? onPressed(WidgetTester tester) =>
+        tester.widget<ButtonStyleButton>(key('analytics_export')).onPressed;
+
+    testWidgets('a tonal button at desktop width that opens the dialog', (
+      tester,
+    ) async {
+      await pump(tester, _url(_overdue));
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: key('analytics_export'),
+        ),
+        findsOne,
+      );
+      expect(onPressed(tester), isNotNull);
+      await tester.tap(key('analytics_export'));
+      await tester.pumpAndSettle();
+      expect(key('analytics_export_choose'), findsOne);
+      expect(find.text('Exportar «Pedidos a crédito vencidos»'), findsOne);
+    });
+
+    testWidgets('an icon in the app bar at phone width', (tester) async {
+      await pump(tester, _url(_overdue), surface: AnalyticsHarness.phone);
+
+      final button = tester.widget<IconButton>(key('analytics_export'));
+      expect(button.onPressed, isNotNull);
+    });
+
+    testWidgets('disabled with no rows', (tester) async {
+      harness.repository.detailResult = _page(count: 0, total: 0, sums: {});
+      await pump(tester, _url(_overdue));
+
+      expect(onPressed(tester), isNull);
+    });
+
+    testWidgets('disabled while loading', (tester) async {
+      final pending = Completer<DetailPage>();
+      harness.repository.detailHandler = (_) => pending.future;
+      await pump(tester, _url(_overdue), settle: false);
+      await tester.pump();
+
+      expect(onPressed(tester), isNull);
+      pending.complete(_page());
+      await tester.pumpAndSettle();
+      expect(onPressed(tester), isNotNull);
+    });
+  });
 }

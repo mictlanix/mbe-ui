@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:mbe_ui/core/files/file_saver.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
@@ -92,5 +93,21 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
     downloadCalls.add(id);
     final handler = downloadHandler;
     return handler != null ? handler(id) : downloadResult;
+  }
+}
+
+/// A [FileSaver] that records what it was given and answers [answer]
+/// (`false`: the user cancelled the save dialog).
+class FakeFileSaver implements FileSaver {
+  bool answer = true;
+  final saved = <({Uint8List bytes, String filename})>[];
+
+  @override
+  Future<bool> save({
+    required Uint8List bytes,
+    required String filename,
+  }) async {
+    saved.add((bytes: bytes, filename: filename));
+    return answer;
   }
 }

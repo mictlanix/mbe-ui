@@ -22482,6 +22482,36 @@ abstract class AppLocalizations {
   /// **'Download'**
   String get analyticsExportDownload;
 
+  /// spec 085: analytics export, the SnackBar once the file is saved
+  ///
+  /// In en, this message translates to:
+  /// **'File saved.'**
+  String get analyticsExportSaved;
+
+  /// spec 085: analytics export dialog, the list's row count and the drill-down's scope line
+  ///
+  /// In en, this message translates to:
+  /// **'{count} documents · {scope}'**
+  String analyticsExportSummary(String count, String scope);
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get analyticsExportFormatXlsx;
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get analyticsExportFormatPdf;
+
+  /// spec 085: analytics export format chip
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get analyticsExportFormatCsv;
+
   /// mbe-api error code `analytics.period_invalid`
   ///
   /// In en, this message translates to:

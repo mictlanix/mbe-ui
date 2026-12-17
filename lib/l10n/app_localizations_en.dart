@@ -13572,6 +13572,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExportDownload => 'Download';
 
   @override
+  String get analyticsExportSaved => 'File saved.';
+
+  @override
+  String analyticsExportSummary(String count, String scope) {
+    return '$count documents · $scope';
+  }
+
+  @override
+  String get analyticsExportFormatXlsx => 'Excel (XLSX)';
+
+  @override
+  String get analyticsExportFormatPdf => 'PDF';
+
+  @override
+  String get analyticsExportFormatCsv => 'CSV';
+
+  @override
   String apiErrorAnalyticsPeriodInvalid(String maxDays) {
     return 'The period isn\'t valid: the end date must be after the start date and span at most $maxDays days.';
   }
