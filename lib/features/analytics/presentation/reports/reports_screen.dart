@@ -26,7 +26,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// filtered by the search in the address (FR-020). The list is bounded, so
 /// it has no pagination. An Explorar report goes to Explorar set up as the
 /// report; a document list opens 085's drill-down for Este mes, after the
-/// choice dialog when it needs one (research R9).
+/// choice dialog when it needs one (research R9); an Inventario screen
+/// report goes to Existencias or the Kardex (spec 087 research R8).
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key, required this.query});
 
@@ -162,16 +163,20 @@ class _ReportList extends ConsumerWidget {
     );
   }
 
-  /// Opens [report] (research R9): Explorar is a shell branch, so it is
-  /// gone to; the drill-down is a top-level route, pushed as Tablero does.
+  /// Opens [report] (research R9): Explorar, Existencias and the Kardex are
+  /// shell branches, so they are gone to; the drill-down is a top-level
+  /// route, pushed as Tablero does.
   Future<void> _open(
     BuildContext context,
     WidgetRef ref,
     ReadyReport report,
   ) async {
     switch (report.target) {
-      case ExploreTarget(:final template):
-        context.go(template.toQuery().toUri(analyticsExplorePath).toString());
+      case final ExploreTarget target:
+        final definition = target.definition(ref.read(analyticsTodayProvider));
+        context.go(definition.toQuery().toUri(analyticsExplorePath).toString());
+      case ScreenTarget(:final location):
+        context.go(location);
       case DocumentTarget(:final kind, :final needs):
         final filters = <({api.DimensionKey dimension, String value})>[];
         if (needs.isNotEmpty) {

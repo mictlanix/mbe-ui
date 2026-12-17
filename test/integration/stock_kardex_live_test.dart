@@ -1,432 +1,491 @@
+import 'dart:convert';
+
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
-import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/measure_detail.dart';
 import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
-import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
-import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
+import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
-import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart';
-import 'package:mbe_ui/l10n/app_localizations_es.dart';
 
-/// Spec 071's repository calls against a live mbe-api (quickstart.md, task
-/// T023): the Existencias list (sort, `q`, `include_zero`, the in-transit
-/// refusal, `available == on hand − reserved`), a product's stock and its
-/// totals, the kardex balance (SC-002) and its range refusals, the catalog
-/// product list returning inactive products when `status` is omitted
-/// (research R12), and the source mapping checked against every kardex row
-/// seen (research R5).
+/// Spec 087's Existencias and Kardex against a live mbe-api (task T031).
+///
+/// Read-only:
+/// - as admin (`MBE_POS_*`), on its point-of-sale warehouse today: the
+///   stock list's sums equal the KPI query, and each chip's count equals its
+///   list's `total`;
+/// - the kardex of the warehouse's product with the most movement documents
+///   over the last 365 days: page 2 continues page 1's balance, every row's
+///   balance is the previous one plus its quantity, and opening + units in −
+///   units out (the movements detail's sums) = closing = today's on hand;
+/// - a kardex start before the stock history is refused with
+///   `analytics.before_history`, and so is a stock day before it;
+/// - `qa071s` (`MBE_QA071S_*`) gets no value keys, `qa071k`
+///   (`MBE_QA071K_*`) a kardex without `unit_cost`;
+/// - Resumen de movimientos (SC-001): Explorar's `units_in` and `units_out`
+///   by facility for last month equal the `movements` detail's sums for the
+///   same facility and period;
+/// - 071's product stock view still holds (its rows and totals), and its
+///   on hand in the warehouse equals the analytics list's.
 ///
 ///   flutter test test/integration/stock_kardex_live_test.dart \
 ///     --dart-define-from-file=.env.settings --dart-define-from-file=.env
 ///
-/// **Read-only: it makes no writes of any kind**, so it needs no
-/// `MBE_WRITE`. Account: `MBE_POS_*` (from `.env`), the administrator, which
-/// reads every warehouse, Stock (67), Kardex (32) and Products.
-///
-/// Fixtures are discovered at run time: the listed warehouses (mbe-api never
-/// lists in-transit ones) with stock rows, a product with stock in the first
-/// of them, and an in-transit warehouse from a product's in-transit stock or,
-/// failing that, by probing unlisted warehouse ids. A case whose fixture is
-/// missing is skipped with the reason.
-///
-/// A run without credentials is skipped, like the other live tests.
-const _username = String.fromEnvironment('MBE_POS_USERNAME');
-const _password = String.fromEnvironment('MBE_POS_PASSWORD');
-const _canRun = _username != '' && _password != '';
+/// Fixtures are discovered at run time. A run without admin credentials is
+/// skipped, like the other live tests; a missing no-cost account skips its
+/// case.
+const _adminUser = String.fromEnvironment('MBE_POS_USERNAME');
+const _adminPassword = String.fromEnvironment('MBE_POS_PASSWORD');
+const _stockUser = String.fromEnvironment('MBE_QA071S_USERNAME');
+const _stockPassword = String.fromEnvironment('MBE_QA071S_PASSWORD');
+const _kardexUser = String.fromEnvironment('MBE_QA071K_USERNAME');
+const _kardexPassword = String.fromEnvironment('MBE_QA071K_PASSWORD');
+const _canRun = _adminUser != '' && _adminPassword != '';
 
-/// How many warehouses, and products in each, the source-type scan reads.
-const _scanWarehouses = 4;
-const _scanProducts = 4;
+/// The warehouse used when the admin has no point-of-sale warehouse
+/// (quickstart.md step 0).
+const _fallbackWarehouse = 7;
 
 class _Step {
-  _Step(this.name, this.ok, this.detail);
+  _Step(this.name, this.status, this.detail);
   final String name;
-  final bool ok;
+  final String status; // PASS, FAIL, SKIP
   final String detail;
+}
+
+/// A step with nothing to check on this tenant; printed with [why].
+class _Skip implements Exception {
+  _Skip(this.why);
+  final String why;
+}
+
+/// Keeps the raw JSON of the last response per route, so a key the server
+/// left out can be told from one it sent as null.
+class _RawCapture extends Interceptor {
+  final last = <String, Map<String, dynamic>>{};
+
+  @override
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler h) {
+    final path = response.requestOptions.path;
+    final data = response.data;
+    final json = data is String
+        ? jsonDecode(data)
+        : (data is Map ? data.cast<String, dynamic>() : null);
+    if (json is Map<String, dynamic>) {
+      for (final route in const ['/analytics/detail', '/analytics/kardex']) {
+        if (path.endsWith(route)) last[route] = json;
+      }
+    }
+    h.next(response);
+  }
+}
+
+class _Account {
+  _Account(this.dio, this.capture, this.access, this.warehouseId);
+  final Dio dio;
+  final _RawCapture capture;
+  final AccessControlService access;
+  final int? warehouseId;
+
+  late final stock = StockAnalyticsRepositoryImpl(dio);
+  late final kardex = KardexRepositoryImpl(dio);
+  late final analytics = AnalyticsRepositoryImpl(dio);
+}
+
+Future<_Account> _signIn(String user, String password) async {
+  final dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
+  final auth = AuthRepositoryImpl(dio);
+  final token = await auth.login(username: user, password: password);
+  dio.options.headers['Authorization'] = 'Bearer $token';
+  final me = await auth.me();
+  final capture = _RawCapture();
+  dio.interceptors.add(capture);
+  return _Account(
+    dio,
+    capture,
+    AccessControlService(AuthState.authenticated(token: token, user: me)),
+    me.settings?.pointSaleWarehouseId,
+  );
 }
 
 String? _code(Object e) => e is AppError ? e.problem?.codeName : null;
 
-DateTime _today() {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-}
-
-/// SC-002's arithmetic: totals and each row's running balance.
-void _checkBalance(Kardex k) {
-  expect(
-    k.opening + k.totalIn - k.totalOut,
-    k.closing,
-    reason: 'opening + in − out != closing',
-  );
-  var balance = k.opening;
-  for (final m in k.movements) {
-    balance = balance + m.quantityIn - m.quantityOut;
-    expect(m.balance, balance, reason: 'row ${m.id} balance');
-  }
-  if (k.movements.isNotEmpty) {
-    expect(k.movements.last.balance, k.closing, reason: 'last row != closing');
-  }
-}
+Decimal _d(String? s) => s == null ? Decimal.zero : Decimal.parse(s);
 
 void main() {
-  late Dio dio;
-  late StockRepositoryImpl stock;
-  late KardexRepositoryImpl kardex;
-  late WarehouseRepositoryImpl warehouses;
-  late ProductRepositoryImpl products;
   final steps = <_Step>[];
 
   Future<void> step(String name, Future<String?> Function() body) async {
     try {
       final note = await body();
-      steps.add(_Step(name, true, note ?? ''));
+      steps.add(_Step(name, 'PASS', note ?? ''));
+    } on _Skip catch (s) {
+      steps.add(_Step(name, 'SKIP', s.why));
     } on Object catch (e, st) {
-      steps.add(_Step(name, false, '$e\n$st'));
+      steps.add(_Step(name, 'FAIL', '$e\n$st'));
     }
   }
 
-  void skipped(String name, String why) =>
-      steps.add(_Step(name, true, 'SKIPPED: $why'));
-
-  setUpAll(() async {
-    if (!_canRun) return;
-    dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
-    final auth = AuthRepositoryImpl(dio);
-    final token = await auth.login(username: _username, password: _password);
-    dio.options.headers['Authorization'] = 'Bearer $token';
-    stock = StockRepositoryImpl(dio);
-    kardex = KardexRepositoryImpl(dio);
-    warehouses = WarehouseRepositoryImpl(dio);
-    products = ProductRepositoryImpl(dio);
-  });
-
   test(
-    'Existencias and Kardex against a live mbe-api (read-only)',
+    'Existencias and Kardex analytics against a live mbe-api (read-only)',
     () async {
-      final today = _today();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yearAgo = DateTime(today.year, today.month, today.day - 364);
+      const scope = WideAccountsScope();
 
-      // ---- Fixtures -----------------------------------------------------
-      final listed = <int>[];
-      await step('warehouses are listed', () async {
-        for (var skip = 0; ; skip += 100) {
-          final page = await warehouses.list(skip: skip, limit: 100);
-          listed.addAll(page.items.map((w) => w.warehouseId));
-          if (page.items.length < 100) break;
-        }
-        expect(listed, isNotEmpty);
-        return '${listed.length} listed';
+      final admin = await _signIn(_adminUser, _adminPassword);
+      final w = admin.warehouseId ?? _fallbackWarehouse;
+      final query = StockAnalyticsQuery(warehouseId: w);
+      final catalog = await admin.analytics.catalog();
+
+      // ---- Existencias ----------------------------------------------------
+      await step('admin W$w: list sums equal the KPI query', () async {
+        final page = await admin.stock.list(query, today);
+        final kpis = await admin.stock.kpis(
+          query,
+          today,
+          facilityForTurnover: null,
+        );
+        expect(page.items, isNotEmpty, reason: 'W$w has no stock today');
+        expect(page.items.every((p) => p.costVisible), isTrue);
+        expect(page.sums['quantity'], isNotNull);
+        expect(page.sumValue, isNotNull, reason: 'admin sees value');
+        expect(_d(page.sums['quantity']), _d(kpis.onHand), reason: 'on hand');
+        expect(_d(page.sumValue), _d(kpis.stockValue), reason: 'value');
+        expect(
+          _d(page.sums['suggested']),
+          _d(kpis.suggestedQuantity),
+          reason: 'suggested',
+        );
+        return '${page.total} pairs; quantity ${page.sums['quantity']}, '
+            'value ${page.sumValue}, suggested ${page.sums['suggested']}; '
+            'KPI on hand ${kpis.onHand}, value ${kpis.stockValue}, '
+            'suggested ${kpis.suggestedQuantity}, coverage '
+            '${kpis.costCoverage}';
       });
 
-      // Listed warehouses with stock rows, and their first page by code.
-      final stocked = <int, StockPage>{};
-      await step('fixtures: warehouses with stock rows', () async {
-        for (final w in listed) {
-          final page = await stock.list(
-            warehouseId: w,
-            includeZero: false,
-            skip: 0,
-            limit: 50,
-          );
-          if (page.total >= 2) stocked[w] = page;
+      await step('admin W$w: each chip count equals its list total', () async {
+        final notes = <String>[];
+        for (final view in StockView.values) {
+          final count = await admin.stock.count(query, view, today);
+          final list = await admin.stock.list(query.withView(view), today);
+          expect(count, list.total, reason: view.name);
+          notes.add('${view.name} $count');
         }
-        return stocked.isEmpty
-            ? 'none'
-            : stocked.entries
-                  .map((e) => 'W${e.key}: ${e.value.total}')
-                  .join(', ');
+        return notes.join(', ');
       });
-      if (stocked.isEmpty) {
-        skipped('every other case', 'no listed warehouse has two stock rows');
+
+      await step('admin: a stock day before the history is refused', () async {
+        final before = query.withAsOf(
+          kStockHistoryStart.subtract(const Duration(days: 1)),
+        );
+        expect(before.isBeforeHistory, isTrue);
+        try {
+          await admin.stock.list(before, today);
+          fail('a stock day before ${kStockHistoryStart.toDate()} answered');
+        } on AppError catch (e) {
+          expect(_code(e), 'analytics.before_history');
+          return 'earliest ${e.problem?.stringParam('earliest')}';
+        }
+      });
+
+      // ---- Kardex ---------------------------------------------------------
+      int? productId;
+      await step('fixture: W$w product with the most movement documents '
+          '(365 days)', () async {
+        final def = ExploreDefinition(
+          period: CustomPeriod(yearAgo, today),
+          comparison: ExploreComparison.none,
+          measures: const [api.MeasureKey.movementDocuments],
+          dimensions: const [api.DimensionKey.product],
+          filters: [
+            ExploreFilter(dimension: api.DimensionKey.warehouse, value: '$w'),
+          ],
+          top: 5,
+          sort: const ExploreSort(key: 'movement_documents', descending: true),
+        );
+        final result = await admin.analytics.query(
+          def.toRequest(today, scope, catalog: catalog)!,
+        );
+        final top = result.rows
+            .where((r) => r.keys.isNotEmpty && r.keys.single.value != null)
+            .firstOrNull;
+        if (top == null) throw _Skip('no movements in W$w');
+        productId = int.parse(top.keys.single.value!);
+        return 'P$productId "${top.keys.single.label}": '
+            '${top.values['movement_documents']} documents';
+      });
+
+      if (productId == null) {
+        steps.add(_Step('kardex cases', 'SKIP', 'no product with movements'));
       } else {
-        final w = stocked.keys.first;
-        final first = stocked[w]!;
-        final p = first.items.first;
+        final p = productId!;
+        final year = KardexSelection(
+          productId: p,
+          warehouseId: w,
+          from: yearAgo,
+          to: today,
+        );
+        expect(year.state, KardexSelectionState.ready);
+        KardexPage? page1;
 
-        // ---- Stock list -------------------------------------------------
-        await step('stock list: a page sorted by code', () async {
-          final codes = first.items.map((r) => r.productCode).toList();
-          final sorted = [...codes]..sort();
-          expect(codes, sorted, reason: 'W$w page not sorted by code');
-          expect(first.items.every((r) => r.warehouseId == w), isTrue);
-          return 'W$w: ${codes.length} rows of ${first.total}';
-        });
-
-        await step('stock list: q narrows it', () async {
-          final page = await stock.list(
-            warehouseId: w,
-            q: p.productCode,
-            includeZero: false,
-            skip: 0,
-            limit: 50,
-          );
-          expect(page.total, lessThanOrEqualTo(first.total));
-          expect(page.items.any((r) => r.productId == p.productId), isTrue);
-          return 'q="${p.productCode}": ${page.total} of ${first.total}';
-        });
-
-        await step('stock list: include_zero adds rows', () async {
-          var gained = <int>[];
-          for (final e in stocked.entries) {
-            final all = await stock.list(
-              warehouseId: e.key,
-              includeZero: true,
-              skip: 0,
-              limit: 1,
-            );
-            expect(all.total, greaterThanOrEqualTo(e.value.total));
-            if (all.total > e.value.total) {
-              gained = [e.key, e.value.total, all.total];
-              break;
-            }
-          }
-          if (gained.isEmpty) {
-            return 'SKIPPED: no stocked warehouse gains rows with include_zero';
-          }
-          return 'W${gained[0]}: ${gained[1]} -> ${gained[2]}';
-        });
-
-        await step('stock list: available == on hand − reserved', () async {
-          var rows = 0;
-          for (final page in stocked.values) {
-            for (final r in page.items) {
+        await step('kardex P$p W$w: rows run from the opening; page 2 '
+            'continues page 1', () async {
+          final k1 = page1 = await admin.kardex.page(year);
+          var balance = _d(k1.opening);
+          void walk(KardexPage k) {
+            for (final r in k.rows) {
+              balance += _d(r.quantity);
               expect(
-                r.available,
-                r.onHand - r.reserved,
-                reason: 'P${r.productId} W${r.warehouseId}',
+                _d(r.balance),
+                balance,
+                reason: 'page ${k.pageIndex + 1} row ${r.reference}',
               );
-              rows++;
             }
           }
-          return '$rows rows over ${stocked.length} warehouse(s)';
+
+          walk(k1);
+          if (k1.total <= kardexPageSize) {
+            throw _Skip('${k1.total} rows: one page only');
+          }
+          final k2 = await admin.kardex.page(year.copyWith(pageIndex: 1));
+          expect(k2.opening, k1.opening);
+          expect(k2.rows, isNotEmpty);
+          walk(k2);
+          return '${k1.total} rows; page 1 ends at ${k1.rows.last.balance}, '
+              'page 2 starts ${k2.rows.first.quantity} → '
+              '${k2.rows.first.balance}';
         });
 
-        // ---- Product stock ----------------------------------------------
-        ProductStock? ps;
-        await step('product stock: its warehouses and totals', () async {
-          ps = await stock.product(p.productId);
-          final s = ps!;
-          expect(s.productId, p.productId);
-          final row = s.warehouses.where((r) => r.warehouseId == w);
-          expect(row, hasLength(1), reason: 'W$w missing from product view');
-          expect(row.single.onHand, p.onHand);
+        await step('kardex P$p W$w: opening + units in − units out = '
+            'closing = on hand today', () async {
+          final k = page1 ?? await admin.kardex.page(year);
+          final totals = await admin.kardex.totals(year);
+          expect(
+            _d(k.opening) + _d(totals.unitsIn) - _d(totals.unitsOut),
+            _d(k.closing),
+            reason:
+                'opening ${k.opening} in ${totals.unitsIn} out '
+                '${totals.unitsOut} closing ${k.closing}',
+          );
+          final pair = (await admin.stock.list(
+            query.withProduct(p),
+            today,
+          )).items.single;
+          expect(_d(k.closing), _d(pair.onHand), reason: 'closing vs on hand');
+          expect(k.unitCost, isNotNull, reason: 'admin sees unit_cost');
+          return '${k.opening} + ${totals.unitsIn} − ${totals.unitsOut} = '
+              '${k.closing}; on hand ${pair.onHand}; unit cost ${k.unitCost}';
+        });
+
+        await step('kardex: a start before the history is refused', () async {
+          final before = year.copyWith(
+            from: kStockHistoryStart.subtract(const Duration(days: 6)),
+            to: kStockHistoryStart.add(const Duration(days: 20)),
+          );
+          expect(before.state, KardexSelectionState.beforeHistory);
+          try {
+            await admin.kardex.page(before);
+            fail('a kardex from ${before.from.toDate()} answered');
+          } on AppError catch (e) {
+            expect(_code(e), 'analytics.before_history');
+            return 'earliest ${e.problem?.stringParam('earliest')}';
+          }
+        });
+
+        // ---- 071's product stock view, still in use ---------------------
+        await step('product stock P$p: rows, totals, and W$w on hand equals '
+            'the analytics list', () async {
+          final ps = await StockRepositoryImpl(admin.dio).product(p);
+          expect(ps.productId, p);
           var onHand = Decimal.zero;
-          var reserved = Decimal.zero;
-          var available = Decimal.zero;
-          var incoming = Decimal.zero;
-          for (final r in s.warehouses) {
-            expect(r.productId, p.productId);
+          for (final r in ps.warehouses) {
+            expect(r.productId, p);
             expect(r.available, r.onHand - r.reserved);
             onHand += r.onHand;
-            reserved += r.reserved;
-            available += r.available;
-            incoming += r.incoming;
           }
-          expect(s.totals.onHand, onHand);
-          expect(s.totals.reserved, reserved);
-          expect(s.totals.available, available);
-          expect(s.totals.incoming, incoming);
-          return 'P${p.productId}: ${s.warehouses.length} warehouse(s), '
-              'on hand ${s.totals.onHand}, ${s.inTransit.length} in transit';
-        });
-
-        // ---- In-transit refusal -----------------------------------------
-        await step('stock list: in-transit warehouse refused', () async {
-          int? transit = ps?.inTransit.firstOrNull?.warehouseId;
-          var how = 'from product stock';
-          if (transit == null) {
-            // Look through the stocked products' in-transit stock.
-            for (final page in stocked.values) {
-              for (final r in page.items.take(10)) {
-                final s = await stock.product(r.productId);
-                transit = s.inTransit.firstOrNull?.warehouseId;
-                if (transit != null) break;
-              }
-              if (transit != null) break;
-            }
-          }
-          if (transit == null) {
-            // Probe unlisted ids: in-transit warehouses are never listed.
-            how = 'probed';
-            final max = listed.reduce((a, b) => a > b ? a : b);
-            for (var id = 1; id <= max + 10 && transit == null; id++) {
-              if (listed.contains(id)) continue;
-              try {
-                await stock.list(
-                  warehouseId: id,
-                  includeZero: false,
-                  skip: 0,
-                  limit: 1,
-                );
-              } on AppError catch (e) {
-                if (_code(e) == 'warehouse.in_transit_location') transit = id;
-              }
-            }
-          }
-          if (transit == null) {
-            return 'SKIPPED: no in-transit warehouse found';
-          }
-          try {
-            await stock.list(
-              warehouseId: transit,
-              includeZero: false,
-              skip: 0,
-              limit: 10,
-            );
-            fail('W$transit (in transit) was listed');
-          } on AppError catch (e) {
-            expect(_code(e), 'warehouse.in_transit_location');
-          }
-          return 'W$transit ($how)';
-        });
-
-        // ---- Kardex -----------------------------------------------------
-        await step('kardex: last 30 days balance; closing == on hand '
-            '(SC-002)', () async {
-          final k = await kardex.read(
-            productId: p.productId,
-            warehouseId: w,
-            from: today.subtract(const Duration(days: 29)),
-            to: today,
+          expect(ps.totals.onHand, onHand);
+          // The product view leaves out a warehouse with nothing on hand.
+          final row = ps.warehouses.where((r) => r.warehouseId == w);
+          expect(row.length, lessThanOrEqualTo(1));
+          final pair = (await admin.stock.list(
+            query.withProduct(p),
+            today,
+          )).items.single;
+          expect(
+            row.firstOrNull?.onHand ?? Decimal.zero,
+            _d(pair.onHand),
+            reason: 'W$w on hand',
           );
-          expect(k.productId, p.productId);
-          expect(k.warehouseId, w);
-          _checkBalance(k);
-          final page = await stock.list(
-            warehouseId: w,
-            q: p.productCode,
-            includeZero: true,
-            skip: 0,
-            limit: 50,
-          );
-          final row = page.items.firstWhere((r) => r.productId == p.productId);
-          expect(k.closing, row.onHand, reason: 'closing != stock on hand');
-          return 'P${p.productId} W$w: ${k.opening} + ${k.totalIn} − '
-              '${k.totalOut} = ${k.closing} (${k.movements.length} rows)';
+          return '${ps.warehouses.length} warehouse(s), on hand '
+              '${ps.totals.onHand}, ${ps.inTransit.length} in transit';
         });
 
-        await step('kardex: 367 days refused with range_too_long', () async {
-          try {
-            await kardex.read(
-              productId: p.productId,
-              warehouseId: w,
-              from: today.subtract(const Duration(days: kardexMaxRangeDays)),
-              to: today,
-            );
-            fail('a 367-day range was accepted');
-          } on AppError catch (e) {
-            expect(_code(e), 'kardex.range_too_long');
-            expect(e.problem!.intParam('max_days'), kardexMaxRangeDays);
-          }
-          return null;
-        });
-
-        await step('kardex: reversed range refused', () async {
-          try {
-            await kardex.read(
-              productId: p.productId,
-              warehouseId: w,
-              from: today,
-              to: today.subtract(const Duration(days: 1)),
-            );
-            fail('a reversed range was accepted');
-          } on AppError catch (e) {
-            expect(_code(e), 'kardex.range_reversed');
-          }
-          return null;
-        });
-
-        // ---- Source types (R5) ------------------------------------------
-        await step('kardex: every source type seen maps, with its '
-            'document (366 days)', () async {
-          final l10n = AppLocalizationsEs();
-          final fallback = l10n.inventoryKardexSourceFallback;
-          final seen = <int, int>{};
-          final withDoc = <int, int>{};
-          final unlabelled = <int>{};
-          var pairs = 0;
-          for (final e in stocked.entries.take(_scanWarehouses)) {
-            for (final r in e.value.items.take(_scanProducts)) {
-              final k = await kardex.read(
-                productId: r.productId,
-                warehouseId: e.key,
-                from: today.subtract(
-                  const Duration(days: kardexMaxRangeDays - 1),
-                ),
-                to: today,
+        // ---- qa071k: no cost ---------------------------------------------
+        if (_kardexUser == '') {
+          steps.add(_Step('qa071k: no unit_cost', 'SKIP', 'MBE_QA071K_*'));
+        } else {
+          await step('qa071k: kardex without unit_cost or value', () async {
+            final k = await _signIn(_kardexUser, _kardexPassword);
+            var sel = year;
+            if (k.warehouseId != null && k.warehouseId != w) {
+              // Branch-scoped: a product with movements in its own warehouse.
+              final result = await admin.analytics.query(
+                ExploreDefinition(
+                  period: CustomPeriod(yearAgo, today),
+                  comparison: ExploreComparison.none,
+                  measures: const [api.MeasureKey.movementDocuments],
+                  dimensions: const [api.DimensionKey.product],
+                  filters: [
+                    ExploreFilter(
+                      dimension: api.DimensionKey.warehouse,
+                      value: '${k.warehouseId}',
+                    ),
+                  ],
+                  top: 1,
+                  sort: const ExploreSort(
+                    key: 'movement_documents',
+                    descending: true,
+                  ),
+                ).toRequest(today, scope, catalog: catalog)!,
               );
-              pairs++;
-              _checkBalance(k);
-              expect(k.closing, r.onHand, reason: 'P${r.productId} W${e.key}');
-              for (final m in k.movements) {
-                seen.update(m.sourceType, (n) => n + 1, ifAbsent: () => 1);
-                if (kardexSourceLabel(l10n, m.sourceType) == fallback) {
-                  unlabelled.add(m.sourceType);
-                }
-                final d = m.document;
-                if (d != null) {
-                  expect(
-                    d.type,
-                    m.sourceType,
-                    reason: 'row ${m.id}: document type != source type',
-                  );
-                  withDoc.update(m.sourceType, (n) => n + 1, ifAbsent: () => 1);
-                }
-              }
+              final v = result.rows.firstOrNull?.keys.single.value;
+              if (v == null) throw _Skip('no movements in W${k.warehouseId}');
+              sel = year.copyWith(
+                productId: () => int.parse(v),
+                warehouseId: () => k.warehouseId,
+              );
             }
+            final page = await k.kardex.page(sel);
+            final raw = k.capture.last['/analytics/kardex']!;
+            expect(raw.containsKey('unit_cost'), isFalse);
+            expect(page.unitCost, isNull);
+            final rows = (raw['rows'] as List).cast<Map>();
+            expect(rows.where((r) => r.containsKey('value')), isEmpty);
+            return 'P${sel.productId} W${sel.warehouseId}: ${page.total} rows, '
+                'keys ${raw.keys.toList()}';
+          });
+        }
+      }
+
+      // ---- qa071s: no cost -------------------------------------------------
+      if (_stockUser == '') {
+        steps.add(_Step('qa071s: no value keys', 'SKIP', 'MBE_QA071S_*'));
+      } else {
+        await step('qa071s: stock list without value keys', () async {
+          final s = await _signIn(_stockUser, _stockPassword);
+          final q = s.warehouseId == null
+              ? const StockAnalyticsQuery(allWarehouses: true)
+              : StockAnalyticsQuery(warehouseId: s.warehouseId);
+          final page = await s.stock.list(q, today);
+          final raw = s.capture.last['/analytics/detail']!;
+          final sums = (raw['sums'] as Map? ?? const {}).keys.toList();
+          expect(sums, isNot(contains('value')));
+          expect(page.sumValue, isNull);
+          final items = (raw['items'] as List).cast<Map>();
+          for (final item in items) {
+            final figures = (item['figures'] as Map?) ?? const {};
+            expect(
+              figures.containsKey('value'),
+              isFalse,
+              reason: 'P${item['product']}',
+            );
+            expect(item['cost'], isNull, reason: 'P${item['product']} cost');
           }
-          final types = seen.keys.toList()..sort();
-          return '$pairs pairs; types ${[for (final t in types) '$t×${seen[t]} (doc ${withDoc[t] ?? 0})'].join(', ')}'
-              '${unlabelled.isEmpty ? '' : '; fallback for $unlabelled'}';
+          expect(page.items.where((p) => p.costVisible), isEmpty);
+          return 'W${s.warehouseId ?? 'todos'}: ${page.total} pairs, sums '
+              '$sums';
         });
       }
 
-      // ---- R12 ----------------------------------------------------------
-      await step('products: status omitted returns inactive stockable '
-          '(R12)', () async {
-        final inactive = await products.list(
-          stockable: true,
-          status: EntityStatus.inactive,
-          limit: 5,
-        );
-        if (inactive.items.isEmpty) {
-          return 'SKIPPED: the tenant has no inactive stockable product';
+      // ---- SC-001: Resumen de movimientos ---------------------------------
+      await step('Resumen de movimientos: units in/out by facility for last '
+          'month equal the movements detail', () async {
+        const measures = [api.MeasureKey.unitsIn, api.MeasureKey.unitsOut];
+        for (final m in measures) {
+          if (catalog.measure(m) == null) throw _Skip('catalog lacks $m');
         }
-        final target = inactive.items.first;
-        final all = await products.list(
-          search: target.code,
-          stockable: true,
-          limit: 50,
+        final def = ExploreDefinition(
+          period: const PresetPeriod(PeriodPreset.lastMonth),
+          comparison: ExploreComparison.none,
+          measures: measures,
+          dimensions: const [api.DimensionKey.facility],
         );
-        expect(
-          all.items.any((i) => i.productId == target.productId),
-          isTrue,
-          reason: 'inactive P${target.productId} absent when status omitted',
+        final result = await admin.analytics.query(
+          def.toRequest(today, scope, catalog: catalog)!,
         );
-        return 'P${target.productId} "${target.code}" found '
-            '(${inactive.total} inactive stockable)';
+        final rows = result.rows.where((r) => r.keys.isNotEmpty).toList();
+        if (rows.isEmpty) throw _Skip('no movements last month');
+        final notes = <String>[];
+        for (final row in rows) {
+          final q = cellTarget(
+            row,
+            api.MeasureKey.unitsIn,
+            def,
+            admin.access,
+            today: today,
+          );
+          expect(q, isNotNull, reason: 'row ${row.keys} not tappable');
+          expect(q!.kind, api.DetailKind.movements);
+          expect(
+            cellTarget(
+              row,
+              api.MeasureKey.unitsOut,
+              def,
+              admin.access,
+              today: today,
+            ),
+            q,
+          );
+          final page = await admin.analytics.detail(q);
+          final label = row.keys.map((k) => k.label).join('/');
+          for (final key in const ['units_in', 'units_out']) {
+            final cell = row.values[key];
+            final sum = page.sums[key];
+            final note = '$label $key $cell vs $sum';
+            expect(_d(sum), _d(cell), reason: note);
+          }
+          notes.add(
+            '$label in ${row.values['units_in']} out '
+            '${row.values['units_out']}',
+          );
+        }
+        return notes.join('; ');
       });
 
-      // ---- Report -------------------------------------------------------
+      // ---- Report ---------------------------------------------------------
       final out = StringBuffer('\n== Existencias and Kardex live run ==\n');
       for (final s in steps) {
         out.writeln(
-          '${s.ok ? 'PASS' : 'FAIL'}  ${s.name}'
+          '${s.status.padRight(4)}  ${s.name}'
           '${s.detail.isEmpty ? '' : '  [${s.detail.split('\n').first}]'}',
         );
       }
+      out.writeln(
+        'pass ${steps.where((s) => s.status == 'PASS').length}, '
+        'skip ${steps.where((s) => s.status == 'SKIP').length}, '
+        'fail ${steps.where((s) => s.status == 'FAIL').length}',
+      );
       // ignore: avoid_print
       print(out);
-      final failed = steps.where((s) => !s.ok).toList();
+      final failed = steps.where((s) => s.status == 'FAIL').toList();
       expect(
         failed,
         isEmpty,
@@ -436,6 +495,6 @@ void main() {
       );
     },
     skip: _canRun ? null : 'needs --dart-define=MBE_POS_USERNAME/PASSWORD',
-    timeout: const Timeout(Duration(minutes: 15)),
+    timeout: const Timeout(Duration(minutes: 10)),
   );
 }

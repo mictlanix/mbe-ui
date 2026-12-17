@@ -5,15 +5,16 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/access/privilege.dart';
-import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
+import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
-import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
-import 'package:mbe_ui/features/catalog/domain/repositories/product_repository.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
@@ -23,17 +24,63 @@ import '../../../unit/features/inventory/kardex_fixtures.dart';
 import '../../../unit/features/inventory/stock_fixtures.dart';
 import 'inventory_harness.dart';
 
-/// Spec 071 US3 (T022): the Kardex. The route gate is covered in
-/// `app_router_test.dart`.
+/// Spec 071 US3 and spec 087 US4 (T021): the valued kardex. The route gate
+/// is covered in `app_router_test.dart`.
 void main() {
   late InventoryHarness h;
   late AppLocalizations l10n;
+  late List<KardexSelection> pageCalls;
+  late List<KardexSelection> totalsCalls;
 
   setUpAll(() async {
     l10n = await AppLocalizations.delegate.load(const Locale('es'));
+    registerFallbackValue(KardexSelection.initial());
   });
 
-  setUp(() => h = InventoryHarness());
+  setUp(() {
+    h = InventoryHarness();
+    pageCalls = [];
+    totalsCalls = [];
+  });
+
+  /// Answers every page from [page] and the totals from [totals], recording
+  /// each request.
+  void serve({
+    KardexPage Function(KardexSelection s)? page,
+    KardexTotals? totals,
+  }) {
+    when(() => h.kardex.page(any())).thenAnswer((i) async {
+      final s = i.positionalArguments.single as KardexSelection;
+      pageCalls.add(s);
+      return page?.call(s) ?? aKardexPage();
+    });
+    when(() => h.kardex.totals(any())).thenAnswer((i) async {
+      totalsCalls.add(i.positionalArguments.single as KardexSelection);
+      return totals ?? aKardexTotals();
+    });
+  }
+
+  /// A 120-row kardex, served a page at a time: each row's document is a
+  /// receipt numbered by its place in the range (1 to 120). The table waits
+  /// for a short page's missing rows, so pages are full.
+  KardexPage pagedKardex(KardexSelection s) {
+    const total = 120;
+    final first = s.pageIndex * kardexPageSize;
+    return aKardexPage(
+      total: total,
+      pageIndex: s.pageIndex,
+      rows: [
+        for (var i = first + 1; i <= total && i <= first + kardexPageSize; i++)
+          aKardexEntry(documentId: i, reference: i),
+      ],
+    );
+  }
+
+  /// Fails every page with [error].
+  void failWith(AppError error) {
+    when(() => h.kardex.page(any())).thenAnswer((_) async => throw error);
+    when(() => h.kardex.totals(any())).thenAnswer((_) async => aKardexTotals());
+  }
 
   const ready =
       '/inventory/kardex?product=7&warehouse=3&from=2026-10-19&to=2026-11-17';
@@ -44,27 +91,15 @@ void main() {
   Finder inStrip(String strip, String text) =>
       find.descendant(of: key(strip), matching: find.text(text));
 
+  Finder cardValue(String card, String text) =>
+      find.descendant(of: key(card), matching: find.text(text));
+
   Future<void> openFilters(WidgetTester tester) async {
     await tester.tap(key('kardex_filter_button'));
     await tester.pumpAndSettle();
   }
 
-  Future<void> nextPage(WidgetTester tester) async {
-    final next = find.descendant(
-      of: key('kardex_table'),
-      matching: find.byIcon(Icons.chevron_right),
-    );
-    await tester.tap(next);
-    await tester.pumpAndSettle();
-  }
-
-  /// [n] movements without a document, each showing "#{i}".
-  List<KardexMovement> manyMovements(int n) => [
-    for (var i = 1; i <= n; i++)
-      aKardexMovement(id: i, sourceType: 10, reference: i, document: null),
-  ];
-
-  /// A user with Kardex (32) read plus read on the given document objects.
+  /// A user with Kardex (32) read plus read on [objects].
   User readerOf(List<SystemObject> objects) =>
       InventoryHarness.kardexUser().copyWith(
         privileges: [
@@ -73,13 +108,23 @@ void main() {
         ],
       );
 
+  /// A kardex reader holding the cost privilege (Gross profit by product,
+  /// 39, read).
+  User costReader() => readerOf([SystemObject.grossProfitsByProduct]);
+
   String date(DateTime d) =>
       h.container.read(formattersProvider).display.date(d);
+
+  String quantity(String v) =>
+      h.container.read(formattersProvider).display.quantity(v);
+
+  String currency(String v) =>
+      h.container.read(formattersProvider).display.currency(v);
 
   group('selection', () {
     testWidgets('the range defaults to the last 30 days, shown as real '
         'dates', (tester) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(tester);
 
       final defaults = KardexSelection.initial();
@@ -90,20 +135,17 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        defaults.to.difference(defaults.from).inDays,
-        29,
-        reason: '30 days, both ends inclusive',
-      );
+      expect(defaults.to.difference(defaults.from).inDays, 29);
     });
 
     testWidgets('incomplete: the prompt, no request, and "Elegir" opens the '
         'sheet', (tester) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(tester, location: '/inventory/kardex?warehouse=3');
 
       expect(find.text(l10n.inventoryKardexIncompletePrompt), findsOneWidget);
-      expect(h.kardexRequests, isEmpty);
+      expect(pageCalls, isEmpty);
+      expect(totalsCalls, isEmpty);
       expect(key('kardex_table'), findsNothing);
 
       await tester.tap(key('list_state_empty_create_button'));
@@ -117,7 +159,7 @@ void main() {
     testWidgets('a reversed range shows its text and makes no request', (
       tester,
     ) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(
         tester,
         location:
@@ -125,31 +167,58 @@ void main() {
       );
 
       expect(find.text(l10n.inventoryKardexRangeReversed), findsOneWidget);
-      expect(h.kardexRequests, isEmpty);
+      expect(pageCalls, isEmpty);
+      expect(totalsCalls, isEmpty);
       expect(key('kardex_summary'), findsNothing);
     });
 
-    testWidgets('a range over 366 days shows its text and makes no request', (
-      tester,
-    ) async {
-      h.serveKardex(aKardex());
+    testWidgets('a start before the stock history shows the history message '
+        'and makes no request', (tester) async {
+      serve();
       await h.pumpKardex(
         tester,
         location:
-            '/inventory/kardex?product=7&warehouse=3&from=2025-01-01&to=2026-11-17',
+            '/inventory/kardex?product=7&warehouse=3&from=2025-02-06&to=2026-11-17',
       );
 
       expect(
-        find.text(l10n.inventoryKardexRangeTooLong('366')),
+        find.text(l10n.analyticsNoDataStockHistory(date(kStockHistoryStart))),
         findsOneWidget,
       );
-      expect(h.kardexRequests, isEmpty);
+      expect(key('kardex_before_history'), findsOneWidget);
+      expect(pageCalls, isEmpty);
+      expect(totalsCalls, isEmpty);
+    });
+
+    testWidgets('a two-year range is accepted: no length message, and the '
+        'kardex loads', (tester) async {
+      serve();
+      await h.pumpKardex(
+        tester,
+        location:
+            '/inventory/kardex?product=7&warehouse=3&from=2025-02-07&to=2026-12-01',
+      );
+
+      expect(pageCalls.single.from, DateTime(2025, 2, 7));
+      expect(pageCalls.single.to, DateTime(2026, 12, 1));
+      expect(key('kardex_table'), findsOneWidget);
+    });
+
+    testWidgets('the range picker starts at the stock history', (tester) async {
+      serve();
+      await h.pumpKardex(tester, location: ready);
+      await openFilters(tester);
+
+      final chip = tester.widget<DateRangeFilterChip>(
+        find.byType(DateRangeFilterChip),
+      );
+      expect(chip.firstDate, kStockHistoryStart);
     });
 
     testWidgets('the selection strip names the product, warehouse and range', (
       tester,
     ) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(tester, location: ready);
 
       expect(
@@ -167,38 +236,33 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(h.kardexRequests.single.productId, 7);
-      expect(h.kardexRequests.single.warehouseId, 3);
-      expect(h.kardexRequests.single.from, DateTime(2026, 10, 19));
-      expect(h.kardexRequests.single.to, DateTime(2026, 11, 17));
+      expect(
+        pageCalls.single,
+        KardexSelection(
+          productId: 7,
+          warehouseId: 3,
+          from: DateTime(2026, 10, 19),
+          to: DateTime(2026, 11, 17),
+        ),
+      );
     });
 
-    testWidgets('the range chip shows real dates, and its clear restores the '
-        'last 30 days', (tester) async {
-      h.serveKardex(aKardex());
+    testWidgets('the range chip clear restores the last 30 days on page 1', (
+      tester,
+    ) async {
+      serve(page: pagedKardex);
       final router = await h.pumpKardex(
         tester,
         location:
-            '/inventory/kardex?product=7&warehouse=3&from=2026-01-01&to=2026-01-31',
+            '/inventory/kardex?product=7&warehouse=3&from=2026-01-01&to=2026-01-31&page=2',
       );
       await openFilters(tester);
 
-      final chip = key('date_range_filter_chip');
-      expect(
-        find.descendant(
-          of: chip,
-          matching: find.text(
-            l10n.dateRangeFilterRange(
-              date(DateTime(2026, 1, 1)),
-              date(DateTime(2026, 1, 31)),
-            ),
-          ),
-        ),
-        findsOneWidget,
-      );
-
       await tester.tap(
-        find.descendant(of: chip, matching: find.byIcon(Icons.close)),
+        find.descendant(
+          of: key('date_range_filter_chip'),
+          matching: find.byIcon(Icons.close),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -214,63 +278,10 @@ void main() {
       );
     });
 
-    testWidgets('product suggestions show the name with the code below it '
-        '(#343)', (tester) async {
-      when(
-        () => h.products.list(
-          search: any(named: 'search'),
-          status: any(named: 'status'),
-          stockable: any(named: 'stockable'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => const ProductListResult(
-          items: [
-            ProductListItem(
-              productId: 7,
-              code: 'A-100',
-              name: 'Tornillo 1/4 caja',
-              unitOfMeasurementCode: 'H87',
-              unitOfMeasurementName: 'Pieza',
-              taxRate: '0.16',
-              status: EntityStatus.active,
-            ),
-          ],
-          total: 1,
-        ),
-      );
-      h.serveKardex(aKardex());
-      final router = await h.pumpKardex(tester, location: '/inventory/kardex');
-      await openFilters(tester);
-
-      await tester.enterText(
-        find.descendant(
-          of: key('kardex_product_filter'),
-          matching: find.byType(TextField),
-        ),
-        'torn',
-      );
-      await tester.pumpAndSettle();
-
-      final tile = find.ancestor(
-        of: find.text('Tornillo 1/4 caja').last,
-        matching: find.byType(ListTile),
-      );
-      expect(
-        find.descendant(of: tile, matching: find.text('A-100')),
-        findsOneWidget,
-      );
-      expect(find.text('A-100 Tornillo 1/4 caja'), findsNothing);
-
-      await tester.tap(find.text('Tornillo 1/4 caja').last);
-      await tester.pumpAndSettle();
-      expect(router.state.uri.queryParameters['product'], '7');
-    });
-
     testWidgets('the Producto facet is absent without Products read', (
       tester,
     ) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(
         tester,
         who: InventoryHarness.kardexUser(productsRead: false),
@@ -280,20 +291,20 @@ void main() {
 
       expect(key('kardex_product_filter'), findsNothing);
       expect(key('kardex_warehouse_filter'), findsOneWidget);
-      // The strip falls back to its kind and number.
       expect(inStrip('kardex_selection', 'Producto #7'), findsOneWidget);
     });
 
-    testWidgets('the bar has the filters button only', (tester) async {
-      h.serveKardex(aKardex());
+    testWidgets('the bar has Exportar… and the filters button', (tester) async {
+      serve();
       await h.pumpKardex(tester, location: ready);
 
       final bar = tester.widget<CatalogFilterBar>(
         find.byType(CatalogFilterBar),
       );
       expect(bar.search, isNull);
-      expect(bar.actions, isEmpty);
+      expect(bar.actions, hasLength(1));
       expect(bar.filters, hasLength(1));
+      expect(key('kardex_export'), findsOneWidget);
     });
   });
 
@@ -301,9 +312,8 @@ void main() {
     const page =
         '/inventory/kardex/view?product=7&warehouse=3&from=2026-01-01&to=2026-01-31';
 
-    /// The product view, then the Kardex page pushed over it.
     Future<GoRouter> pumpPushed(WidgetTester tester) async {
-      h.serveKardex(aKardex());
+      serve();
       final router = await h.pumpProductStock(
         tester,
         aProductStock(),
@@ -313,6 +323,24 @@ void main() {
       await tester.pumpAndSettle();
       return router;
     }
+
+    testWidgets('"Ver kardex" lands on a ready selection', (tester) async {
+      serve();
+      final router = await h.pumpProductStock(
+        tester,
+        aProductStock(),
+        who: InventoryHarness.stockUser(kardex: 2),
+      );
+
+      await tester.tap(key('product_stock_kardex_3'));
+      await tester.pumpAndSettle();
+
+      final selection = KardexSelection.fromUri(router.state.uri);
+      expect(router.state.uri.path, kardexPagePath);
+      expect(selection.state, KardexSelectionState.ready);
+      expect(pageCalls.single, selection);
+      expect(key('kardex_table'), findsOneWidget);
+    });
 
     testWidgets('has an app bar titled Kardex with back and no actions', (
       tester,
@@ -344,17 +372,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final defaults = KardexSelection.initial();
       expect(router.state.uri.path, kardexPagePath);
-      expect(
-        KardexSelection.fromUri(router.state.uri),
-        KardexSelection(
-          productId: 7,
-          warehouseId: 3,
-          from: defaults.from,
-          to: defaults.to,
-        ),
-      );
 
       await tester.tap(find.text(l10n.applyFilters));
       await tester.pumpAndSettle();
@@ -362,77 +380,29 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(router.state.uri.path, '/inventory/stock/products/7');
-      expect(key('product_stock_kardex_3'), findsOneWidget);
     });
 
     testWidgets('the tab has no app bar of its own', (tester) async {
-      h.serveKardex(aKardex());
+      serve();
       await h.pumpKardex(tester, location: ready);
 
       expect(find.byType(AppBar), findsNothing);
     });
   });
 
-  group('populated', () {
-    testWidgets('the summary is Home tiles (#342)', (tester) async {
-      h.serveKardex(aKardex(opening: '80', totalIn: '60', totalOut: '95'));
-      await h.pumpKardex(tester, location: ready);
-
-      expect(
-        find.descendant(of: key('kardex_summary'), matching: find.byType(Icon)),
-        findsNWidgets(4),
-      );
-    });
-
-    testWidgets('a phone keeps the summary strip, so the table keeps its '
-        'room (#342)', (tester) async {
-      h.serveKardex(aKardex(opening: '80', totalIn: '60', totalOut: '95'));
-      await h.pumpKardex(
-        tester,
-        location: ready,
-        surface: const Size(360, 800),
-      );
-
-      expect(
-        find.descendant(of: key('kardex_summary'), matching: find.byType(Icon)),
-        findsNothing,
-      );
-      expect(inStrip('kardex_summary', '95'), findsOneWidget);
-    });
-
-    testWidgets('the summary strip and the rows in server order, with a '
-        'negative balance', (tester) async {
-      h.serveKardex(
-        aKardex(
-          opening: '80',
-          totalIn: '60',
-          totalOut: '95',
-          closing: '-7',
-          movements: [
-            aKardexMovement(
-              id: 3,
-              date: DateTime(2026, 11, 5, 8),
-              quantityIn: '60',
-              balance: '140',
-            ),
-            aKardexMovement(
-              id: 1,
-              date: DateTime(2026, 10, 20, 9, 14),
-              sourceType: 1,
-              reference: 88,
-              document: const KardexDocumentRef(type: 1, id: 88, serial: 1023),
-              quantityOut: '147',
-              balance: '-7',
-            ),
-          ],
-        ),
+  group('cards', () {
+    testWidgets('opening and closing from the page, in and out from the '
+        'totals', (tester) async {
+      serve(
+        page: (_) => aKardexPage(opening: '80', closing: '-7'),
+        totals: aKardexTotals(unitsIn: '60', unitsOut: '147'),
       );
       await h.pumpKardex(tester, location: ready);
 
-      expect(inStrip('kardex_summary', '80'), findsOneWidget);
-      expect(inStrip('kardex_summary', '60'), findsOneWidget);
-      expect(inStrip('kardex_summary', '95'), findsOneWidget);
-      expect(inStrip('kardex_summary', '-7'), findsOneWidget);
+      expect(cardValue('kardex_summary', quantity('80')), findsOneWidget);
+      expect(find.text(quantity('60')), findsWidgets);
+      expect(cardValue('kardex_summary', quantity('147')), findsOneWidget);
+      expect(cardValue('kardex_summary', quantity('-7')), findsOneWidget);
       for (final label in [
         l10n.inventoryKardexSummaryOpening,
         l10n.inventoryKardexSummaryIn,
@@ -441,6 +411,126 @@ void main() {
       ]) {
         expect(inStrip('kardex_summary', label), findsOneWidget);
       }
+      expect(totalsCalls.single, pageCalls.single);
+    });
+
+    testWidgets('without cost: four cards and no Saldo valor', (tester) async {
+      serve();
+      await h.pumpKardex(tester, location: ready);
+
+      expect(key('kardex_unit_cost'), findsNothing);
+      expect(
+        inStrip('kardex_summary', l10n.inventoryKardexSummaryUnitCost),
+        findsNothing,
+      );
+      expect(inTable(l10n.inventoryKardexColumnBalanceValue), findsNothing);
+      expect(inTable(currency('138.00')), findsNothing);
+    });
+
+    testWidgets('with cost: the unit cost card and Saldo valor', (
+      tester,
+    ) async {
+      serve(
+        page: (_) => aKardexPage(
+          unitCost: '9.20',
+          rows: [
+            aKardexEntry(balanceValue: '138.00'),
+            aKardexEntry(
+              documentId: 58,
+              reference: 58,
+              balance: '20.0000',
+              balanceValue: null,
+            ),
+          ],
+        ),
+      );
+      await h.pumpKardex(tester, who: costReader(), location: ready);
+
+      expect(
+        inStrip('kardex_summary', l10n.inventoryKardexSummaryUnitCost),
+        findsOneWidget,
+      );
+      expect(cardValue('kardex_summary', currency('9.20')), findsOneWidget);
+      expect(inTable(l10n.inventoryKardexColumnBalanceValue), findsOneWidget);
+      expect(inTable(currency('138.00')), findsOneWidget);
+      // An uncosted row's value is empty, never zero.
+      expect(inTable(currency('0')), findsNothing);
+    });
+
+    testWidgets('with cost and no unit cost: "Sin costo", never zero', (
+      tester,
+    ) async {
+      serve(
+        page: (_) => aKardexPage(
+          unitCost: null,
+          rows: [aKardexEntry(balanceValue: null)],
+        ),
+      );
+      await h.pumpKardex(tester, who: costReader(), location: ready);
+
+      expect(
+        cardValue('kardex_summary', l10n.inventoryStockNoCost),
+        findsOneWidget,
+      );
+      expect(find.text(currency('0')), findsNothing);
+    });
+
+    testWidgets('a phone wraps the cards two by two, the table below them '
+        '(T029)', (tester) async {
+      serve(totals: aKardexTotals(unitsOut: '95'));
+      await h.pumpKardex(
+        tester,
+        location: ready,
+        surface: const Size(360, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+      double top(String k) => tester.getTopLeft(key(k)).dy;
+      double left(String k) => tester.getTopLeft(key(k)).dx;
+      expect(top('kardex_opening'), top('kardex_in'));
+      expect(top('kardex_out'), top('kardex_closing'));
+      expect(top('kardex_out'), greaterThan(top('kardex_opening')));
+      expect(left('kardex_out'), left('kardex_opening'));
+      expect(inStrip('kardex_summary', quantity('95')), findsOneWidget);
+      expect(
+        tester.getTopLeft(key('kardex_table')).dy,
+        greaterThan(tester.getBottomLeft(key('kardex_summary')).dy),
+      );
+    });
+
+    testWidgets('no movements: the cards and the text', (tester) async {
+      serve(page: (_) => aKardexPage(rows: const [], total: 0));
+      await h.pumpKardex(tester, location: ready);
+
+      expect(key('kardex_summary'), findsOneWidget);
+      expect(find.text(l10n.inventoryKardexEmpty), findsOneWidget);
+      expect(key('kardex_table'), findsNothing);
+    });
+  });
+
+  group('table', () {
+    testWidgets('rows in server order: entry and exit unsigned, the balance '
+        'signed', (tester) async {
+      serve(
+        page: (_) => aKardexPage(
+          rows: [
+            aKardexEntry(
+              date: DateTime(2026, 11, 5, 8),
+              quantity: '60',
+              balance: '140',
+            ),
+            aKardexEntry(
+              date: DateTime(2026, 10, 20, 9, 14),
+              movementType: 1,
+              documentId: 88,
+              reference: 88,
+              quantity: '-147',
+              balance: '-7',
+            ),
+          ],
+        ),
+      );
+      await h.pumpKardex(tester, location: ready);
 
       final fmt = h.container.read(formattersProvider);
       final first = inTable(fmt.display.dateTime(DateTime(2026, 11, 5, 8)));
@@ -449,25 +539,25 @@ void main() {
       );
       expect(first, findsOneWidget);
       expect(second, findsOneWidget);
-      // Server order, not date order.
       expect(
         tester.getTopLeft(first).dy,
         lessThan(tester.getTopLeft(second).dy),
       );
-      expect(inTable('147'), findsOneWidget);
-      expect(inTable('-7'), findsOneWidget);
-      expect(inTable('1023'), findsOneWidget);
+      expect(inTable(quantity('60')), findsOneWidget);
+      expect(inTable(quantity('147')), findsOneWidget);
+      expect(inTable(quantity('-147')), findsNothing);
+      expect(inTable(quantity('-7')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('Spanish source labels from the type', (tester) async {
-      h.serveKardex(
-        aKardex(
-          movements: [
-            aKardexMovement(id: 1, sourceType: 4),
-            aKardexMovement(id: 2, sourceType: 12),
-            aKardexMovement(id: 3, sourceType: 10, document: null),
-            aKardexMovement(id: 4, sourceType: 99, document: null),
+      serve(
+        page: (_) => aKardexPage(
+          rows: [
+            aKardexEntry(movementType: 4),
+            aKardexEntry(movementType: 12, documentId: 41),
+            aKardexEntry(movementType: 10, documentId: null),
+            aKardexEntry(movementType: 99, documentId: null),
           ],
         ),
       );
@@ -488,15 +578,10 @@ void main() {
     testWidgets('a row with no document and reference 0 shows "—"', (
       tester,
     ) async {
-      h.serveKardex(
-        aKardex(
-          movements: [
-            aKardexMovement(
-              id: 1,
-              sourceType: 99,
-              reference: 0,
-              document: null,
-            ),
+      serve(
+        page: (_) => aKardexPage(
+          rows: [
+            aKardexEntry(movementType: 99, documentId: null, reference: 0),
           ],
         ),
       );
@@ -504,46 +589,67 @@ void main() {
 
       expect(inTable('—'), findsOneWidget);
     });
+  });
 
-    testWidgets('no movements: the summary strip and the text', (tester) async {
-      h.serveKardex(
-        aKardex(
-          opening: '80',
-          totalIn: '0',
-          totalOut: '0',
-          closing: '80',
-          movements: const [],
+  group('paging', () {
+    testWidgets('page 2 asks the server to skip 50, and writes the page to '
+        'the address', (tester) async {
+      serve(page: pagedKardex);
+      final router = await h.pumpKardex(tester, location: ready);
+
+      await tester.tap(
+        find.descendant(
+          of: key('kardex_table'),
+          matching: find.byIcon(Icons.chevron_right),
         ),
       );
-      await h.pumpKardex(tester, location: ready);
+      await tester.pumpAndSettle();
 
-      expect(key('kardex_summary'), findsOneWidget);
-      expect(find.text(l10n.inventoryKardexEmpty), findsOneWidget);
-      expect(key('kardex_table'), findsNothing);
+      expect(router.state.uri.queryParameters['page'], '2');
+      expect(pageCalls.last.pageIndex, 1);
+      expect(pageCalls.last.toKardexRequest().skip, 50);
+      expect(
+        inTable(
+          l10n.inventoryKardexDocumentRef(
+            l10n.inventoryKardexSourceWarehouseReceipt,
+            '51',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        inTable(
+          l10n.inventoryKardexDocumentRef(
+            l10n.inventoryKardexSourceWarehouseReceipt,
+            '50',
+          ),
+        ),
+        findsNothing,
+      );
+      // The totals belong to the range, not the page.
+      expect(totalsCalls, hasLength(1));
     });
+  });
 
-    testWidgets('a coded error renders in Spanish, never the server text', (
-      tester,
-    ) async {
-      h.stubKardex(
-        (_) async => throw aRefusal(
-          api.ErrorCode.kardexPeriodRangeTooLong,
-          'kardex.range_too_long',
-          {'max_days': 366},
+  group('errors', () {
+    testWidgets('another branch\'s warehouse: the localized refusal in an '
+        'ErrorBanner, never the server text', (tester) async {
+      failWith(
+        aRefusal(
+          api.ErrorCode.facilityPeriodOtherFacility,
+          'facility.other_facility',
+          {'resource': 'warehouse'},
         ),
       );
       await h.pumpKardex(tester, location: ready);
 
       expect(find.byType(ErrorBanner), findsOneWidget);
-      expect(
-        find.textContaining(l10n.apiErrorKardexRangeTooLong('366')),
-        findsOneWidget,
-      );
+      expect(find.textContaining('pertenece a otra sucursal'), findsOneWidget);
       expect(find.textContaining('SERVER TEXT'), findsNothing);
     });
 
     testWidgets('a read error offers retry', (tester) async {
-      h.stubKardex((_) async => throw const AppError.network());
+      failWith(const AppError.network());
       await h.pumpKardex(tester, location: ready);
 
       expect(find.text(l10n.retryButton), findsOneWidget);
@@ -552,24 +658,9 @@ void main() {
 
   group('document links', () {
     final linked = [
-      aKardexMovement(
-        id: 1,
-        sourceType: 12,
-        reference: 41,
-        document: const KardexDocumentRef(type: 12, id: 41),
-      ),
-      aKardexMovement(
-        id: 2,
-        sourceType: 4,
-        reference: 57,
-        document: const KardexDocumentRef(type: 4, id: 57, serial: 31),
-      ),
-      aKardexMovement(
-        id: 3,
-        sourceType: 1,
-        reference: 88,
-        document: const KardexDocumentRef(type: 1, id: 88, serial: 1023),
-      ),
+      aKardexEntry(movementType: 12, documentId: 41, reference: 41),
+      aKardexEntry(movementType: 4, documentId: 57, reference: 57),
+      aKardexEntry(movementType: 1, documentId: 88, reference: 88),
     ];
     final readsAll = [
       SystemObject.physicalCountAdjustment,
@@ -577,15 +668,14 @@ void main() {
       SystemObject.salesOrders,
     ];
 
-    for (final (movementId, label, path) in [
-      (1, '#41', '/inventory/counts/41'),
-      (2, '31', '/inventory/receipts/57'),
-      (3, '1023', '/sales/orders/88'),
+    for (final (cellKey, type, number, path) in [
+      ('kardex_doc_12_41', 12, '41', '/inventory/counts/41'),
+      ('kardex_doc_4_57', 4, '57', '/inventory/receipts/57'),
+      ('kardex_doc_1_88', 1, '88', '/sales/orders/88'),
     ]) {
-      testWidgets('a linked row ($path) reads as a link and pushes its route', (
-        tester,
-      ) async {
-        h.serveKardex(aKardex(movements: linked));
+      testWidgets('a linked row ($path) reads "{tipo} {número}" as a link and '
+          'pushes its route', (tester) async {
+        serve(page: (_) => aKardexPage(rows: linked));
         h.orderLinks[88] = '/sales/orders/88';
         final router = await h.pumpKardex(
           tester,
@@ -593,10 +683,13 @@ void main() {
           location: ready,
         );
 
-        final cell = key('kardex_doc_$movementId');
+        final cell = key(cellKey);
         expect(cell, findsOneWidget);
         final text = tester.widget<Text>(cell);
-        expect(text.data, label);
+        expect(
+          text.data,
+          l10n.inventoryKardexDocumentRef(_sourceLabel(l10n, type), number),
+        );
         expect(text.style?.decoration, TextDecoration.underline);
 
         await tester.tap(cell);
@@ -606,11 +699,9 @@ void main() {
       });
     }
 
-    // #344: a register sale opens in the register, not in Pedidos' dead end.
-    testWidgets('a Pedido row from a register sale opens the register', (
-      tester,
-    ) async {
-      h.serveKardex(aKardex(movements: linked));
+    testWidgets('a Pedido row from a register sale opens the register '
+        '(#344)', (tester) async {
+      serve(page: (_) => aKardexPage(rows: linked));
       h.orderLinks[88] = '/sales/pos/88';
       final router = await h.pumpKardex(
         tester,
@@ -618,60 +709,44 @@ void main() {
         location: ready,
       );
 
-      await tester.tap(key('kardex_doc_3'));
+      await tester.tap(key('kardex_doc_1_88'));
       await tester.pumpAndSettle();
 
       expect(router.state.uri.path, '/sales/pos/88');
     });
 
-    testWidgets('a Pedido row with no destination for the user is plain and '
-        'does nothing', (tester) async {
-      h.serveKardex(aKardex(movements: linked));
-      final router = await h.pumpKardex(
-        tester,
-        who: readerOf(readsAll),
-        location: ready,
-      );
-
-      expect(key('kardex_doc_3'), findsNothing);
-      await tester.tap(inTable('1023'));
-      await tester.pumpAndSettle();
-
-      expect(router.state.uri.path, kardexPath);
-    });
-
     testWidgets('without the read right the row is plain and does nothing', (
       tester,
     ) async {
-      h.serveKardex(aKardex(movements: linked));
+      serve(page: (_) => aKardexPage(rows: linked));
       final router = await h.pumpKardex(tester, location: ready);
 
-      for (final id in [1, 2, 3]) {
-        expect(key('kardex_doc_$id'), findsNothing);
+      for (final k in [
+        'kardex_doc_12_41',
+        'kardex_doc_4_57',
+        'kardex_doc_1_88',
+      ]) {
+        expect(key(k), findsNothing);
       }
-      await tester.tap(inTable('31'));
+      await tester.tap(
+        inTable(
+          l10n.inventoryKardexDocumentRef(
+            l10n.inventoryKardexSourceWarehouseReceipt,
+            '57',
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(router.state.uri.path, kardexPath);
     });
 
-    testWidgets('an itinerary and a purchase order show "#{reference}" and do '
-        'nothing', (tester) async {
-      h.serveKardex(
-        aKardex(
-          movements: [
-            aKardexMovement(
-              id: 1,
-              sourceType: 10,
-              reference: 344,
-              document: null,
-            ),
-            aKardexMovement(
-              id: 2,
-              sourceType: 6,
-              reference: 12,
-              document: null,
-            ),
+    testWidgets('an itinerary without a document shows its reference and '
+        'does nothing', (tester) async {
+      serve(
+        page: (_) => aKardexPage(
+          rows: [
+            aKardexEntry(movementType: 10, documentId: null, reference: 344),
           ],
         ),
       );
@@ -681,60 +756,61 @@ void main() {
         location: ready,
       );
 
-      expect(inTable('#344'), findsOneWidget);
-      expect(inTable('#12'), findsOneWidget);
-      expect(key('kardex_doc_1'), findsNothing);
-      expect(key('kardex_doc_2'), findsNothing);
-
-      await tester.tap(inTable('#344'));
+      final label = l10n.inventoryKardexDocumentRef(
+        l10n.inventoryKardexSourceDeliveryItinerary,
+        '344',
+      );
+      expect(inTable(label), findsOneWidget);
+      await tester.tap(inTable(label));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, kardexPath);
     });
   });
 
-  group('paging', () {
-    testWidgets('250 rows show 100 at a time, the pager moves, and a new '
-        'selection returns to page 1', (tester) async {
-      h.serveKardex(aKardex(movements: manyMovements(250)));
-      final router = await h.pumpKardex(tester, location: ready);
+  group('export', () {
+    testWidgets('Exportar… opens the dialog with the kardex source over the '
+        'whole range', (tester) async {
+      serve(page: pagedKardex);
+      await h.pumpKardex(tester, location: '$ready&page=2');
 
-      expect(inTable('#1'), findsOneWidget);
-      expect(inTable('#100'), findsOneWidget);
-      expect(inTable('#101'), findsNothing);
-
-      await nextPage(tester);
-      expect(inTable('#1'), findsNothing);
-      expect(inTable('#101'), findsOneWidget);
-      expect(inTable('#200'), findsOneWidget);
-
-      await nextPage(tester);
-      expect(inTable('#201'), findsOneWidget);
-      expect(inTable('#250'), findsOneWidget);
-
-      router.go(
-        '/inventory/kardex?product=7&warehouse=4&from=2026-10-19&to=2026-11-17',
-      );
+      await tester.tap(key('kardex_export'));
       await tester.pumpAndSettle();
-      expect(inTable('#1'), findsOneWidget);
-      expect(inTable('#201'), findsNothing);
+
+      final dialog = tester.widget<AnalyticsExportDialog>(
+        find.byType(AnalyticsExportDialog),
+      );
+      final expected = KardexSelection.fromUri(Uri.parse(ready));
+      expect(
+        dialog.source,
+        KardexExportSource(expected.toKardexRequest(), productCode: 'A-100'),
+      );
+      expect(dialog.total, 120);
+      expect(
+        dialog.scope,
+        [
+          'A-100 Tornillo 1/4 caja',
+          'Almacén 3',
+          l10n.dateRangeFilterRange(
+            date(DateTime(2026, 10, 19)),
+            date(DateTime(2026, 11, 17)),
+          ),
+        ].join(' · '),
+      );
     });
 
-    testWidgets('5,000 rows render the first page and page to the last '
-        'without an exception', (tester) async {
-      h.serveKardex(aKardex(movements: manyMovements(5000)));
+    testWidgets('Exportar… is disabled without rows', (tester) async {
+      serve(page: (_) => aKardexPage(rows: const [], total: 0));
       await h.pumpKardex(tester, location: ready);
 
-      expect(inTable('#1'), findsOneWidget);
-      expect(inTable('#101'), findsNothing);
-      expect(tester.takeException(), isNull);
-
-      for (var i = 1; i < 50; i++) {
-        await nextPage(tester);
-      }
-
-      expect(inTable('#4901'), findsOneWidget);
-      expect(inTable('#5000'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      final button = tester.widget<ButtonStyleButton>(key('kardex_export'));
+      expect(button.onPressed, isNull);
     });
   });
 }
+
+String _sourceLabel(AppLocalizations l10n, int type) => switch (type) {
+  1 => l10n.inventoryKardexSourceSalesOrder,
+  4 => l10n.inventoryKardexSourceWarehouseReceipt,
+  12 => l10n.inventoryKardexSourceCount,
+  _ => l10n.inventoryKardexSourceFallback,
+};

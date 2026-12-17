@@ -1,112 +1,16 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
-import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
+import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 
-part 'stock_list_controller.freezed.dart';
 part 'stock_list_controller.g.dart';
-
-const _pageSize = 50;
-
-/// The Existencias list's addressable view state (spec 071 research R7):
-/// the warehouse, the search text, the zero-stock switch and the page, all
-/// in the URL as the `warehouse`, `q`, `include_zero` and `page` parameters.
-@freezed
-abstract class StockQuery with _$StockQuery {
-  const StockQuery._();
-
-  const factory StockQuery({
-    int? warehouseId,
-    @Default('') String q,
-    @Default(false) bool includeZero,
-    @Default(0) int pageIndex,
-  }) = _StockQuery;
-
-  /// A non-numeric `warehouse` is ignored; `include_zero` is on only when it
-  /// reads `true`.
-  factory StockQuery.fromQuery(ListQuery query) {
-    final warehouse = query.facet('warehouse');
-    return StockQuery(
-      warehouseId: warehouse == null ? null : int.tryParse(warehouse),
-      q: query.facet('q') ?? '',
-      includeZero: query.facet('include_zero') == 'true',
-      pageIndex: query.pageIndex,
-    );
-  }
-
-  /// This query as a URL query, facets in their canonical order. Defaults
-  /// are omitted.
-  ListQuery toQuery() => ListQuery(pageIndex: pageIndex)
-      .withFacet('warehouse', warehouseId?.toString())
-      .withFacet('q', q)
-      .withFacet('include_zero', includeZero ? 'true' : null);
-
-  /// A new search, back on page 1.
-  StockQuery withSearch(String value) => copyWith(q: value, pageIndex: 0);
-
-  /// The switch flipped, back on page 1.
-  StockQuery withIncludeZero(bool value) =>
-      copyWith(includeZero: value, pageIndex: 0);
-
-  /// Another warehouse, back on page 1.
-  StockQuery withWarehouse(int id) => copyWith(warehouseId: id, pageIndex: 0);
-
-  /// What the filters badge counts: the sheet's facets in use (Almacén and
-  /// the switch). The search sits in the bar, not the sheet.
-  int get activeFilterCount =>
-      (warehouseId != null ? 1 : 0) + (includeZero ? 1 : 0);
-}
-
-/// Fetches and holds one Existencias page (spec 071 FR-002–FR-005): server
-/// paged, 50 per page, in the server's order (by code). With no warehouse it
-/// makes no request and holds an empty page: the screen shows the prompt.
-@riverpod
-class StockListController extends _$StockListController {
-  @override
-  Future<CatalogPage<StockRow>> build(StockQuery query) async {
-    final warehouseId = query.warehouseId;
-    if (warehouseId == null) {
-      return const CatalogPage(
-        items: [],
-        total: 0,
-        pageIndex: 0,
-        pageSize: _pageSize,
-      );
-    }
-    return fetchClampedPage(
-      pageIndex: query.pageIndex,
-      pageSize: _pageSize,
-      fetch: (pageIndex) => _fetch(query, warehouseId, pageIndex),
-    );
-  }
-
-  Future<CatalogPage<StockRow>> _fetch(
-    StockQuery query,
-    int warehouseId,
-    int pageIndex,
-  ) async {
-    final result = await ref
-        .read(stockRepositoryProvider)
-        .list(
-          warehouseId: warehouseId,
-          q: query.q,
-          includeZero: query.includeZero,
-          skip: pageIndex * _pageSize,
-          limit: _pageSize,
-        );
-    return CatalogPage(
-      items: result.items,
-      total: result.total,
-      pageIndex: pageIndex,
-      pageSize: _pageSize,
-    );
-  }
-}
 
 /// The warehouse Existencias starts on (FR-002, research R7): the user's
 /// point-of-sale warehouse, from the session settings (mbe-api#369), so it
@@ -119,3 +23,116 @@ Future<int?> stockStartingWarehouse(Ref ref) async {
       ? state.user.settings?.pointSaleWarehouseId
       : null;
 }
+
+/// Existencias's query for the address [query] (spec 087 research R9). With
+/// no warehouse in the address it starts on the point-of-sale warehouse; with
+/// none of those either, on every warehouse. `null` only while the starting
+/// warehouse is being read. Synchronous, so a new address never blanks the
+/// screen (and never drops the counts and KPIs it keeps).
+@riverpod
+StockAnalyticsQuery? stockAnalyticsQuery(Ref ref, ListQuery query) {
+  final today = ref.watch(analyticsTodayProvider);
+  final named =
+      query.facet('almacen') != null || query.facet('warehouse') != null;
+  int? start;
+  if (!named) {
+    final starting = ref.watch(stockStartingWarehouseProvider);
+    if (!starting.hasValue && !starting.hasError) return null;
+    start = starting.value;
+  }
+  final result = StockAnalyticsQuery.fromQuery(
+    query,
+    today,
+    startingWarehouse: start,
+  );
+  final all = result.warehouseId == null && !result.allWarehouses
+      ? result.copyWith(allWarehouses: true)
+      : result;
+  // Sin costo is a cost view: without the privilege its address shows Todo.
+  return all.view == StockView.uncosted &&
+          !holdsCost(ref.watch(accessControlProvider))
+      ? all.copyWith(view: StockView.all)
+      : all;
+}
+
+/// What the KPIs depend on: the warehouse and the day (data-model.md
+/// StockKpis). Pass it to [stockKpisProvider], so a page, sort, product or
+/// view change does not ask them again.
+extension StockQueryKeys on StockAnalyticsQuery {
+  StockAnalyticsQuery get kpiKey => StockAnalyticsQuery(
+    warehouseId: warehouseId,
+    allWarehouses: allWarehouses,
+    asOf: asOf,
+  );
+
+  /// What the view counts depend on: the warehouse, the day and the product
+  /// (data-model.md StockViewCounts). Pass it to [stockViewCountsProvider].
+  StockAnalyticsQuery get countKey => StockAnalyticsQuery(
+    warehouseId: warehouseId,
+    allWarehouses: allWarehouses,
+    asOf: asOf,
+    productId: productId,
+  );
+}
+
+/// The views a user sees: Sin costo only with the cost privilege (37/38/39
+/// read, or administrator; research R11).
+List<StockView> visibleStockViews({required bool cost}) => [
+  for (final v in StockView.values)
+    if (v != StockView.uncosted || cost) v,
+];
+
+/// One Existencias page (spec 087 FR-007): `POST /analytics/detail`, kind
+/// `stock`, 50 rows, with the chosen view's flag (FR-004). Keyed on the
+/// whole query, so a page, sort or view change asks for the list alone.
+@riverpod
+Future<StockPage> stockPage(Ref ref, StockAnalyticsQuery query) => ref
+    .watch(stockAnalyticsRepositoryProvider)
+    .list(query, ref.watch(analyticsTodayProvider));
+
+/// The KPI row (FR-005), keyed on [StockQueryKeys.kpiKey]. `null`, with no
+/// request, without the cost privilege (37/38/39 read, or administrator).
+///
+/// For one warehouse, Rotación is its branch's: the warehouse's facility
+/// comes from the cached warehouse lookup, and without it (no Warehouses read,
+/// a failed lookup) turnover is left out.
+// simplified: turnover per branch, since the server cannot split it by warehouse; show the warehouse's own when mbe-api#387 adds it.
+@riverpod
+Future<StockKpis?> stockKpis(Ref ref, StockAnalyticsQuery key) async {
+  if (!holdsCost(ref.watch(accessControlProvider))) return null;
+  final warehouseId = key.warehouseId;
+  final facility = warehouseId == null
+      ? null
+      : (await ref.watch(
+          warehouseByIdProvider(warehouseId).future,
+        ))?.facilityId;
+  return ref
+      .watch(stockAnalyticsRepositoryProvider)
+      .kpis(
+        key,
+        ref.watch(analyticsTodayProvider),
+        facilityForTurnover: facility,
+      );
+}
+
+/// One view's server count (its list's `total`), keyed on
+/// [StockQueryKeys.countKey]. Each view fails on its own.
+@riverpod
+Future<int> stockViewCount(Ref ref, StockAnalyticsQuery key, StockView view) =>
+    ref
+        .watch(stockAnalyticsRepositoryProvider)
+        .count(key, view, ref.watch(analyticsTodayProvider));
+
+/// Every visible view's count (FR-004), keyed on [StockQueryKeys.countKey]:
+/// the chips, the KPI row's Sin costo and the total row's "N por pedir" read
+/// it. One request per view; Sin costo only with the cost privilege.
+@riverpod
+Map<StockView, AsyncValue<int>> stockViewCounts(
+  Ref ref,
+  StockAnalyticsQuery key,
+) => {
+  for (final v in visibleStockViews(
+    cost: holdsCost(ref.watch(accessControlProvider)),
+  ))
+    v: ref.watch(stockViewCountProvider(key, v)),
+};

@@ -1,24 +1,19 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
-import 'package:mbe_ui/features/inventory/domain/repositories/kardex_repository.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
 
+import 'fake_kardex_repository.dart';
 import 'kardex_fixtures.dart';
 
-class MockKardexRepository extends Mock implements KardexRepository {}
-
-/// Spec 071 US3, research R4 (T019).
+/// Spec 087 US4 (T018): the kardex page and its totals.
 void main() {
-  late MockKardexRepository repository;
+  late FakeKardexRepository repository;
 
-  setUp(() => repository = MockKardexRepository());
+  setUp(() => repository = FakeKardexRepository());
 
   ProviderContainer container() {
     final c = ProviderContainer(
@@ -29,17 +24,14 @@ void main() {
     return c;
   }
 
-  When<Future<Kardex>> whenRead() => when(
-    () => repository.read(
-      productId: any(named: 'productId'),
-      warehouseId: any(named: 'warehouseId'),
-      from: any(named: 'from'),
-      to: any(named: 'to'),
-    ),
-  );
-
   final from = DateTime(2026, 10, 19);
   final to = DateTime(2026, 11, 17);
+  final ready = KardexSelection(
+    productId: 7,
+    warehouseId: 3,
+    from: from,
+    to: to,
+  );
 
   group('no request unless the selection is ready', () {
     final cases = {
@@ -53,97 +45,93 @@ void main() {
         from: from,
         to: to,
       ),
-      'reversed': KardexSelection(
-        productId: 7,
-        warehouseId: 3,
-        from: to,
-        to: from,
-      ),
-      'tooLong': KardexSelection(
-        productId: 7,
-        warehouseId: 3,
-        from: DateTime(2025, 1, 1),
-        to: to,
-      ),
+      'reversed': ready.copyWith(from: to, to: from),
+      'before history': ready.copyWith(from: DateTime(2025, 2, 6)),
     };
     for (final MapEntry(key: name, value: selection) in cases.entries) {
       test(name, () async {
-        whenRead().thenAnswer((_) async => aKardex());
+        final c = container();
 
-        final result = await container().read(
-          kardexControllerProvider(selection).future,
-        );
-
-        expect(result, isNull);
-        verifyNever(
-          () => repository.read(
-            productId: any(named: 'productId'),
-            warehouseId: any(named: 'warehouseId'),
-            from: any(named: 'from'),
-            to: any(named: 'to'),
-          ),
-        );
+        expect(await c.read(kardexPageProvider(selection).future), isNull);
+        expect(await c.read(kardexTotalsProvider(selection).future), isNull);
+        expect(repository.pageCalls, isEmpty);
+        expect(repository.totalsCalls, isEmpty);
       });
     }
   });
 
-  test('a ready selection makes one request with its params', () async {
-    whenRead().thenAnswer((_) async => aKardex());
-    final selection = KardexSelection(
-      productId: 7,
-      warehouseId: 3,
-      from: from,
-      to: to,
-    );
+  test(
+    'a ready page asks with its selection and passes the page through',
+    () async {
+      final page = aKardexPage(total: 120, pageIndex: 1);
+      repository.pageResult = page;
+      final second = ready.copyWith(pageIndex: 1);
 
-    await container().read(kardexControllerProvider(selection).future);
+      final result = await container().read(kardexPageProvider(second).future);
 
-    verify(
-      () => repository.read(productId: 7, warehouseId: 3, from: from, to: to),
-    ).called(1);
+      expect(result, page);
+      expect(repository.pageCalls, [second]);
+    },
+  );
+
+  test('page 2 skips 50 rows', () async {
+    final second = ready.copyWith(pageIndex: 1);
+
+    await container().read(kardexPageProvider(second).future);
+
+    final request = repository.pageCalls.single.toKardexRequest();
+    expect(request.skip, 50);
+    expect(request.limit, 50);
   });
 
-  test('the movements, totals and balances pass through unchanged', () async {
-    final kardex = aKardex(
-      opening: '-2',
-      totalIn: '5',
-      totalOut: '10',
-      closing: '-7',
-      movements: [
-        aKardexMovement(id: 2, quantityIn: '5', balance: '3'),
-        aKardexMovement(id: 1, quantityOut: '10', balance: '-7'),
-      ],
-    );
-    whenRead().thenAnswer((_) async => kardex);
+  test('a two-year range is ready and asks', () async {
+    final long = ready.copyWith(from: DateTime(2025, 2, 7));
 
-    final result = await container().read(
-      kardexControllerProvider(
-        KardexSelection(productId: 7, warehouseId: 3, from: from, to: to),
-      ).future,
-    );
+    expect(long.state, KardexSelectionState.ready);
+    await container().read(kardexPageProvider(long).future);
 
-    expect(result, kardex);
-    expect([for (final m in result!.movements) m.id], [2, 1]);
-    expect(result.closing, Decimal.parse('-7'));
-    expect(result.movements.last.balance, Decimal.parse('-7'));
+    expect(repository.pageCalls, [long]);
+  });
+
+  test('totals are asked once per range, whatever the page', () async {
+    final c = container();
+    // As the screen keys it: each page's selection without its page.
+    final subs = [
+      for (final index in [0, 1, 2])
+        c.listen(
+          kardexTotalsProvider(
+            ready.copyWith(pageIndex: index).copyWith(pageIndex: 0),
+          ),
+          (_, _) {},
+        ),
+    ];
+    addTearDown(() {
+      for (final s in subs) {
+        s.close();
+      }
+    });
+
+    final totals = await c.read(kardexTotalsProvider(ready).future);
+
+    expect(totals, aKardexTotals());
+    expect(repository.totalsCalls, [ready]);
+
+    // Another range asks again.
+    final other = ready.copyWith(to: DateTime(2026, 11, 30));
+    await c.read(kardexTotalsProvider(other).future);
+    expect(repository.totalsCalls, [ready, other]);
   });
 
   test('an error is kept as an AppError', () async {
-    whenRead().thenThrow(const AppError.network());
+    repository.pageHandler = (_) async => throw const AppError.network();
     final c = container();
-    final selection = KardexSelection(
-      productId: 7,
-      warehouseId: 3,
-      from: from,
-      to: to,
-    );
-    final sub = c.listen(kardexControllerProvider(selection), (_, _) {});
+    final sub = c.listen(kardexPageProvider(ready), (_, _) {});
     addTearDown(sub.close);
 
     await expectLater(
-      c.read(kardexControllerProvider(selection).future),
+      c.read(kardexPageProvider(ready).future),
       throwsA(isA<NetworkError>()),
     );
-    expect(c.read(kardexControllerProvider(selection)).error, isA<AppError>());
+    expect(c.read(kardexPageProvider(ready)).error, isA<AppError>());
   });
 }

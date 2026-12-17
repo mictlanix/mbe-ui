@@ -4,6 +4,9 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart'
+    show kardexSourceLabel;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 // The server's catalog labels are English, so the app keeps its own for every
@@ -194,6 +197,20 @@ String dimensionLabel(AppLocalizations l10n, String key, [String? fallback]) =>
       'document_type' => l10n.analyticsDimensionDocumentType,
       _ => fallback ?? key,
     };
+
+/// A result row key's text: "Sin valor" for none; a movement type by the
+/// app's name for its number (spec 087 research R6: the server labels it
+/// with the bare number), or the server's label when the value is not a
+/// number; any other dimension by the server's label.
+String rowKeyLabel(AppLocalizations l10n, RowKey key) {
+  final value = key.value;
+  if (value == null) return l10n.analyticsExploreNoValue;
+  if (key.dimension == api.DimensionKey.movementType) {
+    final type = int.tryParse(value);
+    if (type != null) return kardexSourceLabel(l10n, type);
+  }
+  return key.label;
+}
 
 /// A catalog family's heading in Explorar's measure list; an unknown family
 /// shows its wire key.

@@ -86,6 +86,45 @@ final class QueryExportSource extends ExportSource {
   int get hashCode => request.hashCode;
 }
 
+/// A kardex (spec 087): one product's movements in one warehouse over a
+/// range. The request carries the product's id only, so [productCode] names
+/// the file.
+final class KardexExportSource extends ExportSource {
+  const KardexExportSource(this.request, {required this.productCode});
+
+  final api.AnalyticsKardexRequest request;
+  final String productCode;
+
+  @override
+  api.AnalyticsExportRequest toRequest(ExportFormat format) =>
+      api.AnalyticsExportRequest(
+        (b) => b
+          ..format = api.ExportFormat.valueOf(format.name)
+          ..kardex = request.toBuilder(),
+      );
+
+  @override
+  String fileName({
+    required String title,
+    required ExportFormat format,
+    required DateTime today,
+  }) => kardexExportFileName(
+    productCode: productCode,
+    start: request.start.toDateTime(),
+    end: request.end.toDateTime(),
+    format: format,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is KardexExportSource &&
+      other.request == request &&
+      other.productCode == productCode;
+
+  @override
+  int get hashCode => Object.hash(request, productCode);
+}
+
 /// Named apart from the generated `api.ExportStatus`.
 enum ExportJobStatus { pending, running, ready, failed }
 
@@ -184,3 +223,17 @@ String queryExportFileName({
   required DateTime today,
   required ExportFormat format,
 }) => 'explorar-${formatIsoDate(today)}.${format.name}';
+
+/// `kardex-<code>-<from>-<to>.<ext>`: the code in lowercase, accent-free,
+/// anything else a dash.
+String kardexExportFileName({
+  required String productCode,
+  required DateTime start,
+  required DateTime end,
+  required ExportFormat format,
+}) {
+  final slug = plainLowercase(
+    productCode,
+  ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  return 'kardex-$slug-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
+}

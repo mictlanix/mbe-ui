@@ -154,6 +154,12 @@ class KpiTileRow extends StatelessWidget {
     return math.max(_minTileWidth, content + 2 * (_padding + _borderWidth));
   }
 
+  /// The [tileWidth] that puts two tiles on each line of a row
+  /// [maxWidth] wide: a phone's KPIs wrap two by two. Rounded down, so two
+  /// always fit.
+  static double twoUpWidth(double maxWidth) =>
+      ((maxWidth - spacing) / 2).floorToDouble();
+
   @override
   Widget build(BuildContext context) {
     final group = this.group;

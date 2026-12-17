@@ -23828,6 +23828,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The inventory options aren\'t valid.'**
   String get apiErrorAnalyticsStockOptionsInvalid;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get inventoryStockColumnCoverage;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'All warehouses'**
+  String get inventoryStockWarehouseAll;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get inventoryStockFilterAsOf;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get inventoryStockFilterProduct;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inventoryStockViewAll;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'To restock'**
+  String get inventoryStockViewReorder;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get inventoryStockViewStockOut;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No movement'**
+  String get inventoryStockViewDead;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get inventoryStockViewSlow;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No cost'**
+  String get inventoryStockViewUncosted;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {count}'**
+  String inventoryStockViewWithCount(String label, String count);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Value at cost'**
+  String get inventoryStockKpiValue;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No cost'**
+  String get inventoryStockKpiUncosted;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{n} products'**
+  String inventoryStockKpiUncostedCount(String n);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Turnover (annual)'**
+  String get inventoryStockKpiTurnover;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Turnover (annual) · {facility}'**
+  String inventoryStockKpiTurnoverFacility(String facility);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date} · values at current cost'**
+  String inventoryStockScope(String date);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Total · {n} products'**
+  String inventoryStockTotalRow(String n);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to order'**
+  String inventoryStockToReorder(String n);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String inventoryStockCoverDays(String n);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get inventoryStockCoverStockOut;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days · slow'**
+  String inventoryStockCoverSlow(String n);
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No cost'**
+  String get inventoryStockNoCost;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'There are no products in this view.'**
+  String get inventoryStockViewEmpty;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Parameters (velocity, cover, delivery)…'**
+  String get inventoryStockParameters;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Current unit cost'**
+  String get inventoryKardexSummaryUnitCost;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Balance value'**
+  String get inventoryKardexColumnBalanceValue;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get analyticsReportsGroupInventory;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Valued stock'**
+  String get analyticsReportStockValued;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'To restock'**
+  String get analyticsReportStockReorder;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get analyticsReportStockOut;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No movement'**
+  String get analyticsReportStockDead;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Slow movers'**
+  String get analyticsReportStockSlow;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory turnover'**
+  String get analyticsReportInventoryTurnover;
+
+  /// spec 087: stock and kardex analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Movements summary'**
+  String get analyticsReportMovementsSummary;
+
+  /// spec 087: a kardex row's Documento cell, the movement type's name then the document number
+  ///
+  /// In en, this message translates to:
+  /// **'{type} {number}'**
+  String inventoryKardexDocumentRef(String type, String number);
+
+  /// spec 087: the drill-down title of an Explorar movements cell
+  ///
+  /// In en, this message translates to:
+  /// **'Movements'**
+  String get analyticsDetailKindMovements;
 }
 
 class _AppLocalizationsDelegate

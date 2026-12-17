@@ -1,54 +1,110 @@
-import 'package:decimal/decimal.dart';
-
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 
-/// A kardex movement for tests: a warehouse receipt with its document unless
-/// overridden.
-KardexMovement aKardexMovement({
-  int id = 9001,
-  DateTime? date,
-  int sourceType = 4,
+/// One analytics kardex row, as the server sends it. [withCost] sends the
+/// running `value` (null when [value] is null); without it the key is not
+/// sent.
+Map<String, Object?> kardexRowJson({
+  String date = '2026-11-10T09:30:00',
+  int movementType = 4,
+  String source = 'warehouse_receipt',
   int reference = 57,
-  String quantityIn = '5',
-  String quantityOut = '0',
-  String balance = '15',
-  KardexDocumentRef? document = const KardexDocumentRef(
-    type: 4,
-    id: 57,
-    facilityId: 2,
-    serial: 31,
-  ),
-}) => KardexMovement(
-  id: id,
+  int? documentId = 57,
+  String quantity = '5.0000',
+  String balance = '15.0000',
+  bool withCost = true,
+  String? value = '138.00',
+}) => {
+  'date': date,
+  'movement_type': movementType,
+  'source': source,
+  'reference': reference,
+  'document_id': documentId,
+  'quantity': quantity,
+  'balance': balance,
+  if (withCost) 'value': value,
+};
+
+/// A kardex page, as the server sends it: opening 10, one receipt of 5 and
+/// closing 15. [total] is the whole range's row count, so a two-page kardex
+/// is a first page with [total] above its rows.
+Map<String, Object?> kardexResponseJson({
+  List<Map<String, Object?>>? rows,
+  int? total,
+  String opening = '10.0000',
+  String closing = '15.0000',
+  bool withCost = true,
+  String? unitCost = '9.20',
+}) {
+  final items = rows ?? [kardexRowJson(withCost: withCost)];
+  return {
+    'as_of': '2026-12-17T10:00:00Z',
+    'product': 7,
+    'warehouse': 3,
+    'warehouse_name': 'Almacén 3',
+    'start': '2026-10-19',
+    'end': '2026-11-17',
+    'opening': opening,
+    if (withCost) 'unit_cost': unitCost,
+    'rows': items,
+    'total': total ?? items.length,
+    'closing': closing,
+  };
+}
+
+/// The movements detail's answer: only its sums matter.
+Map<String, Object?> movementsDetailJson({
+  String unitsIn = '5.0000',
+  String unitsOut = '0.0000',
+}) => {
+  'as_of': '2026-12-17T10:00:00Z',
+  'items': <Object>[],
+  'total': 1,
+  'sums': {'units_in': unitsIn, 'units_out': unitsOut},
+};
+
+/// A domain kardex entry: a receipt of 5 unless overridden.
+KardexEntry aKardexEntry({
+  DateTime? date,
+  int movementType = 4,
+  int? documentId = 57,
+  int reference = 57,
+  String quantity = '5.0000',
+  String balance = '15.0000',
+  String? balanceValue = '138.00',
+}) => KardexEntry(
   date: date ?? DateTime(2026, 11, 10, 9, 30),
-  sourceType: sourceType,
+  movementType: movementType,
+  documentId: documentId,
   reference: reference,
-  quantityIn: Decimal.parse(quantityIn),
-  quantityOut: Decimal.parse(quantityOut),
-  balance: Decimal.parse(balance),
-  document: document,
+  quantity: quantity,
+  balance: balance,
+  balanceValue: balanceValue,
 );
 
-/// A kardex for tests: one movement over the last 30 days to 2026-11-17
-/// unless overridden.
-Kardex aKardex({
-  int productId = 7,
-  int warehouseId = 3,
-  DateTime? from,
-  DateTime? to,
-  String opening = '10',
-  List<KardexMovement>? movements,
-  String totalIn = '5',
-  String totalOut = '0',
-  String closing = '15',
-}) => Kardex(
-  productId: productId,
-  warehouseId: warehouseId,
-  from: from ?? DateTime(2026, 10, 19),
-  to: to ?? DateTime(2026, 11, 17),
-  opening: Decimal.parse(opening),
-  movements: movements ?? [aKardexMovement()],
-  totalIn: Decimal.parse(totalIn),
-  totalOut: Decimal.parse(totalOut),
-  closing: Decimal.parse(closing),
-);
+/// A domain kardex page: one receipt, opening 10, closing 15.
+KardexPage aKardexPage({
+  List<KardexEntry>? rows,
+  int? total,
+  int pageIndex = 0,
+  String opening = '10.0000',
+  String closing = '15.0000',
+  String? unitCost = '9.20',
+}) {
+  final entries = rows ?? [aKardexEntry()];
+  return KardexPage(
+    asOf: DateTime(2026, 12, 17, 10),
+    warehouseName: 'Almacén 3',
+    opening: opening,
+    closing: closing,
+    total: total ?? entries.length,
+    pageIndex: pageIndex,
+    rows: entries,
+    unitCost: unitCost,
+  );
+}
+
+/// The range's totals: 5 in, none out.
+KardexTotals aKardexTotals({
+  String? unitsIn = '5.0000',
+  String? unitsOut = '0.0000',
+}) => KardexTotals(unitsIn: unitsIn, unitsOut: unitsOut);

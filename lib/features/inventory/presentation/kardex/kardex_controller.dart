@@ -7,24 +7,25 @@ import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.d
 
 part 'kardex_controller.g.dart';
 
-/// One product's kardex in one warehouse over a range (spec 071 US3), keyed
-/// by the screen's [KardexSelection]. It reads only a `ready` selection: an
-/// incomplete one or an invalid range makes no request and holds `null`
-/// (research R4). A failure keeps the repository's `AppError`.
+/// One page of a product's kardex in one warehouse (spec 087 US4,
+/// contracts/repository.md), keyed by the screen's [KardexSelection], which
+/// carries the page: `GET /analytics/kardex` skips `pageIndex` ×
+/// [kardexPageSize]. Only a `ready` selection asks; an incomplete one, a
+/// reversed range or a start before the stock history holds `null`. A
+/// failure keeps the repository's `AppError`.
 @riverpod
-class KardexController extends _$KardexController {
-  @override
-  Future<Kardex?> build(KardexSelection selection) async {
-    if (selection.state != KardexSelectionState.ready) return null;
-    return ref
-        .read(kardexRepositoryProvider)
-        .read(
-          productId: selection.productId!,
-          warehouseId: selection.warehouseId!,
-          from: selection.from,
-          to: selection.to,
-        );
-  }
+Future<KardexPage?> kardexPage(Ref ref, KardexSelection selection) async {
+  if (selection.state != KardexSelectionState.ready) return null;
+  return ref.read(kardexRepositoryProvider).page(selection);
+}
+
+/// The range's totals in and out (research R4: the kardex sends none). Key
+/// it on the selection without its page (`copyWith(pageIndex: 0)`), so
+/// paging asks once per range. `null` unless the selection is `ready`.
+@riverpod
+Future<KardexTotals?> kardexTotals(Ref ref, KardexSelection selection) async {
+  if (selection.state != KardexSelectionState.ready) return null;
+  return ref.read(kardexRepositoryProvider).totals(selection);
 }
 
 /// "{code} {name}" for the Kardex's selection strip and product picker, or

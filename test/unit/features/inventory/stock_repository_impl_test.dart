@@ -30,78 +30,6 @@ Map<String, Object?> _rowJson({
 };
 
 void main() {
-  test('list always sends the warehouse, and the search only when it is not '
-      'empty', () async {
-    final requests = <RequestOptions>[];
-    final repository = _repositoryWith((options) async {
-      requests.add(options);
-      return _ok({'items': <Object>[], 'total': 0});
-    });
-
-    await repository.list(
-      warehouseId: 3,
-      q: 'torn',
-      includeZero: true,
-      skip: 100,
-      limit: 50,
-    );
-    await repository.list(
-      warehouseId: 4,
-      includeZero: false,
-      skip: 0,
-      limit: 500,
-    );
-
-    expect(requests[0].path, '/api/v1/stock');
-    expect(requests[0].queryParameters, {
-      'warehouse': 3,
-      'q': 'torn',
-      'include_zero': true,
-      'skip': 100,
-      'limit': 50,
-    });
-    expect(requests[1].queryParameters, {
-      'warehouse': 4,
-      'include_zero': false,
-      'skip': 0,
-      'limit': 500,
-    });
-  });
-
-  test('list maps each row, a negative on-hand as negative and missing '
-      'names as empty', () async {
-    final repository = _repositoryWith(
-      (options) async => _ok({
-        'items': [
-          _rowJson(),
-          _rowJson(onHand: '-3', productCode: null, productName: null),
-        ],
-        'total': 41,
-      }),
-    );
-
-    final page = await repository.list(
-      warehouseId: 3,
-      includeZero: false,
-      skip: 0,
-      limit: 50,
-    );
-
-    expect(page.total, 41);
-    final row = page.items.first;
-    expect(row.productId, 7);
-    expect(row.productCode, 'A-100');
-    expect(row.productName, 'Tornillo');
-    expect(row.warehouseId, 3);
-    expect(row.onHand, Decimal.parse('10.5'));
-    expect(row.reserved, Decimal.parse('2'));
-    expect(row.available, Decimal.parse('8.5'));
-    expect(row.incoming, Decimal.one);
-    expect(page.items.last.onHand, Decimal.parse('-3'));
-    expect(page.items.last.productCode, '');
-    expect(page.items.last.productName, '');
-  });
-
   test('product maps the warehouses and the in-transit holdings, with '
       'totals over the warehouses', () async {
     final requests = <RequestOptions>[];
@@ -160,7 +88,7 @@ void main() {
     );
 
     await expectLater(
-      repository.list(warehouseId: 9, includeZero: false, skip: 0, limit: 50),
+      repository.product(9),
       throwsA(
         isA<AppError>()
             .having(

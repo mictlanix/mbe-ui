@@ -219,6 +219,76 @@ void main() {
     });
   });
 
+  group('movements columns (spec 087 research R7)', () {
+    testWidgets('Folio and Fecha lead; Origen by the type number; signed '
+        'Cantidad', (tester) async {
+      final out =
+          _item(
+            api.DetailKind.movements,
+            id: 31,
+            warehouse: 2,
+            figures: {
+              'movement_type': '3',
+              'source': 'Warehouse issue',
+              'reference': '77',
+            },
+          ).rebuild(
+            (b) => b
+              ..amount = null
+              ..quantity = '-4.0000',
+          );
+      final unknown = _item(
+        api.DetailKind.movements,
+        id: 32,
+        warehouse: 2,
+        figures: {'movement_type': 'x'},
+      ).rebuild((b) => b..amount = null);
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.movements,
+        _page(
+          [out, unknown],
+          sums: const {
+            'quantity': '-2.0000',
+            'units_in': '2.0000',
+            'units_out': '4.0000',
+          },
+        ),
+      );
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Origen',
+        'Almacén',
+        'Producto',
+        'Cantidad',
+      ]);
+      expect(find.byKey(const Key('analytics_detail_row_31')), findsOneWidget);
+      expect(find.text('A-31'), findsOneWidget);
+      expect(find.text('Salida de almacén'), findsOneWidget);
+      // Never the server's source name.
+      expect(find.text('Warehouse issue'), findsNothing);
+      expect(find.text(emptyValuePlaceholder), findsOneWidget);
+      expect(find.text('Almacén #2'), findsNWidgets(2));
+      final fmt = harness.container.read(formattersProvider);
+      expect(find.text(fmt.display.quantity('-4.0000')), findsOneWidget);
+    });
+
+    test('is a built kind', () {
+      expect(kBuiltDetailKinds, contains(api.DetailKind.movements));
+    });
+
+    test('rows open no document', () {
+      expect(
+        detailRowsOpen(
+          accessFor({}, administrator: true),
+          api.DetailKind.movements,
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('cost columns (FR-014)', () {
     testWidgets('absent when the sums lack cost', (tester) async {
       final labels = await pumpTable(

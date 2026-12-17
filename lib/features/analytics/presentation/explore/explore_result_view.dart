@@ -14,7 +14,7 @@ import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart'
-    show holdsCost;
+    show holdsCost, kStockHistoryStart;
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
@@ -24,8 +24,6 @@ import 'package:mbe_ui/features/analytics/domain/ready_reports.dart'
     show canPickNeed;
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
-import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart'
-    show kStockHistoryStart;
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_text.dart';

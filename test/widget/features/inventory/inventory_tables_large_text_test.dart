@@ -98,8 +98,11 @@ void main() {
       'with the full name on hover', (tester) async {
     useExtraLargeText(tester);
     const name = 'MANGO DE REPUESTO PARA HACHA TRUPER CON ACABADO BARNIZADO';
-    final h = InventoryHarness()..serveStock([aStockRow(productName: name)]);
-    await h.pumpStock(tester, location: '/inventory/stock?warehouse=3');
+    final h = InventoryHarness();
+    h.stockAnalytics.listResult = aStockAnalyticsPage(
+      items: [aStockPair(productName: name)],
+    );
+    await h.pumpStock(tester, location: '/inventory/stock?almacen=3');
 
     expect(tester.takeException(), isNull);
     final paragraph = paragraphOf(tester, find.text(name));

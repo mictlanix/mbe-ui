@@ -3,6 +3,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
@@ -10,8 +11,9 @@ import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
-/// The three groups of Reportes (FR-017), in display order.
-enum ReportGroup { ventas, productos, utilidad }
+/// The groups of Reportes (FR-017), in display order; spec 087 adds
+/// Inventario after Utilidad.
+enum ReportGroup { ventas, productos, utilidad, inventario }
 
 /// What a ready-made report opens (research R9).
 sealed class ReportTarget {
@@ -22,12 +24,29 @@ sealed class ReportTarget {
 
 /// Explorar with [template]. Its `needs` are each required before it runs.
 class ExploreTarget extends ReportTarget {
-  const ExploreTarget(this.template);
+  const ExploreTarget(this.template, {this.lastMonths});
 
   final ExploreDefinition template;
 
+  /// When set, the period is the [lastMonths] months ending [definition]'s
+  /// `today`, a custom range the template can't hold as a constant.
+  final int? lastMonths;
+
   @override
   Set<NeedChoice> get needs => template.needs;
+
+  /// The definition Explorar opens with on [today].
+  ExploreDefinition definition(DateTime today) {
+    final months = lastMonths;
+    if (months == null) return template;
+    final end = DateTime(today.year, today.month, today.day);
+    return template.copyWith(
+      period: CustomPeriod(
+        DateTime(end.year, end.month - months, end.day + 1),
+        end,
+      ),
+    );
+  }
 }
 
 /// 085's drill-down of [kind]. When [needs] is not empty, the user picks at
@@ -39,6 +58,18 @@ class DocumentTarget extends ReportTarget {
 
   @override
   final Set<NeedChoice> needs;
+}
+
+/// Another screen at [location], listed when [gate] lets the user open it
+/// (spec 087 research R8). It needs no choice.
+class ScreenTarget extends ReportTarget {
+  const ScreenTarget({required this.location, required this.gate});
+
+  final String location;
+  final bool Function(AccessControlService access) gate;
+
+  @override
+  Set<NeedChoice> get needs => const {};
 }
 
 /// One entry of Reportes (research R9, data-model.md). [id] is stable: spec
@@ -73,6 +104,8 @@ class ReadyReport {
         // the dialog needs at least one picker it can show.
         return canOpenDetail(access, kind) &&
             (needs.isEmpty || needs.any((n) => canPickNeed(access, n)));
+      case ScreenTarget(:final gate):
+        return gate(access);
     }
   }
 
@@ -117,6 +150,7 @@ String reportGroupTitle(ReportGroup group, AppLocalizations l10n) =>
       ReportGroup.ventas => l10n.analyticsReportsGroupSales,
       ReportGroup.productos => l10n.analyticsReportsGroupProducts,
       ReportGroup.utilidad => l10n.analyticsReportsGroupProfit,
+      ReportGroup.inventario => l10n.analyticsReportsGroupInventory,
     };
 
 /// The localized title of the report [id]; the id itself for an unknown one.
@@ -144,6 +178,14 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'profit_by_product' => l10n.analyticsReportProfitByProduct,
   'best_sellers_of_customer' => l10n.analyticsReportBestSellersOfCustomer,
   'best_sellers_of_salesperson' => l10n.analyticsReportBestSellersOfSalesperson,
+  'stock_valued' => l10n.analyticsReportStockValued,
+  'stock_reorder' => l10n.analyticsReportStockReorder,
+  'stock_outs' => l10n.analyticsReportStockOut,
+  'stock_dead' => l10n.analyticsReportStockDead,
+  'stock_slow' => l10n.analyticsReportStockSlow,
+  'stock_turnover' => l10n.analyticsReportInventoryTurnover,
+  'kardex' => l10n.navInventoryKardex,
+  'movements_summary' => l10n.analyticsReportMovementsSummary,
   _ => id,
 };
 
@@ -162,8 +204,29 @@ const _profit = [
 ];
 const _bestSellersSort = ExploreSort(key: 'units_sold', descending: true);
 
+/// Warehouse stock report (67) read: Existencias's route gate.
+bool _canReadStock(AccessControlService access) =>
+    access.can(SystemObject.warehouseStockReport, AccessRight.read);
+
+/// Existencias valorizadas also needs the cost family (37/38/39), without
+/// which Existencias shows no value.
+bool _canReadValuedStock(AccessControlService access) =>
+    _canReadStock(access) && holdsCost(access);
+
+/// Kardex (32) read: the Kardex's route gate.
+bool _canReadKardex(AccessControlService access) =>
+    access.can(SystemObject.kardex, AccessRight.read);
+
 /// Every ready-made report, in display order (research R9). Templates carry
-/// no period, so Este mes applies, except "Resumen de ventas por mes".
+/// no period, so Este mes applies, except "Resumen de ventas por mes",
+/// "Resumen de movimientos" (Mes pasado) and "Rotación de inventario" (the
+/// last 12 months).
+// Existencias and Kardex locations. The domain layer may not import the
+// inventory screens that own these paths; ready_reports_test pins them to
+// `stockPath` and `kardexPath`.
+const _stockPath = '/inventory/stock';
+const _kardexPath = '/inventory/kardex';
+
 const kReadyReports = <ReadyReport>[
   // Ventas.
   ReadyReport(
@@ -387,6 +450,80 @@ const kReadyReports = <ReadyReport>[
         top: 20,
         sort: _bestSellersSort,
         needs: {NeedChoice.salesperson},
+      ),
+    ),
+  ),
+  // Inventario (spec 087 research R6, R8). The stock reports open
+  // Existencias on their `vista` (StockView.url), the value and turnover
+  // reports need cost.
+  ReadyReport(
+    id: 'stock_valued',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(location: _stockPath, gate: _canReadValuedStock),
+  ),
+  ReadyReport(
+    id: 'stock_reorder',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(
+      location: '$_stockPath?vista=reabastecer',
+      gate: _canReadStock,
+    ),
+  ),
+  ReadyReport(
+    id: 'stock_outs',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(
+      location: '$_stockPath?vista=agotados',
+      gate: _canReadStock,
+    ),
+  ),
+  ReadyReport(
+    id: 'stock_dead',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(
+      location: '$_stockPath?vista=sin_movimiento',
+      gate: _canReadStock,
+    ),
+  ),
+  ReadyReport(
+    id: 'stock_slow',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(
+      location: '$_stockPath?vista=lentos',
+      gate: _canReadStock,
+    ),
+  ),
+  // Turnover is sensitive, so the catalog offers it only with cost. The
+  // server has no turnover by warehouse, hence by branch.
+  ReadyReport(
+    id: 'stock_turnover',
+    group: ReportGroup.inventario,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: [api.MeasureKey.turnover, api.MeasureKey.daysOfInventory],
+        dimensions: [api.DimensionKey.facility],
+      ),
+      lastMonths: 12,
+    ),
+  ),
+  // The Kardex asks for the product.
+  ReadyReport(
+    id: 'kardex',
+    group: ReportGroup.inventario,
+    target: ScreenTarget(location: _kardexPath, gate: _canReadKardex),
+  ),
+  ReadyReport(
+    id: 'movements_summary',
+    group: ReportGroup.inventario,
+    target: ExploreTarget(
+      ExploreDefinition(
+        period: PresetPeriod(PeriodPreset.lastMonth),
+        measures: [
+          api.MeasureKey.movementDocuments,
+          api.MeasureKey.unitsIn,
+          api.MeasureKey.unitsOut,
+        ],
+        dimensions: [api.DimensionKey.facility, api.DimensionKey.movementType],
       ),
     ),
   ),

@@ -14330,4 +14330,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorAnalyticsStockOptionsInvalid =>
       'The inventory options aren\'t valid.';
+
+  @override
+  String get inventoryStockColumnCoverage => 'Cover';
+
+  @override
+  String get inventoryStockWarehouseAll => 'All warehouses';
+
+  @override
+  String get inventoryStockFilterAsOf => 'As of';
+
+  @override
+  String get inventoryStockFilterProduct => 'Product';
+
+  @override
+  String get inventoryStockViewAll => 'All';
+
+  @override
+  String get inventoryStockViewReorder => 'To restock';
+
+  @override
+  String get inventoryStockViewStockOut => 'Out of stock';
+
+  @override
+  String get inventoryStockViewDead => 'No movement';
+
+  @override
+  String get inventoryStockViewSlow => 'Slow';
+
+  @override
+  String get inventoryStockViewUncosted => 'No cost';
+
+  @override
+  String inventoryStockViewWithCount(String label, String count) {
+    return '$label $count';
+  }
+
+  @override
+  String get inventoryStockKpiValue => 'Value at cost';
+
+  @override
+  String get inventoryStockKpiUncosted => 'No cost';
+
+  @override
+  String inventoryStockKpiUncostedCount(String n) {
+    return '$n products';
+  }
+
+  @override
+  String get inventoryStockKpiTurnover => 'Turnover (annual)';
+
+  @override
+  String inventoryStockKpiTurnoverFacility(String facility) {
+    return 'Turnover (annual) · $facility';
+  }
+
+  @override
+  String inventoryStockScope(String date) {
+    return 'As of $date · values at current cost';
+  }
+
+  @override
+  String inventoryStockTotalRow(String n) {
+    return 'Total · $n products';
+  }
+
+  @override
+  String inventoryStockToReorder(String n) {
+    return '$n to order';
+  }
+
+  @override
+  String inventoryStockCoverDays(String n) {
+    return '$n days';
+  }
+
+  @override
+  String get inventoryStockCoverStockOut => 'Out of stock';
+
+  @override
+  String inventoryStockCoverSlow(String n) {
+    return '$n days · slow';
+  }
+
+  @override
+  String get inventoryStockNoCost => 'No cost';
+
+  @override
+  String get inventoryStockViewEmpty => 'There are no products in this view.';
+
+  @override
+  String get inventoryStockParameters =>
+      'Parameters (velocity, cover, delivery)…';
+
+  @override
+  String get inventoryKardexSummaryUnitCost => 'Current unit cost';
+
+  @override
+  String get inventoryKardexColumnBalanceValue => 'Balance value';
+
+  @override
+  String get analyticsReportsGroupInventory => 'Inventory';
+
+  @override
+  String get analyticsReportStockValued => 'Valued stock';
+
+  @override
+  String get analyticsReportStockReorder => 'To restock';
+
+  @override
+  String get analyticsReportStockOut => 'Out of stock';
+
+  @override
+  String get analyticsReportStockDead => 'No movement';
+
+  @override
+  String get analyticsReportStockSlow => 'Slow movers';
+
+  @override
+  String get analyticsReportInventoryTurnover => 'Inventory turnover';
+
+  @override
+  String get analyticsReportMovementsSummary => 'Movements summary';
+
+  @override
+  String inventoryKardexDocumentRef(String type, String number) {
+    return '$type $number';
+  }
+
+  @override
+  String get analyticsDetailKindMovements => 'Movements';
 }

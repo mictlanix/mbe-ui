@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/l10n/app_localizations_en.dart';
@@ -112,5 +114,40 @@ void main() {
     }
     expect(kpiIcon('new_kpi'), kKpiFallbackIcon);
     expect(kKpiFallbackIcon, isA<IconData>());
+  });
+
+  group('rowKeyLabel (spec 087 research R6)', () {
+    final es = AppLocalizationsEs();
+    RowKey k(api.DimensionKey d, String? value, String label) =>
+        RowKey(dimension: d, value: value, label: label);
+
+    test('a movement type is named by its number, never the server label', () {
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.movementType, '12', '12')),
+        'Conteo físico',
+      );
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.movementType, '4', '4')),
+        'Entrada de almacén',
+      );
+    });
+
+    test('an unreadable movement type keeps the server label', () {
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.movementType, 'x', 'Otro')),
+        'Otro',
+      );
+    });
+
+    test('none is Sin valor; another dimension keeps the server label', () {
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.movementType, null, '(none)')),
+        es.analyticsExploreNoValue,
+      );
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.warehouse, '12', 'Matriz')),
+        'Matriz',
+      );
+    });
   });
 }

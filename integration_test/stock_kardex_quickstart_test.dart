@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -9,71 +8,59 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mbe_ui/app/app.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
-import 'package:mbe_ui/core/access/access_control.dart';
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/core/storage/token_storage.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/catalog/data/point_sale_repository_impl.dart';
-import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
-import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
-import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
-import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart';
-import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/features/inventory/presentation/stock/stock_list_screen.dart';
 
-/// Automates specs/071-stock-kardex/quickstart.md walkthrough steps 1-11
-/// against the REAL app (macOS desktop) and a live mbe-api (task T024), and
-/// asserts SC-003 on the way: a stock row reaches its kardex in two taps (the
-/// row, then "Ver kardex"), and a catalog product reaches its stock view in
-/// one ("Ver existencias").
+/// Spec 087's Existencias and Kardex in the REAL app (macOS desktop) against
+/// a live mbe-api (task T032): open Existencias, pick Por reabastecer, set a
+/// past day, open a row's kardex, page it, then open Reportes › Inventario ›
+/// Kardex.
 ///
-///   caffeinate -dimsu flutter test \
-///     integration_test/stock_kardex_quickstart_test.dart \
-///     -d macos --dart-define-from-file=.env
+///   caffeinate -dims flutter test \
+///     integration_test/stock_kardex_quickstart_test.dart -d macos \
+///     --dart-define-from-file=.env.settings --dart-define-from-file=.env
 ///
-/// Needs `MBE_POS_*` (the administrator; W1 = its point-of-sale warehouse),
-/// and optionally `MBE_TEST_*` (`qanoaccess`, the gate in step 1b).
-///
-/// **Read-only: it writes nothing.** Fixtures are discovered at run time:
-/// the walkthrough product P is a W1 product with stock in several
-/// warehouses (and in transit, when one is), and the in-transit warehouse
-/// comes from a product's in-transit stock.
-///
-/// Deviations from the walkthrough, on purpose:
-/// - Step 4: "reloading" re-opens the saved URL after leaving the screen.
-/// - Step 5: in-transit warehouses are never listed, so the sheet's picker
-///   can't offer one; it is opened through the URL.
-/// - Steps 6-8 use P in W1 rather than product 2926 in warehouse 15.
-/// - Step 10 sets the ranges through the pushed page's URL
-///   (`/inventory/kardex/view?...`), not the date picker.
+/// Needs `MBE_POS_*` (the administrator; W = its point-of-sale warehouse).
+/// **Read-only: it writes nothing.** The past day is the first of this month
+/// (of last month on the 1st), picked in the date picker. The row is the
+/// first Por reabastecer row of that day whose product still has stock in W
+/// today (the product view lists only those), preferring one with more than
+/// a page of kardex rows in the last 30 days. When its kardex fits one page,
+/// the range is widened to 365 days through the address, and failing that
+/// the warehouse's busiest product is opened instead.
 const _adminUser = String.fromEnvironment('MBE_POS_USERNAME');
 const _adminPass = String.fromEnvironment('MBE_POS_PASSWORD');
-const _noAccessUser = String.fromEnvironment('MBE_TEST_USERNAME');
-const _noAccessPass = String.fromEnvironment('MBE_TEST_PASSWORD');
 
 const _wide = Size(1400, 1000);
-const _stock = '/inventory/stock';
-const _kardex = '/inventory/kardex';
 
-/// How many W1 rows step 6's product discovery reads.
-const _scan = 30;
+/// How many Por reabastecer rows the row discovery reads.
+const _scan = 10;
 
-/// Linked kardex rows, best first: a count, a receipt, then the rest.
-const _linkPreference = [12, 4, 8, 3, 5, 2, 1, 13];
-
-enum _Outcome { pass, fail }
+enum _Outcome { pass, fail, skip }
 
 class _Result {
   _Result(this.name, this.outcome, this.detail);
@@ -86,7 +73,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('Stock and kardex walkthrough (real app, live mbe-api)', (
+  testWidgets('Existencias and Kardex walkthrough (real app, live mbe-api)', (
     tester,
   ) async {
     if (_adminUser.isEmpty || _adminPass.isEmpty) {
@@ -94,9 +81,10 @@ void main() {
       return;
     }
 
-    // Frame watchdog: when the app window is not frontmost, macOS can stop
-    // delivering frames and every pump then waits forever. Drives a frame by
-    // hand after ~1.5 s without one; changes nothing when frames flow.
+    // Frame watchdog (as in 071/086): when the app window is not frontmost,
+    // macOS can stop delivering frames and every pump then waits forever.
+    // Drives a frame by hand after ~1.5 s without one; changes nothing when
+    // frames flow.
     var kicks = 0;
     var lastTs = binding.currentSystemFrameTimeStamp;
     var lastWall = DateTime.now();
@@ -131,6 +119,11 @@ void main() {
       print('QS: frame watchdog drove $kicks frame(s)');
     });
 
+    void note(String text) {
+      // ignore: avoid_print
+      print('QS: $text');
+    }
+
     // ------------------------------------------------------------------
     // API side (independent of the app's own session; reads only)
     // ------------------------------------------------------------------
@@ -138,23 +131,57 @@ void main() {
     final auth = AuthRepositoryImpl(dio);
     final token = await auth.login(username: _adminUser, password: _adminPass);
     dio.options.headers['Authorization'] = 'Bearer $token';
-    final stock = StockRepositoryImpl(dio);
-    final kardexRepo = KardexRepositoryImpl(dio);
     final me = await auth.me();
-    final w1 = (await PointSaleRepositoryImpl(
-      dio,
-    ).get(pointSaleId: me.settings!.pointSaleId!)).warehouseId;
-    final w1Row = await WarehouseRepositoryImpl(dio).get(warehouseId: w1);
-    final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+    final w = me.settings?.pointSaleWarehouseId;
+    if (w == null) {
+      markTestSkipped('the admin account has no point-of-sale warehouse.');
+      return;
+    }
+    final stockRepo = StockAnalyticsRepositoryImpl(dio);
+    final kardexRepo = KardexRepositoryImpl(dio);
+    final productStock = StockRepositoryImpl(dio);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final last30 = KardexSelection.initial();
+    final pastDay = today.day > 1
+        ? DateTime(today.year, today.month)
+        : DateTime(today.year, today.month - 1);
+    final yearAgo = DateTime(today.year, today.month, today.day - 364);
 
-    final w1Page = await stock.list(
-      warehouseId: w1,
-      includeZero: false,
-      skip: 0,
-      limit: 50,
+    final reorderToday = await stockRepo.list(
+      StockAnalyticsQuery(warehouseId: w, view: StockView.reorder),
+      today,
+    );
+    final reorderPast = await stockRepo.list(
+      StockAnalyticsQuery(
+        warehouseId: w,
+        view: StockView.reorder,
+        asOf: pastDay,
+      ),
+      today,
+    );
+
+    // The row whose kardex is opened: still stocked in W today, preferring
+    // more than a page of rows in the default 30 days.
+    StockPair? row;
+    var rowKardexTotal = 0;
+    for (final p in reorderPast.items.take(_scan)) {
+      final ps = await productStock.product(p.productId);
+      if (!ps.warehouses.any((r) => r.warehouseId == w)) continue;
+      final k = await kardexRepo.page(
+        KardexSelection.initial(
+          today: today,
+        ).copyWith(productId: () => p.productId, warehouseId: () => w),
+      );
+      if (row == null || k.total > rowKardexTotal) {
+        row = p;
+        rowKardexTotal = k.total;
+      }
+      if (rowKardexTotal > kardexPageSize) break;
+    }
+    note(
+      'W$w; reorder today ${reorderToday.total}, at $pastDay '
+      '${reorderPast.total}; row '
+      '${row == null ? 'none' : '"${row.productCode}" ($rowKardexTotal kardex rows in 30 days)'}',
     );
 
     // ------------------------------------------------------------------
@@ -184,10 +211,8 @@ void main() {
         ProviderScope.containerOf(tester.element(find.byType(App)));
     GoRouter router() => container().read(goRouterProvider);
     Uri uri() => currentRouteUri(router());
-    String location() =>
-        router().routerDelegate.currentConfiguration.last.matchedLocation;
-    String qty(Decimal d) =>
-        container().read(formattersProvider).display.quantity(d.toString());
+    String location() => uri().path;
+    ListQuery query() => ListQuery.fromUri(uri());
 
     // ------------------------------------------------------------------
     // Harness helpers
@@ -202,7 +227,7 @@ void main() {
     Future<void> pumpUntilTrue(
       bool Function() cond,
       String what, {
-      Duration timeout = const Duration(seconds: 90),
+      Duration timeout = const Duration(seconds: 60),
     }) async {
       final end = DateTime.now().add(timeout);
       while (true) {
@@ -217,13 +242,17 @@ void main() {
     Future<void> pumpUntil(Finder f, {Duration? timeout}) => pumpUntilTrue(
       () => f.evaluate().isNotEmpty,
       '$f',
-      timeout: timeout ?? const Duration(seconds: 90),
+      timeout: timeout ?? const Duration(seconds: 60),
     );
 
-    Future<void> pumpUntilGone(Finder f) =>
-        pumpUntilTrue(() => f.evaluate().isEmpty, 'gone: $f');
-
     Finder byKey(String k) => find.byKey(Key(k));
+    Finder inKey(String key, Finder f) =>
+        find.descendant(of: byKey(key), matching: f);
+    Finder keyPrefixed(String prefix) => find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(prefix),
+    );
     bool spinning() =>
         find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
 
@@ -237,12 +266,6 @@ void main() {
     }
 
     Future<void> tapKey(String k) => tapFinder(byKey(k));
-
-    Finder editable(String key) =>
-        find.descendant(of: byKey(key), matching: find.byType(EditableText));
-
-    Finder inKey(String key, Finder f) =>
-        find.descendant(of: byKey(key), matching: f);
 
     Future<void> login(String user, String pass) async {
       await pumpUntilTrue(
@@ -261,83 +284,15 @@ void main() {
       await pumpFor(const Duration(seconds: 1));
     }
 
-    Future<void> go(String path) async {
-      router().go(path);
-      await pumpFor(const Duration(milliseconds: 500));
-    }
-
-    Future<void> back() async {
-      final tooltip = MaterialLocalizations.of(
-        tester.element(find.byType(Scaffold).last),
-      ).backButtonTooltip;
-      await tapFinder(find.byTooltip(tooltip));
-    }
-
-    Future<void> waitForStock() async {
-      await pumpUntilTrue(
-        () =>
-            !spinning() &&
-            (byKey('stock_table').evaluate().isNotEmpty ||
-                find.text(l10n.inventoryStockEmpty).evaluate().isNotEmpty ||
-                find
-                    .text(l10n.inventoryStockFilteredEmpty)
-                    .evaluate()
-                    .isNotEmpty ||
-                find
-                    .text(l10n.apiErrorWarehouseInTransitLocation)
-                    .evaluate()
-                    .isNotEmpty),
-        'the stock list loaded',
-      );
-      await pumpFor(const Duration(milliseconds: 600));
-    }
-
-    Future<void> waitForKardex() async {
-      await pumpUntilTrue(
-        () =>
-            !spinning() &&
-            byKey('kardex_summary').evaluate().isNotEmpty &&
-            (byKey('kardex_table').evaluate().isNotEmpty ||
-                find.text(l10n.inventoryKardexEmpty).evaluate().isNotEmpty),
-        'the kardex loaded',
-      );
-      await pumpFor(const Duration(milliseconds: 600));
-    }
-
-    /// The texts of [table]'s row whose cell is [anchor], left to right.
-    List<String> rowTexts(Finder table, Finder anchor) {
-      final y = tester.getCenter(anchor.first).dy;
-      final cells = <({double x, String text})>[];
-      for (final e
-          in find
-              .descendant(of: table, matching: find.byType(Text))
-              .evaluate()) {
-        final box = e.renderObject;
-        if (box is! RenderBox || !box.hasSize) continue;
-        final c = box.localToGlobal(box.size.center(Offset.zero));
-        if ((c.dy - y).abs() > 4) continue;
-        final data = (e.widget as Text).data;
-        if (data == null) continue;
-        cells.add((x: c.dx, text: data));
-      }
-      cells.sort((a, b) => a.x.compareTo(b.x));
-      return [for (final c in cells) c.text];
-    }
-
     Future<void> recover() async {
       for (var i = 0; i < 4; i++) {
         final dlg = find.byType(Dialog);
-        final sheet = find.byType(BottomSheet);
-        final target = dlg.evaluate().isNotEmpty
-            ? dlg
-            : (sheet.evaluate().isNotEmpty ? sheet : null);
-        if (target == null) break;
-        Navigator.of(tester.element(target.first), rootNavigator: true).pop();
+        if (dlg.evaluate().isEmpty) break;
+        Navigator.of(tester.element(dlg.first), rootNavigator: true).pop();
         await pumpFor(const Duration(milliseconds: 400));
       }
       final ex = tester.takeException();
-      // ignore: avoid_print
-      if (ex != null) print('QS: swallowed exception: ${_short(ex)}');
+      if (ex != null) note('swallowed exception: ${_short(ex)}');
     }
 
     final results = <_Result>[];
@@ -347,11 +302,10 @@ void main() {
         final ex = tester.takeException();
         if (ex != null) throw TestFailure('framework exception: ${_short(ex)}');
         results.add(_Result(name, _Outcome.pass, 'ok'));
+      } on _Skip catch (s) {
+        results.add(_Result(name, _Outcome.skip, s.why));
       } catch (e) {
-        // ignore: avoid_print
-        print(
-          'QS: failed at ${uri()} (matches: ${router().routerDelegate.currentConfiguration.matches.map((m) => m.matchedLocation).toList()})',
-        );
+        note('failed at ${uri()}');
         await recover();
         results.add(_Result(name, _Outcome.fail, _short(e)));
       }
@@ -362,640 +316,259 @@ void main() {
       );
     }
 
-    void note(String text) {
-      // ignore: avoid_print
-      print('QS: $text');
+    /// Scrolls the side navigation until [key] is built.
+    Future<void> revealNav(String key) async {
+      if (byKey(key).evaluate().isNotEmpty) return;
+      final nav = find
+          .ancestor(
+            of: keyPrefixed('nav_dest_').first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(byKey(key), 200, scrollable: nav);
+      await pumpFor(const Duration(milliseconds: 300));
     }
 
-    // ------------------------------------------------------------------
-    // Fixtures (reads only)
-    // ------------------------------------------------------------------
-    // P: a W1 product with stock in the most warehouses, preferring one with
-    // in-transit stock; the in-transit warehouse comes from the same scan.
-    StockRow? p;
-    ProductStock? pStock;
-    int? transit;
-    for (final r in w1Page.items.take(_scan)) {
-      final s = await stock.product(r.productId);
-      transit ??= s.inTransit.firstOrNull?.warehouseId;
-      final better =
-          pStock == null ||
-          (s.inTransit.isNotEmpty && pStock.inTransit.isEmpty) ||
-          (s.inTransit.isNotEmpty == pStock.inTransit.isNotEmpty &&
-              s.warehouses.length > pStock.warehouses.length);
-      if (better) {
-        p = r;
-        pStock = s;
-      }
-      if (s.inTransit.isNotEmpty && s.warehouses.length >= 3) break;
+    /// The stock table shows [code] (the list for the current address has
+    /// arrived) and nothing is loading.
+    Future<void> waitForStockRow(String code) async {
+      await pumpUntil(inKey('stock_table', find.text(code)));
+      await pumpUntilTrue(() => !spinning(), 'the stock list to settle');
+      await pumpFor(const Duration(milliseconds: 600));
     }
-    note(
-      'W1 = $w1 (${w1Row.name}), ${w1Page.total} rows; P = '
-      '${p == null ? 'none' : '#${p.productId} "${p.productCode}" in '
-                '${pStock!.warehouses.map((r) => 'W${r.warehouseId}').join(',')}, '
-                '${pStock.inTransit.length} in transit'}; in-transit W$transit',
-    );
+
+    Future<void> waitForKardex() async {
+      await pumpUntilTrue(
+        () =>
+            !spinning() &&
+            byKey('kardex_summary').evaluate().isNotEmpty &&
+            byKey('kardex_table').evaluate().isNotEmpty,
+        'the kardex loaded (now ${uri()})',
+      );
+      await pumpFor(const Duration(milliseconds: 600));
+    }
+
+    String dateText(KardexEntry e) =>
+        container().read(formattersProvider).display.dateTime(e.date);
 
     // ------------------------------------------------------------------
-    // Login (admin)
+    // Steps
     // ------------------------------------------------------------------
-    note('logging in as admin');
     await login(_adminUser, _adminPass);
 
-    // ---- 1: nav entries after Conteos físicos ---------------------------
-    await step('1 Existencias then Kardex in Inventario after Conteos '
-        'físicos', () async {
-      final counts = byKey('nav_dest_inventory-counts');
-      final stockEntry = byKey('nav_dest_inventory-stock');
-      final kardexEntry = byKey('nav_dest_inventory-kardex');
-      await pumpUntil(stockEntry);
-      expect(
-        find.descendant(
-          of: stockEntry,
-          matching: find.text(l10n.navInventoryStock),
-        ),
-        findsOneWidget,
+    await step('1 open Existencias from the side navigation', () async {
+      await revealNav('nav_dest_inventory-stock');
+      await tapKey('nav_dest_inventory-stock');
+      await pumpUntilTrue(
+        () => location() == stockPath,
+        'Existencias (now ${uri()})',
       );
-      expect(
-        find.descendant(
-          of: kardexEntry,
-          matching: find.text(l10n.navInventoryKardex),
-        ),
-        findsOneWidget,
-      );
-      final yCounts = tester.getTopLeft(counts).dy;
-      final yStock = tester.getTopLeft(stockEntry).dy;
-      final yKardex = tester.getTopLeft(kardexEntry).dy;
-      expect(yCounts, lessThan(yStock));
-      expect(yStock, lessThan(yKardex));
-      await tapFinder(stockEntry);
-      await pumpUntilTrue(() => location() == _stock, 'the stock route');
+      await pumpUntil(byKey('stock_table'));
+      await pumpUntil(byKey('stock_view_reorder'));
+      await pumpUntilTrue(() => !spinning(), 'Existencias to settle');
+      note('opened on ${uri()}');
     });
 
-    // ---- 2: starts on W1 ------------------------------------------------
-    await step('2 Existencias starts on W1: strip names it, URL has '
-        'warehouse=$w1', () async {
-      await go(_stock);
+    await step('2 pick Por reabastecer: the address and the rows', () async {
+      if (reorderToday.items.isEmpty) {
+        throw _Skip('W$w has nothing to reorder today');
+      }
+      await tapKey('stock_view_reorder');
       await pumpUntilTrue(
-        () => uri().queryParameters['warehouse'] == '$w1',
-        'warehouse=$w1 in the URL (at ${uri()})',
+        () => query().facet('vista') == StockView.reorder.url,
+        'vista=reabastecer (now ${uri()})',
       );
-      await waitForStock();
-      await pumpUntil(
-        inKey('stock_selection', find.textContaining(w1Row.name)),
-      );
-      expect(byKey('stock_table'), findsOneWidget);
-    });
-
-    // ---- 3: figures ------------------------------------------------------
-    await step('3 a row shows on hand, reserved, available = on hand − '
-        'reserved, incoming; negatives keep the minus', () async {
-      await go('$_stock?warehouse=$w1');
-      await waitForStock();
-      final row =
-          w1Page.items.where((r) => r.reserved != Decimal.zero).firstOrNull ??
-          w1Page.items.first;
-      expect(row.available, row.onHand - row.reserved);
-      final anchor = inKey('stock_table', find.text(row.productCode));
-      await pumpUntil(anchor);
-      final cells = rowTexts(byKey('stock_table'), anchor);
-      expect(cells, [
-        row.productCode,
-        row.productName,
-        qty(row.onHand),
-        qty(row.reserved),
-        qty(row.available),
-        qty(row.incoming),
-      ]);
-      note('row ${row.productCode}: $cells');
-      final negative = w1Page.items
-          .where((r) => r.onHand < Decimal.zero)
-          .firstOrNull;
-      if (negative == null) {
-        note('3 no negative on hand on W1 page 1');
-      } else {
-        final c = rowTexts(
-          byKey('stock_table'),
-          inKey('stock_table', find.text(negative.productCode)),
-        );
-        expect(c[2], matches(RegExp(r'^[-−]')), reason: 'minus sign');
-        note('negative row ${negative.productCode}: ${c[2]}');
-      }
-    });
-
-    // ---- 4: search, switch, reload ---------------------------------------
-    await step('4 search narrows; "Mostrar sin existencia" in the URL; the '
-        'saved URL restores warehouse, search and switch', () async {
-      final code = w1Page.items.first.productCode;
-      final part = code.length >= 3 ? code.substring(0, code.length - 1) : code;
-      await go('$_stock?warehouse=$w1');
-      await waitForStock();
-      await pumpUntil(editable('stock_search'));
-      await tester.enterText(editable('stock_search').first, part);
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await pumpUntilTrue(
-        () => uri().queryParameters['q'] == part,
-        'q=$part in the URL (at ${uri()})',
-      );
-      await waitForStock();
-      final narrowed = await stock.list(
-        warehouseId: w1,
-        q: part,
-        includeZero: false,
-        skip: 0,
-        limit: 50,
-      );
-      expect(narrowed.total, lessThanOrEqualTo(w1Page.total));
-      for (final r in narrowed.items) {
-        await pumpUntil(inKey('stock_table', find.text(r.productCode)));
-      }
-      final outside = w1Page.items
-          .where((r) => !narrowed.items.any((n) => n.productId == r.productId))
-          .firstOrNull;
-      if (outside != null) {
-        expect(
-          inKey('stock_table', find.text(outside.productCode)),
-          findsNothing,
-        );
-      }
-
-      await tapKey('stock_filter_button');
-      await pumpUntil(byKey('stock_include_zero'));
+      await waitForStockRow(reorderToday.items.first.productCode);
       expect(
-        tester.widget<SwitchListTile>(byKey('stock_include_zero')).value,
-        isFalse,
-      );
-      await tapKey('stock_include_zero');
-      await pumpUntilTrue(
-        () => uri().queryParameters['include_zero'] == 'true',
-        'include_zero in the URL',
-      );
-      await tapKey('filter_sheet_apply_button');
-      await pumpUntilGone(byKey('stock_include_zero'));
-      await waitForStock();
-      final withZero = await stock.list(
-        warehouseId: w1,
-        q: part,
-        includeZero: true,
-        skip: 0,
-        limit: 50,
-      );
-      expect(withZero.total, greaterThanOrEqualTo(narrowed.total));
-      for (final r in withZero.items) {
-        await pumpUntil(inKey('stock_table', find.text(r.productCode)));
-      }
-      final saved = uri().toString();
-      note(
-        'q="$part": ${narrowed.total} of ${w1Page.total}; with zero '
-        '${withZero.total}; saved $saved',
-      );
-
-      await go('/');
-      await go(saved);
-      await waitForStock();
-      expect(uri().queryParameters['warehouse'], '$w1');
-      expect(uri().queryParameters['q'], part);
-      expect(uri().queryParameters['include_zero'], 'true');
-      await pumpUntil(
-        inKey('stock_selection', find.textContaining(w1Row.name)),
-      );
-      expect(
-        tester
-            .widget<EditableText>(editable('stock_search').first)
-            .controller
-            .text,
-        part,
-      );
-      for (final r in withZero.items) {
-        await pumpUntil(inKey('stock_table', find.text(r.productCode)));
-      }
-      await tapKey('stock_filter_button');
-      await pumpUntil(byKey('stock_include_zero'));
-      expect(
-        tester.widget<SwitchListTile>(byKey('stock_include_zero')).value,
+        tester.widget<ChoiceChip>(byKey('stock_view_reorder')).selected,
         isTrue,
       );
-      await tapKey('filter_sheet_apply_button');
-      await pumpUntilGone(byKey('stock_include_zero'));
+      for (final p in reorderToday.items.take(5)) {
+        expect(inKey('stock_table', find.text(p.productCode)), findsWidgets);
+      }
+      note('${reorderToday.total} to reorder; ${uri()}');
     });
 
-    // ---- 5: in-transit warehouse -----------------------------------------
-    if (transit == null) {
-      note('5 SKIPPED: no in-transit warehouse found among W1 products');
-    } else {
-      await step(
-        '5 in-transit W$transit: the Spanish refusal, no list',
-        () async {
-          await go('$_stock?warehouse=$transit');
-          await waitForStock();
-          await pumpUntil(find.text(l10n.apiErrorWarehouseInTransitLocation));
-          expect(byKey('stock_table'), findsNothing);
-        },
-      );
-    }
-
-    if (p == null) {
-      note('6-9, 11 SKIPPED: W1 has no stock rows');
-    } else {
-      final prod = p;
-      final ps = pStock!;
-      final title = l10n
-          .inventoryStockProductTitle(prod.productCode, prod.productName)
-          .trim();
-      final pKardexUri = Uri(
-        path: kardexPagePath,
-        queryParameters: {'product': '${prod.productId}', 'warehouse': '$w1'},
-      );
-      var onHandShown = '';
-
-      // ---- 6: product view (SC-003 tap 1) --------------------------------
-      await step('6 tap P\'s row: "$title", every warehouse, totals, '
-          'En tránsito', () async {
-        await go(
-          Uri(
-            path: _stock,
-            queryParameters: {'warehouse': '$w1', 'q': prod.productCode},
-          ).toString(),
-        );
-        await waitForStock();
-        final anchor = inKey('stock_table', find.text(prod.productCode));
-        await pumpUntil(anchor);
-        onHandShown = rowTexts(byKey('stock_table'), anchor)[2];
-        await tapFinder(anchor); // SC-003: one tap to the product view.
-        await pumpUntilTrue(
-          () => location() == '$_stock/products/${prod.productId}',
-          'the product view (at ${location()})',
-        );
-        await pumpUntil(byKey('product_stock_table'));
-        await pumpUntil(find.text(title));
-        for (final r in ps.warehouses) {
-          await pumpUntil(byKey('product_stock_kardex_${r.warehouseId}'));
+    await step(
+      '3 set a past day (${formatIsoDate(pastDay)}) in the date picker',
+      () async {
+        if (reorderPast.items.isEmpty) {
+          throw _Skip('W$w had nothing to reorder on $pastDay');
         }
-        final totals = ps.totals;
-        for (final v in [
-          totals.onHand,
-          totals.reserved,
-          totals.available,
-          totals.incoming,
-        ]) {
-          expect(
-            inKey('product_stock_totals', find.text(qty(v))),
-            findsWidgets,
-            reason: 'total ${qty(v)}',
-          );
-        }
-        if (ps.inTransit.isEmpty) {
-          expect(byKey('product_stock_in_transit'), findsNothing);
-        } else {
-          expect(byKey('product_stock_in_transit'), findsOneWidget);
-          expect(
-            inKey(
-              'product_stock_in_transit',
-              find.text(l10n.inventoryStockInTransitHeading),
-            ),
-            findsOneWidget,
-          );
-          for (final t in ps.inTransit) {
-            expect(
-              inKey('product_stock_in_transit', find.text(qty(t.onHand))),
-              findsWidgets,
-            );
-          }
-        }
-        note(
-          '${ps.warehouses.length} warehouse row(s), on hand '
-          '${totals.onHand}, ${ps.inTransit.length} in transit',
+        // Al día sits in the filter panel.
+        await tapKey('stock_filter_button');
+        await tapKey('stock_as_of');
+        await pumpUntil(find.byType(CalendarDatePicker));
+        final loc = MaterialLocalizations.of(
+          tester.element(find.byType(CalendarDatePicker)),
         );
-      });
-
-      // ---- 7: to the kardex (SC-003 tap 2) --------------------------------
-      await step('7 "Ver kardex" on W1 opens Kardex with P, W1, last 30 '
-          'days (two taps from the stock row)', () async {
-        if (location() != '$_stock/products/${prod.productId}') {
-          await go('$_stock/products/${prod.productId}');
+        if (pastDay.month != today.month) {
+          await tapFinder(find.byTooltip(loc.previousMonthTooltip));
         }
-        await tapKey('product_stock_kardex_$w1'); // SC-003: tap two.
-        await pumpUntilTrue(
-          () => location() == kardexPagePath,
-          'the kardex page (at ${location()})',
-        );
-        expect(uri().queryParameters['product'], '${prod.productId}');
-        expect(uri().queryParameters['warehouse'], '$w1');
-        await waitForKardex();
-        expect(find.byType(BackButton), findsOneWidget);
-        expect(
+        await tapFinder(
           find.descendant(
-            of: find.byType(AppBar),
-            matching: find.text(l10n.navInventoryKardex),
+            of: find.byType(CalendarDatePicker),
+            matching: find.text('1'),
           ),
-          findsOneWidget,
         );
-        final fmt = container().read(formattersProvider);
-        await pumpUntil(
-          inKey('kardex_selection', find.textContaining(prod.productCode)),
+        await tapFinder(
+          find.descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.text(loc.okButtonLabel),
+          ),
         );
-        await pumpUntil(
-          inKey('kardex_selection', find.textContaining(w1Row.name)),
+        await pumpUntilTrue(
+          () => query().facet('al') == formatIsoDate(pastDay),
+          'al=${formatIsoDate(pastDay)} (now ${uri()})',
         );
+        await pumpUntil(byKey('stock_as_of_today'));
+        await tapKey('filter_sheet_apply_button');
+        await pumpUntilTrue(
+          () => byKey('filter_sheet_apply_button').evaluate().isEmpty,
+          'the filter panel to close',
+        );
+        expect(query().facet('vista'), StockView.reorder.url);
+        await waitForStockRow(reorderPast.items.first.productCode);
+        // Apartado and Disponible are not kept for a past day: "—".
         expect(
-          inKey(
-            'kardex_selection',
-            find.text(
-              l10n.dateRangeFilterRange(
-                fmt.display.date(last30.from),
-                fmt.display.date(last30.to),
-              ),
-            ),
-          ),
-          findsOneWidget,
+          inKey('stock_table', find.text(emptyValuePlaceholder)),
+          findsWidgets,
         );
-      });
+        note('${reorderPast.total} to reorder on $pastDay; ${uri()}');
+      },
+    );
 
-      // ---- 8: balance ------------------------------------------------------
-      Kardex? k;
-      await step('8 opening + in − out = closing = Existencias on hand '
-          '(SC-002); count rows show "Conteo físico" and folio', () async {
-        if (location() != kardexPagePath) await go(pKardexUri.toString());
-        await waitForKardex();
-        k = await kardexRepo.read(
-          productId: prod.productId,
-          warehouseId: w1,
-          from: last30.from,
-          to: last30.to,
+    var kardexOpen = false;
+    await step('4 open a row\'s kardex: the row, then "Ver kardex"', () async {
+      final r = row;
+      if (r == null) {
+        throw _Skip('no Por reabastecer row of $pastDay still stocked in W$w');
+      }
+      if (query().facet('al') != formatIsoDate(pastDay)) {
+        router().go(
+          StockAnalyticsQuery(
+            warehouseId: w,
+            view: StockView.reorder,
+            asOf: pastDay,
+          ).toQuery().toUri(stockPath).toString(),
         );
-        final kk = k!;
-        expect(kk.opening + kk.totalIn - kk.totalOut, kk.closing);
-        final summary = rowTexts(
-          byKey('kardex_summary'),
-          inKey(
-            'kardex_summary',
-            find.text(l10n.inventoryKardexSummaryOpening),
-          ),
-        );
-        for (final v in [kk.opening, kk.totalIn, kk.totalOut, kk.closing]) {
-          expect(
-            inKey('kardex_summary', find.text(qty(v))),
-            findsWidgets,
-            reason: 'summary ${qty(v)} in $summary',
-          );
-        }
-        expect(qty(kk.closing), onHandShown, reason: 'closing vs Existencias');
-        final live = (await stock.list(
-          warehouseId: w1,
-          q: prod.productCode,
-          includeZero: true,
-          skip: 0,
-          limit: 50,
-        )).items.firstWhere((r) => r.productId == prod.productId);
-        expect(kk.closing, live.onHand);
-        final counts = kk.movements
-            .take(100)
-            .where((m) => m.sourceType == 12 && m.document != null)
-            .toList();
-        for (final m in counts.take(3)) {
-          final cell = byKey('kardex_doc_${m.id}');
-          await pumpUntil(cell);
-          final cells = rowTexts(byKey('kardex_table'), cell);
-          expect(cells, contains(l10n.inventoryKardexSourceCount));
-          final serial = m.document!.serial;
-          expect(
-            tester.widget<Text>(cell).data,
-            serial != null ? '$serial' : '#${m.document!.id}',
-          );
-        }
-        note(
-          'P W1: ${kk.opening} + ${kk.totalIn} − ${kk.totalOut} = '
-          '${kk.closing} (Existencias "$onHandShown"); '
-          '${kk.movements.length} rows, ${counts.length} count row(s)',
-        );
-      });
-
-      // ---- 9: document links ----------------------------------------------
-      await step('9 a linked row opens its document; back returns to the same '
-          'kardex; an unlinked row does nothing', () async {
-        final access = container().read(accessControlProvider);
-        KardexMovement? pick(Iterable<KardexMovement> rows) {
-          for (final t in _linkPreference) {
-            final m = rows
-                .where(
-                  (m) =>
-                      m.sourceType == t &&
-                      kardexDocumentRoute(m.document, access) != null,
-                )
-                .firstOrNull;
-            if (m != null) return m;
-          }
-          return null;
-        }
-
-        var sel = last30;
-        var rows = (k?.movements ?? const <KardexMovement>[]).take(100);
-        var linked = pick(rows);
-        if (linked == null) {
-          // Nothing linked in 30 days: the last 366 days.
-          sel = KardexSelection(
-            productId: prod.productId,
-            warehouseId: w1,
-            from: DateTime(today.year, today.month, today.day - 365),
-            to: today,
-          );
-          rows = (await kardexRepo.read(
-            productId: prod.productId,
-            warehouseId: w1,
-            from: sel.from,
-            to: sel.to,
-          )).movements.take(100);
-          linked = pick(rows);
-        }
-        if (linked == null) {
-          throw TestFailure('no linked kardex row for P in W1 in 366 days');
-        }
-        final kardexUri = KardexSelection(
-          productId: prod.productId,
-          warehouseId: w1,
-          from: sel.from,
-          to: sel.to,
-        ).toUri(kardexPagePath);
-        if (location() != kardexPagePath ||
-            uri().queryParameters['from'] !=
-                kardexUri.queryParameters['from']) {
-          // Stays on the pushed page, as its own range change does.
-          router().replace(kardexUri.toString());
-          await pumpFor(const Duration(milliseconds: 500));
-        }
-        await waitForKardex();
-        final before = uri();
-        final target = kardexDocumentRoute(linked.document, access)!;
-        await tapKey('kardex_doc_${linked.id}');
-        await pumpUntilTrue(
-          () => location() == target,
-          '$target (at ${location()})',
-        );
-        final facts = switch (linked.sourceType) {
-          12 => 'inventory_count_facts',
-          4 || 8 => 'inventory_receipt_facts',
-          3 => 'inventory_issue_facts',
-          5 => 'inventory_transfer_facts',
-          _ => null,
-        };
-        if (facts != null) await pumpUntil(byKey(facts));
-        await pumpFor(const Duration(seconds: 1));
-        await back();
-        await pumpUntilTrue(
-          () => location() == kardexPagePath,
-          'back on the kardex page (at ${location()})',
-        );
-        expect(uri().queryParameters, before.queryParameters);
-        await waitForKardex();
-        note(
-          'type ${linked.sourceType} row ${linked.id} -> $target -> back to '
-          '${uri()}',
-        );
-
-        final unlinked = rows
-            .where(
-              (m) =>
-                  (m.sourceType == 6 || m.sourceType == 10) &&
-                  kardexDocumentRoute(m.document, access) == null,
-            )
-            .firstOrNull;
-        if (unlinked == null) {
-          note('9 unlinked check SKIPPED: no itinerary or purchase-order row');
-        } else {
-          expect(byKey('kardex_doc_${unlinked.id}'), findsNothing);
-          final label = unlinked.document != null
-              ? (unlinked.document!.serial != null
-                    ? '${unlinked.document!.serial}'
-                    : '#${unlinked.document!.id}')
-              : '#${unlinked.reference}';
-          final cell = inKey('kardex_table', find.text(label));
-          await tapFinder(cell);
-          await pumpFor(const Duration(seconds: 1));
-          expect(location(), kardexPagePath);
-          note('unlinked type ${unlinked.sourceType} "$label" stayed put');
-        }
-      });
-
-      // ---- 9b: back to the product view; the nav still works ------------
-      await step('9b back on the kardex page returns to the product view; the '
-          'side nav still works', () async {
-        expect(location(), kardexPagePath);
-        await back();
-        await pumpUntilTrue(
-          () => location() == '$_stock/products/${prod.productId}',
-          'back on the product view (at ${location()})',
-        );
-        await pumpUntil(byKey('product_stock_table'));
-        await back();
-        await pumpUntilTrue(
-          () => location() == _stock,
-          'back on Existencias (at ${location()})',
-        );
-        await tapFinder(byKey('nav_dest_inventory-kardex'));
-        await pumpUntilTrue(() => location() == _kardex, 'the Kardex tab');
-        await pumpUntil(byKey('kardex_filter_button'));
-        expect(find.byType(BackButton), findsNothing);
-        await tapFinder(byKey('nav_dest_inventory-stock'));
-        await pumpUntilTrue(() => location() == _stock, 'the stock tab');
-        await pumpUntil(byKey('stock_filter_button'));
-        await waitForStock();
-      });
-
-      // ---- 10: invalid ranges -------------------------------------------
-      await step('10 367 days: the limit text, no request; reversed: its '
-          'text', () async {
-        final tooLong = KardexSelection(
-          productId: prod.productId,
-          warehouseId: w1,
-          from: DateTime(today.year, today.month, today.day - 366),
-          to: today,
-        );
-        expect(tooLong.state, KardexSelectionState.tooLong);
-        await go(tooLong.toUri(kardexPagePath).toString());
-        await pumpUntil(byKey('kardex_range_too_long'));
-        expect(
-          inKey(
-            'kardex_range_too_long',
-            find.text('El rango no puede pasar de 366 días.'),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          container().exists(kardexControllerProvider(tooLong)),
-          isFalse,
-          reason: 'a request was made for the 367-day range',
-        );
-        final reversed = KardexSelection(
-          productId: prod.productId,
-          warehouseId: w1,
-          from: today,
-          to: DateTime(today.year, today.month, today.day - 1),
-        );
-        await go(reversed.toUri(kardexPagePath).toString());
-        await pumpUntil(byKey('kardex_range_reversed'));
-        expect(
-          inKey(
-            'kardex_range_reversed',
-            find.text(l10n.inventoryKardexRangeReversed),
-          ),
-          findsOneWidget,
-        );
-        expect(container().exists(kardexControllerProvider(reversed)), isFalse);
-      });
-
-      // ---- 11: catalog link (SC-003, one tap) ---------------------------
-      await step('11 Productos View mode: "Ver existencias" opens the product '
-          'view in one tap; absent in edit mode', () async {
-        await go('/products/${prod.productId}?view=true');
-        await pumpUntil(byKey('view_stock_button'));
-        await tapKey('view_stock_button'); // SC-003: one tap.
-        await pumpUntilTrue(
-          () => location() == '$_stock/products/${prod.productId}',
-          'the product view (at ${location()})',
-        );
-        await pumpUntil(byKey('product_stock_table'));
-        await pumpUntil(find.text(title));
-        await back();
-        await pumpUntilTrue(
-          () => location() == '/products/${prod.productId}',
-          'back on the product (at ${location()})',
-        );
-        await go('/products/${prod.productId}');
-        await pumpUntilTrue(
-          () =>
-              editable('code_field').evaluate().isNotEmpty &&
-              tester
-                      .widget<EditableText>(editable('code_field').first)
-                      .controller
-                      .text ==
-                  prod.productCode,
-          'the product form in edit mode',
-        );
-        await pumpFor(const Duration(seconds: 1));
-        expect(byKey('view_stock_button'), findsNothing);
-      });
-    }
-
-    // ---- 1b: qanoaccess has no entries and no routes ---------------------
-    if (_noAccessUser.isNotEmpty && _noAccessPass.isNotEmpty) {
-      await container().read(authProvider.notifier).signOut();
-      await login(_noAccessUser, _noAccessPass);
-      await step(
-        '1b qanoaccess: no entries; both routes redirect home',
-        () async {
-          expect(byKey('nav_dest_inventory-stock'), findsNothing);
-          expect(byKey('nav_dest_inventory-kardex'), findsNothing);
-          await go(_stock);
-          expect(location(), '/');
-          expect(byKey('stock_table'), findsNothing);
-          await go(_kardex);
-          expect(location(), '/');
-          expect(byKey('kardex_summary'), findsNothing);
-        },
+      }
+      final anchor = inKey('stock_table', find.text(r.productCode));
+      await waitForStockRow(r.productCode);
+      await tapFinder(anchor);
+      await pumpUntilTrue(
+        () => location() == '$stockPath/products/${r.productId}',
+        'the product view (now ${uri()})',
       );
-    } else {
-      note('1b SKIPPED: MBE_TEST_USERNAME/_PASSWORD not given');
-    }
+      await tapKey('product_stock_kardex_$w');
+      await pumpUntilTrue(
+        () => location() == kardexPagePath,
+        'the kardex page (now ${uri()})',
+      );
+      expect(uri().queryParameters['product'], '${r.productId}');
+      expect(uri().queryParameters['warehouse'], '$w');
+      await waitForKardex();
+      await pumpUntil(
+        inKey('kardex_selection', find.textContaining(r.productCode)),
+      );
+      kardexOpen = true;
+      note('kardex ${uri()}');
+    });
+
+    await step(
+      '5 page the kardex: page 2 shows the server\'s page 2',
+      () async {
+        if (!kardexOpen) throw _Skip('no kardex open');
+        var sel = KardexSelection.fromUri(uri(), today: today);
+        var k1 = await kardexRepo.page(sel);
+        if (k1.total <= kardexPageSize) {
+          // Widen to a year through the address, as the range picker would.
+          sel = sel.copyWith(from: yearAgo, to: today);
+          k1 = await kardexRepo.page(sel);
+          if (k1.total <= kardexPageSize) {
+            final busiest = await _busiestProduct(dio, w, yearAgo, today);
+            if (busiest == null) throw _Skip('no product in W$w has two pages');
+            sel = sel.copyWith(productId: () => busiest);
+            k1 = await kardexRepo.page(sel);
+          }
+          router().replace(sel.toUri(kardexPagePath).toString());
+          await pumpUntilTrue(
+            () => KardexSelection.fromUri(uri(), today: today) == sel,
+            'the widened kardex (now ${uri()})',
+          );
+          await waitForKardex();
+        }
+        if (k1.total <= kardexPageSize) throw _Skip('${k1.total} rows');
+        await pumpUntil(
+          inKey('kardex_table', find.text(dateText(k1.rows.first))),
+        );
+        final k2 = await kardexRepo.page(sel.copyWith(pageIndex: 1));
+        final loc = MaterialLocalizations.of(
+          tester.element(byKey('kardex_table')),
+        );
+        await tapFinder(
+          find.descendant(
+            of: byKey('kardex_table'),
+            matching: find.byTooltip(loc.nextPageTooltip),
+          ),
+        );
+        await pumpUntilTrue(
+          () => uri().queryParameters['page'] == '2',
+          'page=2 (now ${uri()})',
+        );
+        await waitForKardex();
+        await pumpUntil(
+          inKey('kardex_table', find.text(dateText(k2.rows.first))),
+        );
+        final last1 = k1.rows.last;
+        final first2 = k2.rows.first;
+        note(
+          '${k1.total} rows; page 1 ends ${last1.balance}, page 2 starts '
+          '${first2.quantity} → ${first2.balance}; ${uri()}',
+        );
+      },
+    );
+
+    await step('6 Reportes › Inventario › Kardex opens the Kardex', () async {
+      // The pushed kardex page has no side navigation: back to the shell.
+      if (location() == kardexPagePath) {
+        router().go(stockPath);
+        await pumpUntil(keyPrefixed('nav_dest_'));
+      }
+      await revealNav('nav_dest_analytics-reports');
+      await tapKey('nav_dest_analytics-reports');
+      await pumpUntilTrue(
+        () => location() == analyticsReportsPath,
+        'Reportes (now ${uri()})',
+      );
+      // The groups are a lazy list: scroll Inventario into view.
+      await pumpUntil(keyPrefixed('reports_group_'));
+      await tester.scrollUntilVisible(
+        byKey('reports_item_kardex'),
+        300,
+        scrollable: find
+            .ancestor(
+              of: keyPrefixed('reports_group_').first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await pumpFor(const Duration(milliseconds: 300));
+      expect(
+        inKey('reports_group_inventario', byKey('reports_item_kardex')),
+        findsOneWidget,
+      );
+      await tapKey('reports_item_kardex');
+      await pumpUntilTrue(
+        () => location() == kardexPath,
+        'the Kardex (now ${uri()})',
+      );
+      await pumpUntil(byKey('kardex_filter_button'));
+      note('Kardex at ${uri()}');
+    });
+
+    await container().read(authProvider.notifier).signOut();
+    await pumpFor(const Duration(seconds: 1));
 
     note('==== RESULTS ====');
     for (final r in results) {
@@ -1009,7 +582,39 @@ void main() {
       isEmpty,
       reason: failed.map((r) => '${r.name}: ${r.detail}').join('\n'),
     );
-  }, timeout: const Timeout(Duration(minutes: 30)));
+  }, timeout: const Timeout(Duration(minutes: 20)));
+}
+
+/// W's product with the most movement documents over the range.
+Future<int?> _busiestProduct(
+  Dio dio,
+  int warehouseId,
+  DateTime from,
+  DateTime to,
+) async {
+  final repo = AnalyticsRepositoryImpl(dio);
+  final request = ExploreDefinition(
+    period: CustomPeriod(from, to),
+    comparison: ExploreComparison.none,
+    measures: const [api.MeasureKey.movementDocuments],
+    dimensions: const [api.DimensionKey.product],
+    filters: [
+      ExploreFilter(
+        dimension: api.DimensionKey.warehouse,
+        value: '$warehouseId',
+      ),
+    ],
+    top: 1,
+    sort: const ExploreSort(key: 'movement_documents', descending: true),
+  ).toRequest(to, const WideAccountsScope(), catalog: await repo.catalog())!;
+  final value = (await repo.query(request)).rows.firstOrNull?.keys.single.value;
+  return value == null ? null : int.tryParse(value);
+}
+
+/// A step with nothing to check on this tenant; printed with [why].
+class _Skip implements Exception {
+  _Skip(this.why);
+  final String why;
 }
 
 String _short(Object e) {

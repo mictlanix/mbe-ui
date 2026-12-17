@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
+
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_selection.dart';
 
 void main() {
@@ -8,8 +11,8 @@ void main() {
       KardexSelection(productId: 1, warehouseId: 2, from: from, to: to);
 
   KardexSelection ofDays(int days) {
-    final from = DateTime(2025, 1, 1);
-    return range(from, DateTime(2025, 1, 1 + days - 1));
+    final from = DateTime(2025, 3, 1);
+    return range(from, DateTime(2025, 3, 1 + days - 1));
   }
 
   group('default range', () {
@@ -57,13 +60,23 @@ void main() {
       expect(ofDays(365).state, KardexSelectionState.ready);
     });
 
-    test('366 days is ready (both ends inclusive)', () {
-      expect(ofDays(366).state, KardexSelectionState.ready);
-      expect(kardexMaxRangeDays, 366);
+    test('has no length cap: ten years is ready', () {
+      expect(ofDays(3650).state, KardexSelectionState.ready);
     });
 
-    test('367 days is tooLong', () {
-      expect(ofDays(367).state, KardexSelectionState.tooLong);
+    test('from before the stock history is beforeHistory', () {
+      final s = range(
+        kStockHistoryStart.subtract(const Duration(days: 1)),
+        today,
+      );
+      expect(s.state, KardexSelectionState.beforeHistory);
+    });
+
+    test('from on the first history day is ready', () {
+      expect(
+        range(kStockHistoryStart, today).state,
+        KardexSelectionState.ready,
+      );
     });
 
     test('default range with both ids is ready', () {
@@ -73,7 +86,7 @@ void main() {
       expect(s.state, KardexSelectionState.ready);
     });
 
-    test('incomplete wins over reversed and tooLong', () {
+    test('incomplete wins over reversed and beforeHistory', () {
       final s = KardexSelection(
         from: DateTime(2026, 11, 17),
         to: DateTime(2026, 11, 1),
@@ -87,8 +100,7 @@ void main() {
       expect(long.state, KardexSelectionState.incomplete);
     });
 
-    test('reversed wins over tooLong', () {
-      // Reversed can never also be too long, but the order must hold.
+    test('reversed wins over beforeHistory', () {
       final s = range(DateTime(2026, 11, 17), DateTime(2020, 1, 1));
       expect(s.state, KardexSelectionState.reversed);
     });
@@ -106,6 +118,24 @@ void main() {
         'to': '2026-02-09',
       });
       expect(KardexSelection.fromUri(uri, today: today), s);
+    });
+
+    test('the page is 1-based in the URL and left out on the first', () {
+      final s = range(DateTime(2026, 1, 5), DateTime(2026, 2, 9));
+      expect(s.toUri('/k').queryParameters.containsKey('page'), isFalse);
+      final third = s.copyWith(pageIndex: 2);
+      expect(third.toUri('/k').queryParameters['page'], '3');
+      expect(KardexSelection.fromUri(third.toUri('/k'), today: today), third);
+    });
+
+    test('a bad page falls back to the first', () {
+      for (final page in ['0', '-2', 'x', '']) {
+        final s = KardexSelection.fromUri(
+          Uri.parse('/k?product=1&warehouse=2&page=$page'),
+          today: today,
+        );
+        expect(s.pageIndex, 0, reason: page);
+      }
     });
 
     test('toUri omits missing ids', () {
@@ -155,6 +185,37 @@ void main() {
     });
   });
 
+  group('requests', () {
+    final s = range(DateTime(2026, 1, 5), DateTime(2026, 2, 9));
+
+    test('the kardex request carries the range and skips by page', () {
+      final r = s.copyWith(pageIndex: 2).toKardexRequest();
+      expect(r.product, 1);
+      expect(r.warehouse, 2);
+      expect(r.start, api.Date(2026, 1, 5));
+      expect(r.end, api.Date(2026, 2, 9));
+      expect(r.skip, 100);
+      expect(r.limit, 50);
+    });
+
+    test('the movements request is one row over the same product, '
+        'warehouse and range', () {
+      final r = s.copyWith(pageIndex: 2).toMovementsRequest();
+      expect(r.kind, api.DetailKind.movements);
+      expect(r.start, api.Date(2026, 1, 5));
+      expect(r.end, api.Date(2026, 2, 9));
+      expect(r.skip, 0);
+      expect(r.limit, 1);
+      expect(
+        {for (final f in r.filters!) f.dimension: f.values.toList()},
+        {
+          api.DimensionKey.product: ['1'],
+          api.DimensionKey.warehouse: ['2'],
+        },
+      );
+    });
+  });
+
   group('equality', () {
     test('equal values are equal with the same hashCode', () {
       final a = range(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
@@ -162,6 +223,7 @@ void main() {
       expect(a, b);
       expect(a.hashCode, b.hashCode);
       expect(a.copyWith(productId: () => 3), isNot(a));
+      expect(a.copyWith(pageIndex: 1), isNot(a));
     });
   });
 }

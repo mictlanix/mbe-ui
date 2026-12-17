@@ -22,32 +22,6 @@ class StockRepositoryImpl implements StockRepository {
   final api.StockApi _api;
 
   @override
-  Future<StockPage> list({
-    required int warehouseId,
-    String q = '',
-    required bool includeZero,
-    required int skip,
-    required int limit,
-  }) async {
-    try {
-      final result = (await _api.listStockApiV1StockGet(
-        warehouse: warehouseId,
-        q: q.isEmpty ? null : q,
-        includeZero: includeZero,
-        skip: skip,
-        limit: limit,
-      )).data;
-      if (result == null) throw const AppError.server();
-      return StockPage(
-        items: result.items.map(_row).toList(),
-        total: result.total,
-      );
-    } on DioException catch (e) {
-      throw _toAppError(e);
-    }
-  }
-
-  @override
   Future<ProductStock> product(int productId) async {
     try {
       final result = (await _api.getProductStockApiV1StockProductsProductGet(

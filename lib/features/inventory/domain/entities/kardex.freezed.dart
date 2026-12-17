@@ -13,46 +13,46 @@ part of 'kardex.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$Kardex {
+mixin _$KardexPage {
 
- int get productId; int get warehouseId;/// Dates, as `DateTime` at midnight.
- DateTime get from; DateTime get to; Decimal get opening; List<KardexMovement> get movements; Decimal get totalIn; Decimal get totalOut; Decimal get closing;
-/// Create a copy of Kardex
+ DateTime get asOf; String? get warehouseName; String get opening; String get closing;/// The row count of the whole range, for paging.
+ int get total; int get pageIndex; List<KardexEntry> get rows; String? get unitCost;
+/// Create a copy of KardexPage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$KardexCopyWith<Kardex> get copyWith => _$KardexCopyWithImpl<Kardex>(this as Kardex, _$identity);
+$KardexPageCopyWith<KardexPage> get copyWith => _$KardexPageCopyWithImpl<KardexPage>(this as KardexPage, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as Kardex;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Kardex&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.opening, _this.opening) || other.opening == _this.opening)&&const DeepCollectionEquality().equals(other.movements, _this.movements)&&(identical(other.totalIn, _this.totalIn) || other.totalIn == _this.totalIn)&&(identical(other.totalOut, _this.totalOut) || other.totalOut == _this.totalOut)&&(identical(other.closing, _this.closing) || other.closing == _this.closing));
+  final _this = this as KardexPage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexPage&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.warehouseName, _this.warehouseName) || other.warehouseName == _this.warehouseName)&&(identical(other.opening, _this.opening) || other.opening == _this.opening)&&(identical(other.closing, _this.closing) || other.closing == _this.closing)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex)&&const DeepCollectionEquality().equals(other.rows, _this.rows)&&(identical(other.unitCost, _this.unitCost) || other.unitCost == _this.unitCost));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as Kardex;
-  return Object.hash(runtimeType,_this.productId,_this.warehouseId,_this.from,_this.to,_this.opening,const DeepCollectionEquality().hash(_this.movements),_this.totalIn,_this.totalOut,_this.closing);
+  final _this = this as KardexPage;
+  return Object.hash(runtimeType,_this.asOf,_this.warehouseName,_this.opening,_this.closing,_this.total,_this.pageIndex,const DeepCollectionEquality().hash(_this.rows),_this.unitCost);
 }
 
 @override
 String toString() {
-  final _this = this as Kardex;
-  return 'Kardex(productId: ${_this.productId}, warehouseId: ${_this.warehouseId}, from: ${_this.from}, to: ${_this.to}, opening: ${_this.opening}, movements: ${_this.movements}, totalIn: ${_this.totalIn}, totalOut: ${_this.totalOut}, closing: ${_this.closing})';
+  final _this = this as KardexPage;
+  return 'KardexPage(asOf: ${_this.asOf}, warehouseName: ${_this.warehouseName}, opening: ${_this.opening}, closing: ${_this.closing}, total: ${_this.total}, pageIndex: ${_this.pageIndex}, rows: ${_this.rows}, unitCost: ${_this.unitCost})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $KardexCopyWith<$Res>  {
-  factory $KardexCopyWith(Kardex value, $Res Function(Kardex) _then) = _$KardexCopyWithImpl;
+abstract mixin class $KardexPageCopyWith<$Res>  {
+  factory $KardexPageCopyWith(KardexPage value, $Res Function(KardexPage) _then) = _$KardexPageCopyWithImpl;
 @useResult
 $Res call({
- int productId, int warehouseId, DateTime from, DateTime to, Decimal opening, List<KardexMovement> movements, Decimal totalIn, Decimal totalOut, Decimal closing
+ DateTime asOf, String? warehouseName, String opening, String closing, int total, int pageIndex, List<KardexEntry> rows, String? unitCost
 });
 
 
@@ -60,35 +60,34 @@ $Res call({
 
 }
 /// @nodoc
-class _$KardexCopyWithImpl<$Res>
-    implements $KardexCopyWith<$Res> {
-  _$KardexCopyWithImpl(this._self, this._then);
+class _$KardexPageCopyWithImpl<$Res>
+    implements $KardexPageCopyWith<$Res> {
+  _$KardexPageCopyWithImpl(this._self, this._then);
 
-  final Kardex _self;
-  final $Res Function(Kardex) _then;
+  final KardexPage _self;
+  final $Res Function(KardexPage) _then;
 
-/// Create a copy of Kardex
+/// Create a copy of KardexPage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? productId = null,Object? warehouseId = null,Object? from = null,Object? to = null,Object? opening = null,Object? movements = null,Object? totalIn = null,Object? totalOut = null,Object? closing = null,}) {
-  return _then(Kardex(
-productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int,from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
-as DateTime,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
-as DateTime,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
-as Decimal,movements: null == movements ? _self.movements : movements // ignore: cast_nullable_to_non_nullable
-as List<KardexMovement>,totalIn: null == totalIn ? _self.totalIn : totalIn // ignore: cast_nullable_to_non_nullable
-as Decimal,totalOut: null == totalOut ? _self.totalOut : totalOut // ignore: cast_nullable_to_non_nullable
-as Decimal,closing: null == closing ? _self.closing : closing // ignore: cast_nullable_to_non_nullable
-as Decimal,
+@pragma('vm:prefer-inline') @override $Res call({Object? asOf = null,Object? warehouseName = freezed,Object? opening = null,Object? closing = null,Object? total = null,Object? pageIndex = null,Object? rows = null,Object? unitCost = freezed,}) {
+  return _then(KardexPage(
+asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
+as DateTime,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
+as String,closing: null == closing ? _self.closing : closing // ignore: cast_nullable_to_non_nullable
+as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int,rows: null == rows ? _self.rows : rows // ignore: cast_nullable_to_non_nullable
+as List<KardexEntry>,unitCost: freezed == unitCost ? _self.unitCost : unitCost // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [Kardex].
-extension KardexPatterns on Kardex {
+/// Adds pattern-matching-related methods to [KardexPage].
+extension KardexPagePatterns on KardexPage {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -101,10 +100,10 @@ extension KardexPatterns on Kardex {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Kardex value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _KardexPage value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Kardex() when $default != null:
+case _KardexPage() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -123,10 +122,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Kardex value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _KardexPage value)  $default,){
 final _that = this;
 switch (_that) {
-case _Kardex():
+case _KardexPage():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -144,10 +143,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Kardex value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _KardexPage value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Kardex() when $default != null:
+case _KardexPage() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -165,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int productId,  int warehouseId,  DateTime from,  DateTime to,  Decimal opening,  List<KardexMovement> movements,  Decimal totalIn,  Decimal totalOut,  Decimal closing)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime asOf,  String? warehouseName,  String opening,  String closing,  int total,  int pageIndex,  List<KardexEntry> rows,  String? unitCost)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Kardex() when $default != null:
-return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.opening,_that.movements,_that.totalIn,_that.totalOut,_that.closing);case _:
+case _KardexPage() when $default != null:
+return $default(_that.asOf,_that.warehouseName,_that.opening,_that.closing,_that.total,_that.pageIndex,_that.rows,_that.unitCost);case _:
   return orElse();
 
 }
@@ -186,10 +185,10 @@ return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.open
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int productId,  int warehouseId,  DateTime from,  DateTime to,  Decimal opening,  List<KardexMovement> movements,  Decimal totalIn,  Decimal totalOut,  Decimal closing)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime asOf,  String? warehouseName,  String opening,  String closing,  int total,  int pageIndex,  List<KardexEntry> rows,  String? unitCost)  $default,) {final _that = this;
 switch (_that) {
-case _Kardex():
-return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.opening,_that.movements,_that.totalIn,_that.totalOut,_that.closing);case _:
+case _KardexPage():
+return $default(_that.asOf,_that.warehouseName,_that.opening,_that.closing,_that.total,_that.pageIndex,_that.rows,_that.unitCost);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +205,10 @@ return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.open
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int productId,  int warehouseId,  DateTime from,  DateTime to,  Decimal opening,  List<KardexMovement> movements,  Decimal totalIn,  Decimal totalOut,  Decimal closing)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime asOf,  String? warehouseName,  String opening,  String closing,  int total,  int pageIndex,  List<KardexEntry> rows,  String? unitCost)?  $default,) {final _that = this;
 switch (_that) {
-case _Kardex() when $default != null:
-return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.opening,_that.movements,_that.totalIn,_that.totalOut,_that.closing);case _:
+case _KardexPage() when $default != null:
+return $default(_that.asOf,_that.warehouseName,_that.opening,_that.closing,_that.total,_that.pageIndex,_that.rows,_that.unitCost);case _:
   return null;
 
 }
@@ -220,60 +219,59 @@ return $default(_that.productId,_that.warehouseId,_that.from,_that.to,_that.open
 /// @nodoc
 
 
-class _Kardex implements Kardex {
-  const _Kardex({required this.productId, required this.warehouseId, required this.from, required this.to, required this.opening, required  List<KardexMovement> movements, required this.totalIn, required this.totalOut, required this.closing}): _movements = movements;
+class _KardexPage implements KardexPage {
+  const _KardexPage({required this.asOf, this.warehouseName, required this.opening, required this.closing, required this.total, required this.pageIndex, required  List<KardexEntry> rows, this.unitCost}): _rows = rows;
   
 
-@override final  int productId;
-@override final  int warehouseId;
-/// Dates, as `DateTime` at midnight.
-@override final  DateTime from;
-@override final  DateTime to;
-@override final  Decimal opening;
- final  List<KardexMovement> _movements;
-@override List<KardexMovement> get movements {
-  if (_movements is EqualUnmodifiableListView) return _movements;
+@override final  DateTime asOf;
+@override final  String? warehouseName;
+@override final  String opening;
+@override final  String closing;
+/// The row count of the whole range, for paging.
+@override final  int total;
+@override final  int pageIndex;
+ final  List<KardexEntry> _rows;
+@override List<KardexEntry> get rows {
+  if (_rows is EqualUnmodifiableListView) return _rows;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_movements);
+  return EqualUnmodifiableListView(_rows);
 }
 
-@override final  Decimal totalIn;
-@override final  Decimal totalOut;
-@override final  Decimal closing;
+@override final  String? unitCost;
 
-/// Create a copy of Kardex
+/// Create a copy of KardexPage
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$KardexCopyWith<_Kardex> get copyWith => __$KardexCopyWithImpl<_Kardex>(this, _$identity);
+_$KardexPageCopyWith<_KardexPage> get copyWith => __$KardexPageCopyWithImpl<_KardexPage>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Kardex&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.opening, opening) || other.opening == opening)&&const DeepCollectionEquality().equals(other.movements, _movements)&&(identical(other.totalIn, totalIn) || other.totalIn == totalIn)&&(identical(other.totalOut, totalOut) || other.totalOut == totalOut)&&(identical(other.closing, closing) || other.closing == closing));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexPage&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.warehouseName, warehouseName) || other.warehouseName == warehouseName)&&(identical(other.opening, opening) || other.opening == opening)&&(identical(other.closing, closing) || other.closing == closing)&&(identical(other.total, total) || other.total == total)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex)&&const DeepCollectionEquality().equals(other.rows, _rows)&&(identical(other.unitCost, unitCost) || other.unitCost == unitCost));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,productId,warehouseId,from,to,opening,const DeepCollectionEquality().hash(_movements),totalIn,totalOut,closing);
+    return Object.hash(runtimeType,asOf,warehouseName,opening,closing,total,pageIndex,const DeepCollectionEquality().hash(_rows),unitCost);
 }
 
 @override
 String toString() {
-    return 'Kardex(productId: $productId, warehouseId: $warehouseId, from: $from, to: $to, opening: $opening, movements: $movements, totalIn: $totalIn, totalOut: $totalOut, closing: $closing)';
+    return 'KardexPage(asOf: $asOf, warehouseName: $warehouseName, opening: $opening, closing: $closing, total: $total, pageIndex: $pageIndex, rows: $rows, unitCost: $unitCost)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$KardexCopyWith<$Res> implements $KardexCopyWith<$Res> {
-  factory _$KardexCopyWith(_Kardex value, $Res Function(_Kardex) _then) = __$KardexCopyWithImpl;
+abstract mixin class _$KardexPageCopyWith<$Res> implements $KardexPageCopyWith<$Res> {
+  factory _$KardexPageCopyWith(_KardexPage value, $Res Function(_KardexPage) _then) = __$KardexPageCopyWithImpl;
 @override @useResult
 $Res call({
- int productId, int warehouseId, DateTime from, DateTime to, Decimal opening, List<KardexMovement> movements, Decimal totalIn, Decimal totalOut, Decimal closing
+ DateTime asOf, String? warehouseName, String opening, String closing, int total, int pageIndex, List<KardexEntry> rows, String? unitCost
 });
 
 
@@ -281,27 +279,26 @@ $Res call({
 
 }
 /// @nodoc
-class __$KardexCopyWithImpl<$Res>
-    implements _$KardexCopyWith<$Res> {
-  __$KardexCopyWithImpl(this._self, this._then);
+class __$KardexPageCopyWithImpl<$Res>
+    implements _$KardexPageCopyWith<$Res> {
+  __$KardexPageCopyWithImpl(this._self, this._then);
 
-  final _Kardex _self;
-  final $Res Function(_Kardex) _then;
+  final _KardexPage _self;
+  final $Res Function(_KardexPage) _then;
 
-/// Create a copy of Kardex
+/// Create a copy of KardexPage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? productId = null,Object? warehouseId = null,Object? from = null,Object? to = null,Object? opening = null,Object? movements = null,Object? totalIn = null,Object? totalOut = null,Object? closing = null,}) {
-  return _then(_Kardex(
-productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int,warehouseId: null == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
-as int,from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
-as DateTime,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
-as DateTime,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
-as Decimal,movements: null == movements ? _self._movements : movements // ignore: cast_nullable_to_non_nullable
-as List<KardexMovement>,totalIn: null == totalIn ? _self.totalIn : totalIn // ignore: cast_nullable_to_non_nullable
-as Decimal,totalOut: null == totalOut ? _self.totalOut : totalOut // ignore: cast_nullable_to_non_nullable
-as Decimal,closing: null == closing ? _self.closing : closing // ignore: cast_nullable_to_non_nullable
-as Decimal,
+@override @pragma('vm:prefer-inline') $Res call({Object? asOf = null,Object? warehouseName = freezed,Object? opening = null,Object? closing = null,Object? total = null,Object? pageIndex = null,Object? rows = null,Object? unitCost = freezed,}) {
+  return _then(_KardexPage(
+asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
+as DateTime,warehouseName: freezed == warehouseName ? _self.warehouseName : warehouseName // ignore: cast_nullable_to_non_nullable
+as String?,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
+as String,closing: null == closing ? _self.closing : closing // ignore: cast_nullable_to_non_nullable
+as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int,rows: null == rows ? _self._rows : rows // ignore: cast_nullable_to_non_nullable
+as List<KardexEntry>,unitCost: freezed == unitCost ? _self.unitCost : unitCost // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -309,95 +306,85 @@ as Decimal,
 }
 
 /// @nodoc
-mixin _$KardexMovement {
+mixin _$KardexEntry {
 
- int get id;/// Wall-clock time (spec 043).
+/// Wall-clock time (spec 043).
  DateTime get date;/// The transaction type number.
- int get sourceType;/// The source document's id; 0 means none.
- int get reference; Decimal get quantityIn; Decimal get quantityOut; Decimal get balance; KardexDocumentRef? get document;
-/// Create a copy of KardexMovement
+ int get movementType;/// Null means there is no document to link.
+ int? get documentId; int get reference;/// Signed: an entry when positive, an exit when negative.
+ String get quantity; String get balance;/// The running balance at today's unit cost; null when uncosted, and
+/// not shown without the cost privilege.
+ String? get balanceValue;
+/// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$KardexMovementCopyWith<KardexMovement> get copyWith => _$KardexMovementCopyWithImpl<KardexMovement>(this as KardexMovement, _$identity);
+$KardexEntryCopyWith<KardexEntry> get copyWith => _$KardexEntryCopyWithImpl<KardexEntry>(this as KardexEntry, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as KardexMovement;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexMovement&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.sourceType, _this.sourceType) || other.sourceType == _this.sourceType)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.quantityIn, _this.quantityIn) || other.quantityIn == _this.quantityIn)&&(identical(other.quantityOut, _this.quantityOut) || other.quantityOut == _this.quantityOut)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.document, _this.document) || other.document == _this.document));
+  final _this = this as KardexEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexEntry&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.movementType, _this.movementType) || other.movementType == _this.movementType)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.balanceValue, _this.balanceValue) || other.balanceValue == _this.balanceValue));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as KardexMovement;
-  return Object.hash(runtimeType,_this.id,_this.date,_this.sourceType,_this.reference,_this.quantityIn,_this.quantityOut,_this.balance,_this.document);
+  final _this = this as KardexEntry;
+  return Object.hash(runtimeType,_this.date,_this.movementType,_this.documentId,_this.reference,_this.quantity,_this.balance,_this.balanceValue);
 }
 
 @override
 String toString() {
-  final _this = this as KardexMovement;
-  return 'KardexMovement(id: ${_this.id}, date: ${_this.date}, sourceType: ${_this.sourceType}, reference: ${_this.reference}, quantityIn: ${_this.quantityIn}, quantityOut: ${_this.quantityOut}, balance: ${_this.balance}, document: ${_this.document})';
+  final _this = this as KardexEntry;
+  return 'KardexEntry(date: ${_this.date}, movementType: ${_this.movementType}, documentId: ${_this.documentId}, reference: ${_this.reference}, quantity: ${_this.quantity}, balance: ${_this.balance}, balanceValue: ${_this.balanceValue})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $KardexMovementCopyWith<$Res>  {
-  factory $KardexMovementCopyWith(KardexMovement value, $Res Function(KardexMovement) _then) = _$KardexMovementCopyWithImpl;
+abstract mixin class $KardexEntryCopyWith<$Res>  {
+  factory $KardexEntryCopyWith(KardexEntry value, $Res Function(KardexEntry) _then) = _$KardexEntryCopyWithImpl;
 @useResult
 $Res call({
- int id, DateTime date, int sourceType, int reference, Decimal quantityIn, Decimal quantityOut, Decimal balance, KardexDocumentRef? document
+ DateTime date, int movementType, int? documentId, int reference, String quantity, String balance, String? balanceValue
 });
 
 
-$KardexDocumentRefCopyWith<$Res>? get document;
+
 
 }
 /// @nodoc
-class _$KardexMovementCopyWithImpl<$Res>
-    implements $KardexMovementCopyWith<$Res> {
-  _$KardexMovementCopyWithImpl(this._self, this._then);
+class _$KardexEntryCopyWithImpl<$Res>
+    implements $KardexEntryCopyWith<$Res> {
+  _$KardexEntryCopyWithImpl(this._self, this._then);
 
-  final KardexMovement _self;
-  final $Res Function(KardexMovement) _then;
+  final KardexEntry _self;
+  final $Res Function(KardexEntry) _then;
 
-/// Create a copy of KardexMovement
+/// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? date = null,Object? sourceType = null,Object? reference = null,Object? quantityIn = null,Object? quantityOut = null,Object? balance = null,Object? document = freezed,}) {
-  return _then(KardexMovement(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,sourceType: null == sourceType ? _self.sourceType : sourceType // ignore: cast_nullable_to_non_nullable
-as int,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
-as int,quantityIn: null == quantityIn ? _self.quantityIn : quantityIn // ignore: cast_nullable_to_non_nullable
-as Decimal,quantityOut: null == quantityOut ? _self.quantityOut : quantityOut // ignore: cast_nullable_to_non_nullable
-as Decimal,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
-as Decimal,document: freezed == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
-as KardexDocumentRef?,
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,}) {
+  return _then(KardexEntry(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as DateTime,movementType: null == movementType ? _self.movementType : movementType // ignore: cast_nullable_to_non_nullable
+as int,documentId: freezed == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
+as int?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
+as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as String,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
+as String,balanceValue: freezed == balanceValue ? _self.balanceValue : balanceValue // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
-/// Create a copy of KardexMovement
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$KardexDocumentRefCopyWith<$Res>? get document {
-    if (_self.document == null) {
-    return null;
-  }
 
-  return $KardexDocumentRefCopyWith<$Res>(_self.document!, (value) {
-    return _then(_self.copyWith(document: value));
-  });
-}
 }
 
 
-/// Adds pattern-matching-related methods to [KardexMovement].
-extension KardexMovementPatterns on KardexMovement {
+/// Adds pattern-matching-related methods to [KardexEntry].
+extension KardexEntryPatterns on KardexEntry {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -410,10 +397,10 @@ extension KardexMovementPatterns on KardexMovement {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _KardexMovement value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _KardexEntry value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _KardexMovement() when $default != null:
+case _KardexEntry() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -432,10 +419,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _KardexMovement value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _KardexEntry value)  $default,){
 final _that = this;
 switch (_that) {
-case _KardexMovement():
+case _KardexEntry():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -453,10 +440,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _KardexMovement value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _KardexEntry value)?  $default,){
 final _that = this;
 switch (_that) {
-case _KardexMovement() when $default != null:
+case _KardexEntry() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -474,10 +461,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  DateTime date,  int sourceType,  int reference,  Decimal quantityIn,  Decimal quantityOut,  Decimal balance,  KardexDocumentRef? document)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _KardexMovement() when $default != null:
-return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quantityIn,_that.quantityOut,_that.balance,_that.document);case _:
+case _KardexEntry() when $default != null:
+return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue);case _:
   return orElse();
 
 }
@@ -495,10 +482,10 @@ return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quant
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  DateTime date,  int sourceType,  int reference,  Decimal quantityIn,  Decimal quantityOut,  Decimal balance,  KardexDocumentRef? document)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue)  $default,) {final _that = this;
 switch (_that) {
-case _KardexMovement():
-return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quantityIn,_that.quantityOut,_that.balance,_that.document);case _:
+case _KardexEntry():
+return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -515,10 +502,10 @@ return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quant
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  DateTime date,  int sourceType,  int reference,  Decimal quantityIn,  Decimal quantityOut,  Decimal balance,  KardexDocumentRef? document)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue)?  $default,) {final _that = this;
 switch (_that) {
-case _KardexMovement() when $default != null:
-return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quantityIn,_that.quantityOut,_that.balance,_that.document);case _:
+case _KardexEntry() when $default != null:
+return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue);case _:
   return null;
 
 }
@@ -529,98 +516,354 @@ return $default(_that.id,_that.date,_that.sourceType,_that.reference,_that.quant
 /// @nodoc
 
 
-class _KardexMovement implements KardexMovement {
-  const _KardexMovement({required this.id, required this.date, required this.sourceType, required this.reference, required this.quantityIn, required this.quantityOut, required this.balance, this.document});
+class _KardexEntry implements KardexEntry {
+  const _KardexEntry({required this.date, required this.movementType, this.documentId, required this.reference, required this.quantity, required this.balance, this.balanceValue});
   
 
-@override final  int id;
 /// Wall-clock time (spec 043).
 @override final  DateTime date;
 /// The transaction type number.
-@override final  int sourceType;
-/// The source document's id; 0 means none.
+@override final  int movementType;
+/// Null means there is no document to link.
+@override final  int? documentId;
 @override final  int reference;
-@override final  Decimal quantityIn;
-@override final  Decimal quantityOut;
-@override final  Decimal balance;
-@override final  KardexDocumentRef? document;
+/// Signed: an entry when positive, an exit when negative.
+@override final  String quantity;
+@override final  String balance;
+/// The running balance at today's unit cost; null when uncosted, and
+/// not shown without the cost privilege.
+@override final  String? balanceValue;
 
-/// Create a copy of KardexMovement
+/// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$KardexMovementCopyWith<_KardexMovement> get copyWith => __$KardexMovementCopyWithImpl<_KardexMovement>(this, _$identity);
+_$KardexEntryCopyWith<_KardexEntry> get copyWith => __$KardexEntryCopyWithImpl<_KardexEntry>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexMovement&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.sourceType, sourceType) || other.sourceType == sourceType)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.quantityIn, quantityIn) || other.quantityIn == quantityIn)&&(identical(other.quantityOut, quantityOut) || other.quantityOut == quantityOut)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.document, document) || other.document == document));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexEntry&&(identical(other.date, date) || other.date == date)&&(identical(other.movementType, movementType) || other.movementType == movementType)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.balanceValue, balanceValue) || other.balanceValue == balanceValue));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,date,sourceType,reference,quantityIn,quantityOut,balance,document);
+    return Object.hash(runtimeType,date,movementType,documentId,reference,quantity,balance,balanceValue);
 }
 
 @override
 String toString() {
-    return 'KardexMovement(id: $id, date: $date, sourceType: $sourceType, reference: $reference, quantityIn: $quantityIn, quantityOut: $quantityOut, balance: $balance, document: $document)';
+    return 'KardexEntry(date: $date, movementType: $movementType, documentId: $documentId, reference: $reference, quantity: $quantity, balance: $balance, balanceValue: $balanceValue)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$KardexMovementCopyWith<$Res> implements $KardexMovementCopyWith<$Res> {
-  factory _$KardexMovementCopyWith(_KardexMovement value, $Res Function(_KardexMovement) _then) = __$KardexMovementCopyWithImpl;
+abstract mixin class _$KardexEntryCopyWith<$Res> implements $KardexEntryCopyWith<$Res> {
+  factory _$KardexEntryCopyWith(_KardexEntry value, $Res Function(_KardexEntry) _then) = __$KardexEntryCopyWithImpl;
 @override @useResult
 $Res call({
- int id, DateTime date, int sourceType, int reference, Decimal quantityIn, Decimal quantityOut, Decimal balance, KardexDocumentRef? document
+ DateTime date, int movementType, int? documentId, int reference, String quantity, String balance, String? balanceValue
 });
 
 
-@override $KardexDocumentRefCopyWith<$Res>? get document;
+
 
 }
 /// @nodoc
-class __$KardexMovementCopyWithImpl<$Res>
-    implements _$KardexMovementCopyWith<$Res> {
-  __$KardexMovementCopyWithImpl(this._self, this._then);
+class __$KardexEntryCopyWithImpl<$Res>
+    implements _$KardexEntryCopyWith<$Res> {
+  __$KardexEntryCopyWithImpl(this._self, this._then);
 
-  final _KardexMovement _self;
-  final $Res Function(_KardexMovement) _then;
+  final _KardexEntry _self;
+  final $Res Function(_KardexEntry) _then;
 
-/// Create a copy of KardexMovement
+/// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? date = null,Object? sourceType = null,Object? reference = null,Object? quantityIn = null,Object? quantityOut = null,Object? balance = null,Object? document = freezed,}) {
-  return _then(_KardexMovement(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,sourceType: null == sourceType ? _self.sourceType : sourceType // ignore: cast_nullable_to_non_nullable
-as int,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
-as int,quantityIn: null == quantityIn ? _self.quantityIn : quantityIn // ignore: cast_nullable_to_non_nullable
-as Decimal,quantityOut: null == quantityOut ? _self.quantityOut : quantityOut // ignore: cast_nullable_to_non_nullable
-as Decimal,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
-as Decimal,document: freezed == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
-as KardexDocumentRef?,
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,}) {
+  return _then(_KardexEntry(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as DateTime,movementType: null == movementType ? _self.movementType : movementType // ignore: cast_nullable_to_non_nullable
+as int,documentId: freezed == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
+as int?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
+as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as String,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
+as String,balanceValue: freezed == balanceValue ? _self.balanceValue : balanceValue // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
-/// Create a copy of KardexMovement
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$KardexDocumentRefCopyWith<$Res>? get document {
-    if (_self.document == null) {
-    return null;
-  }
 
-  return $KardexDocumentRefCopyWith<$Res>(_self.document!, (value) {
-    return _then(_self.copyWith(document: value));
-  });
 }
+
+/// @nodoc
+mixin _$KardexTotals {
+
+ String? get unitsIn; String? get unitsOut;
+/// Create a copy of KardexTotals
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$KardexTotalsCopyWith<KardexTotals> get copyWith => _$KardexTotalsCopyWithImpl<KardexTotals>(this as KardexTotals, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as KardexTotals;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexTotals&&(identical(other.unitsIn, _this.unitsIn) || other.unitsIn == _this.unitsIn)&&(identical(other.unitsOut, _this.unitsOut) || other.unitsOut == _this.unitsOut));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as KardexTotals;
+  return Object.hash(runtimeType,_this.unitsIn,_this.unitsOut);
+}
+
+@override
+String toString() {
+  final _this = this as KardexTotals;
+  return 'KardexTotals(unitsIn: ${_this.unitsIn}, unitsOut: ${_this.unitsOut})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $KardexTotalsCopyWith<$Res>  {
+  factory $KardexTotalsCopyWith(KardexTotals value, $Res Function(KardexTotals) _then) = _$KardexTotalsCopyWithImpl;
+@useResult
+$Res call({
+ String? unitsIn, String? unitsOut
+});
+
+
+
+
+}
+/// @nodoc
+class _$KardexTotalsCopyWithImpl<$Res>
+    implements $KardexTotalsCopyWith<$Res> {
+  _$KardexTotalsCopyWithImpl(this._self, this._then);
+
+  final KardexTotals _self;
+  final $Res Function(KardexTotals) _then;
+
+/// Create a copy of KardexTotals
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? unitsIn = freezed,Object? unitsOut = freezed,}) {
+  return _then(KardexTotals(
+unitsIn: freezed == unitsIn ? _self.unitsIn : unitsIn // ignore: cast_nullable_to_non_nullable
+as String?,unitsOut: freezed == unitsOut ? _self.unitsOut : unitsOut // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [KardexTotals].
+extension KardexTotalsPatterns on KardexTotals {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _KardexTotals value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _KardexTotals() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _KardexTotals value)  $default,){
+final _that = this;
+switch (_that) {
+case _KardexTotals():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _KardexTotals value)?  $default,){
+final _that = this;
+switch (_that) {
+case _KardexTotals() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? unitsIn,  String? unitsOut)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _KardexTotals() when $default != null:
+return $default(_that.unitsIn,_that.unitsOut);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? unitsIn,  String? unitsOut)  $default,) {final _that = this;
+switch (_that) {
+case _KardexTotals():
+return $default(_that.unitsIn,_that.unitsOut);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? unitsIn,  String? unitsOut)?  $default,) {final _that = this;
+switch (_that) {
+case _KardexTotals() when $default != null:
+return $default(_that.unitsIn,_that.unitsOut);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _KardexTotals implements KardexTotals {
+  const _KardexTotals({this.unitsIn, this.unitsOut});
+  
+
+@override final  String? unitsIn;
+@override final  String? unitsOut;
+
+/// Create a copy of KardexTotals
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$KardexTotalsCopyWith<_KardexTotals> get copyWith => __$KardexTotalsCopyWithImpl<_KardexTotals>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexTotals&&(identical(other.unitsIn, unitsIn) || other.unitsIn == unitsIn)&&(identical(other.unitsOut, unitsOut) || other.unitsOut == unitsOut));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,unitsIn,unitsOut);
+}
+
+@override
+String toString() {
+    return 'KardexTotals(unitsIn: $unitsIn, unitsOut: $unitsOut)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$KardexTotalsCopyWith<$Res> implements $KardexTotalsCopyWith<$Res> {
+  factory _$KardexTotalsCopyWith(_KardexTotals value, $Res Function(_KardexTotals) _then) = __$KardexTotalsCopyWithImpl;
+@override @useResult
+$Res call({
+ String? unitsIn, String? unitsOut
+});
+
+
+
+
+}
+/// @nodoc
+class __$KardexTotalsCopyWithImpl<$Res>
+    implements _$KardexTotalsCopyWith<$Res> {
+  __$KardexTotalsCopyWithImpl(this._self, this._then);
+
+  final _KardexTotals _self;
+  final $Res Function(_KardexTotals) _then;
+
+/// Create a copy of KardexTotals
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? unitsIn = freezed,Object? unitsOut = freezed,}) {
+  return _then(_KardexTotals(
+unitsIn: freezed == unitsIn ? _self.unitsIn : unitsIn // ignore: cast_nullable_to_non_nullable
+as String?,unitsOut: freezed == unitsOut ? _self.unitsOut : unitsOut // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 /// @nodoc

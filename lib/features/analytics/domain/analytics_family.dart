@@ -138,3 +138,7 @@ List<AnalyticsFamily> heldFamilies(AccessControlService access) => [
 bool holdsCost(AccessControlService access) =>
     access.isAdministrator ||
     kCostObjects.any((o) => access.can(o, AccessRight.read));
+
+/// The first day of the server's stock history: inventory sends nothing for
+/// a period before it (research R3).
+final kStockHistoryStart = DateTime(2025, 2, 7);

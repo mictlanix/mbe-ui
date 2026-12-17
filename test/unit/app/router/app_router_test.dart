@@ -56,10 +56,11 @@ import 'package:mbe_ui/features/inventory/presentation/transfers/in_transit_scre
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/warehouse_repository.dart';
 import 'package:mbe_ui/features/inventory/data/kardex_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_repository_impl.dart';
-import 'package:mbe_ui/features/inventory/domain/repositories/kardex_repository.dart';
 import 'package:mbe_ui/features/inventory/domain/repositories/stock_repository.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart';
+import 'package:mbe_ui/features/inventory/presentation/stock/stock_list_screen.dart';
 import 'package:mbe_ui/features/invoicing/data/fiscal_document_repository_impl.dart';
 import 'package:mbe_ui/features/invoicing/domain/repositories/fiscal_document_repository.dart';
 import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
@@ -127,7 +128,8 @@ import '../../../widget/features/purchases/supplier_payments_harness.dart'
     show MockSupplierPaymentRepository;
 import '../../../widget/features/sales/pos_test_harness.dart'
     show MockCustomerRefundRepository, testRefund;
-import '../../features/inventory/kardex_fixtures.dart';
+import '../../features/inventory/fake_kardex_repository.dart';
+import '../../features/inventory/fake_stock_analytics_repository.dart';
 import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
@@ -140,8 +142,6 @@ class MockProductRepository extends Mock implements ProductRepository {}
 class MockFacilityRepository extends Mock implements FacilityRepository {}
 
 class MockStockRepository extends Mock implements StockRepository {}
-
-class MockKardexRepository extends Mock implements KardexRepository {}
 
 class MockWarehouseRepository extends Mock implements WarehouseRepository {}
 
@@ -1304,6 +1304,10 @@ void main() {
         inventoryCountRepositoryProvider.overrideWithValue(
           inventoryCountRepository,
         ),
+        // The real Existencias screen reads the analytics stock list (087).
+        stockAnalyticsRepositoryProvider.overrideWithValue(
+          FakeStockAnalyticsRepository(),
+        ),
         ...extraOverrides,
       ],
     );
@@ -2326,7 +2330,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(handle.router.state.uri.path, '/inventory/stock');
-      expect(find.byKey(const Key('stock_filter_button')), findsOneWidget);
+      expect(find.byType(StockListScreen), findsOneWidget);
     });
 
     testWidgets('a user without warehouseStockReport:read is redirected '
@@ -2428,15 +2432,7 @@ void main() {
       when(
         () => stock.product(7),
       ).thenAnswer((_) async => aProductStock(productId: 7));
-      final kardex = MockKardexRepository();
-      when(
-        () => kardex.read(
-          productId: any(named: 'productId'),
-          warehouseId: any(named: 'warehouseId'),
-          from: any(named: 'from'),
-          to: any(named: 'to'),
-        ),
-      ).thenAnswer((_) async => aKardex());
+      final kardex = FakeKardexRepository();
       final warehouses = MockWarehouseRepository();
       when(
         () => warehouses.get(warehouseId: any(named: 'warehouseId')),
@@ -2490,7 +2486,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('stock_filter_button')), findsOneWidget);
+      expect(find.byType(StockListScreen), findsOneWidget);
     });
 
     testWidgets(
@@ -2528,7 +2524,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(router.state.uri.path, '/inventory/stock');
-        expect(find.byKey(const Key('stock_filter_button')), findsOneWidget);
+        expect(find.byType(StockListScreen), findsOneWidget);
       },
     );
 

@@ -118,6 +118,40 @@ void main() {
     expect(chart.label(2), 'Otros');
   });
 
+  testWidgets('a movement type bar is named by its number (spec 087 R6)', (
+    tester,
+  ) async {
+    final definition = ExploreDefinition(
+      measures: const [api.MeasureKey.unitsIn],
+      dimensions: const [api.DimensionKey.movementType],
+    );
+    await pump(
+      tester,
+      definition,
+      ExploreResult(
+        asOf: DateTime(2026, 12, 16),
+        rows: const [
+          ExploreRow(
+            keys: [
+              RowKey(
+                dimension: api.DimensionKey.movementType,
+                value: '4',
+                label: '4',
+              ),
+            ],
+            values: {'units_in': '10.0000'},
+          ),
+        ],
+        totals: const ExploreRow(values: {'units_in': '10.0000'}),
+      ),
+    );
+
+    final chart = tester.widget<AnalyticsBarChart>(
+      find.byType(AnalyticsBarChart),
+    );
+    expect(chart.label(0), 'Entrada de almacén');
+  });
+
   testWidgets('with Otros off the bar chart has no Otros bar', (tester) async {
     final definition = ExploreDefinition(
       measures: const [api.MeasureKey.netSales],

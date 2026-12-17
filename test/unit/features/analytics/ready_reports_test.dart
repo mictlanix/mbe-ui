@@ -10,6 +10,11 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
+import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart'
+    show kardexPath;
+import 'package:mbe_ui/features/inventory/presentation/stock/stock_list_screen.dart'
+    show stockPath;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../accounts/accounts_test_access.dart';
@@ -55,9 +60,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 21 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(21));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(21));
+    test('has 29 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(29));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(29));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -79,17 +84,18 @@ void main() {
       }
     });
 
-    test('only "Resumen de ventas por mes" sets a period', () {
+    test('only the monthly sales and the movements summary set a period', () {
       for (final r in kReadyReports) {
         final target = r.target;
         if (target is! ExploreTarget) continue;
-        expect(
-          target.template.period,
-          r.id == 'sales_by_month'
-              ? const PresetPeriod(PeriodPreset.thisYear)
-              : const PresetPeriod(PeriodPreset.thisMonth),
-          reason: r.id,
-        );
+        expect(target.template.period, switch (r.id) {
+          'sales_by_month' => const PresetPeriod(PeriodPreset.thisYear),
+          'movements_summary' => const PresetPeriod(PeriodPreset.lastMonth),
+          _ => const PresetPeriod(PeriodPreset.thisMonth),
+        }, reason: r.id);
+        if (r.id != 'stock_turnover') {
+          expect(target.definition(DateTime(2026, 12, 17)), target.template);
+        }
       }
     });
 
@@ -102,7 +108,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(21));
+      expect(_listedIds(_catalog(), _admin), hasLength(29));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -179,7 +185,13 @@ void main() {
       final grouped = groupReports(
         kReadyReports.where((r) => r.listed(catalog, access)),
       );
-      expect(grouped.keys, [ReportGroup.ventas, ReportGroup.productos]);
+      // Inventario keeps its Explorar reports: the movement and turnover
+      // measures are in this catalog.
+      expect(grouped.keys, [
+        ReportGroup.ventas,
+        ReportGroup.productos,
+        ReportGroup.inventario,
+      ]);
     });
 
     test('every group has a title', () {
@@ -196,12 +208,162 @@ void main() {
 
     test('is case- and accent-insensitive and spans groups', () {
       final hits = kReadyReports.where((r) => r.matches('VENDEDOR', _es));
-      expect(hits.map((r) => r.group).toSet(), ReportGroup.values.toSet());
+      expect(hits.map((r) => r.group).toSet(), {
+        ReportGroup.ventas,
+        ReportGroup.productos,
+        ReportGroup.utilidad,
+      });
 
       final title = _byId('sales_by_day').title(_es);
       expect(title, contains('í'));
       expect(_byId('sales_by_day').matches('dia', _es), isTrue);
       expect(_byId('sales_by_day').matches('zzz', _es), isFalse);
+    });
+  });
+
+  group('Inventario (spec 087 research R6, R8)', () {
+    const inventory = [
+      'stock_valued',
+      'stock_reorder',
+      'stock_outs',
+      'stock_dead',
+      'stock_slow',
+      'stock_turnover',
+      'kardex',
+      'movements_summary',
+    ];
+
+    Set<String> inventoryListed(
+      AccessControlService access, {
+      ExploreCatalog? catalog,
+    }) =>
+        _listedIds(catalog ?? _catalog(), access).intersection({...inventory});
+
+    test('eight reports after Utilidad, in order', () {
+      expect(ReportGroup.values.last, ReportGroup.inventario);
+      expect(reportGroupTitle(ReportGroup.inventario, _es), 'Inventario');
+      expect(
+        groupReports(kReadyReports)[ReportGroup.inventario]!.map((r) {
+          return r.id;
+        }),
+        inventory,
+      );
+      expect(_byId('kardex').title(_es), 'Kardex');
+      expect(_byId('stock_reorder').title(_es), 'Por reabastecer');
+    });
+
+    test('a stock report opens Existencias on its view', () {
+      final expected = {
+        'stock_valued': StockView.all,
+        'stock_reorder': StockView.reorder,
+        'stock_outs': StockView.stockOut,
+        'stock_dead': StockView.dead,
+        'stock_slow': StockView.slow,
+      };
+      for (final MapEntry(key: id, value: view) in expected.entries) {
+        final uri = Uri.parse((_byId(id).target as ScreenTarget).location);
+        expect(uri.path, stockPath, reason: id);
+        expect(
+          StockView.fromUrl(uri.queryParameters['vista']) ?? StockView.all,
+          view,
+          reason: id,
+        );
+        expect(_byId(id).needs, isEmpty);
+      }
+      expect((_byId('kardex').target as ScreenTarget).location, kardexPath);
+    });
+
+    test('the movements summary is documents and units by branch and type, '
+        'last month', () {
+      final t = _byId('movements_summary').target as ExploreTarget;
+      expect(t.template.measures, [
+        api.MeasureKey.movementDocuments,
+        api.MeasureKey.unitsIn,
+        api.MeasureKey.unitsOut,
+      ]);
+      expect(t.template.dimensions, [
+        api.DimensionKey.facility,
+        api.DimensionKey.movementType,
+      ]);
+      expect(t.template.period, const PresetPeriod(PeriodPreset.lastMonth));
+    });
+
+    test('turnover is by branch over the last 12 months', () {
+      final t = _byId('stock_turnover').target as ExploreTarget;
+      expect(t.template.measures, [
+        api.MeasureKey.turnover,
+        api.MeasureKey.daysOfInventory,
+      ]);
+      expect(t.template.dimensions, [api.DimensionKey.facility]);
+      final d = t.definition(DateTime(2026, 12, 17, 15));
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2025, 12, 18), DateTime(2026, 12, 17)),
+      );
+      expect(
+        const DashboardChoice().copyWith(period: d.period).validate(),
+        isNull,
+      );
+    });
+
+    test('an administrator sees all eight', () {
+      expect(inventoryListed(_admin), inventory.toSet());
+    });
+
+    test('Warehouse stock report (67) only: the four chips, not the valued '
+        'stock or the Kardex', () {
+      final access = accessFor({SystemObject.warehouseStockReport: _read});
+      // Without cost the server's catalog has no turnover.
+      final catalog = _catalog(
+        without: {api.MeasureKey.turnover, api.MeasureKey.daysOfInventory},
+      );
+      expect(inventoryListed(access, catalog: catalog), {
+        'stock_reorder',
+        'stock_outs',
+        'stock_dead',
+        'stock_slow',
+        'movements_summary',
+      });
+    });
+
+    test('Existencias valorizadas needs cost (37/38/39) as well', () {
+      final access = accessFor({
+        SystemObject.warehouseStockReport: _read,
+        SystemObject.grossProfitsByProduct: _read,
+      });
+      expect(inventoryListed(access), contains('stock_valued'));
+    });
+
+    test('Kardex (32) only: the Kardex', () {
+      final access = accessFor({SystemObject.kardex: _read});
+      final catalog = _catalog(
+        without: {
+          api.MeasureKey.turnover,
+          api.MeasureKey.daysOfInventory,
+          api.MeasureKey.movementDocuments,
+          api.MeasureKey.unitsIn,
+          api.MeasureKey.unitsOut,
+        },
+      );
+      expect(inventoryListed(access, catalog: catalog), {'kardex'});
+    });
+
+    test('no right: none of the screen reports', () {
+      final catalog = _catalog(
+        without: {
+          api.MeasureKey.turnover,
+          api.MeasureKey.daysOfInventory,
+          api.MeasureKey.movementDocuments,
+          api.MeasureKey.unitsIn,
+          api.MeasureKey.unitsOut,
+        },
+      );
+      expect(inventoryListed(accessFor({}), catalog: catalog), isEmpty);
+    });
+
+    test('a search finds the Inventario reports', () {
+      expect(_byId('kardex').matches('kardex', _es), isTrue);
+      expect(_byId('stock_reorder').matches('REABASTECER', _es), isTrue);
     });
   });
 }
