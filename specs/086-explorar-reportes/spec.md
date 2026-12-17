@@ -35,6 +35,16 @@ The rules settled in 085 still hold:
 - ratios arrive as fractions, which the app formats as percentages;
 - data history starts in 2025.
 
+## Clarifications
+
+### Session 2026-12-16
+
+- Q: Which dimensions can be filtered in Explorar? → A: Only dimensions the app already has a picker for (customer, salesperson, product, branch and the like). Other dimensions can be grouped by but not filtered.
+- Q: What happens to a report that needs a choice (customer, salesperson) the user can't make? → A: It isn't listed. A report appears only when the user can also make its choice with the existing picker and its rights.
+- Q: What does tapping a row open when its measures have different documents behind them (e.g. Ventas netas and Devoluciones)? → A: Tapping a measure's cell opens that measure's documents. A row whose only drillable measure is one kind opens by tapping anywhere on it.
+- Q: What does Explorar show when opened from the menu with no address? → A: The user's last definition on this device. With none saved, Ventas netas by month, Este mes vs. periodo anterior.
+- Q: Which families does Explorar offer? → A: Every family the catalog sends, including inventory, receivables, payments, commissions and purchases. Specs 3–7 add only their Reportes groups and document lists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Build a report in Explorar (Priority: P1)
@@ -87,11 +97,12 @@ From a result row ("SAL02 · Saltillo", or "Cliente X"), the user opens the list
 
 **Acceptance Scenarios**:
 
-1. **Given** a result row of a sales measure, **When** the user taps it, **Then** 085's drill-down opens with that row's keys as filters, plus the definition's period, branch and VAT treatment.
+1. **Given** a result row whose only drillable measures are sales measures, **When** the user taps it, **Then** 085's drill-down opens with that row's keys as filters, plus the definition's period, branch and VAT treatment.
 2. **Given** a row grouped by a line-level dimension (product, brand, model, label), **When** the user taps it, **Then** the drill-down lists sold lines rather than orders.
 3. **Given** a row whose figure has no document list the app can show, **When** the row shows, **Then** it isn't tappable and has no chevron.
 4. **Given** the "Otros" row or the total row, **When** they show, **Then** they aren't tappable.
 5. **Given** a user without read rights on the documents behind a row (the same rule as 085's alerts), **When** the row shows, **Then** it isn't tappable.
+6. **Given** a row showing Ventas netas and Devoluciones, **When** the user taps the Devoluciones cell, **Then** the drill-down lists that row's refunds. Tapping the Ventas netas cell lists its orders.
 
 ---
 
@@ -154,7 +165,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 - **Rapid changes:** each change cancels the result of the one before. The screen never shows a result that doesn't match the current definition.
 - **Commissions measures:** they are read by month. A day or week grain with a commissions measure shows the server's monthly answer, with a note that the grain was raised to month.
 - **Balance measures** (on hand, receivable, payable): with Fecha as a dimension, each date shows the value at the end of that date bucket, and the total row shows the value at the period's end, as the server sends it.
-- **Report needs a choice the user can't make:** for example "Más vendidos de un vendedor" for a user who can't list salespeople. The report still opens, and the missing choice is offered as a typed search with the server's names.
+- **Report needs a choice the user can't make:** for example "Más vendidos de un vendedor" for a user who can't list salespeople. The report isn't listed in Reportes.
 - **Branch scope:** a user scoped to one branch (not an administrator, no 101) gets their own branch in every report, and the branch choice is fixed. Same rule as Tablero.
 - **Mismatched address:** an address from a colleague whose period is in the future or before 2025 is corrected to the nearest allowed range, with a note.
 
@@ -165,7 +176,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 **Menu and access**
 
 - **FR-001**: The Análisis group MUST show Reportes and Explorar after Tablero, for any user whose catalog offers at least one measure. Users with no measure MUST NOT see them, and opening their addresses directly MUST return the user to the home screen.
-- **FR-002**: What Explorar offers MUST come from the server's catalog for the signed-in user. The catalog already contains only the families the user holds, and cost-sensitive measures only with the cost privilege.
+- **FR-002**: What Explorar offers MUST come from the server's catalog for the signed-in user: every family it sends, including those Tablero doesn't show (such as commissions and purchases). The catalog already contains only the families the user holds, and cost-sensitive measures only with the cost privilege.
 
 **Explorar: definition**
 
@@ -183,7 +194,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 - **FR-004**: Measures MUST be grouped by family, searchable by name, and shown with a Spanish name the app holds for every measure key the catalog can send, with an English name in the English locale. A measure key the app has no name for MUST show the catalog's label rather than disappear.
 - **FR-005**: A dimension MUST be disabled with its reason when a chosen measure can't be grouped by it, and vice versa, as the catalog states.
 - **FR-006**: The date grain MUST offer only the grains the catalog allows for Fecha.
-- **FR-007**: Filters MUST let the user choose one or more values of a dimension (customer, salesperson, product, brand, model, label, branch, payment method and the other dimensions the app has a picker for). They MUST show as removable chips in the definition summary.
+- **FR-007**: Filters MUST let the user choose one or more values of a dimension the app already has a picker for (customer, salesperson, product, branch and the like). Dimensions without a picker MUST be offered for grouping only, not for filtering. Filters MUST show as removable chips in the definition summary. A filter arriving from an address, a ready-made report or a row MUST show as a chip even on a dimension without a picker.
 - **FR-008**: Every change to the definition MUST reload the result with the server's answer for the new definition, and only that answer.
 
 **Explorar: result**
@@ -211,7 +222,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
   - refund measures open refunds;
   - inventory measures open stock.
 
-  The drill-down MUST carry the row's keys as filters, plus the definition's period, branch, VAT treatment and filters. Other rows MUST NOT be tappable.
+  The drill-down MUST carry the row's keys as filters, plus the definition's period, branch, VAT treatment and filters. Tapping a measure's cell MUST open that measure's documents. When every drillable measure in the row opens the same kind of documents, tapping anywhere on the row MUST open them. Rows and cells with no document list MUST NOT be tappable.
 - **FR-016**: A row MUST be tappable only when the user may read the documents behind it, following 085's rule for alerts.
 
 **Reportes**
@@ -221,12 +232,13 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
   - **Ventas por producto (#91):** ventas por producto; por marca, modelo o etiqueta; productos por vendedor (and by label, brand or model); unidades vendidas, devueltas y netas.
   - **Utilidad y más vendidos (#93):** utilidad por cliente, por vendedor and por producto; más vendidos de un cliente; más vendidos de un vendedor.
 - **FR-018**: Each report MUST open Explorar with its definition, or 085's drill-down for a document list. A report that needs a choice (a customer or a salesperson) MUST ask for it in Explorar before running.
-- **FR-019**: A report MUST be listed only when every measure it uses is in the user's catalog. A group with no listed report MUST be hidden.
+- **FR-019**: A report MUST be listed only when every measure it uses is in the user's catalog and, for a report that needs a choice, the user has the rights to the picker for that choice. A group with no listed report MUST be hidden.
 - **FR-020**: A search box MUST filter reports by name across all groups.
 
 **Address, export and Tablero**
 
 - **FR-021**: The full definition MUST be in the screen's address. Opening an address MUST rebuild it, dropping (with a note) whatever the user may not see and ignoring keys the app doesn't know.
+- **FR-021a**: Opened with no definition in its address, Explorar MUST reopen the user's last definition on this device, kept per user as Tablero keeps its choices. With none saved, it MUST start with Ventas netas by month for Este mes against the previous period, or with the first measure of the catalog for a user without the sales family.
 - **FR-022**: Explorar MUST export its result through 085's export flow and limits.
 - **FR-023**: Tablero's KPI cards MUST become tappable for users who can open Explorar, opening Explorar with the KPI's server definition.
 
@@ -256,11 +268,9 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 
 ## Assumptions
 
-- **Explorar's starting definition:** opened from the menu with no address, Explorar starts from the user's last definition on this device, as Tablero remembers its choices. If there is none, it starts with Ventas netas by month for Este mes against the previous period. A user without the sales family starts with the first measure of their catalog.
 - **Measure help:** the catalog's written definitions of each measure are in English. They are not shown in this spec; showing them is a later change once Spanish text exists.
 - **Document lists:** a row opens documents only for the kinds 085 can show: orders, lines, refunds and stock. The other kinds the server offers (payments, invoices, commission lines, purchases and others) come with the specs that extend those screens. Until then, their rows aren't tappable.
-- **Filters:** a dimension without a picker in the app gets a typed search over the values the server has used in the period. No new picker screens are built.
-- **Families beyond Tablero:** Explorar offers every family the catalog sends, including commissions and purchases, which Tablero doesn't show.
+- **Filters:** only dimensions with an existing picker in the app can be filtered from the panel. No new picker screens or value lookups are built.
 - **Saved views and scheduled sends:** these and the Reportes tabs Favoritos and Mis vistas are spec 8. The address-based definition here is what they'll save.
 - **Report groups for later specs:** the Reportes groups for inventory, customers and collections, payments received, commissions, fiscal and suppliers, and CSV downloads open screens that specs 3–7 extend. Each of those specs adds its group to the index.
 - **Generative UI:** "Preguntar" stays out until mictlanix/mbe-ui#458 decides it.
