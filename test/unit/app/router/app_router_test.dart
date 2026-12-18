@@ -10,12 +10,17 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/app/router/app_router.dart';
 import 'package:mbe_ui/app/router/shell_safe_router.dart';
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/privilege.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
@@ -3585,6 +3590,129 @@ void main() {
         expect(handle.router.state.uri.path, '/');
       });
     }
+  });
+
+  group('088-receivables-customer-360 — /analytics/customers/:customerId '
+      'gates on any sales or receivables family read', () {
+    List<Override> overrides() => [
+      analyticsRepositoryProvider.overrideWithValue(FakeAnalyticsRepository()),
+      analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+    ];
+
+    User reader(String id, SystemObject object) => User(
+      userId: id,
+      email: '$id@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: const UserSettings(facilityId: 51),
+      privileges: [Privilege(systemObject: object, rawValue: 2)],
+    );
+
+    final readers = {
+      'an administrator': _administratorUser,
+      'a SalesByCustomer (34) reader': reader(
+        'sales-analyst',
+        SystemObject.salesByCustomer,
+      ),
+      'an AccountsReceivable (18) reader': reader(
+        'receivables-analyst',
+        SystemObject.accountsReceivable,
+      ),
+      'a CustomerDebtReport (46) reader': reader(
+        'debt-analyst',
+        SystemObject.customerDebtReport,
+      ),
+    };
+
+    for (final MapEntry(key: who, value: user) in readers.entries) {
+      testWidgets('$who reaches Cliente 360', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          user,
+          customer360Path(9),
+          extraOverrides: overrides(),
+        );
+        // Bounded: the fake's refunds page is shorter than its total, so the
+        // paged table draws placeholder spinners that never settle.
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(handle.router.state.uri.path, '/analytics/customers/9');
+        expect(find.byType(Customer360Screen), findsOneWidget);
+        // The same rule the entry points ask.
+        expect(
+          canOpenCustomer360(
+            AccessControlService(
+              AuthState.authenticated(token: 't', user: user),
+            ),
+          ),
+          isTrue,
+        );
+      });
+    }
+
+    final refused = {
+      'a user with no access': _noAccessUser,
+      'a ReceivedPayments (33) reader, a family that is neither': reader(
+        'payments-analyst',
+        SystemObject.receivedPayments,
+      ),
+      'a cost (37) reader': reader(
+        'cost-reader',
+        SystemObject.grossProfitsByCustomer,
+      ),
+    };
+
+    for (final MapEntry(key: who, value: user) in refused.entries) {
+      testWidgets('$who is redirected home', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          user,
+          customer360Path(9),
+          extraOverrides: overrides(),
+        );
+        expect(handle.router.state.uri.path, '/');
+        expect(
+          canOpenCustomer360(
+            AccessControlService(
+              AuthState.authenticated(token: 't', user: user),
+            ),
+          ),
+          isFalse,
+        );
+      });
+    }
+
+    testWidgets('the query is carried, and the page is pushed: back returns '
+        'to the screen under it', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        _administratorUser,
+        '/analytics',
+        extraOverrides: overrides(),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final router = handle.router;
+
+      router.push(
+        customer360Path(
+          9,
+          query: const ListQuery().withFacet('sucursal', '51'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(Customer360Screen), findsOneWidget);
+      expect(router.state.uri.queryParameters, {'sucursal': '51'});
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Customer360Screen), findsNothing);
+      expect(router.state.uri.path, '/analytics');
+    });
   });
 
   group('083-accounts-receivable — /sales/receivables gates on '

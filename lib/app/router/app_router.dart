@@ -60,6 +60,7 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_su
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
@@ -1103,6 +1104,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             AnalyticsDetailScreen(query: DetailQuery.fromUri(state.uri)),
       ),
+      // 088-receivables-customer-360: Cliente 360, a top-level page pushed
+      // from the receivables list, the account, the customer record, Explorar
+      // and Reportes (research R7). Period and branch live in the query
+      // (`desde`, `hasta`, `sucursal`); an id that doesn't parse shows the
+      // not-found state. Gated by its own `_routeGate` clause.
+      GoRoute(
+        path: '$analyticsCustomersPath/:customerId',
+        builder: (context, state) => Customer360Screen(
+          customerId: int.tryParse(state.pathParameters['customerId'] ?? ''),
+          query: ListQuery.fromUri(state.uri),
+        ),
+      ),
     ],
   );
 });
@@ -1477,6 +1490,19 @@ NavGate? _routeGate(String location) {
   // `/purchases/supplier-payments`, and no earlier clause matches it.
   if (location.startsWith(payablesPath)) {
     return PrivilegeGate(SystemObject.accountsPayable, AccessRight.read);
+  }
+  // 088-receivables-customer-360: Cliente 360 needs any read pair of the
+  // sales or receivables family (research R7), the rule
+  // `canOpenCustomer360` encodes, written as the pairs of those two
+  // families in `kFamilyObjects` so it stays the same rule (a test keeps
+  // them equal). It must precede the `analyticsPath` prefix clause below,
+  // which would otherwise gate it on every tile family.
+  if (location.startsWith('$analyticsCustomersPath/')) {
+    return AnyPrivilegeGate([
+      for (final family in [AnalyticsFamily.sales, AnalyticsFamily.receivables])
+        for (final object in kFamilyObjects[family]!)
+          (object, AccessRight.read),
+    ]);
   }
   // 086-explorar-reportes: any measure family's read right (research R2),
   // the same gate as the menu entries: the tile families plus Commissions 112
