@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
@@ -9,6 +10,7 @@ import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
 
+import '../../../unit/features/accounts/collection_fixtures.dart';
 import '../../../unit/features/accounts/receivables_fixtures.dart';
 import 'receivables_harness.dart';
 
@@ -342,5 +344,46 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('with the collection figures (spec 088)', () {
+    ReceivablesTotalsStrip strip() => ReceivablesTotalsStrip(
+      totals: totals(),
+      collection: CollectionStripData(
+        value: AsyncData(aCollectionPerformance()),
+        periodLabel: 'noviembre de 2026',
+        onRetry: () {},
+      ),
+    );
+
+    testWidgets('DSO and CEI follow Adeudo and Vencido, and Al corriente '
+        'moves into the paged card, first of eight', (tester) async {
+      await harness.pumpChild(tester, strip(), surface: wide);
+
+      final cards = find.descendant(
+        of: key('receivables_totals'),
+        matching: find.byType(KpiTileCard),
+      );
+      expect(cards, findsNWidgets(5));
+      expect(
+        find.descendant(
+          of: key('receivables_totals_buckets'),
+          matching: key('receivables_totals_current'),
+        ),
+        findsOneWidget,
+      );
+      expect(key('receivables_totals_1_30'), findsNothing);
+      expect(key('receivables_kpi_dso'), findsOneWidget);
+      expect(key('receivables_kpi_cei'), findsOneWidget);
+      expect(find.text('1 / 8'), findsOneWidget);
+    });
+
+    testWidgets('a phone keeps its seven facts', (tester) async {
+      await harness.pumpChild(tester, strip(), surface: const Size(360, 800));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FactStripRow), findsOneWidget);
+      expect(key('receivables_totals_current'), findsOneWidget);
+    });
   });
 }

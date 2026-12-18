@@ -17,13 +17,16 @@ import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/collection_performance_provider.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_filter_sheet.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_controller.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/utilization_cell.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -37,6 +40,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 ///
 /// At the Compact tier the table keeps customer, owed, overdue and used
 /// (research R9). The buckets, net and agent are one tap away in the account.
+///
+/// Above the list, the collection figures over the filter's period, branch
+/// and agent (spec 088 US1), for whoever holds Read on 18 or 46. They load on
+/// their own: a failure there leaves the list and its totals working.
 class ReceivablesSummaryScreen extends ConsumerWidget {
   const ReceivablesSummaryScreen({super.key, required this.query});
 
@@ -46,7 +53,8 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    final filter = AccountsFilter.fromQuery(query);
+    final today = ref.watch(analyticsTodayProvider);
+    final filter = AccountsFilter.fromQuery(query, today: today);
     final scope = ref.watch(accountsScopeProvider);
     final clearedPath = receivablesPath;
 
@@ -62,11 +70,18 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       );
     }
 
-    final viewAsync = ref.watch(receivablesSummaryControllerProvider(filter));
+    // The collection period changes the figures, never the list, so the list
+    // is keyed without it and a new period does not reload the page.
+    final listFilter = filter.copyWith(
+      collectionPeriod: const CollectionPeriod.lastMonth(),
+    );
+    final viewAsync = ref.watch(
+      receivablesSummaryControllerProvider(listFilter),
+    );
 
     // A facility the server refused: the page was loaded without it, so say so
     // and drop it from the address to keep the two in step.
-    ref.listen(receivablesSummaryControllerProvider(filter), (_, next) {
+    ref.listen(receivablesSummaryControllerProvider(listFilter), (_, next) {
       if (next.value?.facilityRefused != true) return;
       ScaffoldMessenger.of(
         context,
@@ -84,6 +99,23 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
     final view = viewAsync.value;
     final hasRows = view != null && view.page.items.isNotEmpty;
 
+    // AccountsReceivable (18) or CustomerDebtReport (46) read: the
+    // receivables analytics family the collection query needs.
+    CollectionStripData? collection;
+    if (canSeeCollection(ref.watch(accessControlProvider))) {
+      final key = collectionKeyOf(filter);
+      collection = CollectionStripData(
+        value: ref.watch(collectionPerformanceProvider(key)),
+        periodLabel: collectionPeriodLabel(
+          filter.collectionPeriod,
+          today,
+          ref.watch(formattersProvider),
+          l10n,
+        ),
+        onRetry: () => ref.invalidate(collectionPerformanceProvider(key)),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.fieldGapVertical,
@@ -99,7 +131,11 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
               spacing: spacing.fieldGapVertical,
               children: [
                 _ScopeBanner(scope: view.scope),
-                if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
+                if (hasRows)
+                  ReceivablesTotalsStrip(
+                    totals: view.totals,
+                    collection: collection,
+                  ),
               ],
             ),
           ),
@@ -111,8 +147,9 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
             clearFiltersLabel: l10n.clearFiltersButton,
             onClearFilters: () => context.go(clearedPath),
             retryLabel: l10n.retryButton,
-            onRetry: () =>
-                ref.invalidate(receivablesSummaryControllerProvider(filter)),
+            onRetry: () => ref.invalidate(
+              receivablesSummaryControllerProvider(listFilter),
+            ),
             onData: (page) => _SummaryTable(
               page: page,
               onPageChanged: (pageIndex) => context.go(

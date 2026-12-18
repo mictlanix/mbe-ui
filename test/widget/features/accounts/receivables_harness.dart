@@ -17,10 +17,12 @@ import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
+import 'package:mbe_ui/features/accounts/data/receivables_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_account_screen.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_screen.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
@@ -28,6 +30,7 @@ import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
+import '../../../unit/features/accounts/fake_receivables_analytics_repository.dart';
 import '../../../unit/features/accounts/fake_receivables_repository.dart';
 
 class _FixedAuthNotifier extends AuthNotifier {
@@ -39,9 +42,14 @@ class _FixedAuthNotifier extends AuthNotifier {
 
 /// The spec 083 widget tests' setup: the receivables repository faked, and the
 /// session user configurable (its rights, whether it is an administrator and
-/// its facility).
+/// its facility). The collection figures (spec 088) come from [analytics],
+/// and today is [today].
 class ReceivablesHarness {
   final repository = FakeReceivablesRepository();
+  final analytics = FakeReceivablesAnalyticsRepository();
+
+  /// Today for every pump: a fixed date, so period labels are stable.
+  static final today = DateTime(2026, 12, 18);
 
   /// The last pump's providers.
   late ProviderContainer container;
@@ -99,6 +107,8 @@ class ReceivablesHarness {
           ),
         ),
         receivablesRepositoryProvider.overrideWithValue(repository),
+        receivablesAnalyticsRepositoryProvider.overrideWithValue(analytics),
+        analyticsTodayProvider.overrideWithValue(today),
         inputDebounceProvider.overrideWithValue(
           const Duration(milliseconds: 100),
         ),
@@ -241,6 +251,8 @@ class ReceivablesHarness {
           ),
         ),
         receivablesRepositoryProvider.overrideWithValue(repository),
+        receivablesAnalyticsRepositoryProvider.overrideWithValue(analytics),
+        analyticsTodayProvider.overrideWithValue(today),
         inputDebounceProvider.overrideWithValue(
           const Duration(milliseconds: 100),
         ),
