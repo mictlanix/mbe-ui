@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
@@ -80,6 +81,13 @@ void main() {
         api.DetailKind.stock,
         api.DetailFlag.slow,
       ),
+      api.MeasureKey.receivable: (api.DetailKind.receivables, null),
+      api.MeasureKey.receivableOverdue: (
+        api.DetailKind.receivables,
+        api.DetailFlag.overdue,
+      ),
+      api.MeasureKey.receivableCurrent: (api.DetailKind.receivables, null),
+      api.MeasureKey.openOrders: (api.DetailKind.receivables, null),
     };
     expect(kMeasureDetail.keys.toSet(), expected.keys.toSet());
     for (final e in expected.entries) {
@@ -189,8 +197,179 @@ void main() {
     });
   });
 
+  group('receivables measures (spec 088 research R6)', () {
+    const balances = [
+      api.MeasureKey.receivable,
+      api.MeasureKey.receivableOverdue,
+      api.MeasureKey.receivableCurrent,
+    ];
+
+    ExploreRow agentRow(String value) => ExploreRow(
+      keys: [
+        RowKey(
+          dimension: api.DimensionKey.salesAgent,
+          value: value.isEmpty ? null : value,
+          label: value.isEmpty ? '(none)' : 'Ana',
+        ),
+      ],
+      drill: [
+        api.AnalyticsFilter(
+          (b) => b
+            ..dimension = api.DimensionKey.salesAgent
+            ..values.replace([value]),
+        ),
+      ],
+    );
+
+    ExploreRow rangeRow(String value) => ExploreRow(
+      keys: [
+        RowKey(
+          dimension: api.DimensionKey.agingBucket,
+          value: value,
+          label: value,
+        ),
+      ],
+      drill: [
+        api.AnalyticsFilter(
+          (b) => b
+            ..dimension = api.DimensionKey.agingBucket
+            ..values.replace([value]),
+        ),
+      ],
+    );
+
+    DetailQuery? target(
+      ExploreRow row,
+      api.MeasureKey m, {
+      List<api.DimensionKey> dimensions = const [api.DimensionKey.salesAgent],
+      AccessControlService? access,
+    }) => cellTarget(
+      row,
+      m,
+      _def([m], dimensions: dimensions),
+      access ?? _admin,
+      today: _today,
+    );
+
+    test('the balances reconcile; open orders, a count, does not', () {
+      for (final m in balances) {
+        expect(kMeasureDetail[m]!.reconciles, isTrue, reason: m.name);
+      }
+      expect(kMeasureDetail[api.MeasureKey.openOrders]!.reconciles, isFalse);
+    });
+
+    test('Vencido carries the overdue flag and the row filter', () {
+      final t = target(agentRow('12'), api.MeasureKey.receivableOverdue)!;
+      expect(t.kind, api.DetailKind.receivables);
+      expect(t.flag, api.DetailFlag.overdue);
+      expect(t.filters, [
+        (dimension: api.DimensionKey.salesAgent, value: '12'),
+      ]);
+    });
+
+    test('Al corriente adds aging_bucket=current to the row filter', () {
+      final t = target(agentRow('12'), api.MeasureKey.receivableCurrent)!;
+      expect(t.flag, isNull);
+      expect(t.filters, [
+        (dimension: api.DimensionKey.salesAgent, value: '12'),
+        (dimension: api.DimensionKey.agingBucket, value: 'current'),
+      ]);
+      final whole = target(agentRow('12'), api.MeasureKey.receivable)!;
+      expect(whole.filters, [
+        (dimension: api.DimensionKey.salesAgent, value: '12'),
+      ]);
+    });
+
+    test('in a range row, Al corriente opens only the current row, once', () {
+      const ranges = [api.DimensionKey.agingBucket];
+      final current = target(
+        rangeRow('current'),
+        api.MeasureKey.receivableCurrent,
+        dimensions: ranges,
+      )!;
+      expect(current.filters, [
+        (dimension: api.DimensionKey.agingBucket, value: 'current'),
+      ]);
+      expect(
+        target(
+          rangeRow('31-60'),
+          api.MeasureKey.receivableCurrent,
+          dimensions: ranges,
+        ),
+        isNull,
+      );
+      expect(
+        target(
+          rangeRow('31-60'),
+          api.MeasureKey.receivable,
+          dimensions: ranges,
+        )?.filters,
+        [(dimension: api.DimensionKey.agingBucket, value: '31-60')],
+      );
+    });
+
+    test('the "(none)" agent row (drill [""]) never opens', () {
+      for (final m in [...balances, api.MeasureKey.openOrders]) {
+        expect(target(agentRow(''), m), isNull, reason: m.name);
+      }
+      expect(
+        rowTarget(
+          agentRow(''),
+          _def(
+            [api.MeasureKey.receivable],
+            dimensions: const [api.DimensionKey.salesAgent],
+          ),
+          _admin,
+          today: _today,
+        ),
+        isNull,
+      );
+    });
+
+    test('the flow measures stay unmapped', () {
+      for (final m in [
+        api.MeasureKey.creditSales,
+        api.MeasureKey.collectedOnCredit,
+        api.MeasureKey.dueInPeriod,
+        api.MeasureKey.dueCollected,
+        api.MeasureKey.dso,
+        api.MeasureKey.cei,
+        api.MeasureKey.creditLimit,
+        api.MeasureKey.creditUtilization,
+      ]) {
+        expect(kMeasureDetail.containsKey(m), isFalse, reason: m.name);
+        expect(target(agentRow('12'), m), isNull, reason: m.name);
+      }
+    });
+
+    test('a cell needs SalesOrders (7) and Accounts receivable (18) or '
+        'Customer debt report (46) read', () {
+      DetailQuery? withGrants(Map<SystemObject, int> grants) => target(
+        agentRow('12'),
+        api.MeasureKey.receivable,
+        access: accessFor(grants),
+      );
+      expect(withGrants({SystemObject.accountsReceivable: read}), isNull);
+      expect(withGrants({SystemObject.salesOrders: read}), isNull);
+      expect(
+        withGrants({
+          SystemObject.salesOrders: read,
+          SystemObject.accountsReceivable: read,
+        }),
+        isNotNull,
+      );
+      expect(
+        withGrants({
+          SystemObject.salesOrders: read,
+          SystemObject.customerDebtReport: read,
+        }),
+        isNotNull,
+      );
+    });
+  });
+
   test('an unmapped measure has no target', () {
-    for (final m in [api.MeasureKey.collected, api.MeasureKey.receivable]) {
+    for (final m in [api.MeasureKey.collected, api.MeasureKey.payable]) {
       expect(cellTarget(_row(), m, _def([m]), _admin, today: _today), isNull);
     }
   });

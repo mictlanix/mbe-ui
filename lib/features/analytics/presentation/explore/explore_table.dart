@@ -15,6 +15,8 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
@@ -142,6 +144,7 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     final today = ref.watch(analyticsTodayProvider);
     void open(DetailQuery q) =>
         context.push(q.toUri(analyticsDetailPath).toString());
+    final customerLinks = canOpenCustomer360(access);
     DetailQuery? cellQuery(ExploreTableRow r, api.MeasureKey m) => r.isSummary
         ? null
         : cellTarget(r.row, m, definition, access, today: today);
@@ -221,7 +224,15 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
 
     final columns = <DataTableColumn<ExploreTableRow>>[
       for (final (i, d) in definition.dimensions.indexed)
-        _dimensionColumn(context, l10n, d, i, shown, bold),
+        _dimensionColumn(
+          context,
+          l10n,
+          d,
+          i,
+          shown,
+          bold,
+          customerLinks: customerLinks,
+        ),
       // With no dimension, a column still names the Otros and Total rows.
       if (definition.dimensions.isEmpty)
         _dimensionColumn(context, l10n, null, 0, shown, bold),
@@ -284,8 +295,9 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     api.DimensionKey? dimension,
     int position,
     List<ExploreTableRow> shown,
-    Widget Function(ExploreTableRow r, Widget child) bold,
-  ) {
+    Widget Function(ExploreTableRow r, Widget child) bold, {
+    bool customerLinks = false,
+  }) {
     final theme = Theme.of(context);
     String text(ExploreTableRow r) {
       if (r.isSummary) {
@@ -339,21 +351,42 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           : compactWidth(),
       cellBuilder: (context, r) {
         final value = text(r);
+        final customerId = customerLinks && !r.isSummary
+            ? _customerId(r.row, dimension)
+            : null;
         return bold(
           r,
           Tooltip(
             message: value,
-            child: Text(
-              value,
-              style: date ? mono : null,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
+            child: customerId == null
+                ? Text(
+                    value,
+                    style: date ? mono : null,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  )
+                // simplified: Cliente 360 opens at its own default period
+                // with today's balance, not Explorar's period, because the
+                // customer route has no past-date balance; when mbe-api#388
+                // adds it, pass Explorar's period along.
+                : RecordLink(
+                    key: Key('explore_customer_360_$customerId'),
+                    label: value,
+                    onPressed: () => context.push(customer360Path(customerId)),
+                  ),
           ),
         );
       },
     );
   }
+}
+
+/// The customer id of [row]'s `customer` key when [dimension] is that key,
+/// else null.
+int? _customerId(ExploreRow row, api.DimensionKey? dimension) {
+  if (dimension != api.DimensionKey.customer) return null;
+  final key = row.keys.where((k) => k.dimension == dimension).firstOrNull;
+  return int.tryParse(key?.value ?? '');
 }
 
 /// A cell's text: a null figure is an empty cell, never zero (FR-014).

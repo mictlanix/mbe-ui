@@ -562,7 +562,11 @@ void main() {
           .widgetList<Card>(find.byType(Card))
           .map((c) => (c.key! as ValueKey<String>).value)
           .toList();
-      expect(cards.last, 'reports_group_inventario');
+      // Clientes y cobranza follows it.
+      expect(cards.sublist(cards.length - 2), [
+        'reports_group_inventario',
+        'reports_group_cobranza',
+      ]);
     });
 
     testWidgets('Warehouse stock report (67) alone lists the four views', (

@@ -13,22 +13,37 @@ import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart'
 import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
-/// What the user picked in the choice dialog: at least one is set.
-typedef ReportChoice = ({int? customerId, int? salespersonId});
-
-/// The choice dialog of "Pedidos de un cliente o vendedor" (spec 086
-/// research R9, contracts/ui-contract.md "Choice dialog"): a customer and a
-/// salesperson picker, each shown only when [canPickNeed] passes for it.
-/// "Ver pedidos" is enabled once one is set. Answers `null` when the user
-/// backs out.
-Future<ReportChoice?> showReportChoiceDialog(BuildContext context) =>
-    showResponsiveDialog<ReportChoice>(
-      context,
-      builder: (_) => const _ReportChoiceDialog(),
-    );
+/// The choice dialog of a report with [needs] (spec 086 research R9,
+/// contracts/ui-contract.md "Choice dialog"): a picker per need, each shown
+/// only when [canPickNeed] passes for it. By default it is "Pedidos de un
+/// cliente o vendedor"'s, with both pickers; Cliente 360 asks for the
+/// customer only, under its own [title] and [confirmLabel] (spec 088
+/// research R9). The confirm button is enabled once one is set. Answers
+/// `null` when the user backs out.
+Future<ReportChoice?> showReportChoiceDialog(
+  BuildContext context, {
+  Set<NeedChoice> needs = const {NeedChoice.customer, NeedChoice.salesperson},
+  String? title,
+  String? confirmLabel,
+}) => showResponsiveDialog<ReportChoice>(
+  context,
+  builder: (_) => _ReportChoiceDialog(
+    needs: needs,
+    title: title,
+    confirmLabel: confirmLabel,
+  ),
+);
 
 class _ReportChoiceDialog extends ConsumerStatefulWidget {
-  const _ReportChoiceDialog();
+  const _ReportChoiceDialog({
+    required this.needs,
+    required this.title,
+    required this.confirmLabel,
+  });
+
+  final Set<NeedChoice> needs;
+  final String? title;
+  final String? confirmLabel;
 
   @override
   ConsumerState<_ReportChoiceDialog> createState() =>
@@ -48,12 +63,13 @@ class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
 
     return ResponsiveDialog(
       key: const Key('reports_choice_dialog'),
-      title: l10n.analyticsReportsChoiceTitle,
+      title: widget.title ?? l10n.analyticsReportsChoiceTitle,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
         children: [
-          if (canPickNeed(access, NeedChoice.customer))
+          if (widget.needs.contains(NeedChoice.customer) &&
+              canPickNeed(access, NeedChoice.customer))
             CatalogEntityPicker<CustomerListItem>(
               key: const Key('reports_choice_customer'),
               label: l10n.analyticsReportsChoiceCustomer,
@@ -66,7 +82,8 @@ class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
               },
               onSelected: (c) => setState(() => _customerId = c.customerId),
             ),
-          if (canPickNeed(access, NeedChoice.salesperson))
+          if (widget.needs.contains(NeedChoice.salesperson) &&
+              canPickNeed(access, NeedChoice.salesperson))
             CatalogEntityPicker<EmployeeListItem>(
               key: const Key('reports_choice_salesperson'),
               label: l10n.analyticsReportsChoiceSalesperson,
@@ -91,7 +108,7 @@ class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
       ),
       primaryAction: ResponsiveDialogAction(
         key: const Key('reports_choice_confirm'),
-        label: l10n.analyticsReportsChoiceConfirm,
+        label: widget.confirmLabel ?? l10n.analyticsReportsChoiceConfirm,
         onPressed: chosen
             ? () => Navigator.of(context).pop<ReportChoice>((
                 customerId: _customerId,

@@ -1,6 +1,8 @@
 import 'package:built_value/built_value.dart' show EnumClass;
+import 'package:built_value/serializer.dart' show FullType;
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
@@ -689,6 +691,8 @@ ExploreResult exploreResultFixture({
   return ExploreResult(
     asOf: DateTime.utc(2026, 12, 16, 10).toLocal(),
     effectiveGrain: grain,
+    start: DateTime(2026, 12, 1),
+    end: DateTime(2026, 12, 16),
     rows: [
       ExploreRow(
         keys: const [
@@ -746,5 +750,87 @@ ExploreResult exploreResultFixture({
       changePct: c(const {'net_sales': '0.2000'}),
     ),
     overlapping: overlapping,
+  );
+}
+
+// ---- spec 088: receivables ----
+
+/// A receivables page as the server sends it (verified 2026-12-18): an
+/// overdue order past its due date, a current one, and one without figures.
+Map<String, Object?> receivablesDetailResponseJson() => {
+  'as_of': '2026-12-18T11:40:20Z',
+  'items': [
+    {
+      'kind': 'receivables',
+      'id': 344062,
+      'document_id': 344062,
+      'folio': '20489',
+      'date': '2026-10-25T14:08:29',
+      'facility': 51,
+      'customer': 4,
+      'customer_name': 'Constructora Rivera',
+      'salesperson': 1,
+      'amount': '3199.00',
+      'figures': {
+        'values': {
+          'balance': '3199.00',
+          'exchange_rate': '1.0000',
+          'due_date': '2026-11-09T14:08:29',
+          'days_past_due': '39',
+          'bucket': '31-60',
+          'due_bucket': 'overdue',
+        },
+      },
+    },
+    {
+      'kind': 'receivables',
+      'id': 344100,
+      'document_id': 344100,
+      'folio': '20530',
+      'date': '2026-12-10T09:00:00',
+      'facility': 51,
+      'customer': 4,
+      'customer_name': 'Constructora Rivera',
+      'salesperson': 1,
+      'amount': '1500.50',
+      'figures': {
+        'values': {
+          'balance': '1500.50',
+          'exchange_rate': '1.0000',
+          'due_date': '2026-12-25T09:00:00',
+          'days_past_due': '-7',
+          'bucket': 'current',
+          'due_bucket': '1-7',
+        },
+      },
+    },
+    {'kind': 'receivables', 'id': 344101, 'amount': '10.00'},
+  ],
+  'total': 3,
+  'sums': {'amount': '4709.50'},
+};
+
+/// The same page as a domain value, for tests that don't go through the
+/// wire.
+DetailPage receivablesDetailPageFixture() {
+  api.AnalyticsDetailItem item(Map<String, Object?> json) =>
+      appSerializers.deserialize(
+            json,
+            specifiedType: const FullType(api.AnalyticsDetailItem),
+          )
+          as api.AnalyticsDetailItem;
+  final json = receivablesDetailResponseJson();
+  return DetailPage(
+    asOf: DateTime.utc(2026, 12, 18, 11, 40, 20),
+    page: CatalogPage(
+      items: [
+        for (final i in json['items']! as List<Object?>)
+          item(i! as Map<String, Object?>),
+      ],
+      total: 3,
+      pageIndex: 0,
+      pageSize: kDetailPageSize,
+    ),
+    sums: const {'amount': '4709.50'},
   );
 }

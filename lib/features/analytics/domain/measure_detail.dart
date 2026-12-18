@@ -11,12 +11,18 @@ class MeasureDetail {
   const MeasureDetail(
     this.kind, {
     this.flag,
+    this.filter,
     this.lineLevelKind,
     this.reconciles = false,
   });
 
   final api.DetailKind kind;
   final api.DetailFlag? flag;
+
+  /// A filter the measure always adds to the row's own (spec 088
+  /// data-model "MeasureDetail"): `receivable_current` is the
+  /// `aging_bucket=current` part of the balance.
+  final ({api.DimensionKey dimension, String value})? filter;
 
   /// The kind used instead of [kind] when a dimension is line-level.
   final api.DetailKind? lineLevelKind;
@@ -31,9 +37,10 @@ const _orderOrLines = MeasureDetail(
 );
 
 /// The measure to documents map (research R8; spec 087 research R7 adds
-/// movements, dead and slow stock). Every measure not listed (payments,
-/// receivables, payables, commissions, fiscal, purchases) has no list, so its
-/// cell is not tappable.
+/// movements, dead and slow stock; spec 088 research R6 adds the receivables
+/// balances). Every measure not listed (payments, the receivables flows,
+/// payables, commissions, fiscal, purchases) has no list, so its cell is not
+/// tappable.
 // simplified: a client-side map limited to the kinds spec 085 builds, because
 // the server has no measure-to-detail map; when the server publishes one,
 // read it from the catalog instead.
@@ -116,6 +123,24 @@ const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
     flag: api.DetailFlag.slow,
     reconciles: true,
   ),
+  // The open credit orders at the period's end; `sums.amount` is the
+  // balance (spec 088 research R1, R6).
+  api.MeasureKey.receivable: MeasureDetail(
+    api.DetailKind.receivables,
+    reconciles: true,
+  ),
+  api.MeasureKey.receivableOverdue: MeasureDetail(
+    api.DetailKind.receivables,
+    flag: api.DetailFlag.overdue,
+    reconciles: true,
+  ),
+  api.MeasureKey.receivableCurrent: MeasureDetail(
+    api.DetailKind.receivables,
+    filter: (dimension: api.DimensionKey.agingBucket, value: 'current'),
+    reconciles: true,
+  ),
+  // A count of orders: the detail's sums are amounts, not the count.
+  api.MeasureKey.openOrders: MeasureDetail(api.DetailKind.receivables),
 };
 
 /// The dimensions that group at line level, which switch orders to lines.
@@ -129,6 +154,11 @@ const _lineLevel = {
 /// The drill-down a tap on [measure] in [row] opens, or null when the
 /// measure is unmapped, the row is Otros or Total (no keys), or the user may
 /// not open that kind (FR-015, FR-016). [today] resolves a preset period.
+///
+/// The measure's fixed filter joins the row's drill. Also null when the
+/// drill holds an empty value (the "(none)" agent row, drill `[""]`, spec
+/// 088 research R6) or names the fixed filter's dimension with another value
+/// (a 31-60 row's Al corriente: nothing to list).
 DetailQuery? cellTarget(
   ExploreRow row,
   api.MeasureKey measure,
@@ -138,6 +168,12 @@ DetailQuery? cellTarget(
 }) {
   final detail = kMeasureDetail[measure];
   if (detail == null || row.keys.isEmpty) return null;
+  if (row.drill.any((f) => f.values.contains(''))) return null;
+  final fixed = detail.filter;
+  final drilled = fixed == null
+      ? null
+      : row.drill.where((f) => f.dimension == fixed.dimension).firstOrNull;
+  if (drilled != null && !drilled.values.contains(fixed!.value)) return null;
   final lineLevel = definition.dimensions.any(_lineLevel.contains);
   final kind = lineLevel ? detail.lineLevelKind ?? detail.kind : detail.kind;
   if (!canOpenDetail(access, kind)) return null;
@@ -156,6 +192,7 @@ DetailQuery? cellTarget(
     filters: [
       for (final f in row.drill)
         for (final v in f.values) (dimension: f.dimension, value: v),
+      if (fixed != null && drilled == null) fixed,
     ],
   );
 }

@@ -10,6 +10,9 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart'
+    show receivablesPath;
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart'
     show kardexPath;
@@ -60,9 +63,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 29 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(29));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(29));
+    test('has 34 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(34));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(34));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -84,16 +87,18 @@ void main() {
       }
     });
 
-    test('only the monthly sales and the movements summary set a period', () {
+    test('only the monthly sales, the movements summary and the month-end '
+        'receivables set a period', () {
       for (final r in kReadyReports) {
         final target = r.target;
         if (target is! ExploreTarget) continue;
         expect(target.template.period, switch (r.id) {
           'sales_by_month' => const PresetPeriod(PeriodPreset.thisYear),
-          'movements_summary' => const PresetPeriod(PeriodPreset.lastMonth),
+          'movements_summary' ||
+          'receivables_month_end' => const PresetPeriod(PeriodPreset.lastMonth),
           _ => const PresetPeriod(PeriodPreset.thisMonth),
         }, reason: r.id);
-        if (r.id != 'stock_turnover') {
+        if (target.lastMonths == null) {
           expect(target.definition(DateTime(2026, 12, 17)), target.template);
         }
       }
@@ -108,7 +113,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(29));
+      expect(_listedIds(_catalog(), _admin), hasLength(34));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -185,12 +190,13 @@ void main() {
       final grouped = groupReports(
         kReadyReports.where((r) => r.listed(catalog, access)),
       );
-      // Inventario keeps its Explorar reports: the movement and turnover
-      // measures are in this catalog.
+      // Inventario and Clientes y cobranza keep their Explorar reports: the
+      // movement, turnover and receivables measures are in this catalog.
       expect(grouped.keys, [
         ReportGroup.ventas,
         ReportGroup.productos,
         ReportGroup.inventario,
+        ReportGroup.cobranza,
       ]);
     });
 
@@ -240,7 +246,10 @@ void main() {
         _listedIds(catalog ?? _catalog(), access).intersection({...inventory});
 
     test('eight reports after Utilidad, in order', () {
-      expect(ReportGroup.values.last, ReportGroup.inventario);
+      expect(
+        ReportGroup.values.indexOf(ReportGroup.inventario),
+        ReportGroup.values.indexOf(ReportGroup.utilidad) + 1,
+      );
       expect(reportGroupTitle(ReportGroup.inventario, _es), 'Inventario');
       expect(
         groupReports(kReadyReports)[ReportGroup.inventario]!.map((r) {
@@ -365,5 +374,175 @@ void main() {
       expect(_byId('kardex').matches('kardex', _es), isTrue);
       expect(_byId('stock_reorder').matches('REABASTECER', _es), isTrue);
     });
+  });
+
+  group('Clientes y cobranza (spec 088 research R9)', () {
+    const cobranza = [
+      'receivables_aging',
+      'collection_performance',
+      'receivables_month_end',
+      'credit_collection_by_month',
+      'customer_360',
+    ];
+    const balances = {
+      api.MeasureKey.receivable,
+      api.MeasureKey.receivableCurrent,
+      api.MeasureKey.receivableOverdue,
+    };
+    const collection = {
+      api.MeasureKey.creditSales,
+      api.MeasureKey.collectedOnCredit,
+      api.MeasureKey.dso,
+      api.MeasureKey.cei,
+    };
+
+    Set<String> cobranzaListed(
+      AccessControlService access, {
+      ExploreCatalog? catalog,
+    }) => _listedIds(catalog ?? _catalog(), access).intersection({...cobranza});
+
+    test('five reports after Inventario, in order', () {
+      expect(ReportGroup.values.last, ReportGroup.cobranza);
+      expect(
+        reportGroupTitle(ReportGroup.cobranza, _es),
+        'Clientes y cobranza',
+      );
+      expect(
+        groupReports(kReadyReports)[ReportGroup.cobranza]!.map((r) => r.id),
+        cobranza,
+      );
+      expect(_byId('customer_360').title(_es), 'Cliente 360');
+      expect(_byId('receivables_aging').matches('antiguedad', _es), isTrue);
+    });
+
+    test('the two Cuentas por cobrar reports go to its list, no choice', () {
+      for (final id in ['receivables_aging', 'collection_performance']) {
+        final t = _byId(id).target as ScreenTarget;
+        expect(t.location, receivablesPath, reason: id);
+        expect(t.locationFor(null), receivablesPath, reason: id);
+        expect(t.needs, isEmpty, reason: id);
+      }
+    });
+
+    test('Cliente 360 asks for the customer and opens its screen', () {
+      final t = _byId('customer_360').target as ScreenTarget;
+      expect(t.needs, {NeedChoice.customer});
+      expect(t.location, analyticsCustomersPath);
+      expect(
+        t.locationFor((customerId: 10135, salespersonId: null)),
+        customer360Path(10135),
+      );
+    });
+
+    test('an 087 screen target ignores a choice', () {
+      final t = _byId('kardex').target as ScreenTarget;
+      expect(t.locationFor((customerId: 1, salespersonId: null)), kardexPath);
+    });
+
+    test('Cartera al cierre de mes: the balances by customer and range at '
+        'the last month-end, top 100 with Otros', () {
+      final t = _byId('receivables_month_end').target as ExploreTarget;
+      expect(t.template.measures, balances.toList());
+      expect(t.template.dimensions, [
+        api.DimensionKey.customer,
+        api.DimensionKey.agingBucket,
+      ]);
+      expect(t.template.period, const PresetPeriod(PeriodPreset.lastMonth));
+      expect(t.template.top, 100);
+      expect(t.template.showOthers, isTrue);
+    });
+
+    test('Ventas a crédito y cobranza: the last 12 complete months, as '
+        'totals while mbe-api#386 is open', () {
+      final t = _byId('credit_collection_by_month').target as ExploreTarget;
+      expect(t.template.measures, collection.toList());
+      expect(t.template.dimensions, isEmpty);
+      // The previous 12 months would fall before the receivables history.
+      expect(t.template.comparison, ExploreComparison.none);
+      final d = t.definition(DateTime(2026, 12, 18, 15));
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2025, 12, 1), DateTime(2026, 11, 30)),
+      );
+      // January: the year before.
+      expect(
+        t.definition(DateTime(2027, 1, 5)).period,
+        CustomPeriod(DateTime(2026, 1, 1), DateTime(2026, 12, 31)),
+      );
+      expect(
+        const DashboardChoice().copyWith(period: d.period).validate(),
+        isNull,
+      );
+    });
+
+    test('an administrator sees all five', () {
+      expect(cobranzaListed(_admin), cobranza.toSet());
+    });
+
+    test('Accounts receivable (18) only: the screen and Explorar reports, '
+        'Cliente 360 only with Customers (2) as well', () {
+      final receivables = {SystemObject.accountsReceivable: _read};
+      expect(cobranzaListed(accessFor(receivables)), {
+        'receivables_aging',
+        'collection_performance',
+        'receivables_month_end',
+        'credit_collection_by_month',
+      });
+      expect(
+        cobranzaListed(
+          accessFor({...receivables, SystemObject.customers: _read}),
+        ),
+        contains('customer_360'),
+      );
+    });
+
+    test(
+      'Customer debt report (46) alone does not open Cuentas por cobrar',
+      () {
+        expect(
+          cobranzaListed(
+            accessFor({SystemObject.customerDebtReport: _read}),
+            catalog: _catalog(without: {...balances, ...collection}),
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test('sales only: Cliente 360, when the user can pick a customer', () {
+      // The server's catalog has no receivables measures for this user.
+      final catalog = _catalog(without: {...balances, ...collection});
+      final sales = {SystemObject.salesByCustomer: _read};
+      expect(cobranzaListed(accessFor(sales), catalog: catalog), isEmpty);
+      expect(
+        cobranzaListed(
+          accessFor({...sales, SystemObject.customers: _read}),
+          catalog: catalog,
+        ),
+        {'customer_360'},
+      );
+    });
+
+    test('Customers (2) alone: no Cliente 360', () {
+      expect(
+        cobranzaListed(
+          accessFor({SystemObject.customers: _read}),
+          catalog: _catalog(without: {...balances, ...collection}),
+        ),
+        isEmpty,
+      );
+    });
+
+    test(
+      'an Explorar preset is hidden when a measure is not in the catalog',
+      () {
+        final ids = cobranzaListed(
+          _admin,
+          catalog: _catalog(without: {api.MeasureKey.cei}),
+        );
+        expect(ids, contains('receivables_month_end'));
+        expect(ids, isNot(contains('credit_collection_by_month')));
+      },
+    );
   });
 }

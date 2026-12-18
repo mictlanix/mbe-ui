@@ -27,6 +27,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// Explorar's scope line (FR-012): the period, the comparison period,
 /// [branch], the VAT treatment and [asOf], the time the server computed the
 /// answer. The result view shows it and the export dialog repeats it.
+///
+/// The period is the server's [served] dates when the answer carries them
+/// (a balance at 2026-11-15 reads 2026-10-31, spec 088 research R5),
+/// otherwise [definition]'s against [today].
 String exploreScopeText({
   required AppLocalizations l10n,
   required AppFormatters fmt,
@@ -34,6 +38,7 @@ String exploreScopeText({
   required DateTime today,
   required String branch,
   required DateTime asOf,
+  ({DateTime start, DateTime end})? served,
 }) {
   String range(DateTime start, DateTime end) => start == end
       ? fmt.display.date(start)
@@ -41,9 +46,9 @@ String exploreScopeText({
           fmt.display.date(start),
           fmt.display.date(end),
         );
-  final (start, end) = DashboardChoice(
-    period: definition.period,
-  ).resolve(today);
+  final (start, end) = served != null
+      ? (served.start, served.end)
+      : DashboardChoice(period: definition.period).resolve(today);
   final (cmpStart, cmpEnd) = exploreComparisonPeriod(
     start,
     end,

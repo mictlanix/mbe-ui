@@ -71,6 +71,8 @@ class ExploreResult {
   const ExploreResult({
     required this.asOf,
     this.effectiveGrain,
+    this.start,
+    this.end,
     this.rows = const [],
     this.others,
     required this.totals,
@@ -83,7 +85,19 @@ class ExploreResult {
   /// commissions (R13).
   final api.Grain? effectiveGrain;
 
-  /// Server order.
+  /// The dates the server used (`definition.start`/`end`); a balance at a
+  /// date that is not a month-end reads at the previous month-end (spec 088
+  /// research R5). Null when not known.
+  final DateTime? start;
+  final DateTime? end;
+
+  /// [start] and [end] together, or null when either is unknown.
+  ({DateTime start, DateTime end})? get served => switch ((start, end)) {
+    (final DateTime s, final DateTime e) => (start: s, end: e),
+    _ => null,
+  };
+
+  /// Server order, except aging and due ranges, which come in their order.
   final List<ExploreRow> rows;
   final ExploreRow? others;
 
@@ -102,6 +116,8 @@ class ExploreResult {
       other is ExploreResult &&
       other.asOf == asOf &&
       other.effectiveGrain == effectiveGrain &&
+      other.start == start &&
+      other.end == end &&
       listEquals(other.rows, rows) &&
       other.others == others &&
       other.totals == totals &&

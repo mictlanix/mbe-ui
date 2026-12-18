@@ -247,7 +247,8 @@ class _AnalyticsExportDialogState extends ConsumerState<AnalyticsExportDialog> {
             widget.scope,
           ),
           QueryExportSource() ||
-          KardexExportSource() => l10n.analyticsExportQuerySummary(
+          KardexExportSource() ||
+          CustomerExportSource() => l10n.analyticsExportQuerySummary(
             d.count(widget.total),
             widget.scope,
           ),

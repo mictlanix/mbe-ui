@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/config/formatting_settings.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/catalog/data/address_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/contact_repository_impl.dart';
@@ -110,6 +112,20 @@ const _readOnlyUser = User(
   privileges: [Privilege(systemObject: SystemObject.customers, rawValue: 2)],
 );
 
+/// Customers (2) read and AccountsReceivable (18) read: the receivables
+/// analytics family, so Cliente 360 opens.
+const _analyticsReader = User(
+  userId: 'analyst',
+  email: 'analyst@example.com',
+  administrator: false,
+  status: EntityStatus.active,
+  sessionVersion: 1,
+  privileges: [
+    Privilege(systemObject: SystemObject.customers, rawValue: 2),
+    Privilege(systemObject: SystemObject.accountsReceivable, rawValue: 2),
+  ],
+);
+
 const _fullAccessUser = User(
   userId: 'editor',
   email: 'editor@example.com',
@@ -188,6 +204,9 @@ void main() {
     // The deployment's POS default customer; by default an id no fixture
     // uses, so the walk-in rule (FR-021) applies only where a test asks.
     int walkInCustomerId = 999,
+    // Hosts the form in a router with a Cliente 360 stand-in, for a test
+    // that follows a push.
+    bool routed = false,
   }) async {
     if (customerId != null) {
       when(
@@ -225,16 +244,43 @@ void main() {
             ),
           ),
         ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: CustomerForm(
-              customerId: customerId,
-              forceReadOnly: forceReadOnly,
-            ),
-          ),
-        ),
+        child: routed
+            ? MaterialApp.router(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: GoRouter(
+                  routes: [
+                    GoRoute(
+                      path: '/',
+                      builder: (_, _) => Scaffold(
+                        body: CustomerForm(
+                          customerId: customerId,
+                          forceReadOnly: forceReadOnly,
+                        ),
+                      ),
+                    ),
+                    GoRoute(
+                      path: '$analyticsCustomersPath/:id',
+                      builder: (_, s) => Scaffold(
+                        body: Text(
+                          '360 ${s.pathParameters['id']}',
+                          key: const Key('customer360_stand_in'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: CustomerForm(
+                    customerId: customerId,
+                    forceReadOnly: forceReadOnly,
+                  ),
+                ),
+              ),
       ),
     );
     await tester.pumpAndSettle();
@@ -782,5 +828,45 @@ void main() {
       find.byKey(const Key('customer_generic_taxpayer_note')),
       findsOneWidget,
     );
+  });
+
+  // Spec 088 US3: Cliente 360 from the customer record.
+  group('Ver análisis', () {
+    testWidgets('an existing customer, for a user who can open Cliente 360, '
+        'offers it in the body and it opens the customer\'s 360', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        signedInAs: _analyticsReader,
+        customerId: 1,
+        forceReadOnly: true,
+        routed: true,
+      );
+
+      expect(find.byKey(const Key('customer_view_analytics')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('customer_view_analytics')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('customer360_stand_in')), findsOneWidget);
+      expect(find.text('360 1'), findsOneWidget);
+    });
+
+    testWidgets('absent without the sales or receivables family', (
+      tester,
+    ) async {
+      await pumpScreen(tester, signedInAs: _fullAccessUser, customerId: 1);
+
+      expect(find.byKey(const Key('name_field')), findsOneWidget);
+      expect(find.byKey(const Key('customer_view_analytics')), findsNothing);
+    });
+
+    testWidgets('absent on a new customer', (tester) async {
+      await pumpScreen(tester, signedInAs: _analyticsReader);
+
+      expect(find.byKey(const Key('name_field')), findsOneWidget);
+      expect(find.byKey(const Key('customer_view_analytics')), findsNothing);
+    });
   });
 }

@@ -149,5 +149,48 @@ void main() {
         'Matriz',
       );
     });
+
+    test('aging ranges are named in Spanish, never the server label '
+        '(spec 088 research R6)', () {
+      String aging(String v) =>
+          rowKeyLabel(es, k(api.DimensionKey.agingBucket, v, v));
+      expect(aging('current'), 'Al corriente');
+      expect(aging('1-30'), '1–30 días');
+      expect(aging('31-60'), '31–60 días');
+      expect(aging('61-90'), '61–90 días');
+      expect(aging('90+'), 'Más de 90 días');
+    });
+
+    test('due ranges are named in Spanish', () {
+      String due(String v) =>
+          rowKeyLabel(es, k(api.DimensionKey.dueBucket, v, v));
+      expect(due('overdue'), 'Vencido');
+      expect(due('1-7'), 'Vence en 1–7 días');
+      expect(due('8-30'), 'Vence en 8–30 días');
+      expect(due('31-60'), 'Vence en 31–60 días');
+      expect(due('60+'), 'Vence en más de 60 días');
+    });
+
+    test('an unknown range keeps the server label', () {
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.agingBucket, '120+', '120+')),
+        '120+',
+      );
+    });
+
+    test('an empty agent or salesperson is Sin agente (spec 088 R6)', () {
+      for (final d in [
+        api.DimensionKey.salesAgent,
+        api.DimensionKey.salesperson,
+      ]) {
+        expect(rowKeyLabel(es, k(d, null, '(none)')), 'Sin agente');
+        expect(rowKeyLabel(es, k(d, '', '(none)')), 'Sin agente');
+        expect(rowKeyLabel(es, k(d, '12', 'Ana López')), 'Ana López');
+      }
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.customer, null, '(none)')),
+        es.analyticsExploreNoValue,
+      );
+    });
   });
 }

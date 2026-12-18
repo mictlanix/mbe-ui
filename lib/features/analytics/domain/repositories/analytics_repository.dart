@@ -8,6 +8,7 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 /// Analytics reads and exports (spec 085 contracts/repository.md). Every
@@ -31,6 +32,11 @@ abstract class AnalyticsRepository {
   Future<ExploreResult> query(api.AnalyticsQueryRequest request);
 
   Future<DetailPage> detail(DetailQuery query);
+
+  /// Cliente 360 (spec 088): `GET /analytics/customers/{id}`. An unknown
+  /// customer is `resource.not_found`; the sections the user may not see
+  /// come back null.
+  Future<Customer360> customer(Customer360Query query);
 
   /// Starts an export of [source]. The job's title is a stand-in (a
   /// drill-down's alert key or kind, or `explorar`); the caller may replace

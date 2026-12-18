@@ -24050,6 +24050,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Movements'**
   String get analyticsDetailKindMovements;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Collection period'**
+  String get receivablesCollectionPeriod;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Last month ({mes})'**
+  String receivablesCollectionLastMonth(String mes);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'This month (to {fecha})'**
+  String receivablesCollectionThisMonth(String fecha);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Last {n} months'**
+  String receivablesCollectionLastN(int n);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'DSO · {periodo}'**
+  String receivablesKpiDso(String periodo);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'CEI · {periodo}'**
+  String receivablesKpiCei(String periodo);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due in the period'**
+  String get receivablesKpiDue;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Collected of what was due'**
+  String get receivablesKpiDueCollected;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sales'**
+  String get receivablesKpiCreditSales;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String receivablesKpiDays(int n);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days vs previous period'**
+  String receivablesKpiDaysChange(String n);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pts vs previous period'**
+  String receivablesKpiPointsChange(String n);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'No credit sales in the period'**
+  String get receivablesKpiDsoNull;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load. Tap to retry.'**
+  String get receivablesKpiRetry;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{desde} – {hasta}. Average days a credit sale takes to be collected.'**
+  String receivablesKpiDsoTooltip(String desde, String hasta);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{desde} – {hasta}. Share of what fell due in the period that was collected.'**
+  String receivablesKpiCeiTooltip(String desde, String hasta);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'360'**
+  String get receivablesCol360;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get receivablesBalance;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'1–30 days'**
+  String get receivablesRange30;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'31–60 days'**
+  String get receivablesRange60;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'61–90 days'**
+  String get receivablesRange90;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Over 90 days'**
+  String get receivablesRangeOver90;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due in 1–7 days'**
+  String get receivablesDue7;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due in 8–30 days'**
+  String get receivablesDue30;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due in 31–60 days'**
+  String get receivablesDue60;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due in over 60 days'**
+  String get receivablesDueOver60;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'No agent'**
+  String get analyticsNoAgent;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Open receivables at {fecha}'**
+  String receivablesDetailTitle(String fecha);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get receivablesDetailColDueDate;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Days overdue'**
+  String get receivablesDetailColDaysOverdue;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get receivablesDetailColRange;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Customer 360'**
+  String get customer360Title;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'View analysis'**
+  String get customer360ViewAnalytics;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'View customer\'s receivables'**
+  String get customer360OpenAccount;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{codigo} · Credit {n} days'**
+  String customer360Subline(String codigo, int n);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'{desde} – {hasta} · balance as of today'**
+  String customer360ScopeLine(String desde, String hasta);
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get customer360KpiCollected;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get customer360KpiMargin;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Last purchase'**
+  String get customer360KpiLastPurchase;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Orders per month'**
+  String get customer360KpiOrdersPerMonth;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases'**
+  String get customer360NoPurchases;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases in the period'**
+  String get customer360TopEmpty;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Balance aging (today)'**
+  String get customer360Aging;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Most purchased products'**
+  String get customer360TopProducts;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get customer360Credit;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Balance as of today'**
+  String get customer360BalanceToday;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Limit and use across the whole company'**
+  String get customer360CompanyWide;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found'**
+  String get customer360NotFound;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get customer360PeriodLast12;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Customers and collections'**
+  String get analyticsReportsGroupCobranza;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables by aging'**
+  String get analyticsReportReceivablesAging;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Collection performance'**
+  String get analyticsReportCollectionPerformance;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables at month end'**
+  String get analyticsReportReceivablesMonthEnd;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sales and collections by month'**
+  String get analyticsReportCreditCollectionByMonth;
+
+  /// spec 088: receivables analytics and Cliente 360
+  ///
+  /// In en, this message translates to:
+  /// **'2025 closings may understate the balance'**
+  String get analyticsExploreReceivables2025Note;
 }
 
 class _AppLocalizationsDelegate

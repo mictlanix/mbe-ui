@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -63,8 +64,12 @@ class AnalyticsDetailFiltersButton extends StatelessWidget {
                   onChanged: (sort) => sortBy(context, current, sort),
                   start: current.start,
                   end: current.end,
-                  // An alert defines its period, so it keeps it (085).
-                  onPeriodChanged: current.alertKey != null
+                  // An alert defines its period, so it keeps it (085);
+                  // receivables are a balance at one date (spec 088), not
+                  // a period.
+                  onPeriodChanged:
+                      current.alertKey != null ||
+                          current.kind == api.DetailKind.receivables
                       ? null
                       : (start, end) => goToDetail(
                           context,

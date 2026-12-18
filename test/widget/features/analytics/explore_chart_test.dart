@@ -114,7 +114,8 @@ void main() {
     expect(chart.values, [600000.0, 400000.0]);
     expect(chart.others, 200000.0);
     expect(chart.label(0), 'Ana López');
-    expect(chart.label(1), 'Sin valor');
+    // The empty salesperson (spec 088 research R6).
+    expect(chart.label(1), 'Sin agente');
     expect(chart.label(2), 'Otros');
   });
 

@@ -164,8 +164,10 @@ class DetailPage {
 /// on the documents behind the kind. Orders and lines need SalesOrders (7),
 /// refunds CustomerRefunds (22); stock needs nothing beyond the inventory
 /// family that showed the alert; movements need Kardex (32) or Store
-/// movements (99) read (spec 087 research R7). Administrators pass, as with
-/// every `can`.
+/// movements (99) read (spec 087 research R7); receivables need SalesOrders
+/// (7) read and a receivables right, Accounts receivable (18) or Customer
+/// debt report (46) read (spec 088 research R6). Administrators pass, as
+/// with every `can`.
 /// The kinds no alert uses are not built (research R13 "Scope"), so they
 /// are refused.
 bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
@@ -182,5 +184,9 @@ bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
       api.DetailKind.movements =>
         access.can(SystemObject.kardex, AccessRight.read) ||
             access.can(SystemObject.storeMovementsSummary, AccessRight.read),
+      api.DetailKind.receivables =>
+        access.can(SystemObject.salesOrders, AccessRight.read) &&
+            (access.can(SystemObject.accountsReceivable, AccessRight.read) ||
+                access.can(SystemObject.customerDebtReport, AccessRight.read)),
       _ => false,
     };

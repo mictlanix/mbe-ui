@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_filter_sheet.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -253,6 +254,62 @@ void main() {
       await tester.pump();
       expect(changes.last.facilityId, isNull);
       expect(changes.last.overdueOnly, isTrue);
+    });
+  });
+
+  group('Periodo de cobranza (spec 088)', () {
+    testWidgets('lists last month, this month, the spans and the last 12 '
+        'months, and returns the whole new filter', (tester) async {
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(partyId: 7, pageIndex: 3),
+      );
+
+      final field = key('receivables_collection_period');
+      expect(field, findsOneWidget);
+      expect(find.text('Mes pasado (noviembre de 2026)'), findsOneWidget);
+
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      for (final option in [
+        'Este mes (al 2026-12-18)',
+        'Últimos 3 meses',
+        'Últimos 6 meses',
+        'Últimos 12 meses',
+        'Noviembre de 2026',
+        'Diciembre de 2025',
+      ]) {
+        expect(find.text(option), findsWidgets, reason: option);
+      }
+      expect(find.text('Noviembre de 2025'), findsNothing);
+
+      await tester.tap(find.text('Últimos 6 meses').last);
+      await tester.pumpAndSettle();
+      expect(
+        changes.last,
+        const AccountsFilter(
+          partyId: 7,
+          pageIndex: 3,
+          collectionPeriod: CollectionPeriod.lastMonths(6),
+        ),
+      );
+    });
+
+    testWidgets('shows the period already chosen', (tester) async {
+      await pumpPanel(
+        tester,
+        filter: const AccountsFilter(
+          collectionPeriod: CollectionPeriod.month(2026, 3),
+        ),
+      );
+
+      expect(find.text('Marzo de 2026'), findsOneWidget);
+    });
+
+    testWidgets('is absent without 18 or 46 read', (tester) async {
+      await pumpPanel(tester, rights: const {SystemObject.customerPayments: 6});
+
+      expect(key('receivables_collection_period'), findsNothing);
     });
   });
 }

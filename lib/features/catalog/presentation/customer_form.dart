@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -10,6 +11,8 @@ import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
 import 'package:mbe_ui/core/widgets/form_error_banner.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/catalog/data/address_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/contact_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -194,9 +197,25 @@ class CustomerFormPanelState extends ConsumerState<CustomerForm> {
         ? RecordFormMode.create
         : (readOnly ? RecordFormMode.view : RecordFormMode.edit);
 
+    // An existing customer's Cliente 360, with the sales or receivables
+    // analytics family (spec 088 US3). In the body: the app bar stays empty.
+    final customerId = widget.customerId;
     return ResponsiveFormGrid(
       maxColumns: 2,
       children: [
+        if (customerId != null && canOpenCustomer360(access))
+          FormGridChild(
+            span: FormGridSpan.full,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('customer_view_analytics'),
+                onPressed: () => context.push(customer360Path(customerId)),
+                icon: const Icon(Icons.insights_outlined),
+                label: Text(l10n.customer360ViewAnalytics),
+              ),
+            ),
+          ),
         if (formState.error != null)
           FormGridChild(
             span: FormGridSpan.full,

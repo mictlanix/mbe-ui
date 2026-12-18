@@ -139,6 +139,15 @@ bool holdsCost(AccessControlService access) =>
     access.isAdministrator ||
     kCostObjects.any((o) => access.can(o, AccessRight.read));
 
+/// Whether the user may open Cliente 360: any read pair of the sales or
+/// receivables family (spec 088 research R7), as `GET /analytics/customers`
+/// requires. The accounts and catalog features call this; nobody copies it.
+bool canOpenCustomer360(AccessControlService access) {
+  final held = heldFamilies(access);
+  return held.contains(AnalyticsFamily.sales) ||
+      held.contains(AnalyticsFamily.receivables);
+}
+
 /// The first day of the server's stock history: inventory sends nothing for
 /// a period before it (research R3).
 final kStockHistoryStart = DateTime(2025, 2, 7);

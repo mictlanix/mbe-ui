@@ -19,7 +19,9 @@ mixin _$AccountsFilter {
  int? get partyId;/// The customer's sales agent (an employee id).
  int? get salesAgentId;/// Honoured only in the wide scope; a scoped user's own facility is always
 /// sent instead (research R6).
- int? get facilityId; int get pageIndex;
+ int? get facilityId;/// The period the collection figures measure (spec 088, URL `cobranza`).
+/// It changes the figures, never the list.
+ CollectionPeriod get collectionPeriod; int get pageIndex;
 /// Create a copy of AccountsFilter
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $AccountsFilterCopyWith<AccountsFilter> get copyWith => _$AccountsFilterCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AccountsFilter;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountsFilter&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.overdueOnly, _this.overdueOnly) || other.overdueOnly == _this.overdueOnly)&&(identical(other.partyId, _this.partyId) || other.partyId == _this.partyId)&&(identical(other.salesAgentId, _this.salesAgentId) || other.salesAgentId == _this.salesAgentId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountsFilter&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.overdueOnly, _this.overdueOnly) || other.overdueOnly == _this.overdueOnly)&&(identical(other.partyId, _this.partyId) || other.partyId == _this.partyId)&&(identical(other.salesAgentId, _this.salesAgentId) || other.salesAgentId == _this.salesAgentId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.collectionPeriod, _this.collectionPeriod) || other.collectionPeriod == _this.collectionPeriod)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AccountsFilter;
-  return Object.hash(runtimeType,_this.sort,_this.overdueOnly,_this.partyId,_this.salesAgentId,_this.facilityId,_this.pageIndex);
+  return Object.hash(runtimeType,_this.sort,_this.overdueOnly,_this.partyId,_this.salesAgentId,_this.facilityId,_this.collectionPeriod,_this.pageIndex);
 }
 
 @override
 String toString() {
   final _this = this as AccountsFilter;
-  return 'AccountsFilter(sort: ${_this.sort}, overdueOnly: ${_this.overdueOnly}, partyId: ${_this.partyId}, salesAgentId: ${_this.salesAgentId}, facilityId: ${_this.facilityId}, pageIndex: ${_this.pageIndex})';
+  return 'AccountsFilter(sort: ${_this.sort}, overdueOnly: ${_this.overdueOnly}, partyId: ${_this.partyId}, salesAgentId: ${_this.salesAgentId}, facilityId: ${_this.facilityId}, collectionPeriod: ${_this.collectionPeriod}, pageIndex: ${_this.pageIndex})';
 }
 
 
@@ -55,11 +57,11 @@ abstract mixin class $AccountsFilterCopyWith<$Res>  {
   factory $AccountsFilterCopyWith(AccountsFilter value, $Res Function(AccountsFilter) _then) = _$AccountsFilterCopyWithImpl;
 @useResult
 $Res call({
- AccountsSort sort, bool overdueOnly, int? partyId, int? salesAgentId, int? facilityId, int pageIndex
+ AccountsSort sort, bool overdueOnly, int? partyId, int? salesAgentId, int? facilityId, CollectionPeriod collectionPeriod, int pageIndex
 });
 
 
-
+$CollectionPeriodCopyWith<$Res> get collectionPeriod;
 
 }
 /// @nodoc
@@ -72,18 +74,28 @@ class _$AccountsFilterCopyWithImpl<$Res>
 
 /// Create a copy of AccountsFilter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sort = null,Object? overdueOnly = null,Object? partyId = freezed,Object? salesAgentId = freezed,Object? facilityId = freezed,Object? pageIndex = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sort = null,Object? overdueOnly = null,Object? partyId = freezed,Object? salesAgentId = freezed,Object? facilityId = freezed,Object? collectionPeriod = null,Object? pageIndex = null,}) {
   return _then(AccountsFilter(
 sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as AccountsSort,overdueOnly: null == overdueOnly ? _self.overdueOnly : overdueOnly // ignore: cast_nullable_to_non_nullable
 as bool,partyId: freezed == partyId ? _self.partyId : partyId // ignore: cast_nullable_to_non_nullable
 as int?,salesAgentId: freezed == salesAgentId ? _self.salesAgentId : salesAgentId // ignore: cast_nullable_to_non_nullable
 as int?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
-as int?,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int?,collectionPeriod: null == collectionPeriod ? _self.collectionPeriod : collectionPeriod // ignore: cast_nullable_to_non_nullable
+as CollectionPeriod,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
-
+/// Create a copy of AccountsFilter
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CollectionPeriodCopyWith<$Res> get collectionPeriod {
+  
+  return $CollectionPeriodCopyWith<$Res>(_self.collectionPeriod, (value) {
+    return _then(_self.copyWith(collectionPeriod: value));
+  });
+}
 }
 
 
@@ -165,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  CollectionPeriod collectionPeriod,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountsFilter() when $default != null:
-return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.pageIndex);case _:
+return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.collectionPeriod,_that.pageIndex);case _:
   return orElse();
 
 }
@@ -186,10 +198,10 @@ return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  int pageIndex)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  CollectionPeriod collectionPeriod,  int pageIndex)  $default,) {final _that = this;
 switch (_that) {
 case _AccountsFilter():
-return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.pageIndex);case _:
+return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.collectionPeriod,_that.pageIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +218,10 @@ return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  int pageIndex)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccountsSort sort,  bool overdueOnly,  int? partyId,  int? salesAgentId,  int? facilityId,  CollectionPeriod collectionPeriod,  int pageIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountsFilter() when $default != null:
-return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.pageIndex);case _:
+return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_that.facilityId,_that.collectionPeriod,_that.pageIndex);case _:
   return null;
 
 }
@@ -221,7 +233,7 @@ return $default(_that.sort,_that.overdueOnly,_that.partyId,_that.salesAgentId,_t
 
 
 class _AccountsFilter extends AccountsFilter {
-  const _AccountsFilter({this.sort = AccountsSort.owed, this.overdueOnly = false, this.partyId, this.salesAgentId, this.facilityId, this.pageIndex = 0}): super._();
+  const _AccountsFilter({this.sort = AccountsSort.owed, this.overdueOnly = false, this.partyId, this.salesAgentId, this.facilityId, this.collectionPeriod = const CollectionPeriod.lastMonth(), this.pageIndex = 0}): super._();
   
 
 @override@JsonKey() final  AccountsSort sort;
@@ -233,6 +245,9 @@ class _AccountsFilter extends AccountsFilter {
 /// Honoured only in the wide scope; a scoped user's own facility is always
 /// sent instead (research R6).
 @override final  int? facilityId;
+/// The period the collection figures measure (spec 088, URL `cobranza`).
+/// It changes the figures, never the list.
+@override@JsonKey() final  CollectionPeriod collectionPeriod;
 @override@JsonKey() final  int pageIndex;
 
 /// Create a copy of AccountsFilter
@@ -245,18 +260,18 @@ _$AccountsFilterCopyWith<_AccountsFilter> get copyWith => __$AccountsFilterCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountsFilter&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.overdueOnly, overdueOnly) || other.overdueOnly == overdueOnly)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.salesAgentId, salesAgentId) || other.salesAgentId == salesAgentId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountsFilter&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.overdueOnly, overdueOnly) || other.overdueOnly == overdueOnly)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.salesAgentId, salesAgentId) || other.salesAgentId == salesAgentId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.collectionPeriod, collectionPeriod) || other.collectionPeriod == collectionPeriod)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,sort,overdueOnly,partyId,salesAgentId,facilityId,pageIndex);
+    return Object.hash(runtimeType,sort,overdueOnly,partyId,salesAgentId,facilityId,collectionPeriod,pageIndex);
 }
 
 @override
 String toString() {
-    return 'AccountsFilter(sort: $sort, overdueOnly: $overdueOnly, partyId: $partyId, salesAgentId: $salesAgentId, facilityId: $facilityId, pageIndex: $pageIndex)';
+    return 'AccountsFilter(sort: $sort, overdueOnly: $overdueOnly, partyId: $partyId, salesAgentId: $salesAgentId, facilityId: $facilityId, collectionPeriod: $collectionPeriod, pageIndex: $pageIndex)';
 }
 
 
@@ -267,11 +282,11 @@ abstract mixin class _$AccountsFilterCopyWith<$Res> implements $AccountsFilterCo
   factory _$AccountsFilterCopyWith(_AccountsFilter value, $Res Function(_AccountsFilter) _then) = __$AccountsFilterCopyWithImpl;
 @override @useResult
 $Res call({
- AccountsSort sort, bool overdueOnly, int? partyId, int? salesAgentId, int? facilityId, int pageIndex
+ AccountsSort sort, bool overdueOnly, int? partyId, int? salesAgentId, int? facilityId, CollectionPeriod collectionPeriod, int pageIndex
 });
 
 
-
+@override $CollectionPeriodCopyWith<$Res> get collectionPeriod;
 
 }
 /// @nodoc
@@ -284,19 +299,29 @@ class __$AccountsFilterCopyWithImpl<$Res>
 
 /// Create a copy of AccountsFilter
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sort = null,Object? overdueOnly = null,Object? partyId = freezed,Object? salesAgentId = freezed,Object? facilityId = freezed,Object? pageIndex = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sort = null,Object? overdueOnly = null,Object? partyId = freezed,Object? salesAgentId = freezed,Object? facilityId = freezed,Object? collectionPeriod = null,Object? pageIndex = null,}) {
   return _then(_AccountsFilter(
 sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as AccountsSort,overdueOnly: null == overdueOnly ? _self.overdueOnly : overdueOnly // ignore: cast_nullable_to_non_nullable
 as bool,partyId: freezed == partyId ? _self.partyId : partyId // ignore: cast_nullable_to_non_nullable
 as int?,salesAgentId: freezed == salesAgentId ? _self.salesAgentId : salesAgentId // ignore: cast_nullable_to_non_nullable
 as int?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
-as int?,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int?,collectionPeriod: null == collectionPeriod ? _self.collectionPeriod : collectionPeriod // ignore: cast_nullable_to_non_nullable
+as CollectionPeriod,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
 
-
+/// Create a copy of AccountsFilter
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CollectionPeriodCopyWith<$Res> get collectionPeriod {
+  
+  return $CollectionPeriodCopyWith<$Res>(_self.collectionPeriod, (value) {
+    return _then(_self.copyWith(collectionPeriod: value));
+  });
+}
 }
 
 // dart format on
