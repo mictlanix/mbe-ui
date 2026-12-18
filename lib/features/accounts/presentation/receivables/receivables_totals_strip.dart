@@ -20,7 +20,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// overdue down, share one paged card beside them, so the totals take a
 /// single row and the list keeps its room. No card is narrower than the
 /// widest figure, so none wraps; when all four fit on the row they share its
-/// full width. A phone keeps all seven in one strip.
+/// full width. A phone keeps every figure in one strip of wrapping facts.
 ///
 /// With [collection] (spec 088 US1) DSO and CEI join the row after Adeudo and
 /// Vencido, and the paged card holds Al corriente, the four buckets and the
@@ -89,19 +89,63 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
 
     String money(Object amount) => fmt.display.currency(amount.toString());
 
+    final collection = this.collection;
+    final c = collection == null
+        ? null
+        : collectionKpiTiles(
+            collection: collection.value,
+            periodLabel: collection.periodLabel,
+            fmt: fmt,
+            l10n: l10n,
+            onRetry: collection.onRetry,
+          );
+
     if (LayoutBreakpoints.isCompact(context)) {
+      // Every figure as a wrapping fact (spec 088 US7): the aging ones, then
+      // the five collection ones under the regular tiles' keys, each tapping
+      // as its tile does.
+      Widget fact(
+        String label,
+        Key key,
+        String value, {
+        VoidCallback? onTap,
+        String? tooltip,
+      }) {
+        final field = CompactField(
+          label: label,
+          onTap: onTap,
+          child: Text(value, key: key, softWrap: false),
+        );
+        return tooltip == null
+            ? field
+            : Tooltip(message: tooltip, child: field);
+      }
+
       return FactStripRow(
         key: const Key('receivables_totals'),
         facts: [
-          for (final (label, key, amount, _) in figures)
-            CompactField(
-              label: label,
-              child: Text(
-                money(amount),
-                key: Key('receivables_totals_$key'),
-                softWrap: false,
-              ),
+          for (final (i, (label, key, amount, _)) in figures.indexed)
+            fact(
+              label,
+              Key('receivables_totals_$key'),
+              money(amount),
+              onTap: tapOf(i),
             ),
+          if (c != null)
+            for (final t in [
+              c.dso,
+              c.cei,
+              c.due,
+              c.dueCollected,
+              c.creditSales,
+            ])
+              fact(
+                t.label,
+                t.key!,
+                t.value,
+                onTap: t.onTap,
+                tooltip: t.tooltip,
+              ),
         ],
         trailing: const SizedBox.shrink(),
       );
@@ -125,16 +169,6 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
           onTap: tapOf(i),
         ),
     ];
-    final collection = this.collection;
-    final c = collection == null
-        ? null
-        : collectionKpiTiles(
-            collection: collection.value,
-            periodLabel: collection.periodLabel,
-            fmt: fmt,
-            l10n: l10n,
-            onRetry: collection.onRetry,
-          );
     return KpiTileRow(
       key: const Key('receivables_totals'),
       tiles: c == null

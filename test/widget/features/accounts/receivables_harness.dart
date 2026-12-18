@@ -307,3 +307,30 @@ class ReceivablesHarness {
 }
 
 Finder key(String k) => find.byKey(Key(k));
+
+/// The phone's one vertical scroll (constitution §VI): the page's own
+/// scrollable, and no other vertical one that can move (a shrink-wrapped
+/// table keeps its library's scrollables, sized to their content).
+void expectOneVerticalScroll(WidgetTester tester) {
+  final movable = [
+    for (final e
+        in find
+            .byWidgetPredicate(
+              (w) =>
+                  w is Scrollable &&
+                  axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+            )
+            .evaluate())
+      if ((e as StatefulElement).state is ScrollableState &&
+          (e.state as ScrollableState).position.maxScrollExtent > 0)
+        e,
+  ];
+  expect(movable, hasLength(1), reason: 'vertical scrollables that move');
+  expect(
+    find.ancestor(
+      of: find.byWidget(movable.single.widget),
+      matching: key('receivables_compact_scroll'),
+    ),
+    findsOneWidget,
+  );
+}

@@ -156,30 +156,27 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
-      children: [
-        CatalogFilterBar(
-          actions: [
-            if (canDrill)
-              _ReceivablesExportButton(
-                query: receivablesDetailQuery(
-                  asOf: today,
-                  customerId: filter.partyId,
-                  overdue: filter.overdueOnly,
-                  facilityId: filter.facilityId,
-                  salesAgentId: filter.salesAgentId,
-                ),
-                scope: view?.scope,
-              ),
-          ],
-          filters: [ReceivablesFiltersButton(filter: filter)],
-        ),
-        // The band and the totals share the filter bar's and the table's
-        // inset, so the screen has one leading edge (#446).
-        if (view != null)
-          Padding(
+    final filterBar = CatalogFilterBar(
+      actions: [
+        if (canDrill)
+          _ReceivablesExportButton(
+            query: receivablesDetailQuery(
+              asOf: today,
+              customerId: filter.partyId,
+              overdue: filter.overdueOnly,
+              facilityId: filter.facilityId,
+              salesAgentId: filter.salesAgentId,
+            ),
+            scope: view?.scope,
+          ),
+      ],
+      filters: [ReceivablesFiltersButton(filter: filter)],
+    );
+    // The band and the totals share the filter bar's and the table's
+    // inset, so the screen has one leading edge (#446).
+    final header = view == null
+        ? null
+        : Padding(
             padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,40 +199,74 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
                   ),
               ],
             ),
-          ),
-        Expanded(
-          child: CatalogListStateView<PartyAccountSummary>(
-            state: viewAsync.whenData((v) => v.page),
-            isFiltered: filter.isNarrowed,
-            emptyMessage: l10n.receivablesEmpty,
-            clearFiltersLabel: l10n.clearFiltersButton,
-            onClearFilters: () => context.go(clearedPath),
-            retryLabel: l10n.retryButton,
-            onRetry: () => ref.invalidate(
-              receivablesSummaryControllerProvider(listFilter),
-            ),
-            onData: (page) => _SummaryTable(
-              page: page,
-              canOpen360: canOpenCustomer360(ref.watch(accessControlProvider)),
-              // A cell is one customer's figure, so the customer and the
-              // branch narrow it.
-              onOpenCell: canDrill
-                  ? (customerId, {range, overdue = false}) => openDetail(
-                      customerId: customerId,
-                      range: range,
-                      overdue: overdue,
-                    )
-                  : null,
-              onPageChanged: (pageIndex) => context.go(
-                filter
-                    .copyWith(pageIndex: pageIndex)
-                    .toQuery()
-                    .toUri(receivablesPath)
-                    .toString(),
-              ),
-            ),
+          );
+    final compact = LayoutBreakpoints.isCompact(context);
+    // On a phone the table is sized to its rows inside the page's one scroll.
+    Widget table(CatalogPage<PartyAccountSummary> page) => _SummaryTable(
+      page: page,
+      shrinkWrap: compact,
+      canOpen360: canOpenCustomer360(ref.watch(accessControlProvider)),
+      // A cell is one customer's figure, so the customer and the
+      // branch narrow it.
+      onOpenCell: canDrill
+          ? (customerId, {range, overdue = false}) => openDetail(
+              customerId: customerId,
+              range: range,
+              overdue: overdue,
+            )
+          : null,
+      onPageChanged: (pageIndex) => context.go(
+        filter
+            .copyWith(pageIndex: pageIndex)
+            .toQuery()
+            .toUri(receivablesPath)
+            .toString(),
+      ),
+    );
+    final list = CatalogListStateView<PartyAccountSummary>(
+      state: viewAsync.whenData((v) => v.page),
+      isFiltered: filter.isNarrowed,
+      emptyMessage: l10n.receivablesEmpty,
+      clearFiltersLabel: l10n.clearFiltersButton,
+      onClearFilters: () => context.go(clearedPath),
+      retryLabel: l10n.retryButton,
+      onRetry: () =>
+          ref.invalidate(receivablesSummaryControllerProvider(listFilter)),
+      onData: table,
+    );
+
+    if (!compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: spacing.fieldGapVertical,
+        children: [
+          filterBar,
+          ?header,
+          Expanded(child: list),
+        ],
+      );
+    }
+    // A phone (spec 088 US7, as spec 087's stock list): every figure is a
+    // wrapping fact, which at a large text size can outgrow the screen, so
+    // the whole screen is one vertical scroll. The table is sized to its
+    // rows and scrolls sideways inside itself; loading, failed and empty
+    // fill what is left.
+    final shown = viewAsync.hasError ? null : view;
+    return CustomScrollView(
+      key: const Key('receivables_compact_scroll'),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: spacing.fieldGapVertical,
+            children: [filterBar, ?header],
           ),
         ),
+        SliverToBoxAdapter(child: SizedBox(height: spacing.fieldGapVertical)),
+        if (shown != null && shown.page.items.isNotEmpty)
+          SliverToBoxAdapter(child: table(shown.page))
+        else
+          SliverFillRemaining(hasScrollBody: false, child: list),
       ],
     );
   }
@@ -336,6 +367,7 @@ class _SummaryTable extends ConsumerWidget {
     required this.page,
     required this.onPageChanged,
     required this.canOpen360,
+    required this.shrinkWrap,
     this.onOpenCell,
   });
 
@@ -344,6 +376,9 @@ class _SummaryTable extends ConsumerWidget {
 
   /// Adds the trailing 360 column, which opens the row's Cliente 360.
   final bool canOpen360;
+
+  /// Sizes the table to its rows, for the phone's one scroll.
+  final bool shrinkWrap;
 
   /// Opens a customer's figure in the receivables drill-down: a range, Al
   /// corriente ([AgingBucket.current]) or, with `overdue`, Vencido. Null
@@ -489,6 +524,7 @@ class _SummaryTable extends ConsumerWidget {
       ],
       rows: page.items,
       pagination: page,
+      shrinkWrap: shrinkWrap,
       onPageChanged: onPageChanged,
       onRowTap: (s) => context.push(receivableAccountPath(s.partyId)),
     );

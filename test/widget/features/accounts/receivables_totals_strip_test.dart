@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
-import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart'
+    hide AgingBucket;
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 
 import '../../../unit/features/accounts/collection_fixtures.dart';
 import '../../../unit/features/accounts/receivables_fixtures.dart';
@@ -378,12 +380,110 @@ void main() {
       expect(find.text('1 / 8'), findsOneWidget);
     });
 
-    testWidgets('a phone keeps its seven facts', (tester) async {
-      await harness.pumpChild(tester, strip(), surface: const Size(360, 800));
+    testWidgets('a phone lists the five collection figures as facts after '
+        'the seven aging ones, under the regular keys (US7)', (tester) async {
+      await harness.pumpChild(tester, strip(), surface: const Size(360, 1400));
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(FactStripRow), findsOneWidget);
-      expect(key('receivables_totals_current'), findsOneWidget);
+      expect(find.byType(KpiTileRow), findsNothing);
+      final facts = tester.widget<FactStripRow>(find.byType(FactStripRow));
+      expect(facts.facts, hasLength(12));
+      for (final k in [
+        'receivables_kpi_dso',
+        'receivables_kpi_cei',
+        'receivables_kpi_due',
+        'receivables_kpi_due_collected',
+        'receivables_kpi_credit_sales',
+      ]) {
+        expect(
+          find.descendant(of: find.byType(FactStripRow), matching: key(k)),
+          findsOneWidget,
+          reason: k,
+        );
+      }
+      expect(
+        tester.widget<Text>(key('receivables_kpi_dso')).data,
+        '41.25 días',
+      );
+      expect(find.text('DSO · noviembre de 2026'), findsOneWidget);
+      expect(
+        tester.getTopLeft(key('receivables_kpi_dso')).dy,
+        greaterThanOrEqualTo(
+          tester.getTopLeft(key('receivables_totals_90_plus')).dy,
+        ),
+      );
+    });
+
+    testWidgets('on a phone a failed figure reads "—" and its tap retries', (
+      tester,
+    ) async {
+      var retries = 0;
+      await harness.pumpChild(
+        tester,
+        ReceivablesTotalsStrip(
+          totals: totals(),
+          collection: CollectionStripData(
+            value: AsyncError(Exception('x'), StackTrace.empty),
+            periodLabel: 'noviembre de 2026',
+            onRetry: () => retries++,
+          ),
+        ),
+        surface: const Size(360, 1400),
+      );
+
+      expect(tester.widget<Text>(key('receivables_kpi_cei')).data, '—');
+      expect(
+        find.byTooltip('No se pudo cargar. Toca para reintentar.'),
+        findsNWidgets(5),
+      );
+      await tester.tap(key('receivables_kpi_credit_sales'));
+      expect(retries, 1);
+    });
+  });
+
+  group('on a phone with onOpenDetail (spec 088 US7)', () {
+    testWidgets('Vencido, Al corriente and the ranges open as the tiles do; '
+        'Adeudo does not', (tester) async {
+      final opened = <(AgingBucket?, bool)>[];
+      await harness.pumpChild(
+        tester,
+        ReceivablesTotalsStrip(
+          totals: totals(),
+          onOpenDetail: ({range, overdue = false}) =>
+              opened.add((range, overdue)),
+        ),
+        surface: const Size(360, 800),
+      );
+
+      for (final k in [
+        'owed',
+        'overdue',
+        'current',
+        '1_30',
+        '31_60',
+        '61_90',
+        '90_plus',
+      ]) {
+        await tester.tap(key('receivables_totals_$k'));
+      }
+      expect(opened, [
+        (null, true),
+        (AgingBucket.current, false),
+        (AgingBucket.b1_30, false),
+        (AgingBucket.b31_60, false),
+        (AgingBucket.b61_90, false),
+        (AgingBucket.b90Plus, false),
+      ]);
+    });
+
+    testWidgets('without it no fact is a link', (tester) async {
+      await harness.pumpChild(
+        tester,
+        ReceivablesTotalsStrip(totals: totals()),
+        surface: const Size(360, 800),
+      );
+
+      expect(find.byType(InkWell), findsNothing);
     });
   });
 }

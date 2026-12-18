@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -34,6 +35,42 @@ void main() {
     SystemObject.customerPayments: 6,
   };
 
+  // SalesOrders (7) and AccountsReceivable (18) read: the collection
+  // figures, the drill-down taps, Exportar… and the 360 column.
+  final drillAndCollect = ReceivablesHarness.user(
+    rights: const {
+      SystemObject.accountsReceivable: 2,
+      SystemObject.salesOrders: 2,
+    },
+  );
+  const totalsKeys = [
+    'receivables_totals_owed',
+    'receivables_totals_overdue',
+    'receivables_totals_current',
+    'receivables_totals_1_30',
+    'receivables_totals_31_60',
+    'receivables_totals_61_90',
+    'receivables_totals_90_plus',
+  ];
+  const collectionKeys = [
+    'receivables_kpi_dso',
+    'receivables_kpi_cei',
+    'receivables_kpi_due',
+    'receivables_kpi_due_collected',
+    'receivables_kpi_credit_sales',
+  ];
+
+  // A phone is one vertical scroll (spec 088 US7), and the table, below
+  // the facts, is built once it scrolls near the screen.
+  Future<void> scrollToEndOnPhone(WidgetTester tester, Size surface) async {
+    if (surface != phone) return;
+    await tester.drag(
+      key('receivables_compact_scroll'),
+      const Offset(0, -3000),
+    );
+    await tester.pumpAndSettle();
+  }
+
   ReceivablesHarness bigHarness() {
     final h = ReceivablesHarness();
     final summary = domainSummary(
@@ -61,11 +98,62 @@ void main() {
         final h = bigHarness();
 
         await h.pump(tester, who: admin, surface: surface);
+        await scrollToEndOnPhone(tester, surface);
 
         expect(tester.takeException(), isNull);
         expect(key('receivables_table'), findsOneWidget);
         expect(find.text(bigMoney), findsWidgets);
         expect(find.text('112.00 %'), findsOneWidget);
+      });
+
+      testWidgets('summary with the collection figures and the drill-down '
+          '(spec 088 US7): no overflow, nothing clipped', (tester) async {
+        useExtraLargeText(tester);
+        final h = bigHarness();
+
+        await h.pump(tester, who: drillAndCollect, surface: surface);
+
+        expect(tester.takeException(), isNull);
+        expect(key('receivables_export'), findsOneWidget);
+        // Every figure on screen is laid out whole, on one line.
+        for (final k in [...totalsKeys, ...collectionKeys]) {
+          if (key(k).evaluate().isEmpty) continue;
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: key(k), matching: find.byType(RichText)),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse, reason: k);
+          expect(
+            paragraph.size.width,
+            moreOrLessEquals(paragraph.getMaxIntrinsicWidth(double.infinity)),
+            reason: k,
+          );
+        }
+        // A phone lists all twelve; a desktop shows the row and one page of
+        // the card.
+        for (final k in ['receivables_kpi_dso', 'receivables_kpi_cei']) {
+          expect(key(k), findsOneWidget, reason: k);
+        }
+        if (surface == phone) {
+          for (final k in [...totalsKeys, ...collectionKeys]) {
+            expect(key(k), findsOneWidget, reason: k);
+          }
+          // One vertical scroll; the facts scroll away above the table.
+          expectOneVerticalScroll(tester);
+        }
+        final dsoTop = tester.getTopLeft(key('receivables_kpi_dso')).dy;
+        await scrollToEndOnPhone(tester, surface);
+        expect(tester.takeException(), isNull);
+        expect(key('receivables_table'), findsOneWidget);
+        expect(key('receivables_360_7'), findsOneWidget);
+        if (surface == phone) {
+          // The facts moved up with the page (or off it), and the row is in
+          // view.
+          final dso = key('receivables_kpi_dso');
+          if (dso.evaluate().isNotEmpty) {
+            expect(tester.getTopLeft(dso).dy, lessThan(dsoTop));
+          }
+          expect(key('receivables_row_7').hitTestable(), findsOneWidget);
+        }
       });
 
       testWidgets('account: no overflow, the amounts and the statement '
