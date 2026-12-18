@@ -27,7 +27,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// it has no pagination. An Explorar report goes to Explorar set up as the
 /// report; a document list opens 085's drill-down for Este mes, after the
 /// choice dialog when it needs one (research R9); an Inventario screen
-/// report goes to Existencias or the Kardex (spec 087 research R8).
+/// report goes to Existencias or the Kardex (spec 087 research R8), a
+/// Clientes y cobranza one to Cuentas por cobrar or, after the customer
+/// choice, Cliente 360 (spec 088 research R9).
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key, required this.query});
 
@@ -163,9 +165,10 @@ class _ReportList extends ConsumerWidget {
     );
   }
 
-  /// Opens [report] (research R9): Explorar, Existencias and the Kardex are
-  /// shell branches, so they are gone to; the drill-down is a top-level
-  /// route, pushed as Tablero does.
+  /// Opens [report] (research R9): Explorar, Existencias, the Kardex and
+  /// Cuentas por cobrar are shell branches, so they are gone to; the
+  /// drill-down and Cliente 360 are top-level routes, pushed as Tablero
+  /// does.
   Future<void> _open(
     BuildContext context,
     WidgetRef ref,
@@ -175,8 +178,19 @@ class _ReportList extends ConsumerWidget {
       case final ExploreTarget target:
         final definition = target.definition(ref.read(analyticsTodayProvider));
         context.go(definition.toQuery().toUri(analyticsExplorePath).toString());
-      case ScreenTarget(:final location):
-        context.go(location);
+      case final ScreenTarget target when target.needs.isEmpty:
+        context.go(target.location);
+      case final ScreenTarget target:
+        // Only Cliente 360 asks for a choice: "Ver análisis".
+        final l10n = AppLocalizations.of(context)!;
+        final choice = await showReportChoiceDialog(
+          context,
+          needs: target.needs,
+          title: report.title(l10n),
+          confirmLabel: l10n.customer360ViewAnalytics,
+        );
+        if (choice == null || !context.mounted) return;
+        unawaited(context.push(target.locationFor(choice)));
       case DocumentTarget(:final kind, :final needs):
         final filters = <({api.DimensionKey dimension, String value})>[];
         if (needs.isNotEmpty) {

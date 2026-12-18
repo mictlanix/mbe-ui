@@ -12,8 +12,11 @@ import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The groups of Reportes (FR-017), in display order; spec 087 adds
-/// Inventario after Utilidad.
-enum ReportGroup { ventas, productos, utilidad, inventario }
+/// Inventario after Utilidad, spec 088 Clientes y cobranza after it.
+enum ReportGroup { ventas, productos, utilidad, inventario, cobranza }
+
+/// What the user picked in the choice dialog: at least one is set.
+typedef ReportChoice = ({int? customerId, int? salespersonId});
 
 /// What a ready-made report opens (research R9).
 sealed class ReportTarget {
@@ -24,13 +27,21 @@ sealed class ReportTarget {
 
 /// Explorar with [template]. Its `needs` are each required before it runs.
 class ExploreTarget extends ReportTarget {
-  const ExploreTarget(this.template, {this.lastMonths});
+  const ExploreTarget(
+    this.template, {
+    this.lastMonths,
+    this.completeMonths = false,
+  });
 
   final ExploreDefinition template;
 
   /// When set, the period is the [lastMonths] months ending [definition]'s
   /// `today`, a custom range the template can't hold as a constant.
   final int? lastMonths;
+
+  /// With [lastMonths], the period is the last [lastMonths] whole months,
+  /// ending at the last month-end (spec 088 research R9).
+  final bool completeMonths;
 
   @override
   Set<NeedChoice> get needs => template.needs;
@@ -39,6 +50,14 @@ class ExploreTarget extends ReportTarget {
   ExploreDefinition definition(DateTime today) {
     final months = lastMonths;
     if (months == null) return template;
+    if (completeMonths) {
+      return template.copyWith(
+        period: CustomPeriod(
+          DateTime(today.year, today.month - months),
+          DateTime(today.year, today.month, 0),
+        ),
+      );
+    }
     final end = DateTime(today.year, today.month, today.day);
     return template.copyWith(
       period: CustomPeriod(
@@ -61,15 +80,32 @@ class DocumentTarget extends ReportTarget {
 }
 
 /// Another screen at [location], listed when [gate] lets the user open it
-/// (spec 087 research R8). It needs no choice.
+/// (spec 087 research R8). When [needs] is not empty (spec 088 research R9),
+/// the user makes those choices first and [chosenLocation] builds the
+/// address from them.
 class ScreenTarget extends ReportTarget {
-  const ScreenTarget({required this.location, required this.gate});
+  const ScreenTarget({
+    required this.location,
+    required this.gate,
+    this.needs = const {},
+    this.chosenLocation,
+  });
 
+  /// The address, or the screen's base when [chosenLocation] builds it.
   final String location;
   final bool Function(AccessControlService access) gate;
 
   @override
-  Set<NeedChoice> get needs => const {};
+  final Set<NeedChoice> needs;
+
+  final String Function(ReportChoice choice)? chosenLocation;
+
+  /// Where the report goes after [choice] (none for a target with no needs).
+  String locationFor(ReportChoice? choice) =>
+      switch ((chosenLocation, choice)) {
+        (final build?, final choice?) => build(choice),
+        _ => location,
+      };
 }
 
 /// One entry of Reportes (research R9, data-model.md). [id] is stable: spec
@@ -104,8 +140,9 @@ class ReadyReport {
         // the dialog needs at least one picker it can show.
         return canOpenDetail(access, kind) &&
             (needs.isEmpty || needs.any((n) => canPickNeed(access, n)));
-      case ScreenTarget(:final gate):
-        return gate(access);
+      case ScreenTarget(:final gate, :final needs):
+        // A choice target also needs every picker it asks for.
+        return gate(access) && needs.every((n) => canPickNeed(access, n));
     }
   }
 
@@ -151,6 +188,7 @@ String reportGroupTitle(ReportGroup group, AppLocalizations l10n) =>
       ReportGroup.productos => l10n.analyticsReportsGroupProducts,
       ReportGroup.utilidad => l10n.analyticsReportsGroupProfit,
       ReportGroup.inventario => l10n.analyticsReportsGroupInventory,
+      ReportGroup.cobranza => l10n.analyticsReportsGroupCobranza,
     };
 
 /// The localized title of the report [id]; the id itself for an unknown one.
@@ -186,6 +224,11 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'stock_turnover' => l10n.analyticsReportInventoryTurnover,
   'kardex' => l10n.navInventoryKardex,
   'movements_summary' => l10n.analyticsReportMovementsSummary,
+  'receivables_aging' => l10n.analyticsReportReceivablesAging,
+  'collection_performance' => l10n.analyticsReportCollectionPerformance,
+  'receivables_month_end' => l10n.analyticsReportReceivablesMonthEnd,
+  'credit_collection_by_month' => l10n.analyticsReportCreditCollectionByMonth,
+  'customer_360' => l10n.customer360Title,
   _ => id,
 };
 
@@ -226,6 +269,19 @@ bool _canReadKardex(AccessControlService access) =>
 // `stockPath` and `kardexPath`.
 const _stockPath = '/inventory/stock';
 const _kardexPath = '/inventory/kardex';
+
+// Cuentas por cobrar and Cliente 360, likewise pinned to `receivablesPath`,
+// `analyticsCustomersPath` and `customer360Path`.
+const _receivablesPath = '/sales/receivables';
+const _customersPath = '/analytics/customers';
+
+/// Accounts receivable (18) read: Cuentas por cobrar's route gate (spec 083).
+bool _canReadReceivables(AccessControlService access) =>
+    access.can(SystemObject.accountsReceivable, AccessRight.read);
+
+/// Cliente 360 of the chosen customer.
+String _customer360Location(ReportChoice choice) =>
+    '$_customersPath/${choice.customerId}';
 
 const kReadyReports = <ReadyReport>[
   // Ventas.
@@ -525,6 +581,65 @@ const kReadyReports = <ReadyReport>[
         ],
         dimensions: [api.DimensionKey.facility, api.DimensionKey.movementType],
       ),
+    ),
+  ),
+  // Clientes y cobranza (spec 088 research R9). Desempeño de cobranza opens
+  // the same screen as Cartera por antigüedad: the KPI row is at its top.
+  ReadyReport(
+    id: 'receivables_aging',
+    group: ReportGroup.cobranza,
+    target: ScreenTarget(location: _receivablesPath, gate: _canReadReceivables),
+  ),
+  ReadyReport(
+    id: 'collection_performance',
+    group: ReportGroup.cobranza,
+    target: ScreenTarget(location: _receivablesPath, gate: _canReadReceivables),
+  ),
+  // Mes pasado ends at the last month-end, the balance's date (R5).
+  ReadyReport(
+    id: 'receivables_month_end',
+    group: ReportGroup.cobranza,
+    target: ExploreTarget(
+      ExploreDefinition(
+        period: PresetPeriod(PeriodPreset.lastMonth),
+        measures: [
+          api.MeasureKey.receivable,
+          api.MeasureKey.receivableCurrent,
+          api.MeasureKey.receivableOverdue,
+        ],
+        dimensions: [api.DimensionKey.customer, api.DimensionKey.agingBucket],
+        top: 100,
+      ),
+    ),
+  ),
+  // simplified: the period's totals, no date dimension, while mbe-api#386
+  // (the server ignores the date grain) is open; then by date (month).
+  ReadyReport(
+    id: 'credit_collection_by_month',
+    group: ReportGroup.cobranza,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: [
+          api.MeasureKey.creditSales,
+          api.MeasureKey.collectedOnCredit,
+          api.MeasureKey.dso,
+          api.MeasureKey.cei,
+        ],
+      ),
+      lastMonths: 12,
+      completeMonths: true,
+    ),
+  ),
+  // Any sales or receivables analytics pair, and Customers (2) read for the
+  // customer picker.
+  ReadyReport(
+    id: 'customer_360',
+    group: ReportGroup.cobranza,
+    target: ScreenTarget(
+      location: _customersPath,
+      gate: canOpenCustomer360,
+      needs: {NeedChoice.customer},
+      chosenLocation: _customer360Location,
     ),
   ),
 ];
