@@ -66,7 +66,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
 6. **Two columns.**
    - **Left:**
      - **Antigüedad del saldo (hoy)** `customer360_aging`: five rows in fixed order (Al corriente, 1–30, 31–60, 61–90, 90+), each with its amount and the server's share. With 7, each row links to the receivables detail.
-     - **Productos más comprados** `customer360_top_products`: `DataTableView` with Código (frozen, mono), Producto and Ventas netas, and an Otros row.
+     - **Productos más comprados** `customer360_top_products`: `DataTableView` with Producto (the server's label, which carries the code) and Ventas netas, and an Otros row. The route sends no separate code.
      - **Devoluciones** `customer360_refunds` (22): `DataTableView` with Folio, Fecha and Monto, paged by 10.
    - **Right:** **Crédito** `customer360_credit`, a card with Saldo, Límite de crédito, Uso del crédito and Vencido.
      - The link "Ver cartera del cliente" `customer360_open_account` (18).

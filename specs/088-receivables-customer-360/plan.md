@@ -187,6 +187,43 @@ Each is corrected in spec.md:
 - **Cliente 360 from a row** (FR-006): only when the user can open it.
 - **Explorar** (FR-017): due ranges are ordered and named too.
 
+## Found during implementation
+
+- **Live shapes:**
+  - The customer route's `receivable` and `top_products` are analytics query results.
+  - Top-product rows carry one label ("FC250… CONCRETO …") and no separate code, so Productos is one column.
+  - The customer route never refuses an early range with `analytics.before_history`: its aging is always today's, and an early range returns zero sales.
+- **Cuentas por cobrar:**
+  - **Collection period:** it counts toward the filter badge but not toward `isNarrowed`. Changing it doesn't reload the list: the list controller is keyed on the filter with the period reset.
+  - **Tile states:** `KpiTile` has no loading placeholder, so the collection tiles read "—" while loading. After a failure they read "—" and a tap retries.
+  - **Al corriente** moves into the group only when the collection set is present, because payables shares the strip.
+  - **DSO and its label:** DSO uses `analyticsDays` (a decimal). The labels read "DSO · noviembre de 2026": there is no short-month formatter.
+  - **Drill-down filters:** cells carry the customer and branch; tiles carry the branch and agent. Zero amounts are plain text. Linked money cells are offset so they end flush with the column, because `RecordLink` has no alignment option.
+  - **Exportar…** watches the receivables detail page for its row count, which costs one extra detail request per visit for users with 7.
+  - **Phone tier:** the strip has 12 facts, without the DSO/CEI change. The page is one `CustomScrollView` with the table sized to its rows. A background refresh shows no spinner on a phone, because `CatalogListStateView`'s refresh layout can't sit in a scroll; 087 has the same gap.
+  - **Name clash:** `party_account.dart` is imported with `hide AgingBucket`.
+- **Drill-down:**
+  - `DetailPage` keeps raw items, and the columns map them with `mapReceivableOrderRow`.
+  - The detail's Periodo facet is hidden for receivables, since it is a balance at one date.
+  - "Solo vencidos" is a display chip.
+- **Explorar:**
+  - The scope line shows the server's served date (2026-11-15 → 2026-10-31).
+  - **Range order:** rows that share every non-range key stay together in the order first seen, sorted by range inside each group.
+  - **Fixed filter:** in an `aging_bucket` row, Al corriente opens only on the `current` row.
+  - **Empty agent:** the empty agent or salesperson row reads "Sin agente" and is inert. The Explorar goldens were updated for it.
+  - **Customer link:** it opens Cliente 360 at its default period, and very long names in it aren't ellipsized.
+  - **Live-test fix:** "Ventas a crédito y cobranza por mes" was refused (`analytics.before_history`) because of its previous-period comparison, so it now has no comparison. With mbe-api#386 open, it shows the 12 months' totals.
+- **Cliente 360:**
+  - **Route gate:** an `AnyPrivilegeGate` built from the sales and receivables read pairs, which agrees with `canOpenCustomer360` (tested).
+  - **Refunds:** pages of 20, because `DetailQuery`'s page size is fixed. Refunds, Última compra, Pedidos por mes and top products show only with the sales section.
+  - **Period chips:** new chips, because 085's presets lack Últimos 12 meses. In December, Últimos 12 meses and Este año are the same range, and only the first is selected.
+  - **Sucursal** is in a filter panel, as on Tablero.
+  - **Mono:** Última compra, the scope line and the subline aren't mono (a tile value is a string; dates inside sentences follow `TimestampText`).
+  - **Phone tier:** one scroll. The KPIs wrap two by two; the paged card takes the full row.
+- **Reportes:**
+  - `ReportChoice` moved to `ready_reports.dart`. `ExploreTarget` gained `completeMonths`.
+  - Keys follow the existing `reports_item_<id>` scheme.
+
 ## Known gaps (recorded, not built)
 
 - **Every server gap in research R15**, filed as mictlanix/mbe-api#388.

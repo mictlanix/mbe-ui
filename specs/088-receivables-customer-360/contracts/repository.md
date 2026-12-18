@@ -43,7 +43,7 @@ Cuentas por cobrar exports a `DetailExportSource` of kind `receivables`.
 | `auth.forbidden` | customer, detail | `ErrorBanner` |
 | `facility.other_facility` | customer, query, detail | `ErrorBanner` |
 | `analytics.period_invalid` | customer | `ErrorBanner` |
-| `analytics.before_history` | customer, query | the history message |
+| `analytics.before_history` | query (the customer route never sends it: its aging is always today's, and an early range returns zero sales) | the history message |
 | `analytics.period_not_month_end` | query (collection) | `ErrorBanner`; not expected, since every `CollectionPeriod` is valid |
 
 All of these are already localized. `specs/058-localized-api-errors/contracts/code-scope.tsv` gains the customer route on the five codes listed for it, and the query route on `analytics.period_not_month_end` if it is missing.

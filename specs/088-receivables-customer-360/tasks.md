@@ -324,7 +324,8 @@ Read each file's API before copying:
   - tap a range cell and see the detail;
   - open Cliente 360 from the 360 column;
   - open Reportes › Clientes y cobranza › Cliente 360 and pick a customer.
-- [ ] T041 Run the final checks and write a **Result** line under this task:
+- [X] T041 Run the final checks and write a **Result** line under this task:
+  - **Result** (2026-12-18): `flutter analyze` clean. Unit, widget, contract and helper suites without the `.env` defines: 9,618 pass (the one failure in that run was a test edited mid-run; it passes on its own). Goldens: the 12 new goldens pass; the Explorar goldens were regenerated for "Sin agente" (the only change); the other 38 failures are the known local drift (mbe-ui#209: core_widgets 29, casa_maestra 6, pos_capture 3), all predating this branch. `dart format` reports no changes on the 40 changed lib files. The grep for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` and spacing literals finds nothing new (one pre-existing literal in `customer_form.dart`). No Guardar vista or scheduled sends, and no client stand-in for anything mbe-api#388 requests (FR-022, FR-023). Live (T039) and device (T040) tests pass on their own.
   - `flutter analyze`;
   - `dart format` on the changed files;
   - the guard tests (formatting, l10n parity, catalog coverage, serializers guard);
