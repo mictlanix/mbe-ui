@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -21,6 +22,8 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivable_acc
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_actions.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/statement_email.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 
@@ -244,7 +247,8 @@ class _AccountBodyState extends ConsumerState<_AccountBody> {
 /// "Estado de cuenta" and "Enviar por correo" (spec 083 FR-014, FR-015). Read
 /// on AccountsReceivable (18) is enough for both, and it is this screen's own
 /// gate, so they are always offered here (FR-003). In the body, never the
-/// AppBar (§VI).
+/// AppBar (§VI). Cliente 360 joins them with the sales or receivables
+/// analytics family (spec 088 US3).
 class _StatementActions extends ConsumerWidget {
   const _StatementActions({required this.summary});
 
@@ -280,6 +284,13 @@ class _StatementActions extends ConsumerWidget {
           icon: const Icon(Icons.email_outlined),
           label: Text(l10n.receivableEmailAction),
         ),
+        if (canOpenCustomer360(ref.watch(accessControlProvider)))
+          OutlinedButton.icon(
+            key: const Key('receivable_account_360'),
+            onPressed: () => context.push(customer360Path(summary.partyId)),
+            icon: const Icon(Icons.insights_outlined),
+            label: Text(l10n.customer360Title),
+          ),
       ],
     );
   }

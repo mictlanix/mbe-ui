@@ -1,4 +1,5 @@
 import 'package:data_table_2/data_table_2.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,11 +30,13 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_pa
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_controller.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/utilization_cell.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/receivables_detail_link.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -57,6 +60,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// With SalesOrders (7) read and a receivables right (spec 088 US2), the
 /// aging figures open the open credit orders behind them (the receivables
 /// drill-down at today), and Exportar… exports that list for the filter.
+/// With the sales or receivables analytics family, a trailing 360 column
+/// opens the customer's Cliente 360 (spec 088 US3).
 class ReceivablesSummaryScreen extends ConsumerWidget {
   const ReceivablesSummaryScreen({super.key, required this.query});
 
@@ -211,6 +216,7 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
             ),
             onData: (page) => _SummaryTable(
               page: page,
+              canOpen360: canOpenCustomer360(ref.watch(accessControlProvider)),
               // A cell is one customer's figure, so the customer and the
               // branch narrow it.
               onOpenCell: canDrill
@@ -329,11 +335,15 @@ class _SummaryTable extends ConsumerWidget {
   const _SummaryTable({
     required this.page,
     required this.onPageChanged,
+    required this.canOpen360,
     this.onOpenCell,
   });
 
   final CatalogPage<PartyAccountSummary> page;
   final ValueChanged<int> onPageChanged;
+
+  /// Adds the trailing 360 column, which opens the row's Cliente 360.
+  final bool canOpen360;
 
   /// Opens a customer's figure in the receivables drill-down: a range, Al
   /// corriente ([AgingBucket.current]) or, with `overdue`, Vencido. Null
@@ -346,35 +356,44 @@ class _SummaryTable extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
+    final gap = Theme.of(context).spacing.xxs;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     // Never truncated: every amount. Each column is as wide as its widest
     // amount on the page, so a seven-digit balance reads whole (#460).
     //
     // [link] names the cell's figure for the drill-down (its key suffix, and
     // the range or the overdue flag); without one, or without
-    // [onOpenCell], the cell is plain text.
+    // [onOpenCell], the cell is plain text. A zero figure stays plain text
+    // too: it has no orders behind it to open.
     DataTableColumn<PartyAccountSummary> money(
       String label,
       String keyName,
-      String Function(PartyAccountSummary) amount, {
+      Decimal Function(PartyAccountSummary) amount, {
       ({String key, AgingBucket? range, bool overdue})? link,
     }) => DataTableColumn<PartyAccountSummary>.fitted(
       label: label,
       numeric: true,
-      fitText: (s) => fmt.display.currency(amount(s)),
+      fitText: (s) => fmt.display.currency(amount(s).toString()),
       cellBuilder: (context, s) {
-        final text = fmt.display.currency(amount(s));
+        final text = fmt.display.currency(amount(s).toString());
         final textKey = Key('receivables_${keyName}_${s.partyId}');
         final open = onOpenCell;
-        if (link == null || open == null) {
+        if (link == null || open == null || amount(s) == Decimal.zero) {
           return Text(text, key: textKey, softWrap: false);
         }
-        return RecordLink(
-          key: Key('receivables_cell_${link.key}_${s.partyId}'),
-          label: text,
-          labelKey: textKey,
-          onPressed: () =>
-              open(s.partyId, range: link.range, overdue: link.overdue),
+        // RecordLink pads its label by [gap] on both sides and shifts it back
+        // to the leading edge; a figure aligns on the trailing edge, so move
+        // it on by both gaps to sit flush with the header, as plain text does.
+        return Transform.translate(
+          offset: Offset(rtl ? -2 * gap : 2 * gap, 0),
+          child: RecordLink(
+            key: Key('receivables_cell_${link.key}_${s.partyId}'),
+            label: text,
+            labelKey: textKey,
+            onPressed: () =>
+                open(s.partyId, range: link.range, overdue: link.overdue),
+          ),
         );
       },
     );
@@ -395,45 +414,45 @@ class _SummaryTable extends ConsumerWidget {
             ),
           ),
         ),
-        money(l10n.receivablesColOwed, 'owed', (s) => s.owed.toString()),
+        money(l10n.receivablesColOwed, 'owed', (s) => s.owed),
         money(
           l10n.receivablesColOverdue,
           'overdue',
-          (s) => s.overdue.toString(),
+          (s) => s.overdue,
           link: (key: 'overdue', range: null, overdue: true),
         ),
         if (!compact) ...[
           money(
             l10n.receivablesColCurrent,
             'current',
-            (s) => s.buckets.current.toString(),
+            (s) => s.buckets.current,
             link: (key: 'current', range: AgingBucket.current, overdue: false),
           ),
           money(
             l10n.receivablesColBucket1,
             'b1',
-            (s) => s.buckets.days1to30.toString(),
+            (s) => s.buckets.days1to30,
             link: (key: '1_30', range: AgingBucket.b1_30, overdue: false),
           ),
           money(
             l10n.receivablesColBucket2,
             'b2',
-            (s) => s.buckets.days31to60.toString(),
+            (s) => s.buckets.days31to60,
             link: (key: '31_60', range: AgingBucket.b31_60, overdue: false),
           ),
           money(
             l10n.receivablesColBucket3,
             'b3',
-            (s) => s.buckets.days61to90.toString(),
+            (s) => s.buckets.days61to90,
             link: (key: '61_90', range: AgingBucket.b61_90, overdue: false),
           ),
           money(
             l10n.receivablesColBucket4,
             'b4',
-            (s) => s.buckets.over90.toString(),
+            (s) => s.buckets.over90,
             link: (key: '90_plus', range: AgingBucket.b90Plus, overdue: false),
           ),
-          money(l10n.receivablesColNet, 'net', (s) => s.net.toString()),
+          money(l10n.receivablesColNet, 'net', (s) => s.net),
         ],
         DataTableColumn<PartyAccountSummary>(
           label: l10n.receivablesColUtilization,
@@ -450,6 +469,22 @@ class _SummaryTable extends ConsumerWidget {
             label: l10n.receivablesColAgent,
             size: ColumnSize.M,
             text: (s) => s.salesAgentName ?? emptyValuePlaceholder,
+          ),
+        // Last at every tier (contracts/ui-contract.md). Its button takes the
+        // tap, so it opens Cliente 360 and not the row's account.
+        if (canOpen360)
+          DataTableColumn<PartyAccountSummary>(
+            label: l10n.receivablesCol360,
+            // One compact IconButton (40) plus the cell's padding (12 + 24),
+            // as DataTableView sizes its row-actions column.
+            fixedWidth: 76,
+            cellBuilder: (context, s) => IconButton(
+              key: Key('receivables_360_${s.partyId}'),
+              tooltip: l10n.customer360Title,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.insights_outlined),
+              onPressed: () => context.push(customer360Path(s.partyId)),
+            ),
           ),
       ],
       rows: page.items,

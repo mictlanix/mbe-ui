@@ -234,11 +234,11 @@ Read each file's API before copying:
   - Crédito: Saldo, Límite de crédito, Uso del crédito, Vencido, "Ver cartera del cliente" (18), and the company-wide note for a branch-scoped user;
   - states: loading, `ErrorBanner` with retry, `resource.not_found` as "Cliente no encontrado" with the back button, "Sin compras en el periodo", and absent sections as the server leaves them out.
   - Regular tier: two columns, Crédito on the right. The compact tier is T036.
-- [ ] T024 [US3] Entry points:
+- [X] T024 [US3] Entry points:
   - `receivables_summary_screen.dart`: a trailing "360" `IconButton` column `receivables_360_<id>`, shown with `canOpenCustomer360`;
   - `receivable_account_screen.dart`: **Cliente 360** `receivable_account_360` in `_StatementActions`' `Wrap`;
   - `lib/features/catalog/presentation/customer_form.dart`: **Ver análisis** `customer_view_analytics` at the top of the body, for an existing customer only. The app bar stays empty.
-- [ ] T025 [US3] Tests:
+- [X] T025 [US3] Tests:
   - **`test/widget/features/analytics/customer360_screen_test.dart`:** every section from the full fixture; the sales sections absent without a sales section; margin absent when not sent; aging rows in order with a missing range absent, not zero; top products with Otros; the refunds table absent without 22; the subline absent without Customers 2; not-found message; a branch-scoped user sees the company-wide note; the period chips and branch choice change the request; Exportar… opens the dialog with the customer source; the aging rows link only with 7; a custom period before 2025-01-31 shows the history message (`analytics.before_history`) and a refused period shows the localized `analytics.period_invalid` text, never the server's.
   - **Entry-point tests** in `test/widget/features/accounts/` and `test/widget/features/catalog/`: the 360 column, the account button and "Ver análisis" appear for a user who can open it and are absent for one who can't; each navigates to the right path.
 
