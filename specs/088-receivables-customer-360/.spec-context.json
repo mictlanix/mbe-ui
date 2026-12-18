@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Receivables analytics and Cliente 360 (collection performance, past balances and one customer's picture)",
   "branch": "088-receivables-customer-360",
-  "currentStep": "plan",
-  "status": "planned",
+  "currentStep": "tasks",
+  "status": "ready-to-implement",
   "history": [
     {
       "step": "specify",
@@ -32,6 +32,20 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-18T14:58:42.155Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T15:22:26.064Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-18T15:24:12.702Z"
     }
   ],
   "telemetryInstanceId": "4bfd0c4d-da47-48d9-a695-cc925b9485a3"
