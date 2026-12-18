@@ -177,5 +177,20 @@ void main() {
         '120+',
       );
     });
+
+    test('an empty agent or salesperson is Sin agente (spec 088 R6)', () {
+      for (final d in [
+        api.DimensionKey.salesAgent,
+        api.DimensionKey.salesperson,
+      ]) {
+        expect(rowKeyLabel(es, k(d, null, '(none)')), 'Sin agente');
+        expect(rowKeyLabel(es, k(d, '', '(none)')), 'Sin agente');
+        expect(rowKeyLabel(es, k(d, '12', 'Ana López')), 'Ana López');
+      }
+      expect(
+        rowKeyLabel(es, k(api.DimensionKey.customer, null, '(none)')),
+        es.analyticsExploreNoValue,
+      );
+    });
   });
 }

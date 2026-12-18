@@ -352,7 +352,8 @@ void main() {
       String text(String k) => tester.widget<Text>(key(k)).data!;
 
       expect(inTable(find.text('Ana López')), findsOneWidget);
-      expect(inTable(find.text(l10n.analyticsExploreNoValue)), findsOneWidget);
+      // The empty salesperson (spec 088 research R6).
+      expect(inTable(find.text(l10n.analyticsNoAgent)), findsOneWidget);
       expect(text('explore_cell_0_net_sales'), money('600000.00'));
       expect(text('explore_cell_1_net_sales'), money('400000.00'));
       // A figure the server left null is an empty cell, never zero.

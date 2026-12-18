@@ -75,7 +75,9 @@ void main() {
   }
 
   testWidgets('shows the server figures by unit, an empty cell for a null, '
-      'Sin valor, Otros and a Total row', (tester) async {
+      'Sin agente for the empty salesperson, Otros and a Total row', (
+    tester,
+  ) async {
     final fmt = await pump(tester, _definition(), exploreResultFixture());
 
     expect(
@@ -84,7 +86,8 @@ void main() {
     );
     // Sent as null: empty, never zero.
     expect(_text(tester, const Key('explore_cell_1_gross_sales')), '');
-    expect(find.text('Sin valor'), findsOneWidget);
+    // The empty salesperson (spec 088 research R6).
+    expect(find.text('Sin agente'), findsOneWidget);
     expect(find.text('(none)'), findsNothing);
     expect(find.text('Ana López'), findsOneWidget);
     expect(find.text('Otros'), findsOneWidget);
