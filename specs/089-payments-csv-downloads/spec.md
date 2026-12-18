@@ -77,7 +77,7 @@ A store manager opens Pagos, chooses last week, and sees at the top how many pay
 
 1. **Given** a user with the payments analytics right and a chosen period, **When** Pagos loads, **Then** the KPI row shows Pagos (count), Cobrado and Reembolsos pagados for that period, as the server sends them.
 2. **Given** the same, **When** they look at the breakdown, **Then** one paged group shows, for each payment method the server returns, its count and collected amount, in the server's order, with "Otros" or "Sin valor" as the server labels them.
-3. **Given** the breakdown, **When** they switch "Ver por" to Sucursal, **Then** the group shows each branch's count and collected amount instead, and the choice stays in the address.
+3. **Given** a summary that can span branches (the all-branches scope, for an admin or a holder of 101), **When** they choose "Resumen por: Sucursal" in the filter panel, **Then** the group shows each branch's count and collected amount instead, and the choice stays in the address.
 4. **Given** the list's other filters (branch scope, customer, payment method, cash session, salesperson), **When** any changes, **Then** the KPI row and breakdown follow it; a caption names any active list filter the summary doesn't apply (Verificación, the search box)
 6. **Given** no date range on the list, **When** Pagos loads, **Then** the KPI row and breakdown are replaced by "Elige un periodo para ver el resumen", and the list shows every payment as today.
 5. **Given** a user without the payments analytics right, **When** they open Pagos, **Then** the KPI row and breakdown are absent and the list works as today.
@@ -189,7 +189,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 ### Edge Cases
 
 - **Branch-scoped user:** every figure and file is their branch's, as the server forces it. A branch the user can't see is never offered. If an address names one, the localized refusal shows.
-- **All-branches scope (Payments Editor reader):** the summary covers every branch, and "Ver por Sucursal" is offered; in the branch scope it shows only their branch.
+- **All-branches scope (Payments Editor reader):** the summary covers every branch for an admin or a holder of 101, and "Resumen por: Sucursal" is offered. Without 101 the server limits the summary to their branch, and the caption says "Solo tu sucursal".
 - **No payments analytics right:** the KPI row, breakdown, drill-down and Exportar… are absent from Pagos; the list keeps 054's rights. The Pagos recibidos reports are absent unless the user can open Pagos, in which case Pagos recibidos opens the list without the summary.
 - **No CSV download right:** Descargas CSV and the Descargas group are absent. Exportar… on Pagos still works for filtered exports; an unfiltered export of more than one day is refused by the server with its localized message.
 - **Payments with no salesperson or no cash session:** they group under the server's "none" value, labelled "Sin vendedor" and "Sin sesión de caja".
@@ -207,11 +207,11 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 **Pagos**
 
 - **FR-001**: Pagos MUST show, for users with the payments analytics right, a single KPI row with Pagos (count), Cobrado and Reembolsos pagados for the list's period, as the server sends them, with no figure computed on the client.
-- **FR-002**: Below the KPI row, Pagos MUST show one paged breakdown group with each payment method's count and collected amount, switchable ("Ver por") to each branch's. The choice MUST live in the address.
+- **FR-002**: Below the KPI row, Pagos MUST show one paged breakdown group with each payment method's count and collected amount. A filter-panel facet "Resumen por" (Forma de pago, Sucursal) MUST switch it to each branch's, offered only when the summary can span branches; the choice MUST live in the address.
 - **FR-003**: The KPI row and the breakdown MUST follow every list filter the server can apply (period, branch scope, customer, payment method, cash session, salesperson) and MUST name, in a caption, any active list filter they don't apply (Verificación, the search box). With no date range they MUST be replaced by "Elige un periodo para ver el resumen"; the list keeps no default range.
 - **FR-004**: The collected figures and Reembolsos pagados MUST open the drill-down with the payments behind them (collected or paid out), under the same period and filters, when the user can read payments, and MUST NOT be tappable when zero.
-- **FR-005**: The filter panel MUST gain Vendedor (the salesperson the server assigns to a payment: the cash session's cashier), shown as a chip and kept in the address, and the list, KPI row and breakdown MUST follow it. The list MUST filter through the payments list's own salesperson filter, requested from mbe-api; if the server lacks it at implementation time, Vendedor is left out and moves to a follow-up. The list MUST NOT switch to another data source.
-- **FR-006**: Pagos MUST offer Exportar… with the payments matching the list's filters as the source, through 085's export, for users with the payments analytics right.
+- **FR-005**: The filter panel MUST gain Vendedor (the salesperson the server assigns to a payment: the cash session's cashier), shown as a chip and kept in the address, with the list, KPI row and breakdown following it, **once the payments list accepts a salesperson filter**, requested from mbe-api. If the server lacks it at task time, Vendedor is left out of this spec and moves to a follow-up. The list MUST NOT switch to another data source.
+- **FR-006**: Pagos MUST offer Exportar… with the payments matching the list's filters as the source, through 085's export, for users with the payments analytics right and payments read. It MUST be offered only with a date range and only when every active list filter can be applied to the file (no Verificación, no search), so the file never holds rows the list hides.
 - **FR-007**: The summary MUST state that it counts money received (net of change, without store credit), as the cash cut does, so a gap with the list's row count is explained.
 
 **Descargas CSV**
@@ -223,7 +223,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
   - **Pagos:** customer payments (folio, date, customer, payment method, reference, amount, cash session, verified);
   - **Compras:** confirmed purchase orders and their lines (supplier, product, quantity ordered and received, price before taxes).
 
-  Each file's columns are whatever the server's export holds; the app MUST NOT build or reshape a file.
+  These columns are the target. Each file's columns are whatever the server's export holds, and each card describes the file as the server produces it today; the missing columns are requested from mbe-api. The app MUST NOT build or reshape a file.
 - **FR-011**: A file of at most 10,000 rows MUST download at once; a larger one MUST be prepared in the background, with the user told so, and MUST appear under Exportaciones recientes.
 - **FR-012**: Exportaciones recientes MUST list exports with file name, rows, status (Preparando, Listo, Vencido, Falló) and available-until time, offering Descargar when ready and Repetir when expired or failed. Until mbe-api offers a list of the caller's exports (requested), it MUST hold the exports this session started, and switch to the server's list once it exists. It MUST say that files are kept 24 hours and only for their owner.
 
@@ -240,6 +240,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 - **FR-018**: Server refusals MUST show the localized message for their code.
 - **FR-019**: Pagos and Descargas CSV MUST be fully usable at phone width and the largest text size, each in one vertical scroll, following the one-KPI-row rule.
 - **FR-020**: What the server does not offer (see Assumptions) MUST be requested from mbe-api in one issue during research and MUST NOT be computed on the client.
+- **FR-021**: In Explorar, cells of the payments measures (collected, payments, refunds paid out, store credit issued) MUST open the payments behind them in the drill-down, for users who can read payments. *(Added by planning: the drill-down gains the payments list in this spec.)*
 
 ### Key Entities
 
