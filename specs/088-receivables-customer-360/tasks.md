@@ -310,7 +310,8 @@ Read each file's API before copying:
 
 ## Phase 10: Polish & cross-cutting
 
-- [ ] T039 [P] `test/integration/receivables_customer360_live_test.dart` (live, on its own). Fixtures are found at run time. Cover:
+- [X] T039 [P] `test/integration/receivables_customer360_live_test.dart` (live, on its own). Fixtures are found at run time. Cover:
+  - **Result** (2026-12-18): `receivables_customer360_live_test` 11/11 pass. Admin, customer 10135: the detail's `sums.amount` 635339.00 equals its `receivable` and Cliente 360's aging; the collection query for 2026-11 sends all five keys (DSO null with zero credit sales); a receivable before 2025-01-31 gives `analytics.before_history` (the customer route itself never refuses an early range: its aging is always today's); an unknown customer gives `resource.not_found`. `qa083` (branch 51): aging and credit, no sales; the receivables detail gives `auth.forbidden`; branch 52 on the customer route gives `facility.other_facility`. `qa085sales`: sales and top products, no aging. `explore_live_test` found that "Ventas a crédito y cobranza por mes" was refused (`analytics.before_history`) because of its previous-period comparison; fixed with `comparison: none`, after which the whole test passes. The live test now matches Explorar rows by keys, since range rows are reordered for display.
   - admin: the collection query's amounts for a period equal the detail's and customer route's figures where they overlap; the receivables detail's `sums.amount` for a customer equals that customer's `receivable` (SC-002);
   - the customer route returns the sections the account's rights allow: `qa083` (`MBE_QA083_*`) gets aging and credit and no sales; `qa085sales` (`MBE_QA085SALES_*`) gets sales and top products and no aging;
   - `qa083` gets `auth.forbidden` from the receivables detail;

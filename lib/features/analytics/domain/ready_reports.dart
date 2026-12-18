@@ -625,6 +625,10 @@ const kReadyReports = <ReadyReport>[
           api.MeasureKey.dso,
           api.MeasureKey.cei,
         ],
+        // No comparison: the previous 12 months would need the balance
+        // before the receivables history (2025-01-31), which the server
+        // refuses with analytics.before_history.
+        comparison: ExploreComparison.none,
       ),
       lastMonths: 12,
       completeMonths: true,

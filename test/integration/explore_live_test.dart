@@ -25,9 +25,11 @@ import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 /// Read-only:
 /// - as admin (`MBE_POS_*`), every Explorar entry of `kReadyReports` runs
 ///   over the last 180 days (this month may be empty; "Resumen de ventas por
-///   mes" keeps its own period), and the repository's mapped result equals
-///   the raw JSON response: rows, cells, share, comparison, change, change %,
-///   drill, Otros and totals (SC-002). A report that needs a customer or
+///   mes" and the Clientes y cobranza reports keep their own periods: a
+///   month-end balance, whole months for DSO and CEI), and the repository's
+///   mapped result equals the raw JSON response: rows (matched by keys, as
+///   aging ranges are reordered for display), cells, share, comparison,
+///   change, change %, drill, Otros and totals (SC-002). A report that needs a customer or
 ///   salesperson gets the first value of an unfiltered query on that
 ///   dimension;
 /// - a direct-sum measure's drill-down `sums` equal its row: `gross_sales`
@@ -151,8 +153,26 @@ List<String> _resultDiffs(ExploreResult result, Map<String, dynamic> json) {
   if (result.rows.length != rows.length) {
     out.add('row count: mapped ${result.rows.length}, raw ${rows.length}');
   }
-  for (var i = 0; i < rows.length && i < result.rows.length; i++) {
-    out.addAll(_rowDiffs('rows[$i]', result.rows[i], rows[i]));
+  // Aging and due ranges are reordered for display (orderRangeRows), so a
+  // row is compared with the raw row of the same keys.
+  final byKeys = {
+    for (final r in rows)
+      [
+        for (final k in (r['keys'] as List).cast<Map>())
+          '${k['dimension']}=${k['value']}',
+      ].join('|'): r,
+  };
+  for (var i = 0; i < result.rows.length; i++) {
+    final row = result.rows[i];
+    final key = [
+      for (final k in row.keys) '${wireOf(k.dimension)}=${k.value}',
+    ].join('|');
+    final raw = byKeys[key];
+    if (raw == null) {
+      out.add('rows[$i]: no raw row keyed $key');
+    } else {
+      out.addAll(_rowDiffs('rows[$i]', row, raw));
+    }
   }
   final others = json['others'] as Map<String, dynamic>?;
   if ((others == null) != (result.others == null)) {
@@ -217,9 +237,11 @@ void main() {
         final target = report.target;
         if (target is! ExploreTarget) continue;
         await step('report ${report.id} equals the server', () async {
-          var def = target.template;
-          if (def.period is! PresetPeriod ||
-              (def.period as PresetPeriod).preset != PeriodPreset.thisYear) {
+          var def = target.definition(today);
+          if (report.group != ReportGroup.cobranza &&
+              (def.period is! PresetPeriod ||
+                  (def.period as PresetPeriod).preset !=
+                      PeriodPreset.thisYear)) {
             def = def.copyWith(period: window);
           }
           if (!def.measures.every((m) => catalog.measure(m) != null)) {

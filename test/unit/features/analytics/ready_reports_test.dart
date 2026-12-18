@@ -457,6 +457,8 @@ void main() {
       final t = _byId('credit_collection_by_month').target as ExploreTarget;
       expect(t.template.measures, collection.toList());
       expect(t.template.dimensions, isEmpty);
+      // The previous 12 months would fall before the receivables history.
+      expect(t.template.comparison, ExploreComparison.none);
       final d = t.definition(DateTime(2026, 12, 18, 15));
       expect(
         d.period,
