@@ -317,7 +317,8 @@ Read each file's API before copying:
   - a before-history refusal is `analytics.before_history`;
   - an unknown customer is `resource.not_found`;
   - another facility's customer route is `facility.other_facility` for a scoped user.
-- [ ] T040 [P] `integration_test/receivables_customer360_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
+- [X] T040 [P] `integration_test/receivables_customer360_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
+  - **Result** (2026-12-18): macOS device run against the dev API as admin (`MBE_POS_*`), 5/5 steps pass in 35 s (64 s with the build). The period changes to Últimos 3 meses and the DSO tile reads "DSO · Últimos 3 meses" = 66.5 días, equal to the server; customer 3218's 31–60 cell opens the drill-down with Saldo $172,062.00, equal to the cell; back; Cliente 360 from the 360 column shows its KPIs and Antigüedad; Reportes › Clientes y cobranza › Cliente 360 with a picked customer lands on `/analytics/customers/3218`. The default period's "—" is November's null DSO (no credit sales, T002).
   - open Cuentas por cobrar and change the period;
   - tap a range cell and see the detail;
   - open Cliente 360 from the 360 column;
