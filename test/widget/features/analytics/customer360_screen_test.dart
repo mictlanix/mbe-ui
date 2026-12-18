@@ -189,6 +189,11 @@ void main() {
       tester.widget<ChoiceChip>(key('customer360_period_last12')).selected,
       isTrue,
     );
+    // In December this year is the same range: only one chip is selected.
+    expect(
+      tester.widget<ChoiceChip>(key('customer360_period_year')).selected,
+      isFalse,
+    );
   });
 
   testWidgets('without a sales section: no sales tiles, no top products, no '

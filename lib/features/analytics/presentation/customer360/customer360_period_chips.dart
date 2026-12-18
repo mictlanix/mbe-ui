@@ -55,7 +55,13 @@ class Customer360PeriodChips extends ConsumerWidget {
       ('year', l10n.analyticsPeriodThisYear, yearStart, yearEnd),
       ('lastMonth', l10n.analyticsPeriodLastMonth, monthStart, monthEnd),
     ];
-    final isPreset = presets.any((p) => isRange(p.$3, p.$4));
+    // In December the last 12 months and this year are the same range:
+    // only the first matching preset is selected.
+    final selectedKey = presets
+        .where((p) => isRange(p.$3, p.$4))
+        .map((p) => p.$1)
+        .firstOrNull;
+    final isPreset = selectedKey != null;
 
     final chips = Row(
       mainAxisSize: MainAxisSize.min,
@@ -65,7 +71,7 @@ class Customer360PeriodChips extends ConsumerWidget {
           ChoiceChip(
             key: Key('customer360_period_$key'),
             label: Text(label),
-            selected: isRange(s, e),
+            selected: key == selectedKey,
             onSelected: (_) => onChanged(s, e),
           ),
         ChoiceChip(
