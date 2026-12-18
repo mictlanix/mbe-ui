@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Exportar análisis</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.dlg{background:#fff;border-radius:24px;padding:24px;box-sizing:border-box;box-shadow:0 8px 24px rgba(54,47,37,.16);display:flex;flex-direction:column;gap:14px;min-width:0}
+.h2{margin:0;font:600 20px Archivo,sans-serif}
+.step{font:600 12px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a5600}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #c4bbac;border-radius:12px;padding:10px 12px;font-size:14px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.btnp{background:#ecab03;border-color:#ecab03;color:#241900}
+.note{font-size:13px;color:#5a5349;margin:0}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:32px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;align-items:start">
+
+<section class="dlg" aria-label="Elegir formato">
+<div class="step">1 · Elegir formato</div>
+<h2 class="h2">Exportar «Ventas por sucursal»</h2>
+<p class="note">Se exporta exactamente lo que ves: la misma definición, periodo, sucursal e IVA.</p>
+<label class="opt" style="border-color:#ecab03;background:#fff8e6"><input type="radio" name="f" checked=""> <span><b>Excel (XLSX)</b><br><span class="note">Más de 10,000 filas se prepara en segundo plano.</span></span></label>
+<label class="opt"><input type="radio" name="f"> <span><b>CSV</b><br><span class="note">Igual que XLSX, en texto plano.</span></span></label>
+<label class="opt"><input type="radio" name="f"> <span><b>PDF</b><br><span class="note">Hasta 2,000 filas. El tablero solo se exporta en PDF.</span></span></label>
+<p class="note" style="background:#f3ede3;border-radius:8px;padding:8px 10px">Descargar partidas o pagos de más de un día sin filtros requiere el permiso «Descargar archivos CSV».</p>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button">Cancelar</button><button class="btn btnp" type="button">Exportar</button></div>
+</section>
+
+<section class="dlg" aria-label="Preparando archivo">
+<div class="step">2 · Archivo grande (respuesta 202)</div>
+<h2 class="h2">Preparando tu archivo…</h2>
+<p class="note">48,210 filas. Puedes cerrar esta ventana: te avisaremos cuando esté listo y lo encontrarás en «Exportaciones recientes».</p>
+<div role="progressbar" aria-label="Progreso" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="height:8px;background:#f3ede3;border-radius:4px;overflow:hidden"><div style="height:8px;width:40%;background:#ecab03"></div></div>
+<p class="note">En cola → procesando → listo</p>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button">Cerrar</button></div>
+</section>
+
+<div style="display:flex;flex-direction:column;gap:24px">
+<section class="dlg" aria-label="Archivo listo">
+<div class="step">3 · Listo</div>
+<h2 class="h2">Tu archivo está listo</h2>
+<p class="note"><span style="font-family:'Roboto Mono',monospace">ventas-por-sucursal_2026-12.xlsx</span> · disponible por 24 horas (hasta 2026-12-16 18:40), solo para ti.</p>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btnp" type="button">Descargar</button></div>
+</section>
+
+<section class="dlg" aria-label="Errores" style="box-shadow:none;border:1px solid #e3dacc">
+<div class="step" style="color:#a31219">Errores (catálogo en español)</div>
+<p class="note"><b style="color:#1c1a16">PDF demasiado grande.</b> Este reporte tiene 3,480 filas y el PDF admite hasta 2,000. Exporta a Excel o filtra más.</p>
+<p class="note"><b style="color:#1c1a16">Exportación vencida.</b> El archivo expiró el 2026-12-14 a las 09:12. Vuelve a exportar.</p>
+<p class="note"><b style="color:#1c1a16">Fuera del historial.</b> Las existencias se calculan desde el 2025-02-07; elegiste el 2025-01-15.</p>
+</section>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

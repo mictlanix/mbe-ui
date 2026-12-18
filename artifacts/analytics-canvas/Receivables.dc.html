@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuentas por cobrar con antigüedad</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;min-height:36px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.new{font:600 10px Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#d9f0fb;color:#004d6d;border-radius:4px;padding:2px 5px;vertical-align:middle}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{background:#f2fafe}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:12px 14px;min-width:0}
+.sl{font-size:12px;color:#5a5349}.sv{font:600 20px Archivo;margin-top:2px}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Finanzas › Cuentas por cobrar</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<div><h1 style="margin:0;font:600 28px Archivo,sans-serif">Cuentas por cobrar</h1><p style="margin:4px 0 0;font-size:14px;color:#5a5349">Todas las sucursales</p></div>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Exportar… <span class="new">nuevo</span></button></div>
+</header>
+
+<section aria-label="Desempeño de cobranza" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font:600 16px Archivo">Desempeño de cobranza</h2><span class="new">nuevo</span>
+<select class="chip" aria-label="Periodo de cobranza"><option>Noviembre 2026</option><option>Este trimestre</option></select>
+<span style="font-size:12px;color:#5a5349">DSO y CEI piden meses completos (del 1.º al cierre o a hoy).</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
+<div class="card"><div class="sl">DSO</div><div class="sv">38.5 días</div><div style="font-size:12px;color:#1d6b3a">▼ 2.1 días</div></div>
+<div class="card"><div class="sl">Eficiencia de cobranza (CEI)</div><div class="sv">82.4%</div><div style="font-size:12px;color:#1d6b3a">▲ 3.0 pp</div></div>
+<div class="card"><div class="sl">Vencía en el periodo</div><div class="sv">$1,240,000.00</div></div>
+<div class="card"><div class="sl">Cobrado de lo que vencía</div><div class="sv">$1,021,760.00</div><div style="height:6px;background:#f3ede3;border-radius:3px;margin-top:6px"><div style="height:6px;width:82%;background:#ecab03;border-radius:3px"></div></div></div>
+<div class="card"><div class="sl">Ventas a crédito</div><div class="sv">$1,388,400.00</div></div>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid #e3dacc;border-radius:12px;font-size:13px;color:#5a5349">
+<label style="display:flex;gap:6px;align-items:center">Saldo al <span class="new">nuevo</span><select class="chip"><option>Hoy</option><option>Cierre nov 2026</option><option>Cierre oct 2026</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Ordenar por <select class="chip"><option>Mayor adeudo</option><option>Mayor vencido</option><option>Pedido más antiguo</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Agente <select class="chip"><option>Todos</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Sucursal <select class="chip"><option>Todas</option></select></label>
+<label style="display:flex;gap:6px;align-items:center;color:#1c1a16"><input type="checkbox"> Solo vencidos</label>
+</div>
+
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:20%">Cliente</th><th scope="col" style="width:10%;text-align:right">Adeudo</th><th scope="col" style="width:10%;text-align:right">Al corriente</th>
+<th scope="col" class="nw" style="width:9%;text-align:right">1–30 <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:9%;text-align:right">31–60 <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:9%;text-align:right">61–90 <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:9%;text-align:right">90+ <span class="new">nuevo</span></th>
+<th scope="col" style="width:7%;text-align:right">Uso</th><th scope="col" style="width:10%">Agente</th><th scope="col" class="nw" style="width:7%"><br></th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="#">Constructora del Norte</a></th><td class="n">$387,800.00</td><td class="n">$186,000.00</td><td class="n">$98,400.00</td><td class="n">$61,250.00</td><td class="n">$30,120.00</td><td class="n" style="color:#a31219">$12,030.00</td><td class="n">77.6%</td><td>L. Treviño</td><td><a href="Customer.dc.html">360</a></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#">Materiales Ríos</a></th><td class="n">$142,600.00</td><td class="n">$81,350.00</td><td class="n">$61,250.00</td><td class="n">$0.00</td><td class="n">$0.00</td><td class="n">$0.00</td><td class="n">47.5%</td><td>L. Treviño</td><td><a href="Customer.dc.html">360</a></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#">Obras Garza</a></th><td class="n">$88,030.00</td><td class="n">$44,000.00</td><td class="n">$0.00</td><td class="n">$22,010.00</td><td class="n">$22,020.00</td><td class="n">$0.00</td><td class="n">88.0%</td><td>A. Cantú</td><td><a href="Customer.dc.html">360</a></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total (40 clientes)</th><td class="n">$1,604,900.00</td><td class="n">$1,192,020.00</td><td class="n">$231,450.00</td><td class="n">$103,260.00</td><td class="n">$46,140.00</td><td class="n">$32,030.00</td><td><br></td><td><br></td><td><br></td></tr></tfoot>
+</table>
+<p style="margin:0;font-size:12px;color:#5a5349">Cada rango abre los pedidos que lo forman. Un cierre pasado lee el último cierre de mes a esa fecha (los de 2025 pueden quedar cortos por pedidos legados cerrados con «pagado»; se avisa). La fila sigue abriendo la cuenta del cliente como hoy.</p>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

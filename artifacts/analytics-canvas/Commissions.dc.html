@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Comisiones del mes extendida</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.new{font:600 10px Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#d9f0fb;color:#004d6d;border-radius:4px;padding:2px 5px;vertical-align:middle}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.pill{font:500 12px Roboto,sans-serif;border-radius:999px;padding:3px 10px;white-space:nowrap}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Operación › Comisiones › Diciembre 2026</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="chip" type="button" aria-label="Mes anterior">‹</button>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Comisiones · Diciembre 2026</h1>
+<button class="chip" type="button" aria-label="Mes siguiente">›</button>
+<span class="pill" style="background:#ffe7a8;color:#5c4000">Provisional <span class="new">nuevo</span></span>
+</div>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Exportar… <span class="new">nuevo</span></button></div>
+</header>
+<p style="margin:0;font-size:13px;color:#5a5349;background:#f3ede3;border-radius:8px;padding:8px 12px"><span class="new">nuevo</span> Mes abierto: muestra lo que agregaría cerrarlo después de noviembre (también abierto). Al cerrarse se marca «Cerrado el … por …», como hoy.</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<label style="font-size:13px;color:#5a5349;display:flex;gap:6px;align-items:center">Agente <select class="chip"><option>Todos</option><option>L. Treviño</option></select></label>
+<span style="width:1px;height:24px;background:#e3dacc;margin:0 4px"></span>
+<span style="font-size:13px;color:#5a5349">Agrupar por <span class="new">nuevo</span></span>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><button class="chip" type="button" aria-pressed="{{g.on}}" onClick="{{g.pick}}">{{g.label}}</button></sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:2 1 520px;min-width:0">
+<table class="t">
+<thead><tr><th scope="col" style="width:34%">Agente</th><th scope="col" style="width:22%;text-align:right">Base</th><th scope="col" style="width:16%;text-align:right">Partidas</th><th scope="col" style="width:28%;text-align:right">Comisión</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="#lines">L. Treviño</a></th><td class="n">$612,400.00</td><td class="n">412</td><td class="n">$18,372.00</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#lines">M. Salinas</a></th><td class="n">$401,100.00</td><td class="n">298</td><td class="n">$10,027.50</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#lines">A. Cantú</a></th><td class="n">$270,200.00</td><td class="n">201</td><td class="n">$6,754.80</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total del mes</th><td class="n">$1,283,700.00</td><td class="n">911</td><td class="n">$35,154.30</td></tr></tfoot>
+</table>
+</div>
+<aside style="flex:1 1 300px;max-width:380px;background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:14px 16px;font-size:13px">
+<h2 style="margin:0 0 8px;font:600 15px Archivo">Últimos 6 meses <span class="new">nuevo</span></h2>
+<div style="display:flex;align-items:flex-end;gap:10px;height:110px" role="img" aria-label="Comisión por mes, julio a diciembre">
+<div style="flex:1;height:62%;background:#ecab03;border-radius:4px 4px 0 0"></div><div style="flex:1;height:70%;background:#ecab03;border-radius:4px 4px 0 0"></div><div style="flex:1;height:66%;background:#ecab03;border-radius:4px 4px 0 0"></div><div style="flex:1;height:80%;background:#ecab03;border-radius:4px 4px 0 0"></div><div style="flex:1;height:88%;background:#f3c95a;border-radius:4px 4px 0 0"></div><div style="flex:1;height:76%;background:#f3c95a;border-radius:4px 4px 0 0"></div>
+</div>
+<div style="display:flex;justify-content:space-between;color:#5a5349;margin-top:4px"><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span><span>dic</span></div>
+<p style="margin:8px 0 0;color:#5a5349">Claro = provisional. <a href="Explorer.dc.html">Abrir en Explorar</a></p>
+</aside>
+</div>
+
+<section id="lines" aria-labelledby="pl">
+<h2 id="pl" style="margin:4px 0 8px;font:600 16px Archivo">Partidas de L. Treviño</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:12%">Pedido</th><th scope="col" style="width:26%">Producto</th><th scope="col" style="width:14%">Etiqueta</th><th scope="col" style="width:14%">Participación</th><th scope="col" style="width:12%;text-align:right">Base</th><th scope="col" style="width:8%;text-align:right">Tasa</th><th scope="col" style="width:14%;text-align:right">Comisión</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">PV-30412</a></th><td><span class="mono">CEM-50</span> Cemento gris 50 kg</td><td>Cementos</td><td>Vendedor</td><td class="n">$5,592.00</td><td class="n">3.0%</td><td class="n">$167.76</td></tr>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">PV-30401</a></th><td><span class="mono">VAR-38</span> Varilla 3/8"</td><td>Acero</td><td>Vendedor</td><td class="n">$26,610.40</td><td class="n">2.5%</td><td class="n">$665.26</td></tr>
+</tbody>
+</table>
+<p style="margin:8px 0 0;font-size:12px;color:#5a5349">Un agente sin el privilegio 112 entra directo a sus propias partidas; no ve a los demás. El análisis va por meses completos.</p>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={g:'Agente'};}
+  renderVals(){ return {groups:['Agente','Etiqueta','Participación'].map(l=>({label:l,on:String(this.state.g===l),pick:()=>this.setState({g:l})}))}; }
+}
+</script>
+</body>
+</html>

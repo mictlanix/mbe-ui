@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Descargas CSV</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:16px;padding:18px;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:8px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.btnp{background:#ecab03;border-color:#ecab03;color:#241900}
+.note{font-size:13px;color:#5a5349;margin:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.pill{font:500 12px Roboto,sans-serif;border-radius:999px;padding:2px 8px;white-space:nowrap}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Análisis › Descargas CSV</nav>
+<header>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Descargas CSV</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#5a5349">Datos completos para contabilidad o BI. Requiere el permiso «Descargar archivos CSV».</p>
+</header>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5a5349">
+<label style="display:flex;gap:6px;align-items:center">Desde <input type="date" value="2026-11-01" style="font:14px Roboto;padding:8px;border:1px solid #c4bbac;border-radius:8px"></label>
+<label style="display:flex;gap:6px;align-items:center">Hasta <input type="date" value="2026-11-30" style="font:14px Roboto;padding:8px;border:1px solid #c4bbac;border-radius:8px"></label>
+<label style="display:flex;gap:6px;align-items:center">Sucursal <select style="font:14px Roboto;padding:8px;border:1px solid #c4bbac;border-radius:8px"><option>Todas</option></select></label>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+<section class="card"><h2 style="margin:0;font:600 18px Archivo">Ventas</h2><p class="note">Pedidos y sus partidas: folio, fecha de confirmación, cliente, vendedor, producto, cantidad, precio, descuento, impuestos.</p><div><button class="btn btnp" type="button">Descargar CSV</button></div></section>
+<section class="card"><h2 style="margin:0;font:600 18px Archivo">Pagos</h2><p class="note">Pagos de clientes: folio, fecha, cliente, forma de pago, referencia, importe, sesión de caja, verificado.</p><div><button class="btn btnp" type="button">Descargar CSV</button></div></section>
+<section class="card"><h2 style="margin:0;font:600 18px Archivo">Compras</h2><p class="note">Órdenes de compra confirmadas y sus partidas: proveedor, producto, cantidad pedida y recibida, precio antes de impuestos.</p><div><button class="btn btnp" type="button">Descargar CSV</button></div></section>
+</div>
+<p class="note">Hasta 10,000 filas se descarga al instante. Más grande: se prepara en segundo plano y aparece abajo (24 horas, solo para ti).</p>
+<section aria-labelledby="rec">
+<h2 id="rec" style="margin:0 0 8px;font:600 16px Archivo">Exportaciones recientes</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:34%">Archivo</th><th scope="col" style="width:16%">Filas</th><th scope="col" style="width:18%">Estado</th><th scope="col" style="width:20%">Disponible hasta</th><th scope="col" style="width:12%"><br></th></tr></thead>
+<tbody>
+<tr><th scope="row" class="mono" style="font-weight:400">ventas_2026-11.csv</th><td>48,210</td><td><span class="pill" style="background:#ffe7a8;color:#5c4000">Preparando</span></td><td class="mono">—</td><td><br></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">pagos_2026-11.csv</th><td>12,904</td><td><span class="pill" style="background:#d8efdf;color:#1d6b3a">Listo</span></td><td class="mono">2026-12-16 18:40</td><td><a href="#">Descargar</a></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">compras_2026-10.csv</th><td>3,118</td><td><span class="pill" style="background:#f3ede3;color:#5a5349">Vencido</span></td><td class="mono">2026-12-14 09:12</td><td><a href="#">Repetir</a></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

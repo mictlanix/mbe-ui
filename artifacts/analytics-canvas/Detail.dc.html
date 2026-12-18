@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Documentos detrás de un número</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.flag{font:500 11px Roboto,sans-serif;border-radius:6px;padding:2px 6px;background:#fbdedf;color:#a31219;white-space:nowrap}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;max-width:1440px">
+
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349;display:flex;gap:6px;flex-wrap:wrap"><a href="Main.dc.html">Tablero</a><span>›</span><span>Ventas netas</span><span>›</span><span>MTY01 · Centro</span></nav>
+
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Ventas netas · $612,300.10</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#5a5349">2026-12-01 → 2026-12-15 · MTY01 · Centro · sin IVA · la suma de esta lista es exactamente el número del que vienes</p>
+</div>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Exportar…</button><a class="btn" href="Explorer.dc.html" style="display:inline-flex;align-items:center;text-decoration:none">Abrir en Explorar</a></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<div role="tablist" aria-label="Tipo de documento" style="display:flex;gap:4px;flex-wrap:wrap">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="5"><button role="tab" class="chip" type="button" aria-selected="{{k.on}}" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for>
+</div>
+<span style="width:1px;height:24px;background:#e3dacc;margin:0 4px"></span>
+<span style="font-size:13px;color:#5a5349">Marcas:</span>
+<button class="chip" type="button">Vencidos</button><button class="chip" type="button">Bajo costo</button><button class="chip" type="button">Sin costo</button>
+</div>
+
+<table class="t">
+<thead><tr><th scope="col" style="width:12%">Folio ↕</th><th scope="col" style="width:14%">Confirmado ▼</th><th scope="col" style="width:24%">Cliente</th><th scope="col" style="width:14%">Vendedor</th><th scope="col" style="width:10%">Condición</th><th scope="col" style="width:12%;text-align:right">Neto</th><th scope="col" style="width:14%">Marcas</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a class="mono" href="#">PV-30412</a></th><td class="mono">2026-12-15 13:04</td><td>Constructora del Norte</td><td>L. Treviño</td><td>Crédito</td><td style="text-align:right">$48,210.00</td><td><span class="flag">Vencido</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><a class="mono" href="#">PV-30409</a></th><td class="mono">2026-12-15 11:47</td><td>Público en general</td><td>M. Salinas</td><td>Contado</td><td style="text-align:right">$1,284.50</td><td><br></td></tr>
+<tr><th scope="row" style="font-weight:500"><a class="mono" href="#">PV-30401</a></th><td class="mono">2026-12-14 17:20</td><td>Materiales Ríos</td><td>L. Treviño</td><td>Crédito</td><td style="text-align:right">$22,940.00</td><td><span class="flag">Bajo costo</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><a class="mono" href="#">PV-30396</a></th><td class="mono">2026-12-14 10:02</td><td>Obras Garza</td><td>A. Cantú</td><td>Contado</td><td style="text-align:right">$9,310.00</td><td><br></td></tr>
+<tr><th scope="row" style="font-weight:500"><a class="mono" href="#">PV-30388</a></th><td class="mono">2026-12-13 16:55</td><td>Público en general</td><td>M. Salinas</td><td>Contado</td><td style="text-align:right">$640.00</td><td><span class="flag" style="background:#ffe7a8;color:#5c4000">Sin costo</span></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Suma (612 pedidos)</th><td><br></td><td><br></td><td><br></td><td><br></td><td style="text-align:right">$612,300.10</td><td><br></td></tr></tfoot>
+</table>
+
+<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5a5349;flex-wrap:wrap;gap:8px">
+<span>1–50 de 612 · el folio abre la pantalla existente (pedido, devolución, nota de crédito, pago o factura)</span>
+<div style="display:flex;gap:6px"><button class="chip" type="button" aria-label="Página anterior">‹</button><span style="padding:8px">1 / 13</span><button class="chip" type="button" aria-label="Página siguiente">›</button></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;font-size:13px">
+<div style="background:#f3ede3;border-radius:12px;padding:12px 14px"><b style="font-family:Archivo">Las columnas cambian por tipo.</b> Pedidos, Partidas, Existencias, Movimientos, Cartera, Facturas, Partidas sin facturar, Compras y Partidas de comisión muestran solo las columnas que el tipo llena (API 038 deja más campos opcionales).</div>
+<div style="background:#f3ede3;border-radius:12px;padding:12px 14px"><b style="font-family:Archivo">Fecha = confirmación.</b> Los pedidos se fechan por <span class="mono">confirmation_time</span>, igual que en el análisis, no por la fecha del pedido.</div>
+<div style="background:#f3ede3;border-radius:12px;padding:12px 14px"><b style="font-family:Archivo">Cambio de precio.</b> Con la marca «Cambio de precio» aparece un campo «Cambio mínimo %» (<span class="mono">price_change_pct</span>).</div>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={k:'Pedidos'};}
+  renderVals(){
+    const kinds=['Pedidos','Partidas','Devoluciones','Notas de crédito','Pagos'].map(l=>({label:l,on:String(this.state.k===l),pick:()=>this.setState({k:l})}));
+    return {kinds};
+  }
+}
+</script>
+</body>
+</html>

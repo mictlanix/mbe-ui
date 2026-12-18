@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reportes</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:16px;padding:16px;box-sizing:border-box;min-width:0}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #e3dacc;text-decoration:none;color:#1c1a16;font-size:14px;min-height:28px}
+.to{font-size:12px;color:#5a5349;white-space:nowrap}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;font-family:Roboto,sans-serif;color:#1c1a16;background:#fbf8f3">
+<nav aria-label="Menú principal" style="flex:1 1 220px;max-width:248px;background:#f3ede3;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;font-size:14px">
+<div style="font:700 20px Archivo,sans-serif;padding:4px 12px 16px">mbe</div>
+<div style="padding:8px 12px;color:#5a5349">Ventas · Operación · Inventario · Compras · Finanzas</div>
+<div style="font:600 13px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:16px 12px 6px;color:#7a5600">Análisis</div>
+<a href="Main.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Tablero</a>
+<a href="Reports.dc.html" style="padding:10px 12px;border-radius:999px;background:#ffe7a8;color:#5c4000;text-decoration:none;font-weight:500">Reportes</a>
+<a href="Explorer.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Explorar</a>
+<a href="Views.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Vistas guardadas</a>
+<a href="Views.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Envíos programados</a>
+<a href="Downloads.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Descargas CSV</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<header>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Reportes</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#5a5349">Reportes listos. Cada uno abre Explorar o una pantalla ya configurada; ajústalo y guárdalo como vista. Solo aparecen los de las familias que tienes.</p>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<input type="search" aria-label="Buscar reporte" placeholder="Buscar reporte… (p. ej. «utilidad por cliente»)" style="flex:1 1 320px;max-width:480px;font:14px Roboto,sans-serif;padding:10px 12px;border:1px solid #c4bbac;border-radius:8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="chip" type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="9">
+<section class="card" aria-label="{{g.name}}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px"><h2 style="margin:0;font:600 17px Archivo,sans-serif">{{g.name}}</h2><span class="to">{{g.ref}}</span></div>
+<sc-for list="{{g.items}}" as="r" hint-placeholder-count="4">
+<a class="rep" href="{{r.href}}"><span>{{r.name}}</span><span class="to">{{r.to}}</span></a>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={tab:'Todos'};}
+  renderVals(){
+    const E='Explorer.dc.html',D='Detail.dc.html';
+    const r=(name,to,href)=>({name,to,href});
+    const groups=[
+      {name:'Ventas',ref:'#89',items:[r('Resumen de ventas por día o mes','Explorar',E),r('Ventas por cliente','Explorar',E),r('Ventas por vendedor','Explorar',E),r('Ventas y devoluciones por vendedor','Explorar',E),r('Pedidos de un cliente o vendedor','Detalle',D),r('Partidas vendidas','Detalle',D)]},
+      {name:'Ventas por producto',ref:'#91',items:[r('Ventas por producto','Explorar',E),r('Por marca · por modelo · por etiqueta','Explorar',E),r('Productos por vendedor (y etiqueta, marca, modelo)','Explorar',E),r('Unidades vendidas, devueltas y netas','Explorar',E)]},
+      {name:'Utilidad y más vendidos',ref:'#93',items:[r('Utilidad por cliente','Explorar · costo',E),r('Utilidad por vendedor','Explorar · costo',E),r('Utilidad por producto','Explorar · costo',E),r('Más vendidos de un cliente','Explorar',E),r('Más vendidos de un vendedor','Explorar',E)]},
+      {name:'Inventario',ref:'#95',items:[r('Existencias y valor','Existencias','Stock.dc.html'),r('Por reabastecer','Existencias','Stock.dc.html'),r('Sin movimiento y lentos','Existencias','Stock.dc.html'),r('Kardex con valor','Kardex','Kardex.dc.html'),r('Movimientos por sucursal y tipo','Explorar',E)]},
+      {name:'Clientes y cobranza',ref:'#97',items:[r('Cartera por antigüedad','Cuentas por cobrar','Receivables.dc.html'),r('Desempeño de cobranza (DSO, CEI)','Cuentas por cobrar','Receivables.dc.html'),r('Cliente 360','Cliente','Customer.dc.html')]},
+      {name:'Pagos recibidos',ref:'#99',items:[r('Pagos recibidos','Pagos','Payments.dc.html'),r('Resumen por forma de pago y sucursal','Pagos','Payments.dc.html')]},
+      {name:'Comisiones',ref:'#101',items:[r('Comisiones por agente','Comisiones','Commissions.dc.html'),r('Por etiqueta y participación','Comisiones','Commissions.dc.html'),r('Partidas de comisión','Comisiones','Commissions.dc.html')]},
+      {name:'Fiscal y proveedores',ref:'#103',items:[r('Documentos fiscales emitidos','Facturación','Fiscal.dc.html'),r('Ventas sin facturar','Facturación','Fiscal.dc.html'),r('Compras por proveedor','Compras','Fiscal.dc.html'),r('Historial de precios de compra','Compras','Fiscal.dc.html')]},
+      {name:'Descargas',ref:'#105',items:[r('Ventas, pagos y compras en CSV','Descargas CSV','Downloads.dc.html')]}
+    ];
+    const tabs=['Todos','Favoritos','Mis vistas'].map(l=>({label:l,on:String(this.state.tab===l),pick:()=>this.setState({tab:l})}));
+    return {groups,tabs};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2720,
+      "title": "1 · Tablero (dashboard) — #233 + #238",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Explorer.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1340,
+      "title": "2 · Explorar (report builder)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Detail.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "3 · Drill-down (documentos detrás de un número)",
+      "expand": "fill"
+    },
+    {
+      "file": "Customer.dc.html",
+      "x": 1520,
+      "y": 1480,
+      "w": 1440,
+      "h": 1240,
+      "title": "4 · Cliente 360 — #238",
+      "expand": "fill"
+    },
+    {
+      "file": "Views.dc.html",
+      "x": 3040,
+      "y": 1120,
+      "w": 1440,
+      "h": 1120,
+      "title": "5 · Vistas guardadas y envíos programados — #238",
+      "expand": "fill"
+    },
+    {
+      "file": "Export.dc.html",
+      "x": 3040,
+      "y": 2360,
+      "w": 1440,
+      "h": 760,
+      "title": "6 · Exportar (200 directo / 202 en segundo plano)",
+      "expand": "fill"
+    },
+    {
+      "file": "Reports.dc.html",
+      "x": 0,
+      "y": 3950,
+      "w": 1440,
+      "h": 1180,
+      "title": "7 · Reportes (índice de reportes) — roadmap #89–#105",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Stock.dc.html",
+      "x": 1520,
+      "y": 3950,
+      "w": 1440,
+      "h": 1000,
+      "title": "8 · Existencias, extendida — roadmap #95",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Kardex.dc.html",
+      "x": 3040,
+      "y": 3950,
+      "w": 1440,
+      "h": 960,
+      "title": "9 · Kardex con valor, extendido — roadmap #95",
+      "expand": "fill"
+    },
+    {
+      "file": "Receivables.dc.html",
+      "x": 0,
+      "y": 5250,
+      "w": 1440,
+      "h": 1100,
+      "title": "10 · Cuentas por cobrar con antigüedad y cobranza — roadmap #97",
+      "expand": "fill"
+    },
+    {
+      "file": "Commissions.dc.html",
+      "x": 1520,
+      "y": 5250,
+      "w": 1440,
+      "h": 1040,
+      "title": "11 · Comisiones del mes, extendida — roadmap #101",
+      "expand": "fill"
+    },
+    {
+      "file": "Fiscal.dc.html",
+      "x": 3040,
+      "y": 5250,
+      "w": 1440,
+      "h": 1160,
+      "title": "12 · Facturación y compras por proveedor — roadmap #103",
+      "expand": "fill"
+    },
+    {
+      "file": "Payments.dc.html",
+      "x": 0,
+      "y": 6530,
+      "w": 1440,
+      "h": 900,
+      "title": "13 · Pagos, extendida con resumen — roadmap #99",
+      "expand": "fill"
+    },
+    {
+      "file": "Downloads.dc.html",
+      "x": 1520,
+      "y": 6530,
+      "w": 1440,
+      "h": 820,
+      "title": "14 · Descargas CSV — roadmap #105",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Análisis — propuesta de UI para mbe-ui#233 (API 037) y #238 (API 038)",
+      "kind": "title1"
+    },
+    {
+      "id": "n1",
+      "x": 0,
+      "y": 2840,
+      "w": 440,
+      "text": "Decisiones de la propuesta\n\n• Nuevo grupo de menú «Análisis»: Tablero, Explorar, Vistas guardadas, Envíos programados. Kardex sigue en Inventario (lo alimenta /analytics/kardex).\n• Todo menú de medidas/dimensiones sale de /analytics/catalog, agrupado por family. Sin privilegio de costo, esas medidas no aparecen (no se muestran en cero).\n• El tablero hace una llamada por familia en paralelo y pinta cada grupo al llegar; una familia sin permiso no deja hueco.\n• Ningún número se recalcula en el cliente: totales, %, «Otros» y deltas tal como llegan.\n• Cada número es clickeable → drill-down (/analytics/detail) con los mismos filtros, periodo, sucursal y vat."
+    },
+    {
+      "id": "n2",
+      "x": 520,
+      "y": 2840,
+      "w": 440,
+      "text": "Preguntas abiertas\n\n1. ¿Un solo grupo «Análisis» o repartir (Inventario → valor de inventario, Finanzas → CxC)?\n2. ¿El tablero recuerda el último periodo/sucursal por usuario o arranca en «Este mes»?\n3. Cliente 360: ¿pestaña dentro de la ficha del cliente o pantalla propia enlazada?\n4. ¿Las vistas compartidas las ve cualquiera con las familias, o solo destinatarios explícitos? (API: «shared with them»)\n5. Móvil: ¿solo tablero en lectura para v1?"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 3700,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Reportes — cobertura de roadmap #89–#105 (pantallas existentes extendidas)",
+      "kind": "title1"
+    },
+    {
+      "id": "n3",
+      "x": 3040,
+      "y": 6530,
+      "w": 440,
+      "text": "Etiqueta azul «nuevo» = lo que se agrega a una pantalla que ya existe (Existencias, Kardex, Cuentas por cobrar, Comisiones, Pagos). Lo demás ya está construido.\n\nRetirados (sin datos): existencias por lote, por número de serie y kardex de serie (legacy 25, 26, 29).\nDirectorio de clientes (legacy 8) = la lista de Clientes y su exportación."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

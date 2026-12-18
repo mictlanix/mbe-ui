@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vistas guardadas y envíos programados</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:16px;padding:16px;box-sizing:border-box;min-width:0}
+.h2{margin:0 0 12px;font:600 18px Archivo,sans-serif}
+.lbl{font:500 13px Roboto,sans-serif;color:#5a5349;display:block;margin:12px 0 6px}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 10px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.btnp{background:#ecab03;border-color:#ecab03;color:#241900}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #e3dacc;text-align:left;vertical-align:middle}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.pill{font:500 12px Roboto,sans-serif;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mono{font-family:'Roboto Mono',monospace;font-size:12px}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section aria-labelledby="vg">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 id="vg" style="margin:0;font:600 28px Archivo,sans-serif">Vistas guardadas</h1>
+<div style="display:flex;gap:6px"><button class="chip" type="button" aria-pressed="true">Todas</button><button class="chip" type="button">Mías</button><button class="chip" type="button">Compartidas conmigo</button></div>
+</div>
+<p style="margin:4px 0 14px;font-size:14px;color:#5a5349">Una vista guarda la definición y un periodo relativo; al abrirla se resuelve con la fecha de hoy.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Nombre</th><th scope="col" style="width:12%">Tipo</th><th scope="col" style="width:18%">Periodo</th><th scope="col" style="width:16%">Dueño</th><th scope="col" style="width:24%;text-align:right">Acciones</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="Explorer.dc.html">Ventas por sucursal y margen</a></th><td>Reporte</td><td>Mes pasado</td><td>Yo</td><td style="text-align:right"><a href="#sch">Programar</a> · <a href="#">Compartir</a> · <a href="#">⋯</a></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Main.dc.html">Tablero gerencia</a></th><td>Tablero</td><td>Este mes</td><td>Yo</td><td style="text-align:right"><a href="#sch">Programar</a> · <a href="#">Compartir</a> · <a href="#">⋯</a></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">Inventario sin movimiento &gt; 180 días</a></th><td>Detalle</td><td>Hoy</td><td>E. Zavaleta</td><td style="text-align:right"><span style="color:#5a5349">Compartida · solo lectura</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Customer.dc.html">Constructora del Norte 360</a></th><td>Cliente</td><td>Últimos 90 días</td><td>Yo</td><td style="text-align:right"><a href="#sch">Programar</a> · <a href="#">Compartir</a> · <a href="#">⋯</a></td></tr>
+<tr><th scope="row" style="font-weight:500">Cobranza por vendedor<div style="font-size:12px;color:#a31219;font-weight:400;margin-top:2px">Ya no es válida: la medida «collected_on_credit» cambió. Edítala para repararla.</div></th><td>Reporte</td><td>Este trimestre</td><td>Yo</td><td style="text-align:right"><a href="Explorer.dc.html">Editar</a> · <a href="#">Eliminar</a></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sch" aria-labelledby="ep">
+<h2 id="ep" class="h2" style="font-size:22px">Envíos programados</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:28%">Vista</th><th scope="col" style="width:22%">Cuándo</th><th scope="col" style="width:10%">Formato</th><th scope="col" style="width:14%">Destinatarios</th><th scope="col" style="width:16%">Último envío</th><th scope="col" style="width:10%">Activo</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="#hist">Tablero gerencia</a></th><td>Lun y jue · 08:00</td><td>PDF</td><td>4</td><td><span class="pill" style="background:#d8efdf;color:#1d6b3a">Enviado</span></td><td><input type="checkbox" checked="" aria-label="Activo"></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#hist">Ventas por sucursal y margen</a></th><td>Mensual · día 1</td><td>XLSX</td><td>2</td><td><span class="pill" style="background:#fbdedf;color:#a31219">Falló</span></td><td><input type="checkbox" checked="" aria-label="Activo"></td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="#hist">Constructora del Norte 360</a></th><td>Diario · 07:30</td><td>PDF</td><td>1</td><td><span class="pill" style="background:#f3ede3;color:#5a5349">Omitido</span></td><td><input type="checkbox" aria-label="Activo"></td></tr>
+</tbody>
+</table>
+<p style="margin:8px 0 0;font-size:12px;color:#5a5349">Los administradores ven los envíos de todos; cada quien ve los suyos.</p>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;gap:16px">
+<form class="card" aria-label="Programar envío" style="padding:16px 18px">
+<h2 class="h2" style="margin:0">Programar envío</h2>
+<p style="margin:4px 0 0;font-size:13px;color:#5a5349">Tablero gerencia · se envía por correo como archivo adjunto.</p>
+<span class="lbl">Frecuencia</span>
+<div style="display:flex;gap:6px"><button class="chip" type="button">Diario</button><button class="chip" type="button" aria-pressed="true">Semanal</button><button class="chip" type="button">Mensual</button></div>
+<span class="lbl">Días</span>
+<div style="display:flex;gap:4px;flex-wrap:wrap"><button class="chip" type="button" aria-pressed="true">L</button><button class="chip" type="button">M</button><button class="chip" type="button">M</button><button class="chip" type="button" aria-pressed="true">J</button><button class="chip" type="button">V</button><button class="chip" type="button">S</button><button class="chip" type="button">D</button></div>
+<label class="lbl" for="hr">Hora</label>
+<input id="hr" value="08:00" style="font:14px Roboto;padding:8px 10px;border:1px solid #c4bbac;border-radius:8px;width:100px">
+<span class="lbl">Formato</span>
+<div style="display:flex;gap:6px"><button class="chip" type="button" aria-pressed="true">PDF</button><button class="chip" type="button">XLSX</button></div>
+<label class="lbl" for="rc">Destinatarios (4 de 10)</label>
+<div style="display:flex;flex-wrap:wrap;gap:6px;border:1px solid #c4bbac;border-radius:8px;padding:6px">
+<span class="pill" style="background:#f3ede3">L. Treviño ✕</span><span class="pill" style="background:#f3ede3">M. Salinas ✕</span><span class="pill" style="background:#f3ede3">A. Cantú ✕</span><span class="pill" style="background:#fbdedf;color:#a31219">R. Pérez ✕</span>
+<input id="rc" placeholder="Agregar usuario…" style="border:0;font:13px Roboto;flex:1;min-width:100px;outline:none">
+</div>
+<p style="margin:6px 0 0;font-size:12px;color:#a31219">R. Pérez no tiene acceso a «Cuentas por cobrar», que esta vista usa.</p>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" type="button">Cancelar</button><button class="btn btnp" type="submit">Guardar</button></div>
+</form>
+
+<div id="hist" class="card" style="padding:16px 18px">
+<h2 class="h2">Historial de envíos</h2>
+<table class="t" style="border:0">
+<thead><tr><th scope="col" style="width:46%;background:#fff;padding-left:0">Fecha</th><th scope="col" style="width:54%;background:#fff">Resultado</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="mono" style="font-weight:400;padding-left:0">2026-12-01 08:00</th><td><span class="pill" style="background:#fbdedf;color:#a31219">Falló</span><div style="font-size:12px;color:#5a5349;margin-top:4px">El archivo pasó de 10 MB.</div></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400;padding-left:0">2026-11-01 08:00</th><td><span class="pill" style="background:#d8efdf;color:#1d6b3a">Enviado</span></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400;padding-left:0">2026-10-01 08:00</th><td><span class="pill" style="background:#d8efdf;color:#1d6b3a">Enviado</span></td></tr>
+</tbody>
+</table>
+</div>
+</aside>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>
