@@ -1,0 +1,23 @@
+{
+  "workflow": "speckit",
+  "specName": "Payments analytics and CSV downloads (Pagos summary by payment method, salesperson filter and the Descargas CSV screen)",
+  "branch": "089-payments-csv-downloads",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T21:56:00.401Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-18T23:17:13.939Z"
+    }
+  ]
+}
