@@ -5,6 +5,8 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/receivable_order_row.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
@@ -134,15 +136,71 @@ ExploreCatalog mapExploreCatalog(api.AnalyticsCatalogResponse r) =>
     );
 
 /// A query's answer. Figures stay strings and absent keys stay absent
-/// (contracts/repository.md); the grain is the one the server used.
+/// (contracts/repository.md); the grain and the dates are the ones the
+/// server used (a balance's end moves back to the last month-end, spec 088
+/// research R5). Aging and due ranges come out in their order
+/// ([orderRangeRows]).
 ExploreResult mapExploreResult(api.AnalyticsQueryResponse r) => ExploreResult(
   asOf: r.asOf,
   effectiveGrain: r.definition.grain,
-  rows: [for (final row in r.rows) _mapExploreRow(row)],
+  start: r.definition.start.toDateTime(),
+  end: r.definition.end.toDateTime(),
+  rows: orderRangeRows([for (final row in r.rows) _mapExploreRow(row)]),
   others: r.others == null ? null : _mapExploreRow(r.others!),
   totals: _mapExploreRow(r.totals),
   overlapping: r.overlapping,
 );
+
+/// [rows] with those keyed by `aging_bucket` or `due_bucket` in the ranges'
+/// order (spec 088 research R6), for display only: nothing is added, dropped
+/// or summed. Rows that share every other key stay together, in the order
+/// the server first sent them (customer × aging keeps the customer order),
+/// and sort among themselves by range; a range the app doesn't know, or
+/// none, goes after the known ones. Rows without a range key keep the
+/// server's order.
+List<ExploreRow> orderRangeRows(List<ExploreRow> rows) {
+  // simplified: the server sends the ranges in label order (90+ before
+  // current); drop this once mbe-api#388 orders them.
+  int? rank(RowKey k) => switch (k.dimension) {
+    api.DimensionKey.agingBucket =>
+      AgingBucket.fromWire(k.value)?.index ?? AgingBucket.values.length,
+    api.DimensionKey.dueBucket =>
+      DueBucket.fromWire(k.value)?.index ?? DueBucket.values.length,
+    _ => null,
+  };
+  bool isRange(RowKey k) => rank(k) != null;
+  if (!rows.any((r) => r.keys.any(isRange))) return rows;
+
+  final groups = <String, List<ExploreRow>>{};
+  for (final row in rows) {
+    final rest = [
+      for (final k in row.keys)
+        if (!isRange(k)) '${k.dimension}:${k.value}',
+    ].join('|');
+    (groups[rest] ??= []).add(row);
+  }
+  List<int> ranks(ExploreRow r) => [for (final k in r.keys) ?rank(k)];
+  int compare(ExploreRow a, ExploreRow b) {
+    final x = ranks(a);
+    final y = ranks(b);
+    for (var i = 0; i < x.length && i < y.length; i++) {
+      if (x[i] != y[i]) return x[i].compareTo(y[i]);
+    }
+    return x.length.compareTo(y.length);
+  }
+
+  return [for (final group in groups.values) ..._stableSorted(group, compare)];
+}
+
+/// [list] sorted by [compare], equal elements in their original order.
+List<T> _stableSorted<T>(List<T> list, int Function(T, T) compare) {
+  final indexed = [for (var i = 0; i < list.length; i++) (i, list[i])];
+  indexed.sort((a, b) {
+    final c = compare(a.$2, b.$2);
+    return c != 0 ? c : a.$1.compareTo(b.$1);
+  });
+  return [for (final (_, e) in indexed) e];
+}
 
 ExploreRow _mapExploreRow(api.AnalyticsRow row) => ExploreRow(
   keys: [
@@ -172,6 +230,28 @@ DetailPage mapDetailPage(
   ),
   sums: r.sums.toMap(),
 );
+
+/// A `receivables` drill-down item (spec 088 data-model
+/// "ReceivableOrderRow"): the balance is the item's `amount`; the due date,
+/// days past due and ranges are its `figures`. An unreadable figure is null.
+ReceivableOrderRow mapReceivableOrderRow(api.AnalyticsDetailItem i) {
+  String? figure(String key) => i.figures?.values[key];
+  return ReceivableOrderRow(
+    id: i.id,
+    documentId: i.documentId,
+    folio: i.folio,
+    date: i.date,
+    facility: i.facility,
+    customer: i.customer,
+    customerName: i.customerName,
+    salesperson: i.salesperson,
+    balance: i.amount,
+    dueDate: DateTime.tryParse(figure('due_date') ?? ''),
+    daysPastDue: int.tryParse(figure('days_past_due') ?? ''),
+    bucket: AgingBucket.fromWire(figure('bucket')),
+    dueBucket: DueBucket.fromWire(figure('due_bucket')),
+  );
+}
 
 ExportJob mapExportJob(
   api.AnalyticsExportResponse r, {

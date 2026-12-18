@@ -388,6 +388,19 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
         definition.hasDate &&
         result.effectiveGrain != null &&
         result.effectiveGrain != definition.grain;
+    // Spec 088 research R5: 2025's month-end balances may read low. The end
+    // is the server's when it sent one, else the definition's.
+    final end =
+        result.end ??
+        DashboardChoice(
+          period: definition.period,
+        ).resolve(ref.watch(analyticsTodayProvider)).$2;
+    final receivablesBalance = definition.measures.any((m) {
+      final measure = widget.catalog.measure(m);
+      return measure != null &&
+          measure.isBalance &&
+          measure.family == api.Family.receivables;
+    });
     return [
       if (result.overlapping)
         InfoBanner(
@@ -416,6 +429,11 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
         InfoBanner(
           key: const Key('explore_note_grain'),
           message: l10n.analyticsExploreNoteGrain,
+        ),
+      if (receivablesBalance && end.year == 2025)
+        InfoBanner(
+          key: const Key('explore_receivables_2025_note'),
+          message: l10n.analyticsExploreReceivables2025Note,
         ),
     ];
   }
@@ -539,6 +557,7 @@ class _ScopeLine extends ConsumerWidget {
         today: ref.watch(analyticsTodayProvider),
         branch: branch,
         asOf: result.asOf,
+        served: result.served,
       ),
       key: const Key('explore_scope'),
       style: theme.textTheme.bodyMedium,

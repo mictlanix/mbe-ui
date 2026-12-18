@@ -250,6 +250,44 @@ void main() {
       );
     });
 
+    test('receivables need SalesOrders (7) and Accounts receivable (18) or '
+        'Customer debt report (46) read (spec 088)', () {
+      const receivables = api.DetailKind.receivables;
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.accountsReceivable: read}),
+          receivables,
+        ),
+        isFalse,
+        reason: '18 without 7',
+      );
+      expect(
+        canOpenDetail(accessFor({SystemObject.salesOrders: read}), receivables),
+        isFalse,
+        reason: '7 without a receivables right',
+      );
+      expect(
+        canOpenDetail(
+          accessFor({
+            SystemObject.salesOrders: read,
+            SystemObject.accountsReceivable: read,
+          }),
+          receivables,
+        ),
+        isTrue,
+      );
+      expect(
+        canOpenDetail(
+          accessFor({
+            SystemObject.salesOrders: read,
+            SystemObject.customerDebtReport: read,
+          }),
+          receivables,
+        ),
+        isTrue,
+      );
+    });
+
     test('an administrator opens every built kind', () {
       final admin = accessFor({}, administrator: true);
       for (final kind in [
@@ -258,6 +296,7 @@ void main() {
         refunds,
         stock,
         api.DetailKind.movements,
+        api.DetailKind.receivables,
       ]) {
         expect(canOpenDetail(admin, kind), isTrue, reason: '$kind');
       }

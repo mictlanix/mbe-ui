@@ -7,6 +7,8 @@ import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
@@ -222,6 +224,118 @@ void main() {
       expect(drill.dimension, api.DimensionKey.salesperson);
       expect(drill.values.toList(), ['7']);
     });
+
+    test('the dates are the ones the server used (spec 088 research R5)', () {
+      final json = queryResponseJson();
+      (json['definition']! as Map<String, Object?>)
+        ..['start'] = '2026-10-31'
+        ..['end'] = '2026-10-31';
+      final r = map(json);
+      expect(r.start, DateTime(2026, 10, 31));
+      expect(r.end, DateTime(2026, 10, 31));
+      expect(r.served, (
+        start: DateTime(2026, 10, 31),
+        end: DateTime(2026, 10, 31),
+      ));
+    });
+  });
+
+  group('range order (spec 088 research R6)', () {
+    RowKey range(api.DimensionKey d, String? v) =>
+        RowKey(dimension: d, value: v, label: v ?? '(none)');
+    ExploreRow row(List<RowKey> keys, String value) =>
+        ExploreRow(keys: keys, values: {'receivable': value});
+    List<String?> values(List<ExploreRow> rows, api.DimensionKey d) => [
+      for (final r in rows) r.keys.firstWhere((k) => k.dimension == d).value,
+    ];
+    const aging = api.DimensionKey.agingBucket;
+    const due = api.DimensionKey.dueBucket;
+    const customer = api.DimensionKey.customer;
+
+    test('aging rows sent in label order come out current first, as the '
+        'live server sends them', () {
+      final rows = orderRangeRows([
+        for (final v in ['1-30', '31-60', '61-90', '90+', 'current'])
+          row([range(aging, v)], '1.00'),
+      ]);
+      expect(values(rows, aging), ['current', '1-30', '31-60', '61-90', '90+']);
+    });
+
+    test('due rows come out overdue, 1-7, 8-30, 31-60, 60+', () {
+      final rows = orderRangeRows([
+        for (final v in ['60+', '8-30', 'overdue', '31-60', '1-7'])
+          row([range(due, v)], '1.00'),
+      ]);
+      expect(values(rows, due), ['overdue', '1-7', '8-30', '31-60', '60+']);
+    });
+
+    test('a missing range is not added and nothing is summed', () {
+      final input = [
+        row([range(aging, '90+')], '443585.00'),
+        row([range(aging, '61-90')], '191754.00'),
+      ];
+      final rows = orderRangeRows(input);
+      expect(rows, hasLength(2));
+      expect(values(rows, aging), ['61-90', '90+']);
+      expect(rows.first.values, {'receivable': '191754.00'});
+      expect(rows.last.values, {'receivable': '443585.00'});
+    });
+
+    test('an unknown or empty range goes last, in the server order', () {
+      final rows = orderRangeRows([
+        row([range(aging, 'later')], '1.00'),
+        row([range(aging, null)], '2.00'),
+        row([range(aging, '90+')], '3.00'),
+        row([range(aging, 'current')], '4.00'),
+      ]);
+      expect(values(rows, aging), ['current', '90+', 'later', null]);
+    });
+
+    test('other dimensions are untouched', () {
+      final input = [
+        row([range(customer, '9')], '1.00'),
+        row([range(customer, '2')], '2.00'),
+      ];
+      expect(orderRangeRows(input), same(input));
+    });
+
+    test('customer × aging keeps the customer order and orders the ranges '
+        'within each customer', () {
+      final rows = orderRangeRows([
+        row([range(customer, '7128'), range(aging, '90+')], '1.00'),
+        row([range(customer, '10135'), range(aging, '90+')], '2.00'),
+        row([range(customer, '10135'), range(aging, '61-90')], '3.00'),
+        row([range(customer, '7128'), range(aging, 'current')], '4.00'),
+      ]);
+      expect(
+        [
+          for (final r in rows) [for (final k in r.keys) k.value],
+        ],
+        [
+          ['7128', 'current'],
+          ['7128', '90+'],
+          ['10135', '61-90'],
+          ['10135', '90+'],
+        ],
+      );
+    });
+
+    test('mapExploreResult orders the rows it maps', () {
+      final json = queryResponseJson(comparison: false, others: false);
+      json['rows'] = [
+        for (final v in ['90+', 'current', '1-30'])
+          {
+            'keys': [
+              {'dimension': 'aging_bucket', 'value': v, 'label': v},
+            ],
+            'values': {'receivable': '1.00'},
+            'share': <String, Object?>{},
+            'drill': <Object?>[],
+          },
+      ];
+      final r = mapExploreResult(_wire<api.AnalyticsQueryResponse>(json));
+      expect(values(r.rows, aging), ['current', '1-30', '90+']);
+    });
   });
 
   group('detail', () {
@@ -265,6 +379,57 @@ void main() {
       expect(item.quantity, '12.0000');
       expect(item.figures!.values['reorder_point'], '20.0000');
       expect(item.figures!.values['stock_value'], isNull);
+    });
+  });
+
+  group('receivables detail (spec 088)', () {
+    DetailPage page() => mapDetailPage(
+      _wire<api.AnalyticsDetailResponse>(receivablesDetailResponseJson()),
+      pageIndex: 0,
+    );
+
+    test('the page keeps its items and the Saldo sum', () {
+      final p = page();
+      expect(p.sums, {'amount': '4709.50'});
+      expect(p.page.items, hasLength(3));
+      expect(p.page.items.first.kind, api.DetailKind.receivables);
+    });
+
+    test('an overdue order: balance from amount, figures read', () {
+      final row = mapReceivableOrderRow(page().page.items.first);
+      expect(row.id, 344062);
+      expect(row.documentId, 344062);
+      expect(row.folio, '20489');
+      expect(row.facility, 51);
+      expect(row.customer, 4);
+      expect(row.customerName, 'Constructora Rivera');
+      expect(row.salesperson, 1);
+      expect(row.balance, '3199.00');
+      expect(row.dueDate, DateTime(2026, 11, 9, 14, 8, 29));
+      expect(row.daysPastDue, 39);
+      expect(row.bucket, AgingBucket.b31_60);
+      expect(row.dueBucket, DueBucket.overdue);
+    });
+
+    test('a current order, not yet due', () {
+      final row = mapReceivableOrderRow(page().page.items[1]);
+      expect(row.balance, '1500.50');
+      expect(row.daysPastDue, -7);
+      expect(row.bucket, AgingBucket.current);
+      expect(row.dueBucket, DueBucket.d1_7);
+    });
+
+    test('missing figures stay null, never zero', () {
+      final row = mapReceivableOrderRow(page().page.items.last);
+      expect(row.balance, '10.00');
+      expect(row.dueDate, isNull);
+      expect(row.daysPastDue, isNull);
+      expect(row.bucket, isNull);
+      expect(row.dueBucket, isNull);
+    });
+
+    test('the domain fixture matches the wire page', () {
+      expect(receivablesDetailPageFixture().page.items, page().page.items);
     });
   });
 

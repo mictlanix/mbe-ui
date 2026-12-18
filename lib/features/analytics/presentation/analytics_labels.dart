@@ -4,6 +4,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart'
     show kardexSourceLabel;
@@ -201,16 +202,50 @@ String dimensionLabel(AppLocalizations l10n, String key, [String? fallback]) =>
 /// A result row key's text: "Sin valor" for none; a movement type by the
 /// app's name for its number (spec 087 research R6: the server labels it
 /// with the bare number), or the server's label when the value is not a
-/// number; any other dimension by the server's label.
+/// number; an aging or due range by the app's name (spec 088 research R6),
+/// or the server's label for a range the app doesn't know; any other
+/// dimension by the server's label.
 String rowKeyLabel(AppLocalizations l10n, RowKey key) {
   final value = key.value;
   if (value == null) return l10n.analyticsExploreNoValue;
-  if (key.dimension == api.DimensionKey.movementType) {
-    final type = int.tryParse(value);
-    if (type != null) return kardexSourceLabel(l10n, type);
+  switch (key.dimension) {
+    case api.DimensionKey.movementType:
+      final type = int.tryParse(value);
+      if (type != null) return kardexSourceLabel(l10n, type);
+    case api.DimensionKey.agingBucket:
+      if (AgingBucket.fromWire(value) case final b?) {
+        return agingBucketLabel(l10n, b);
+      }
+    case api.DimensionKey.dueBucket:
+      if (DueBucket.fromWire(value) case final b?) {
+        return dueBucketLabel(l10n, b);
+      }
+    default:
+      break;
   }
   return key.label;
 }
+
+/// An aging range's name: "Al corriente", "1–30 días" … "Más de 90 días".
+String agingBucketLabel(AppLocalizations l10n, AgingBucket bucket) =>
+    switch (bucket) {
+      AgingBucket.current => l10n.receivablesColCurrent,
+      AgingBucket.b1_30 => l10n.receivablesRange30,
+      AgingBucket.b31_60 => l10n.receivablesRange60,
+      AgingBucket.b61_90 => l10n.receivablesRange90,
+      AgingBucket.b90Plus => l10n.receivablesRangeOver90,
+    };
+
+/// A due range's name: "Vencido", "Vence en 1–7 días" … "Vence en más de
+/// 60 días".
+String dueBucketLabel(AppLocalizations l10n, DueBucket bucket) =>
+    switch (bucket) {
+      DueBucket.overdue => l10n.receivablesColOverdue,
+      DueBucket.d1_7 => l10n.receivablesDue7,
+      DueBucket.d8_30 => l10n.receivablesDue30,
+      DueBucket.d31_60 => l10n.receivablesDue60,
+      DueBucket.d60Plus => l10n.receivablesDueOver60,
+    };
 
 /// A catalog family's heading in Explorar's measure list; an unknown family
 /// shows its wire key.

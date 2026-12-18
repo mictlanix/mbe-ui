@@ -72,7 +72,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: const RecordBackButton(fallback: analyticsPath),
         title: Text(
-          _title(l10n, q, branch),
+          _title(l10n, fmt, q, branch),
           key: const Key('analytics_detail_title'),
         ),
         actions: [
@@ -83,7 +83,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
                 () => showAnalyticsExportDialog(
                   context,
                   source: DetailExportSource(q),
-                  title: _title(l10n, q, branch),
+                  title: _title(l10n, fmt, q, branch),
                   total: page.page.total,
                   scope: _scopeLine(l10n, fmt, ref, q, branch, page.asOf),
                 ),
@@ -96,7 +96,18 @@ class AnalyticsDetailScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
         children: [
-          CatalogFilterBar(filters: [AnalyticsDetailFiltersButton(query: q)]),
+          CatalogFilterBar(
+            filters: [
+              AnalyticsDetailFiltersButton(query: q),
+              // Spec 088: the receivables list narrowed to overdue orders.
+              if (q.kind == api.DetailKind.receivables &&
+                  q.flag == api.DetailFlag.overdue)
+                Chip(
+                  key: const Key('analytics_detail_flag_overdue'),
+                  label: Text(l10n.receivablesFilterOverdueOnly),
+                ),
+            ],
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
             child: Text(
@@ -123,11 +134,20 @@ class AnalyticsDetailScreen extends ConsumerWidget {
 }
 
 /// The alert's label (with the branch for a refund alert), or the kind's
-/// label when the address names no alert.
-String _title(AppLocalizations l10n, DetailQuery q, String? branch) {
+/// label when the address names no alert; receivables read "Cartera abierta
+/// al {fecha}", the balance date.
+String _title(
+  AppLocalizations l10n,
+  AppFormatters fmt,
+  DetailQuery q,
+  String? branch,
+) {
   final key = q.alertKey;
   if (key != null) return alertLabel(l10n, key, facilityName: branch);
   return switch (q.kind) {
+    api.DetailKind.receivables => l10n.receivablesDetailTitle(
+      fmt.display.date(q.end),
+    ),
     api.DetailKind.orders => l10n.analyticsDetailKindOrders,
     api.DetailKind.lines => l10n.analyticsDetailKindLines,
     api.DetailKind.refunds => l10n.analyticsDetailKindRefunds,
@@ -150,8 +170,9 @@ String? _branchName(AppLocalizations l10n, WidgetRef ref, int? facilityId) {
 }
 
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
-/// `overdue`, whose period the server ignores), the branch and the VAT
-/// treatment. The "as of" date is the response's; until it arrives, today.
+/// `overdue`, whose period the server ignores, and for receivables, a
+/// balance at their date), the branch and the VAT treatment. The "as of"
+/// date is the response's; until it arrives, today.
 String _scopeLine(
   AppLocalizations l10n,
   AppFormatters fmt,
@@ -165,6 +186,9 @@ String _scopeLine(
   final vat = q.vat == api.VatTreatment.included
       ? l10n.analyticsVatIncluded
       : l10n.analyticsVatExcluded;
+  if (q.kind == api.DetailKind.receivables) {
+    return l10n.analyticsDetailAsOf(d.date(q.end), branchText, vat);
+  }
   if (q.flag == api.DetailFlag.overdue) {
     final date = asOf?.toLocal() ?? ref.watch(analyticsTodayProvider);
     return l10n.analyticsDetailAsOf(d.date(date), branchText, vat);
@@ -204,7 +228,8 @@ class _DetailBody extends ConsumerWidget {
         (
           'amount',
           Icons.payments_outlined,
-          query.flag == api.DetailFlag.overdue
+          query.flag == api.DetailFlag.overdue ||
+                  query.kind == api.DetailKind.receivables
               ? l10n.analyticsDetailBalance
               : l10n.analyticsDetailAmount,
           d.currency(sums['amount']),

@@ -27,6 +27,10 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   ExploreCatalog catalogResult = catalogFixture();
   ExploreResult queryResult = exploreResultFixture();
   DetailPage detailResult = detailPageFixture();
+
+  /// What a `receivables` drill-down answers (spec 088) when no handler is
+  /// set.
+  DetailPage receivablesDetailResult = receivablesDetailPageFixture();
   Customer360 customerResult = aCustomer360();
   ExportJob exportResult = exportJobFixture();
   Uint8List downloadResult = Uint8List.fromList([1, 2, 3]);
@@ -90,7 +94,10 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   Future<DetailPage> detail(DetailQuery query) async {
     detailCalls.add(query);
     final handler = detailHandler;
-    return handler != null ? handler(query) : detailResult;
+    if (handler != null) return handler(query);
+    return query.kind == api.DetailKind.receivables
+        ? receivablesDetailResult
+        : detailResult;
   }
 
   @override

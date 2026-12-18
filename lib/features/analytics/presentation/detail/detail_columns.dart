@@ -10,7 +10,11 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart'
+    show mapReceivableOrderRow;
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart'
+    show agingBucketLabel;
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
@@ -23,14 +27,16 @@ import 'package:mbe_ui/features/sales/presentation/refunds/refunds_list_screen.d
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The drill-down kinds built: the ones the dashboard's alerts open (research
-/// R13 "Scope"), and the movements behind Explorar's movement cells (spec 087
-/// research R7). Any other kind shows the not-found state.
+/// R13 "Scope"), the movements behind Explorar's movement cells (spec 087
+/// research R7), and the open credit orders behind receivables figures
+/// (spec 088 research R3). Any other kind shows the not-found state.
 const kBuiltDetailKinds = {
   api.DetailKind.orders,
   api.DetailKind.lines,
   api.DetailKind.refunds,
   api.DetailKind.stock,
   api.DetailKind.movements,
+  api.DetailKind.receivables,
 };
 
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
@@ -127,6 +133,13 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         },
       );
 
+  DataTableColumn<api.AnalyticsDetailItem> salesperson() =>
+      DataTableColumn<api.AnalyticsDetailItem>(
+        label: l10n.analyticsColSalesperson,
+        size: ColumnSize.M,
+        cellBuilder: (context, i) => _EmployeeName(id: i.salesperson),
+      );
+
   final amountLabel = flag == api.DetailFlag.overdue
       ? l10n.analyticsDetailBalance
       : l10n.analyticsDetailAmount;
@@ -138,11 +151,7 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         date(),
         facility(),
         customer(),
-        DataTableColumn<api.AnalyticsDetailItem>(
-          label: l10n.analyticsColSalesperson,
-          size: ColumnSize.M,
-          cellBuilder: (context, i) => _EmployeeName(id: i.salesperson),
-        ),
+        salesperson(),
         money(amountLabel, (i) => i.amount),
       ];
     case api.DetailKind.lines:
@@ -226,18 +235,56 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         // Signed as the server sends it: negative for an outgoing movement.
         quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
       ];
+    case api.DetailKind.receivables:
+      // Spec 088 research R6: the open credit orders, each the server's
+      // balance, due date, days past due and range.
+      return [
+        folio(),
+        date(),
+        facility(),
+        customer(),
+        salesperson(),
+        money(l10n.receivablesBalance, (i) => i.amount),
+        DataTableColumn<api.AnalyticsDetailItem>.timestamp(
+          label: l10n.receivablesDetailColDueDate,
+          text: (i) => d.date(mapReceivableOrderRow(i).dueDate),
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.fitted(
+          label: l10n.receivablesDetailColDaysOverdue,
+          numeric: true,
+          fitText: (i) => _days(fmt, i),
+          cellBuilder: (context, i) => Text(_days(fmt, i)),
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.receivablesDetailColRange,
+          size: ColumnSize.S,
+          text: (i) => switch (mapReceivableOrderRow(i).bucket) {
+            final b? => agingBucketLabel(l10n, b),
+            null => emptyValuePlaceholder,
+          },
+        ),
+      ];
     default:
       return const [];
   }
 }
 
-/// Whether [kind]'s rows open a document for this user (FR-021): orders and
-/// lines with SalesOrders (7) read, refunds with CustomerRefunds (22) read;
-/// stock rows have no document. Without it the table gets no `onRowTap`,
-/// so no row shows a hover target.
+/// A receivables row's days past due, or a dash when the server sent none.
+String _days(AppFormatters fmt, api.AnalyticsDetailItem i) =>
+    switch (mapReceivableOrderRow(i).daysPastDue) {
+      final n? => fmt.display.count(n),
+      null => emptyValuePlaceholder,
+    };
+
+/// Whether [kind]'s rows open a document for this user (FR-021): orders,
+/// lines and receivables with SalesOrders (7) read, refunds with
+/// CustomerRefunds (22) read; stock rows have no document. Without it the
+/// table gets no `onRowTap`, so no row shows a hover target.
 bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
     switch (kind) {
-      api.DetailKind.orders || api.DetailKind.lines => access.can(
+      api.DetailKind.orders ||
+      api.DetailKind.lines ||
+      api.DetailKind.receivables => access.can(
         SystemObject.salesOrders,
         AccessRight.read,
       ),
@@ -249,18 +296,22 @@ bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
     };
 
 /// Where a drill-down row opens, or null (research R13 "Row tap"):
-/// - orders and lines: [orderLinkTargetProvider] of the order, which picks
-///   Pedidos or the register and is null without the right to either;
+/// - orders, lines and receivables: [orderLinkTargetProvider] of the order,
+///   which picks Pedidos or the register and is null without the right to
+///   either;
 /// - refunds: `/sales/refunds/<id>` with CustomerRefunds (22) read;
 /// - stock, and any other kind: none.
 final detailRowTargetProvider =
     FutureProvider.family<String?, api.AnalyticsDetailItem>((ref, item) async {
       switch (item.kind) {
-        case api.DetailKind.orders || api.DetailKind.lines:
-          // A line's `id` is the line; its order is `document_id`.
+        case api.DetailKind.orders ||
+            api.DetailKind.lines ||
+            api.DetailKind.receivables:
+          // A line's `id` is the line; its order is `document_id`. An order
+          // or a receivable is the order itself.
           final orderId =
               item.documentId ??
-              (item.kind == api.DetailKind.orders ? item.id : null);
+              (item.kind == api.DetailKind.lines ? null : item.id);
           if (orderId == null) return null;
           return ref.watch(orderLinkTargetProvider(orderId).future);
         case api.DetailKind.refunds:
