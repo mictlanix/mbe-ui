@@ -252,7 +252,7 @@ The absurd overall credit limit and the "(none)" agent row are shown as the serv
 
 ## R15. mbe-api request
 
-One issue, drafted, not yet filed: "Receivables and customer analytics: fields the back office needs". It asks for:
+mictlanix/mbe-api#388, filed 2026-12-18: "Receivables and customer analytics: fields the back office needs". It asks for:
 1. an as-of date on `GET /accounts-receivable`;
 2. units in the customer route's `top_products`;
 3. purchase frequency in days;

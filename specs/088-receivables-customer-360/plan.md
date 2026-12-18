@@ -39,7 +39,7 @@ Spec 083's Cuentas por cobrar gains collection performance, drill-down and expor
 - Cliente 360's balance is today's;
 - the customer code needs the Customers right, because the 360 response has no code.
 
-The missing pieces are requested in one mbe-api issue (research R15).
+The missing pieces are requested in mictlanix/mbe-api#388 (research R15).
 
 ## Technical Context
 
@@ -188,7 +188,7 @@ Each is corrected in spec.md:
 
 ## Known gaps (recorded, not built)
 
-- **Every server gap in research R15**, drafted as one mbe-api issue, to be filed with the user's OK.
+- **Every server gap in research R15**, filed as mictlanix/mbe-api#388.
 - **mbe-api#386 (date grain):** it affects "Ventas a crédito y cobranza por mes". Its fallback is in research R9.
 - **The list's "Saldo al"** waits for R15 item 1.
 - **Guardar vista** is in spec 8.
