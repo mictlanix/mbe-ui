@@ -75,12 +75,12 @@ A credit manager opens Cuentas por cobrar and sees, above the list, the collecti
 
 **Acceptance Scenarios**:
 
-1. **Given** a user with a receivables right, **When** Cuentas por cobrar opens, **Then** a "Desempeño de cobranza" section shows:
-   - DSO (days), CEI (percent), Vencía en el periodo, Cobrado de lo que vencía and Ventas a crédito;
+1. **Given** a user with a receivables right, **When** Cuentas por cobrar opens, **Then** the screen's single KPI row shows the collection figures:
+   - DSO (days) and CEI (percent) as tiles, and Vencía en el periodo, Cobrado de lo que vencía and Ventas a crédito in the row's paged group;
    - each figure for the chosen period, with its change against the previous period as the server sends it.
 2. **Given** the period choice, **When** it is opened, **Then** it offers only periods the server accepts: a month, this month to today, or the last 3, 6 or 12 complete months.
 3. **Given** a period with no credit sales, **When** it loads, **Then** DSO reads "—" (the server has no value). No zero or error is shown.
-4. **Given** a branch-scoped user, **When** the section loads, **Then** its figures are their branch's, as the server scopes them.
+4. **Given** a branch-scoped user, **When** the collection figures load, **Then** they are their branch's, as the server scopes them.
 
 ---
 
@@ -161,7 +161,7 @@ Each opens set up.
 
 1. **Given** a user with a receivables right, **When** Reportes opens, **Then** "Clientes y cobranza" lists the entries the user can open.
 2. **Given** Cartera por antigüedad, **When** it is opened, **Then** Cuentas por cobrar opens.
-3. **Given** Desempeño de cobranza, **When** it is opened, **Then** Cuentas por cobrar opens with the collection section in view.
+3. **Given** Desempeño de cobranza, **When** it is opened, **Then** Cuentas por cobrar opens; the collection figures are in its KPI row.
 4. **Given** Ventas a crédito y cobranza por mes, **When** it is opened, **Then** Explorar opens with credit sales, collected on credit, DSO and CEI by month over the last 12 complete months.
 5. **Given** Cliente 360, **When** it is opened, **Then** the user picks a customer, then Cliente 360 opens.
 
@@ -206,7 +206,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
   - A branch the user can't see is never offered. If an address names one, the localized refusal shows.
   - The credit limit and credit use in Cliente 360 are the customer's, company-wide, as the server sends them. A note explains why they can sit beside a branch-only balance.
 - **No receivables right:**
-  - The collection section is absent from Cuentas por cobrar (the list itself keeps 083's rights).
+  - The collection figures are absent from Cuentas por cobrar (the list itself keeps 083's rights).
   - The Clientes y cobranza reports are absent, except Cliente 360 for a user with the sales analytics right.
 - **No sales-orders right:** aging and overdue amounts aren't tappable anywhere.
 - **Customer not found:** Cliente 360 shows the not-found message for its code.
@@ -223,17 +223,17 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
 
 **Cuentas por cobrar**
 
-- **FR-001**: Cuentas por cobrar MUST show a "Desempeño de cobranza" section with the server's DSO, CEI, Vencía en el periodo, Cobrado de lo que vencía and Ventas a crédito, each with the server's change against the previous period, only for users with a receivables right.
-- **FR-002**: The section's period MUST offer only periods the server accepts:
+- **FR-001**: Cuentas por cobrar MUST show the collection figures in its single KPI row, only for users with a receivables right: DSO and CEI as tiles with the server's change against the previous period, and Vencía en el periodo, Cobrado de lo que vencía and Ventas a crédito in the row's paged group, beside Al corriente and the aging ranges.
+- **FR-002**: The collection period MUST be a facet in the filter panel and MUST offer only periods the server accepts:
   - a single complete month, among the last 12;
   - this month to today;
   - the last 3, 6 or 12 complete months.
 
   The default is the last complete month, and the choice MUST live in the address.
-- **FR-003**: The section MUST show "—" for a figure the server sends without a value, and MUST NOT compute one.
+- **FR-003**: The collection figures MUST show "—" for a figure the server sends without a value, and MUST NOT compute one.
 - **FR-004**: A customer's aging amounts and overdue amount MUST open that customer's open credit orders in that range (or overdue) when the user can read sales orders. The row MUST still open the account as today.
 - **FR-005**: Cuentas por cobrar MUST offer Exportar… with the open credit orders behind the list as shown (branch, agent, overdue), through 085's export, for users who can read sales orders.
-- **FR-006**: Each row MUST offer Cliente 360 for its customer.
+- **FR-006**: Each row MUST offer Cliente 360 for its customer, when the user can open Cliente 360.
 - **FR-007**: The receivables at a past month-end MUST be available by customer and aging range. They MUST be shown in Explorar, opened from Reportes › Cartera al cierre de mes, with the server's month-end rule, the date actually used, the 2025 note and the history limit. Cuentas por cobrar's list MUST stay today's balance until mbe-api offers a past date for it, which this spec requests.
 
 **Cliente 360**
@@ -248,7 +248,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
   Every figure is the server's, and every section the server leaves out is absent.
 - **FR-009**: Cliente 360's aging MUST be labelled as today's balance, whatever period is chosen, because the server reads it for today.
 - **FR-010**: Cliente 360 MUST list the customer's refunds in the period when the user can read refunds, each opening its refund.
-- **FR-011**: Cliente 360's header MUST show the customer's name and code. When the user can read customers, it MUST also show the credit days.
+- **FR-011**: Cliente 360's header MUST show the customer's name. When the user can read customers, it MUST also show the code and the credit days.
 - **FR-012**: Cliente 360 MUST offer a branch choice for users who see more than one branch, and Exportar… through 085's export with the customer source.
 - **FR-013**: Cliente 360 MUST be reachable from:
   - Cuentas por cobrar's rows;
@@ -271,13 +271,13 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
   Each MUST be listed only when the user can open its target.
 - **FR-015**: Each report MUST open its target already set up. Cliente 360 asks for the customer first.
 - **FR-016**: In Explorar and its drill-down, receivable balance, current and overdue cells MUST become tappable into the server's open credit orders whenever the user can read sales orders. Flow figures MUST stay inert.
-- **FR-017**: Explorar MUST order aging ranges as Al corriente, 1–30, 31–60, 61–90, 90+, and label them in Spanish, as for the other dimensions.
+- **FR-017**: Explorar MUST order aging ranges as Al corriente, 1–30, 31–60, 61–90, 90+ (and due ranges as Vencido, 1–7, 8–30, 31–60, 60+), and label them in Spanish, as for the other dimensions.
 
 **Rights, figures and layout**
 
 - **FR-018**: Rights:
   - Cuentas por cobrar MUST keep 083's rights.
-  - The collection section and the receivables reports MUST need a receivables right (18 or 46).
+  - The collection figures and the receivables reports MUST need a receivables right (18 or 46).
   - Opening orders MUST need the sales-orders right (7), and refunds the refunds right (22).
   - Cliente 360 MUST need the sales or receivables analytics right.
   - A missing right MUST make its control or section absent, not disabled.
@@ -308,7 +308,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
 
 ### Measurable Outcomes
 
-- **SC-001**: For 100% of a checked sample, every figure on the collection section, the drill-downs and Cliente 360 equals the server's figure for the same choices.
+- **SC-001**: For 100% of a checked sample, every collection figure, the drill-downs and Cliente 360 equals the server's figure for the same choices.
 - **SC-002**: The sum of the orders opened from any aging or overdue amount equals that amount in 100% of a checked sample.
 - **SC-003**: A customer's Cliente 360 is reachable in one tap from Cuentas por cobrar and in two taps plus the customer choice from Reportes.
 - **SC-004**: A user without a right never sees a figure, section or control that needs it, and never sees a zero in its place.
