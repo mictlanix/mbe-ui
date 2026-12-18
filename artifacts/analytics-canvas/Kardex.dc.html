@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Kardex con valor</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;min-height:36px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.new{font:600 10px Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#d9f0fb;color:#004d6d;border-radius:4px;padding:2px 5px;vertical-align:middle}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{background:#f2fafe}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.sum{background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:10px 14px;min-width:0}
+.sl{font-size:12px;color:#5a5349}.sv{font:600 18px Archivo}.sx{font-size:13px;color:#004d6d;margin-top:2px}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Inventario › Kardex</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<div><h1 style="margin:0;font:600 28px Archivo,sans-serif">Kardex</h1><p style="margin:4px 0 0;font-size:14px;color:#5a5349"><span class="mono">CEM-50</span> Cemento gris 50 kg · MTY01 · Almacén general</p></div>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Exportar… <span class="new">nuevo</span></button></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid #e3dacc;border-radius:12px;font-size:13px;color:#5a5349">
+<label style="display:flex;gap:6px;align-items:center">Producto <select class="chip"><option>CEM-50 Cemento gris 50 kg</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Almacén <select class="chip"><option>MTY01 · Almacén general</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Rango <input class="chip" value="2026-01-01 → 2026-12-15" style="width:190px"></label>
+<span><span class="new">nuevo</span> cualquier rango desde 2025-02-07 (antes: máximo de días)</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+<div class="sum"><div class="sl">Saldo inicial</div><div class="sv">310</div><div class="sx">$66,650.00 <span class="new">nuevo</span></div></div>
+<div class="sum"><div class="sl">Entradas</div><div class="sv">+ 12,400</div><div class="sx">$2,668,100.00 <span class="new">nuevo</span></div></div>
+<div class="sum"><div class="sl">Salidas</div><div class="sv">− 12,668</div><div class="sx">$2,725,720.00 <span class="new">nuevo</span></div></div>
+<div class="sum"><div class="sl">Saldo final</div><div class="sv">42</div><div class="sx">$9,030.00 <span class="new">nuevo</span></div></div>
+</div>
+
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:14%">Fecha</th><th scope="col" style="width:15%">Origen</th><th scope="col" style="width:11%">Documento</th><th scope="col" style="width:8%;text-align:right">Entrada</th><th scope="col" style="width:8%;text-align:right">Salida</th><th scope="col" style="width:8%;text-align:right">Saldo</th>
+<th scope="col" class="nw" style="width:11%;text-align:right">Costo unit. <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:12%;text-align:right">Valor mov. <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:13%;text-align:right">Saldo valor <span class="new">nuevo</span></th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" class="mono" style="font-weight:400">2026-12-15 13:04</th><td>Pedido</td><td><a class="mono" href="#">PV-30412</a></td><td class="n"><br></td><td class="n">20</td><td class="n">42</td><td class="n">$215.00</td><td class="n">− $4,300.00</td><td class="n">$9,030.00</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">2026-12-15 09:30</th><td>Entrada de almacén</td><td><a class="mono" href="#">EA-2207</a></td><td class="n">50</td><td class="n"><br></td><td class="n">62</td><td class="n">$215.00</td><td class="n">+ $10,750.00</td><td class="n">$13,330.00</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">2026-12-14 17:20</th><td>Pedido</td><td><a class="mono" href="#">PV-30401</a></td><td class="n"><br></td><td class="n">30</td><td class="n">12</td><td class="n">$215.00</td><td class="n">− $6,450.00</td><td class="n">$2,580.00</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">2026-12-14 08:15</th><td>Traspaso</td><td><a class="mono" href="#">TR-0981</a></td><td class="n"><br></td><td class="n">8</td><td class="n">42</td><td class="n">$215.00</td><td class="n">− $1,720.00</td><td class="n">$9,030.00</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">2026-12-13 16:55</th><td>Devolución</td><td><a class="mono" href="#">DV-1190</a></td><td class="n">2</td><td class="n"><br></td><td class="n">50</td><td class="n">$215.00</td><td class="n">+ $430.00</td><td class="n">$10,750.00</td></tr>
+</tbody>
+</table>
+<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5a5349;flex-wrap:wrap;gap:8px">
+<span>1–50 de 1,184 movimientos <span class="new">nuevo</span> paginado (hasta 500 por página en la API)</span>
+<div style="display:flex;gap:6px"><button class="chip" type="button" aria-label="Página anterior">‹</button><span style="padding:8px">1 / 24</span><button class="chip" type="button" aria-label="Página siguiente">›</button></div>
+</div>
+<p style="margin:0;font-size:12px;color:#5a5349">Las columnas de valor solo aparecen con el privilegio de costo. Sin él, la pantalla queda como hoy.</p>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

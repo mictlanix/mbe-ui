@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Explorar — constructor de reportes</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:16px;padding:16px;box-sizing:border-box;min-width:0}
+.fam{font:600 12px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5a5349;margin:12px 0 4px}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 10px;background:#fff;color:#1c1a16;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.btnp{background:#ecab03;border-color:#ecab03;color:#241900}
+.ck{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;font-family:Roboto,sans-serif;color:#1c1a16;background:#fbf8f3">
+
+<nav aria-label="Menú principal" style="flex:1 1 220px;max-width:248px;background:#f3ede3;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;font-size:14px">
+<div style="font:700 20px Archivo,sans-serif;padding:4px 12px 16px">mbe</div>
+<div style="padding:8px 12px;color:#5a5349">Ventas · Operación · Inventario · Compras · Finanzas</div>
+<div style="font:600 13px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:16px 12px 6px;color:#7a5600">Análisis</div>
+<a href="Main.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Tablero</a>
+<a href="Reports.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Reportes</a>
+<a href="Explorer.dc.html" style="padding:10px 12px;border-radius:999px;background:#ffe7a8;color:#5c4000;text-decoration:none;font-weight:500">Explorar</a>
+<a href="Views.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Vistas guardadas</a>
+<a href="Views.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Envíos programados</a>
+<a href="Downloads.dc.html" style="padding:10px 12px;text-decoration:none;color:#1c1a16">Descargas CSV</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="font-size:13px;color:#5a5349">Explorar · sin guardar</div>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Ventas netas y margen por sucursal</h1>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" type="button">Exportar…</button>
+<button class="btn" type="button">Programar envío</button>
+<button class="btn btnp" type="button">Guardar vista</button>
+</div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+<aside class="card" aria-label="Definición del reporte" style="flex:1 1 300px;max-width:340px;padding:12px 16px">
+<h2 style="margin:0 0 4px;font:600 16px Archivo,sans-serif">Definición</h2>
+<p style="margin:0;font-size:12px;color:#5a5349">Las opciones vienen del catálogo; solo ves las familias que tienes.</p>
+
+<div class="fam">Periodo</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" type="button" aria-pressed="true">Este mes</button><button class="chip" type="button">Mes pasado</button><button class="chip" type="button">Personalizado</button></div>
+
+<div class="fam">Medidas</div>
+<input type="search" aria-label="Buscar medida" placeholder="Buscar medida…" style="width:100%;box-sizing:border-box;font:14px Roboto,sans-serif;padding:8px 10px;border:1px solid #c4bbac;border-radius:8px">
+<sc-for list="{{fams}}" as="f" hint-placeholder-count="3">
+<details open="{{f.open}}" style="border-bottom:1px solid #e3dacc;padding:6px 0">
+<summary style="cursor:pointer;font:500 14px Roboto,sans-serif;min-height:32px;display:flex;align-items:center;justify-content:space-between"><span>{{f.name}}</span><span style="font-size:12px;color:#5a5349">{{f.count}}</span></summary>
+<sc-for list="{{f.items}}" as="m" hint-placeholder-count="3">
+<label class="ck"><input type="checkbox" checked="{{m.on}}"> <span style="flex:1">{{m.label}}</span><span style="font-size:11px;color:#5a5349">{{m.tag}}</span></label>
+</sc-for>
+</details>
+</sc-for>
+
+<div class="fam">Dimensiones (máx. 3)</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{dims}}" as="d" hint-placeholder-count="8"><button class="chip" type="button" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for>
+</div>
+<p style="margin:6px 0 0;font-size:12px;color:#7a5600">«Almacén» no aplica a Ventas netas: se deshabilita según el catálogo.</p>
+
+<div class="fam">Agrupar fecha por</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" type="button">Día</button><button class="chip" type="button">Semana</button><button class="chip" type="button" aria-pressed="true">Mes</button><button class="chip" type="button">Trimestre</button><button class="chip" type="button">Año</button></div>
+<p style="margin:6px 0 0;font-size:12px;color:#5a5349">Aparece al elegir «Fecha». Comisiones se leen por mes: día o semana pasan a mes.</p>
+<div class="fam">Comparar con</div>
+<select class="chip" style="width:100%"><option>Periodo anterior</option><option>Mismo periodo del año pasado</option><option>Sin comparación</option></select>
+
+<div class="fam">Mostrar</div>
+<div style="display:flex;gap:8px;align-items:center;font-size:14px"><label>Top <input type="number" value="10" style="width:56px;font:14px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:8px"></label><label class="ck"><input type="checkbox" checked=""> Agrupar el resto en «Otros»</label></div>
+<label class="ck"><input type="checkbox"> Montos con IVA</label>
+
+<details style="margin-top:8px;border-top:1px solid #e3dacc;padding-top:8px">
+<summary style="cursor:pointer;font:500 14px Roboto,sans-serif;min-height:32px">Opciones de inventario</summary>
+<div style="display:grid;grid-template-columns:1fr 72px;gap:6px 8px;font-size:13px;align-items:center;margin-top:6px">
+<span>Días para velocidad</span><input value="90" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:6px">
+<span>Sin movimiento después de (días)</span><input value="180" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:6px">
+<span>Lento con cobertura mayor a (días)</span><input value="120" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:6px">
+<span>Tiempo de entrega (días)</span><input value="7" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:6px">
+<span>Cobertura objetivo (días)</span><input value="30" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:6px">
+</div>
+</details>
+</aside>
+
+<section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<div role="tablist" aria-label="Vista" style="display:flex;border:1px solid #c4bbac;border-radius:999px;overflow:hidden">
+<sc-for list="{{viz}}" as="v" hint-placeholder-count="3"><button role="tab" type="button" aria-selected="{{v.on}}" onClick="{{v.pick}}" style="font:500 13px Roboto;padding:0 14px;min-height:36px;border:0;background:{{v.bg}};cursor:pointer">{{v.label}}</button></sc-for>
+</div>
+<span style="font-size:13px;color:#5a5349">2026-12-01 → 2026-12-15 vs. 2026-11-16 → 2026-11-30 · sin IVA · actualizado hace 1 min</span>
+</div>
+
+<sc-if value="{{showChart}}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<a href="Detail.dc.html" style="display:grid;grid-template-columns:170px 1fr 110px;gap:8px;align-items:center;font-size:13px;color:inherit;text-decoration:none">
+<span>{{r.label}}</span>
+<span style="display:flex;flex-direction:column;gap:3px"><span style="height:12px;border-radius:3px;background:{{r.fill}};width:{{r.w}}"></span><span style="height:6px;border-radius:3px;background:#c4bbac;width:{{r.wc}}"></span></span>
+<span style="text-align:right;font-variant-numeric:tabular-nums">{{r.net}}</span>
+</a>
+</sc-for>
+</div>
+<div style="display:flex;gap:16px;font-size:12px;color:#5a5349;margin-top:10px"><span>■ Periodo actual</span><span style="color:#5a5349">▬ Periodo anterior</span></div>
+</div>
+</sc-if>
+
+<p role="note" style="margin:0;font-size:13px;color:#5c4000;background:#ffe7a8;border-radius:8px;padding:8px 12px">El margen excluye 41 partidas sin costo ($22,018.00): cobertura de costo 96.1%. <a href="Detail.dc.html">Ver partidas sin costo</a></p>
+<table class="t">
+<thead><tr><th scope="col" style="width:26%">Sucursal</th><th scope="col" style="width:16%;text-align:right">Ventas netas</th><th scope="col" style="width:12%;text-align:right">% del total</th><th scope="col" style="width:16%;text-align:right">Periodo anterior</th><th scope="col" style="width:12%;text-align:right">Cambio</th><th scope="col" style="width:18%;text-align:right">Margen</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">MTY01 · Centro</a></th><td style="text-align:right">$612,300.10</td><td style="text-align:right">47.7%</td><td style="text-align:right">$560,100.00</td><td style="text-align:right;color:#1d6b3a">▲ 9.3%</td><td style="text-align:right">28.1%</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">SAL02 · Saltillo</a></th><td style="text-align:right">$401,880.00</td><td style="text-align:right">31.3%</td><td style="text-align:right">$372,950.00</td><td style="text-align:right;color:#1d6b3a">▲ 7.8%</td><td style="text-align:right">26.9%</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">MTY03 · Apodaca</a></th><td style="text-align:right">$270,380.10</td><td style="text-align:right">21.0%</td><td style="text-align:right">$251,960.00</td><td style="text-align:right;color:#1d6b3a">▲ 7.3%</td><td style="text-align:right">26.6%</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td style="text-align:right">$1,284,560.20</td><td style="text-align:right">100%</td><td style="text-align:right">$1,185,010.00</td><td style="text-align:right">▲ 8.4%</td><td style="text-align:right">27.4%</td></tr></tfoot>
+</table>
+<p style="margin:0;font-size:12px;color:#5a5349">Totales, porcentajes, «Otros» y cambios vienen del servidor tal cual. Toca una fila para ver sus documentos. Si la respuesta trae <code>overlapping</code>, se avisa: «Las filas pueden sumar más que el total».</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={viz:'Gráfica y tabla',dims:['Sucursal']};}
+  renderVals(){
+    const m=(label,on,tag)=>({label,on,tag:tag||''});
+    const fams=[
+      {name:'Ventas',count:'19',open:true,items:[m('Ventas netas',true),m('Pedidos',false),m('Ticket promedio',false,'con IVA'),m('Margen %',true,'costo')]},
+      {name:'Inventario',count:'21',open:false,items:[m('Existencia',false),m('Valor de inventario',false,'costo'),m('Días de cobertura',false)]},
+      {name:'Cuentas por cobrar',count:'12',open:false,items:[m('Cartera vencida',false),m('DSO',false)]},
+      {name:'Comisiones',count:'3',open:false,items:[m('Comisión',false,'por mes')]},
+      {name:'Fiscal',count:'9',open:false,items:[m('Facturado',false)]},
+      {name:'Compras',count:'8',open:false,items:[m('Compras',false)]}];
+    const dl=['Fecha','Sucursal','Producto','Cliente','Vendedor','Marca','Etiqueta','Forma de pago','Almacén','Antigüedad'];
+    const dims=dl.map(l=>({label:l,on:String(this.state.dims.includes(l)),pick:()=>{const d=this.state.dims;this.setState({dims:d.includes(l)?d.filter(x=>x!==l):(d.length<3?[...d,l]:d)});}}));
+    const viz=['Gráfica y tabla','Solo tabla','Mapa de calor'].map(l=>({label:l,on:String(this.state.viz===l),bg:this.state.viz===l?'#ffe7a8':'#fff',pick:()=>this.setState({viz:l})}));
+    const r=(label,v,c,net)=>({label,w:Math.round(v/612*100)+'%',wc:Math.round(c/612*100)+'%',net,fill:'#ecab03'});
+    const rows=[r('MTY01 · Centro',612,560,'$612,300.10'),r('SAL02 · Saltillo',402,373,'$401,880.00'),r('MTY03 · Apodaca',270,252,'$270,380.10')];
+    return {fams,dims,viz,rows,showChart:this.state.viz!=='Solo tabla'};
+  }
+}
+</script>
+</body>
+</html>

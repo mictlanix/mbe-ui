@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cliente 360</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:16px;padding:16px;box-sizing:border-box;min-width:0}
+.h2{margin:0 0 12px;font:600 16px Archivo,sans-serif}
+.kl{font:500 13px Roboto,sans-serif;color:#5a5349}.kv{font:600 22px Archivo,sans-serif;margin-top:4px}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;min-height:36px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:8px 10px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349;display:flex;gap:6px"><a href="#">Clientes</a><span>›</span><span>Constructora del Norte</span><span>›</span><span>Análisis</span></nav>
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Constructora del Norte, S.A. de C.V.</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#5a5349">Cliente 360 · <span class="mono">CNO-0142</span> · crédito 30 días</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<select class="chip" aria-label="Periodo"><option>Últimos 12 meses</option><option>Este año</option><option>Personalizado</option></select>
+<select class="chip" aria-label="Sucursal"><option>Todas las sucursales</option></select>
+<button class="btn" type="button">Exportar…</button><button class="btn" type="button">Guardar vista</button>
+</div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+<a class="card" href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Ventas netas</div><div class="kv">$1,904,220.00</div></a>
+<a class="card" href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Margen</div><div class="kv">24.8%</div></a>
+<a class="card" href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Pagos recibidos</div><div class="kv">$1,752,900.00</div></a>
+<a class="card" href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Devoluciones</div><div class="kv">$31,400.00</div></a>
+<div class="card"><div class="kl">Última compra</div><div class="kv mono" style="font-size:18px">2026-12-15</div></div>
+<div class="card"><div class="kl">Frecuencia</div><div class="kv">cada 4.2 días</div></div>
+</div>
+
+<div class="card">
+<h2 class="h2">Antigüedad del saldo</h2>
+<div style="display:flex;height:28px;border-radius:8px;overflow:hidden" role="img" aria-label="Antigüedad del saldo por rango">
+<div style="flex:186;background:#ecab03"></div><div style="flex:98;background:#f3c95a"></div><div style="flex:61;background:#ec672a"></div><div style="flex:30;background:#c4262e"></div><div style="flex:12;background:#7a1218"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px">
+<a href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Al corriente</div><b>$186,000.00</b></a>
+<a href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">1–30 días</div><b>$98,400.00</b></a>
+<a href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">31–60 días</div><b>$61,250.00</b></a>
+<a href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">61–90 días</div><b>$30,120.00</b></a>
+<a href="Detail.dc.html" style="text-decoration:none;color:inherit"><div class="kl">Más de 90</div><b>$12,030.00</b></a>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div class="card" style="flex:3 1 420px">
+<h2 class="h2">Productos más comprados</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:52%">Producto</th><th scope="col" style="width:18%;text-align:right">Unidades</th><th scope="col" style="width:30%;text-align:right">Ventas netas</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:400"><span class="mono">CEM-50</span> Cemento gris 50 kg</th><td style="text-align:right">4,120</td><td style="text-align:right">$782,300.00</td></tr>
+<tr><th scope="row" style="font-weight:400"><span class="mono">VAR-38</span> Varilla 3/8"</th><td style="text-align:right">2,980</td><td style="text-align:right">$512,600.00</td></tr>
+<tr><th scope="row" style="font-weight:400"><span class="mono">BLK-15</span> Block 15×20×40</th><td style="text-align:right">18,400</td><td style="text-align:right">$274,100.00</td></tr>
+<tr><th scope="row" style="font-weight:400;color:#5a5349">Otros (41)</th><td style="text-align:right">—</td><td style="text-align:right">$335,220.00</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card" style="flex:2 1 300px">
+<h2 class="h2">Devoluciones</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Folio</th><th scope="col" style="width:30%">Fecha</th><th scope="col" style="width:30%;text-align:right">Monto</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">DV-1187</a></th><td class="mono">2026-11-28</td><td style="text-align:right">$18,200.00</td></tr>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">DV-1102</a></th><td class="mono">2026-09-03</td><td style="text-align:right">$13,200.00</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<aside class="card" aria-label="Resumen de crédito" style="flex:1 1 300px;max-width:340px;display:flex;flex-direction:column;gap:14px">
+<h2 class="h2" style="margin:0">Crédito</h2>
+<div><div class="kl">Saldo</div><div class="kv">$387,800.00</div></div>
+<div><div class="kl">Límite de crédito</div><div style="font:500 16px Roboto">$500,000.00</div></div>
+<div>
+<div class="kl" style="display:flex;justify-content:space-between"><span>Uso del crédito</span><b style="color:#1c1a16">77.6%</b></div>
+<div style="height:8px;background:#f3ede3;border-radius:4px;margin-top:6px"><div style="height:8px;width:77.6%;background:#ec672a;border-radius:4px"></div></div>
+</div>
+<div><div class="kl">Vencido</div><div style="font:600 16px Roboto;color:#a31219">$201,800.00</div></div>
+<a href="Detail.dc.html" style="font-size:14px">Ver cartera del cliente</a>
+<p style="margin:0;font-size:12px;color:#5a5349;border-top:1px solid #e3dacc;padding-top:10px">El saldo en una fecha pasada se lee del cierre de mes anterior; el encabezado muestra la fecha usada (<span class="mono">definition</span>).</p>
+</aside>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

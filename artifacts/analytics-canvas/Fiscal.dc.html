@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Facturación y compras por proveedor</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.card{background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:12px 14px;min-width:0;text-decoration:none;color:inherit;display:block}
+.sl{font-size:12px;color:#5a5349}.sv{font:600 20px Archivo;margin-top:2px}
+.h2{margin:0;font:600 20px Archivo,sans-serif}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349"><a href="Reports.dc.html">Reportes</a> › Fiscal y proveedores</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Fiscal y proveedores</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<select class="chip" aria-label="Periodo"><option>Noviembre 2026</option></select>
+<button class="btn" type="button">Exportar…</button><button class="btn" type="button">Guardar vista</button>
+</div>
+</header>
+
+<section aria-labelledby="fz" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="fz" class="h2">Facturación</h2>
+<label style="font-size:13px;color:#5a5349;display:flex;gap:6px;align-items:center">Emisor <select class="chip"><option>Todos los emisores</option><option>MAT010203AB1</option></select></label></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+<a class="card" href="Detail.dc.html"><div class="sl">Facturado</div><div class="sv">$2,118,400.00</div></a>
+<a class="card" href="Detail.dc.html"><div class="sl">Facturas</div><div class="sv">1,204</div></a>
+<a class="card" href="Detail.dc.html"><div class="sl">IVA trasladado</div><div class="sv">$338,944.00</div></a>
+<a class="card" href="Detail.dc.html" style="border-color:#f0b9bc"><div class="sl">Ventas sin facturar</div><div class="sv" style="color:#a31219">$218,430.00</div></a>
+<div class="card"><div class="sl">Cobertura de facturación</div><div class="sv">90.6%</div></div>
+<div class="card"><div class="sl">Retraso promedio</div><div class="sv">2.4 días</div></div>
+</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:28%">Tipo</th><th scope="col" style="width:18%;text-align:right">Timbrados</th><th scope="col" style="width:18%;text-align:right">Cancelados</th><th scope="col" style="width:18%;text-align:right">Pendientes</th><th scope="col" style="width:18%;text-align:right">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500">Factura</th><td class="n"><a href="Detail.dc.html">1,204</a></td><td class="n"><a href="Detail.dc.html">18</a></td><td class="n"><a href="Detail.dc.html">6</a></td><td class="n">$2,118,400.00</td></tr>
+<tr><th scope="row" style="font-weight:500">Nota de crédito</th><td class="n"><a href="Detail.dc.html">42</a></td><td class="n">1</td><td class="n">0</td><td class="n">$31,220.00</td></tr>
+<tr><th scope="row" style="font-weight:500">Recibo de pago</th><td class="n"><a href="Detail.dc.html">388</a></td><td class="n">2</td><td class="n">3</td><td class="n">$1,402,800.00</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:12px;color:#5a5349">Cada cifra abre la lista de documentos (UUID, serie-folio, receptor, subtotal, IVA, total, estado) o las partidas sin facturar.</p>
+</section>
+
+<section aria-labelledby="cp" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="cp" class="h2">Compras por proveedor</h2>
+<span style="font-size:13px;color:#5a5349">Agrupar por</span><button class="chip" type="button" aria-pressed="true">Proveedor</button><button class="chip" type="button">Producto</button><button class="chip" type="button">Mes</button></div>
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">Proveedor</th><th scope="col" style="width:13%;text-align:right">Compras</th><th scope="col" style="width:9%;text-align:right">Órdenes</th><th scope="col" style="width:11%;text-align:right">Pedido</th><th scope="col" style="width:11%;text-align:right">Recibido</th><th scope="col" style="width:11%;text-align:right">P. compra prom.</th><th scope="col" style="width:11%;text-align:right">P. venta prom.</th><th scope="col" style="width:12%;text-align:right">Diferencia</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">Cementos del Norte</a></th><td class="n">$684,000.00</td><td class="n">14</td><td class="n">3,600</td><td class="n">3,400</td><td class="n">$190.00</td><td class="n">$238.10</td><td class="n">25.3%</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">Aceros Monterrey</a></th><td class="n">$512,300.00</td><td class="n">9</td><td class="n">3,100</td><td class="n">3,100</td><td class="n">$165.26</td><td class="n">$192.40</td><td class="n">16.4%</td></tr>
+<tr><th scope="row" style="font-weight:500"><a href="Detail.dc.html">Impermeables MX</a></th><td class="n">$88,900.00</td><td class="n">3</td><td class="n">90</td><td class="n">61</td><td class="n">$987.80</td><td class="n">$1,240.00</td><td class="n">25.5%</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td class="n">$1,285,200.00</td><td class="n">26</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr></tfoot>
+</table>
+<p style="margin:0;font-size:12px;color:#5a5349">Precios antes de impuestos; partidas a precio 0 no cuentan en el historial de precios. Agrupar por producto y mes da el historial de precio de compra. El catálogo de un proveedor sigue siendo la lista de Productos filtrada por proveedor.</p>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

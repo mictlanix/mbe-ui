@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pagos extendida</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;min-height:36px}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.new{font:600 10px Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#d9f0fb;color:#004d6d;border-radius:4px;padding:2px 5px;vertical-align:middle}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.s{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.s th,.s td{padding:6px 0;border-bottom:1px solid #e3dacc;text-align:left}
+.s tfoot td,.s tfoot th{border-bottom:0;font-weight:600}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Ventas › Pagos</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Pagos</h1>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Exportar… <span class="new">nuevo</span></button></div>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid #e3dacc;border-radius:12px;font-size:13px;color:#5a5349">
+<label style="display:flex;gap:6px;align-items:center">Fecha <input class="chip" value="2026-12-01 → 2026-12-15" style="width:190px"></label>
+<label style="display:flex;gap:6px;align-items:center">Cliente <select class="chip"><option>Todos</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Forma de pago <select class="chip"><option>Todas</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Verificación <select class="chip"><option>Todas</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Sesión de caja <select class="chip"><option>Todas</option></select></label>
+<label style="display:flex;gap:6px;align-items:center">Vendedor <span class="new">nuevo</span><select class="chip"><option>Todos</option></select></label>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 640px;min-width:0">
+<table class="t">
+<thead><tr><th scope="col" style="width:11%">Folio</th><th scope="col" style="width:11%">Fecha</th><th scope="col" style="width:22%">Cliente</th><th scope="col" style="width:13%">Forma de pago</th><th scope="col" style="width:12%">Referencia</th><th scope="col" style="width:10%">Sucursal</th><th scope="col" style="width:11%;text-align:right">Importe</th><th scope="col" style="width:10%">Verificado</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">PG-88120</a></th><td class="mono">2026-12-15</td><td>Constructora del Norte</td><td>Transferencia</td><td class="mono">SPEI 4471</td><td>MTY01</td><td class="n">$48,210.00</td><td>Sí</td></tr>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">PG-88119</a></th><td class="mono">2026-12-15</td><td>Público en general</td><td>Efectivo</td><td><br></td><td>SAL02</td><td class="n">$1,284.50</td><td>—</td></tr>
+<tr><th scope="row" style="font-weight:400"><a class="mono" href="#">PG-88117</a></th><td class="mono">2026-12-14</td><td>Obras Garza</td><td>Tarjeta</td><td class="mono">•••• 2231</td><td>MTY01</td><td class="n">$9,310.00</td><td>Sí</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total <span class="new">nuevo</span></th><td><br></td><td>1,118 pagos</td><td><br></td><td><br></td><td><br></td><td class="n">$1,102,330.00</td><td><br></td></tr></tfoot>
+</table>
+</div>
+<aside aria-label="Resumen" style="flex:1 1 300px;max-width:360px;background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:14px 16px">
+<h2 style="margin:0 0 8px;font:600 15px Archivo">Resumen por forma de pago <span class="new">nuevo</span></h2>
+<table class="s">
+<thead><tr><th scope="col" style="width:46%;color:#5a5349;font-weight:500">Forma</th><th scope="col" style="width:18%;text-align:right;color:#5a5349;font-weight:500">Pagos</th><th scope="col" style="width:36%;text-align:right;color:#5a5349;font-weight:500">Cobrado</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:400">Efectivo</th><td class="n">702</td><td class="n">$573,210.00</td></tr>
+<tr><th scope="row" style="font-weight:400">Transferencia</th><td class="n">214</td><td class="n">$341,720.00</td></tr>
+<tr><th scope="row" style="font-weight:400">Tarjeta</th><td class="n">190</td><td class="n">$154,330.00</td></tr>
+<tr><th scope="row" style="font-weight:400">Otros</th><td class="n">12</td><td class="n">$33,070.00</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td class="n">1,118</td><td class="n">$1,102,330.00</td></tr></tfoot>
+</table>
+<div style="display:flex;gap:6px;margin-top:10px;font-size:13px"><span style="color:#5a5349">Ver por</span><a href="#">forma de pago</a>·<a href="#">sucursal</a></div>
+<p style="margin:8px 0 0;font-size:12px;color:#5a5349">Reembolsos pagados en el periodo: $14,200.00. Sigue los mismos filtros que la lista.</p>
+</aside>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@
   - spec 085 (analytics foundation, merged in mictlanix/mbe-ui#482);
   - spec 086 (Explorar and Reportes, merged in mictlanix/mbe-ui#485);
   - It extends spec 071's screens: Existencias, the product's stock view, and Kardex.
-- **Design:** the analytics canvas https://claude.ai/artifact/KNMX2qjh5hSebcmoXbxuPe, artboards Stock ("Existencias extendida") and Kardex ("Kardex con valor"). They are drawn at desktop width only. The canvas stands in for the wireframes step.
+- **Design:** the analytics canvas (repo copy: `artifacts/analytics-canvas/`; original https://claude.ai/artifact/KNMX2qjh5hSebcmoXbxuPe), artboards Stock ("Existencias extendida") and Kardex ("Kardex con valor"). They are drawn at desktop width only. The canvas stands in for the wireframes step.
 - **API contract:** mbe-api `specs/038-analytics-operations/contracts/api.md`:
   - the inventory measures and the stock options;
   - the detail kinds `stock` and `movements`, and the flags `stock_out`, `below_reorder`, `dead`, `slow` and `uncosted`;

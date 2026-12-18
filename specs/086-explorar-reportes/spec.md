@@ -9,7 +9,7 @@
 **Input**:
 - **Roadmap:** closes mictlanix/mbe-roadmap#89 ([UI] Reports: Sales), mictlanix/mbe-roadmap#91 ([UI] Reports: Product sales) and mictlanix/mbe-roadmap#93 ([UI] Reports: Gross profit and best sellers). Covers the rest of mictlanix/mbe-ui#233, which this spec's PR closes.
 - **Builds on:** spec 085 (analytics foundation, merged in mictlanix/mbe-ui#482).
-- **Design:** the analytics canvas https://claude.ai/artifact/KNMX2qjh5hSebcmoXbxuPe, artboards `#artboard-Explorer` (report builder) and `#artboard-Reports` (index). The canvas stands in for the wireframes step.
+- **Design:** the analytics canvas (repo copy: `artifacts/analytics-canvas/`; original https://claude.ai/artifact/KNMX2qjh5hSebcmoXbxuPe), artboards `#artboard-Explorer` (report builder) and `#artboard-Reports` (index). The canvas stands in for the wireframes step.
 - **API contract:** mbe-api `specs/037-business-analytics/contracts/api.md` (catalog, query, detail, exports).
 - **Plan:** `docs/reports-roadmap.md`, row 2.
 - **Decisions carried over from spec 085 and mictlanix/mbe-ui#458:** the "Análisis" menu group, and everything fully usable at phone width.

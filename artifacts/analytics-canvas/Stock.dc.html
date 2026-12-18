@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Existencias extendida</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#fbf8f3}
+a{color:#7a5600}a:hover{color:#5c4000}
+.chip{font:500 13px Roboto,sans-serif;border:1px solid #c4bbac;border-radius:8px;padding:6px 12px;background:#fff;color:#1c1a16;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:#ffe7a8;border-color:#ecab03;color:#5c4000}
+.btn{font:500 14px Roboto,sans-serif;border-radius:999px;padding:0 18px;min-height:40px;border:1px solid #c4bbac;background:#fff;color:#1c1a16;cursor:pointer}
+.new{font:600 10px Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#d9f0fb;color:#004d6d;border-radius:4px;padding:2px 5px;vertical-align:middle}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;border:1px solid #e3dacc;border-radius:12px;background:#fff}
+.t th,.t td{padding:9px 12px;border-bottom:1px solid #e3dacc;text-align:left}
+.t thead th{background:#f3ede3;font:600 13px Archivo,sans-serif;color:#5a5349}
+.t tfoot td,.t tfoot th{background:#f9f6f1;font-weight:600;border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{background:#f2fafe}
+.mono{font-family:'Roboto Mono',monospace;font-size:13px}
+.kpi{background:#fff;border:1px solid #e3dacc;border-radius:12px;padding:10px 14px;min-width:0}
+</style>
+</helmet>
+<main style="font-family:Roboto,sans-serif;color:#1c1a16;padding:24px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<nav aria-label="Ruta" style="font-size:13px;color:#5a5349">Inventario › Existencias</nav>
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<h1 style="margin:0;font:600 28px Archivo,sans-serif">Existencias</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Exportar… <span class="new">nuevo</span></button><button class="btn" type="button">Guardar vista <span class="new">nuevo</span></button></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid #e3dacc;border-radius:12px">
+<label style="font-size:13px;color:#5a5349;display:flex;gap:6px;align-items:center">Almacén <select class="chip"><option>MTY01 · Almacén general</option><option>Todos los almacenes</option></select></label>
+<input type="search" aria-label="Buscar por código o nombre" placeholder="Buscar por código o nombre" style="flex:1 1 220px;max-width:320px;font:14px Roboto;padding:8px 10px;border:1px solid #c4bbac;border-radius:8px">
+<label style="font-size:13px;color:#5a5349;display:flex;gap:6px;align-items:center">Al día <span class="new">nuevo</span> <input type="date" value="2026-12-15" style="font:13px Roboto;padding:6px;border:1px solid #c4bbac;border-radius:8px"></label>
+<label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox"> Mostrar sin existencia</label>
+</div>
+
+<div role="group" aria-label="Vista rápida" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+<span class="new">nuevo</span>
+<sc-for list="{{views}}" as="v" hint-placeholder-count="7"><button class="chip" type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}">{{v.label}} <span style="color:#5a5349">{{v.n}}</span></button></sc-for>
+<a href="Explorer.dc.html" style="font-size:13px;margin-left:8px">Parámetros (velocidad, cobertura, entrega)…</a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+<div class="kpi"><div style="font-size:12px;color:#5a5349">Valor al costo <span class="new">nuevo</span></div><div style="font:600 20px Archivo">$4,102,900.00</div></div>
+<div class="kpi"><div style="font-size:12px;color:#5a5349">Cobertura de costo <span class="new">nuevo</span></div><div style="font:600 20px Archivo">98.4%</div></div>
+<div class="kpi"><div style="font-size:12px;color:#5a5349">Sin costo <span class="new">nuevo</span></div><div style="font:600 20px Archivo">3 productos</div></div>
+<div class="kpi"><div style="font-size:12px;color:#5a5349">Rotación (anual) <span class="new">nuevo</span></div><div style="font:600 20px Archivo">6.2×</div></div>
+</div>
+
+<table class="t">
+<thead><tr>
+<th scope="col" style="width:9%">Código</th><th scope="col" style="width:23%">Producto</th><th scope="col" style="width:9%;text-align:right">Existencia</th><th scope="col" style="width:8%;text-align:right">Apartado</th><th scope="col" style="width:9%;text-align:right">Disponible</th><th scope="col" style="width:8%;text-align:right">Por recibir</th>
+<th scope="col" class="nw" style="width:12%;text-align:right">Valor <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:10%;text-align:right">Cobertura <span class="new">nuevo</span></th><th scope="col" class="nw" style="width:12%;text-align:right">Sugerido <span class="new">nuevo</span></th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" class="mono" style="font-weight:400">CEM-50</th><td>Cemento gris 50 kg</td><td class="n">42</td><td class="n">10</td><td class="n">32</td><td class="n">200</td><td class="n">$9,030.00</td><td class="n" style="color:#a31219">3.1 días</td><td class="n"><b>180</b></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">VAR-38</th><td>Varilla 3/8"</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">$0.00</td><td class="n" style="color:#a31219">Agotado</td><td class="n"><b>350</b></td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">BLK-15</th><td>Block 15×20×40</td><td class="n">5,400</td><td class="n">1,200</td><td class="n">4,200</td><td class="n">0</td><td class="n">$56,700.00</td><td class="n">24.0 días</td><td class="n">—</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">IMP-19</th><td>Impermeabilizante 19 L</td><td class="n">61</td><td class="n">0</td><td class="n">61</td><td class="n">0</td><td class="n">$66,490.00</td><td class="n" style="color:#7a5600">212.5 días · lento</td><td class="n">—</td></tr>
+<tr><th scope="row" class="mono" style="font-weight:400">TUB-12</th><td>Tubo PVC 1/2" 6 m</td><td class="n">18</td><td class="n">0</td><td class="n">18</td><td class="n">0</td><td class="n" style="color:#5a5349">Sin costo</td><td class="n">—</td><td class="n">—</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td>412 productos</td><td class="n">18,920</td><td class="n">2,140</td><td class="n">16,780</td><td class="n">1,450</td><td class="n">$4,102,900.00</td><td><br></td><td class="n">47 por pedir</td></tr></tfoot>
+</table>
+<p style="margin:0;font-size:12px;color:#5a5349">Con una fecha pasada, «Apartado» y «Disponible» se muestran como «—» (solo existen al momento). Fechas antes de 2025-02-07 muestran el error «Fuera del historial». «Sugerido» = lo necesario para llegar a la cobertura objetivo cuando el disponible está bajo el punto de reorden. Cada fila sigue abriendo «Existencias · producto» y «Ver kardex».</p>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={v:'Todo'};}
+  renderVals(){
+    const vs=[['Todo','412'],['Por reabastecer','47'],['Agotados','12'],['Bajo reorden','58'],['Sin movimiento','134'],['Lentos','61'],['Sin costo','3']];
+    return {views:vs.map(([l,n])=>({label:l,n,on:String(this.state.v===l),pick:()=>this.setState({v:l})}))};
+  }
+}
+</script>
+</body>
+</html>
