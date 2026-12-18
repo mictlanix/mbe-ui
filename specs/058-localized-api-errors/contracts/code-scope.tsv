@@ -1,11 +1,11 @@
 kind	name	status	params	verdict	example_routes	note
-code	analytics.before_history	422	history: str, requested: date, earliest: date	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query; GET /analytics/kardex	spec 085 Tablero (custom period before stock or receivables history)
+code	analytics.before_history	422	history: str, requested: date, earliest: date	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query; GET /analytics/kardex; GET /analytics/customers/{}	spec 085 Tablero (custom period before stock or receivables history)
 code	analytics.dimension_not_applicable	422	measure: str, dimension: str	IN	POST /analytics/query	spec 086 Explorar
 code	analytics.export_expired	410	expiry_time: datetime	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.export_not_ready	409	status: enum:ExportStatus	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.export_source_invalid	422	—	IN	POST /analytics/exports; GET /analytics/exports/{}; GET /analytics/exports/{}/file	spec 085 Tablero, drill-down and export
 code	analytics.pdf_too_large	422	rows: int, max_rows: int	IN	POST /analytics/exports	spec 085 Tablero, drill-down and export
-code	analytics.period_invalid	422	start: date, end: date, max_days: int	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query	spec 085 Tablero, drill-down and export
+code	analytics.period_invalid	422	start: date, end: date, max_days: int	IN	GET /analytics/dashboard; POST /analytics/detail; POST /analytics/query; GET /analytics/customers/{}	spec 085 Tablero, drill-down and export
 code	analytics.period_not_month_end	422	measure: str, start: date, end: date	IN	POST /analytics/query	spec 086 Explorar
 code	analytics.sort_invalid	422	sort: str	IN	POST /analytics/query	spec 086 Explorar
 code	analytics.stock_options_invalid	422	option: str, value: int, min: int, max: int	IN	POST /analytics/query	spec 086 Explorar
@@ -79,7 +79,7 @@ code	expense_voucher.total_not_positive	409	—	IN	POST /expense-vouchers/{}/con
 code	expense_voucher.unknown_category	422	expense_id: int	IN	POST /expense-vouchers/{}/confirm	reachable from the Tickets de gasto screens (spec 081)
 code	facility.no_dispatch_warehouse	422	facility_id: int	IN	POST /delivery-orders; POST /delivery-orders/{}/lines	reachable from 2 UI route(s)
 code	facility.no_in_transit_location	422	facility_ids: list[int]	IN	POST /inventory-receipts	reachable from the Entradas de almacén screens (spec 067)
-code	facility.other_facility	403	resource: str, required?: list[{system_object: int, right: int}]	IN	GET /credit-notes; GET /customer-payments; POST /analytics/query; GET /analytics/kardex	reachable from 4 UI route(s)
+code	facility.other_facility	403	resource: str, required?: list[{system_object: int, right: int}]	IN	GET /credit-notes; GET /customer-payments; POST /analytics/query; GET /analytics/kardex; GET /analytics/customers/{}	reachable from 4 UI route(s)
 code	facility.required	422	—	IN	POST /customer-refunds	reachable from 1 UI route(s)
 code	fiscal_document.already_related	409	relation_id: int	IN	POST /fiscal-documents/{}/relations	reachable from the Facturas screens (spec 066)
 code	fiscal_document.amount_exceeds_balance	422	balance: decimal	IN	POST /fiscal-documents/{}/paid-invoices; PUT /fiscal-documents/{}/paid-invoices/{}; POST /fiscal-documents/{}/confirm	reachable from the Facturas screens (spec 074)
@@ -229,7 +229,7 @@ code	request.method_not_allowed	405	—	IN	framework (any)	generic/framework
 code	request.route_not_found	404	—	IN	framework (any; only on path/version mismatch)	generic/framework
 code	resource.already_exists	409	resource: str, field: str	IN	POST /cash-drawers; POST /customers/{}/discounts	reachable from 20 UI route(s)
 code	resource.conflict	409	—	IN	every writing route (IntegrityError backstop)	generic/framework
-code	resource.not_found	404	resource: str, id?: int or str	IN	DELETE /cash-drawers/{}; DELETE /customers/{}	reachable from 118 UI route(s)
+code	resource.not_found	404	resource: str, id?: int or str	IN	DELETE /cash-drawers/{}; DELETE /customers/{}; GET /analytics/customers/{}	reachable from 118 UI route(s)
 code	resource.still_referenced	409	references: list[{resource: str, count: int}], more: int	IN	DELETE /cash-drawers/{}; DELETE /customers/{}	reachable from 17 UI route(s)
 code	sales_order.already_cancelled	409	—	IN	POST /sales-orders/{}/cancel	reachable from 1 UI route(s)
 code	sales_order.below_min_quantity	422	product_id: int, min_order_qty: int	IN	POST /sales-orders/{}/lines; POST /sales-quotes/{}/lines	reachable from 4 UI route(s)
@@ -289,7 +289,7 @@ validation_type	taxpayer_batch_series_blank	422	—	IN	POST /taxpayer-issuers/{}
 validation_type	user_id_not_alphanumeric	422	—	IN	POST /users [UserCreate.validate_username]; POST /users [UserCreate]	app/schemas/user.py ; reachable via request body
 resource	cash_drawer		resource.not_found	IN	DELETE /cash-drawers/{}; GET /cash-drawers/{}	
 resource	cash_session		resource.not_found	IN	GET /cash-sessions/{}; GET /cash-sessions/{}/ticket	
-resource	customer		resource.not_found	IN	DELETE /customers/{}; GET /customers/{}	
+resource	customer		resource.not_found	IN	DELETE /customers/{}; GET /customers/{}; GET /analytics/customers/{}	
 resource	customer_payment		resource.not_found	IN	GET /customer-payments/{}; GET /customer-payments/{}/ticket	
 resource	customer_refund		resource.not_found	IN	GET /customer-refunds/{}; GET /customer-refunds/{}/ticket	
 resource	delivery_order		resource.not_found	IN	DELETE /delivery-orders/{}/lines/{}; GET /delivery-orders/{}	

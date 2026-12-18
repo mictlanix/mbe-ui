@@ -10,10 +10,12 @@ import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/network/auth_interceptor.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart';
+import 'package:mbe_ui/features/analytics/data/customer360_mapper.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
@@ -86,6 +88,19 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   });
 
   @override
+  Future<Customer360> customer(Customer360Query query) => _guard(() async {
+    final request = query.toRequest();
+    final result = (await _api.readCustomerApiV1AnalyticsCustomersCustomerIdGet(
+      customerId: request.customer,
+      start: request.start,
+      end: request.end,
+      facility: request.facility,
+    )).data;
+    if (result == null) throw const AppError.server();
+    return mapCustomer360(result);
+  });
+
+  @override
   Future<ExportJob> createExport(ExportSource source, ExportFormat format) =>
       _guard(() async {
         final result = (await _api.createExportApiV1AnalyticsExportsPost(
@@ -97,6 +112,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
             query.alertKey ?? wireOf(query.kind),
           QueryExportSource() => 'explorar',
           KardexExportSource() => 'kardex',
+          CustomerExportSource() => 'cliente-360',
         };
         return mapExportJob(
           result,

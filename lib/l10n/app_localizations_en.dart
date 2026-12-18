@@ -14460,4 +14460,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsDetailKindMovements => 'Movements';
+
+  @override
+  String get receivablesCollectionPeriod => 'Collection period';
+
+  @override
+  String receivablesCollectionLastMonth(String mes) {
+    return 'Last month ($mes)';
+  }
+
+  @override
+  String receivablesCollectionThisMonth(String fecha) {
+    return 'This month (to $fecha)';
+  }
+
+  @override
+  String receivablesCollectionLastN(int n) {
+    return 'Last $n months';
+  }
+
+  @override
+  String receivablesKpiDso(String periodo) {
+    return 'DSO · $periodo';
+  }
+
+  @override
+  String receivablesKpiCei(String periodo) {
+    return 'CEI · $periodo';
+  }
+
+  @override
+  String get receivablesKpiDue => 'Due in the period';
+
+  @override
+  String get receivablesKpiDueCollected => 'Collected of what was due';
+
+  @override
+  String get receivablesKpiCreditSales => 'Credit sales';
+
+  @override
+  String receivablesKpiDays(int n) {
+    return '$n days';
+  }
+
+  @override
+  String receivablesKpiDaysChange(String n) {
+    return '$n days vs previous period';
+  }
+
+  @override
+  String receivablesKpiPointsChange(String n) {
+    return '$n pts vs previous period';
+  }
+
+  @override
+  String get receivablesKpiDsoNull => 'No credit sales in the period';
+
+  @override
+  String get receivablesKpiRetry => 'Could not load. Tap to retry.';
+
+  @override
+  String receivablesKpiDsoTooltip(String desde, String hasta) {
+    return '$desde – $hasta. Average days a credit sale takes to be collected.';
+  }
+
+  @override
+  String receivablesKpiCeiTooltip(String desde, String hasta) {
+    return '$desde – $hasta. Share of what fell due in the period that was collected.';
+  }
+
+  @override
+  String get receivablesCol360 => '360';
+
+  @override
+  String get receivablesBalance => 'Balance';
+
+  @override
+  String get receivablesRange30 => '1–30 days';
+
+  @override
+  String get receivablesRange60 => '31–60 days';
+
+  @override
+  String get receivablesRange90 => '61–90 days';
+
+  @override
+  String get receivablesRangeOver90 => 'Over 90 days';
+
+  @override
+  String get receivablesDue7 => 'Due in 1–7 days';
+
+  @override
+  String get receivablesDue30 => 'Due in 8–30 days';
+
+  @override
+  String get receivablesDue60 => 'Due in 31–60 days';
+
+  @override
+  String get receivablesDueOver60 => 'Due in over 60 days';
+
+  @override
+  String get analyticsNoAgent => 'No agent';
+
+  @override
+  String receivablesDetailTitle(String fecha) {
+    return 'Open receivables at $fecha';
+  }
+
+  @override
+  String get receivablesDetailColDueDate => 'Due date';
+
+  @override
+  String get receivablesDetailColDaysOverdue => 'Days overdue';
+
+  @override
+  String get receivablesDetailColRange => 'Range';
+
+  @override
+  String get customer360Title => 'Customer 360';
+
+  @override
+  String get customer360ViewAnalytics => 'View analysis';
+
+  @override
+  String get customer360OpenAccount => 'View customer\'s receivables';
+
+  @override
+  String customer360Subline(String codigo, int n) {
+    return '$codigo · Credit $n days';
+  }
+
+  @override
+  String customer360ScopeLine(String desde, String hasta) {
+    return '$desde – $hasta · balance as of today';
+  }
+
+  @override
+  String get customer360KpiCollected => 'Payments received';
+
+  @override
+  String get customer360KpiMargin => 'Margin';
+
+  @override
+  String get customer360KpiLastPurchase => 'Last purchase';
+
+  @override
+  String get customer360KpiOrdersPerMonth => 'Orders per month';
+
+  @override
+  String get customer360NoPurchases => 'No purchases';
+
+  @override
+  String get customer360TopEmpty => 'No purchases in the period';
+
+  @override
+  String get customer360Aging => 'Balance aging (today)';
+
+  @override
+  String get customer360TopProducts => 'Most purchased products';
+
+  @override
+  String get customer360Credit => 'Credit';
+
+  @override
+  String get customer360BalanceToday => 'Balance as of today';
+
+  @override
+  String get customer360CompanyWide => 'Limit and use across the whole company';
+
+  @override
+  String get customer360NotFound => 'Customer not found';
+
+  @override
+  String get customer360PeriodLast12 => 'Last 12 months';
+
+  @override
+  String get analyticsReportsGroupCobranza => 'Customers and collections';
+
+  @override
+  String get analyticsReportReceivablesAging => 'Receivables by aging';
+
+  @override
+  String get analyticsReportCollectionPerformance => 'Collection performance';
+
+  @override
+  String get analyticsReportReceivablesMonthEnd => 'Receivables at month end';
+
+  @override
+  String get analyticsReportCreditCollectionByMonth =>
+      'Credit sales and collections by month';
+
+  @override
+  String get analyticsExploreReceivables2025Note =>
+      '2025 closings may understate the balance';
 }

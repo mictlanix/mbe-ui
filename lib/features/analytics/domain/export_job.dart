@@ -125,6 +125,46 @@ final class KardexExportSource extends ExportSource {
   int get hashCode => Object.hash(request, productCode);
 }
 
+/// A Cliente 360 (spec 088): one customer's figures over a range. The request
+/// carries the customer's id only, so [customerCode] (or the id, when there is
+/// no code) names the file.
+final class CustomerExportSource extends ExportSource {
+  const CustomerExportSource(this.request, {this.customerCode});
+
+  final api.AnalyticsCustomerRequest request;
+  final String? customerCode;
+
+  @override
+  api.AnalyticsExportRequest toRequest(ExportFormat format) =>
+      api.AnalyticsExportRequest(
+        (b) => b
+          ..format = api.ExportFormat.valueOf(format.name)
+          ..customer = request.toBuilder(),
+      );
+
+  @override
+  String fileName({
+    required String title,
+    required ExportFormat format,
+    required DateTime today,
+  }) => customerExportFileName(
+    customerCode: customerCode,
+    customerId: request.customer,
+    start: request.start.toDateTime(),
+    end: request.end.toDateTime(),
+    format: format,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CustomerExportSource &&
+      other.request == request &&
+      other.customerCode == customerCode;
+
+  @override
+  int get hashCode => Object.hash(request, customerCode);
+}
+
 /// Named apart from the generated `api.ExportStatus`.
 enum ExportJobStatus { pending, running, ready, failed }
 
@@ -236,4 +276,19 @@ String kardexExportFileName({
     productCode,
   ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
   return 'kardex-$slug-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
+}
+
+/// `cliente-<code or id>-<from>-<to>.<ext>`: the code in lowercase,
+/// accent-free, anything else a dash; the id when the customer has no code.
+String customerExportFileName({
+  required String? customerCode,
+  required int customerId,
+  required DateTime start,
+  required DateTime end,
+  required ExportFormat format,
+}) {
+  final slug = plainLowercase(
+    customerCode ?? '',
+  ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  return 'cliente-${slug.isEmpty ? customerId : slug}-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
 }

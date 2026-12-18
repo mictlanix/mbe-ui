@@ -70,6 +70,13 @@ void main() {
         ..start = api.Date(2026, 12, 1)
         ..end = api.Date(2026, 12, 16),
     );
+    api.AnalyticsCustomerRequest customerRequest() =>
+        api.AnalyticsCustomerRequest(
+          (b) => b
+            ..customer = 42
+            ..start = api.Date(2026, 12, 1)
+            ..end = api.Date(2026, 12, 16),
+        );
     final today = DateTime(2026, 12, 17);
 
     test('a drill-down source is the first page, by value', () {
@@ -150,6 +157,50 @@ void main() {
           productCode: 'Tornillo/Ñ 1',
         ).fileName(title: 'Kardex', format: ExportFormat.pdf, today: today),
         'kardex-tornillo-n-1-2026-12-01-2026-12-16.pdf',
+      );
+    });
+
+    test('toRequest fills customer for a Cliente 360 export', () {
+      final source = CustomerExportSource(
+        customerRequest(),
+        customerCode: 'C-1',
+      );
+      final body = source.toRequest(ExportFormat.pdf);
+      expect(body.format, api.ExportFormat.pdf);
+      expect(body.customer, customerRequest());
+      expect(body.kardex, isNull);
+      expect(body.query, isNull);
+      expect(body.detail, isNull);
+    });
+
+    test('a customer source is equal by request and code', () {
+      expect(
+        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
+        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
+      );
+      expect(
+        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
+        isNot(CustomerExportSource(customerRequest(), customerCode: 'C-2')),
+      );
+      expect(
+        CustomerExportSource(customerRequest()),
+        isNot(QueryExportSource(request())),
+      );
+    });
+
+    test('a customer file is named by the code or the id, and the range', () {
+      expect(
+        CustomerExportSource(
+          customerRequest(),
+          customerCode: 'Peña/Ñ 1',
+        ).fileName(title: 'x', format: ExportFormat.xlsx, today: today),
+        'cliente-pena-n-1-2026-12-01-2026-12-16.xlsx',
+      );
+      expect(
+        CustomerExportSource(
+          customerRequest(),
+        ).fileName(title: 'x', format: ExportFormat.csv, today: today),
+        'cliente-42-2026-12-01-2026-12-16.csv',
       );
     });
 

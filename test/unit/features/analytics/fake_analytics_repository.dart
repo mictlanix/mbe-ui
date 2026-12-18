@@ -8,12 +8,14 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/repositories/analytics_repository.dart';
 
 import 'analytics_fixtures.dart';
+import 'customer360_fixtures.dart';
 
 /// A scriptable [AnalyticsRepository]. Set a `*Result`, or a `*Handler` to
 /// throw or branch; every call is recorded.
@@ -25,6 +27,7 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   ExploreCatalog catalogResult = catalogFixture();
   ExploreResult queryResult = exploreResultFixture();
   DetailPage detailResult = detailPageFixture();
+  Customer360 customerResult = aCustomer360();
   ExportJob exportResult = exportJobFixture();
   Uint8List downloadResult = Uint8List.fromList([1, 2, 3]);
 
@@ -37,6 +40,7 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   Future<ExploreResult> Function(api.AnalyticsQueryRequest request)?
   queryHandler;
   Future<DetailPage> Function(DetailQuery query)? detailHandler;
+  Future<Customer360> Function(Customer360Query query)? customerHandler;
   Future<ExportJob> Function(ExportSource source, ExportFormat format)?
   createExportHandler;
   Future<ExportJob> Function(int id)? statusHandler;
@@ -47,6 +51,7 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   int catalogCalls = 0;
   final queryCalls = <api.AnalyticsQueryRequest>[];
   final detailCalls = <DetailQuery>[];
+  final customerCalls = <Customer360Query>[];
   final createExportCalls = <({ExportSource source, ExportFormat format})>[];
   final statusCalls = <int>[];
   final downloadCalls = <int>[];
@@ -86,6 +91,13 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
     detailCalls.add(query);
     final handler = detailHandler;
     return handler != null ? handler(query) : detailResult;
+  }
+
+  @override
+  Future<Customer360> customer(Customer360Query query) async {
+    customerCalls.add(query);
+    final handler = customerHandler;
+    return handler != null ? handler(query) : customerResult;
   }
 
   @override

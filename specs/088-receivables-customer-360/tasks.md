@@ -105,7 +105,8 @@ Read each file's API before copying:
 
 **Purpose**: a known-good baseline and the data to check against.
 
-- [ ] T001 Establish the baseline.
+- [X] T001 Establish the baseline.
+  - **Result** (2026-12-18): `flutter analyze` is clean. The listed suites pass: 1,864 tests, no failures.
   - Run `flutter analyze` and these tests:
     - `test/unit/features/accounts/`, `test/widget/features/accounts/`;
     - `test/unit/features/analytics/`, `test/widget/features/analytics/`;
@@ -114,7 +115,8 @@ Read each file's API before copying:
     - `test/unit/core/formatting_guard_test.dart`, `test/unit/core/l10n_parity_test.dart`.
   - Record any failure that predates this feature, so it isn't blamed on the new code.
   - Write the result (date, counts) as a **Result** line under this task.
-- [ ] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password.
+- [X] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password.
+  - **Result** (2026-12-18, admin `MBE_POS_*`): last complete month (Nov 2026): dso null, cei 0.0000, due_in_period 108525.40, due_collected 1.00, credit_sales 0.00 (changes: -2106012.92, 1.00, -32952.00). Sep 1–Nov 30: dso 66.5 (change 49.9), cei 0.6152 (-0.3085), due 4106341.38, due collected 3231137.78, credit sales 9393976.23. Customer 10135 today: detail total 17, `sums.amount` 635339.00 (overdue flag: the same; `90+` filter: total 9, 443585.00). The by-customer query gives `receivable` 635339.00 for 10135, so they reconcile. The 360 route answers 200 for 10135 over 2025-12-18..2026-12-18 (net_sales 10920119.64, refunds 1465905.16, collected 11809321.89, margin -48382.80). `top: 100` with customer × aging_bucket is accepted: 100 rows and an `others` row. mbe-api#386 is still OPEN, so T030's monthly report uses the fallback.
   - Record as a **Result** line:
     - the collection query's five figures for the last complete month and for Sep 1–Nov 30 2026 (earlier: DSO 66.5, CEI 0.6152, due 4,106,341.38, due collected 3,231,137.78, credit sales 9,393,976.23);
     - the receivables detail for customer 10135 today: `total` and `sums.amount`, unflagged and with `overdue`, and for the `90+` filter;
@@ -130,14 +132,14 @@ Read each file's API before copying:
 
 **Purpose**: strings, domain types, repositories, error texts, the export source and the shared rights helper.
 
-- [ ] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `receivables*`, `analyticsMeasure*` and `analyticsDimension*` keys where the text matches. Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
+- [X] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `receivables*`, `analyticsMeasure*` and `analyticsDimension*` keys where the text matches. Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
   - **Cuentas por cobrar:** Periodo de cobranza and its options ("Mes pasado ({mes})", "Este mes (al {fecha})", "Últimos 3/6/12 meses"), the tile labels (DSO, CEI, Vencía en el periodo, Cobrado de lo que vencía, Ventas a crédito, with the period in "DSO · {periodo}"), their tooltips ("Sin ventas a crédito en el periodo", the change texts "{n} días vs periodo anterior"), "Cliente 360", Exportar….
   - **Cliente 360:** the title parts, "Ver análisis", "Ver cartera del cliente", the KPI labels (Ventas netas, Devoluciones, Pagos recibidos, Margen, Última compra, Pedidos por mes, "Sin compras"), the section titles (Antigüedad del saldo (hoy), Productos más comprados, Devoluciones, Crédito), "Saldo a hoy", Saldo, Límite de crédito, Uso del crédito, Vencido, "Límite y uso de toda la empresa", "Cliente no encontrado", "Sin compras en el periodo", the period chip labels.
   - **Ranges:** Al corriente, "1–30 días", "31–60 días", "61–90 días", "Más de 90 días"; Vencido, "Vence en 1–7 días", "8–30 días", "31–60 días", "Más de 60 días"; "Sin agente".
   - **Drill-down:** "Cartera abierta al {fecha}", the column titles (Vencimiento, Días vencido, Rango), the sum tile "Saldo", "Solo vencidos".
   - **Reportes:** the group title "Clientes y cobranza" and the five report titles.
   - **Explorar:** the 2025 note.
-- [ ] T004 Create the domain types, following [data-model.md](data-model.md), with freezed where the repo does:
+- [X] T004 Create the domain types, following [data-model.md](data-model.md), with freezed where the repo does:
   - **`lib/features/accounts/domain/entities/collection_performance.dart`:** `CollectionPeriod` (`lastMonth`, `month(y, m)`, `thisMonth`, `lastMonths(n)`) with `fromUrl`/`toUrl`, `range(today)` and the valid-month rule (a month outside the last 12 falls back to the default); `CollectionPerformance`.
   - **`lib/features/analytics/domain/entities/customer360.dart`:** `AgingBucket` and `DueBucket` (declaration order is display order, with wire values), `Customer360Query` (`fromQuery`/`toQuery`, the default last-12-months range, `toRequest()` to `AnalyticsCustomerRequest`), `Customer360`, `CustomerTopProduct`.
   - **`CollectionKey`** (in `collection_performance.dart`): the period, facility id and sales agent id, with value equality, used as the provider key in T009.
@@ -147,23 +149,23 @@ Read each file's API before copying:
   - **`test/unit/features/accounts/collection_period_test.dart`:** every URL form round trips, the default is omitted, `range` for each variant on a fixed `today` (including January, where "last month" is the previous year's December), an out-of-window month falls back.
   - **`test/unit/features/analytics/customer360_query_test.dart`:** the round trip, defaults left out, `toRequest`.
   - **`test/unit/features/analytics/customer_rights_test.dart`:** the helper for admin, sales only, receivables only, neither.
-- [ ] T005 Customer route in the analytics repository, following [contracts/repository.md](contracts/repository.md):
+- [X] T005 Customer route in the analytics repository, following [contracts/repository.md](contracts/repository.md):
   - add `customer(Customer360Query)` to `lib/features/analytics/domain/repositories/analytics_repository.dart` and its implementation in `data/analytics_repository_impl.dart`, through `readCustomerApiV1AnalyticsCustomersCustomerIdGet`;
   - `lib/features/analytics/data/customer360_mapper.dart`, which keeps an absent section apart from zero, takes the `receivable` rows into `AgingBucket` order (a missing range is absent, never zero), and maps `top_products` with `others`;
   - extend `fake_analytics_repository.dart` with `customer()`, and add `test/unit/features/analytics/customer360_fixtures.dart` (full; without sales; without margin; without collected; a null `last_purchase`; unordered aging rows with a missing range; branch-scoped);
   - tests in `customer360_mapper_test.dart` and the repository test: the request sent, absent versus null, `resource.not_found` mapped to `AppError`.
 
   Run build_runner (also covered by T021).
-- [ ] T006 Collection repository, following [contracts/repository.md](contracts/repository.md):
+- [X] T006 Collection repository, following [contracts/repository.md](contracts/repository.md):
   - `lib/features/accounts/domain/repositories/receivables_analytics_repository.dart` with `collection(...)`;
   - `lib/features/accounts/data/receivables_analytics_repository_impl.dart`, which builds the query (the five measures, no dimensions, `comparison: previous_period`, the branch and agent filters) and maps `totals.values`, `change` and the range used in `definition`;
   - `fake_receivables_analytics_repository.dart` and fixtures (a full period; a null DSO) under `test/unit/features/accounts/`;
   - `receivables_analytics_repository_impl_test.dart`: the request, the mapping, null DSO, an error mapped to `AppError`.
-- [ ] T007 Errors (research R11).
+- [X] T007 Errors (research R11).
   - In `specs/058-localized-api-errors/contracts/code-scope.tsv`, in the file's route format (`GET /analytics/customers/{}`), add the customer route to the route column of `analytics.before_history`, `analytics.period_invalid`, `facility.other_facility` and `resource.not_found`, and to the `resource customer` row (`resource.not_found`). `auth.forbidden` already covers every route, and `analytics.period_not_month_end` already lists `POST /analytics/query`, so leave both.
   - Confirm `lib/core/errors/localize_problem.dart` already localizes all of them; add any that's missing.
   - Keep `test/unit/core/errors/catalog_coverage_test.dart` green.
-- [ ] T008 [P] Add `CustomerExportSource` to `lib/features/analytics/domain/export_job.dart`, following [contracts/repository.md](contracts/repository.md): it sets `..customer`, and its file name is `cliente-<code or id>-<start>-<end>`. Add a case to the existing export source test. US3 (T023) uses it.
+- [X] T008 [P] Add `CustomerExportSource` to `lib/features/analytics/domain/export_job.dart`, following [contracts/repository.md](contracts/repository.md): it sets `..customer`, and its file name is `cliente-<code or id>-<start>-<end>`. Add a case to the existing export source test. US3 (T023) uses it.
 
 **Checkpoint**: strings, entities, repositories, errors and the export source are done. The stories can start.
 
