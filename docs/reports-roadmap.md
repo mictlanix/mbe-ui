@@ -43,7 +43,7 @@ The canvas is drawn at desktop width only. Every analytics screen must also work
 | 1 | **Analytics foundation** (085): the client for the `/analytics` routes and its models, the Análisis nav group, the Tablero with alerts and one section per family, drill-down, and export jobs | Core of ui#233 | Part of #89 | Merged, #482. Manual checks in ui#484. |
 | 2 | **Explorar + Reportes index** (086): the report builder and the index of report groups that open it preset | Rest of ui#233 | Closes #89, #91, #93 | Merged, #485; ui#233 closed. Manual checks in ui#486. |
 | 3 | **Stock and kardex** (087): value, restock and history added to Existencias and Kardex, an Inventario group in Reportes, and inventory drill-downs in Explorar | ui#238 (inventory) | Closes #95 | Merged, #487. Manual checks in ui#488. Server gaps in mbe-api#387. |
-| 4 | **Receivables and Cliente 360**: aging columns, balance as of a month-end, DSO and CEI, and the customer 360 screen | ui#238 (receivables) | Closes #97 | Next |
+| 4 | **Receivables and Cliente 360** (088): DSO and CEI on Cuentas por cobrar, drill-downs from aging figures, the balance at a past month-end in Explorar, the Cliente 360 screen, and a Clientes y cobranza group in Reportes | ui#238 (receivables) | Closes #97 | PR #490. Manual checks in ui#491. Server gaps in mbe-api#388. |
 | 5 | **Payments + CSV downloads**: salesperson filter and summary by payment method on Pagos, plus the Descargas CSV screen (privilege 113) | ui#233 (exports) | Closes #99, #105 | |
 | 6 | **Commissions**: the Provisional badge, grouping by agent, label or participation, and the 6-month chart (an agent with privilege 112 sees only their own lines) | ui#238 | Closes #101 | |
 | 7 | **Fiscal and purchases by supplier** | ui#238 | Closes #103 | |

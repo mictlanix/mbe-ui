@@ -333,7 +333,7 @@ Read each file's API before copying:
   - the live and device tests on their own.
 
   Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Confirm FR-022 and FR-023: no Guardar vista or scheduled-send control on any new screen, and no client-derived stand-in for a figure mbe-api#388 requests (no units, no frequency in days, no past-date 360 balance, no list "Saldo al"). Update plan.md's "Found during implementation" if anything new turns up.
-- [ ] T042 Manual walkthrough (quickstart steps 1–9) on desktop, web and phone, tracked in a `test`-labelled issue opened after the PR merges. Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T042 Manual walkthrough (quickstart steps 1–9) on desktop, web and phone, tracked in mbe-ui#491 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
