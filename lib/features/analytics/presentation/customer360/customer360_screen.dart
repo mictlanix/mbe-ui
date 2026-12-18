@@ -89,6 +89,58 @@ class Customer360Screen extends ConsumerWidget {
     void apply(Customer360Query next) =>
         context.replace(customer360Path(id, query: next.toQuery(today)));
 
+    final subline = header == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: Text(
+              l10n.customer360Subline(header.code, header.creditDays),
+              key: const Key('customer360_subline'),
+            ),
+          );
+    final bar = CatalogFilterBar(
+      actions: [
+        _ExportAction(
+          onPressed: data == null || state.isLoading
+              ? null
+              : () => _export(context, ref, q, data, header?.code),
+        ),
+      ],
+      filters: [
+        Customer360PeriodChips(
+          start: q.start,
+          end: q.end,
+          onChanged: (start, end) =>
+              _applyPeriod(context, q, start, end, apply),
+        ),
+        _BranchButton(query: q, onChanged: apply),
+      ],
+    );
+    // The body, or a message that fills what is left of the page.
+    final (Widget content, bool fills) = switch (state) {
+      AsyncValue(:final value?) when !state.isLoading => (
+        _Body(data: value, query: q),
+        false,
+      ),
+      AsyncValue(hasError: true, :final error)
+          when !state.isLoading && error is AppError =>
+        (
+          ListFailedView(
+            error: error,
+            retryLabel: l10n.retryButton,
+            onRetry: () => ref.invalidate(customer360Provider(q)),
+          ),
+          true,
+        ),
+      _ => (
+        const Center(
+          key: Key('customer360_loading'),
+          child: CircularProgressIndicator(),
+        ),
+        true,
+      ),
+    };
+
     return Scaffold(
       appBar: AppBar(
         leading: const RecordBackButton(fallback: analyticsPath),
@@ -99,58 +151,51 @@ class Customer360Screen extends ConsumerWidget {
       ),
       body: notFound
           ? const _NotFound()
-          : Column(
+          : _layout(context, subline, bar, content, fills: fills),
+    );
+  }
+
+  /// Regular tier: the subline and the bar stay put and the body scrolls
+  /// under them. Compact tier: the whole page scrolls as one (§VI, T036), so
+  /// the bar at the largest text never squeezes the sections out.
+  Widget _layout(
+    BuildContext context,
+    Widget? subline,
+    Widget bar,
+    Widget content, {
+    required bool fills,
+  }) {
+    if (LayoutBreakpoints.isCompact(context)) {
+      return CustomScrollView(
+        key: const Key('customer360_scroll'),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (header != null)
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: spacing.cardPadding,
-                    ),
-                    child: Text(
-                      l10n.customer360Subline(header.code, header.creditDays),
-                      key: const Key('customer360_subline'),
-                    ),
-                  ),
-                CatalogFilterBar(
-                  actions: [
-                    _ExportAction(
-                      onPressed: data == null || state.isLoading
-                          ? null
-                          : () => _export(context, ref, q, data, header?.code),
-                    ),
-                  ],
-                  filters: [
-                    Customer360PeriodChips(
-                      start: q.start,
-                      end: q.end,
-                      onChanged: (start, end) =>
-                          _applyPeriod(context, q, start, end, apply),
-                    ),
-                    _BranchButton(query: q, onChanged: apply),
-                  ],
-                ),
-                Expanded(
-                  child: switch (state) {
-                    AsyncValue(:final value?) when !state.isLoading => _Body(
-                      data: value,
-                      query: q,
-                    ),
-                    AsyncValue(hasError: true, :final error)
-                        when !state.isLoading && error is AppError =>
-                      ListFailedView(
-                        error: error,
-                        retryLabel: l10n.retryButton,
-                        onRetry: () => ref.invalidate(customer360Provider(q)),
-                      ),
-                    _ => const Center(
-                      key: Key('customer360_loading'),
-                      child: CircularProgressIndicator(),
-                    ),
-                  },
-                ),
-              ],
+              children: [?subline, bar],
             ),
+          ),
+          if (fills)
+            SliverFillRemaining(hasScrollBody: false, child: content)
+          else
+            SliverToBoxAdapter(child: content),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?subline,
+        bar,
+        Expanded(
+          child: fills
+              ? content
+              : SingleChildScrollView(
+                  key: const Key('customer360_scroll'),
+                  child: content,
+                ),
+        ),
+      ],
     );
   }
 
@@ -211,9 +256,9 @@ bool _isNotFound(Object? error) =>
     (error is NotFoundError ||
         error.problem?.code == api.ErrorCode.resourcePeriodNotFound);
 
-/// The scope line, the KPI row and the sections, in one vertical scroll.
-/// Regular tier: two columns, Crédito on the right. Compact tier: one
-/// column (T036 refines it).
+/// The scope line, the KPI row and the sections; the screen scrolls them.
+/// Regular tier: two columns, Crédito on the right. Compact tier (T036):
+/// one column, Crédito, Antigüedad, Productos, Devoluciones.
 class _Body extends ConsumerWidget {
   const _Body({required this.data, required this.query});
 
@@ -267,8 +312,7 @@ class _Body extends ConsumerWidget {
             ],
           );
 
-    return SingleChildScrollView(
-      key: const Key('customer360_scroll'),
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         spacing.cardPadding,
         spacing.xs,

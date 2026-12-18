@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -115,9 +116,14 @@ class Customer360KpiRow extends ConsumerWidget {
         : d.percent(sales.marginPct);
     final lastPurchase = data.lastPurchase;
 
-    return KpiTileRow(
+    final compact = LayoutBreakpoints.isCompact(context);
+    // A phone wraps the cards two by two, each half the row (T036); the
+    // paged card, with its page buttons, takes a whole row.
+    Widget row(double? tileWidth) => KpiTileRow(
       key: const Key('customer360_kpis'),
-      fillRow: true,
+      fillRow: !compact,
+      tileWidth: tileWidth,
+      groupSpan: compact ? 2 : 1,
       tiles: [
         KpiTile(
           key: const Key('customer360_kpi_net_sales'),
@@ -178,6 +184,11 @@ class Customer360KpiRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+    if (!compact) return row(null);
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          row(KpiTileRow.twoUpWidth(constraints.maxWidth)),
     );
   }
 }

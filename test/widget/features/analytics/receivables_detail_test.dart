@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -15,6 +16,8 @@ import 'package:mbe_ui/features/sales/presentation/payments/payment_link_provide
     show orderLinkTargetProvider;
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import '../../../golden/golden_harness.dart' show loadGoldenFonts;
+import 'analytics_detail_compact_test.dart' show expectNothingCutOutsideTable;
 import 'analytics_harness.dart';
 
 /// Spec 088 T016: the `receivables` drill-down, the open credit orders
@@ -191,5 +194,35 @@ void main() {
     expect(key('analytics_detail_sum_amount'), findsOne);
     expect(key('analytics_detail_row_344062'), findsOne);
     expect(key('analytics_detail_flag_overdue'), findsOne);
+  });
+
+  // Spec 088 T037: last, as it loads the real fonts for the rest of the file.
+  group('compact at the largest text size', () {
+    setUpAll(loadGoldenFonts);
+
+    testWidgets('nothing overflows and nothing outside the table is cut', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue =
+          TextSizeLevel.extraLarge.factor;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        receivablesDetailLocation(asOf: today, overdue: true),
+        surface: AnalyticsHarness.phone,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(key('analytics_detail_scope'), findsOne);
+      expect(key('analytics_detail_sum_amount'), findsOne);
+      expect(key('analytics_detail_row_344062'), findsOne);
+      expect(key('analytics_detail_flag_overdue'), findsOne);
+      expectNothingCutOutsideTable(tester);
+      // The page itself never scrolls sideways.
+      expect(
+        tester.getRect(find.byType(AppBar)).width,
+        AnalyticsHarness.phone.width,
+      );
+    });
   });
 }
