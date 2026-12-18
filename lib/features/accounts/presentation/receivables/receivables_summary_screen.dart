@@ -2,6 +2,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -16,9 +17,11 @@ import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
-import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart'
+    hide AgingBucket;
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/collection_performance_provider.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_filter_sheet.dart';
@@ -27,6 +30,12 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_su
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_totals_strip.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/utilization_cell.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
+import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/domain/receivables_detail_link.dart';
+import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -44,6 +53,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// Above the list, the collection figures over the filter's period, branch
 /// and agent (spec 088 US1), for whoever holds Read on 18 or 46. They load on
 /// their own: a failure there leaves the list and its totals working.
+///
+/// With SalesOrders (7) read and a receivables right (spec 088 US2), the
+/// aging figures open the open credit orders behind them (the receivables
+/// drill-down at today), and Exportar… exports that list for the filter.
 class ReceivablesSummaryScreen extends ConsumerWidget {
   const ReceivablesSummaryScreen({super.key, required this.query});
 
@@ -116,11 +129,48 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       );
     }
 
+    // SalesOrders (7) read and AccountsReceivable (18) or
+    // CustomerDebtReport (46) read: the receivables drill-down and its export.
+    final canDrill = canOpenDetail(
+      ref.watch(accessControlProvider),
+      api.DetailKind.receivables,
+    );
+    void openDetail({
+      int? customerId,
+      AgingBucket? range,
+      bool overdue = false,
+      int? salesAgentId,
+    }) => context.push(
+      receivablesDetailLocation(
+        asOf: today,
+        customerId: customerId,
+        range: range,
+        overdue: overdue,
+        facilityId: filter.facilityId,
+        salesAgentId: salesAgentId,
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.fieldGapVertical,
       children: [
-        CatalogFilterBar(filters: [ReceivablesFiltersButton(filter: filter)]),
+        CatalogFilterBar(
+          actions: [
+            if (canDrill)
+              _ReceivablesExportButton(
+                query: receivablesDetailQuery(
+                  asOf: today,
+                  customerId: filter.partyId,
+                  overdue: filter.overdueOnly,
+                  facilityId: filter.facilityId,
+                  salesAgentId: filter.salesAgentId,
+                ),
+                scope: view?.scope,
+              ),
+          ],
+          filters: [ReceivablesFiltersButton(filter: filter)],
+        ),
         // The band and the totals share the filter bar's and the table's
         // inset, so the screen has one leading edge (#446).
         if (view != null)
@@ -135,6 +185,15 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
                   ReceivablesTotalsStrip(
                     totals: view.totals,
                     collection: collection,
+                    // The tiles sum the filter, so they carry its branch and
+                    // agent, not a customer.
+                    onOpenDetail: canDrill
+                        ? ({range, overdue = false}) => openDetail(
+                            range: range,
+                            overdue: overdue,
+                            salesAgentId: filter.salesAgentId,
+                          )
+                        : null,
                   ),
               ],
             ),
@@ -152,6 +211,15 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
             ),
             onData: (page) => _SummaryTable(
               page: page,
+              // A cell is one customer's figure, so the customer and the
+              // branch narrow it.
+              onOpenCell: canDrill
+                  ? (customerId, {range, overdue = false}) => openDetail(
+                      customerId: customerId,
+                      range: range,
+                      overdue: overdue,
+                    )
+                  : null,
               onPageChanged: (pageIndex) => context.go(
                 filter
                     .copyWith(pageIndex: pageIndex)
@@ -178,31 +246,100 @@ class _ScopeBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final facilityId = scope.facilityId;
-    final String message;
-    if (scope.allFacilities || facilityId == null) {
-      message = l10n.receivablesScopeAll;
-    } else {
-      // Facilities (29) read names it; without it the id stands in.
-      final canName = ref
-          .watch(accessControlProvider)
-          .can(SystemObject.facilities, AccessRight.read);
-      final name =
-          (canName
-              ? ref.watch(facilityDisplayNameProvider(facilityId)).value
-              : null) ??
-          '#$facilityId';
-      message = l10n.receivablesScopeFacility(name);
-    }
+    final name = _scopeFacilityName(ref, scope);
+    final message = name == null
+        ? l10n.receivablesScopeAll
+        : l10n.receivablesScopeFacility(name);
     return InfoBanner(key: const Key('receivables_scope'), message: message);
   }
 }
 
+/// The one facility [scope] covers, by name with Facilities (29) read and
+/// otherwise its id; null for every branch.
+String? _scopeFacilityName(WidgetRef ref, AccountScope? scope) {
+  final facilityId = scope?.facilityId;
+  if (scope == null || scope.allFacilities || facilityId == null) return null;
+  final canName = ref
+      .watch(accessControlProvider)
+      .can(SystemObject.facilities, AccessRight.read);
+  return (canName
+          ? ref.watch(facilityDisplayNameProvider(facilityId)).value
+          : null) ??
+      '#$facilityId';
+}
+
+/// Exportar… (spec 088 research R4): the receivables drill-down for
+/// [query], the list's filter at today, through 085's export. Shown only
+/// with the drill-down's rights; the server's first page gives the count,
+/// so it waits for that and stays off for an empty list.
+class _ReceivablesExportButton extends ConsumerWidget {
+  const _ReceivablesExportButton({required this.query, required this.scope});
+
+  final DetailQuery query;
+
+  /// The list's scope as the server answered it, for the branch in the
+  /// scope line.
+  final AccountScope? scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final detail = ref.watch(detailPageProvider(query));
+    final VoidCallback? onPressed = switch (detail.value) {
+      final DetailPage page when !detail.isLoading && page.page.total > 0 =>
+        () {
+          final d = ref.read(formattersProvider).display;
+          final date = d.date(query.end);
+          showAnalyticsExportDialog(
+            context,
+            source: DetailExportSource(query),
+            title: l10n.receivablesDetailTitle(date),
+            total: page.page.total,
+            scope: l10n.analyticsDetailAsOf(
+              date,
+              _scopeFacilityName(ref, scope) ?? l10n.analyticsAllBranches,
+              query.vat == api.VatTreatment.included
+                  ? l10n.analyticsVatIncluded
+                  : l10n.analyticsVatExcluded,
+            ),
+          );
+        },
+      _ => null,
+    };
+    const key = Key('receivables_export');
+    const icon = Icon(Icons.download_outlined);
+    if (LayoutBreakpoints.isCompact(context)) {
+      return IconButton.outlined(
+        key: key,
+        icon: icon,
+        tooltip: l10n.analyticsExploreExport,
+        onPressed: onPressed,
+      );
+    }
+    return OutlinedButton.icon(
+      key: key,
+      icon: icon,
+      label: Text(l10n.analyticsExploreExport),
+      onPressed: onPressed,
+    );
+  }
+}
+
 class _SummaryTable extends ConsumerWidget {
-  const _SummaryTable({required this.page, required this.onPageChanged});
+  const _SummaryTable({
+    required this.page,
+    required this.onPageChanged,
+    this.onOpenCell,
+  });
 
   final CatalogPage<PartyAccountSummary> page;
   final ValueChanged<int> onPageChanged;
+
+  /// Opens a customer's figure in the receivables drill-down: a range, Al
+  /// corriente ([AgingBucket.current]) or, with `overdue`, Vencido. Null
+  /// keeps every cell plain text.
+  final void Function(int customerId, {AgingBucket? range, bool overdue})?
+  onOpenCell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -212,19 +349,34 @@ class _SummaryTable extends ConsumerWidget {
 
     // Never truncated: every amount. Each column is as wide as its widest
     // amount on the page, so a seven-digit balance reads whole (#460).
+    //
+    // [link] names the cell's figure for the drill-down (its key suffix, and
+    // the range or the overdue flag); without one, or without
+    // [onOpenCell], the cell is plain text.
     DataTableColumn<PartyAccountSummary> money(
       String label,
       String keyName,
-      String Function(PartyAccountSummary) amount,
-    ) => DataTableColumn<PartyAccountSummary>.fitted(
+      String Function(PartyAccountSummary) amount, {
+      ({String key, AgingBucket? range, bool overdue})? link,
+    }) => DataTableColumn<PartyAccountSummary>.fitted(
       label: label,
       numeric: true,
       fitText: (s) => fmt.display.currency(amount(s)),
-      cellBuilder: (context, s) => Text(
-        fmt.display.currency(amount(s)),
-        key: Key('receivables_${keyName}_${s.partyId}'),
-        softWrap: false,
-      ),
+      cellBuilder: (context, s) {
+        final text = fmt.display.currency(amount(s));
+        final textKey = Key('receivables_${keyName}_${s.partyId}');
+        final open = onOpenCell;
+        if (link == null || open == null) {
+          return Text(text, key: textKey, softWrap: false);
+        }
+        return RecordLink(
+          key: Key('receivables_cell_${link.key}_${s.partyId}'),
+          label: text,
+          labelKey: textKey,
+          onPressed: () =>
+              open(s.partyId, range: link.range, overdue: link.overdue),
+        );
+      },
     );
 
     return DataTableView<PartyAccountSummary>(
@@ -248,32 +400,38 @@ class _SummaryTable extends ConsumerWidget {
           l10n.receivablesColOverdue,
           'overdue',
           (s) => s.overdue.toString(),
+          link: (key: 'overdue', range: null, overdue: true),
         ),
         if (!compact) ...[
           money(
             l10n.receivablesColCurrent,
             'current',
             (s) => s.buckets.current.toString(),
+            link: (key: 'current', range: AgingBucket.current, overdue: false),
           ),
           money(
             l10n.receivablesColBucket1,
             'b1',
             (s) => s.buckets.days1to30.toString(),
+            link: (key: '1_30', range: AgingBucket.b1_30, overdue: false),
           ),
           money(
             l10n.receivablesColBucket2,
             'b2',
             (s) => s.buckets.days31to60.toString(),
+            link: (key: '31_60', range: AgingBucket.b31_60, overdue: false),
           ),
           money(
             l10n.receivablesColBucket3,
             'b3',
             (s) => s.buckets.days61to90.toString(),
+            link: (key: '61_90', range: AgingBucket.b61_90, overdue: false),
           ),
           money(
             l10n.receivablesColBucket4,
             'b4',
             (s) => s.buckets.over90.toString(),
+            link: (key: '90_plus', range: AgingBucket.b90Plus, overdue: false),
           ),
           money(l10n.receivablesColNet, 'net', (s) => s.net.toString()),
         ],

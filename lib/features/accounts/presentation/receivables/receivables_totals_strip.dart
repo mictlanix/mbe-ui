@@ -9,7 +9,9 @@ import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
-import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart'
+    hide AgingBucket;
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The totals of the whole current filter (spec 083 FR-004): owed, overdue and
@@ -23,11 +25,15 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// With [collection] (spec 088 US1) DSO and CEI join the row after Adeudo and
 /// Vencido, and the paged card holds Al corriente, the four buckets and the
 /// period's three amounts (one KPI row, breakdowns in one paged card).
+///
+/// With [onOpenDetail] (spec 088 US2) the Vencido, Al corriente and range
+/// tiles open the open credit orders behind them.
 class ReceivablesTotalsStrip extends ConsumerWidget {
   const ReceivablesTotalsStrip({
     super.key,
     required this.totals,
     this.collection,
+    this.onOpenDetail,
   });
 
   final AccountTotals totals;
@@ -35,6 +41,11 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
   /// The collection figures; null leaves them out (payables, or a user
   /// without a receivables right).
   final CollectionStripData? collection;
+
+  /// Opens the receivables drill-down for a range, Al corriente
+  /// ([AgingBucket.current]) or, with [overdue], Vencido. Null leaves the
+  /// tiles without a tap (no SalesOrders (7) read).
+  final void Function({AgingBucket? range, bool overdue})? onOpenDetail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +78,15 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
       (l10n.receivablesColBucket3, '61_90', buckets.days61to90, Icons.schedule),
       (l10n.receivablesColBucket4, '90_plus', buckets.over90, Icons.schedule),
     ];
+    // What each figure opens, by index: Adeudo nothing, Vencido the flag,
+    // then Al corriente and the four ranges in [AgingBucket] order.
+    VoidCallback? tapOf(int i) {
+      final open = onOpenDetail;
+      if (open == null || i == 0) return null;
+      if (i == 1) return () => open(overdue: true);
+      return () => open(range: AgingBucket.values[i - 2]);
+    }
+
     String money(Object amount) => fmt.display.currency(amount.toString());
 
     if (LayoutBreakpoints.isCompact(context)) {
@@ -102,6 +122,7 @@ class ReceivablesTotalsStrip extends ConsumerWidget {
           icon: icon,
           value: money(amount),
           label: i < 3 ? label : cardLabels[i - 3],
+          onTap: tapOf(i),
         ),
     ];
     final collection = this.collection;

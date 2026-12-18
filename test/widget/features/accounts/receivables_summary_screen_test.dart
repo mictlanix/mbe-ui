@@ -10,7 +10,6 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
-import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_filter_sheet.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_summary_controller.dart';
 
 import '../../../unit/features/accounts/fake_receivables_repository.dart';
@@ -89,7 +88,8 @@ void main() {
             )
             .first,
       );
-      final filter = tester.getRect(find.byType(ReceivablesFiltersButton));
+      // The bar's first control: Exportar…, before the filters (spec 088).
+      final filter = tester.getRect(key('receivables_export'));
       final banner = tester.getRect(key('receivables_scope'));
       final totals = tester.getRect(key('receivables_totals'));
       expect(filter.left, surface.left);
