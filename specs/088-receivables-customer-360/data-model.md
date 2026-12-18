@@ -27,6 +27,10 @@ It gains `collectionPeriod: CollectionPeriod`, with the URL key `cobranza`.
 - `activeFilterCount` counts it when it isn't the default.
 - Changing it doesn't reset the page, because it doesn't change the list.
 
+### CollectionKey
+
+The collection provider's key: `collectionPeriod`, `facilityId` and `salesAgentId`, with value equality. Paging, sorting and "Solo vencidos" aren't part of it.
+
 ### CollectionPerformance
 
 Mapped from one `AnalyticsQueryResponse`. The request has:
@@ -54,7 +58,11 @@ Mapped from one `AnalyticsQueryResponse`. The request has:
 
 ### ReceivableOrderRow
 
-The receivables detail item.
+The receivables detail item. It lives beside the other detail row types in the analytics domain.
+
+### Receivables detail link
+
+A builder in the analytics domain from (customer?, range or overdue, facility?, agent?) to a `DetailQuery` of kind `receivables` at today. Cuentas por cobrar's cells and tiles and Cliente 360's aging rows all use it, so accounts imports analytics and never the reverse.
 
 | Field | From |
 |---|---|

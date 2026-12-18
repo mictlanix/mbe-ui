@@ -121,7 +121,8 @@ Read each file's API before copying:
     - the same customer's `GET /analytics/customers/{id}` for the last 12 months;
     - `receivable` by `customer` × `aging_bucket` at the last month-end.
   - Check, and stop and report if they differ: the detail's `sums.amount` for the customer equals the customer's `receivable` in the by-customer query. The plan's reconciliation (R3, SC-002) depends on it.
-  - Also confirm mbe-api#386 (date grain) is still open or fixed, and note which: it decides T032's report (research R9).
+  - Also confirm mbe-api#386 (date grain) is still open or fixed, and note which: it decides T030's monthly report (research R9).
+  - Probe `receivable` by `customer` × `aging_bucket` with `top: 100`: record whether the server accepts 100 and returns an `others` row. If it caps lower, T030 uses the cap.
 
 ---
 
@@ -138,7 +139,8 @@ Read each file's API before copying:
   - **Explorar:** the 2025 note.
 - [ ] T004 Create the domain types, following [data-model.md](data-model.md), with freezed where the repo does:
   - **`lib/features/accounts/domain/entities/collection_performance.dart`:** `CollectionPeriod` (`lastMonth`, `month(y, m)`, `thisMonth`, `lastMonths(n)`) with `fromUrl`/`toUrl`, `range(today)` and the valid-month rule (a month outside the last 12 falls back to the default); `CollectionPerformance`.
-  - **`lib/features/analytics/domain/entities/customer360.dart`:** `AgingBucket` and `DueBucket` (declaration order is display order, with wire values), `Customer360Query` (`fromQuery`/`toQuery`, the default last-12-months range, `toRequest()` to `AnalyticsCustomerRequest`), `Customer360`, `CustomerTopProduct`, `ReceivableOrderRow`.
+  - **`lib/features/analytics/domain/entities/customer360.dart`:** `AgingBucket` and `DueBucket` (declaration order is display order, with wire values), `Customer360Query` (`fromQuery`/`toQuery`, the default last-12-months range, `toRequest()` to `AnalyticsCustomerRequest`), `Customer360`, `CustomerTopProduct`.
+  - **`CollectionKey`** (in `collection_performance.dart`): the period, facility id and sales agent id, with value equality, used as the provider key in T009.
   - **Rights helper:** `canOpenCustomer360` in `lib/features/analytics/domain/analytics_family.dart` (any read pair of the sales or receivables family, via `heldFamilies`).
 
   Run build_runner. Add these tests:
@@ -158,7 +160,7 @@ Read each file's API before copying:
   - `fake_receivables_analytics_repository.dart` and fixtures (a full period; a null DSO) under `test/unit/features/accounts/`;
   - `receivables_analytics_repository_impl_test.dart`: the request, the mapping, null DSO, an error mapped to `AppError`.
 - [ ] T007 Errors (research R11).
-  - In `specs/058-localized-api-errors/contracts/code-scope.tsv`, add `GET /api/v1/analytics/customers/{customer_id}` to the route column of `resource.not_found`, `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `analytics.before_history`, and the query route to `analytics.period_not_month_end` if it is missing.
+  - In `specs/058-localized-api-errors/contracts/code-scope.tsv`, in the file's route format (`GET /analytics/customers/{}`), add the customer route to the route column of `analytics.before_history`, `analytics.period_invalid`, `facility.other_facility` and `resource.not_found`, and to the `resource customer` row (`resource.not_found`). `auth.forbidden` already covers every route, and `analytics.period_not_month_end` already lists `POST /analytics/query`, so leave both.
   - Confirm `lib/core/errors/localize_problem.dart` already localizes all of them; add any that's missing.
   - Keep `test/unit/core/errors/catalog_coverage_test.dart` green.
 - [ ] T008 [P] Add `CustomerExportSource` to `lib/features/analytics/domain/export_job.dart`, following [contracts/repository.md](contracts/repository.md): it sets `..customer`, and its file name is `cliente-<code or id>-<start>-<end>`. Add a case to the existing export source test. US3 (T023) uses it.
@@ -198,11 +200,11 @@ Read each file's API before copying:
 
 - [ ] T015 [US2] The `receivables` detail kind, in the analytics domain:
   - add it to `canOpenDetail` in `lib/features/analytics/domain/detail_query.dart` (7 read and a receivables right, 18 or 46);
-  - add the mapping to `ReceivableOrderRow` in `analytics_mapper.dart` (`mapDetailPage`), reading `figures` (balance, due_date, days_past_due, bucket, due_bucket) and `sums.amount`;
+  - add `ReceivableOrderRow` beside the other detail entities in `lib/features/analytics/domain/` (next to `DetailQuery`'s row types), and its mapping in `analytics_mapper.dart` (`mapDetailPage`), reading `figures` (balance, due_date, days_past_due, bucket, due_bucket) and `sums.amount`;
   - extend the fake with a receivables page and add fixtures (overdue and current orders, a past due date);
   - tests in the detail mapper test and `detail_query_test.dart`: the request (customer, `aging_bucket` and `overdue` filters, `from` = `to` = the balance date), and the right check for admin, 18 without 7, 7 without a receivables right.
 - [ ] T016 [US2] Detail screen: add `receivables` to `kBuiltDetailKinds` and its columns in `presentation/detail/detail_columns.dart` (Folio frozen, mono, linking to the order; Fecha mono; Sucursal; Cliente; Vendedor; Saldo; Vencimiento mono; Días vencido; Rango with its Spanish label), the "Saldo" sum from `sums.amount` in `analytics_detail_screen.dart`, the title "Cartera abierta al {fecha}" and the "Solo vencidos" chip. Widget test: columns, sum, flag chip, the row opening its order, compact reflow.
-- [ ] T017 [US2] The detail link: in the accounts feature, a small builder from (customer, range or overdue, facility, agent) to `analyticsDetailPath` with a `DetailQuery`, so the cell and tile taps share it. Unit-test the filters it builds for each range, Al corriente (`aging_bucket=current`) and Vencido (the flag).
+- [ ] T017 [US2] The detail link: in the analytics domain (`lib/features/analytics/domain/receivables_detail_link.dart`), a small builder from (customer, range or overdue, facility, agent) to `analyticsDetailPath` with a `DetailQuery`. The accounts cell and tile taps (T018, T019) and Cliente 360's aging rows (T023) import it; analytics never imports accounts. Unit-test the filters it builds for each range, Al corriente (`aging_bucket=current`) and Vencido (the flag).
 - [ ] T018 [US2] In `receivables_summary_screen.dart`, with 7 and a receivables right: the Al corriente, Vencido and range cells become links (`receivables_cell_<bucket>_<id>`); without, they stay plain text. The row tap still opens the account. Add **Exportar…** `receivables_export` to the `CatalogFilterBar` actions (7 read), through `showAnalyticsExportDialog` with a `DetailExportSource` of kind `receivables` and the screen's branch, agent, customer and overdue filters.
 - [ ] T019 [US2] In `receivables_totals_strip.dart`, with 7: the Vencido, Al corriente and range tiles tap into the detail (branch and agent filters from the screen, no customer). Without 7 they have no tap.
 - [ ] T020 [US2] Tests in `test/widget/features/accounts/receivables_drilldown_test.dart`: a range cell tap navigates with the right filters; the Vencido tile uses the flag; with `qa083`-like rights (18, no 7) nothing is a link, no tile taps and no Exportar…; the export dialog opens with the receivables source; the row still opens the account.
@@ -224,7 +226,7 @@ Read each file's API before copying:
   - `CatalogFilterBar` with the period chips (085's, keys `customer360_period_*`), Sucursal when the user sees more than one branch, and Exportar… `customer360_export` through `CustomerExportSource`;
   - the scope line (dates mono, "saldo a hoy");
   - the KPI row: Ventas netas (change, taps to orders), Devoluciones (taps to refunds), Pagos recibidos, Margen (each only when sent), and the paged group Última compra (mono date or "Sin compras") and Pedidos por mes. Taps go through `kMeasureDetail` and `canOpenDetail`, filtered by customer and period;
-  - Antigüedad del saldo (hoy): five rows in fixed order, the server's share where sent, each linking to the receivables detail with 7 (reuse T017's builder through analytics' own copy of the filter rule if accounts can't be imported; otherwise import its public file);
+  - Antigüedad del saldo (hoy): five rows in fixed order, the server's share where sent, each linking to the receivables detail with 7 through T017's builder;
   - Productos más comprados: `DataTableView` with Código (frozen, mono), Producto, Ventas netas, and Otros;
   - Devoluciones (22): the refunds detail for the customer and period, 10 per page, each row opening its refund;
   - Crédito: Saldo, Límite de crédito, Uso del crédito, Vencido, "Ver cartera del cliente" (18), and the company-wide note for a branch-scoped user;
@@ -235,7 +237,7 @@ Read each file's API before copying:
   - `receivable_account_screen.dart`: **Cliente 360** `receivable_account_360` in `_StatementActions`' `Wrap`;
   - `lib/features/catalog/presentation/customer_form.dart`: **Ver análisis** `customer_view_analytics` at the top of the body, for an existing customer only. The app bar stays empty.
 - [ ] T025 [US3] Tests:
-  - **`test/widget/features/analytics/customer360_screen_test.dart`:** every section from the full fixture; the sales sections absent without a sales section; margin absent when not sent; aging rows in order with a missing range absent, not zero; top products with Otros; the refunds table absent without 22; the subline absent without Customers 2; not-found message; a branch-scoped user sees the company-wide note; the period chips and branch choice change the request; Exportar… opens the dialog with the customer source; the aging rows link only with 7.
+  - **`test/widget/features/analytics/customer360_screen_test.dart`:** every section from the full fixture; the sales sections absent without a sales section; margin absent when not sent; aging rows in order with a missing range absent, not zero; top products with Otros; the refunds table absent without 22; the subline absent without Customers 2; not-found message; a branch-scoped user sees the company-wide note; the period chips and branch choice change the request; Exportar… opens the dialog with the customer source; the aging rows link only with 7; a custom period before 2025-01-31 shows the history message (`analytics.before_history`) and a refused period shows the localized `analytics.period_invalid` text, never the server's.
   - **Entry-point tests** in `test/widget/features/accounts/` and `test/widget/features/catalog/`: the 360 column, the account button and "Ver análisis" appear for a user who can open it and are absent for one who can't; each navigates to the right path.
 
 **Checkpoint**: the P1 stories are done (quickstart steps 1–6). This is the MVP.
@@ -248,7 +250,12 @@ Read each file's API before copying:
 
 **Independent Test**: open Reportes › Cartera al cierre de mes, choose a past month-end, and compare each customer's ranges with the server's figures (quickstart steps 7–8).
 
-- [ ] T026 [US4] Past dates in Explorar: confirm Explorar's query already accepts a past end date for receivables balance measures and shows the server's date used (`definition.end`) in the scope line; add what's missing. A date before 2025-01-31 shows the history message with the earliest month-end (`analytics.before_history`). Tests for each.
+- [ ] T026 [US4] Past dates in Explorar. The Cartera al cierre de mes preset opens with its end at the last month-end; the user changes it with Explorar's existing period control (085's custom period). Make sure, adding what's missing:
+  - a past end date is sent as chosen for receivables balance measures;
+  - the scope line shows the server's date used (`definition.end`), so a non-month-end such as 2026-11-15 reads 2026-10-31;
+  - a date before 2025-01-31 shows the history message with the earliest month-end (`analytics.before_history`).
+
+  Widget tests for each of the three, with the fake returning a `definition` that differs from the request.
 - [ ] T027 [US4] The 2025 note `explore_receivables_2025_note`: shown in Explorar when a receivables balance measure is chosen and the end date is in 2025. The text is from the app's strings, never the server's definition. Widget test: shown for 2025-06-30, absent for 2026-01-31 and for non-balance measures.
 - [ ] T028 [US4] Range order and labels in `analytics_mapper.dart` (`mapExploreResult`) and `explore_table.dart`: rows keyed by `aging_bucket` or `due_bucket` are shown in enum order (a stable sort; other rows keep the server's order), labelled from the app's strings, with the `// simplified:` comment naming mbe-api#388. Extend `rowKeyLabel`. Tests: unordered rows come out in order, a missing range isn't added, labels are Spanish, other dimensions are untouched, and a two-dimension query (customer × aging) keeps the customer order.
 
@@ -290,7 +297,7 @@ Read each file's API before copying:
 
 **Independent Test**: repeat quickstart steps 1, 2 and 5 at phone width and the largest text size, with no zooming and no sideways page scrolling.
 
-- [ ] T035 [US7] Compact tier of Cuentas por cobrar: 083's `FactStripRow` gains DSO and CEI (the collection amounts stay in the group on the regular tier only, or appear in the strip as 083's compact tier does for the ranges, whichever the existing strip does); Exportar… sits in the bar's overflow; the 360 column stays last. Widget tests at compact width.
+- [ ] T035 [US7] Compact tier of Cuentas por cobrar: 083's compact `FactStripRow` (which already lists every figure as wrapping facts) gains all five collection figures after the aging ones: DSO, CEI, Vencía en el periodo, Cobrado de lo que vencía and Ventas a crédito, with the same keys as the regular tiles; with 7 the range, Al corriente and Vencido facts tap as on the regular tier; Exportar… sits in the bar's overflow; the 360 column stays last. Widget tests at compact width.
 - [ ] T036 [US7] Compact tier of Cliente 360: one column; the KPI row wraps two by two (`KpiTileRow.twoUpWidth`); then Crédito, Antigüedad, Productos and Devoluciones; tables scroll sideways inside themselves; the whole page scrolls as one (one vertical scroll, §VI).
 - [ ] T037 [US7] Largest-text tests for both screens in `test/widget/features/accounts/receivables_large_text_test.dart` and `test/widget/features/analytics/customer360_large_text_test.dart` (no overflow, nothing clipped), and for the new detail kind at compact width.
 - [ ] T038 [US7] Goldens in `test/golden/receivables_customer360_golden_test.dart` with `expectGoldenMatrix`: Cuentas por cobrar with the collection tiles, Cliente 360 full, and Cliente 360 with only the receivables sections, at regular and compact. Run them locally, restore `test/golden/failures` and `test/screenshots/failures` afterwards, and note that goldens are checked on the CI machine (mbe-ui#209), not locally.
@@ -320,7 +327,7 @@ Read each file's API before copying:
   - the unit, widget and golden suites without the `.env` defines;
   - the live and device tests on their own.
 
-  Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Update plan.md's "Found during implementation" if anything new turns up.
+  Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Confirm FR-022 and FR-023: no Guardar vista or scheduled-send control on any new screen, and no client-derived stand-in for a figure mbe-api#388 requests (no units, no frequency in days, no past-date 360 balance, no list "Saldo al"). Update plan.md's "Found during implementation" if anything new turns up.
 - [ ] T042 Manual walkthrough (quickstart steps 1–9) on desktop, web and phone, tracked in a `test`-labelled issue opened after the PR merges. Tick this task when the issue closes, with a **Coverage** note.
 
 ---

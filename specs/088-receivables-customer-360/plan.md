@@ -127,6 +127,7 @@ lib/features/analytics/
 ├── data/analytics_repository_impl.dart, customer360_mapper.dart
 ├── data/analytics_mapper.dart                        # range ordering
 ├── domain/measure_detail.dart                        # receivables mappings, optional filter
+├── domain/receivables_detail_link.dart               # shared drill-down builder (accounts and Cliente 360)
 ├── domain/detail_query.dart                          # canOpenDetail(receivables)
 ├── domain/export_job.dart                            # CustomerExportSource
 ├── domain/ready_reports.dart                         # ReportGroup.cobranza, ScreenTarget needs, 5 entries

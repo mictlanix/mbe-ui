@@ -179,7 +179,7 @@ In Explorar, a user taps a receivables figure (balance, current or overdue, by c
 
 1. **Given** a balance, current or overdue cell, **When** a user who can read sales orders taps it, **Then** the open credit orders for that row's filters and date open, and their total equals the cell.
 2. **Given** a flow figure (credit sales, collected, due, DSO, CEI), **When** it is shown, **Then** it isn't tappable: the server has no list that adds up to it.
-3. **Given** a customer row, **When** the user opens its menu, **Then** they can open that customer's Cliente 360.
+3. **Given** a customer row, **When** the user taps the customer's name, **Then** that customer's Cliente 360 opens.
 
 ---
 
@@ -193,7 +193,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
 
 **Acceptance Scenarios**:
 
-1. **Given** phone width, **When** Cuentas por cobrar opens, **Then** the collection cards wrap two by two, and the list behaves as in 083.
+1. **Given** phone width, **When** Cuentas por cobrar opens, **Then** the five collection figures join the compact figure strip after the aging figures and wrap with it, and the list behaves as in 083.
 2. **Given** phone width, **When** Cliente 360 opens, **Then** its sections stack in one column, and the credit panel comes after the cards.
 3. **Given** the largest text size, **When** either screen is open, **Then** no text is clipped.
 
@@ -207,7 +207,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
   - The credit limit and credit use in Cliente 360 are the customer's, company-wide, as the server sends them. A note explains why they can sit beside a branch-only balance.
 - **No receivables right:**
   - The collection figures are absent from Cuentas por cobrar (the list itself keeps 083's rights).
-  - The Clientes y cobranza reports are absent, except Cliente 360 for a user with the sales analytics right.
+  - The Clientes y cobranza reports are absent, except Cliente 360 for a user with the sales analytics right and the Customers right (read).
 - **No sales-orders right:** aging and overdue amounts aren't tappable anywhere.
 - **Customer not found:** Cliente 360 shows the not-found message for its code.
 - **Credit sales of zero:** DSO reads "—", and CEI shows as the server sends it.
@@ -279,7 +279,7 @@ A salesperson checks a customer's Cliente 360 or the collection figures on a pho
   - Cuentas por cobrar MUST keep 083's rights.
   - The collection figures and the receivables reports MUST need a receivables right (18 or 46).
   - Opening orders MUST need the sales-orders right (7), and refunds the refunds right (22).
-  - Cliente 360 MUST need the sales or receivables analytics right.
+  - Cliente 360 MUST need the sales or receivables analytics right. Its Reportes entry also needs the Customers right (read), because it asks for a customer first.
   - A missing right MUST make its control or section absent, not disabled.
 - **FR-019**: Every figure MUST come from the server, formatted by its unit. The app MUST NOT add, subtract or derive a figure, and MUST NOT reorder the server's numbers into new totals.
 - **FR-020**: A date before the receivables history MUST show the history message with the earliest month-end. Server refusals MUST show the localized message for their code.

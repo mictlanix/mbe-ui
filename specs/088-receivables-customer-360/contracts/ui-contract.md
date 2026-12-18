@@ -37,7 +37,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
 - **It fails:** they show "—" with a retry tooltip. The list is unaffected.
 - **DSO null:** "—", with the tooltip "Sin ventas a crédito en el periodo".
 
-**Compact tier:** 083's `FactStripRow` gains DSO and CEI. Exportar… moves into the bar's overflow, as `CatalogFilterBar` does on compact. The 360 column stays last.
+**Compact tier:** 083's `FactStripRow`, which already lists every figure as wrapping facts, gains the five collection figures after the aging ones (DSO, CEI, Vencía en el periodo, Cobrado de lo que vencía, Ventas a crédito). Exportar… moves into the bar's overflow, as `CatalogFilterBar` does on compact. The 360 column stays last.
 
 ## The customer's account (`receivable_account_screen.dart`)
 

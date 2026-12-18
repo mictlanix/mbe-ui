@@ -72,7 +72,7 @@
   - The DSO and CEI tiles name the period in their tooltip and label ("DSO · nov 2026").
 - **One query:** `POST /analytics/query` with dso, cei, due_in_period, due_collected and credit_sales, with `comparison: previous_period`, the screen's branch and agent filters, and the period. It is asked only when the period, branch or agent changes, not on paging or sorting.
 - **No right:** without 18 or 46 there are no collection tiles. The 083 route itself needs 18, so in practice the tiles show to everyone who can open the screen.
-- **Compact tier:** 083's `FactStripRow` gains DSO and CEI.
+- **Compact tier:** 083's `FactStripRow`, which already lists every figure as wrapping facts, gains the five collection figures after the aging ones.
 
 **Rationale:**
 - The canvas draws a second band of five cards. The user's standing feedback is one KPI row per list screen.
