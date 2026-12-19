@@ -11,6 +11,8 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart'
+    show NeedChoice;
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
@@ -181,13 +183,16 @@ class _ReportList extends ConsumerWidget {
       case final ScreenTarget target when target.needs.isEmpty:
         context.go(target.locationOn(ref.read(analyticsTodayProvider)));
       case final ScreenTarget target:
-        // Only Cliente 360 asks for a choice: "Ver análisis".
+        // Cliente 360 asks for a customer ("Ver análisis"), Productos por
+        // proveedor for a supplier ("Ver productos").
         final l10n = AppLocalizations.of(context)!;
         final choice = await showReportChoiceDialog(
           context,
           needs: target.needs,
           title: report.title(l10n),
-          confirmLabel: l10n.customer360ViewAnalytics,
+          confirmLabel: target.needs.contains(NeedChoice.supplier)
+              ? l10n.fiscalViewProducts
+              : l10n.customer360ViewAnalytics,
         );
         if (choice == null || !context.mounted) return;
         unawaited(context.push(target.locationFor(choice)));

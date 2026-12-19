@@ -9,8 +9,10 @@ import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The choice dialog of a report with [needs] (spec 086 research R9,
@@ -53,13 +55,15 @@ class _ReportChoiceDialog extends ConsumerStatefulWidget {
 class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
   int? _customerId;
   int? _salespersonId;
+  int? _supplierId;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
     final access = ref.watch(accessControlProvider);
-    final chosen = _customerId != null || _salespersonId != null;
+    final chosen =
+        _customerId != null || _salespersonId != null || _supplierId != null;
 
     return ResponsiveDialog(
       key: const Key('reports_choice_dialog'),
@@ -99,6 +103,20 @@ class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
               },
               onSelected: (e) => setState(() => _salespersonId = e.employeeId),
             ),
+          if (widget.needs.contains(NeedChoice.supplier) &&
+              canPickNeed(access, NeedChoice.supplier))
+            CatalogEntityPicker<SupplierListItem>(
+              key: const Key('report_choice_supplier'),
+              label: l10n.fiscalFilterSupplier,
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(supplierRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (s) => setState(() => _supplierId = s.supplierId),
+            ),
         ],
       ),
       secondaryAction: ResponsiveDialogAction(
@@ -113,6 +131,7 @@ class _ReportChoiceDialogState extends ConsumerState<_ReportChoiceDialog> {
             ? () => Navigator.of(context).pop<ReportChoice>((
                 customerId: _customerId,
                 salespersonId: _salespersonId,
+                supplierId: _supplierId,
               ))
             : null,
       ),

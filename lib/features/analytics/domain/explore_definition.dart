@@ -46,7 +46,9 @@ enum ExploreView {
 /// A choice a ready-made report needs before it can run (URL `need`).
 enum NeedChoice {
   customer('customer', api.DimensionKey.customer),
-  salesperson('salesperson', api.DimensionKey.salesperson);
+  salesperson('salesperson', api.DimensionKey.salesperson),
+  // Spec 091: Productos por proveedor asks for a supplier.
+  supplier('supplier', api.DimensionKey.supplier);
 
   const NeedChoice(this.urlValue, this.dimension);
 

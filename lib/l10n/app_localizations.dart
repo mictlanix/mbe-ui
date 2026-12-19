@@ -25190,6 +25190,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open in Explore'**
   String get fiscalOpenExplore;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal and suppliers'**
+  String get analyticsReportsGroupFiscal;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Products by supplier'**
+  String get analyticsReportProductsBySupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'a supplier'**
+  String get analyticsExploreNeedSupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'View products'**
+  String get fiscalViewProducts;
 }
 
 class _AppLocalizationsDelegate

@@ -15171,4 +15171,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fiscalOpenExplore => 'Abrir en Explorar';
+
+  @override
+  String get analyticsReportsGroupFiscal => 'Fiscal y proveedores';
+
+  @override
+  String get analyticsReportProductsBySupplier => 'Productos por proveedor';
+
+  @override
+  String get analyticsExploreNeedSupplier => 'un proveedor';
+
+  @override
+  String get fiscalViewProducts => 'Ver productos';
 }

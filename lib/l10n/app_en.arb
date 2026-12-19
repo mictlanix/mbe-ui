@@ -8741,5 +8741,13 @@
   "fiscalRowPending": "Pending",
   "@fiscalRowPending": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalOpenExplore": "Open in Explore",
-  "@fiscalOpenExplore": {"description": "spec 091: fiscal and supplier analytics"}
+  "@fiscalOpenExplore": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportsGroupFiscal": "Fiscal and suppliers",
+  "@analyticsReportsGroupFiscal": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportProductsBySupplier": "Products by supplier",
+  "@analyticsReportProductsBySupplier": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsExploreNeedSupplier": "a supplier",
+  "@analyticsExploreNeedSupplier": {"description": "spec 091: fiscal and supplier analytics"},
+  "fiscalViewProducts": "View products",
+  "@fiscalViewProducts": {"description": "spec 091: fiscal and supplier analytics"}
 }

@@ -30,9 +30,11 @@ import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_tex
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The view the result opens on: the chosen one when the definition's shape
@@ -280,6 +282,17 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
                       .items,
               onSelected: (e) => pick('${e.employeeId}', e.fullName),
             ),
+            NeedChoice.supplier => CatalogEntityPicker<SupplierListItem>(
+              key: pickerKey,
+              label: label,
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async =>
+                  (await ref
+                          .read(supplierRepositoryProvider)
+                          .list(search: search.isEmpty ? null : search))
+                      .items,
+              onSelected: (s) => pick('${s.supplierId}', s.name),
+            ),
           };
     return Column(
       key: const Key('explore_needs_choice'),
@@ -290,6 +303,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
           text: l10n.analyticsExploreNeedsChoice(switch (need) {
             NeedChoice.customer => l10n.analyticsExploreNeedCustomer,
             NeedChoice.salesperson => l10n.analyticsExploreNeedSalesperson,
+            NeedChoice.supplier => l10n.analyticsExploreNeedSupplier,
           }),
         ),
         ?picker,
