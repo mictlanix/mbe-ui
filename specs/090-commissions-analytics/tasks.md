@@ -395,7 +395,7 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
   **Result:** macOS, live test.api, 4/4 pass: (1) August 2026 shows Provisional and the KPI row equals the server (167,871.50, 941 lines); (2) Agrupar por Etiqueta, the label 1 row opens its lines and the drill-down total equals the row (112,936.48); (3) the six-month chart is on the month screen; (4) Reportes › Comisiones por etiqueta opens /commissions/2026/11?agrupar=etiqueta. Row keys exist only in the compact list, so the test taps the row figure.
 
-- [ ] T041 Run the final checks and write a **Result** line under this task:
+- [X] T041 Run the final checks and write a **Result** line under this task:
   - `flutter analyze`;
   - `dart format` on the changed files;
   - the guard tests (formatting, l10n parity, catalog coverage, serializers guard);
@@ -403,6 +403,9 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
   - greps over the changed `lib/` files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` and spacing literals;
   - back-fill the mbe-api issue number into every `// simplified:` comment that cites "research R12", if T002 has it by now;
   - the failure folders are clean.
+
+  **Result:** flutter analyze clean; dart format on the 60 changed Dart files (0 changed); unit + widget 9964/9964 pass, guard tests included; commissions goldens 7/7 (the full golden run fails 39/70 locally, the known local font drift, none in 090 files); greps over changed lib/ files find no NumberFormat, DateFormat, toStringAsFixed, double.parse or spacing literals; three unused keys removed (commissionSummaryLoadFailed, commissionSeriesLoadFailed, myCommissionsTitleMonth) and gen-l10n rerun; the full run caught a ListTile overflow at 360 wide and 2.0 text from the T038 titleSmall amount, fixed by moving the amount to its own line above 1.0 text scale; failure folders restored. The mbe-api issue is not filed yet, so nothing to back-fill.
+
 - [X] T042 Update `docs/reports-roadmap.md` row 6 to this spec's status (PR number once known, manual-checks issue) and note what stays open in mbe-api (R12), and add the Known gaps from plan.md that the implementation confirmed.
 
   **Result:** Row 6 of docs/reports-roadmap.md updated: implemented on the branch, PR and manual-checks issue to follow (fill in once known), R12 request not yet filed, and the two interim workarounds named as the known gaps.

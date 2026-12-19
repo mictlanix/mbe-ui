@@ -351,6 +351,14 @@ class _GroupTable extends ConsumerWidget {
 
     if (LayoutBreakpoints.isCompact(context)) {
       final theme = Theme.of(context);
+      // Enlarged text: the amount takes its own line, never truncated.
+      final ownLine = MediaQuery.textScalerOf(context).scale(1) > 1;
+      Widget amountOf(_TableRow r) => Text(
+        money(r.commission),
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: r.isTotal ? FontWeight.bold : null,
+        ),
+      );
       return Card(
         key: const Key('commission_groups_table'),
         // The page's own inset is the leading edge (#446).
@@ -375,16 +383,18 @@ class _GroupTable extends ConsumerWidget {
                         row: r,
                         asAgent: groupBy == CommissionGroupBy.agent,
                       ),
-                subtitle: Text(
-                  '${l10n.commissionColumnItems} ${count(r.lines)} · '
-                  '${l10n.commissionColumnBase} ${money(r.base)}',
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ownLine) amountOf(r),
+                    Text(
+                      '${l10n.commissionColumnItems} ${count(r.lines)} · '
+                      '${l10n.commissionColumnBase} ${money(r.base)}',
+                    ),
+                  ],
                 ),
-                trailing: Text(
-                  money(r.commission),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: r.isTotal ? FontWeight.bold : null,
-                  ),
-                ),
+                trailing: ownLine ? null : amountOf(r),
                 onTap: tappable(r) ? () => tap(r) : null,
               ),
           ],

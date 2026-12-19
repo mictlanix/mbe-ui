@@ -24738,18 +24738,6 @@ abstract class AppLocalizations {
   /// spec 090: commissions analytics
   ///
   /// In en, this message translates to:
-  /// **'The month\'s commissions could not be loaded.'**
-  String get commissionSummaryLoadFailed;
-
-  /// spec 090: commissions analytics
-  ///
-  /// In en, this message translates to:
-  /// **'The last 6 months chart could not be loaded.'**
-  String get commissionSeriesLoadFailed;
-
-  /// spec 090: commissions analytics
-  ///
-  /// In en, this message translates to:
   /// **'{start} to {end}'**
   String commissionExportScope(String start, String end);
 
@@ -24764,12 +24752,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My commissions'**
   String get myCommissionsTitle;
-
-  /// spec 090: commissions analytics
-  ///
-  /// In en, this message translates to:
-  /// **'My commissions · {month}'**
-  String myCommissionsTitleMonth(String month);
 
   /// spec 090: commissions analytics
   ///

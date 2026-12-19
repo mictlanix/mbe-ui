@@ -14847,14 +14847,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commissionSeriesOpenExplore => 'Open in Explore';
 
   @override
-  String get commissionSummaryLoadFailed =>
-      'The month\'s commissions could not be loaded.';
-
-  @override
-  String get commissionSeriesLoadFailed =>
-      'The last 6 months chart could not be loaded.';
-
-  @override
   String commissionExportScope(String start, String end) {
     return '$start to $end';
   }
@@ -14864,11 +14856,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myCommissionsTitle => 'My commissions';
-
-  @override
-  String myCommissionsTitleMonth(String month) {
-    return 'My commissions · $month';
-  }
 
   @override
   String get analyticsDetailKindCommissionLines => 'Commission lines';
