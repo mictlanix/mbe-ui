@@ -11,13 +11,19 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart'
     show emptyValuePlaceholder;
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/charts/analytics_bar_chart.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart' show toAppError;
 import 'package:mbe_ui/features/analytics/domain/commission_detail_link.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart'
+    show CustomPeriod;
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart'
     show canOpenDetail, wireOf;
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_providers.dart';
@@ -122,6 +128,13 @@ class CommissionAnalyticsSection extends ConsumerWidget {
               ]),
             ),
         ],
+        // Its own failure leaves the figures and the table alone.
+        _SeriesCard(
+          month: month,
+          agentId: agentId,
+          // An agent without 112 cannot open Explorar.
+          explore: !own,
+        ),
       ],
     );
   }
@@ -466,10 +479,16 @@ class _NameCell extends StatelessWidget {
 /// A failed summary, in place of the figures: the message for the server's
 /// code and Reintentar. The rest of the screen keeps working.
 class _SectionFailed extends StatelessWidget {
-  const _SectionFailed({super.key, required this.error, required this.onRetry});
+  const _SectionFailed({
+    super.key,
+    required this.error,
+    required this.onRetry,
+    this.retryKey = const Key('commission_summary_retry'),
+  });
 
   final Object error;
   final VoidCallback onRetry;
+  final Key retryKey;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +500,7 @@ class _SectionFailed extends StatelessWidget {
       children: [
         ErrorBanner(error: toAppError(error)),
         TextButton(
-          key: const Key('commission_summary_retry'),
+          key: retryKey,
           onPressed: onRetry,
           child: Text(l10n.retryButton),
         ),
@@ -489,3 +508,133 @@ class _SectionFailed extends StatelessWidget {
     );
   }
 }
+
+/// "Últimos 6 meses": the month and the five before it, oldest first, a
+/// month with no lines as an empty slot. A provisional month is drawn
+/// lighter ("Claro = provisional."). The bar's length is a plot position
+/// only: every text is the server's figure, formatted (FR-013).
+class _SeriesCard extends ConsumerWidget {
+  const _SeriesCard({
+    required this.month,
+    required this.agentId,
+    required this.explore,
+  });
+
+  final CommissionMonth month;
+  final int? agentId;
+  final bool explore;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final key = CommissionSeriesKey(month: month, agentId: agentId);
+    final state = ref.watch(commissionSeriesProvider(key));
+    final series = state.value;
+    final d = ref.watch(formattersProvider).display;
+
+    final Widget body;
+    if (series != null) {
+      String name(int i) =>
+          d.monthName(series.months[i].month, capitalize: true);
+      String tooltip(int i) {
+        final point = series.slots[i];
+        final head = d.monthYear(
+          series.months[i].year,
+          series.months[i].month,
+          capitalize: true,
+        );
+        if (point == null) return '$head\n${l10n.commissionSeriesNoLines}';
+        final status = point.provisional
+            ? l10n.commissionProvisional
+            : l10n.commissionStatusClosed;
+        return '$head\n${d.currency(point.commission)}\n$status';
+      }
+
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing.sm,
+        children: [
+          AnalyticsBarChart(
+            values: [
+              for (final point in series.slots)
+                point == null
+                    ? 0
+                    : Decimal.tryParse(point.commission)?.toDouble() ?? 0,
+            ],
+            faded: {
+              for (final (i, point) in series.slots.indexed)
+                if (point != null && point.provisional) i,
+            },
+            label: name,
+            tooltip: tooltip,
+            emptyText: l10n.commissionSeriesNoLines,
+          ),
+          Text(
+            l10n.commissionSeriesLegend,
+            key: const Key('commission_series_legend'),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      );
+    } else if (state.hasError) {
+      body = _SectionFailed(
+        key: const Key('commission_series_error'),
+        error: toAppError(state.error!),
+        onRetry: () => ref.invalidate(commissionSeriesProvider(key)),
+        retryKey: const Key('commission_series_retry'),
+      );
+    } else {
+      body = const Center(child: CircularProgressIndicator());
+    }
+
+    return Card(
+      key: const Key('commission_series'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: EdgeInsets.all(spacing.cardPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing.sm,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.commissionSeriesTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                if (explore && series != null)
+                  TextButton(
+                    key: const Key('commission_series_explore'),
+                    onPressed: () => context.push(_exploreLocation(key)),
+                    child: Text(l10n.commissionSeriesOpenExplore),
+                  ),
+              ],
+            ),
+            body,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Explorar with the commission by month over the chart's six months and
+/// the chosen agent, the way Reportes opens a ready-made report.
+String _exploreLocation(CommissionSeriesKey key) => ExploreDefinition(
+  period: CustomPeriod(key.start, key.end),
+  comparison: ExploreComparison.none,
+  measures: const [api.MeasureKey.commission],
+  dimensions: const [api.DimensionKey.date],
+  grain: api.Grain.month,
+  filters: [
+    if (key.agentId != null)
+      ExploreFilter(
+        dimension: api.DimensionKey.salesperson,
+        value: '${key.agentId}',
+      ),
+  ],
+).toQuery().toUri(analyticsExplorePath).toString();

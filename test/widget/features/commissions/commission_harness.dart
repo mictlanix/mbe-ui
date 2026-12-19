@@ -97,7 +97,7 @@ class CommissionHarness {
     WidgetTester tester, {
     User? who,
     String location = commissionsPath,
-    Size surface = const Size(1400, 1000),
+    Size surface = const Size(1400, 1800),
     bool namesFail = false,
     bool settle = true,
     List<RouteBase> extraRoutes = const [],

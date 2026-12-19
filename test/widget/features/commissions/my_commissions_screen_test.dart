@@ -64,6 +64,8 @@ void main() {
       expect(find.text('Agente'), findsNothing);
       expect(find.text('Esquema'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
+      // The chart is theirs; Explorar is not.
+      expect(key('commission_series'), findsOneWidget);
       expect(key('commission_series_explore'), findsNothing);
     });
 

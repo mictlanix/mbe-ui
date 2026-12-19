@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -426,6 +427,139 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pushed, isEmpty);
+    });
+  });
+
+  group('the last 6 months (US3)', () {
+    const aug = '/commissions/2026/8';
+    final opened = <String>[];
+
+    setUp(() {
+      opened.clear();
+      when(
+        () => h.repo.getPeriod(august2026),
+      ).thenAnswer((_) async => periodOf(status));
+    });
+
+    Future<GoRouter> pumpAug(WidgetTester tester) => h.pump(
+      tester,
+      location: aug,
+      extraRoutes: [
+        GoRoute(
+          path: '/analytics/explore',
+          builder: (context, state) {
+            opened.add(state.uri.toString());
+            return const Scaffold(body: Text('explorar'));
+          },
+        ),
+      ],
+    );
+
+    BarChartData chart(WidgetTester tester) =>
+        tester.widget<BarChart>(find.byType(BarChart)).data;
+
+    String tooltip(WidgetTester tester, int i) {
+      final data = chart(tester);
+      final group = data.barGroups[i];
+      return data.barTouchData.touchTooltipData
+              .getTooltipItem(group, i, group.barRods.single, 0)!
+              .text ??
+          '';
+    }
+
+    testWidgets('six slots, oldest first, the server\'s figures as the '
+        'length', (tester) async {
+      await pumpAug(tester);
+
+      expect(key('commission_series'), findsOneWidget);
+      expect(find.text('Últimos 6 meses'), findsOneWidget);
+      final rods = [for (final g in chart(tester).barGroups) g.barRods.single];
+      expect(rods.map((r) => r.toY), [
+        120000.0,
+        0.0,
+        131859.75,
+        140000.10,
+        150000.0,
+        167871.50,
+      ]);
+      for (final month in ['Marzo', 'Abril', 'Mayo', 'Junio', 'Julio']) {
+        expect(find.text(month), findsOneWidget, reason: month);
+      }
+      expect(find.text('Agosto'), findsWidgets);
+    });
+
+    testWidgets('provisional months are lighter, with the legend', (
+      tester,
+    ) async {
+      await pumpAug(tester);
+
+      final rods = [for (final g in chart(tester).barGroups) g.barRods.single];
+      expect(rods[4].color, rods[5].color);
+      expect(rods[4].color, isNot(rods[0].color));
+      expect(rods[2].color, rods[0].color);
+      expect(find.text('Claro = provisional.'), findsOneWidget);
+    });
+
+    testWidgets('a tooltip is the month, the formatted commission and its '
+        'status; an empty month says Sin partidas', (tester) async {
+      await pumpAug(tester);
+
+      expect(tooltip(tester, 0), 'Marzo de 2026\n\$120,000.00\nCerrado');
+      expect(tooltip(tester, 4), 'Julio de 2026\n\$150,000.00\nProvisional');
+      expect(tooltip(tester, 1), 'Abril de 2026\nSin partidas');
+    });
+
+    testWidgets('Abrir en Explorar opens the commission by month over the '
+        'six months', (tester) async {
+      await pumpAug(tester);
+
+      await tester.tap(key('commission_series_explore'));
+      await tester.pumpAndSettle();
+
+      final uri = Uri.parse(opened.single);
+      expect(uri.path, '/analytics/explore');
+      expect(uri.toString(), contains('commission'));
+      expect(uri.toString(), contains('2026-03-01'));
+      expect(uri.toString(), contains('2026-08-31'));
+      expect(uri.toString(), isNot(contains('salesperson')));
+    });
+
+    testWidgets('with an agent chosen the chart and Explorar are theirs', (
+      tester,
+    ) async {
+      when(
+        () => h.repo.getPeriod(august2026, agentId: 7),
+      ).thenAnswer((_) async => periodOf(status));
+      await h.pump(
+        tester,
+        location: '$aug?agent=7',
+        extraRoutes: [
+          GoRoute(
+            path: '/analytics/explore',
+            builder: (context, state) {
+              opened.add(state.uri.toString());
+              return const Scaffold(body: Text('explorar'));
+            },
+          ),
+        ],
+      );
+
+      expect(h.analytics.seriesCalls.last.agentId, 7);
+      await tester.tap(key('commission_series_explore'));
+      await tester.pumpAndSettle();
+      expect(opened.single, contains('salesperson'));
+    });
+
+    testWidgets('a failed series leaves the table alone, with its own '
+        'retry', (tester) async {
+      h.analytics.seriesHandler = (_) async => throw const AppError.network();
+      await pumpAug(tester);
+
+      expect(key('commission_series_error'), findsOneWidget);
+      expect(key('commission_series_retry'), findsOneWidget);
+      expect(key('commission_summary_error'), findsNothing);
+      expect(key('commission_groups_table'), findsOneWidget);
+      expect(key('commission_series_explore'), findsNothing);
     });
   });
 }

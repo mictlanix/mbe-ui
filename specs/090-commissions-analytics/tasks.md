@@ -296,9 +296,17 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: the 6 bars equal the server's monthly figures and the provisional months are lighter (spec US3).
 
-- [ ] T028 [P] [US3] `faded` on `lib/core/widgets/charts/analytics_bar_chart.dart`: an optional `Set<int>` of bar indexes drawn in the neutral tone with the legend left to the caller; default empty changes nothing. Tests added to `test/widget/core/charts/bar_donut_charts_test.dart`: a faded bar's colour differs from a solid one, the default is unchanged, a golden-free colour check through the chart theme.
-- [ ] T029 [US3] The chart card in the section (key `commission_series`): six slots oldest first from `commissionSeriesProvider`, labels from `fmt.display.monthName` (short), values as `double` for geometry only, tooltips from the formatted commission and the status ("Provisional"/"Cerrado"; "Sin partidas" for a missing month), `faded` for provisional months, the line "Claro = provisional.", and **Abrir en Explorar** (key `commission_series_explore`) opening Explorar with `commission` by `date` (month) over those 6 months and the chosen agent, built with the same location helper 086's Reportes use (`ExploreTarget`/`explore_definition` address builder), **only on Comisiones**: in `own` mode the link is absent (an agent without 112 can't open Explorar). Its own `ErrorBanner` on failure. Used by both screens.
-- [ ] T030 [US3] Widget tests added to `commission_analytics_section_test.dart`: six slots, the order, the faded set from the fixture, a missing month as an empty slot with its tooltip, the legend, the Explorar address (measure, grain, range, agent), no Explorar link in `own` mode, a series error that leaves the table alone.
+- [X] T028 [P] [US3] `faded` on `lib/core/widgets/charts/analytics_bar_chart.dart`: an optional `Set<int>` of bar indexes drawn in the neutral tone with the legend left to the caller; default empty changes nothing. Tests added to `test/widget/core/charts/bar_donut_charts_test.dart`: a faded bar's colour differs from a solid one, the default is unchanged, a golden-free colour check through the chart theme.
+
+  **Result:** `faded` on AnalyticsBarChart (neutral tone, same as Otros); test in bar_donut_charts_test.
+
+- [X] T029 [US3] The chart card in the section (key `commission_series`): six slots oldest first from `commissionSeriesProvider`, labels from `fmt.display.monthName` (short), values as `double` for geometry only, tooltips from the formatted commission and the status ("Provisional"/"Cerrado"; "Sin partidas" for a missing month), `faded` for provisional months, the line "Claro = provisional.", and **Abrir en Explorar** (key `commission_series_explore`) opening Explorar with `commission` by `date` (month) over those 6 months and the chosen agent, built with the same location helper 086's Reportes use (`ExploreTarget`/`explore_definition` address builder), **only on Comisiones**: in `own` mode the link is absent (an agent without 112 can't open Explorar). Its own `ErrorBanner` on failure. Used by both screens.
+
+  **Result:** The _SeriesCard in the section (key commission_series): faded provisional months, tooltips, legend, Abrir en Explorar only outside own mode, own error banner with retry. The Explorar address is built from ExploreDefinition (comparison none) as Reportes does.
+
+- [X] T030 [US3] Widget tests added to `commission_analytics_section_test.dart`: six slots, the order, the faded set from the fixture, a missing month as an empty slot with its tooltip, the legend, the Explorar address (measure, grain, range, agent), no Explorar link in `own` mode, a series error that leaves the table alone.
+
+  **Result:** Six tests in commission_analytics_section_test.dart (slots, faded, tooltips incl. Sin partidas, Explorar address with and without the agent, series error); own mode has no Explorar link (my_commissions_screen_test). Harness surface raised to 1400x1800 since the page is longer.
 
 **Checkpoint**: US3 is demoable: quickstart step 4.
 

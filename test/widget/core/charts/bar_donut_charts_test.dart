@@ -26,9 +26,11 @@ void main() {
   AnalyticsBarChart bars({
     List<double> values = const [512, 338, 120],
     double? others,
+    Set<int> faded = const {},
   }) => AnalyticsBarChart(
     values: values,
     others: others,
+    faded: faded,
     label: (i) => i < names.length ? names[i] : 'Otros',
     tooltip: (i) => 'barra $i',
     emptyText: 'Sin datos',
@@ -53,6 +55,26 @@ void main() {
         isNot(groups.first.barRods.single.color),
       );
       expect(find.text('Otros'), findsOneWidget);
+    });
+
+    testWidgets('a faded bar takes the neutral tone; the default fades none', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(bars(faded: const {1})));
+      var rods = [for (final g in barData(tester).barGroups) g.barRods.single];
+      expect(rods[1].color, isNot(rods[0].color));
+      expect(rods[2].color, rods[0].color);
+
+      // The same tone "Otros" has.
+      await tester.pumpWidget(host(bars(others: 40)));
+      final othersColor = barData(tester).barGroups.last.barRods.single.color;
+      await tester.pumpWidget(host(bars(faded: const {0})));
+      rods = [for (final g in barData(tester).barGroups) g.barRods.single];
+      expect(rods[0].color, othersColor);
+
+      await tester.pumpWidget(host(bars()));
+      rods = [for (final g in barData(tester).barGroups) g.barRods.single];
+      expect(rods.map((r) => r.color).toSet(), hasLength(1));
     });
 
     testWidgets('keeps the ranked order, first at the top', (tester) async {
