@@ -2,6 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart'
+    show formatIsoDate, parseIsoDate;
 
 part 'accounts_filter.freezed.dart';
 
@@ -38,13 +40,18 @@ abstract class AccountsFilter with _$AccountsFilter {
     /// The period the collection figures measure (spec 088, URL `cobranza`).
     /// It changes the figures, never the list.
     @Default(CollectionPeriod.lastMonth()) CollectionPeriod collectionPeriod,
+
+    /// Receivables only (mbe-api#388, URL `al`): the balances at the end of
+    /// this day, which the server reads at the stored month-end on or
+    /// before it. Null is today.
+    DateTime? asOf,
     @Default(0) int pageIndex,
   }) = _AccountsFilter;
 
   /// A non-numeric `party`, `agent` or `facility`, or an unknown `sort`, is
-  /// ignored. `cobranza` is read only when [today] is given, since which
-  /// months are valid depends on it; payables, which have no collection
-  /// figures, leave it out.
+  /// ignored. `cobranza` and `al` are read only when [today] is given, since
+  /// which days are valid depends on it; payables, which have neither, leave
+  /// it out. An `al` of today or later is today (null).
   factory AccountsFilter.fromQuery(ListQuery query, {DateTime? today}) {
     final sort = query.facet('sort');
     return AccountsFilter(
@@ -58,6 +65,12 @@ abstract class AccountsFilter with _$AccountsFilter {
       collectionPeriod: today == null
           ? const CollectionPeriod.lastMonth()
           : CollectionPeriod.fromUrl(query.facet('cobranza'), today),
+      asOf: switch ((today, parseIsoDate(query.facet('al')))) {
+        (final DateTime t, final DateTime day)
+            when day.isBefore(DateTime(t.year, t.month, t.day)) =>
+          day,
+        _ => null,
+      },
       pageIndex: query.pageIndex,
     );
   }
@@ -69,7 +82,8 @@ abstract class AccountsFilter with _$AccountsFilter {
       .withFacet('party', partyId?.toString())
       .withFacet('agent', salesAgentId?.toString())
       .withFacet('facility', facilityId?.toString())
-      .withFacet('cobranza', collectionPeriod.toUrl());
+      .withFacet('cobranza', collectionPeriod.toUrl())
+      .withFacet('al', asOf == null ? null : formatIsoDate(asOf!));
 
   /// What the drawer badge counts: one per control in use, a non-default sort
   /// included (research R5). Not the page.
@@ -79,7 +93,8 @@ abstract class AccountsFilter with _$AccountsFilter {
       (partyId != null ? 1 : 0) +
       (salesAgentId != null ? 1 : 0) +
       (facilityId != null ? 1 : 0) +
-      (collectionPeriod != const CollectionPeriod.lastMonth() ? 1 : 0);
+      (collectionPeriod != const CollectionPeriod.lastMonth() ? 1 : 0) +
+      (asOf != null ? 1 : 0);
 
   /// Anything narrows the list, which tells an empty list from an
   /// over-filtered one. A sort only reorders it, and the collection period

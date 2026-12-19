@@ -10,13 +10,15 @@ abstract interface class ReceivablesRepository {
   /// order, with the totals and scope of the whole filter. [facilityId] null
   /// means every facility, which only a wide-scope caller may ask for (the
   /// controller always passes a scoped user's own facility, research R6).
-  /// [limit] is at most 200.
+  /// [limit] is at most 200. [asOf] null is today; an earlier day reads the
+  /// stored month-end on or before it, which [AccountsPage.asOf] names.
   Future<AccountsPage> list({
     required AccountsSort sort,
     required bool overdueOnly,
     int? partyId,
     int? salesAgentId,
     int? facilityId,
+    DateTime? asOf,
     required int skip,
     required int limit,
   });

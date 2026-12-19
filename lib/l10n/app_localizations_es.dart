@@ -14991,4 +14991,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String customer360ScopeLinePast(String desde, String hasta, String day) {
     return '$desde – $hasta · saldo al $day';
   }
+
+  @override
+  String get receivablesFilterAsOf => 'Saldo al';
+
+  @override
+  String receivablesAsOfLine(String date) {
+    return 'Saldos al $date';
+  }
 }

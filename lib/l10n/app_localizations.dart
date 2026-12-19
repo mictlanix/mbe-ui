@@ -24854,6 +24854,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{desde} – {hasta} · balance as of {day}'**
   String customer360ScopeLinePast(String desde, String hasta, String day);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance as of'**
+  String get receivablesFilterAsOf;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balances as of {date}'**
+  String receivablesAsOfLine(String date);
 }
 
 class _AppLocalizationsDelegate

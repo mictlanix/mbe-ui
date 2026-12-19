@@ -92,6 +92,36 @@ void main() {
     );
   });
 
+  testWidgets('Saldo al (mbe-api#388): the list is asked at the day, the '
+      'server\'s month-end is named and the cells open at it', (tester) async {
+    harness.repository.pageResult = harness.repository.pageResult.copyWith(
+      asOf: DateTime(2026, 11, 30),
+    );
+    final router = await pump(
+      tester,
+      location: '$receivablesPath?al=2026-12-05',
+    );
+
+    expect(harness.repository.listCalls.last.asOf, DateTime(2026, 12, 5));
+    expect(find.text('Saldos al 2026-11-30'), findsOneWidget);
+    await tester.tap(key('receivables_cell_current_7'));
+    await tester.pumpAndSettle();
+    expect(
+      uri(router),
+      receivablesDetailLocation(
+        asOf: DateTime(2026, 11, 30),
+        customerId: 7,
+        range: AgingBucket.current,
+      ),
+    );
+  });
+
+  testWidgets('today names no day', (tester) async {
+    await pump(tester, location: receivablesPath);
+    expect(harness.repository.listCalls.last.asOf, isNull);
+    expect(key('receivables_as_of_line'), findsNothing);
+  });
+
   testWidgets('Al corriente and Vencido cells are links too', (tester) async {
     final router = await pump(tester, location: receivablesPath);
 
