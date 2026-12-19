@@ -6,6 +6,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -22,6 +23,8 @@ import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dar
     show kardexSourceLabel;
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
+import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart'
+    show paymentsPath;
 import 'package:mbe_ui/features/sales/presentation/refunds/refunds_list_screen.dart'
     show refundsPath;
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -29,7 +32,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// The drill-down kinds built: the ones the dashboard's alerts open (research
 /// R13 "Scope"), the movements behind Explorar's movement cells (spec 087
 /// research R7), and the open credit orders behind receivables figures
-/// (spec 088 research R3). Any other kind shows the not-found state.
+/// (spec 088 research R3), and the payments behind Pagos' and Explorar's
+/// payments figures (spec 089 research R4). Any other kind shows the
+/// not-found state.
 const kBuiltDetailKinds = {
   api.DetailKind.orders,
   api.DetailKind.lines,
@@ -37,6 +42,7 @@ const kBuiltDetailKinds = {
   api.DetailKind.stock,
   api.DetailKind.movements,
   api.DetailKind.receivables,
+  api.DetailKind.payments,
 };
 
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
@@ -264,6 +270,24 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
           },
         ),
       ];
+    case api.DetailKind.payments:
+      // Spec 089: the payments behind a Pagos or Explorar figure. The method
+      // by its code, never the server's label (§III).
+      return [
+        folio(),
+        date(),
+        customer(),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.paymentsColumnMethod,
+          size: ColumnSize.M,
+          text: (i) => switch (i.paymentMethod) {
+            final code? => paymentMethodLabel(l10n, code),
+            null => emptyValuePlaceholder,
+          },
+        ),
+        facility(),
+        money(l10n.analyticsDetailAmount, (i) => i.amount),
+      ];
     default:
       return const [];
   }
@@ -290,6 +314,10 @@ bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
       ),
       api.DetailKind.refunds => access.can(
         SystemObject.customerRefunds,
+        AccessRight.read,
+      ),
+      api.DetailKind.payments => access.can(
+        SystemObject.customerPayments,
         AccessRight.read,
       ),
       _ => false,
@@ -319,6 +347,14 @@ final detailRowTargetProvider =
                   .watch(accessControlProvider)
                   .can(SystemObject.customerRefunds, AccessRight.read)
               ? '$refundsPath/${item.id}'
+              : null;
+        // Spec 089: the payment's own screen, with CustomerPayments (8)
+        // read. `document_id` is the payment; `id` stands in without it.
+        case api.DetailKind.payments:
+          return ref
+                  .watch(accessControlProvider)
+                  .can(SystemObject.customerPayments, AccessRight.read)
+              ? '$paymentsPath/${item.documentId ?? item.id}'
               : null;
         default:
           return null;

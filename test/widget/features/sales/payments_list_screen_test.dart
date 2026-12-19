@@ -23,6 +23,8 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
@@ -34,6 +36,8 @@ import 'package:mbe_ui/features/catalog/domain/repositories/customer_repository.
 import 'package:mbe_ui/features/catalog/domain/repositories/payment_method_option_repository.dart';
 import 'package:mbe_ui/features/sales/data/cash_session_repository_impl.dart';
 import 'package:mbe_ui/features/sales/data/customer_payment_repository_impl.dart';
+import 'package:mbe_ui/features/sales/data/payments_summary_repository_impl.dart';
+import 'package:mbe_ui/features/sales/domain/entities/payments_summary.dart';
 import 'package:mbe_ui/features/sales/domain/entities/customer_payment.dart';
 import 'package:mbe_ui/features/sales/domain/payment_type.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/cash_session_repository.dart';
@@ -42,6 +46,9 @@ import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/core/documents/document_fakes.dart';
+import '../../../unit/features/analytics/fake_analytics_repository.dart';
+import '../../../unit/features/sales/fake_payments_summary_repository.dart';
+import '../../../unit/features/sales/payments_summary_fixtures.dart';
 
 class MockCustomerPaymentRepository extends Mock
     implements CustomerPaymentRepository {}
@@ -68,10 +75,14 @@ User paymentsUser({
   bool customerPaymentsRead = true,
   int paymentRights = 2,
   int? facilityId = 9,
+  bool administrator = false,
+
+  /// More rights by raw bits, e.g. the payments family (33) of spec 089.
+  Map<SystemObject, int> extraRights = const {},
 }) => User(
   userId: 'cashier-1',
   email: 'cashier@example.com',
-  administrator: false,
+  administrator: administrator,
   status: EntityStatus.active,
   sessionVersion: 1,
   settings: facilityId == null ? null : UserSettings(facilityId: facilityId),
@@ -84,6 +95,8 @@ User paymentsUser({
     if (pos) const Privilege(systemObject: SystemObject.pos, rawValue: 2),
     if (editor)
       const Privilege(systemObject: SystemObject.paymentsEditor, rawValue: 2),
+    for (final e in extraRights.entries)
+      Privilege(systemObject: e.key, rawValue: e.value),
   ],
 );
 
@@ -208,8 +221,10 @@ Future<(GoRouter, ProviderContainer)> pumpPayments(
   User? user,
   String initialLocation = '/sales/payments',
   List<Override> extraOverrides = const [],
+  List<RouteBase> extraRoutes = const [],
+  Size surface = const Size(1400, 1000),
 }) async {
-  tester.view.physicalSize = const Size(1400, 1000);
+  tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -251,6 +266,7 @@ Future<(GoRouter, ProviderContainer)> pumpPayments(
           body: Text('payment-${state.pathParameters['paymentId']}'),
         ),
       ),
+      ...extraRoutes,
     ],
   );
 
@@ -268,6 +284,56 @@ Future<(GoRouter, ProviderContainer)> pumpPayments(
   await tester.pumpAndSettle();
   return (router, container);
 }
+
+/// The fakes behind Pagos' summary and Exportar… (spec 089): the summary's
+/// analytics query and the payments drill-down that gives the export its
+/// count.
+class SummaryFakes {
+  final summary = FakePaymentsSummaryRepository();
+  final analytics = FakeAnalyticsRepository();
+
+  /// Today for the analytics providers: a fixed date.
+  static final today = DateTime(2026, 12, 18);
+}
+
+/// A user who reads Pagos and the payments family (Received payments, 33),
+/// plus [extraRights].
+User summaryUser({
+  bool editor = false,
+  bool administrator = false,
+  Map<SystemObject, int> extraRights = const {},
+  int? facilityId = 9,
+}) => paymentsUser(
+  editor: editor,
+  administrator: administrator,
+  facilityId: facilityId,
+  extraRights: {SystemObject.receivedPayments: 2, ...extraRights},
+);
+
+/// [pumpPayments] with spec 089's fakes behind the summary and the export,
+/// on a period (March 2025) unless [initialLocation] says otherwise.
+Future<(GoRouter, ProviderContainer)> pumpPaymentsSummary(
+  WidgetTester tester,
+  PaymentsMocks mocks,
+  SummaryFakes fakes, {
+  User? user,
+  String initialLocation =
+      '/sales/payments?date-from=2025-03-01&date-to=2025-03-31',
+  List<RouteBase> extraRoutes = const [],
+  Size surface = const Size(1400, 1000),
+}) => pumpPayments(
+  tester,
+  mocks,
+  user: user ?? summaryUser(),
+  initialLocation: initialLocation,
+  extraRoutes: extraRoutes,
+  surface: surface,
+  extraOverrides: [
+    paymentsSummaryRepositoryProvider.overrideWithValue(fakes.summary),
+    analyticsRepositoryProvider.overrideWithValue(fakes.analytics),
+    analyticsTodayProvider.overrideWithValue(SummaryFakes.today),
+  ],
+);
 
 /// A full page: a table that claims more rows than it holds never settles.
 List<CustomerPayment> _fullPage() => [
@@ -1240,6 +1306,283 @@ void main() {
 
       expect(find.byKey(const Key('payments_scope_switch')), findsOneWidget);
       expect(find.byKey(button), findsOneWidget);
+    });
+  });
+
+  group('summary strip (spec 089 US1)', () {
+    late SummaryFakes fakes;
+    Finder byKey(String k) => find.byKey(Key(k));
+
+    setUp(() {
+      fakes = SummaryFakes();
+      stubPayments(mocks.payments, [testPayment()]);
+      stubSearch(mocks.payments, [testPayment()]);
+    });
+
+    testWidgets('a user without the payments family has no strip, no request '
+        'and no facet, and the list works as today', (tester) async {
+      await pumpPaymentsSummary(tester, mocks, fakes, user: paymentsUser());
+
+      expect(byKey('payments_summary'), findsNothing);
+      expect(byKey('payments_summary_needs_period'), findsNothing);
+      expect(byKey('payments_summary_caption'), findsNothing);
+      expect(byKey('payments_export'), findsNothing);
+      expect(fakes.summary.calls, isEmpty);
+      expect(find.text('501'), findsOneWidget);
+
+      await tester.tap(byKey('payments_filter_button'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.paymentsSummaryBy), findsNothing);
+    });
+
+    testWidgets('with the family and a period the strip sits above the table, '
+        'asked for the user\'s facility', (tester) async {
+      await pumpPaymentsSummary(tester, mocks, fakes);
+
+      expect(byKey('payments_summary'), findsOneWidget);
+      expect(byKey('payments_summary_group'), findsOneWidget);
+      expect(byKey('payments_summary_caption'), findsOneWidget);
+      expect(byKey('payments_table'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(byKey('payments_summary_caption')).dy,
+        lessThan(tester.getTopLeft(byKey('payments_table')).dy),
+      );
+      expect(fakes.summary.calls, [
+        PaymentsSummaryKey(
+          start: DateTime(2025, 3, 1),
+          end: DateTime(2025, 3, 31),
+          facilityId: 9,
+        ),
+      ]);
+      expect(find.text('501'), findsOneWidget);
+    });
+
+    testWidgets('without a period it asks for one and makes no request', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        initialLocation: '/sales/payments',
+      );
+
+      expect(byKey('payments_summary_needs_period'), findsOneWidget);
+      expect(byKey('payments_summary'), findsNothing);
+      expect(fakes.summary.calls, isEmpty);
+      expect(find.text('501'), findsOneWidget);
+    });
+
+    testWidgets('a failed summary leaves the list working and offers '
+        'Reintentar', (tester) async {
+      fakes.summary.handler = (_) async => throw const AppError.network();
+      await pumpPaymentsSummary(tester, mocks, fakes);
+
+      expect(byKey('payments_summary_failed'), findsOneWidget);
+      expect(byKey('payments_summary_retry'), findsOneWidget);
+      expect(find.text('501'), findsOneWidget);
+    });
+
+    testWidgets('the caption names Verificación and the search box', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        initialLocation:
+            '/sales/payments?date-from=2025-03-01&date-to=2025-03-31'
+            '&verified=true&search=ace',
+      );
+
+      final caption = tester
+          .widget<Text>(byKey('payments_summary_caption'))
+          .data!;
+      expect(caption, contains(l10n.paymentsSummaryCaption));
+      expect(caption, contains(l10n.paymentsSummaryFilterVerified));
+      expect(caption, contains(l10n.paymentsSummaryFilterSearch));
+      // Neither narrows the summary's own query.
+      expect(fakes.summary.calls.single.customerId, isNull);
+    });
+
+    testWidgets('the all-facilities scope asks for every branch', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true),
+        initialLocation:
+            '/sales/payments?scope=all&date-from=2025-03-01&date-to=2025-03-31',
+      );
+
+      expect(fakes.summary.calls.single.facilityId, isNull);
+      expect(fakes.summary.calls.single.by, SummaryBy.method);
+    });
+
+    testWidgets('a branch-limited answer says "Solo tu sucursal."', (
+      tester,
+    ) async {
+      fakes.summary.result = aPaymentsSummary(branchOnly: true);
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true),
+        initialLocation:
+            '/sales/payments?scope=all&date-from=2025-03-01&date-to=2025-03-31',
+      );
+
+      expect(
+        tester.widget<Text>(byKey('payments_summary_caption')).data,
+        contains(l10n.paymentsSummaryBranchOnly),
+      );
+    });
+  });
+
+  group('"Resumen por" (spec 089 T008, T012)', () {
+    late SummaryFakes fakes;
+    Finder byKey(String k) => find.byKey(Key(k));
+    const allScope =
+        '/sales/payments?scope=all&date-from=2025-03-01&date-to=2025-03-31';
+
+    setUp(() {
+      fakes = SummaryFakes();
+      stubPayments(mocks.payments, [testPayment()]);
+      stubSearch(mocks.payments, [testPayment()]);
+    });
+
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.tap(byKey('payments_filter_button'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is offered to an administrator in the all-facilities scope', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true, administrator: true),
+        initialLocation: allScope,
+      );
+      await openSheet(tester);
+
+      expect(byKey('payments_filter_summary_by_metodo'), findsOneWidget);
+      expect(find.text(l10n.paymentsSummaryBy), findsOneWidget);
+    });
+
+    testWidgets('is offered to a holder of 101 in the all-facilities scope', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(
+          editor: true,
+          extraRights: {SystemObject.searchCreditsFromAllStores: 2},
+        ),
+        initialLocation: allScope,
+      );
+      await openSheet(tester);
+
+      expect(byKey('payments_filter_summary_by_metodo'), findsOneWidget);
+    });
+
+    testWidgets('is not offered in the facility scope, even to an '
+        'administrator', (tester) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true, administrator: true),
+      );
+      await openSheet(tester);
+
+      expect(find.text(l10n.paymentsSummaryBy), findsNothing);
+    });
+
+    testWidgets('is not offered to a Payments Editor reader without 101', (
+      tester,
+    ) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true),
+        initialLocation: allScope,
+      );
+      await openSheet(tester);
+
+      expect(find.text(l10n.paymentsSummaryBy), findsNothing);
+    });
+
+    testWidgets('is not offered without the payments family', (tester) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: paymentsUser(
+          editor: true,
+          extraRights: {SystemObject.searchCreditsFromAllStores: 2},
+        ),
+        initialLocation: allScope,
+      );
+      await openSheet(tester);
+
+      expect(find.text(l10n.paymentsSummaryBy), findsNothing);
+      expect(fakes.summary.calls, isEmpty);
+    });
+
+    testWidgets('choosing Sucursal writes resumen=sucursal, asks once more '
+        'by branch and badges the filter', (tester) async {
+      final (router, _) = await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        user: summaryUser(editor: true, administrator: true),
+        initialLocation: '$allScope&page=2',
+      );
+      expect(fakes.summary.calls, hasLength(1));
+      await openSheet(tester);
+
+      await tester.tap(byKey('payments_filter_summary_by_metodo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.paymentsSummaryByFacility).last);
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.queryParameters['resumen'], 'sucursal');
+      // The list doesn't change, so the page is kept.
+      expect(router.state.uri.queryParameters['page'], '2');
+      expect(fakes.summary.calls, hasLength(2));
+      expect(fakes.summary.calls.last.by, SummaryBy.facility);
+      expect(fakes.summary.calls.last.facilityId, isNull);
+      final badge = tester.widget<Badge>(
+        find.ancestor(
+          of: byKey('payments_filter_button'),
+          matching: find.byType(Badge),
+        ),
+      );
+      expect(badge.isLabelVisible, isTrue);
+      // The period and the breakdown: two facets.
+      expect((badge.label as Text).data, '2');
+    });
+
+    testWidgets('an address naming sucursal where it is not offered reads as '
+        'por método', (tester) async {
+      await pumpPaymentsSummary(
+        tester,
+        mocks,
+        fakes,
+        initialLocation:
+            '/sales/payments?date-from=2025-03-01&date-to=2025-03-31'
+            '&resumen=sucursal',
+      );
+
+      expect(fakes.summary.calls.single.by, SummaryBy.method);
     });
   });
 }

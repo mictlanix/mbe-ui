@@ -294,4 +294,50 @@ void main() {
       expect(MeasureUnit.fromWire('furlongs'), MeasureUnit.unknown);
     });
   });
+
+  group('exportDisplayStatus (spec 089 data-model)', () {
+    final now = DateTime.utc(2026, 12, 18, 12);
+
+    test('pending and running are preparing', () {
+      for (final status in [ExportJobStatus.pending, ExportJobStatus.running]) {
+        expect(
+          exportDisplayStatus(exportJobFixture(status: status), now),
+          ExportDisplayStatus.preparing,
+          reason: '$status',
+        );
+      }
+    });
+
+    test('ready before its expiry is ready', () {
+      final job = exportJobFixture().copyWith(
+        expiryTime: now.add(const Duration(minutes: 1)),
+      );
+      expect(exportDisplayStatus(job, now), ExportDisplayStatus.ready);
+    });
+
+    test('ready at or past its expiry is expired', () {
+      final job = exportJobFixture();
+      expect(
+        exportDisplayStatus(job.copyWith(expiryTime: now), now),
+        ExportDisplayStatus.expired,
+      );
+      expect(
+        exportDisplayStatus(
+          job.copyWith(expiryTime: now.subtract(const Duration(hours: 1))),
+          now,
+        ),
+        ExportDisplayStatus.expired,
+      );
+    });
+
+    test('failed is failed, even past an expiry', () {
+      expect(
+        exportDisplayStatus(
+          exportJobFixture(status: ExportJobStatus.failed),
+          now,
+        ),
+        ExportDisplayStatus.failed,
+      );
+    });
+  });
 }

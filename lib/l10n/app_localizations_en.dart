@@ -14659,4 +14659,163 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsExploreReceivables2025Note =>
       '2025 closings may understate the balance';
+
+  @override
+  String get paymentsSummaryBy => 'Summary by';
+
+  @override
+  String get paymentsSummaryByMethod => 'Payment method';
+
+  @override
+  String get paymentsSummaryByFacility => 'Branch';
+
+  @override
+  String get paymentsKpiRefundsPaidOut => 'Refunds paid out';
+
+  @override
+  String paymentsSummaryRowCount(String count) {
+    return '$count payments';
+  }
+
+  @override
+  String get paymentsSummaryOthers => 'Others';
+
+  @override
+  String get paymentsSummaryNoValue => 'No value';
+
+  @override
+  String get paymentsSummaryNeedsPeriod => 'Choose a period to see the summary';
+
+  @override
+  String get paymentsSummaryCaption =>
+      'Counts the money received, as the cash cut does.';
+
+  @override
+  String paymentsSummaryNotApplied(String filters) {
+    return 'Not applied: $filters.';
+  }
+
+  @override
+  String get paymentsSummaryFilterVerified => 'Verification';
+
+  @override
+  String get paymentsSummaryFilterSearch => 'search';
+
+  @override
+  String get paymentsSummaryBranchOnly => 'Your branch only.';
+
+  @override
+  String get paymentsSummaryFailed => 'Could not load the summary.';
+
+  @override
+  String get analyticsDetailKindPayments => 'Payments';
+
+  @override
+  String get analyticsDetailKindPaymentsCollected => 'Payments collected';
+
+  @override
+  String get analyticsDetailKindRefundsPaidOut => 'Refunds paid out';
+
+  @override
+  String get analyticsDetailKindStoreCredit => 'Store credit issued';
+
+  @override
+  String get analyticsDownloadsMenu => 'CSV downloads';
+
+  @override
+  String get analyticsDownloadsSubtitle =>
+      'Complete data for accounting or BI.';
+
+  @override
+  String get analyticsDownloadsPeriod => 'Period';
+
+  @override
+  String get analyticsDownloadsSales => 'Sales';
+
+  @override
+  String get analyticsDownloadsPayments => 'Payments';
+
+  @override
+  String get analyticsDownloadsPurchases => 'Purchases';
+
+  @override
+  String get analyticsDownloadsSalesHint =>
+      'Sales lines: order, date, branch, customer, salesperson, product, quantity and amount.';
+
+  @override
+  String get analyticsDownloadsPaymentsHint =>
+      'Customer payments: number, date, branch, customer, salesperson, payment method and amount.';
+
+  @override
+  String get analyticsDownloadsPurchasesHint =>
+      'Purchase order lines: date, branch, warehouse, product, quantity and amount.';
+
+  @override
+  String get analyticsDownloadsButton => 'Download CSV';
+
+  @override
+  String get analyticsDownloadsPreparing =>
+      'Being prepared; it will appear under Recent exports.';
+
+  @override
+  String analyticsDownloadsNote(String rows) {
+    return 'Up to $rows rows downloads at once. Larger: prepared in the background (24 hours, only for you).';
+  }
+
+  @override
+  String get analyticsDownloadsRecent => 'Recent exports';
+
+  @override
+  String get analyticsDownloadsColFile => 'File';
+
+  @override
+  String get analyticsDownloadsColRows => 'Rows';
+
+  @override
+  String get analyticsDownloadsColStatus => 'Status';
+
+  @override
+  String get analyticsDownloadsColUntil => 'Available until';
+
+  @override
+  String get analyticsExportStatusPreparing => 'Preparing';
+
+  @override
+  String get analyticsExportStatusReady => 'Ready';
+
+  @override
+  String get analyticsExportStatusExpired => 'Expired';
+
+  @override
+  String get analyticsExportStatusFailed => 'Failed';
+
+  @override
+  String get analyticsDownloadsRepeat => 'Repeat';
+
+  @override
+  String get analyticsDownloadsRecentCaption =>
+      'Kept for 24 hours, only for you. Showing this session\'s exports.';
+
+  @override
+  String get analyticsDownloadsRecentEmpty => 'No exports in this session yet.';
+
+  @override
+  String get analyticsDownloadsNoFiles => 'You don\'t have access to any file.';
+
+  @override
+  String get analyticsReportsGroupPayments => 'Payments received';
+
+  @override
+  String get analyticsReportsGroupDownloads => 'Downloads';
+
+  @override
+  String get analyticsReportPaymentsReceived => 'Payments received';
+
+  @override
+  String get analyticsReportPaymentsSummary =>
+      'Summary by payment method and branch';
+
+  @override
+  String get analyticsReportCsvDownloads =>
+      'Sales, payments and purchases as CSV';
 }

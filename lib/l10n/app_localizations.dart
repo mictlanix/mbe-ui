@@ -24392,6 +24392,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2025 closings may understate the balance'**
   String get analyticsExploreReceivables2025Note;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Summary by'**
+  String get paymentsSummaryBy;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentsSummaryByMethod;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get paymentsSummaryByFacility;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds paid out'**
+  String get paymentsKpiRefundsPaidOut;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments'**
+  String paymentsSummaryRowCount(String count);
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get paymentsSummaryOthers;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'No value'**
+  String get paymentsSummaryNoValue;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a period to see the summary'**
+  String get paymentsSummaryNeedsPeriod;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Counts the money received, as the cash cut does.'**
+  String get paymentsSummaryCaption;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied: {filters}.'**
+  String paymentsSummaryNotApplied(String filters);
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get paymentsSummaryFilterVerified;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'search'**
+  String get paymentsSummaryFilterSearch;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Your branch only.'**
+  String get paymentsSummaryBranchOnly;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the summary.'**
+  String get paymentsSummaryFailed;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get analyticsDetailKindPayments;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payments collected'**
+  String get analyticsDetailKindPaymentsCollected;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds paid out'**
+  String get analyticsDetailKindRefundsPaidOut;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Store credit issued'**
+  String get analyticsDetailKindStoreCredit;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'CSV downloads'**
+  String get analyticsDownloadsMenu;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Complete data for accounting or BI.'**
+  String get analyticsDownloadsSubtitle;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get analyticsDownloadsPeriod;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get analyticsDownloadsSales;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get analyticsDownloadsPayments;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get analyticsDownloadsPurchases;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Sales lines: order, date, branch, customer, salesperson, product, quantity and amount.'**
+  String get analyticsDownloadsSalesHint;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Customer payments: number, date, branch, customer, salesperson, payment method and amount.'**
+  String get analyticsDownloadsPaymentsHint;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase order lines: date, branch, warehouse, product, quantity and amount.'**
+  String get analyticsDownloadsPurchasesHint;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Download CSV'**
+  String get analyticsDownloadsButton;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Being prepared; it will appear under Recent exports.'**
+  String get analyticsDownloadsPreparing;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {rows} rows downloads at once. Larger: prepared in the background (24 hours, only for you).'**
+  String analyticsDownloadsNote(String rows);
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Recent exports'**
+  String get analyticsDownloadsRecent;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get analyticsDownloadsColFile;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get analyticsDownloadsColRows;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get analyticsDownloadsColStatus;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Available until'**
+  String get analyticsDownloadsColUntil;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get analyticsExportStatusPreparing;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get analyticsExportStatusReady;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get analyticsExportStatusExpired;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get analyticsExportStatusFailed;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get analyticsDownloadsRepeat;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for 24 hours, only for you. Showing this session\'s exports.'**
+  String get analyticsDownloadsRecentCaption;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'No exports in this session yet.'**
+  String get analyticsDownloadsRecentEmpty;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to any file.'**
+  String get analyticsDownloadsNoFiles;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get analyticsReportsGroupPayments;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get analyticsReportsGroupDownloads;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get analyticsReportPaymentsReceived;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Summary by payment method and branch'**
+  String get analyticsReportPaymentsSummary;
+
+  /// spec 089: payments analytics and CSV downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, payments and purchases as CSV'**
+  String get analyticsReportCsvDownloads;
 }
 
 class _AppLocalizationsDelegate

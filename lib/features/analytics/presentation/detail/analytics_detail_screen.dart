@@ -152,6 +152,13 @@ String _title(
     api.DetailKind.lines => l10n.analyticsDetailKindLines,
     api.DetailKind.refunds => l10n.analyticsDetailKindRefunds,
     api.DetailKind.movements => l10n.analyticsDetailKindMovements,
+    // Spec 089: named by the flag, the documents behind the figure.
+    api.DetailKind.payments => switch (q.flag) {
+      api.DetailFlag.collected => l10n.analyticsDetailKindPaymentsCollected,
+      api.DetailFlag.paidOut => l10n.analyticsDetailKindRefundsPaidOut,
+      api.DetailFlag.storeCredit => l10n.analyticsDetailKindStoreCredit,
+      _ => l10n.analyticsDetailKindPayments,
+    },
     _ => l10n.analyticsDetailKindStock,
   };
 }

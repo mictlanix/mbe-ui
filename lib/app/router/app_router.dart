@@ -63,6 +63,7 @@ import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
@@ -736,6 +737,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 path: analyticsExplorePath,
                 builder: (context, state) =>
                     ExploreScreen(query: ListQuery.fromUri(state.uri)),
+              ),
+            ],
+          ),
+          // 089-payments-csv-downloads: appended last (index 49), same
+          // rationale as `payments` above. Gated on CSV downloads (113)
+          // read, see `_routeGate`.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsDownloadsPath,
+                builder: (context, state) =>
+                    DownloadsScreen(query: ListQuery.fromUri(state.uri)),
               ),
             ],
           ),
@@ -1503,6 +1516,12 @@ NavGate? _routeGate(String location) {
         for (final object in kFamilyObjects[family]!)
           (object, AccessRight.read),
     ]);
+  }
+  // 089-payments-csv-downloads: CSV downloads (113) read (FR-008), the same
+  // gate as the menu entry. It must precede the `analyticsPath` prefix
+  // clause below, which would otherwise gate it on every tile family.
+  if (location.startsWith(analyticsDownloadsPath)) {
+    return PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read);
   }
   // 086-explorar-reportes: any measure family's read right (research R2),
   // the same gate as the menu entries: the tile families plus Commissions 112

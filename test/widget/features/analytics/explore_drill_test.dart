@@ -226,26 +226,26 @@ void main() {
   testWidgets('a row of only unmapped measures is inert', (tester) async {
     harness.repository.queryResult = _result(
       [
-        _row(api.DimensionKey.salesperson, '7', {'collected': '300.00'}),
+        _row(api.DimensionKey.salesperson, '7', {'credit_sales': '300.00'}),
       ],
-      {'collected': '300.00'},
+      {'credit_sales': '300.00'},
     );
     await pump(
       tester,
       const ExploreDefinition(
-        measures: [api.MeasureKey.collected],
+        measures: [api.MeasureKey.creditSales],
         dimensions: [api.DimensionKey.salesperson],
       ),
     );
 
     expect(
       find.ancestor(
-        of: key('explore_cell_0_collected'),
+        of: key('explore_cell_0_credit_sales'),
         matching: find.byType(InkWell),
       ),
       findsNothing,
     );
-    await tapKey(tester, 'explore_cell_0_collected');
+    await tapKey(tester, 'explore_cell_0_credit_sales');
     await tester.tap(find.text('Fila 7'));
     await tester.pumpAndSettle();
     expect(opened, isEmpty);

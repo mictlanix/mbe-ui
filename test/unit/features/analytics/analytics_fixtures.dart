@@ -834,3 +834,104 @@ DetailPage receivablesDetailPageFixture() {
     sums: const {'amount': '4709.50'},
   );
 }
+
+// ---- spec 089: payments ----
+
+/// A collected `payments` page as the server sends it: a cash payment, a
+/// card payment and one without a method, with the whole list's sum.
+Map<String, Object?> paymentsDetailResponseJson() => {
+  'as_of': '2026-12-18T11:40:20Z',
+  'items': [
+    {
+      'kind': 'payments',
+      'id': 500,
+      'document_id': 9500,
+      'folio': 'P-500',
+      'date': '2026-11-10T10:00:00',
+      'facility': 51,
+      'customer': 4,
+      'customer_name': 'Constructora Rivera',
+      'payment_method': 1,
+      'amount': '1200.00',
+    },
+    {
+      'kind': 'payments',
+      'id': 501,
+      'document_id': 9501,
+      'folio': 'P-501',
+      'date': '2026-11-11T12:30:00',
+      'facility': 52,
+      'customer': 5,
+      'customer_name': 'Ferretería Sol',
+      'payment_method': 4,
+      'amount': '300.50',
+    },
+    {'kind': 'payments', 'id': 502, 'amount': '10.00'},
+  ],
+  'total': 3,
+  'sums': {'amount': '1510.50'},
+};
+
+/// A paid-out (refunds) `payments` page: one refund paid out.
+Map<String, Object?> paymentsPaidOutResponseJson() => {
+  'as_of': '2026-12-18T11:40:20Z',
+  'items': [
+    {
+      'kind': 'payments',
+      'id': 600,
+      'document_id': 9600,
+      'folio': 'R-600',
+      'date': '2026-11-20T09:00:00',
+      'facility': 51,
+      'customer': 4,
+      'customer_name': 'Constructora Rivera',
+      'payment_method': 1,
+      'amount': '250.00',
+    },
+  ],
+  'total': 1,
+  'sums': {'amount': '250.00'},
+};
+
+/// A `payments` page with no rows.
+Map<String, Object?> paymentsEmptyResponseJson() => {
+  'as_of': '2026-12-18T11:40:20Z',
+  'items': <Object?>[],
+  'total': 0,
+  'sums': {'amount': '0.00'},
+};
+
+DetailPage _paymentsPage(Map<String, Object?> json) {
+  api.AnalyticsDetailItem item(Map<String, Object?> json) =>
+      appSerializers.deserialize(
+            json,
+            specifiedType: const FullType(api.AnalyticsDetailItem),
+          )
+          as api.AnalyticsDetailItem;
+  final items = [
+    for (final i in json['items']! as List<Object?>)
+      item(i! as Map<String, Object?>),
+  ];
+  return DetailPage(
+    asOf: DateTime.utc(2026, 12, 18, 11, 40, 20),
+    page: CatalogPage(
+      items: items,
+      total: json['total']! as int,
+      pageIndex: 0,
+      pageSize: kDetailPageSize,
+    ),
+    sums: Map<String, String>.from(json['sums']! as Map),
+  );
+}
+
+/// The collected page as a domain value.
+DetailPage paymentsDetailPageFixture() =>
+    _paymentsPage(paymentsDetailResponseJson());
+
+/// The paid-out page as a domain value.
+DetailPage paymentsPaidOutPageFixture() =>
+    _paymentsPage(paymentsPaidOutResponseJson());
+
+/// The empty page as a domain value.
+DetailPage paymentsEmptyPageFixture() =>
+    _paymentsPage(paymentsEmptyResponseJson());

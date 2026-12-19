@@ -287,4 +287,43 @@ void main() {
     expect(await tracker().download(42), isFalse);
     expect(jobs()[42]!.downloaded, isFalse);
   });
+
+  testWidgets('sourceOf answers the source a job was started from, kept '
+      'after detach (spec 089)', (tester) async {
+    await pumpApp(tester);
+    final source = DetailExportSource(detailQueryFixture());
+    tracker().start(ready, source: source);
+
+    expect(tracker().sourceOf(42), source);
+    tracker().detach(source);
+    expect(tracker().jobFor(source), isNull);
+    expect(tracker().sourceOf(42), source);
+  });
+
+  testWidgets('sourceOf is null for an unknown job or one started without a '
+      'source', (tester) async {
+    await pumpApp(tester);
+    tracker().start(exportJobFixture(id: 43));
+
+    expect(tracker().sourceOf(43), isNull);
+    expect(tracker().sourceOf(999), isNull);
+  });
+
+  testWidgets('sourceOf forgets a job the server removed, and every job on '
+      'sign-out', (tester) async {
+    await pumpApp(tester);
+    repository.statusHandler = (_) async => throw const AppError.notFound();
+    tracker()
+      ..start(pendingJob, source: DetailExportSource(detailQueryFixture()))
+      ..start(
+        exportJobFixture(id: 50),
+        source: DetailExportSource(detailQueryFixture(alertKey: 'other')),
+      );
+    await advance(tester, 3);
+    expect(tracker().sourceOf(42), isNull);
+    expect(tracker().sourceOf(50), isNotNull);
+
+    container.read(_session.notifier).set(null);
+    expect(tracker().sourceOf(50), isNull);
+  });
 }

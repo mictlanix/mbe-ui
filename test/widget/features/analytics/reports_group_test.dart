@@ -112,7 +112,7 @@ void main() {
       tester,
       location: analyticsReportsPath,
       who: who ?? AnalyticsHarness.admin(),
-      surface: const Size(1280, 2400),
+      surface: const Size(1280, 4000),
       extraOverrides: [customerRepositoryProvider.overrideWithValue(customers)],
       routes: [
         GoRoute(
@@ -128,6 +128,14 @@ void main() {
         GoRoute(
           path: receivablesPath,
           builder: (_, _) => const Scaffold(body: Text('cartera')),
+        ),
+        GoRoute(
+          path: '/sales/payments',
+          builder: (_, _) => const Scaffold(body: Text('pagos')),
+        ),
+        GoRoute(
+          path: analyticsDownloadsPath,
+          builder: (_, _) => const Scaffold(body: Text('descargas')),
         ),
         GoRoute(
           path: '$analyticsCustomersPath/:customerId',
@@ -316,6 +324,120 @@ void main() {
 
       expect(key('reports_choice_dialog'), findsNothing);
       expect(pushed, isNull);
+    });
+  });
+
+  group('Pagos recibidos and Descargas (spec 089 US6)', () {
+    /// The report ids of [group], top to bottom; empty when it is absent.
+    List<String> itemsOf(WidgetTester tester, String group) => [
+      for (final tile in tester.widgetList<ListTile>(
+        find.descendant(
+          of: key('reports_group_$group'),
+          matching: find.byType(ListTile),
+        ),
+      ))
+        (tile.key! as ValueKey<String>).value.replaceFirst('reports_item_', ''),
+    ];
+
+    testWidgets('an administrator sees both groups with their entries', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(itemsOf(tester, 'pagos'), [
+        'payments_received',
+        'payments_summary',
+      ]);
+      expect(itemsOf(tester, 'descargas'), ['csv_downloads']);
+      expect(find.text('Descargas'), findsOne);
+      expect(find.text('Resumen por forma de pago y sucursal'), findsOne);
+      expect(find.text('Ventas, pagos y compras en CSV'), findsOne);
+    });
+
+    testWidgets('8 and no family: only Pagos recibidos; the Reportes screen '
+        'still opens on a measure family', (tester) async {
+      await pump(
+        tester,
+        who: withRights({
+          ...AnalyticsHarness.salesOnly,
+          SystemObject.customerPayments: 2,
+        }),
+      );
+
+      expect(itemsOf(tester, 'pagos'), ['payments_received']);
+      expect(key('reports_group_descargas'), findsNothing);
+    });
+
+    testWidgets('8 with a payments-family object: both Pagos entries', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        who: withRights({
+          ...AnalyticsHarness.paymentsOnly,
+          SystemObject.customerPayments: 2,
+        }),
+      );
+
+      expect(itemsOf(tester, 'pagos'), [
+        'payments_received',
+        'payments_summary',
+      ]);
+    });
+
+    testWidgets('113 and a measure family: only the Descargas group', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        who: withRights({
+          ...AnalyticsHarness.salesOnly,
+          SystemObject.downloadCSVFiles: 2,
+        }),
+      );
+
+      expect(key('reports_group_pagos'), findsNothing);
+      expect(itemsOf(tester, 'descargas'), ['csv_downloads']);
+    });
+
+    testWidgets('a sales-only user sees neither group', (tester) async {
+      await pump(tester, who: withRights(AnalyticsHarness.salesOnly));
+
+      expect(key('reports_group_pagos'), findsNothing);
+      expect(key('reports_group_descargas'), findsNothing);
+    });
+
+    for (final id in ['payments_received', 'payments_summary']) {
+      testWidgets('$id opens Pagos over the last complete month', (
+        tester,
+      ) async {
+        final router = await pump(tester);
+
+        await tester.tap(key('reports_item_$id'));
+        await tester.pumpAndSettle();
+
+        // The harness's today is 2026-12-16.
+        expect(
+          router.routerDelegate.currentConfiguration.uri.toString(),
+          '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
+        );
+        expect(find.text('pagos'), findsOne);
+      });
+    }
+
+    testWidgets('Ventas, pagos y compras en CSV opens Descargas CSV', (
+      tester,
+    ) async {
+      final router = await pump(tester);
+
+      await tester.tap(key('reports_item_csv_downloads'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        analyticsDownloadsPath,
+      );
+      expect(find.text('descargas'), findsOne);
     });
   });
 }

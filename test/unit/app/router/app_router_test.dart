@@ -21,6 +21,7 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
@@ -3132,7 +3133,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 49);
+      expect(shell.navigationShell.route.branches.length, 50);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3256,7 +3257,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 49);
+      expect(shell.navigationShell.route.branches.length, 50);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3529,7 +3530,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsReports, 47);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsReports);
-      expect(shell.navigationShell.route.branches.length, 49);
+      expect(shell.navigationShell.route.branches.length, 50);
     });
 
     testWidgets('a CommissionsBySalesPerson (112) reader reaches Explorar, on '
@@ -3590,6 +3591,84 @@ void main() {
         expect(handle.router.state.uri.path, '/');
       });
     }
+  });
+
+  group('089-payments-csv-downloads — /analytics/downloads gates on CSV '
+      'downloads (113) read', () {
+    User reader(String id, Map<SystemObject, int> rights) => User(
+      userId: id,
+      email: '$id@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: const UserSettings(facilityId: 51),
+      privileges: [
+        for (final e in rights.entries)
+          Privilege(systemObject: e.key, rawValue: e.value),
+      ],
+    );
+
+    Future<void> expectDownloads(WidgetTester tester, User user) async {
+      final handle = await pumpAt(
+        tester,
+        user,
+        '/analytics/downloads',
+        extraOverrides: [
+          analyticsRepositoryProvider.overrideWithValue(
+            FakeAnalyticsRepository(),
+          ),
+          analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/analytics/downloads');
+      expect(find.byType(DownloadsScreen), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.analyticsDownloads, 49);
+      expect(shell.navigationShell.currentIndex, NavBranch.analyticsDownloads);
+      expect(shell.navigationShell.route.branches.length, 50);
+    }
+
+    testWidgets('an administrator reaches Descargas CSV, on shell branch '
+        'NavBranch.analyticsDownloads (49)', (tester) async {
+      await expectDownloads(tester, _administratorUser);
+    });
+
+    testWidgets('a CSV downloads (113) reader alone reaches it, with no '
+        'measure family', (tester) async {
+      await expectDownloads(
+        tester,
+        reader('downloads-only', {SystemObject.downloadCSVFiles: 2}),
+      );
+    });
+
+    testWidgets('qa089downloads (113, 8, 33) reaches it', (tester) async {
+      await expectDownloads(
+        tester,
+        reader('qa089downloads', {
+          SystemObject.downloadCSVFiles: 2,
+          SystemObject.customerPayments: 2,
+          SystemObject.receivedPayments: 2,
+        }),
+      );
+    });
+
+    testWidgets('a user without 113 is refused: no Descargas screen, home '
+        'instead', (tester) async {
+      for (final user in [
+        _noAccessUser,
+        // The files' own rights do not open the page.
+        reader('qa089payments', {
+          SystemObject.customerPayments: 2,
+          SystemObject.receivedPayments: 2,
+        }),
+      ]) {
+        final handle = await pumpAt(tester, user, '/analytics/downloads');
+        expect(handle.router.state.uri.path, '/', reason: user.userId);
+        expect(find.byType(DownloadsScreen), findsNothing);
+      }
+    });
   });
 
   group('088-receivables-customer-360 — /analytics/customers/:customerId '

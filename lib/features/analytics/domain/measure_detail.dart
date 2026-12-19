@@ -38,7 +38,8 @@ const _orderOrLines = MeasureDetail(
 
 /// The measure to documents map (research R8; spec 087 research R7 adds
 /// movements, dead and slow stock; spec 088 research R6 adds the receivables
-/// balances). Every measure not listed (payments, the receivables flows,
+/// balances; spec 089 research R4 adds the payments measures). Every measure
+/// not listed (the receivables flows,
 /// payables, commissions, fiscal, purchases) has no list, so its cell is not
 /// tappable.
 // simplified: a client-side map limited to the kinds spec 085 builds, because
@@ -141,6 +142,28 @@ const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
   ),
   // A count of orders: the detail's sums are amounts, not the count.
   api.MeasureKey.openOrders: MeasureDetail(api.DetailKind.receivables),
+  // The payments behind each payments figure (spec 089 research R4, the
+  // contract's flag mapping): `sums.amount` is the money, `total` the count.
+  api.MeasureKey.collected: MeasureDetail(
+    api.DetailKind.payments,
+    flag: api.DetailFlag.collected,
+    reconciles: true,
+  ),
+  api.MeasureKey.payments: MeasureDetail(
+    api.DetailKind.payments,
+    flag: api.DetailFlag.collected,
+    reconciles: true,
+  ),
+  api.MeasureKey.refundsPaidOut: MeasureDetail(
+    api.DetailKind.payments,
+    flag: api.DetailFlag.paidOut,
+    reconciles: true,
+  ),
+  api.MeasureKey.storeCreditIssued: MeasureDetail(
+    api.DetailKind.payments,
+    flag: api.DetailFlag.storeCredit,
+    reconciles: true,
+  ),
 };
 
 /// The dimensions that group at line level, which switch orders to lines.
