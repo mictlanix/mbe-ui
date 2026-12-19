@@ -562,8 +562,10 @@ void main() {
           .widgetList<Card>(find.byType(Card))
           .map((c) => (c.key! as ValueKey<String>).value)
           .toList();
-      // Clientes y cobranza follows it.
-      expect(cards.sublist(cards.length - 2), [
+      // Clientes y cobranza follows it (spec 089's groups come after, some
+      // past the lazily built end of the list).
+      final i = cards.indexOf('reports_group_inventario');
+      expect(cards.sublist(i, i + 2), [
         'reports_group_inventario',
         'reports_group_cobranza',
       ]);

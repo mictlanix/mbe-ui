@@ -193,6 +193,11 @@ class NavBranch {
   // Análisis group of `kNavigationTree`.
   static const int analyticsReports = 47;
   static const int analyticsExplore = 48;
+
+  // 089-payments-csv-downloads: appended last, same rationale as
+  // `deliveryItineraries` above — Descargas CSV follows Explorar in the
+  // Análisis group of `kNavigationTree`.
+  static const int analyticsDownloads = 49;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -750,6 +755,16 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.analyticsExplore,
         gate: AnyPrivilegeGate(kMeasureFamilyReadPairs),
       ),
+      // CSV downloads (113) read, the route's gate (spec 089 FR-008).
+      NavDestination(
+        id: 'analytics-downloads',
+        label: _analyticsDownloadsLabel,
+        icon: Icons.download_outlined,
+        selectedIcon: Icons.download,
+        route: '/analytics/downloads',
+        branchIndex: NavBranch.analyticsDownloads,
+        gate: PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read),
+      ),
     ],
   ),
   // Sistema: administration of people and places.
@@ -815,6 +830,8 @@ String _analyticsReportsLabel(AppLocalizations l10n) =>
     l10n.analyticsReportsTitle;
 String _analyticsExploreLabel(AppLocalizations l10n) =>
     l10n.analyticsExploreTitle;
+String _analyticsDownloadsLabel(AppLocalizations l10n) =>
+    l10n.analyticsDownloadsMenu;
 String _inventoryLabel(AppLocalizations l10n) => l10n.navInventoryGroup;
 String _inventoryReceiptsLabel(AppLocalizations l10n) =>
     l10n.navInventoryReceipts;

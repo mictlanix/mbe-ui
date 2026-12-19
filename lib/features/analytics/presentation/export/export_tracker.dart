@@ -40,6 +40,10 @@ class ExportTracker extends _$ExportTracker {
   final _openDialogs = <int>{};
   final _sources = <ExportSource, int>{};
 
+  /// Every job's source, kept after [detach] so Descargas CSV can repeat a
+  /// downloaded job once it expires (spec 089 research R7).
+  final _jobSources = <int, ExportSource>{};
+
   @override
   Map<int, ExportJob> build() {
     ref.watch(sessionKeyProvider);
@@ -55,12 +59,16 @@ class ExportTracker extends _$ExportTracker {
     _timers.clear();
     _openDialogs.clear();
     _sources.clear();
+    _jobSources.clear();
   }
 
   /// Registers [job], started from [source] if given, and polls it while it
   /// is pending or running.
   void start(ExportJob job, {ExportSource? source}) {
-    if (source != null) _sources[source] = job.id;
+    if (source != null) {
+      _sources[source] = job.id;
+      _jobSources[job.id] = source;
+    }
     state = {...state, job.id: job};
     if (_inProgress(job)) _schedule(job.id, Duration.zero);
   }
@@ -70,6 +78,10 @@ class ExportTracker extends _$ExportTracker {
     final id = _sources[source];
     return id == null ? null : state[id];
   }
+
+  /// The source job [jobId] was started from, so Repetir can start it
+  /// again; null for an unknown job or one started without a source.
+  ExportSource? sourceOf(int jobId) => _jobSources[jobId];
 
   /// Forgets that [source] started a job, so its dialog starts afresh.
   void detach(ExportSource source) => _sources.remove(source);
@@ -154,6 +166,7 @@ class ExportTracker extends _$ExportTracker {
 
   void _remove(int id) {
     _sources.removeWhere((_, jobId) => jobId == id);
+    _jobSources.remove(id);
     state = {...state}..remove(id);
   }
 

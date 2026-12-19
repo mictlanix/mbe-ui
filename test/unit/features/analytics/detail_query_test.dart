@@ -288,6 +288,48 @@ void main() {
       );
     });
 
+    test('payments need CustomerPayments (8) read and a payments-family '
+        'object (spec 089 research R4)', () {
+      const payments = api.DetailKind.payments;
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.receivedPayments: read}),
+          payments,
+        ),
+        isFalse,
+        reason: '33 without 8',
+      );
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.customerPayments: read}),
+          payments,
+        ),
+        isFalse,
+        reason: '8 without a payments family object',
+      );
+      expect(
+        canOpenDetail(
+          accessFor({
+            SystemObject.customerPayments: read,
+            SystemObject.receivedPayments: read,
+          }),
+          payments,
+        ),
+        isTrue,
+      );
+      expect(
+        canOpenDetail(
+          accessFor({
+            SystemObject.customerPayments: read,
+            SystemObject.receivedPaymentsSummary: read,
+          }),
+          payments,
+        ),
+        isTrue,
+        reason: '109 is a payments-family object too',
+      );
+    });
+
     test('an administrator opens every built kind', () {
       final admin = accessFor({}, administrator: true);
       for (final kind in [
@@ -297,6 +339,7 @@ void main() {
         stock,
         api.DetailKind.movements,
         api.DetailKind.receivables,
+        api.DetailKind.payments,
       ]) {
         expect(canOpenDetail(admin, kind), isTrue, reason: '$kind');
       }
@@ -304,7 +347,38 @@ void main() {
 
     test('a kind no alert opens is refused', () {
       final admin = accessFor({}, administrator: true);
-      expect(canOpenDetail(admin, api.DetailKind.payments), isFalse);
+      expect(canOpenDetail(admin, api.DetailKind.invoices), isFalse);
     });
+  });
+
+  test('a payments query round-trips and sends kind, flag and filters '
+      '(spec 089)', () {
+    final q = DetailQuery(
+      kind: api.DetailKind.payments,
+      flag: api.DetailFlag.collected,
+      start: DateTime(2026, 11, 1),
+      end: DateTime(2026, 11, 30),
+      facilityId: 51,
+      filters: [
+        (dimension: api.DimensionKey.customer, value: '9'),
+        (dimension: api.DimensionKey.paymentMethod, value: '1'),
+      ],
+    );
+    expect(_roundTrip(q), q);
+    final uri = q.toUri('/analytics/detail');
+    expect(uri.queryParameters['kind'], 'payments');
+    expect(uri.queryParameters['flag'], 'collected');
+
+    final r = q.toRequest();
+    expect(r.kind, api.DetailKind.payments);
+    expect(r.flag, api.DetailFlag.collected);
+    expect(r.facility, 51);
+    expect(
+      {for (final f in r.filters!) wireOf(f.dimension): f.values.toList()},
+      {
+        'customer': ['9'],
+        'payment_method': ['1'],
+      },
+    );
   });
 }

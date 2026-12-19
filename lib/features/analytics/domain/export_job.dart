@@ -292,3 +292,20 @@ String customerExportFileName({
   ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
   return 'cliente-${slug.isEmpty ? customerId : slug}-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
 }
+
+/// How Exportaciones recientes shows a job (spec 089 data-model.md).
+enum ExportDisplayStatus { preparing, ready, expired, failed }
+
+/// [job]'s status at [now]: pending or running is preparing; ready is
+/// expired once its `expiry_time` has passed (the server removes the file
+/// then); failed is failed.
+ExportDisplayStatus exportDisplayStatus(ExportJob job, DateTime now) =>
+    switch (job.status) {
+      ExportJobStatus.pending ||
+      ExportJobStatus.running => ExportDisplayStatus.preparing,
+      ExportJobStatus.ready =>
+        job.expiryTime != null && !job.expiryTime!.isAfter(now)
+            ? ExportDisplayStatus.expired
+            : ExportDisplayStatus.ready,
+      ExportJobStatus.failed => ExportDisplayStatus.failed,
+    };

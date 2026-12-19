@@ -25,3 +25,7 @@ String customer360Path(int customerId, {ListQuery? query}) {
   final path = '$analyticsCustomersPath/$customerId';
   return query == null ? path : query.toUri(path).toString();
 }
+
+/// Descargas CSV (spec 089), shell branch 49: keys `desde`, `hasta`,
+/// `sucursal` (`DownloadsRange.toQuery`).
+const analyticsDownloadsPath = '/analytics/downloads';

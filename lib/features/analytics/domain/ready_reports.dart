@@ -13,7 +13,16 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The groups of Reportes (FR-017), in display order; spec 087 adds
 /// Inventario after Utilidad, spec 088 Clientes y cobranza after it.
-enum ReportGroup { ventas, productos, utilidad, inventario, cobranza }
+enum ReportGroup {
+  ventas,
+  productos,
+  utilidad,
+  inventario,
+  cobranza,
+  // Spec 089: Pagos recibidos and Descargas, after Clientes y cobranza.
+  pagos,
+  descargas,
+}
 
 /// What the user picked in the choice dialog: at least one is set.
 typedef ReportChoice = ({int? customerId, int? salespersonId});
@@ -89,6 +98,7 @@ class ScreenTarget extends ReportTarget {
     required this.gate,
     this.needs = const {},
     this.chosenLocation,
+    this.datedLocation,
   });
 
   /// The address, or the screen's base when [chosenLocation] builds it.
@@ -99,6 +109,13 @@ class ScreenTarget extends ReportTarget {
   final Set<NeedChoice> needs;
 
   final String Function(ReportChoice choice)? chosenLocation;
+
+  /// Builds the address from today, for a screen opened on a period of its
+  /// own, such as Pagos for the last complete month (spec 089 research R8).
+  final String Function(DateTime today)? datedLocation;
+
+  /// Where a target with no needs goes on [today].
+  String locationOn(DateTime today) => datedLocation?.call(today) ?? location;
 
   /// Where the report goes after [choice] (none for a target with no needs).
   String locationFor(ReportChoice? choice) =>
@@ -189,6 +206,8 @@ String reportGroupTitle(ReportGroup group, AppLocalizations l10n) =>
       ReportGroup.utilidad => l10n.analyticsReportsGroupProfit,
       ReportGroup.inventario => l10n.analyticsReportsGroupInventory,
       ReportGroup.cobranza => l10n.analyticsReportsGroupCobranza,
+      ReportGroup.pagos => l10n.analyticsReportsGroupPayments,
+      ReportGroup.descargas => l10n.analyticsReportsGroupDownloads,
     };
 
 /// The localized title of the report [id]; the id itself for an unknown one.
@@ -229,6 +248,9 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'receivables_month_end' => l10n.analyticsReportReceivablesMonthEnd,
   'credit_collection_by_month' => l10n.analyticsReportCreditCollectionByMonth,
   'customer_360' => l10n.customer360Title,
+  'payments_received' => l10n.analyticsReportPaymentsReceived,
+  'payments_summary' => l10n.analyticsReportPaymentsSummary,
+  'csv_downloads' => l10n.analyticsReportCsvDownloads,
   _ => id,
 };
 
@@ -278,6 +300,34 @@ const _customersPath = '/analytics/customers';
 /// Accounts receivable (18) read: Cuentas por cobrar's route gate (spec 083).
 bool _canReadReceivables(AccessControlService access) =>
     access.can(SystemObject.accountsReceivable, AccessRight.read);
+
+// Pagos and Descargas CSV, likewise pinned to `paymentsPath` and
+// `analyticsDownloadsPath`.
+const _paymentsPath = '/sales/payments';
+const _downloadsPath = '/analytics/downloads';
+
+/// CustomerPayments (8) read: Pagos' route gate (spec 054).
+bool _canReadPayments(AccessControlService access) =>
+    access.can(SystemObject.customerPayments, AccessRight.read);
+
+/// Pagos also showing its summary: the payments family (33 or 109).
+bool _canReadPaymentsSummary(AccessControlService access) =>
+    _canReadPayments(access) &&
+    heldFamilies(access).contains(AnalyticsFamily.payments);
+
+/// CSV downloads (113) read: Descargas CSV's route gate.
+bool _canDownloadCsv(AccessControlService access) =>
+    access.can(SystemObject.downloadCSVFiles, AccessRight.read);
+
+/// Pagos for the last complete month before [today], in its own address
+/// keys (`date-from`, `date-to`, `yyyy-MM-dd`).
+String paymentsLastMonthLocation(DateTime today) {
+  final (start, end) = const DashboardChoice(
+    period: PresetPeriod(PeriodPreset.lastMonth),
+  ).resolve(today);
+  return '$_paymentsPath?date-from=${formatIsoDate(start)}'
+      '&date-to=${formatIsoDate(end)}';
+}
 
 /// Cliente 360 of the chosen customer.
 String _customer360Location(ReportChoice choice) =>
@@ -645,5 +695,33 @@ const kReadyReports = <ReadyReport>[
       needs: {NeedChoice.customer},
       chosenLocation: _customer360Location,
     ),
+  ),
+  // Pagos recibidos (spec 089 research R8). The summary entry opens the same
+  // view: "Resumen por: Forma de pago" is the default, so the address leaves
+  // it out. It stays its own entry, as legacy §36 and the canvas list it,
+  // and it needs the payments family besides Pagos.
+  ReadyReport(
+    id: 'payments_received',
+    group: ReportGroup.pagos,
+    target: ScreenTarget(
+      location: _paymentsPath,
+      gate: _canReadPayments,
+      datedLocation: paymentsLastMonthLocation,
+    ),
+  ),
+  ReadyReport(
+    id: 'payments_summary',
+    group: ReportGroup.pagos,
+    target: ScreenTarget(
+      location: _paymentsPath,
+      gate: _canReadPaymentsSummary,
+      datedLocation: paymentsLastMonthLocation,
+    ),
+  ),
+  // Descargas (spec 089 research R8).
+  ReadyReport(
+    id: 'csv_downloads',
+    group: ReportGroup.descargas,
+    target: ScreenTarget(location: _downloadsPath, gate: _canDownloadCsv),
   ),
 ];

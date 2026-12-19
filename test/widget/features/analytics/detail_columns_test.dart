@@ -20,6 +20,7 @@ import 'package:mbe_ui/features/sales/domain/repositories/sales_order_repository
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/accounts/accounts_test_access.dart';
+import '../../../unit/features/analytics/analytics_fixtures.dart';
 import 'analytics_harness.dart';
 
 class _MockSalesOrderRepository extends Mock implements SalesOrderRepository {}
@@ -286,6 +287,91 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('payments columns (spec 089 research R4)', () {
+    test('is a built kind', () {
+      expect(kBuiltDetailKinds, contains(api.DetailKind.payments));
+    });
+
+    testWidgets('Folio, Fecha, Cliente, Forma de pago, Sucursal, Importe; '
+        'the method by its code, a missing one a dash', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.payments,
+        paymentsDetailPageFixture(),
+        flag: api.DetailFlag.collected,
+      );
+
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Cliente',
+        'Forma de pago',
+        'Sucursal',
+        'Importe',
+      ]);
+      expect(find.text('Efectivo'), findsOneWidget);
+      expect(find.text('Tarjeta de crédito'), findsOneWidget);
+      expect(find.text('Constructora Rivera'), findsOneWidget);
+      // The third row has no method, name, date or branch.
+      expect(find.text(emptyValuePlaceholder), findsWidgets);
+      expect(find.byKey(const Key('analytics_detail_row_500')), findsOne);
+    });
+
+    test('rows open the payment with CustomerPayments (8) read', () {
+      expect(
+        detailRowsOpen(
+          accessFor({SystemObject.customerPayments: read}),
+          api.DetailKind.payments,
+        ),
+        isTrue,
+      );
+      expect(
+        detailRowsOpen(
+          accessFor({SystemObject.receivedPayments: read}),
+          api.DetailKind.payments,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a row targets /sales/payments/<document_id>, or the id without '
+        'one; none without 8', () async {
+      final item = _item(api.DetailKind.payments, id: 500, documentId: 9500);
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          accessControlProvider.overrideWithValue(
+            accessFor({SystemObject.customerPayments: read}),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(
+        await c.read(detailRowTargetProvider(item).future),
+        '/sales/payments/9500',
+      );
+      expect(
+        await c.read(
+          detailRowTargetProvider(
+            _item(api.DetailKind.payments, id: 501),
+          ).future,
+        ),
+        '/sales/payments/501',
+      );
+
+      final without = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          accessControlProvider.overrideWithValue(
+            accessFor({SystemObject.receivedPayments: read}),
+          ),
+        ],
+      );
+      addTearDown(without.dispose);
+      expect(await without.read(detailRowTargetProvider(item).future), isNull);
     });
   });
 
