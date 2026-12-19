@@ -25,10 +25,12 @@ void main() {
         productId: 18829,
         view: StockView.reorder,
         sort: StockSort.onHandDesc,
+        search: 'tornillo',
         pageIndex: 2,
       );
       final uri = q.toQuery().toUri('/inventory/stock');
       expect(uri.queryParameters, {
+        'search': 'tornillo',
         'almacen': '7',
         'al': '2026-12-01',
         'producto': '18829',
@@ -108,6 +110,13 @@ void main() {
       expect(base.withProduct(6).pageIndex, 0);
       expect(base.withView(StockView.dead).pageIndex, 0);
       expect(base.withSort(StockSort.codeDesc).pageIndex, 0);
+      expect(base.withSearch('x').pageIndex, 0);
+    });
+
+    test('the search is trimmed, and blank is no search', () {
+      expect(base.withSearch('  tornillo ').search, 'tornillo');
+      expect(base.withSearch('   ').search, '');
+      expect(base.withSearch('x').productId, 5);
     });
 
     test('the product survives a change of warehouse', () {
@@ -163,6 +172,30 @@ void main() {
         api.DimensionKey.warehouse: ['7'],
         api.DimensionKey.product: ['18829'],
       });
+      expect(r.search, isNull);
+    });
+
+    test('carries the search (mbe-api#387)', () {
+      const q = StockAnalyticsQuery(warehouseId: 7, search: 'cemento');
+      expect(q.toDetailRequest(today).search, 'cemento');
+      expect(q.countRequest(StockView.dead, today).search, 'cemento');
+    });
+
+    test('the new sorts send the server\'s keys; only value needs cost', () {
+      expect({for (final s in StockSort.values) s: s.wire}.values.skip(6), [
+        '-value',
+        'value',
+        'cover',
+        '-cover',
+        '-suggested',
+        'suggested',
+        'name',
+        '-name',
+      ]);
+      expect(StockSort.values.where((s) => s.needsCost), [
+        StockSort.valueDesc,
+        StockSort.valueAsc,
+      ]);
     });
 
     test('all warehouses leaves the warehouse filter out', () {

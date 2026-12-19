@@ -145,6 +145,31 @@ void main() {
         StockView.uncosted,
       );
     });
+
+    test('a value sort without the cost privilege reads as by code', () {
+      final address = const ListQuery()
+          .withFacet('almacen', '3')
+          .withFacet('sort', '-value');
+      expect(
+        container(cost: false).read(stockAnalyticsQueryProvider(address))!.sort,
+        StockSort.codeAsc,
+      );
+      expect(
+        container().read(stockAnalyticsQueryProvider(address))!.sort,
+        StockSort.valueDesc,
+      );
+      // Cover, suggested and name need no cost.
+      expect(
+        container(cost: false)
+            .read(
+              stockAnalyticsQueryProvider(
+                address.withFacet('sort', '-suggested'),
+              ),
+            )!
+            .sort,
+        StockSort.suggestedDesc,
+      );
+    });
   });
 
   group('stockPageProvider', () {

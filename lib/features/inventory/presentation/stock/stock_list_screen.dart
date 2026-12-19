@@ -19,6 +19,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
+import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -128,7 +129,13 @@ class _StockBody extends ConsumerWidget {
 
     final header = <Widget>[
       CatalogFilterBar(
-        search: _StockSelection(query: query, day: day),
+        search: CatalogSearchBar(
+          key: const Key('stock_search'),
+          label: l10n.inventoryStockSearchLabel,
+          searchTooltip: l10n.searchButtonTooltip,
+          initialValue: query.search,
+          onSubmitted: (text) => _goTo(context, query.withSearch(text)),
+        ),
         actions: [
           _StockExportButton(
             onPressed: page == null || pageAsync!.isLoading || page.total == 0
@@ -155,6 +162,10 @@ class _StockBody extends ConsumerWidget {
           ),
         ],
       ),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+        child: _StockSelection(query: query, day: day),
+      ),
       if (!before) ...[
         _StockViewChips(query: query),
         if (cost)
@@ -171,13 +182,15 @@ class _StockBody extends ConsumerWidget {
           ),
       ],
     ];
-    final compact = LayoutBreakpoints.isCompact(context);
+    // A phone, or enlarged text, scrolls the whole screen, so the header
+    // never squeezes the table out; the table scrolls sideways inside itself.
+    final scrolls =
+        LayoutBreakpoints.isCompact(context) ||
+        MediaQuery.textScalerOf(context).scale(1) > 1;
     final content = before
         ? _HistoryMessage(start: kStockHistoryStart)
-        : _StockListState(query: query, state: pageAsync!, compact: compact);
-    if (compact) {
-      // A phone scrolls the whole screen, so the KPIs two by two never
-      // squeeze the table out; the table scrolls sideways inside itself.
+        : _StockListState(query: query, state: pageAsync!, scrolls: scrolls);
+    if (scrolls) {
       return CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -250,6 +263,7 @@ DetailQuery _exportQuery(StockAnalyticsQuery q, DateTime today) {
         (dimension: api.DimensionKey.product, value: '${q.productId}'),
     ],
     sort: DetailSort.fromWire(q.sort.wire)!,
+    search: q.search,
   );
 }
 
@@ -272,32 +286,32 @@ class _HistoryMessage extends ConsumerWidget {
 
 /// Loading, failed, empty or the table. The server's
 /// `analytics.before_history` shows the history message with its `earliest`.
-/// [compact] builds a sliver for the phone's scrolling screen, the table
-/// sized to its rows.
+/// [scrolls] builds a sliver for the whole-screen scroll, the table sized to
+/// its rows.
 class _StockListState extends ConsumerWidget {
   const _StockListState({
     required this.query,
     required this.state,
-    required this.compact,
+    required this.scrolls,
   });
 
   final StockAnalyticsQuery query;
   final AsyncValue<StockPage> state;
-  final bool compact;
+  final bool scrolls;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final message = _message(context, ref);
     if (message != null) {
-      return compact
+      return scrolls
           ? SliverFillRemaining(hasScrollBody: false, child: message)
           : message;
     }
     final page = state.value!;
     final spacing = Theme.of(context).spacing;
-    final table = _StockTable(query: query, page: page, shrinkWrap: compact);
+    final table = _StockTable(query: query, page: page, shrinkWrap: scrolls);
     final strip = _StockTotalStrip(query: query, page: page);
-    if (compact) {
+    if (scrolls) {
       return SliverToBoxAdapter(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -826,11 +840,12 @@ class _StockFiltersPanel extends ConsumerWidget {
           decoration: InputDecoration(labelText: l10n.analyticsSortBy),
           items: [
             for (final s in StockSort.values)
-              DropdownMenuItem(
-                key: Key('stock_sort_${s.name}'),
-                value: s,
-                child: Text(_sortLabel(l10n, s)),
-              ),
+              if (cost || !s.needsCost)
+                DropdownMenuItem(
+                  key: Key('stock_sort_${s.name}'),
+                  value: s,
+                  child: Text(_sortLabel(l10n, s)),
+                ),
           ],
           onChanged: (s) {
             if (s != null) goTo(q.withSort(s));
@@ -883,6 +898,12 @@ String _sortLabel(AppLocalizations l10n, StockSort s) {
     StockSort.onHandDesc => l10n.inventoryStockColumnOnHand,
     StockSort.lastMovementAsc ||
     StockSort.lastMovementDesc => l10n.analyticsColStockLastMovement,
+    StockSort.valueDesc || StockSort.valueAsc => l10n.analyticsColStockValue,
+    StockSort.coverAsc ||
+    StockSort.coverDesc => l10n.inventoryStockColumnCoverage,
+    StockSort.suggestedDesc ||
+    StockSort.suggestedAsc => l10n.analyticsColStockSuggested,
+    StockSort.nameAsc || StockSort.nameDesc => l10n.inventoryStockColumnProduct,
   };
   return s.wire.startsWith('-')
       ? l10n.analyticsExploreSortDescending(name)

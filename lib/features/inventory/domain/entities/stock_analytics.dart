@@ -43,18 +43,31 @@ enum StockSort {
   onHandAsc('amount'),
   onHandDesc('-amount'),
   lastMovementAsc('date'),
-  lastMovementDesc('-date');
+  lastMovementDesc('-date'),
+  // mbe-api#387: the value sorts need the cost privilege (403 without it);
+  // cover, suggested and name do not.
+  valueDesc('-value'),
+  valueAsc('value'),
+  coverAsc('cover'),
+  coverDesc('-cover'),
+  suggestedDesc('-suggested'),
+  suggestedAsc('suggested'),
+  nameAsc('name'),
+  nameDesc('-name');
 
   const StockSort(this.wire);
 
   final String wire;
+
+  bool get needsCost => this == valueDesc || this == valueAsc;
 
   static StockSort? fromWire(String? value) =>
       values.where((s) => s.wire == value).firstOrNull;
 }
 
 /// Existencias's addressable state (replaces 071's `StockQuery`). URL keys:
-/// `almacen` (an id, or `todos`), `al`, `producto`, `vista`, `sort`, `page`.
+/// `search`, `almacen` (an id, or `todos`), `al`, `producto`, `vista`, `sort`,
+/// `page`.
 /// Defaults are left out of the URL.
 @freezed
 abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
@@ -69,6 +82,10 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     /// The day to read the stock at; null means today.
     DateTime? asOf,
     int? productId,
+
+    /// The server's products search (mbe-api#387): code, name, model, SKU or
+    /// brand containing it, or the exact barcode. Empty is no search.
+    @Default('') String search,
     @Default(StockView.all) StockView view,
     @Default(StockSort.codeAsc) StockSort sort,
     @Default(0) int pageIndex,
@@ -97,6 +114,7 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
       allWarehouses: all,
       asOf: day == null || !day.isBefore(todayOnly) ? null : day,
       productId: int.tryParse(query.facet('producto') ?? ''),
+      search: query.search.trim(),
       view: StockView.fromUrl(query.facet('vista')) ?? StockView.all,
       sort: StockSort.fromWire(query.facet('sort')) ?? StockSort.codeAsc,
       pageIndex: query.pageIndex,
@@ -104,7 +122,7 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
   }
 
   /// This query as a URL query, facets in their canonical order.
-  ListQuery toQuery() => ListQuery(pageIndex: pageIndex)
+  ListQuery toQuery() => ListQuery(search: search, pageIndex: pageIndex)
       .withFacet('almacen', allWarehouses ? 'todos' : warehouseId?.toString())
       .withFacet('al', asOf == null ? null : formatIsoDate(asOf!))
       .withFacet('producto', productId?.toString())
@@ -125,6 +143,9 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
   StockAnalyticsQuery withProduct(int? id) =>
       copyWith(productId: id, pageIndex: 0);
 
+  StockAnalyticsQuery withSearch(String value) =>
+      copyWith(search: value.trim(), pageIndex: 0);
+
   StockAnalyticsQuery withView(StockView value) =>
       copyWith(view: value, pageIndex: 0);
 
@@ -140,7 +161,7 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
       asOf ?? DateTime(today.year, today.month, today.day);
 
   /// The page's request: kind `stock` at one day, with the warehouse and
-  /// product filters, the chosen view's flag and the sort.
+  /// product filters, the search, the chosen view's flag and the sort.
   api.AnalyticsDetailRequest toDetailRequest(DateTime today) =>
       _detailRequest(today, flag: view.flag, skip: pageIndex * kStockPageSize);
 
@@ -164,6 +185,7 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
         ..sort = sort.wire
         ..skip = skip
         ..limit = limit
+        ..search = search.isEmpty ? null : search
         ..filters.replace([
           ?_filter(api.DimensionKey.warehouse, warehouseId),
           ?_filter(api.DimensionKey.product, productId),

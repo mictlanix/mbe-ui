@@ -17,7 +17,9 @@ mixin _$StockAnalyticsQuery {
 
  int? get warehouseId;/// "Todos los almacenes": no warehouse filter, chosen on purpose.
  bool get allWarehouses;/// The day to read the stock at; null means today.
- DateTime? get asOf; int? get productId; StockView get view; StockSort get sort; int get pageIndex;
+ DateTime? get asOf; int? get productId;/// The server's products search (mbe-api#387): code, name, model, SKU or
+/// brand containing it, or the exact barcode. Empty is no search.
+ String get search; StockView get view; StockSort get sort; int get pageIndex;
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $StockAnalyticsQueryCopyWith<StockAnalyticsQuery> get copyWith => _$StockAnalyti
 @override
 bool operator ==(Object other) {
   final _this = this as StockAnalyticsQuery;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockAnalyticsQuery&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.allWarehouses, _this.allWarehouses) || other.allWarehouses == _this.allWarehouses)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockAnalyticsQuery&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.allWarehouses, _this.allWarehouses) || other.allWarehouses == _this.allWarehouses)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.search, _this.search) || other.search == _this.search)&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StockAnalyticsQuery;
-  return Object.hash(runtimeType,_this.warehouseId,_this.allWarehouses,_this.asOf,_this.productId,_this.view,_this.sort,_this.pageIndex);
+  return Object.hash(runtimeType,_this.warehouseId,_this.allWarehouses,_this.asOf,_this.productId,_this.search,_this.view,_this.sort,_this.pageIndex);
 }
 
 @override
 String toString() {
   final _this = this as StockAnalyticsQuery;
-  return 'StockAnalyticsQuery(warehouseId: ${_this.warehouseId}, allWarehouses: ${_this.allWarehouses}, asOf: ${_this.asOf}, productId: ${_this.productId}, view: ${_this.view}, sort: ${_this.sort}, pageIndex: ${_this.pageIndex})';
+  return 'StockAnalyticsQuery(warehouseId: ${_this.warehouseId}, allWarehouses: ${_this.allWarehouses}, asOf: ${_this.asOf}, productId: ${_this.productId}, search: ${_this.search}, view: ${_this.view}, sort: ${_this.sort}, pageIndex: ${_this.pageIndex})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $StockAnalyticsQueryCopyWith<$Res>  {
   factory $StockAnalyticsQueryCopyWith(StockAnalyticsQuery value, $Res Function(StockAnalyticsQuery) _then) = _$StockAnalyticsQueryCopyWithImpl;
 @useResult
 $Res call({
- int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, StockView view, StockSort sort, int pageIndex
+ int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, String search, StockView view, StockSort sort, int pageIndex
 });
 
 
@@ -70,13 +72,14 @@ class _$StockAnalyticsQueryCopyWithImpl<$Res>
 
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? search = null,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
   return _then(StockAnalyticsQuery(
 warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int?,allWarehouses: null == allWarehouses ? _self.allWarehouses : allWarehouses // ignore: cast_nullable_to_non_nullable
 as bool,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int?,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as StockView,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as StockSort,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery() when $default != null:
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)  $default,) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery():
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery() when $default != null:
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   return null;
 
 }
@@ -220,7 +223,7 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 
 
 class _StockAnalyticsQuery extends StockAnalyticsQuery {
-  const _StockAnalyticsQuery({this.warehouseId, this.allWarehouses = false, this.asOf, this.productId, this.view = StockView.all, this.sort = StockSort.codeAsc, this.pageIndex = 0}): super._();
+  const _StockAnalyticsQuery({this.warehouseId, this.allWarehouses = false, this.asOf, this.productId, this.search = '', this.view = StockView.all, this.sort = StockSort.codeAsc, this.pageIndex = 0}): super._();
   
 
 @override final  int? warehouseId;
@@ -229,6 +232,9 @@ class _StockAnalyticsQuery extends StockAnalyticsQuery {
 /// The day to read the stock at; null means today.
 @override final  DateTime? asOf;
 @override final  int? productId;
+/// The server's products search (mbe-api#387): code, name, model, SKU or
+/// brand containing it, or the exact barcode. Empty is no search.
+@override@JsonKey() final  String search;
 @override@JsonKey() final  StockView view;
 @override@JsonKey() final  StockSort sort;
 @override@JsonKey() final  int pageIndex;
@@ -243,18 +249,18 @@ _$StockAnalyticsQueryCopyWith<_StockAnalyticsQuery> get copyWith => __$StockAnal
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockAnalyticsQuery&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.allWarehouses, allWarehouses) || other.allWarehouses == allWarehouses)&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.view, view) || other.view == view)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockAnalyticsQuery&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.allWarehouses, allWarehouses) || other.allWarehouses == allWarehouses)&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.search, search) || other.search == search)&&(identical(other.view, view) || other.view == view)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,warehouseId,allWarehouses,asOf,productId,view,sort,pageIndex);
+    return Object.hash(runtimeType,warehouseId,allWarehouses,asOf,productId,search,view,sort,pageIndex);
 }
 
 @override
 String toString() {
-    return 'StockAnalyticsQuery(warehouseId: $warehouseId, allWarehouses: $allWarehouses, asOf: $asOf, productId: $productId, view: $view, sort: $sort, pageIndex: $pageIndex)';
+    return 'StockAnalyticsQuery(warehouseId: $warehouseId, allWarehouses: $allWarehouses, asOf: $asOf, productId: $productId, search: $search, view: $view, sort: $sort, pageIndex: $pageIndex)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$StockAnalyticsQueryCopyWith<$Res> implements $StockAnalyt
   factory _$StockAnalyticsQueryCopyWith(_StockAnalyticsQuery value, $Res Function(_StockAnalyticsQuery) _then) = __$StockAnalyticsQueryCopyWithImpl;
 @override @useResult
 $Res call({
- int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, StockView view, StockSort sort, int pageIndex
+ int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, String search, StockView view, StockSort sort, int pageIndex
 });
 
 
@@ -282,13 +288,14 @@ class __$StockAnalyticsQueryCopyWithImpl<$Res>
 
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? search = null,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
   return _then(_StockAnalyticsQuery(
 warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int?,allWarehouses: null == allWarehouses ? _self.allWarehouses : allWarehouses // ignore: cast_nullable_to_non_nullable
 as bool,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int?,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as StockView,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as StockSort,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,

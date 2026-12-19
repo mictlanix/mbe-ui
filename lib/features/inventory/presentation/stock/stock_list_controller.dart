@@ -47,11 +47,13 @@ StockAnalyticsQuery? stockAnalyticsQuery(Ref ref, ListQuery query) {
   final all = result.warehouseId == null && !result.allWarehouses
       ? result.copyWith(allWarehouses: true)
       : result;
-  // Sin costo is a cost view: without the privilege its address shows Todo.
-  return all.view == StockView.uncosted &&
-          !holdsCost(ref.watch(accessControlProvider))
-      ? all.copyWith(view: StockView.all)
-      : all;
+  // Sin costo and the value sorts are cost views: without the privilege
+  // their address shows Todo, by code.
+  if (holdsCost(ref.watch(accessControlProvider))) return all;
+  return all.copyWith(
+    view: all.view == StockView.uncosted ? StockView.all : all.view,
+    sort: all.sort.needsCost ? StockSort.codeAsc : all.sort,
+  );
 }
 
 /// What the KPIs depend on: the warehouse and the day (data-model.md
@@ -64,13 +66,15 @@ extension StockQueryKeys on StockAnalyticsQuery {
     asOf: asOf,
   );
 
-  /// What the view counts depend on: the warehouse, the day and the product
-  /// (data-model.md StockViewCounts). Pass it to [stockViewCountsProvider].
+  /// What the view counts depend on: the warehouse, the day, the product
+  /// and the search (data-model.md StockViewCounts). Pass it to
+  /// [stockViewCountsProvider].
   StockAnalyticsQuery get countKey => StockAnalyticsQuery(
     warehouseId: warehouseId,
     allWarehouses: allWarehouses,
     asOf: asOf,
     productId: productId,
+    search: search,
   );
 }
 
