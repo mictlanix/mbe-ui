@@ -38,7 +38,7 @@ flutter test integration_test/fiscal_suppliers_quickstart_test.dart -d macos \
 - Ventas sin facturar's drill-down sums to it;
 - a supplier row's purchases equal its drill-down sum;
 - the 48-only and 75-only refusals and the 23-only access (R1, R15);
-- the `invoices` export's row count equals the detail total under the same explicit status filter (stamped, cancelled, pending).
+- the `invoices` export's row count equals the detail total under the same explicit status filter (stamped and cancelled: any filter naming pending answers 500, mictlanix/mbe-api#399, so pending documents are not exported yet).
 
 ## Manual walkthrough
 
