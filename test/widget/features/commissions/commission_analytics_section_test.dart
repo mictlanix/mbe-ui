@@ -462,9 +462,8 @@ void main() {
       final data = chart(tester);
       final group = data.barGroups[i];
       return data.barTouchData.touchTooltipData
-              .getTooltipItem(group, i, group.barRods.single, 0)!
-              .text ??
-          '';
+          .getTooltipItem(group, i, group.barRods.single, 0)!
+          .text;
     }
 
     testWidgets('six slots, oldest first, the server\'s figures as the '

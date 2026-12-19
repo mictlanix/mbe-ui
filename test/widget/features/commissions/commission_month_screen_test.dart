@@ -437,7 +437,8 @@ void main() {
       expect(key('commission_reopen_button'), findsOneWidget);
       expect(key('commission_pay_button'), findsOneWidget);
       expect(key('commission_close_button'), findsNothing);
-      expect(find.byType(OutlinedButton), findsOneWidget);
+      // Reabrir, and Exportar… in the strip.
+      expect(find.byType(OutlinedButton), findsNWidgets(2));
       // Reabrir sits left of the primary button.
       expect(
         tester.getTopLeft(key('commission_reopen_button')).dx,
