@@ -410,7 +410,7 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
   **Result:** Row 6 of docs/reports-roadmap.md updated: implemented on the branch, PR and manual-checks issue to follow (fill in once known), R12 request not yet filed, and the two interim workarounds named as the known gaps.
 
-- [ ] T043 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T043 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`): mbe-ui#496, PR #495. Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
