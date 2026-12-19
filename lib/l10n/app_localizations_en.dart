@@ -15025,7 +15025,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiscalSupplierCaption =>
-      'Sale price and difference only exist by product or by month.';
+      'Sale price and difference are not available when grouping or filtering by supplier.';
 
   @override
   String get fiscalPurchasesNote =>
@@ -15091,4 +15091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiscalRowPending => 'Pending';
+
+  @override
+  String get fiscalOpenExplore => 'Open in Explore';
 }

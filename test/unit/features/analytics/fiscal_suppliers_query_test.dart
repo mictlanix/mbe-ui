@@ -3,6 +3,8 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 
 void main() {
@@ -145,6 +147,22 @@ void main() {
       expect(q.purchasesRequest(cost: true).top, kPurchasesProductTop);
     });
 
+    test('a supplier filter drops the sale price and the spread too: the '
+        'server refuses them filtered by supplier', () {
+      final q = base().copyWith(
+        groupBy: PurchasesGroupBy.product,
+        supplierId: 86,
+      );
+      expect(q.canAskSalePrice, isFalse);
+      final m = measures(q.purchasesRequest(cost: true));
+      expect(m, isNot(contains('averageSalePrice')));
+      expect(m, isNot(contains('purchaseSaleSpreadPct')));
+      expect(
+        base().copyWith(groupBy: PurchasesGroupBy.month).canAskSalePrice,
+        isTrue,
+      );
+    });
+
     test('by month the grain is month and the filters reach the request', () {
       final r = base()
           .copyWith(
@@ -159,6 +177,50 @@ void main() {
         [for (final f in r.filters!) f.dimension],
         [api.DimensionKey.product, api.DimensionKey.supplier],
       );
+    });
+  });
+
+  group('purchasesExplore (FR-009)', () {
+    test('by supplier: the supplier measures and dimension, as a table', () {
+      final d = base().purchasesExplore(cost: true);
+      expect(d.dimensions, [api.DimensionKey.supplier]);
+      expect(d.measures, [
+        api.MeasureKey.purchases,
+        api.MeasureKey.purchaseOrders,
+        api.MeasureKey.purchaseQuantity,
+        api.MeasureKey.receivedQuantity,
+        api.MeasureKey.averagePurchasePrice,
+      ]);
+      expect(d.view, ExploreView.table);
+      expect(d.comparison, ExploreComparison.none);
+      expect(d.top, isNull);
+    });
+
+    test('by month with a product: the price history', () {
+      final d = base()
+          .copyWith(groupBy: PurchasesGroupBy.month, productId: 7)
+          .purchasesExplore(cost: true);
+      expect(d.dimensions, [api.DimensionKey.date]);
+      expect(d.grain, api.Grain.month);
+      expect(d.measures, contains(api.MeasureKey.averagePurchasePrice));
+      expect(d.measures, contains(api.MeasureKey.averageSalePrice));
+      expect(d.measures, contains(api.MeasureKey.purchaseSaleSpreadPct));
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2026, 11), DateTime(2026, 11, 30)),
+      );
+      expect(d.filters, [
+        const ExploreFilter(dimension: api.DimensionKey.product, value: '7'),
+      ]);
+    });
+
+    test('by product it keeps the top 100, and the branch travels', () {
+      final d = base()
+          .copyWith(groupBy: PurchasesGroupBy.product, facilityId: 51)
+          .purchasesExplore(cost: false);
+      expect(d.top, kPurchasesProductTop);
+      expect(d.facility, 51);
+      expect(d.measures, isNot(contains(api.MeasureKey.purchaseSaleSpreadPct)));
     });
   });
 }

@@ -5692,7 +5692,7 @@
   "@fiscalColSpread": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalPurchasesTotal": "Total",
   "@fiscalPurchasesTotal": {"description": "spec 091: fiscal and supplier analytics"},
-  "fiscalSupplierCaption": "El precio de venta y la diferencia solo existen por producto o por mes.",
+  "fiscalSupplierCaption": "El precio de venta y la diferencia no se calculan al agrupar ni filtrar por proveedor.",
   "@fiscalSupplierCaption": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalPurchasesNote": "Precios antes de impuestos. Las partidas a precio cero no cuentan en el precio promedio.",
   "@fiscalPurchasesNote": {"description": "spec 091: fiscal and supplier analytics"},
@@ -5735,5 +5735,7 @@
   "fiscalRowCancelled": "Cancelado",
   "@fiscalRowCancelled": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalRowPending": "Pendiente",
-  "@fiscalRowPending": {"description": "spec 091: fiscal and supplier analytics"}
+  "@fiscalRowPending": {"description": "spec 091: fiscal and supplier analytics"},
+  "fiscalOpenExplore": "Abrir en Explorar",
+  "@fiscalOpenExplore": {"description": "spec 091: fiscal and supplier analytics"}
 }

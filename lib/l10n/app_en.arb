@@ -8696,7 +8696,7 @@
   "@fiscalColSpread": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalPurchasesTotal": "Total",
   "@fiscalPurchasesTotal": {"description": "spec 091: fiscal and supplier analytics"},
-  "fiscalSupplierCaption": "Sale price and difference only exist by product or by month.",
+  "fiscalSupplierCaption": "Sale price and difference are not available when grouping or filtering by supplier.",
   "@fiscalSupplierCaption": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalPurchasesNote": "Prices before tax. Zero-price lines do not count in the average price.",
   "@fiscalPurchasesNote": {"description": "spec 091: fiscal and supplier analytics"},
@@ -8739,5 +8739,7 @@
   "fiscalRowCancelled": "Cancelled",
   "@fiscalRowCancelled": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalRowPending": "Pending",
-  "@fiscalRowPending": {"description": "spec 091: fiscal and supplier analytics"}
+  "@fiscalRowPending": {"description": "spec 091: fiscal and supplier analytics"},
+  "fiscalOpenExplore": "Open in Explore",
+  "@fiscalOpenExplore": {"description": "spec 091: fiscal and supplier analytics"}
 }

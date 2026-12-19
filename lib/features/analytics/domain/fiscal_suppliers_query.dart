@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 
 part 'fiscal_suppliers_query.freezed.dart';
 
@@ -231,23 +232,61 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
     ],
   );
 
+  /// Whether the sale price and the difference can be asked for: the server
+  /// takes no supplier for them, grouped or filtered (research R7; probed:
+  /// `analytics.dimension_not_applicable`).
+  bool get canAskSalePrice =>
+      groupBy != PurchasesGroupBy.supplier && supplierId == null;
+
+  /// The measures Compras shows, as its request asks for them.
+  List<api.MeasureKey> purchasesMeasures({required bool cost}) {
+    final sale = canAskSalePrice;
+    return [
+      api.MeasureKey.purchases,
+      api.MeasureKey.purchaseOrders,
+      api.MeasureKey.purchaseQuantity,
+      api.MeasureKey.receivedQuantity,
+      api.MeasureKey.averagePurchasePrice,
+      if (sale) api.MeasureKey.averageSalePrice,
+      if (sale && cost) api.MeasureKey.purchaseSaleSpreadPct,
+    ];
+  }
+
+  /// Compras opened in Explorar (FR-009): the section's measures and
+  /// grouping, the period, the branch and the product and supplier choices,
+  /// as a table. A chosen product by month is that product's purchase-price
+  /// history.
+  ExploreDefinition purchasesExplore({required bool cost}) => ExploreDefinition(
+    period: CustomPeriod(start, end),
+    facility: facilityId,
+    comparison: ExploreComparison.none,
+    measures: purchasesMeasures(cost: cost),
+    dimensions: [
+      switch (groupBy) {
+        PurchasesGroupBy.supplier => api.DimensionKey.supplier,
+        PurchasesGroupBy.product => api.DimensionKey.product,
+        PurchasesGroupBy.month => api.DimensionKey.date,
+      },
+    ],
+    grain: api.Grain.month,
+    top: groupBy == PurchasesGroupBy.product ? kPurchasesProductTop : null,
+    filters: [
+      if (productId case final p?)
+        ExploreFilter(dimension: api.DimensionKey.product, value: '$p'),
+      if (supplierId case final s?)
+        ExploreFilter(dimension: api.DimensionKey.supplier, value: '$s'),
+    ],
+    view: ExploreView.table,
+  );
+
   /// Compras por proveedor's query (research R7). The average sale price
   /// takes no supplier on the server, and the difference needs the cost
   /// privilege (without it the whole query is refused), so each is asked
   /// for only where it can answer.
   api.AnalyticsQueryRequest purchasesRequest({required bool cost}) {
-    final bySupplier = groupBy == PurchasesGroupBy.supplier;
     return api.AnalyticsQueryRequest(
       (b) => b
-        ..measures.replace([
-          api.MeasureKey.purchases,
-          api.MeasureKey.purchaseOrders,
-          api.MeasureKey.purchaseQuantity,
-          api.MeasureKey.receivedQuantity,
-          api.MeasureKey.averagePurchasePrice,
-          if (!bySupplier) api.MeasureKey.averageSalePrice,
-          if (!bySupplier && cost) api.MeasureKey.purchaseSaleSpreadPct,
-        ])
+        ..measures.replace(purchasesMeasures(cost: cost))
         ..dimensions.replace([
           switch (groupBy) {
             PurchasesGroupBy.supplier => api.DimensionKey.supplier,

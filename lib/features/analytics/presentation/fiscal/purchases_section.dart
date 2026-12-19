@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
@@ -80,7 +81,28 @@ class PurchasesSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
-        Text(l10n.fiscalPurchasesTitle, style: theme.textTheme.titleLarge),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.fiscalPurchasesTitle,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('fiscal_purchases_explore'),
+              icon: const Icon(Icons.open_in_new),
+              label: Text(l10n.fiscalOpenExplore),
+              onPressed: () => context.push(
+                query
+                    .purchasesExplore(cost: cost)
+                    .toQuery()
+                    .toUri(analyticsExplorePath)
+                    .toString(),
+              ),
+            ),
+          ],
+        ),
         _GroupBy(group: query.groupBy, onChanged: onGroupBy),
         switch (table) {
           AsyncValue(:final value?) when !table.isLoading => _PurchasesTable(
@@ -97,7 +119,7 @@ class PurchasesSection extends ConsumerWidget {
             child: CircularProgressIndicator(),
           ),
         },
-        if (query.groupBy == PurchasesGroupBy.supplier)
+        if (!query.canAskSalePrice)
           Text(
             l10n.fiscalSupplierCaption,
             key: const Key('fiscal_supplier_caption'),

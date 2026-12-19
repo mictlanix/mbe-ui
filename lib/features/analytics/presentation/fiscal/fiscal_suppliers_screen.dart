@@ -24,7 +24,13 @@ import 'package:mbe_ui/features/analytics/presentation/fiscal/invoicing_section.
 import 'package:mbe_ui/features/analytics/presentation/fiscal/purchases_section.dart';
 import 'package:mbe_ui/features/analytics/presentation/range_period_chips.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/product_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart'
+    show kardexProductLabelProvider;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Fiscal y proveedores (spec 091, contracts/ui-contract.md): Facturación
@@ -57,7 +63,12 @@ class FiscalSuppliersScreen extends ConsumerWidget {
     final bar = CatalogFilterBar(
       filters: [
         _PeriodChips(query: q, onChanged: apply),
-        _FiltersButton(query: q, showIssuer: showInvoicing, onChanged: apply),
+        _FiltersButton(
+          query: q,
+          showIssuer: showInvoicing,
+          showPurchases: showPurchases,
+          onChanged: apply,
+        ),
       ],
     );
 
@@ -229,26 +240,45 @@ class _FiltersButton extends ConsumerWidget {
   const _FiltersButton({
     required this.query,
     required this.showIssuer,
+    required this.showPurchases,
     required this.onChanged,
   });
 
   final FiscalSuppliersQuery query;
   final bool showIssuer;
+  final bool showPurchases;
   final ValueChanged<FiscalSuppliersQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final access = ref.watch(accessControlProvider);
+    // Compras' product and supplier choices list their catalogs, so each
+    // needs Products (0) or Suppliers (3) read; one already in the address
+    // stays removable.
+    final offersProduct =
+        showPurchases &&
+        (access.can(SystemObject.products, AccessRight.read) ||
+            query.productId != null);
+    final offersSupplier =
+        showPurchases &&
+        (access.can(SystemObject.suppliers, AccessRight.read) ||
+            query.supplierId != null);
     final wide = ref.watch(accountsScopeProvider) is WideAccountsScope;
     final issuers = showIssuer
         ? ref.watch(fiscalIssuersProvider(query.periodKey)).value
         : null;
     final offersIssuer =
         showIssuer && ((issuers?.length ?? 0) > 1 || query.issuer != null);
-    if (!wide && !offersIssuer) return const SizedBox.shrink();
+    if (!wide && !offersIssuer && !offersProduct && !offersSupplier) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = AppLocalizations.of(context)!;
     final count =
-        (query.facilityId == null ? 0 : 1) + (query.issuer == null ? 0 : 1);
+        (query.facilityId == null ? 0 : 1) +
+        (query.issuer == null ? 0 : 1) +
+        (query.productId == null ? 0 : 1) +
+        (query.supplierId == null ? 0 : 1);
     return Badge.count(
       count: count,
       isLabelVisible: count > 0,
@@ -261,8 +291,14 @@ class _FiltersButton extends ConsumerWidget {
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () =>
-              onChanged(query.copyWith(facilityId: null, issuer: null)),
+          onClearAll: () => onChanged(
+            query.copyWith(
+              facilityId: null,
+              issuer: null,
+              productId: null,
+              supplierId: null,
+            ),
+          ),
           builder: (_) => CurrentListQueryBuilder(
             builder: (context, current) => _FiltersPanel(
               query: FiscalSuppliersQuery.fromQuery(
@@ -271,6 +307,8 @@ class _FiltersButton extends ConsumerWidget {
               ),
               showBranch: wide,
               showIssuer: offersIssuer,
+              showProduct: offersProduct,
+              showSupplier: offersSupplier,
               onChanged: onChanged,
             ),
           ),
@@ -285,12 +323,16 @@ class _FiltersPanel extends ConsumerWidget {
     required this.query,
     required this.showBranch,
     required this.showIssuer,
+    required this.showProduct,
+    required this.showSupplier,
     required this.onChanged,
   });
 
   final FiscalSuppliersQuery query;
   final bool showBranch;
   final bool showIssuer;
+  final bool showProduct;
+  final bool showSupplier;
   final ValueChanged<FiscalSuppliersQuery> onChanged;
 
   @override
@@ -379,7 +421,129 @@ class _FiltersPanel extends ConsumerWidget {
               ),
             ),
           ),
+        if (showProduct) _productField(context, ref),
+        if (showSupplier) _supplierField(context, ref),
       ],
+    );
+  }
+}
+
+extension on _FiltersPanel {
+  /// Producto: a picker of purchasable products, the chosen one by its
+  /// "{code} {name}" (the Kardex's label), removable.
+  Widget _productField(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = Theme.of(context).spacing;
+    final id = query.productId;
+    final canPick = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.products, AccessRight.read);
+    final label = id == null
+        ? null
+        : (canPick ? ref.watch(kardexProductLabelProvider(id)).value : null) ??
+              entityRef(l10n, EntityKind.product, id);
+    if (!canPick && id != null) {
+      return WideFilterField(
+        child: AppliedFilterField(
+          key: const Key('fiscal_product_applied'),
+          label: l10n.fiscalFilterProduct,
+          value: label!,
+          removeTooltip: l10n.removeFilterTooltip,
+          onRemove: () => onChanged(query.copyWith(productId: null)),
+        ),
+      );
+    }
+    return WideFilterField(
+      child: Row(
+        spacing: spacing.sm,
+        children: [
+          Expanded(
+            child: CatalogEntityPicker<ProductListItem>(
+              key: const Key('fiscal_product'),
+              label: l10n.fiscalFilterProduct,
+              displayStringForOption: (p) => p.name,
+              optionImageUrl: (p) => p.photo,
+              optionSubtitle: (p) => p.code,
+              optionsBuilder: (search) async =>
+                  (await ref
+                          .read(productRepositoryProvider)
+                          .list(
+                            search: search.isEmpty ? null : search,
+                            purchasable: true,
+                            status: null,
+                            limit: 10,
+                          ))
+                      .items,
+              onSelected: (p) =>
+                  onChanged(query.copyWith(productId: p.productId)),
+              initialDisplayText: label,
+            ),
+          ),
+          if (id != null)
+            IconButton(
+              key: const Key('fiscal_product_clear'),
+              icon: const Icon(Icons.close),
+              tooltip: l10n.removeFilterTooltip,
+              onPressed: () => onChanged(query.copyWith(productId: null)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Proveedor: a picker of suppliers, the chosen one by name, removable.
+  Widget _supplierField(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = Theme.of(context).spacing;
+    final id = query.supplierId;
+    final canPick = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.suppliers, AccessRight.read);
+    final label = id == null
+        ? null
+        : (canPick ? ref.watch(supplierDisplayNameProvider(id)).value : null) ??
+              entityRef(l10n, EntityKind.supplier, id);
+    if (!canPick && id != null) {
+      return WideFilterField(
+        child: AppliedFilterField(
+          key: const Key('fiscal_supplier_applied'),
+          label: l10n.fiscalFilterSupplier,
+          value: label!,
+          removeTooltip: l10n.removeFilterTooltip,
+          onRemove: () => onChanged(query.copyWith(supplierId: null)),
+        ),
+      );
+    }
+    return WideFilterField(
+      child: Row(
+        spacing: spacing.sm,
+        children: [
+          Expanded(
+            child: CatalogEntityPicker<SupplierListItem>(
+              key: const Key('fiscal_supplier'),
+              label: l10n.fiscalFilterSupplier,
+              // As supplierDisplayNameProvider names it.
+              displayStringForOption: (s) => '${s.code} — ${s.name}',
+              optionsBuilder: (search) async {
+                final result = await ref
+                    .read(supplierRepositoryProvider)
+                    .list(search: search.isEmpty ? null : search);
+                return result.items;
+              },
+              onSelected: (s) =>
+                  onChanged(query.copyWith(supplierId: s.supplierId)),
+              initialDisplayText: label,
+            ),
+          ),
+          if (id != null)
+            IconButton(
+              key: const Key('fiscal_supplier_clear'),
+              icon: const Icon(Icons.close),
+              tooltip: l10n.removeFilterTooltip,
+              onPressed: () => onChanged(query.copyWith(supplierId: null)),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -25056,7 +25056,7 @@ abstract class AppLocalizations {
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'Sale price and difference only exist by product or by month.'**
+  /// **'Sale price and difference are not available when grouping or filtering by supplier.'**
   String get fiscalSupplierCaption;
 
   /// spec 091: fiscal and supplier analytics
@@ -25184,6 +25184,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending'**
   String get fiscalRowPending;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Explore'**
+  String get fiscalOpenExplore;
 }
 
 class _AppLocalizationsDelegate

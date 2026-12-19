@@ -12,6 +12,8 @@ import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
+import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_controller.dart'
+    show kardexProductLabelProvider;
 
 import '../../../unit/features/analytics/fake_fiscal_suppliers_repository.dart';
 import '../../../unit/features/analytics/fiscal_suppliers_fixtures.dart';
@@ -38,10 +40,12 @@ void main() {
   late AnalyticsHarness harness;
   late FakeFiscalSuppliersRepository fake;
   Uri? opened;
+  Uri? exploreOpened;
 
   setUp(() {
     harness = AnalyticsHarness();
     opened = null;
+    exploreOpened = null;
     fake = FakeFiscalSuppliersRepository();
   });
 
@@ -58,6 +62,9 @@ void main() {
     extraOverrides: [
       fiscalSuppliersRepositoryProvider.overrideWithValue(fake),
       supplierDisplayNameProvider.overrideWith((ref, id) async => 'DEACERO'),
+      kardexProductLabelProvider.overrideWith(
+        (ref, id) async => 'CLASTDCC4MS CLAVO',
+      ),
     ],
     routes: [
       GoRoute(
@@ -65,6 +72,13 @@ void main() {
         builder: (context, state) {
           opened = state.uri;
           return const Text('detail');
+        },
+      ),
+      GoRoute(
+        path: analyticsExplorePath,
+        builder: (context, state) {
+          exploreOpened = state.uri;
+          return const Text('explore');
         },
       ),
       GoRoute(
@@ -216,6 +230,125 @@ void main() {
       expect(uri.queryParameters['agrupar'], 'producto');
       expect(fake.purchasesCalls.last.$1.groupBy, PurchasesGroupBy.product);
       expect(fake.summaryCalls, hasLength(summaries));
+    });
+  });
+
+  group('Abrir en Explorar (US4)', () {
+    testWidgets('opens Explorar with the section\'s measures and grouping', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        location: '$analyticsFiscalPath?agrupar=mes&producto=902',
+      );
+      await tester.tap(key('fiscal_purchases_explore'));
+      await tester.pumpAndSettle();
+
+      expect(exploreOpened?.path, analyticsExplorePath);
+      final q = Uri.decodeQueryComponent(exploreOpened!.query);
+      expect(q, contains('average_purchase_price'));
+      expect(q, contains('2026-11-01'));
+      expect(q, contains('902'));
+    });
+  });
+
+  group('the product and supplier filters (US4)', () {
+    testWidgets('they reach the request and badge the button', (tester) async {
+      await pump(
+        tester,
+        location: '$analyticsFiscalPath?agrupar=producto&producto=902',
+      );
+
+      final q = fake.purchasesCalls.single.$1;
+      expect(q.productId, 902);
+      expect(q.groupBy, PurchasesGroupBy.product);
+      expect(
+        find.descendant(of: find.byType(Badge), matching: find.text('1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a chosen product by month is the month-by-month table', (
+      tester,
+    ) async {
+      fake.purchasesResult = table('date');
+      await pump(
+        tester,
+        location: '$analyticsFiscalPath?agrupar=mes&producto=902',
+      );
+
+      expect(fake.purchasesCalls.single.$1.productId, 902);
+      expect(fake.purchasesCalls.single.$1.groupBy, PurchasesGroupBy.month);
+      expect(textOf('fiscal_purchases_row_2026-11-01'), 'Noviembre de 2026');
+      expect(key('fiscal_purchases_2026-11-01_avg_sale'), findsOneWidget);
+    });
+
+    testWidgets('a supplier filter drops the sale price, and says why', (
+      tester,
+    ) async {
+      fake.purchasesHandler = (q, cost) async =>
+          table('product', salePrice: q.canAskSalePrice);
+      await pump(
+        tester,
+        location: '$analyticsFiscalPath?agrupar=producto&proveedor=86',
+      );
+
+      expect(fake.purchasesCalls.single.$1.supplierId, 86);
+      expect(key('fiscal_purchases_903_avg_sale'), findsNothing);
+      expect(key('fiscal_supplier_caption'), findsOneWidget);
+    });
+
+    testWidgets('the sheet shows both choices and removes one', (tester) async {
+      final router = await pump(
+        tester,
+        location: '$analyticsFiscalPath?producto=902&proveedor=86',
+      );
+
+      await tester.tap(key('fiscal_filters'));
+      await tester.pumpAndSettle();
+      expect(key('fiscal_product'), findsOneWidget);
+      expect(key('fiscal_supplier'), findsOneWidget);
+
+      await tester.tap(key('fiscal_product_clear'));
+      await tester.pumpAndSettle();
+      final q = router.routeInformationProvider.value.uri.queryParameters;
+      expect(q.containsKey('producto'), isFalse);
+      expect(q['proveedor'], '86');
+    });
+
+    testWidgets('without the catalogs\' read only an applied choice shows', (
+      tester,
+    ) async {
+      await pump(tester, who: _report75);
+      expect(key('fiscal_filters'), findsNothing);
+    });
+
+    testWidgets('an applied choice stays removable without the read', (
+      tester,
+    ) async {
+      final router = await pump(
+        tester,
+        who: _report75,
+        location: '$analyticsFiscalPath?producto=902',
+      );
+
+      await tester.tap(key('fiscal_filters'));
+      await tester.pumpAndSettle();
+      expect(key('fiscal_product'), findsNothing);
+      expect(key('fiscal_product_applied'), findsOneWidget);
+      expect(find.text('Producto #902'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: key('fiscal_product_applied'),
+          matching: find.byType(IconButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters,
+        isNot(contains('producto')),
+      );
     });
   });
 

@@ -15102,7 +15102,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fiscalSupplierCaption =>
-      'El precio de venta y la diferencia solo existen por producto o por mes.';
+      'El precio de venta y la diferencia no se calculan al agrupar ni filtrar por proveedor.';
 
   @override
   String get fiscalPurchasesNote =>
@@ -15168,4 +15168,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fiscalRowPending => 'Pendiente';
+
+  @override
+  String get fiscalOpenExplore => 'Abrir en Explorar';
 }

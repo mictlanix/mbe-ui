@@ -83,8 +83,8 @@ class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
     purchasesCalls.add((query, cost));
     final h = purchasesHandler;
     if (h != null) return h(query, cost);
-    final bySupplier = query.groupBy == PurchasesGroupBy.supplier;
+    final sale = query.canAskSalePrice;
     return purchasesResult ??
-        aPurchasesTable(salePrice: !bySupplier, spread: !bySupplier && cost);
+        aPurchasesTable(salePrice: sale, spread: sale && cost);
   }
 }
