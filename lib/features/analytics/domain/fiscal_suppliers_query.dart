@@ -7,6 +7,7 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 part 'fiscal_suppliers_query.freezed.dart';
 
@@ -197,6 +198,17 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
           (dimension: api.DimensionKey.documentStatus, value: s.wire),
     ],
   );
+
+  /// What Exportar… exports of Facturación: the `invoices` list under the
+  /// period, branch and issuer, every status named. The detail defaults to
+  /// stamped, so the explicit filter is what makes the file hold cancelled
+  /// and pending documents too (research R5, R9).
+  DetailExportSource invoicesExport() =>
+      DetailExportSource(invoicesDetail(allStatuses: true));
+
+  /// What Exportar… exports of Compras: the `purchases` lines under the
+  /// period, branch and the product and supplier choices.
+  DetailExportSource purchasesExport() => DetailExportSource(purchasesDetail());
 
   /// The count of one type table cell: the same request its tap opens,
   /// asked for one row (the response's `total` is the count).

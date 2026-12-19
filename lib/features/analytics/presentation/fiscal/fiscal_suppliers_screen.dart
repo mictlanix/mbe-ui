@@ -19,6 +19,7 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_export_button.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/invoicing_section.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/purchases_section.dart';
@@ -68,6 +69,11 @@ class FiscalSuppliersScreen extends ConsumerWidget {
           showIssuer: showInvoicing,
           showPurchases: showPurchases,
           onChanged: apply,
+        ),
+        FiscalExportButton(
+          query: q,
+          showInvoicing: showInvoicing,
+          showPurchases: showPurchases,
         ),
       ],
     );

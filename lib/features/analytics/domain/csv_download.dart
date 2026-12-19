@@ -29,7 +29,9 @@ enum CsvFile {
   pagos(api.DetailKind.payments),
   compras(api.DetailKind.purchases),
   // Spec 090 research R9: after Compras.
-  comisiones(api.DetailKind.commissionLines);
+  comisiones(api.DetailKind.commissionLines),
+  // Spec 091 research R9: after Comisiones, the fiscal documents.
+  facturas(api.DetailKind.invoices);
 
   const CsvFile(this.kind);
 
@@ -40,7 +42,8 @@ enum CsvFile {
   /// - ventas: SalesOrders (7) read and the sales family;
   /// - pagos: CustomerPayments (8) read and the payments family (33, 109);
   /// - compras: PurchasesOrders (20) read and the purchases family (20, 75);
-  /// - comisiones: Commissions (112) read (an agent without 112 has no 113).
+  /// - comisiones: Commissions (112) read (an agent without 112 has no 113);
+  /// - facturas: FiscalDocuments (23) read and the fiscal family (23, 48).
   bool canDownload(AccessControlService access) {
     final held = heldFamilies(access);
     return switch (this) {
@@ -60,17 +63,26 @@ enum CsvFile {
         SystemObject.commissionsBySalesPerson,
         AccessRight.read,
       ),
+      facturas =>
+        access.can(SystemObject.fiscalDocuments, AccessRight.read) &&
+            held.contains(AnalyticsFamily.fiscal),
     };
   }
 
   /// The export of this file for [range]: CSV, every payment class for
-  /// pagos (no flag).
+  /// pagos (no flag), and every status for facturas (the detail defaults to
+  /// stamped, so the file names them, as Exportar… on Fiscal y proveedores).
   DetailExportSource source(DownloadsRange range) => DetailExportSource(
     DetailQuery(
       kind: kind,
       start: range.start,
       end: range.end,
       facilityId: range.facilityId,
+      filters: [
+        if (this == facturas)
+          for (final status in const ['stamped', 'cancelled', 'pending'])
+            (dimension: api.DimensionKey.documentStatus, value: status),
+      ],
     ),
   );
 }

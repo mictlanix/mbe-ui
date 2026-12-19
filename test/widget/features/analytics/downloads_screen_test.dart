@@ -102,7 +102,7 @@ void main() {
   }
 
   group('the cards (FR-008)', () {
-    testWidgets('an administrator sees the four files and the note', (
+    testWidgets('an administrator sees the five files and the note', (
       tester,
     ) async {
       await pump(tester);
@@ -112,7 +112,8 @@ void main() {
         expect(key('downloads_button_${f.name}'), findsOne);
       }
       expect(find.text('Ventas'), findsWidgets);
-      expect(find.text('Descargar CSV'), findsNWidgets(4));
+      expect(find.text('Descargar CSV'), findsNWidgets(5));
+      expect(find.text('Facturas'), findsWidgets);
       expect(find.text('Comisiones'), findsWidgets);
       expect(find.textContaining('Partidas de comisión del periodo'), findsOne);
       expect(find.textContaining('Hasta 10,000 filas'), findsOne);
@@ -128,6 +129,35 @@ void main() {
       expect(key('downloads_card_pagos'), findsOne);
       expect(key('downloads_card_ventas'), findsNothing);
       expect(key('downloads_card_compras'), findsNothing);
+    });
+
+    testWidgets('113 with 23 sees Facturas only, and without 23 it is '
+        'absent', (tester) async {
+      await pump(
+        tester,
+        who: AnalyticsHarness.user(
+          rights: const {
+            SystemObject.downloadCSVFiles: 2,
+            SystemObject.fiscalDocuments: 2,
+          },
+        ),
+      );
+      expect(key('downloads_card_facturas'), findsOne);
+      expect(key('downloads_card_comisiones'), findsNothing);
+      expect(key('downloads_card_pagos'), findsNothing);
+    });
+
+    testWidgets('113 with 48 but not 23 has no Facturas card', (tester) async {
+      await pump(
+        tester,
+        who: AnalyticsHarness.user(
+          rights: const {
+            SystemObject.downloadCSVFiles: 2,
+            SystemObject.fiscalDocumentsReport: 2,
+          },
+        ),
+      );
+      expect(key('downloads_card_facturas'), findsNothing);
     });
 
     testWidgets('113 with 112 sees Comisiones only', (tester) async {
@@ -182,6 +212,25 @@ void main() {
       expect(harness.repository.downloadCalls, [7]);
       expect(saver.saved.single.filename, 'pagos_2026-11-01_2026-11-30.csv');
       expect(find.text('Archivo guardado.'), findsOne);
+    });
+
+    testWidgets('Facturas sends the documents of every status', (tester) async {
+      await pump(tester);
+      harness.repository.exportResult = _job(8);
+
+      await tap(tester, 'downloads_button_facturas');
+
+      final q =
+          (harness.repository.createExportCalls.single.source
+                  as DetailExportSource)
+              .query;
+      expect(q.kind, api.DetailKind.invoices);
+      expect(q.filters.map((f) => f.value), [
+        'stamped',
+        'cancelled',
+        'pending',
+      ]);
+      expect(saver.saved.single.filename, 'facturas_2026-11-01_2026-11-30.csv');
     });
 
     testWidgets('a large file shows the preparing message and a Preparando '

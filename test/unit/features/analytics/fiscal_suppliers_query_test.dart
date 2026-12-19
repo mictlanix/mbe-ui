@@ -180,6 +180,47 @@ void main() {
     });
   });
 
+  group('the export sources (T025)', () {
+    test('Facturación: the invoices with every status named, for the period, '
+        'branch and issuer', () {
+      final q = base().copyWith(issuer: 'DRA2110148A1', facilityId: 51);
+      final d = q.invoicesExport().query;
+      expect(d.kind, api.DetailKind.invoices);
+      expect(d.start, DateTime(2026, 11));
+      expect(d.end, DateTime(2026, 11, 30));
+      expect(d.facilityId, 51);
+      expect(d.filters, [
+        (dimension: api.DimensionKey.issuer, value: 'DRA2110148A1'),
+        (dimension: api.DimensionKey.documentStatus, value: 'stamped'),
+        (dimension: api.DimensionKey.documentStatus, value: 'cancelled'),
+        (dimension: api.DimensionKey.documentStatus, value: 'pending'),
+      ]);
+      // One request filter holding the three statuses.
+      final f = d.toRequest().filters!.last;
+      expect(f.values.toList(), ['stamped', 'cancelled', 'pending']);
+    });
+
+    test('Compras: the purchase lines under the product and supplier '
+        'choices', () {
+      final d = base()
+          .copyWith(productId: 7, supplierId: 86)
+          .purchasesExport()
+          .query;
+      expect(d.kind, api.DetailKind.purchases);
+      expect(d.filters, [
+        (dimension: api.DimensionKey.product, value: '7'),
+        (dimension: api.DimensionKey.supplier, value: '86'),
+      ]);
+    });
+
+    test('an issuer does not narrow Compras', () {
+      expect(
+        base().copyWith(issuer: 'X').purchasesExport().query.filters,
+        isEmpty,
+      );
+    });
+  });
+
   group('purchasesExplore (FR-009)', () {
     test('by supplier: the supplier measures and dimension, as a table', () {
       final d = base().purchasesExplore(cost: true);
