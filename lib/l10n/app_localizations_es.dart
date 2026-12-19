@@ -14462,11 +14462,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryStockKpiTurnover => 'Rotación (anual)';
 
   @override
-  String inventoryStockKpiTurnoverFacility(String facility) {
-    return 'Rotación (anual) · $facility';
-  }
-
-  @override
   String inventoryStockScope(String date) {
     return 'Al $date · valores al costo actual';
   }
@@ -14963,4 +14958,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get analyticsReportCommissionsLastSix =>
       'Comisiones de los últimos 6 meses';
+
+  @override
+  String get inventoryKardexSummaryOpeningValue => 'Valor inicial';
+
+  @override
+  String get inventoryKardexSummaryClosingValue => 'Valor final';
+
+  @override
+  String get inventoryKardexColumnMovementValue => 'Valor del movimiento';
 }

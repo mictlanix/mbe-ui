@@ -18,12 +18,11 @@ class FakeStockAnalyticsRepository implements StockAnalyticsRepository {
 
   Future<StockPage> Function(StockAnalyticsQuery query)? listHandler;
   Future<int> Function(StockAnalyticsQuery query, StockView view)? countHandler;
-  Future<StockKpis> Function(StockAnalyticsQuery query, int? facility)?
-  kpisHandler;
+  Future<StockKpis> Function(StockAnalyticsQuery query)? kpisHandler;
 
   final listCalls = <StockAnalyticsQuery>[];
   final countCalls = <({StockAnalyticsQuery query, StockView view})>[];
-  final kpisCalls = <({StockAnalyticsQuery query, int? facility})>[];
+  final kpisCalls = <StockAnalyticsQuery>[];
 
   @override
   Future<StockPage> list(StockAnalyticsQuery query, DateTime today) async {
@@ -44,13 +43,9 @@ class FakeStockAnalyticsRepository implements StockAnalyticsRepository {
   }
 
   @override
-  Future<StockKpis> kpis(
-    StockAnalyticsQuery query,
-    DateTime today, {
-    required int? facilityForTurnover,
-  }) async {
-    kpisCalls.add((query: query, facility: facilityForTurnover));
+  Future<StockKpis> kpis(StockAnalyticsQuery query, DateTime today) async {
+    kpisCalls.add(query);
     final handler = kpisHandler;
-    return handler != null ? handler(query, facilityForTurnover) : kpisResult;
+    return handler != null ? handler(query) : kpisResult;
   }
 }

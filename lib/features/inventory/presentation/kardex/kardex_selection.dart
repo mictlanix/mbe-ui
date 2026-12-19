@@ -109,21 +109,6 @@ class KardexSelection {
       ..limit = kardexPageSize,
   );
 
-  /// The range's totals in and out: the `movements` detail over the same
-  /// product, warehouse and range, one row. Only for a `ready` selection.
-  api.AnalyticsDetailRequest toMovementsRequest() => api.AnalyticsDetailRequest(
-    (b) => b
-      ..kind = api.DetailKind.movements
-      ..start = from.toDate()
-      ..end = to.toDate()
-      ..skip = 0
-      ..limit = 1
-      ..filters.replace([
-        _filter(api.DimensionKey.product, productId!),
-        _filter(api.DimensionKey.warehouse, warehouseId!),
-      ]),
-  );
-
   @override
   bool operator ==(Object other) =>
       other is KardexSelection &&
@@ -136,13 +121,6 @@ class KardexSelection {
   @override
   int get hashCode => Object.hash(productId, warehouseId, from, to, pageIndex);
 }
-
-api.AnalyticsFilter _filter(api.DimensionKey dimension, int id) =>
-    api.AnalyticsFilter(
-      (b) => b
-        ..dimension = dimension
-        ..values.replace(['$id']),
-    );
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

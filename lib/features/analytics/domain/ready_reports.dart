@@ -690,8 +690,6 @@ const kReadyReports = <ReadyReport>[
       ),
     ),
   ),
-  // simplified: the period's totals, no date dimension, while mbe-api#386
-  // (the server ignores the date grain) is open; then by date (month).
   ReadyReport(
     id: 'credit_collection_by_month',
     group: ReportGroup.cobranza,
@@ -703,6 +701,7 @@ const kReadyReports = <ReadyReport>[
           api.MeasureKey.dso,
           api.MeasureKey.cei,
         ],
+        dimensions: [api.DimensionKey.date],
         // No comparison: the previous 12 months would need the balance
         // before the receivables history (2025-01-31), which the server
         // refuses with analytics.before_history.

@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_api_client/mbe_api_client.dart' show DateTimeToDate;
@@ -172,15 +171,10 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     );
   }
 
-  /// The KPI queries (research R2), over the 365 days ending on the day.
-  /// With no warehouse chosen one request holds all five measures. With one,
-  /// the stock measures are filtered by warehouse and turnover, which the
-  /// server cannot split by warehouse, goes in a second request filtered by
-  /// its branch ([facilityId]); without a [facilityId] turnover is left out.
-  List<api.AnalyticsQueryRequest> kpiRequests(
-    DateTime today, {
-    int? facilityId,
-  }) {
+  /// The KPI query (research R2), over the 365 days ending on the day: all
+  /// five measures in one request, filtered by the warehouse when one is
+  /// chosen (turnover too, since mbe-api#387).
+  List<api.AnalyticsQueryRequest> kpiRequests(DateTime today) {
     final end = day(today);
     final start = DateTime(end.year, end.month, end.day - 365).toDate();
     final endDate = end.toDate();
@@ -193,26 +187,19 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     api.AnalyticsQueryRequest request(
       List<api.MeasureKey> measures, {
       api.AnalyticsFilter? filter,
-      int? facility,
     }) => api.AnalyticsQueryRequest(
       (b) => b
         ..measures.replace(measures)
         ..start = start
         ..end = endDate
-        ..facility = facility
         ..filters.replace([?filter]),
     );
 
-    final warehouse = _filter(api.DimensionKey.warehouse, warehouseId);
-    if (warehouse == null) {
-      return [
-        request([...stockMeasures, api.MeasureKey.turnover]),
-      ];
-    }
     return [
-      request(stockMeasures, filter: warehouse),
-      if (facilityId != null)
-        request([api.MeasureKey.turnover], facility: facilityId),
+      request([
+        ...stockMeasures,
+        api.MeasureKey.turnover,
+      ], filter: _filter(api.DimensionKey.warehouse, warehouseId)),
     ];
   }
 }
@@ -256,6 +243,10 @@ abstract class StockPair with _$StockPair {
     @Default(false) bool costVisible,
     String? value,
     String? unitCost,
+
+    /// The flags the server says select the pair, at the default stock
+    /// options (mbe-api#387).
+    @Default(<api.DetailFlag>{}) Set<api.DetailFlag> flags,
   }) = _StockPair;
 }
 
@@ -301,8 +292,8 @@ abstract class StockKpis with _$StockKpis {
     String? onHand,
     String? suggestedQuantity,
 
-    /// Over the 365 days ending on the day; of the warehouse's branch when a
-    /// warehouse is chosen.
+    /// Over the 365 days ending on the day; the warehouse's own when one is
+    /// chosen.
     String? turnover,
   }) = _StockKpis;
 }
@@ -321,9 +312,7 @@ abstract class StockRowLabels with _$StockRowLabels {
   static const none = StockRowLabels();
 
   /// In a chip's view every row has that chip's flag, so the label follows
-  /// the chip and no rule is applied. In Todo each label is chosen from the
-  /// row's own figures; nothing is computed.
-  // simplified: per-row flags derived from the server's figures at the default thresholds; drop when mbe-api#387 sends item flags.
+  /// the chip. In Todo the labels are the server's flags for the row.
   factory StockRowLabels.of(StockPair pair, StockView view) {
     switch (view) {
       case StockView.reorder:
@@ -335,20 +324,11 @@ abstract class StockRowLabels with _$StockRowLabels {
       case StockView.dead || StockView.uncosted:
         return none;
       case StockView.all:
-        final velocity = _positive(pair.velocity);
         return StockRowLabels(
-          // `available` is null on a past day: no label then.
-          stockOut:
-              velocity && pair.available != null && !_positive(pair.available),
-          belowReorder: _positive(pair.suggested),
-          slow: velocity && (_decimal(pair.cover) ?? Decimal.zero) > _slowCover,
+          stockOut: pair.flags.contains(api.DetailFlag.stockOut),
+          belowReorder: pair.flags.contains(api.DetailFlag.belowReorder),
+          slow: pair.flags.contains(api.DetailFlag.slow),
         );
     }
   }
 }
-
-final _slowCover = Decimal.fromInt(180);
-
-Decimal? _decimal(String? s) => s == null ? null : Decimal.tryParse(s);
-
-bool _positive(String? s) => (_decimal(s) ?? Decimal.zero) > Decimal.zero;

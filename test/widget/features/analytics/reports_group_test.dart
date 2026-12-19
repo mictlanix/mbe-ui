@@ -269,8 +269,7 @@ void main() {
         'dso',
         'cei',
       ]);
-      // simplified: no date dimension while mbe-api#386 is open.
-      expect(uri.queryParametersAll['d'] ?? const <String>[], isEmpty);
+      expect(uri.queryParametersAll['d'], ['date']);
       expect(uri.queryParameters['from'], '2025-12-01');
       expect(uri.queryParameters['to'], '2026-11-30');
     });

@@ -60,6 +60,29 @@ void main() {
       expect(page.unitCost, '9.20');
     });
 
+    test(
+      'maps the range\'s units in and out and its values (mbe-api#387)',
+      () async {
+        final repository = _repositoryWith(
+          (_) async => _ok(
+            kardexResponseJson(
+              unitsIn: '124929.0000',
+              unitsOut: '125000.0000',
+              openingValue: '1000.00',
+              closingValue: '345.60',
+            ),
+          ),
+        );
+
+        final page = await repository.page(_selection);
+
+        expect(page.unitsIn, '124929.0000');
+        expect(page.unitsOut, '125000.0000');
+        expect(page.openingValue, '1000.00');
+        expect(page.closingValue, '345.60');
+      },
+    );
+
     test('a row keeps its type, its document, a signed quantity and its '
         'running value as strings', () async {
       final repository = _repositoryWith(
@@ -74,6 +97,7 @@ void main() {
                 quantity: '-3.0000',
                 balance: '-2.0000',
                 value: null,
+                movementValue: null,
               ),
             ],
           ),
@@ -89,12 +113,14 @@ void main() {
       expect(rows[0].quantity, '5.0000');
       expect(rows[0].balance, '15.0000');
       expect(rows[0].balanceValue, '138.00');
+      expect(rows[0].movementValue, '46.00');
       expect(rows[1].movementType, 1);
       expect(rows[1].documentId, isNull);
       expect(rows[1].quantity, '-3.0000');
       expect(rows[1].balance, '-2.0000');
       // Uncosted: null, not zero.
       expect(rows[1].balanceValue, isNull);
+      expect(rows[1].movementValue, isNull);
     });
 
     test('an uncosted product has a null unit cost', () async {
@@ -112,7 +138,10 @@ void main() {
         );
         final page = await repository.page(_selection);
         expect(page.unitCost, isNull);
+        expect(page.openingValue, isNull);
+        expect(page.closingValue, isNull);
         expect(page.rows.single.balanceValue, isNull);
+        expect(page.rows.single.movementValue, isNull);
       },
     );
 
@@ -161,63 +190,6 @@ void main() {
           ),
         ),
       );
-    });
-  });
-
-  group('totals', () {
-    test('asks the movements detail for one row over the same range', () async {
-      final requests = <RequestOptions>[];
-      final repository = _repositoryWith((options) async {
-        requests.add(options);
-        return _ok(movementsDetailJson());
-      });
-
-      await repository.totals(_selection.copyWith(pageIndex: 3));
-
-      final r = requests.single;
-      expect(r.method, 'POST');
-      expect(r.path, '/api/v1/analytics/detail');
-      final body = r.data as Map<String, Object?>;
-      expect(body['kind'], 'movements');
-      expect(body['start'], '2026-10-19');
-      expect(body['end'], '2026-11-17');
-      expect(body['skip'], 0);
-      expect(body['limit'], 1);
-      expect(body['filters'], [
-        {
-          'dimension': 'product',
-          'values': ['7'],
-        },
-        {
-          'dimension': 'warehouse',
-          'values': ['3'],
-        },
-      ]);
-    });
-
-    test('maps the sums in and out as strings', () async {
-      final repository = _repositoryWith(
-        (_) async => _ok(
-          movementsDetailJson(unitsIn: '124929.0000', unitsOut: '125000.0000'),
-        ),
-      );
-      final totals = await repository.totals(_selection);
-      expect(totals.unitsIn, '124929.0000');
-      expect(totals.unitsOut, '125000.0000');
-    });
-
-    test('a sum the server leaves out stays null', () async {
-      final repository = _repositoryWith(
-        (_) async => _ok({
-          'as_of': '2026-12-17T10:00:00Z',
-          'items': <Object>[],
-          'total': 0,
-          'sums': <String, String>{},
-        }),
-      );
-      final totals = await repository.totals(_selection);
-      expect(totals.unitsIn, isNull);
-      expect(totals.unitsOut, isNull);
     });
   });
 }

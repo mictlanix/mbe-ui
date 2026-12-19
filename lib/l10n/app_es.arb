@@ -5318,8 +5318,6 @@
   "@inventoryStockKpiUncostedCount": {"description": "spec 087: stock and kardex analytics", "placeholders": {"n": {"type": "String"}}},
   "inventoryStockKpiTurnover": "Rotación (anual)",
   "@inventoryStockKpiTurnover": {"description": "spec 087: stock and kardex analytics"},
-  "inventoryStockKpiTurnoverFacility": "Rotación (anual) · {facility}",
-  "@inventoryStockKpiTurnoverFacility": {"description": "spec 087: stock and kardex analytics", "placeholders": {"facility": {"type": "String"}}},
   "inventoryStockScope": "Al {date} · valores al costo actual",
   "@inventoryStockScope": {"description": "spec 087: stock and kardex analytics", "placeholders": {"date": {"type": "String"}}},
   "inventoryStockTotalRow": "Total · {n} productos",
@@ -5609,5 +5607,11 @@
   "analyticsReportCommissionsByParticipation": "Comisiones por participación",
   "@analyticsReportCommissionsByParticipation": {"description": "spec 090: commissions analytics"},
   "analyticsReportCommissionsLastSix": "Comisiones de los últimos 6 meses",
-  "@analyticsReportCommissionsLastSix": {"description": "spec 090: commissions analytics"}
+  "@analyticsReportCommissionsLastSix": {"description": "spec 090: commissions analytics"},
+  "inventoryKardexSummaryOpeningValue": "Valor inicial",
+  "@inventoryKardexSummaryOpeningValue": {"description": "mbe-api#387: kardex values"},
+  "inventoryKardexSummaryClosingValue": "Valor final",
+  "@inventoryKardexSummaryClosingValue": {"description": "mbe-api#387: kardex values"},
+  "inventoryKardexColumnMovementValue": "Valor del movimiento",
+  "@inventoryKardexColumnMovementValue": {"description": "mbe-api#387: kardex values"}
 }

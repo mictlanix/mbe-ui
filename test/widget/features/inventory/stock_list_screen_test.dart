@@ -42,13 +42,25 @@ void main() {
   List<StockPair> pairs() => [
     aStockPair(),
     aStockPair(productId: 8, productCode: 'B-200', value: null, unitCost: null),
-    aStockPair(productId: 9, productCode: 'C-300', available: '-1.0000'),
-    aStockPair(productId: 10, productCode: 'D-400', suggested: '12.0000'),
+    // The server's flags label each row in Todo (mbe-api#387).
+    aStockPair(
+      productId: 9,
+      productCode: 'C-300',
+      available: '-1.0000',
+      flags: {api.DetailFlag.stockOut},
+    ),
+    aStockPair(
+      productId: 10,
+      productCode: 'D-400',
+      suggested: '12.0000',
+      flags: {api.DetailFlag.belowReorder},
+    ),
     aStockPair(
       productId: 11,
       productCode: 'E-500',
       cover: '365.0000',
       velocity: '0.0274',
+      flags: {api.DetailFlag.slow},
     ),
     aStockPair(
       productId: 12,
@@ -189,12 +201,9 @@ void main() {
         tester.widget<Text>(key('stock_kpi_turnover')).data,
         fmt.quantity('2.1332'),
       );
-      // One warehouse: its branch's turnover, named.
-      expect(
-        find.text(l10n.inventoryStockKpiTurnoverFacility('Sucursal 2')),
-        findsOneWidget,
-      );
-      expect(h.stockAnalytics.kpisCalls.single.facility, 2);
+      // One warehouse: its own turnover, under the plain label.
+      expect(find.text(l10n.inventoryStockKpiTurnover), findsOneWidget);
+      expect(h.stockAnalytics.kpisCalls, hasLength(1));
       expect(
         tester.widget<Text>(key('stock_scope')).data,
         l10n.inventoryStockScope(date(DateTime(2026, 12, 17))),

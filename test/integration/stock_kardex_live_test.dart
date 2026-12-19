@@ -158,11 +158,7 @@ void main() {
       // ---- Existencias ----------------------------------------------------
       await step('admin W$w: list sums equal the KPI query', () async {
         final page = await admin.stock.list(query, today);
-        final kpis = await admin.stock.kpis(
-          query,
-          today,
-          facilityForTurnover: null,
-        );
+        final kpis = await admin.stock.kpis(query, today);
         expect(page.items, isNotEmpty, reason: 'W$w has no stock today');
         expect(page.items.every((p) => p.costVisible), isTrue);
         expect(page.sums['quantity'], isNotNull);
@@ -178,7 +174,28 @@ void main() {
             'value ${page.sumValue}, suggested ${page.sums['suggested']}; '
             'KPI on hand ${kpis.onHand}, value ${kpis.stockValue}, '
             'suggested ${kpis.suggestedQuantity}, coverage '
-            '${kpis.costCoverage}';
+            '${kpis.costCoverage}, turnover W$w ${kpis.turnover}';
+      });
+
+      await step('admin W$w: each flagged view\'s rows carry its server flag '
+          '(mbe-api#387)', () async {
+        final notes = <String>[];
+        for (final (view, flag) in [
+          (StockView.stockOut, api.DetailFlag.stockOut),
+          (StockView.reorder, api.DetailFlag.belowReorder),
+          (StockView.slow, api.DetailFlag.slow),
+        ]) {
+          final page = await admin.stock.list(query.withView(view), today);
+          for (final p in page.items) {
+            expect(
+              p.flags,
+              contains(flag),
+              reason: '${view.name} P${p.productId}',
+            );
+          }
+          notes.add('${view.name} ${page.items.length}/${page.total}');
+        }
+        return notes.join('; ');
       });
 
       await step('admin W$w: each chip count equals its list total', () async {
@@ -277,13 +294,12 @@ void main() {
         await step('kardex P$p W$w: opening + units in − units out = '
             'closing = on hand today', () async {
           final k = page1 ?? await admin.kardex.page(year);
-          final totals = await admin.kardex.totals(year);
           expect(
-            _d(k.opening) + _d(totals.unitsIn) - _d(totals.unitsOut),
+            _d(k.opening) + _d(k.unitsIn) - _d(k.unitsOut),
             _d(k.closing),
             reason:
-                'opening ${k.opening} in ${totals.unitsIn} out '
-                '${totals.unitsOut} closing ${k.closing}',
+                'opening ${k.opening} in ${k.unitsIn} out '
+                '${k.unitsOut} closing ${k.closing}',
           );
           final pair = (await admin.stock.list(
             query.withProduct(p),
@@ -291,8 +307,12 @@ void main() {
           )).items.single;
           expect(_d(k.closing), _d(pair.onHand), reason: 'closing vs on hand');
           expect(k.unitCost, isNotNull, reason: 'admin sees unit_cost');
-          return '${k.opening} + ${totals.unitsIn} − ${totals.unitsOut} = '
-              '${k.closing}; on hand ${pair.onHand}; unit cost ${k.unitCost}';
+          // mbe-api#387: values at today's unit cost.
+          expect(k.openingValue, isNotNull, reason: 'admin sees values');
+          expect(k.closingValue, isNotNull, reason: 'admin sees values');
+          return '${k.opening} + ${k.unitsIn} − ${k.unitsOut} = '
+              '${k.closing}; on hand ${pair.onHand}; unit cost ${k.unitCost}; '
+              'values ${k.openingValue} → ${k.closingValue}';
         });
 
         await step('kardex: a start before the history is refused', () async {

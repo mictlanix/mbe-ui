@@ -23934,12 +23934,6 @@ abstract class AppLocalizations {
   /// spec 087: stock and kardex analytics
   ///
   /// In en, this message translates to:
-  /// **'Turnover (annual) · {facility}'**
-  String inventoryStockKpiTurnoverFacility(String facility);
-
-  /// spec 087: stock and kardex analytics
-  ///
-  /// In en, this message translates to:
   /// **'As of {date} · values at current cost'**
   String inventoryStockScope(String date);
 
@@ -24806,6 +24800,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Commissions of the last 6 months'**
   String get analyticsReportCommissionsLastSix;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Opening value'**
+  String get inventoryKardexSummaryOpeningValue;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Closing value'**
+  String get inventoryKardexSummaryClosingValue;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Movement value'**
+  String get inventoryKardexColumnMovementValue;
 }
 
 class _AppLocalizationsDelegate

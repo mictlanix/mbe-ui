@@ -462,13 +462,6 @@ class _StockKpiRow extends ConsumerWidget {
     final uncosted = ref
         .watch(stockViewCountsProvider(query.countKey))[StockView.uncosted]
         ?.value;
-    final warehouseId = query.warehouseId;
-    // Rotación is the warehouse's branch's: the server cannot split turnover
-    // by warehouse.
-    // simplified: turnover per branch, named in the label; show the warehouse's own when mbe-api#387 adds it.
-    final facilityName = warehouseId == null
-        ? null
-        : ref.watch(warehouseByIdProvider(warehouseId)).value?.facilityName;
     final tiles = [
       KpiTile(
         key: const Key('stock_kpi_value'),
@@ -494,9 +487,7 @@ class _StockKpiRow extends ConsumerWidget {
         key: const Key('stock_kpi_turnover'),
         icon: Icons.autorenew,
         value: d.quantity(kpis?.turnover),
-        label: facilityName == null
-            ? l10n.inventoryStockKpiTurnover
-            : l10n.inventoryStockKpiTurnoverFacility(facilityName),
+        label: l10n.inventoryStockKpiTurnover,
       ),
     ];
     if (!LayoutBreakpoints.isCompact(context)) {

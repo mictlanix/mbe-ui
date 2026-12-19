@@ -26,8 +26,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// A `ready` selection's kardex (spec 087 US4, contracts/ui-contract.md
 /// "Kardex"): the cards, then the page's movements, paged by the server.
-/// The page is [kardexPageProvider]; Entradas and Salidas come from
-/// [kardexTotalsProvider], asked once per range.
+/// The page is [kardexPageProvider], which also carries the range's totals.
 ///
 /// With [sliver] (a phone) it builds a sliver for the screen's scroll view:
 /// the cards and the table sized to its rows, so the whole screen scrolls
@@ -50,20 +49,15 @@ class KardexReadyView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final totalsKey = selection.copyWith(pageIndex: 0);
     final page = ref.watch(kardexPageProvider(selection));
-    final totals = ref.watch(kardexTotalsProvider(totalsKey));
 
-    void retry() {
-      ref.invalidate(kardexPageProvider(selection));
-      ref.invalidate(kardexTotalsProvider(totalsKey));
-    }
+    void retry() => ref.invalidate(kardexPageProvider(selection));
 
     Widget fill(Widget child) => sliver
         ? SliverFillRemaining(hasScrollBody: false, child: child)
         : child;
 
-    final error = page.error ?? totals.error;
+    final error = page.error;
     if (error != null) {
       return fill(
         ListFailedView(
@@ -79,8 +73,6 @@ class KardexReadyView extends ConsumerWidget {
     }
     final body = _KardexBody(
       page: data,
-      // Still loading: the two cards show the placeholder.
-      totals: totals.value,
       onPageChanged: onPageChanged,
       shrinkWrap: sliver,
     );
@@ -158,13 +150,11 @@ class KardexExportButton extends ConsumerWidget {
 class _KardexBody extends ConsumerWidget {
   const _KardexBody({
     required this.page,
-    required this.totals,
     required this.onPageChanged,
     required this.shrinkWrap,
   });
 
   final KardexPage page;
-  final KardexTotals? totals;
   final ValueChanged<int> onPageChanged;
 
   /// The table sized to its rows, inside a scrolling screen.
@@ -184,9 +174,12 @@ class _KardexBody extends ConsumerWidget {
     // Negative figures stay negative (FR-016).
     String quantity(String? value) => fmt.display.quantity(value);
 
-    // simplified: Entradas and Salidas come from the movements detail's sums
-    // (a second request), because the kardex sends no totals in or out;
-    // mbe-api#387 asks for them in the kardex response.
+    // Values at today's cost; an uncosted product shows none, never zero.
+    String money(String? value) => switch (value) {
+      final v? => fmt.display.currency(v),
+      null => l10n.inventoryStockNoCost,
+    };
+
     final cards = [
       (
         Icons.history,
@@ -197,13 +190,13 @@ class _KardexBody extends ConsumerWidget {
       (
         Icons.add_circle_outline,
         l10n.inventoryKardexSummaryIn,
-        quantity(totals?.unitsIn),
+        quantity(page.unitsIn),
         'kardex_in',
       ),
       (
         Icons.remove_circle_outline,
         l10n.inventoryKardexSummaryOut,
-        quantity(totals?.unitsOut),
+        quantity(page.unitsOut),
         'kardex_out',
       ),
       (
@@ -212,18 +205,29 @@ class _KardexBody extends ConsumerWidget {
         quantity(page.closing),
         'kardex_closing',
       ),
-      if (withCost)
-        (
-          Icons.sell_outlined,
-          l10n.inventoryKardexSummaryUnitCost,
-          // At today's cost (research R5); an uncosted product says so, never
-          // zero.
-          switch (page.unitCost) {
-            final cost? => fmt.display.currency(cost),
-            null => l10n.inventoryStockNoCost,
-          },
-          'kardex_unit_cost',
-        ),
+    ];
+    // With cost, one paged card: today's unit cost and the range's values
+    // at it (research R5, mbe-api#387). An uncosted product says so, never
+    // zero.
+    final costCards = [
+      (
+        Icons.sell_outlined,
+        l10n.inventoryKardexSummaryUnitCost,
+        money(page.unitCost),
+        'kardex_unit_cost',
+      ),
+      (
+        Icons.account_balance_wallet_outlined,
+        l10n.inventoryKardexSummaryOpeningValue,
+        money(page.openingValue),
+        'kardex_opening_value',
+      ),
+      (
+        Icons.savings_outlined,
+        l10n.inventoryKardexSummaryClosingValue,
+        money(page.closingValue),
+        'kardex_closing_value',
+      ),
     ];
 
     // A sales order's destination is fetched; its cell watches it, so by the
@@ -250,6 +254,22 @@ class _KardexBody extends ConsumerWidget {
       numeric: true,
       cellBuilder: (context, m) => Text(value(m), textAlign: TextAlign.end),
     );
+
+    DataTableColumn<KardexEntry> moneyColumn(
+      String label,
+      String? Function(KardexEntry m) value,
+    ) {
+      String text(KardexEntry m) => switch (value(m)) {
+        final v? => fmt.display.currency(v),
+        null => '',
+      };
+      return DataTableColumn.fitted(
+        label: label,
+        numeric: true,
+        fitText: text,
+        cellBuilder: (context, m) => Text(text(m), textAlign: TextAlign.end),
+      );
+    }
 
     final Widget table = page.total == 0
         ? ListEmptyView(message: l10n.inventoryKardexEmpty)
@@ -314,13 +334,17 @@ class _KardexBody extends ConsumerWidget {
               ),
               if (withCost)
                 // The running balance at today's cost; empty for an
-                // uncosted product, never zero.
-                figureColumn(
+                // uncosted product, never zero. Fitted: an amount reads whole.
+                moneyColumn(
                   l10n.inventoryKardexColumnBalanceValue,
-                  (m) => switch (m.balanceValue) {
-                    final value? => fmt.display.currency(value),
-                    null => '',
-                  },
+                  (m) => m.balanceValue,
+                ),
+              if (withCost)
+                // The movement at today's cost, signed like the quantity;
+                // empty for an uncosted product.
+                moneyColumn(
+                  l10n.inventoryKardexColumnMovementValue,
+                  (m) => m.movementValue,
                 ),
             ],
           );
@@ -338,6 +362,9 @@ class _KardexBody extends ConsumerWidget {
               tileWidth: LayoutBreakpoints.isCompact(context)
                   ? KpiTileRow.twoUpWidth(constraints.maxWidth)
                   : null,
+              // A phone gives the paged cost card the whole row, for its
+              // arrows and a long amount.
+              groupSpan: LayoutBreakpoints.isCompact(context) ? 2 : 1,
               tiles: [
                 for (final (icon, label, value, key) in cards)
                   KpiTile(
@@ -347,6 +374,22 @@ class _KardexBody extends ConsumerWidget {
                     label: label,
                   ),
               ],
+              group: withCost
+                  ? KpiTileGroup(
+                      key: const Key('kardex_cost'),
+                      previousButtonKey: const Key('kardex_cost_previous'),
+                      nextButtonKey: const Key('kardex_cost_next'),
+                      tiles: [
+                        for (final (icon, label, value, key) in costCards)
+                          KpiTile(
+                            key: Key(key),
+                            icon: icon,
+                            value: value,
+                            label: label,
+                          ),
+                      ],
+                    )
+                  : null,
             ),
           ),
         ),

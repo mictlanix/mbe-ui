@@ -234,25 +234,19 @@ void main() {
       expect(repository.kpisCalls, hasLength(2));
     });
 
-    test('"Todos" asks one query, with no branch for turnover', () async {
-      final c = container();
-      const q = StockAnalyticsQuery(allWarehouses: true);
-      await c.read(stockKpisProvider(q.kpiKey).future);
-      expect(repository.kpisCalls.single.facility, isNull);
-      expect(q.kpiRequests(today), hasLength(1));
-    });
-
-    test('one warehouse asks two: turnover by its branch', () async {
-      final c = container();
-      const q = StockAnalyticsQuery(warehouseId: 3);
-      final kpis = await c.read(stockKpisProvider(q.kpiKey).future);
-      expect(kpis, repository.kpisResult);
-      expect(repository.kpisCalls.single.facility, 8);
-      final requests = q.kpiRequests(today, facilityId: 8);
-      expect(requests, hasLength(2));
-      expect(requests.last.facility, 8);
-      expect(requests.last.measures, [api.MeasureKey.turnover]);
-    });
+    test(
+      'one warehouse asks one query, turnover included (mbe-api#387)',
+      () async {
+        final c = container();
+        const q = StockAnalyticsQuery(warehouseId: 3);
+        final kpis = await c.read(stockKpisProvider(q.kpiKey).future);
+        expect(kpis, repository.kpisResult);
+        expect(repository.kpisCalls.single, q.kpiKey);
+        final requests = q.kpiRequests(today);
+        expect(requests, hasLength(1));
+        expect(requests.single.measures, contains(api.MeasureKey.turnover));
+      },
+    );
   });
 
   group('stockViewCountsProvider', () {

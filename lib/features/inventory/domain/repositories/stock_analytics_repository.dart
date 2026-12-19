@@ -12,12 +12,7 @@ abstract class StockAnalyticsRepository {
   /// request with that view's flag and one row.
   Future<int> count(StockAnalyticsQuery query, StockView view, DateTime today);
 
-  /// `POST /analytics/query`: once for every warehouse, twice for one (stock
-  /// measures by warehouse, turnover by [facilityForTurnover], its branch;
-  /// no turnover when that is null).
-  Future<StockKpis> kpis(
-    StockAnalyticsQuery query,
-    DateTime today, {
-    required int? facilityForTurnover,
-  });
+  /// `POST /analytics/query`, once: every measure, filtered by the
+  /// warehouse when one is chosen.
+  Future<StockKpis> kpis(StockAnalyticsQuery query, DateTime today);
 }

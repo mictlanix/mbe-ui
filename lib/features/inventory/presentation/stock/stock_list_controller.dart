@@ -6,7 +6,6 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 
@@ -92,27 +91,13 @@ Future<StockPage> stockPage(Ref ref, StockAnalyticsQuery query) => ref
 
 /// The KPI row (FR-005), keyed on [StockQueryKeys.kpiKey]. `null`, with no
 /// request, without the cost privilege (37/38/39 read, or administrator).
-///
-/// For one warehouse, Rotación is its branch's: the warehouse's facility
-/// comes from the cached warehouse lookup, and without it (no Warehouses read,
-/// a failed lookup) turnover is left out.
-// simplified: turnover per branch, since the server cannot split it by warehouse; show the warehouse's own when mbe-api#387 adds it.
+/// For one warehouse, every figure, Rotación included, is that warehouse's.
 @riverpod
 Future<StockKpis?> stockKpis(Ref ref, StockAnalyticsQuery key) async {
   if (!holdsCost(ref.watch(accessControlProvider))) return null;
-  final warehouseId = key.warehouseId;
-  final facility = warehouseId == null
-      ? null
-      : (await ref.watch(
-          warehouseByIdProvider(warehouseId).future,
-        ))?.facilityId;
   return ref
       .watch(stockAnalyticsRepositoryProvider)
-      .kpis(
-        key,
-        ref.watch(analyticsTodayProvider),
-        facilityForTurnover: facility,
-      );
+      .kpis(key, ref.watch(analyticsTodayProvider));
 }
 
 /// One view's server count (its list's `total`), keyed on

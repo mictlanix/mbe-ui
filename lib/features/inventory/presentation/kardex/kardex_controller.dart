@@ -19,15 +19,6 @@ Future<KardexPage?> kardexPage(Ref ref, KardexSelection selection) async {
   return ref.read(kardexRepositoryProvider).page(selection);
 }
 
-/// The range's totals in and out (research R4: the kardex sends none). Key
-/// it on the selection without its page (`copyWith(pageIndex: 0)`), so
-/// paging asks once per range. `null` unless the selection is `ready`.
-@riverpod
-Future<KardexTotals?> kardexTotals(Ref ref, KardexSelection selection) async {
-  if (selection.state != KardexSelectionState.ready) return null;
-  return ref.read(kardexRepositoryProvider).totals(selection);
-}
-
 /// "{code} {name}" for the Kardex's selection strip and product picker, or
 /// `null` when the product can't be read (a missing Products right, a
 /// deleted product or a failed request): the screen then shows `#id`.
