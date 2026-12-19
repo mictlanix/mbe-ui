@@ -22,11 +22,11 @@ part 'party_summary.g.dart';
 /// * [oldest] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [credit]
 /// * [net]
-/// * [creditLimit]
+/// * [creditLimit] - The party's one limit, company-wide: a customer's is not per facility.
 /// * [creditDays]
-/// * [owedCompany]
-/// * [utilization]
-/// * [availableCredit]
+/// * [owedCompany] - Owed across every facility, whatever the scope: the balance the credit limit is used by. Utilization and available credit read it (FR-015, #388).
+/// * [utilization] - owed_company ÷ credit_limit, company-wide like the limit, so it can exceed owed ÷ credit_limit for a facility-scoped reader; null without a limit.
+/// * [availableCredit] - credit_limit − owed_company, company-wide; null without a limit.
 @BuiltValue()
 abstract class PartySummary
     implements Built<PartySummary, PartySummaryBuilder> {
@@ -61,18 +61,22 @@ abstract class PartySummary
   @BuiltValueField(wireName: r'net')
   String get net;
 
+  /// The party's one limit, company-wide: a customer's is not per facility.
   @BuiltValueField(wireName: r'credit_limit')
   String? get creditLimit;
 
   @BuiltValueField(wireName: r'credit_days')
   int? get creditDays;
 
+  /// Owed across every facility, whatever the scope: the balance the credit limit is used by. Utilization and available credit read it (FR-015, #388).
   @BuiltValueField(wireName: r'owed_company')
   String get owedCompany;
 
+  /// owed_company ÷ credit_limit, company-wide like the limit, so it can exceed owed ÷ credit_limit for a facility-scoped reader; null without a limit.
   @BuiltValueField(wireName: r'utilization')
   String? get utilization;
 
+  /// credit_limit − owed_company, company-wide; null without a limit.
   @BuiltValueField(wireName: r'available_credit')
   String? get availableCredit;
 

@@ -5104,6 +5104,8 @@
   "analyticsMeasureUncostedQuantity": "Cantidad sin costo",
   "analyticsMeasureUnitsIn": "Unidades que entran",
   "analyticsMeasureUnitsOut": "Unidades que salen",
+  "analyticsMeasureUnitsInValue": "Valor de las entradas",
+  "analyticsMeasureUnitsOutValue": "Valor de las salidas",
   "analyticsMeasureMovementDocuments": "Documentos de movimiento",
   "analyticsMeasureSalesVelocity": "Velocidad de venta",
   "analyticsMeasureDaysOfCover": "Días de cobertura",

@@ -11,6 +11,7 @@ import 'package:dio/dio.dart';
 import 'dart:typed_data';
 import 'package:mbe_api_client/src/api_util.dart';
 import 'package:mbe_api_client/src/model/accounts_summary_response.dart';
+import 'package:mbe_api_client/src/model/date.dart';
 import 'package:mbe_api_client/src/model/party_detail.dart';
 import 'package:mbe_api_client/src/model/problem.dart';
 import 'package:mbe_api_client/src/model/statement_email_request.dart';
@@ -230,6 +231,7 @@ class AccountsReceivableApi {
   /// * [sort]
   /// * [skip]
   /// * [limit]
+  /// * [asOf] - The balances at the end of this day, as `POST /analytics/query` reads a receivable: today (or a later day) is live; an earlier day reads the stored month-end on or before it, which the response's `as_of` names. A month-end before 2025-01-31 is `analytics.before_history`.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -248,6 +250,7 @@ class AccountsReceivableApi {
     String? sort = 'owed',
     int? skip = 0,
     int? limit = 50,
+    Date? asOf,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -306,6 +309,12 @@ class AccountsReceivableApi {
           _serializers,
           limit,
           const FullType(int),
+        ),
+      if (asOf != null)
+        r'as_of': encodeQueryParameter(
+          _serializers,
+          asOf,
+          const FullType(Date),
         ),
     };
 
