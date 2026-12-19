@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/catalog/presentation/customer_detail_screen.dart
 import 'package:mbe_ui/features/catalog/presentation/customers_list_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/employees_list_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/expenses_list_screen.dart';
+import 'package:mbe_ui/features/commissions/presentation/mine/my_commissions_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/settings/commission_settings_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/labels_list_screen.dart';
@@ -752,6 +753,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 090-commissions-analytics: appended last (index 50), same rationale
+          // as `payments` above. Gated on the own-commissions flag
+          // (`CommissionAgentGate`), see `_routeGate`.
+          StatefulShellBranch(routes: [myCommissionsRoute()]),
         ],
       ),
       GoRoute(
@@ -1567,6 +1572,11 @@ NavGate? _routeGate(String location) {
       SystemObject.commissionsBySalesPerson,
       AccessRight.read,
     );
+  }
+  // 090-commissions-analytics: Mis comisiones is for an agent the sign-in
+  // flagged as reading only their own commissions (research R3, R10).
+  if (location.startsWith(myCommissionsPath)) {
+    return const CommissionAgentGate();
   }
   // 061-delivery-orders: SystemObject 71 (`deliveryOrders`) read, matching
   // the server's GET /delivery-orders. The prefix covers the list and every

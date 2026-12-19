@@ -62,7 +62,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (user == null) {
         throw const AppError.auth();
       }
-      return _withCommissionAgentFlag(User.fromResponse(user));
+      return await _withCommissionAgentFlag(User.fromResponse(user));
     } on DioException catch (e) {
       throw _toAppError(e);
     }

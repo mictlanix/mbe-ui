@@ -20,6 +20,7 @@ import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/domain/repositories/commission_repository.dart';
+import 'package:mbe_ui/features/commissions/presentation/mine/my_commissions_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/settings/commission_settings_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -76,6 +77,19 @@ class CommissionHarness {
   /// A user who may only read.
   static User readOnlyUser() => user(commissions: 2);
 
+  /// A commission agent without 112: the sign-in's own-commissions flag
+  /// (spec 090).
+  static User agentUser() => const User(
+    userId: 'agent',
+    email: 'agent@example.com',
+    employeeId: 17,
+    administrator: false,
+    readsOwnCommissionsOnly: true,
+    status: EntityStatus.active,
+    sessionVersion: 1,
+    privileges: [],
+  );
+
   /// Pumps the app at [location] on a wide surface. [namesFail] makes every
   /// employee-name lookup fail (the `#id` fallback). [settle] false leaves
   /// the first frames unsettled, to see a loading state.
@@ -124,6 +138,7 @@ class CommissionHarness {
         // Declared before the month route, as in the app.
         commissionSettingsRoute(),
         commissionMonthRoute(),
+        myCommissionsRoute(),
       ],
     );
     await tester.pumpWidget(

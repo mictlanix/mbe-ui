@@ -198,6 +198,11 @@ class NavBranch {
   // `deliveryItineraries` above — Descargas CSV follows Explorar in the
   // Análisis group of `kNavigationTree`.
   static const int analyticsDownloads = 49;
+
+  // 090-commissions-analytics: appended last, same rationale as
+  // `commissions` above — the destination sits after Comisiones in Finanzas
+  // in `kNavigationTree`.
+  static const int myCommissions = 50;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -715,6 +720,18 @@ const List<NavItem> kNavigationTree = [
           AccessRight.read,
         ),
       ),
+      // 090-commissions-analytics: a commission agent without 112 sees only
+      // their own figures. Gated on the sign-in's own-commissions flag, so a
+      // 112 holder has Comisiones instead (research R10).
+      NavDestination(
+        id: 'my-commissions',
+        label: _myCommissionsLabel,
+        icon: Icons.percent_outlined,
+        selectedIcon: Icons.percent,
+        route: '/my-commissions',
+        branchIndex: NavBranch.myCommissions,
+        gate: CommissionAgentGate(),
+      ),
     ],
   ),
   // Análisis (spec 085): figures across the business, between the
@@ -869,6 +886,8 @@ String _taxpayerRecipientsLabel(AppLocalizations l10n) =>
     l10n.taxpayerRecipientsMenuTitle;
 String _expensesLabel(AppLocalizations l10n) => l10n.expensesMenuTitle;
 String _commissionsLabel(AppLocalizations l10n) => l10n.navCommissions;
+
+String _myCommissionsLabel(AppLocalizations l10n) => l10n.navMyCommissions;
 String _vehiclesLabel(AppLocalizations l10n) => l10n.vehiclesMenuTitle;
 String _vehicleOperatorsLabel(AppLocalizations l10n) =>
     l10n.vehicleOperatorsMenuTitle;
