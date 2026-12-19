@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Payments analytics and CSV downloads (Pagos summary by payment method, salesperson filter and the Descargas CSV screen)",
   "branch": "089-payments-csv-downloads",
-  "currentStep": "plan",
-  "status": "planned",
+  "currentStep": "tasks",
+  "status": "ready-to-implement",
   "history": [
     {
       "step": "specify",
@@ -32,6 +32,20 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-18T23:28:20.019Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-19T02:09:15.023Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-19T02:11:06.156Z"
     }
   ],
   "telemetryInstanceId": "f918b80a-7e85-4bd2-91ba-618f81253d2e"
