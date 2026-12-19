@@ -391,7 +391,10 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
   **Result:** commissions_analytics_live_test.dart, run alone with the .env defines: 12 pass, 0 skip, 0 fail (admin per-agent equals 078, label and participation drill-downs reconcile, August provisional / September closed, CSV 941 rows; qa090agent flag, agent 17 only, periods auth.forbidden, CSV 232 rows; qa090commissions branchOnly equals 078 for agents 17 and 76, facility.other_facility, CSV 518 rows). Neither the agent nor the 112-without-113 account was refused the CSV export: noted for the mbe-api request.
 
-- [ ] T040 Device test `integration_test/commissions_analytics_quickstart_test.dart` (macOS, `caffeinate -dims`; the 089 test and its harness as the model, and the traps of `reference_macos_integration_test_traps`): admin opens August 2026 (Provisional, KPI = server), groups by label and opens a label's lines (total = row), sees the chart; Reportes › Comisiones › Comisiones por etiqueta opens the grouping. Record which steps pass.
+- [X] T040 Device test `integration_test/commissions_analytics_quickstart_test.dart` (macOS, `caffeinate -dims`; the 089 test and its harness as the model, and the traps of `reference_macos_integration_test_traps`): admin opens August 2026 (Provisional, KPI = server), groups by label and opens a label's lines (total = row), sees the chart; Reportes › Comisiones › Comisiones por etiqueta opens the grouping. Record which steps pass.
+
+  **Result:** macOS, live test.api, 4/4 pass: (1) August 2026 shows Provisional and the KPI row equals the server (167,871.50, 941 lines); (2) Agrupar por Etiqueta, the label 1 row opens its lines and the drill-down total equals the row (112,936.48); (3) the six-month chart is on the month screen; (4) Reportes › Comisiones por etiqueta opens /commissions/2026/11?agrupar=etiqueta. Row keys exist only in the compact list, so the test taps the row figure.
+
 - [ ] T041 Run the final checks and write a **Result** line under this task:
   - `flutter analyze`;
   - `dart format` on the changed files;
@@ -400,7 +403,10 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
   - greps over the changed `lib/` files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` and spacing literals;
   - back-fill the mbe-api issue number into every `// simplified:` comment that cites "research R12", if T002 has it by now;
   - the failure folders are clean.
-- [ ] T042 Update `docs/reports-roadmap.md` row 6 to this spec's status (PR number once known, manual-checks issue) and note what stays open in mbe-api (R12), and add the Known gaps from plan.md that the implementation confirmed.
+- [X] T042 Update `docs/reports-roadmap.md` row 6 to this spec's status (PR number once known, manual-checks issue) and note what stays open in mbe-api (R12), and add the Known gaps from plan.md that the implementation confirmed.
+
+  **Result:** Row 6 of docs/reports-roadmap.md updated: implemented on the branch, PR and manual-checks issue to follow (fill in once known), R12 request not yet filed, and the two interim workarounds named as the known gaps.
+
 - [ ] T043 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
