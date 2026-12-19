@@ -243,7 +243,7 @@ Nothing new.
 
    Today the UI counts credit notes and receipts through six detail totals and shows "—" for the credit-note amount.
 5. **The purchases detail's `folio`** is null; send the purchase order's folio.
-6. **Found after filing:** `POST /analytics/detail` kind `invoices` with the filter `document_status: ["pending"]` returns 500 `server.error` (November 2026, admin, with or without a `document_type` filter). `["stamped","cancelled","pending"]` answers. To be added to #399 as a comment, with the user's OK.
+6. **Found after filing:** `POST /analytics/detail` kind `invoices` with the filter `document_status: ["pending"]` returns 500 `server.error` (November 2026, admin, with or without a `document_type` filter). `["stamped","cancelled","pending"]` answers. Added to #399 as a comment on 2026-12-19.
 
 **Filed** as mictlanix/mbe-api#399 on 2026-12-19 (points 1–5).
 
