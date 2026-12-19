@@ -380,7 +380,7 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
   **Result:** commissions_analytics_golden_test.dart: 7 scenarios x light/dark x narrow/wide = 28 images (open with faded bars, closed, by label, branch caption, empty, summary error, Mis comisiones); every image looked at. Found and fixed: the compact group card was inset by its default margin, its commission amount was in the tiny ListTile trailing style, and the month name was cut beside the strip buttons (now wraps to two lines). expectGoldenMatrix gained an optional height.
 
-- [ ] T039 Live test `test/integration/commissions_analytics_live_test.dart` against the test API (run alone with the `.env` defines):
+- [X] T039 Live test `test/integration/commissions_analytics_live_test.dart` against the test API (run alone with the `.env` defines):
   - August 2026: the summary by agent equals spec 078's month per agent (commission and lines) and in total, for admin;
   - a label row's and a participation row's drill-down `sums.amount` and `total` equal the row;
   - the series marks August provisional and September closed;
@@ -388,6 +388,9 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
   - `qa090commissions` gets `branchOnly`, and `facility=52` is `facility.other_facility`;
   - as `qa090commissions`, the summary by agent equals spec 078's month restricted to agents 17 and 76 (SC-001 for a branch-scoped holder);
   - a `commission_lines` CSV's `row_count` equals the detail total, as admin, as `qa090commissions` (112, no 113) and as `qa090agent`; a refusal for either is recorded and reported, not worked around.
+
+  **Result:** commissions_analytics_live_test.dart, run alone with the .env defines: 12 pass, 0 skip, 0 fail (admin per-agent equals 078, label and participation drill-downs reconcile, August provisional / September closed, CSV 941 rows; qa090agent flag, agent 17 only, periods auth.forbidden, CSV 232 rows; qa090commissions branchOnly equals 078 for agents 17 and 76, facility.other_facility, CSV 518 rows). Neither the agent nor the 112-without-113 account was refused the CSV export: noted for the mbe-api request.
+
 - [ ] T040 Device test `integration_test/commissions_analytics_quickstart_test.dart` (macOS, `caffeinate -dims`; the 089 test and its harness as the model, and the traps of `reference_macos_integration_test_traps`): admin opens August 2026 (Provisional, KPI = server), groups by label and opens a label's lines (total = row), sees the chart; Reportes › Comisiones › Comisiones por etiqueta opens the grouping. Record which steps pass.
 - [ ] T041 Run the final checks and write a **Result** line under this task:
   - `flutter analyze`;
