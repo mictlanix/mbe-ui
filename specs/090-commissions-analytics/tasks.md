@@ -376,7 +376,10 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 ## Phase 11: Polish & cross-cutting
 
-- [ ] T038 [P] Goldens in `test/golden/commissions_analytics_golden_test.dart`: the month screen open (with the chart and faded bars), the month screen closed, grouped by label, the branch caption, an empty month, a summary error, Mis comisiones, each light/dark and wide/narrow. Generate with `--update-goldens`, look at every image, and restore the failures folders.
+- [X] T038 [P] Goldens in `test/golden/commissions_analytics_golden_test.dart`: the month screen open (with the chart and faded bars), the month screen closed, grouped by label, the branch caption, an empty month, a summary error, Mis comisiones, each light/dark and wide/narrow. Generate with `--update-goldens`, look at every image, and restore the failures folders.
+
+  **Result:** commissions_analytics_golden_test.dart: 7 scenarios x light/dark x narrow/wide = 28 images (open with faded bars, closed, by label, branch caption, empty, summary error, Mis comisiones); every image looked at. Found and fixed: the compact group card was inset by its default margin, its commission amount was in the tiny ListTile trailing style, and the month name was cut beside the strip buttons (now wraps to two lines). expectGoldenMatrix gained an optional height.
+
 - [ ] T039 Live test `test/integration/commissions_analytics_live_test.dart` against the test API (run alone with the `.env` defines):
   - August 2026: the summary by agent equals spec 078's month per agent (commission and lines) and in total, for admin;
   - a label row's and a participation row's drill-down `sums.amount` and `total` equal the row;

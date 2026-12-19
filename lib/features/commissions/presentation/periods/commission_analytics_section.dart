@@ -353,6 +353,8 @@ class _GroupTable extends ConsumerWidget {
       final theme = Theme.of(context);
       return Card(
         key: const Key('commission_groups_table'),
+        // The page's own inset is the leading edge (#446).
+        margin: EdgeInsets.zero,
         child: Column(
           children: [
             for (final r in rows)
@@ -379,9 +381,9 @@ class _GroupTable extends ConsumerWidget {
                 ),
                 trailing: Text(
                   money(r.commission),
-                  style: r.isTotal
-                      ? const TextStyle(fontWeight: FontWeight.bold)
-                      : null,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: r.isTotal ? FontWeight.bold : null,
+                  ),
                 ),
                 onTap: tappable(r) ? () => tap(r) : null,
               ),

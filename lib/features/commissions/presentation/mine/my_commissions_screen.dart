@@ -162,8 +162,9 @@ class _Strip extends ConsumerWidget {
                 ),
                 key: const Key('commission_month_name'),
                 style: theme.textTheme.titleMedium,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+                // Two lines at most: beside the buttons of a phone's strip
+                // the name wraps instead of being cut.
+                maxLines: 2,
               ),
             ),
             if (showNext)

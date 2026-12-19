@@ -5,7 +5,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 
-import '../../../unit/features/commissions/commission_analytics_fixtures.dart';
 import '../../../unit/features/commissions/commission_fixtures.dart';
 import 'commission_harness.dart';
 
