@@ -22,6 +22,8 @@ enum ReportGroup {
   // Spec 089: Pagos recibidos and Descargas, after Clientes y cobranza.
   pagos,
   descargas,
+  // Spec 090: Comisiones, after Descargas.
+  comisiones,
 }
 
 /// What the user picked in the choice dialog: at least one is set.
@@ -208,6 +210,7 @@ String reportGroupTitle(ReportGroup group, AppLocalizations l10n) =>
       ReportGroup.cobranza => l10n.analyticsReportsGroupCobranza,
       ReportGroup.pagos => l10n.analyticsReportsGroupPayments,
       ReportGroup.descargas => l10n.analyticsReportsGroupDownloads,
+      ReportGroup.comisiones => l10n.analyticsReportsGroupCommissions,
     };
 
 /// The localized title of the report [id]; the id itself for an unknown one.
@@ -251,6 +254,11 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'payments_received' => l10n.analyticsReportPaymentsReceived,
   'payments_summary' => l10n.analyticsReportPaymentsSummary,
   'csv_downloads' => l10n.analyticsReportCsvDownloads,
+  'commissions_by_agent' => l10n.analyticsReportCommissionsByAgent,
+  'commissions_by_label' => l10n.analyticsReportCommissionsByLabel,
+  'commissions_by_participation' =>
+    l10n.analyticsReportCommissionsByParticipation,
+  'commissions_last_six' => l10n.analyticsReportCommissionsLastSix,
   _ => id,
 };
 
@@ -297,6 +305,9 @@ const _kardexPath = '/inventory/kardex';
 const _receivablesPath = '/sales/receivables';
 const _customersPath = '/analytics/customers';
 
+// Comisiones, likewise pinned to `commissionsPath`.
+const _commissionsPath = '/commissions';
+
 /// Accounts receivable (18) read: Cuentas por cobrar's route gate (spec 083).
 bool _canReadReceivables(AccessControlService access) =>
     access.can(SystemObject.accountsReceivable, AccessRight.read);
@@ -328,6 +339,23 @@ String paymentsLastMonthLocation(DateTime today) {
   return '$_paymentsPath?date-from=${formatIsoDate(start)}'
       '&date-to=${formatIsoDate(end)}';
 }
+
+/// Comisiones del mes for the last complete month before [today], with the
+/// grouping [agrupar] (`etiqueta`, `participacion`; none for the default,
+/// by agent). The month is `/commissions/{year}/{month}`; the domain layer
+/// may not import the commissions screens, so the path is pinned to
+/// `commissionsPath` by ready_reports_test (spec 090 research R11).
+String commissionsLastMonthLocation(DateTime today, {String? agrupar}) {
+  final (start, _) = const DashboardChoice(
+    period: PresetPeriod(PeriodPreset.lastMonth),
+  ).resolve(today);
+  final path = '$_commissionsPath/${start.year}/${start.month}';
+  return agrupar == null ? path : '$path?agrupar=$agrupar';
+}
+
+/// Commissions (112) read: Comisiones's route gate.
+bool _canReadCommissions(AccessControlService access) =>
+    access.can(SystemObject.commissionsBySalesPerson, AccessRight.read);
 
 /// Cliente 360 of the chosen customer.
 String _customer360Location(ReportChoice choice) =>
@@ -724,4 +752,52 @@ const kReadyReports = <ReadyReport>[
     group: ReportGroup.descargas,
     target: ScreenTarget(location: _downloadsPath, gate: _canDownloadCsv),
   ),
+  // Comisiones (spec 090 research R11): the month screen for the last
+  // complete month, once per grouping, and the six months in Explorar.
+  ReadyReport(
+    id: 'commissions_by_agent',
+    group: ReportGroup.comisiones,
+    target: ScreenTarget(
+      location: _commissionsPath,
+      gate: _canReadCommissions,
+      datedLocation: commissionsLastMonthLocation,
+    ),
+  ),
+  ReadyReport(
+    id: 'commissions_by_label',
+    group: ReportGroup.comisiones,
+    target: ScreenTarget(
+      location: _commissionsPath,
+      gate: _canReadCommissions,
+      datedLocation: _commissionsByLabelLocation,
+    ),
+  ),
+  ReadyReport(
+    id: 'commissions_by_participation',
+    group: ReportGroup.comisiones,
+    target: ScreenTarget(
+      location: _commissionsPath,
+      gate: _canReadCommissions,
+      datedLocation: _commissionsByParticipationLocation,
+    ),
+  ),
+  ReadyReport(
+    id: 'commissions_last_six',
+    group: ReportGroup.comisiones,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: [api.MeasureKey.commission],
+        dimensions: [api.DimensionKey.date],
+        comparison: ExploreComparison.none,
+      ),
+      lastMonths: 6,
+      completeMonths: true,
+    ),
+  ),
 ];
+
+String _commissionsByLabelLocation(DateTime today) =>
+    commissionsLastMonthLocation(today, agrupar: 'etiqueta');
+
+String _commissionsByParticipationLocation(DateTime today) =>
+    commissionsLastMonthLocation(today, agrupar: 'participacion');

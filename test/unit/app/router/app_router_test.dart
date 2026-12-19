@@ -3022,11 +3022,24 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
       expect(handle.router.state.uri.path, '/analytics/detail');
-
-      handle.router.go('/analytics');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(handle.router.state.uri.path, '/');
     });
+
+    for (final path in [
+      '/analytics',
+      '/analytics/reports',
+      '/analytics/explore',
+      '/analytics/downloads',
+    ]) {
+      testWidgets('the agent is sent home from $path', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          agentUser,
+          path,
+          extraOverrides: overrides(),
+        );
+        expect(handle.router.state.uri.path, '/');
+      });
+    }
 
     testWidgets('a 112-only user reaches the drill-down; Tablero keeps its '
         'tile-family gate', (tester) async {

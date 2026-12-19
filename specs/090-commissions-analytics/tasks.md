@@ -340,12 +340,17 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: each entry opens its target with the stated preset, and entries are absent without their rights (spec US7).
 
-- [ ] T034 [US7] `ReportGroup.comisiones` and its title in `lib/features/analytics/domain/ready_reports.dart` (and `reportGroupTitle`), after Descargas. Entries:
+- [X] T034 [US7] `ReportGroup.comisiones` and its title in `lib/features/analytics/domain/ready_reports.dart` (and `reportGroupTitle`), after Descargas. Entries:
   - Comisiones del mes por agente, Comisiones por etiqueta, Comisiones por participación: `ScreenTarget`s with `datedLocation` building `/commissions/{y}/{m}[?agrupar=…]` for the last complete month, gate 112 read;
   - Comisiones de los últimos 6 meses: an `ExploreTarget` (`commission` by `date` month, `lastMonths: 6`, `completeMonths: true`).
 
   Titles and subtitles from T003.
-- [ ] T035 [US7] Tests added to `test/unit/features/analytics/ready_reports_test.dart` and `test/widget/features/analytics/reports_screen_test.dart`: the group, its four entries and their addresses on a fixed `today` (a January date crossing the year), absent without 112, and absent (with the whole group) for an agent without 112 who doesn't see Reportes at all.
+
+  **Result:** ReportGroup.comisiones after Descargas with four entries (commissions_by_agent / by_label / by_participation as ScreenTargets on the last complete month, gate 112; commissions_last_six as an ExploreTarget, comparison none, 6 complete months). commissionsLastMonthLocation pinned to commissionsPath by a test.
+
+- [X] T035 [US7] Tests added to `test/unit/features/analytics/ready_reports_test.dart` and `test/widget/features/analytics/reports_screen_test.dart`: the group, its four entries and their addresses on a fixed `today` (a January date crossing the year), absent without 112, and absent (with the whole group) for an agent without 112 who doesn't see Reportes at all.
+
+  **Result:** ready_reports_test (counts 41; group, addresses on 2026-12-19 and a January date, gating, agent) and reports_screen_test (four entries, month addresses, Explorar address, absent without 112). Agent without 112 is sent home from /analytics, /reports, /explore and /downloads (app_router_test).
 
 **Checkpoint**: US7 is demoable: quickstart step 8.
 

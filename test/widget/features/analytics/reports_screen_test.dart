@@ -83,6 +83,25 @@ ExploreCatalog _inventoryCatalog() {
   );
 }
 
+/// [_fullCatalog] plus the commission measure (spec 090), so Comisiones de los
+/// últimos 6 meses is listed.
+ExploreCatalog _commissionsCatalog() {
+  final full = _fullCatalog();
+  return ExploreCatalog(
+    measures: [
+      ...full.measures,
+      CatalogMeasure(
+        key: api.MeasureKey.commission,
+        fallbackLabel: 'EN commission',
+        unit: MeasureUnit.money,
+        family: api.Family.commissions,
+        additive: true,
+      ),
+    ],
+    dimensions: full.dimensions,
+  );
+}
+
 /// [_fullCatalog] without the cost family, as the server sends it to a user
 /// without Cost (37/38/39).
 ExploreCatalog _noCostCatalog() {
@@ -149,6 +168,10 @@ void main() {
         GoRoute(
           path: kardexPath,
           builder: (_, _) => const Scaffold(body: Text('kardex')),
+        ),
+        GoRoute(
+          path: '/commissions/:year/:month',
+          builder: (_, _) => const Scaffold(body: Text('comisiones')),
         ),
       ],
     );
@@ -660,6 +683,92 @@ void main() {
       expect(uri.queryParameters['d'], 'facility');
       expect(uri.queryParameters['from'], '2025-12-17');
       expect(uri.queryParameters['to'], '2026-12-16');
+    });
+  });
+
+  group('Comisiones (spec 090 US7)', () {
+    // The group comes last: past the lazily built end of the list.
+    const tallSurface = Size(1280, 7000);
+
+    const ids = [
+      'commissions_by_agent',
+      'commissions_by_label',
+      'commissions_by_participation',
+      'commissions_last_six',
+    ];
+
+    testWidgets('an administrator sees the four, in their own group', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        analyticsReportsPath,
+        catalog: _commissionsCatalog(),
+        surface: tallSurface,
+      );
+
+      expect(itemsOf(tester, 'comisiones'), ids);
+      expect(find.text('Comisiones del mes por agente'), findsOne);
+      expect(find.text('Comisiones de los últimos 6 meses'), findsOne);
+    });
+
+    testWidgets('the month entries open the last complete month, by their '
+        'grouping', (tester) async {
+      final router = await pump(
+        tester,
+        analyticsReportsPath,
+        catalog: _commissionsCatalog(),
+        surface: tallSurface,
+      );
+
+      for (final (id, query) in [
+        (ids[0], null),
+        (ids[1], 'etiqueta'),
+        (ids[2], 'participacion'),
+      ]) {
+        await tester.ensureVisible(key('reports_item_$id'));
+        await tester.tap(key('reports_item_$id'));
+        await tester.pumpAndSettle();
+        final uri = router.routerDelegate.currentConfiguration.uri;
+        expect(uri.path, '/commissions/2026/11', reason: id);
+        expect(uri.queryParameters['agrupar'], query, reason: id);
+        router.go(analyticsReportsPath);
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('the six months open Explorar: commission by month', (
+      tester,
+    ) async {
+      final router = await pump(
+        tester,
+        analyticsReportsPath,
+        catalog: _commissionsCatalog(),
+        surface: tallSurface,
+      );
+
+      await tester.ensureVisible(key('reports_item_${ids[3]}'));
+      await tester.tap(key('reports_item_${ids[3]}'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, analyticsExplorePath);
+      expect(uri.queryParametersAll['m'], ['commission']);
+      expect(uri.queryParameters['d'], 'date');
+      expect(uri.queryParameters['from'], '2026-06-01');
+      expect(uri.queryParameters['to'], '2026-11-30');
+    });
+
+    testWidgets('without 112 the month entries are absent', (tester) async {
+      await pump(
+        tester,
+        analyticsReportsPath,
+        who: analyst(),
+        catalog: _commissionsCatalog(),
+        surface: tallSurface,
+      );
+
+      expect(itemsOf(tester, 'comisiones'), [ids[3]]);
     });
   });
 }
