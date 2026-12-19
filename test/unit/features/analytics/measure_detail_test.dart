@@ -109,6 +109,16 @@ void main() {
       api.MeasureKey.commission: (api.DetailKind.commissionLines, null),
       api.MeasureKey.commissionBase: (api.DetailKind.commissionLines, null),
       api.MeasureKey.commissionLines: (api.DetailKind.commissionLines, null),
+      // Spec 091 research R9.
+      api.MeasureKey.invoiced: (api.DetailKind.invoices, null),
+      api.MeasureKey.invoices: (api.DetailKind.invoices, null),
+      api.MeasureKey.outputVat: (api.DetailKind.invoices, null),
+      api.MeasureKey.paymentReceipts: (api.DetailKind.invoices, null),
+      api.MeasureKey.uninvoicedSales: (api.DetailKind.uninvoicedLines, null),
+      api.MeasureKey.purchases: (api.DetailKind.purchases, null),
+      api.MeasureKey.purchaseQuantity: (api.DetailKind.purchases, null),
+      api.MeasureKey.receivedQuantity: (api.DetailKind.purchases, null),
+      api.MeasureKey.purchaseOrders: (api.DetailKind.purchases, null),
     };
     expect(kMeasureDetail.keys.toSet(), expected.keys.toSet());
     for (final e in expected.entries) {
@@ -116,6 +126,124 @@ void main() {
       expect(t?.kind, e.value.$1, reason: e.key.name);
       expect(t?.flag, e.value.$2, reason: e.key.name);
     }
+  });
+
+  group('fiscal and purchases measures (spec 091 research R9)', () {
+    final fiscalRow = ExploreRow(
+      keys: [
+        RowKey(
+          dimension: api.DimensionKey.issuer,
+          value: 'DRA2110148A1',
+          label: 'DRA2110148A1',
+        ),
+      ],
+      drill: [
+        api.AnalyticsFilter(
+          (b) => b
+            ..dimension = api.DimensionKey.issuer
+            ..values.replace(['DRA2110148A1']),
+        ),
+      ],
+    );
+
+    DetailQuery? target(api.MeasureKey m, {Map<SystemObject, int>? grants}) =>
+        cellTarget(
+          fiscalRow,
+          m,
+          _def([m], dimensions: [api.DimensionKey.issuer]),
+          grants == null ? _admin : accessFor(grants),
+          today: _today,
+        );
+
+    test('the reconciling measures say so; purchase orders do not', () {
+      for (final m in [
+        api.MeasureKey.invoiced,
+        api.MeasureKey.invoices,
+        api.MeasureKey.outputVat,
+        api.MeasureKey.paymentReceipts,
+        api.MeasureKey.uninvoicedSales,
+        api.MeasureKey.purchases,
+        api.MeasureKey.purchaseQuantity,
+        api.MeasureKey.receivedQuantity,
+      ]) {
+        expect(kMeasureDetail[m]!.reconciles, isTrue, reason: m.name);
+      }
+      expect(
+        kMeasureDetail[api.MeasureKey.purchaseOrders]!.reconciles,
+        isFalse,
+      );
+    });
+
+    test('receipts add the receipt type to the row\'s own filters', () {
+      final t = target(api.MeasureKey.paymentReceipts)!;
+      expect(t.filters, [
+        (dimension: api.DimensionKey.issuer, value: 'DRA2110148A1'),
+        (dimension: api.DimensionKey.documentType, value: 'payment_receipt'),
+      ]);
+      expect(target(api.MeasureKey.invoiced)!.filters, [
+        (dimension: api.DimensionKey.issuer, value: 'DRA2110148A1'),
+      ]);
+    });
+
+    test('ratios, averages and standalone_invoiced stay inert', () {
+      for (final m in [
+        api.MeasureKey.invoiceCoverage,
+        api.MeasureKey.invoicingLag,
+        api.MeasureKey.standaloneInvoiced,
+        api.MeasureKey.averagePurchasePrice,
+        api.MeasureKey.averageSalePrice,
+        api.MeasureKey.purchaseSaleSpreadPct,
+      ]) {
+        expect(kMeasureDetail.containsKey(m), isFalse, reason: m.name);
+        expect(target(m), isNull, reason: m.name);
+      }
+    });
+
+    test('each cell needs the right of its kind', () {
+      expect(
+        target(
+          api.MeasureKey.invoiced,
+          grants: {SystemObject.fiscalDocumentsReport: read},
+        ),
+        isNull,
+      );
+      expect(
+        target(
+          api.MeasureKey.invoiced,
+          grants: {SystemObject.fiscalDocuments: read},
+        ),
+        isNotNull,
+      );
+      expect(
+        target(
+          api.MeasureKey.uninvoicedSales,
+          grants: {SystemObject.fiscalDocuments: read},
+        ),
+        isNull,
+      );
+      expect(
+        target(
+          api.MeasureKey.uninvoicedSales,
+          grants: {SystemObject.salesOrders: read},
+        ),
+        isNotNull,
+      );
+      expect(
+        target(
+          api.MeasureKey.purchases,
+          grants: {SystemObject.productsBySupplierReport: read},
+        ),
+        isNull,
+      );
+      expect(
+        target(
+          api.MeasureKey.purchases,
+          grants: {SystemObject.purchasesOrders: read},
+        ),
+        isNotNull,
+      );
+      expect(target(api.MeasureKey.invoiced, grants: {}), isNull);
+    });
   });
 
   test('a line-level dimension switches orders to lines', () {

@@ -325,6 +325,7 @@ class _CsvFileCardState extends ConsumerState<_CsvFileCard> {
               CsvFile.pagos => l10n.analyticsDownloadsPaymentsHint,
               CsvFile.compras => l10n.analyticsDownloadsPurchasesHint,
               CsvFile.comisiones => l10n.analyticsDownloadsCommissionsHint,
+              CsvFile.facturas => l10n.analyticsDownloadsInvoicesHint,
             }, style: theme.textTheme.bodySmall),
             FilledButton.tonalIcon(
               key: Key('downloads_button_${f.name}'),
@@ -350,4 +351,5 @@ String csvFileTitle(AppLocalizations l10n, CsvFile file) => switch (file) {
   CsvFile.pagos => l10n.analyticsDownloadsPayments,
   CsvFile.compras => l10n.analyticsDownloadsPurchases,
   CsvFile.comisiones => l10n.analyticsDownloadsCommissions,
+  CsvFile.facturas => l10n.analyticsDownloadsInvoices,
 };

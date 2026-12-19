@@ -65,9 +65,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 41 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(41));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(41));
+    test('has 47 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(47));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(47));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -115,7 +115,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(41));
+      expect(_listedIds(_catalog(), _admin), hasLength(47));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -202,6 +202,8 @@ void main() {
         // The six-month Explorar report needs only the measure in the
         // catalog (spec 090).
         ReportGroup.comisiones,
+        // The price history needs only its measure in the catalog (091).
+        ReportGroup.fiscal,
       ]);
     });
 
@@ -434,14 +436,21 @@ void main() {
       expect(t.needs, {NeedChoice.customer});
       expect(t.location, analyticsCustomersPath);
       expect(
-        t.locationFor((customerId: 10135, salespersonId: null)),
+        t.locationFor((
+          customerId: 10135,
+          salespersonId: null,
+          supplierId: null,
+        )),
         customer360Path(10135),
       );
     });
 
     test('an 087 screen target ignores a choice', () {
       final t = _byId('kardex').target as ScreenTarget;
-      expect(t.locationFor((customerId: 1, salespersonId: null)), kardexPath);
+      expect(
+        t.locationFor((customerId: 1, salespersonId: null, supplierId: null)),
+        kardexPath,
+      );
     });
 
     test('Cartera al cierre de mes: the balances by customer and range at '
@@ -674,7 +683,10 @@ void main() {
         _listedIds(_catalog(), access).intersection({...ids});
 
     test('a group after Descargas with its four entries, in order', () {
-      expect(ReportGroup.values.last, ReportGroup.comisiones);
+      expect(
+        ReportGroup.values[ReportGroup.values.length - 2],
+        ReportGroup.comisiones,
+      );
       expect(reportGroupTitle(ReportGroup.comisiones, _es), 'Comisiones');
       final grouped = groupReports(kReadyReports);
       expect(grouped[ReportGroup.comisiones]!.map((r) => r.id), ids);
@@ -772,6 +784,155 @@ void main() {
     test('a search finds them', () {
       expect(_byId(ids[1]).matches('etiqueta', _es), isTrue);
       expect(_byId(ids[3]).matches('6 meses', _es), isTrue);
+    });
+  });
+
+  group('Fiscal y proveedores (spec 091)', () {
+    const id = 'products_by_supplier';
+
+    test('a group after Comisiones, with its title', () {
+      expect(ReportGroup.values.last, ReportGroup.fiscal);
+      expect(reportGroupTitle(ReportGroup.fiscal, _es), 'Fiscal y proveedores');
+      expect(_byId(id).group, ReportGroup.fiscal);
+      expect(_byId(id).title(_es), 'Productos por proveedor');
+      expect(_byId(id).title(_en), isNot(id));
+    });
+
+    test('Productos por proveedor asks for a supplier and opens the '
+        'Products list filtered by it', () {
+      final t = _byId(id).target as ScreenTarget;
+      expect(t.needs, {NeedChoice.supplier});
+      expect(t.location, '/products');
+      expect(
+        t.locationFor((customerId: null, salespersonId: null, supplierId: 86)),
+        '/products?supplier=86',
+      );
+    });
+
+    test('listed with Products (0) and 20 or 75, and Suppliers (3) for the '
+        'picker', () {
+      Set<String> listed(Map<SystemObject, int> grants) =>
+          _listedIds(_catalog(), accessFor(grants)).intersection({id});
+
+      const base = {SystemObject.products: read, SystemObject.suppliers: read};
+      expect(listed({...base, SystemObject.purchasesOrders: read}), {id});
+      expect(listed({...base, SystemObject.productsBySupplierReport: read}), {
+        id,
+      });
+      // Each missing piece hides it.
+      expect(listed({...base}), isEmpty);
+      expect(
+        listed({
+          SystemObject.suppliers: read,
+          SystemObject.purchasesOrders: read,
+        }),
+        isEmpty,
+      );
+      expect(
+        listed({
+          SystemObject.products: read,
+          SystemObject.purchasesOrders: read,
+        }),
+        isEmpty,
+        reason: 'the supplier picker needs Suppliers (3)',
+      );
+    });
+
+    test('the group holds six entries, the five new ones before Productos por '
+        'proveedor, each with a title in both locales', () {
+      final ids = [
+        for (final r in kReadyReports)
+          if (r.group == ReportGroup.fiscal) r.id,
+      ];
+      expect(ids, [
+        'fiscal_month',
+        'fiscal_documents',
+        'uninvoiced_sales',
+        'purchases_by_supplier',
+        'purchase_price_history',
+        'products_by_supplier',
+      ]);
+      for (final i in ids) {
+        expect(_byId(i).title(_es), isNot(i));
+        expect(_byId(i).title(_en), isNot(i));
+      }
+    });
+
+    test('targets: the page, two drill-downs, Compras by supplier and the '
+        'price history in Explorar', () {
+      expect(
+        (_byId('fiscal_month').target as ScreenTarget).location,
+        '/analytics/fiscal',
+      );
+      expect(
+        (_byId('fiscal_documents').target as DocumentTarget).kind,
+        api.DetailKind.invoices,
+      );
+      expect(
+        (_byId('uninvoiced_sales').target as DocumentTarget).kind,
+        api.DetailKind.uninvoicedLines,
+      );
+      expect(
+        (_byId('purchases_by_supplier').target as ScreenTarget).location,
+        '/analytics/fiscal?agrupar=proveedor',
+      );
+      final t = _byId('purchase_price_history').target as ExploreTarget;
+      expect(t.template.measures, [api.MeasureKey.averagePurchasePrice]);
+      expect(t.template.dimensions, [
+        api.DimensionKey.product,
+        api.DimensionKey.date,
+      ]);
+      expect(t.template.top, 50);
+      expect(t.lastMonths, 12);
+      expect(t.completeMonths, isTrue);
+    });
+
+    test('each entry is listed by its own rights', () {
+      Set<String> listed(Map<SystemObject, int> g) =>
+          _listedIds(
+            _catalog(without: {api.MeasureKey.averagePurchasePrice}),
+            accessFor(g),
+          ).intersection({
+            'fiscal_month',
+            'fiscal_documents',
+            'uninvoiced_sales',
+            'purchases_by_supplier',
+          });
+
+      // 48 opens the fiscal family but not the invoices' detail (23).
+      expect(listed({SystemObject.fiscalDocumentsReport: read}), {
+        'fiscal_month',
+      });
+      // The price history follows the server's catalog (the purchases
+      // measures), not a right named here.
+      expect(listed({SystemObject.fiscalDocuments: read}), {
+        'fiscal_month',
+        'fiscal_documents',
+      });
+      expect(listed({SystemObject.purchasesOrders: read}), {
+        'purchases_by_supplier',
+      });
+      expect(listed({}), isEmpty);
+      expect(
+        _listedIds(_catalog(), _admin).containsAll({
+          'fiscal_month',
+          'fiscal_documents',
+          'uninvoiced_sales',
+          'purchases_by_supplier',
+          'purchase_price_history',
+        }),
+        isTrue,
+      );
+    });
+
+    test('the group is left out when its only report is not listed', () {
+      final access = accessFor({SystemObject.customers: read});
+      final catalog = _catalog(without: {api.MeasureKey.averagePurchasePrice});
+      final grouped = groupReports([
+        for (final r in kReadyReports)
+          if (r.listed(catalog, access)) r,
+      ]);
+      expect(grouped.keys, isNot(contains(ReportGroup.fiscal)));
     });
   });
 }

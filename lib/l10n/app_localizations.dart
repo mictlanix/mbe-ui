@@ -24866,6 +24866,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balances as of {date}'**
   String receivablesAsOfLine(String date);
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal and suppliers'**
+  String get fiscalSuppliersTitle;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoicing'**
+  String get fiscalInvoicingTitle;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases by supplier'**
+  String get fiscalPurchasesTitle;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String fiscalScopeLine(String start, String end);
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Your branch only'**
+  String get fiscalBranchOnly;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get fiscalFilterBranch;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get fiscalFilterIssuer;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'All issuers'**
+  String get fiscalFilterAllIssuers;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Average lag'**
+  String get fiscalKpiLag;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{value} days'**
+  String fiscalDays(String value);
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Unbilled sales, coverage and lag cover every issuer; they are not split by issuer.'**
+  String get fiscalIssuerCaption;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fiscalTypeColumn;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stamped'**
+  String get fiscalStatusStamped;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get fiscalStatusCancelled;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get fiscalStatusPending;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get fiscalTotalColumn;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get fiscalTypeInvoice;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get fiscalTypeCreditNote;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Payment receipt'**
+  String get fiscalTypePaymentReceipt;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not send credit-note amounts yet'**
+  String get fiscalCreditNoteTotalTooltip;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot list pending documents alone yet'**
+  String get fiscalPendingTooltip;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get fiscalCountFailed;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get fiscalGroupMonth;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get fiscalColPurchases;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get fiscalColOrders;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered'**
+  String get fiscalColOrdered;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get fiscalColReceived;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. purchase price'**
+  String get fiscalColAvgPurchase;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. sale price'**
+  String get fiscalColAvgSale;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get fiscalColSpread;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get fiscalPurchasesTotal;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sale price and difference are not available when grouping or filtering by supplier.'**
+  String get fiscalSupplierCaption;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Prices before tax. Zero-price lines do not count in the average price.'**
+  String get fiscalPurchasesNote;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases in the period'**
+  String get fiscalPurchasesEmpty;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get fiscalFilterProduct;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get fiscalFilterSupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load invoicing.'**
+  String get fiscalErrorInvoicing;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load purchases.'**
+  String get fiscalErrorPurchases;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get analyticsDownloadsInvoices;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal documents: folio, date, issuer, type, status, UUID, customer, subtotal, VAT and total.'**
+  String get analyticsDownloadsInvoicesHint;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal documents'**
+  String get analyticsDetailKindInvoices;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Unbilled sales'**
+  String get analyticsDetailKindUninvoicedLines;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase lines'**
+  String get analyticsDetailKindPurchases;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get analyticsColVat;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get analyticsColSold;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get analyticsColInvoicedQuantity;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get analyticsColDaysToInvoice;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get analyticsColUnitPrice;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Previous price'**
+  String get analyticsColPreviousPrice;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get analyticsColPriceChange;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Stamped'**
+  String get fiscalRowStamped;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get fiscalRowCancelled;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get fiscalRowPending;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Explore'**
+  String get fiscalOpenExplore;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal and suppliers'**
+  String get analyticsReportsGroupFiscal;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Products by supplier'**
+  String get analyticsReportProductsBySupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'a supplier'**
+  String get analyticsExploreNeedSupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'View products'**
+  String get fiscalViewProducts;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoicing for the month'**
+  String get analyticsReportFiscalMonth;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal documents'**
+  String get analyticsReportFiscalDocuments;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Uninvoiced sales'**
+  String get analyticsReportUninvoicedSales;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases by supplier'**
+  String get analyticsReportPurchasesBySupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase price history'**
+  String get analyticsReportPurchasePriceHistory;
 }
 
 class _AppLocalizationsDelegate

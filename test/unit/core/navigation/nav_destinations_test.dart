@@ -1166,8 +1166,8 @@ void main() {
       );
     });
 
-    test('the group lists Tablero, Reportes, Explorar and Descargas CSV, in '
-        'that order', () {
+    test('the group lists Tablero, Reportes, Explorar, Descargas CSV and '
+        'Fiscal y proveedores, in that order', () {
       final group = kNavigationTree.whereType<NavGroup>().firstWhere(
         (g) => g.id == 'analytics',
       );
@@ -1178,6 +1178,7 @@ void main() {
           'analytics-reports',
           'analytics-explore',
           'analytics-downloads',
+          'analytics-fiscal',
         ],
       );
     });
@@ -1295,6 +1296,60 @@ void main() {
           ],
         ),
         isNot(contains('analytics-downloads')),
+      );
+    });
+  });
+
+  group('Fiscal y proveedores destination (spec 091)', () {
+    test('is on branch 51 at /analytics/fiscal, gated on the fiscal and '
+        'purchases family read pairs', () {
+      final d = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'analytics')
+          .children
+          .firstWhere((d) => d.id == 'analytics-fiscal');
+      expect(d.route, '/analytics/fiscal');
+      expect(NavBranch.analyticsFiscal, 51);
+      expect(d.branchIndex, NavBranch.analyticsFiscal);
+      expect((d.gate as AnyPrivilegeGate).pairs, kFiscalSuppliersReadPairs);
+    });
+
+    for (final object in [
+      SystemObject.fiscalDocuments,
+      SystemObject.fiscalDocumentsReport,
+      SystemObject.purchasesOrders,
+      SystemObject.productsBySupplierReport,
+    ]) {
+      test('read on ${object.name} alone shows the entry', () {
+        expect(
+          visibleIds(
+            multiCurrency: false,
+            administrator: false,
+            privileges: [Privilege(systemObject: object, rawValue: 2)],
+          ),
+          contains('analytics-fiscal'),
+        );
+      });
+    }
+
+    test('no privilege, or another family alone, hides it', () {
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: const [],
+        ),
+        isNot(contains('analytics-fiscal')),
+      );
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: const [
+            Privilege(systemObject: SystemObject.receivedPayments, rawValue: 2),
+          ],
+        ),
+        isNot(contains('analytics-fiscal')),
       );
     });
   });
@@ -1831,6 +1886,7 @@ void main() {
           'analytics-reports',
           'analytics-explore',
           'analytics-downloads',
+          'analytics-fiscal',
         ],
         'system': ['users', 'user-profiles', 'employees', 'facilities'],
       },
@@ -1846,11 +1902,11 @@ void main() {
           NavGroup() => item.children.map((d) => d.id),
         },
     ];
-    expect(all.length, 51);
-    expect(all.toSet().length, 51);
+    expect(all.length, 52);
+    expect(all.toSet().length, 52);
   });
 
-  test('the branch indices are 0..50 with no gap and no repeat: a shell '
+  test('the branch indices are 0..51 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1860,6 +1916,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(51, (i) => i));
+    expect(indices, List.generate(52, (i) => i));
   });
 }

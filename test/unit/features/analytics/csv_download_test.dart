@@ -39,6 +39,7 @@ void main() {
         (CsvFile.pagos, api.DetailKind.payments),
         (CsvFile.compras, api.DetailKind.purchases),
         (CsvFile.comisiones, api.DetailKind.commissionLines),
+        (CsvFile.facturas, api.DetailKind.invoices),
       ]) {
         final source = file.source(range);
         final r = source.query.toRequest();
@@ -47,7 +48,16 @@ void main() {
         expect(r.facility, 51, reason: '$file');
         expect(r.start.toDateTime(), DateTime(2026, 11, 1), reason: '$file');
         expect(r.end.toDateTime(), DateTime(2026, 11, 30), reason: '$file');
-        expect(_filters(source.query), isEmpty, reason: '$file');
+        // The documents name every status: the detail defaults to stamped.
+        expect(
+          _filters(source.query),
+          file == CsvFile.facturas
+              ? {
+                  'document_status': ['stamped', 'cancelled'],
+                }
+              : isEmpty,
+          reason: '$file',
+        );
       }
     });
 
@@ -73,13 +83,14 @@ void main() {
   });
 
   group('availableCsvFiles (FR-008)', () {
-    test('an administrator gets the four, in order', () {
+    test('an administrator gets the five, in order', () {
       expect(availableCsvFiles(_admin), CsvFile.values);
       expect(CsvFile.values, [
         CsvFile.ventas,
         CsvFile.pagos,
         CsvFile.compras,
         CsvFile.comisiones,
+        CsvFile.facturas,
       ]);
     });
 
@@ -158,6 +169,30 @@ void main() {
         ),
         isFalse,
         reason: 'an agent without 112 has no 113',
+      );
+    });
+
+    test('facturas needs FiscalDocuments (23) read and the fiscal family '
+        '(spec 091 R9)', () {
+      expect(
+        CsvFile.facturas.canDownload(
+          accessFor({SystemObject.fiscalDocuments: read}),
+        ),
+        isTrue,
+        reason: '23 opens the family',
+      );
+      expect(
+        CsvFile.facturas.canDownload(
+          accessFor({SystemObject.fiscalDocumentsReport: read}),
+        ),
+        isFalse,
+        reason: '48 without 23',
+      );
+      expect(
+        CsvFile.facturas.canDownload(
+          accessFor({SystemObject.downloadCSVFiles: read}),
+        ),
+        isFalse,
       );
     });
 

@@ -29,3 +29,6 @@ String customer360Path(int customerId, {ListQuery? query}) {
 /// Descargas CSV (spec 089), shell branch 49: keys `desde`, `hasta`,
 /// `sucursal` (`DownloadsRange.toQuery`).
 const analyticsDownloadsPath = '/analytics/downloads';
+
+/// Fiscal y proveedores (spec 091).
+const analyticsFiscalPath = '/analytics/fiscal';

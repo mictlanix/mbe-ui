@@ -14922,4 +14922,203 @@ class AppLocalizationsEn extends AppLocalizations {
   String receivablesAsOfLine(String date) {
     return 'Balances as of $date';
   }
+
+  @override
+  String get fiscalSuppliersTitle => 'Fiscal and suppliers';
+
+  @override
+  String get fiscalInvoicingTitle => 'Invoicing';
+
+  @override
+  String get fiscalPurchasesTitle => 'Purchases by supplier';
+
+  @override
+  String fiscalScopeLine(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get fiscalBranchOnly => 'Your branch only';
+
+  @override
+  String get fiscalFilterBranch => 'Branch';
+
+  @override
+  String get fiscalFilterIssuer => 'Issuer';
+
+  @override
+  String get fiscalFilterAllIssuers => 'All issuers';
+
+  @override
+  String get fiscalKpiLag => 'Average lag';
+
+  @override
+  String fiscalDays(String value) {
+    return '$value days';
+  }
+
+  @override
+  String get fiscalIssuerCaption =>
+      'Unbilled sales, coverage and lag cover every issuer; they are not split by issuer.';
+
+  @override
+  String get fiscalTypeColumn => 'Type';
+
+  @override
+  String get fiscalStatusStamped => 'Stamped';
+
+  @override
+  String get fiscalStatusCancelled => 'Cancelled';
+
+  @override
+  String get fiscalStatusPending => 'Pending';
+
+  @override
+  String get fiscalTotalColumn => 'Total';
+
+  @override
+  String get fiscalTypeInvoice => 'Invoice';
+
+  @override
+  String get fiscalTypeCreditNote => 'Credit note';
+
+  @override
+  String get fiscalTypePaymentReceipt => 'Payment receipt';
+
+  @override
+  String get fiscalCreditNoteTotalTooltip =>
+      'The server does not send credit-note amounts yet';
+
+  @override
+  String get fiscalPendingTooltip =>
+      'The server cannot list pending documents alone yet';
+
+  @override
+  String get fiscalCountFailed => 'Could not load';
+
+  @override
+  String get fiscalGroupMonth => 'Month';
+
+  @override
+  String get fiscalColPurchases => 'Purchases';
+
+  @override
+  String get fiscalColOrders => 'Orders';
+
+  @override
+  String get fiscalColOrdered => 'Ordered';
+
+  @override
+  String get fiscalColReceived => 'Received';
+
+  @override
+  String get fiscalColAvgPurchase => 'Avg. purchase price';
+
+  @override
+  String get fiscalColAvgSale => 'Avg. sale price';
+
+  @override
+  String get fiscalColSpread => 'Difference';
+
+  @override
+  String get fiscalPurchasesTotal => 'Total';
+
+  @override
+  String get fiscalSupplierCaption =>
+      'Sale price and difference are not available when grouping or filtering by supplier.';
+
+  @override
+  String get fiscalPurchasesNote =>
+      'Prices before tax. Zero-price lines do not count in the average price.';
+
+  @override
+  String get fiscalPurchasesEmpty => 'No purchases in the period';
+
+  @override
+  String get fiscalFilterProduct => 'Product';
+
+  @override
+  String get fiscalFilterSupplier => 'Supplier';
+
+  @override
+  String get fiscalErrorInvoicing => 'Could not load invoicing.';
+
+  @override
+  String get fiscalErrorPurchases => 'Could not load purchases.';
+
+  @override
+  String get analyticsDownloadsInvoices => 'Invoices';
+
+  @override
+  String get analyticsDownloadsInvoicesHint =>
+      'Fiscal documents: folio, date, issuer, type, status, UUID, customer, subtotal, VAT and total.';
+
+  @override
+  String get analyticsDetailKindInvoices => 'Fiscal documents';
+
+  @override
+  String get analyticsDetailKindUninvoicedLines => 'Unbilled sales';
+
+  @override
+  String get analyticsDetailKindPurchases => 'Purchase lines';
+
+  @override
+  String get analyticsColVat => 'VAT';
+
+  @override
+  String get analyticsColSold => 'Sold';
+
+  @override
+  String get analyticsColInvoicedQuantity => 'Invoiced';
+
+  @override
+  String get analyticsColDaysToInvoice => 'Days';
+
+  @override
+  String get analyticsColUnitPrice => 'Unit price';
+
+  @override
+  String get analyticsColPreviousPrice => 'Previous price';
+
+  @override
+  String get analyticsColPriceChange => 'Change';
+
+  @override
+  String get fiscalRowStamped => 'Stamped';
+
+  @override
+  String get fiscalRowCancelled => 'Cancelled';
+
+  @override
+  String get fiscalRowPending => 'Pending';
+
+  @override
+  String get fiscalOpenExplore => 'Open in Explore';
+
+  @override
+  String get analyticsReportsGroupFiscal => 'Fiscal and suppliers';
+
+  @override
+  String get analyticsReportProductsBySupplier => 'Products by supplier';
+
+  @override
+  String get analyticsExploreNeedSupplier => 'a supplier';
+
+  @override
+  String get fiscalViewProducts => 'View products';
+
+  @override
+  String get analyticsReportFiscalMonth => 'Invoicing for the month';
+
+  @override
+  String get analyticsReportFiscalDocuments => 'Fiscal documents';
+
+  @override
+  String get analyticsReportUninvoicedSales => 'Uninvoiced sales';
+
+  @override
+  String get analyticsReportPurchasesBySupplier => 'Purchases by supplier';
+
+  @override
+  String get analyticsReportPurchasePriceHistory => 'Purchase price history';
 }

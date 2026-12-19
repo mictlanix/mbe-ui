@@ -24,10 +24,12 @@ enum ReportGroup {
   descargas,
   // Spec 090: Comisiones, after Descargas.
   comisiones,
+  // Spec 091: Fiscal y proveedores, after Comisiones.
+  fiscal,
 }
 
 /// What the user picked in the choice dialog: at least one is set.
-typedef ReportChoice = ({int? customerId, int? salespersonId});
+typedef ReportChoice = ({int? customerId, int? salespersonId, int? supplierId});
 
 /// What a ready-made report opens (research R9).
 sealed class ReportTarget {
@@ -174,18 +176,19 @@ class ReadyReport {
 }
 
 /// Whether the user can use the picker for [need] (083's rule).
-bool canPickNeed(AccessControlService access, NeedChoice need) =>
-    switch (need) {
-      // Customers (2) read: the picker lists the customer catalog.
-      NeedChoice.customer => access.can(
-        SystemObject.customers,
-        AccessRight.read,
-      ),
-      // Employees (6) read, or an administrator: the picker lists salespeople.
-      NeedChoice.salesperson =>
-        access.isAdministrator ||
-            access.can(SystemObject.employees, AccessRight.read),
-    };
+bool canPickNeed(
+  AccessControlService access,
+  NeedChoice need,
+) => switch (need) {
+  // Customers (2) read: the picker lists the customer catalog.
+  NeedChoice.customer => access.can(SystemObject.customers, AccessRight.read),
+  // Employees (6) read, or an administrator: the picker lists salespeople.
+  NeedChoice.salesperson =>
+    access.isAdministrator ||
+        access.can(SystemObject.employees, AccessRight.read),
+  // Suppliers (3) read: the picker lists the supplier catalog.
+  NeedChoice.supplier => access.can(SystemObject.suppliers, AccessRight.read),
+};
 
 /// [reports] by group, groups in display order; a group with no report is
 /// left out (FR-019).
@@ -211,6 +214,7 @@ String reportGroupTitle(ReportGroup group, AppLocalizations l10n) =>
       ReportGroup.pagos => l10n.analyticsReportsGroupPayments,
       ReportGroup.descargas => l10n.analyticsReportsGroupDownloads,
       ReportGroup.comisiones => l10n.analyticsReportsGroupCommissions,
+      ReportGroup.fiscal => l10n.analyticsReportsGroupFiscal,
     };
 
 /// The localized title of the report [id]; the id itself for an unknown one.
@@ -259,6 +263,12 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'commissions_by_participation' =>
     l10n.analyticsReportCommissionsByParticipation,
   'commissions_last_six' => l10n.analyticsReportCommissionsLastSix,
+  'fiscal_month' => l10n.analyticsReportFiscalMonth,
+  'fiscal_documents' => l10n.analyticsReportFiscalDocuments,
+  'uninvoiced_sales' => l10n.analyticsReportUninvoicedSales,
+  'purchases_by_supplier' => l10n.analyticsReportPurchasesBySupplier,
+  'purchase_price_history' => l10n.analyticsReportPurchasePriceHistory,
+  'products_by_supplier' => l10n.analyticsReportProductsBySupplier,
   _ => id,
 };
 
@@ -307,6 +317,10 @@ const _customersPath = '/analytics/customers';
 
 // Comisiones, likewise pinned to `commissionsPath`.
 const _commissionsPath = '/commissions';
+const _fiscalPath = '/analytics/fiscal';
+
+// The Products list, which Productos por proveedor opens filtered.
+const _productsPath = '/products';
 
 /// Accounts receivable (18) read: Cuentas por cobrar's route gate (spec 083).
 bool _canReadReceivables(AccessControlService access) =>
@@ -356,6 +370,17 @@ String commissionsLastMonthLocation(DateTime today, {String? agrupar}) {
 /// Commissions (112) read: Comisiones's route gate.
 bool _canReadCommissions(AccessControlService access) =>
     access.can(SystemObject.commissionsBySalesPerson, AccessRight.read);
+
+/// Products (0) read, and Purchases orders (20) or Products by supplier (75)
+/// read: Productos por proveedor opens the Products list for a supplier.
+bool _canReadProductsBySupplier(AccessControlService access) =>
+    access.can(SystemObject.products, AccessRight.read) &&
+    (access.can(SystemObject.purchasesOrders, AccessRight.read) ||
+        access.can(SystemObject.productsBySupplierReport, AccessRight.read));
+
+/// The Products list filtered by the chosen supplier.
+String _productsBySupplierLocation(ReportChoice choice) =>
+    '$_productsPath?supplier=${choice.supplierId}';
 
 /// Cliente 360 of the chosen customer.
 String _customer360Location(ReportChoice choice) =>
@@ -791,6 +816,60 @@ const kReadyReports = <ReadyReport>[
       ),
       lastMonths: 6,
       completeMonths: true,
+    ),
+  ),
+  // Fiscal y proveedores (spec 091 research R10, R11): the page for the last
+  // complete month (its default period), the two fiscal drill-downs, Compras
+  // grouped by supplier (the page's default grouping) and the price history
+  // in Explorar.
+  ReadyReport(
+    id: 'fiscal_month',
+    group: ReportGroup.fiscal,
+    target: ScreenTarget(location: _fiscalPath, gate: holdsFiscalFamily),
+  ),
+  ReadyReport(
+    id: 'fiscal_documents',
+    group: ReportGroup.fiscal,
+    target: DocumentTarget(api.DetailKind.invoices),
+  ),
+  ReadyReport(
+    id: 'uninvoiced_sales',
+    group: ReportGroup.fiscal,
+    target: DocumentTarget(api.DetailKind.uninvoicedLines),
+  ),
+  ReadyReport(
+    id: 'purchases_by_supplier',
+    group: ReportGroup.fiscal,
+    target: ScreenTarget(
+      location: '$_fiscalPath?agrupar=proveedor',
+      gate: holdsPurchasesFamily,
+    ),
+  ),
+  ReadyReport(
+    id: 'purchase_price_history',
+    group: ReportGroup.fiscal,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: [api.MeasureKey.averagePurchasePrice],
+        dimensions: [api.DimensionKey.product, api.DimensionKey.date],
+        top: 50,
+        comparison: ExploreComparison.none,
+      ),
+      lastMonths: 12,
+      completeMonths: true,
+    ),
+  ),
+  // Fiscal y proveedores (spec 091 research R10, R11). Productos por
+  // proveedor (legacy §30) is the Products list filtered by the chosen
+  // supplier, which already carries the legacy columns.
+  ReadyReport(
+    id: 'products_by_supplier',
+    group: ReportGroup.fiscal,
+    target: ScreenTarget(
+      location: _productsPath,
+      gate: _canReadProductsBySupplier,
+      needs: {NeedChoice.supplier},
+      chosenLocation: _productsBySupplierLocation,
     ),
   ),
 ];

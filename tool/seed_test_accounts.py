@@ -38,6 +38,8 @@ FACILITIES, PAYMENT_METHOD_OPTIONS, USERS, PRICING = 29, 84, 92, 106
 ACCOUNTS_RECEIVABLE, ACCOUNTS_PAYABLE = 18, 19
 DELIVERY_ORDERS = 71
 RECEIVED_PAYMENTS, SALES_BY_CUSTOMER = 33, 34
+PURCHASES_ORDERS, FISCAL_DOCUMENTS = 20, 23
+FISCAL_DOCUMENTS_REPORT, PRODUCTS_BY_SUPPLIER_REPORT = 48, 75
 READ, UPDATE = 2, 4
 
 # (.env prefix, username, {system object: privileges}, needs a facility)
@@ -92,6 +94,13 @@ ACCOUNTS = [
     ('MBE_QA061', 'qa061deliveryro', {
         DELIVERY_ORDERS: READ,
     }, True),
+    # Spec 091 T033: one account per fiscal or purchases right, each in its
+    # own facility, so the live test can check what the server scopes and
+    # refuses. 48 opens Facturación but not the invoices detail or export
+    # (23 does); 75 opens Compras but not the purchases detail (20 does).
+    ('MBE_QA091FISCAL', 'qa091fiscal', {FISCAL_DOCUMENTS_REPORT: READ}, True),
+    ('MBE_QA091PURCH', 'qa091purch', {PRODUCTS_BY_SUPPLIER_REPORT: READ}, True),
+    ('MBE_QA091FDOCS', 'qa091fdocs', {FISCAL_DOCUMENTS: READ}, True),
 ]
 
 

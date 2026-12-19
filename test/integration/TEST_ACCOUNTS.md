@@ -34,6 +34,9 @@ explains why each account is shaped the way it is.
 | `MBE_QA085SALES_*` | `qa085salesnocost` | no | facility set (the admin's); read (2) on `salesByCustomer` (34) only. **No** cost (37-39) and **no** `salesOrders` (7): Tablero shows Ventas with no margin or cost figures, and the overdue-credit-orders alert has no drill-down (spec 085) |
 | `MBE_QA085SALESDETAIL_*` | `qa085salesdetail` | no | facility set (the admin's); read (2) on `salesByCustomer` (34) and `salesOrders` (7). **No** cost (37-39): its overdue-credit-orders drill-down opens with no cost or margin sums (spec 085 live test) |
 | `MBE_QA061_*` | `qa061deliveryro` | no | facility set (the admin's); read (2) on `deliveryOrders` (71) only. **No** update — the read-only delivery-orders user of spec 061 step 10 (a draft shows no edit control and no action button) |
+| `MBE_QA091FISCAL_*` | `qa091fiscal` | no | facility set (the admin's); read (2) on `fiscalDocumentsReport` (48) only. Facturación answers in its branch; the `invoices` detail and export are refused (spec 091 live test) |
+| `MBE_QA091PURCH_*` | `qa091purch` | no | facility set (the admin's); read (2) on `productsBySupplierReport` (75) only. Compras answers, the spread and the `purchases` detail are refused (spec 091 live test) |
+| `MBE_QA091FDOCS_*` | `qa091fdocs` | no | facility set (the admin's); read (2) on `fiscalDocuments` (23) only. Facturación and the `invoices` detail answer, `uninvoiced_lines` is refused (spec 091 live test) |
 | `MBE_CREATE_TEST_*` | `admin` | yes | needs `products` create + read + update + delete |
 | `MBE_CATALOG_TEST_*` | `admin` | yes | needs create + delete on `customers` (2), `priceLists` (5), `employees` (6), `taxpayerRecipients` (54) |
 | `MBE_CASH_SESSION_*` | `admin` | yes | needs `pos` (44) read + create, `cashSessionClose` (111) update, and at least one visible cash drawer |

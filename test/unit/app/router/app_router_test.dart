@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/data/fiscal_suppliers_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
@@ -24,6 +25,7 @@ import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_s
 import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -141,6 +143,7 @@ import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
 import '../../features/analytics/fake_analytics_repository.dart';
+import '../../features/analytics/fake_fiscal_suppliers_repository.dart';
 import '../../features/commissions/fake_commission_analytics_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
 import '../../features/accounts/payables_fixtures.dart';
@@ -3313,7 +3316,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 51);
+      expect(shell.navigationShell.route.branches.length, 52);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3437,7 +3440,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 51);
+      expect(shell.navigationShell.route.branches.length, 52);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3710,7 +3713,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsReports, 47);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsReports);
-      expect(shell.navigationShell.route.branches.length, 51);
+      expect(shell.navigationShell.route.branches.length, 52);
     });
 
     testWidgets('a CommissionsBySalesPerson (112) reader reaches Explorar, on '
@@ -3807,7 +3810,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsDownloads, 49);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsDownloads);
-      expect(shell.navigationShell.route.branches.length, 51);
+      expect(shell.navigationShell.route.branches.length, 52);
     }
 
     testWidgets('an administrator reaches Descargas CSV, on shell branch '
@@ -3849,6 +3852,75 @@ void main() {
         expect(find.byType(DownloadsScreen), findsNothing);
       }
     });
+  });
+
+  group('091-fiscal-supplier-analytics — /analytics/fiscal gates on the '
+      'fiscal or purchases family read', () {
+    User reader(String id, SystemObject object) => User(
+      userId: id,
+      email: '$id@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: const UserSettings(facilityId: 51),
+      privileges: [Privilege(systemObject: object, rawValue: 2)],
+    );
+
+    Future<void> expectPage(WidgetTester tester, User user) async {
+      final handle = await pumpAt(
+        tester,
+        user,
+        '/analytics/fiscal',
+        extraOverrides: [
+          analyticsRepositoryProvider.overrideWithValue(
+            FakeAnalyticsRepository(),
+          ),
+          fiscalSuppliersRepositoryProvider.overrideWithValue(
+            FakeFiscalSuppliersRepository(),
+          ),
+          analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(handle.router.state.uri.path, '/analytics/fiscal');
+      expect(find.byType(FiscalSuppliersScreen), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.analyticsFiscal, 51);
+      expect(shell.navigationShell.currentIndex, NavBranch.analyticsFiscal);
+      expect(shell.navigationShell.route.branches.length, 52);
+    }
+
+    testWidgets('an administrator reaches it, on shell branch '
+        'NavBranch.analyticsFiscal (51)', (tester) async {
+      await expectPage(tester, _administratorUser);
+    });
+
+    for (final (id, object) in [
+      ('qa091fdocs', SystemObject.fiscalDocuments),
+      ('qa091fiscal', SystemObject.fiscalDocumentsReport),
+      ('qa091purch', SystemObject.productsBySupplierReport),
+      ('purchases-orders', SystemObject.purchasesOrders),
+    ]) {
+      testWidgets('a reader of ${object.name} alone reaches it', (
+        tester,
+      ) async {
+        await expectPage(tester, reader(id, object));
+      });
+    }
+
+    for (final (id, user) in [
+      ('no access', _noAccessUser),
+      // A tile family that is neither fiscal nor purchases opens Tablero, not
+      // this page.
+      ('sales only', reader('sales-only', SystemObject.salesByCustomer)),
+      ('cost only', reader('cost-only', SystemObject.grossProfitsByCustomer)),
+    ]) {
+      testWidgets('$id is sent home', (tester) async {
+        final handle = await pumpAt(tester, user, '/analytics/fiscal');
+        expect(handle.router.state.uri.path, '/', reason: id);
+        expect(find.byType(FiscalSuppliersScreen), findsNothing);
+      });
+    }
   });
 
   group('088-receivables-customer-360 — /analytics/customers/:customerId '

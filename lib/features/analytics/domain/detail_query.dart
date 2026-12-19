@@ -227,5 +227,21 @@ bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
       api.DetailKind.commissionLines =>
         access.can(SystemObject.commissionsBySalesPerson, AccessRight.read) ||
             access.readsOwnCommissionsOnly,
+      // Spec 091 research R6: the fiscal documents (FiscalDocuments, 23), the
+      // unbilled sales lines (SalesOrders, 7) and the purchase lines
+      // (PurchasesOrders, 20), each the right the server's detail route asks
+      // for on top of the family.
+      api.DetailKind.invoices => access.can(
+        SystemObject.fiscalDocuments,
+        AccessRight.read,
+      ),
+      api.DetailKind.uninvoicedLines => access.can(
+        SystemObject.salesOrders,
+        AccessRight.read,
+      ),
+      api.DetailKind.purchases => access.can(
+        SystemObject.purchasesOrders,
+        AccessRight.read,
+      ),
       _ => false,
     };

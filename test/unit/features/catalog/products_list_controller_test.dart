@@ -36,6 +36,20 @@ void main() {
   });
 
   group('ProductFilter.fromQuery (017-ui-consistency-filters FR-017)', () {
+    test('reads the supplier facet (Reportes › Productos por proveedor, spec '
+        '091)', () {
+      expect(
+        ProductFilter.fromQuery(
+          const ListQuery(
+            facets: {
+              'supplier': ['86'],
+            },
+          ),
+        ).supplier,
+        86,
+      );
+    });
+
     test('derives every field from a ListQuery', () {
       final filter = ProductFilter.fromQuery(
         const ListQuery(

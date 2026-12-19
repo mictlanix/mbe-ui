@@ -153,6 +153,9 @@ String _title(
     api.DetailKind.refunds => l10n.analyticsDetailKindRefunds,
     api.DetailKind.movements => l10n.analyticsDetailKindMovements,
     api.DetailKind.commissionLines => l10n.analyticsDetailKindCommissionLines,
+    api.DetailKind.invoices => l10n.analyticsDetailKindInvoices,
+    api.DetailKind.uninvoicedLines => l10n.analyticsDetailKindUninvoicedLines,
+    api.DetailKind.purchases => l10n.analyticsDetailKindPurchases,
     // Spec 089: named by the flag, the documents behind the figure.
     api.DetailKind.payments => switch (q.flag) {
       api.DetailFlag.collected => l10n.analyticsDetailKindPaymentsCollected,
@@ -243,6 +246,39 @@ class _DetailBody extends ConsumerWidget {
               ? l10n.commissionColumnCommission
               : l10n.analyticsDetailAmount,
           d.currency(sums['amount']),
+        ),
+      // The fiscal documents' sums (spec 091 research R6), each only when the
+      // server sent it.
+      if (query.kind == api.DetailKind.invoices) ...[
+        if (sums.containsKey('invoiced'))
+          (
+            'invoiced',
+            Icons.request_quote_outlined,
+            l10n.analyticsMeasureInvoiced,
+            d.currency(sums['invoiced']),
+          ),
+        if (sums.containsKey('output_vat'))
+          (
+            'output_vat',
+            Icons.percent_outlined,
+            l10n.analyticsMeasureOutputVat,
+            d.currency(sums['output_vat']),
+          ),
+        if (sums.containsKey('payment_receipts'))
+          (
+            'payment_receipts',
+            Icons.receipt_outlined,
+            l10n.analyticsMeasurePaymentReceipts,
+            d.currency(sums['payment_receipts']),
+          ),
+      ],
+      if (query.kind == api.DetailKind.purchases &&
+          sums.containsKey('received'))
+        (
+          'received',
+          Icons.move_to_inbox_outlined,
+          l10n.fiscalColReceived,
+          d.quantity(sums['received']),
         ),
       // The commission lines' base (spec 090 research R8).
       if (query.kind == api.DetailKind.commissionLines &&

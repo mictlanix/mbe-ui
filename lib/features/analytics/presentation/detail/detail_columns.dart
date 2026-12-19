@@ -16,11 +16,16 @@ import 'package:mbe_ui/features/analytics/data/analytics_mapper.dart'
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart'
     show agingBucketLabel;
+import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
+import 'package:mbe_ui/features/invoicing/presentation/fiscal_documents_list_screen.dart'
+    show fiscalDocumentsPath;
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_sources.dart'
     show kardexSourceLabel;
+import 'package:mbe_ui/features/purchases/presentation/orders/purchase_order_detail_screen.dart'
+    show purchaseOrdersPath;
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart'
@@ -34,8 +39,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// research R7), and the open credit orders behind receivables figures
 /// (spec 088 research R3), and the payments behind Pagos' and Explorar's
 /// payments figures (spec 089 research R4), and the commission lines behind
-/// the commissions figures (spec 090 research R8). Any other kind shows the
-/// not-found state.
+/// the commissions figures (spec 090 research R8), and the fiscal documents,
+/// unbilled sales lines and purchase lines behind the fiscal and purchases
+/// figures (spec 091 research R6). Any other kind shows the not-found state.
 const kBuiltDetailKinds = {
   api.DetailKind.orders,
   api.DetailKind.lines,
@@ -45,6 +51,9 @@ const kBuiltDetailKinds = {
   api.DetailKind.receivables,
   api.DetailKind.payments,
   api.DetailKind.commissionLines,
+  api.DetailKind.invoices,
+  api.DetailKind.uninvoicedLines,
+  api.DetailKind.purchases,
 };
 
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
@@ -368,9 +377,112 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         ),
         money(l10n.commissionColumnCommission, (i) => i.amount),
       ];
+    case api.DetailKind.invoices:
+      // Spec 091 research R6: the fiscal documents, each figure the server's.
+      String? figure(api.AnalyticsDetailItem i, String key) =>
+          i.figures?.values[key];
+      return [
+        folio(),
+        date(),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.fiscalDocumentColType,
+          size: ColumnSize.M,
+          text: (i) => switch (figure(i, 'type')) {
+            'invoice' => l10n.fiscalTypeInvoice,
+            'credit_note' => l10n.fiscalTypeCreditNote,
+            'payment_receipt' => l10n.fiscalTypePaymentReceipt,
+            _ => emptyValuePlaceholder,
+          },
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.fiscalDocumentColStatus,
+          size: ColumnSize.M,
+          cellBuilder: (context, i) =>
+              _fiscalStatusChip(l10n, figure(i, 'status')),
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.fiscalDocumentColIssuer,
+          size: ColumnSize.M,
+          cellBuilder: (context, i) =>
+              _MonoCell(figure(i, 'issuer') ?? emptyValuePlaceholder),
+        ),
+        customer(),
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.fiscalDocumentFactUuid,
+          size: ColumnSize.L,
+          cellBuilder: (context, i) =>
+              _MonoCell(figure(i, 'uuid') ?? emptyValuePlaceholder),
+        ),
+        money(l10n.fiscalDocumentTotalSubtotal, (i) => figure(i, 'subtotal')),
+        money(l10n.analyticsColVat, (i) => figure(i, 'vat')),
+        money(l10n.fiscalDocumentColTotal, (i) => figure(i, 'total')),
+      ];
+    case api.DetailKind.uninvoicedLines:
+      // Spec 091 research R6: the sale lines not yet invoiced.
+      String? figure(api.AnalyticsDetailItem i, String key) =>
+          i.figures?.values[key];
+      return [
+        folio(),
+        date(),
+        customer(),
+        product(),
+        quantity(l10n.analyticsColSold, (i) => figure(i, 'sold')),
+        quantity(
+          l10n.analyticsColInvoicedQuantity,
+          (i) => figure(i, 'invoiced'),
+        ),
+        money(l10n.analyticsDetailAmount, (i) => i.amount),
+        quantity(l10n.analyticsColDaysToInvoice, (i) => figure(i, 'lag_days')),
+      ];
+    case api.DetailKind.purchases:
+      // Spec 091 research R6: the purchase lines. The supplier's name is the
+      // server's (`supplier_name`); a line's price history is its figures.
+      String? figure(api.AnalyticsDetailItem i, String key) =>
+          i.figures?.values[key];
+      return [
+        date(),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.fiscalFilterSupplier,
+          size: ColumnSize.L,
+          text: (i) => figure(i, 'supplier_name') ?? emptyValuePlaceholder,
+        ),
+        product(first: true),
+        quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
+        quantity(l10n.fiscalColReceived, (i) => figure(i, 'received')),
+        money(l10n.analyticsColUnitPrice, (i) => figure(i, 'unit_price')),
+        money(
+          l10n.analyticsColPreviousPrice,
+          (i) => figure(i, 'previous_price'),
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.fitted(
+          label: l10n.analyticsColPriceChange,
+          numeric: true,
+          fitText: (i) => d.percent(figure(i, 'change_pct')),
+          cellBuilder: (context, i) => Text(d.percent(figure(i, 'change_pct'))),
+        ),
+        money(l10n.analyticsDetailAmount, (i) => i.amount),
+      ];
     default:
       return const [];
   }
+}
+
+/// A fiscal document's status as the drill-down shows it: the server's
+/// `stamped`, `cancelled` or `pending`; anything else is a dash.
+Widget _fiscalStatusChip(AppLocalizations l10n, String? status) {
+  final (label, tone) = switch (status) {
+    'stamped' => (l10n.fiscalRowStamped, StatusTone.success),
+    'cancelled' => (l10n.fiscalRowCancelled, StatusTone.error),
+    'pending' => (l10n.fiscalRowPending, StatusTone.warning),
+    _ => (null, null),
+  };
+  if (label == null || tone == null) return const Text(emptyValuePlaceholder);
+  return StatusChip<String>(
+    key: Key('analytics_detail_status_$status'),
+    value: status!,
+    label: label,
+    tone: tone,
+  );
 }
 
 /// A receivables row's days past due, or a dash when the server sent none.
@@ -400,6 +512,20 @@ bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
       ),
       api.DetailKind.payments => access.can(
         SystemObject.customerPayments,
+        AccessRight.read,
+      ),
+      // Spec 091: a fiscal document, a sales order (the unbilled line's) and
+      // a purchase order, each with its own read right.
+      api.DetailKind.invoices => access.can(
+        SystemObject.fiscalDocuments,
+        AccessRight.read,
+      ),
+      api.DetailKind.uninvoicedLines => access.can(
+        SystemObject.salesOrders,
+        AccessRight.read,
+      ),
+      api.DetailKind.purchases => access.can(
+        SystemObject.purchasesOrders,
         AccessRight.read,
       ),
       _ => false,
@@ -441,6 +567,29 @@ final detailRowTargetProvider =
                   .watch(accessControlProvider)
                   .can(SystemObject.customerPayments, AccessRight.read)
               ? '$paymentsPath/${item.documentId ?? item.id}'
+              : null;
+        // Spec 091: the fiscal document (`document_id`), with FiscalDocuments
+        // (23) read.
+        case api.DetailKind.invoices:
+          return ref
+                  .watch(accessControlProvider)
+                  .can(SystemObject.fiscalDocuments, AccessRight.read)
+              ? '$fiscalDocumentsPath/${item.documentId ?? item.id}'
+              : null;
+        // The unbilled line's order is `document_id`.
+        case api.DetailKind.uninvoicedLines:
+          final orderId = item.documentId;
+          if (orderId == null) return null;
+          return ref.watch(orderLinkTargetProvider(orderId).future);
+        // The purchase line's order is `document_id`, with PurchasesOrders
+        // (20) read.
+        case api.DetailKind.purchases:
+          final orderId = item.documentId;
+          if (orderId == null) return null;
+          return ref
+                  .watch(accessControlProvider)
+                  .can(SystemObject.purchasesOrders, AccessRight.read)
+              ? '$purchaseOrdersPath/$orderId'
               : null;
         default:
           return null;
@@ -509,6 +658,19 @@ class _EmployeeName extends ConsumerWidget {
         : null;
     return _Cell(name ?? entityRef(l10n, EntityKind.employee, id));
   }
+}
+
+/// A one-line monospace cell (an RFC, a UUID) with the full value on hover.
+class _MonoCell extends StatelessWidget {
+  const _MonoCell(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: text,
+    child: RecordIdText(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
 }
 
 /// A one-line text cell with the full value on hover.
