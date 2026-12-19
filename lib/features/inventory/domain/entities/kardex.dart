@@ -5,9 +5,10 @@ part 'kardex.freezed.dart';
 /// One page of a product's kardex in one warehouse (spec 087 data-model.md).
 /// Figures are the server's decimal strings.
 ///
-/// [unitCost] and each row's `balanceValue` are absent without the cost
-/// privilege and null for an uncosted product; the screen decides which by
-/// `holdsCost`, since the two read the same once decoded.
+/// [unitCost], [openingValue], [closingValue] and each row's `balanceValue`
+/// and `movementValue` are absent without the cost privilege and null for an
+/// uncosted product; the screen decides which by `holdsCost`, since the two
+/// read the same once decoded. Values are at today's unit cost.
 @freezed
 abstract class KardexPage with _$KardexPage {
   const factory KardexPage({
@@ -15,6 +16,12 @@ abstract class KardexPage with _$KardexPage {
     String? warehouseName,
     required String opening,
     required String closing,
+
+    /// The whole range's units in and out, unsigned.
+    required String unitsIn,
+    required String unitsOut,
+    String? openingValue,
+    String? closingValue,
 
     /// The row count of the whole range, for paging.
     required int total,
@@ -46,14 +53,11 @@ abstract class KardexEntry with _$KardexEntry {
     /// The running balance at today's unit cost; null when uncosted, and
     /// not shown without the cost privilege.
     String? balanceValue,
-  }) = _KardexEntry;
-}
 
-/// The range's totals in and out, from the movements detail's sums.
-@freezed
-abstract class KardexTotals with _$KardexTotals {
-  const factory KardexTotals({String? unitsIn, String? unitsOut}) =
-      _KardexTotals;
+    /// The movement's own value at today's unit cost, signed like
+    /// [quantity]; null when uncosted.
+    String? movementValue,
+  }) = _KardexEntry;
 }
 
 /// The document a movement came from, as built for a link (071 research R5).

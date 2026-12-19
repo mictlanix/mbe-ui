@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/features/inventory/domain/entities/stock.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
@@ -68,6 +69,7 @@ Map<String, Object?> stockItemJson({
   bool withCost = true,
   String? value = '92.00',
   String? cost = '9.20',
+  List<String> flags = const [],
 }) => {
   'kind': 'stock',
   'id': product * 1000 + warehouse,
@@ -91,12 +93,13 @@ Map<String, Object?> stockItemJson({
       'last_movement': lastMovement,
       if (withCost) 'value': value,
     },
+    'flags': flags,
   },
 };
 
 /// A stock page, as the server sends it. The default holds a costed item, an
-/// uncosted one, and one per flag's figures: stock-out, below reorder and
-/// slow.
+/// uncosted one, and one per flag, with its figures: stock-out, below
+/// reorder and slow.
 Map<String, Object?> stockDetailJson({
   List<Map<String, Object?>>? items,
   int total = 6963,
@@ -120,12 +123,14 @@ Map<String, Object?> stockDetailJson({
           onHand: '0.0000',
           available: '-1.0000',
           withCost: withCost,
+          flags: const ['stock_out'],
         ),
         stockItemJson(
           product: 10,
           code: 'D-400',
           suggested: '12.0000',
           withCost: withCost,
+          flags: const ['below_reorder'],
         ),
         stockItemJson(
           product: 11,
@@ -133,6 +138,7 @@ Map<String, Object?> stockDetailJson({
           cover: '365.0000',
           velocity: '0.0274',
           withCost: withCost,
+          flags: const ['slow'],
         ),
         stockItemJson(
           product: 12,
@@ -187,6 +193,7 @@ StockPair aStockPair({
   bool costVisible = true,
   String? value = '92.00',
   String? unitCost = '9.20',
+  Set<api.DetailFlag> flags = const {},
 }) => StockPair(
   productId: productId,
   productCode: productCode,
@@ -205,6 +212,7 @@ StockPair aStockPair({
   costVisible: costVisible,
   value: value,
   unitCost: unitCost,
+  flags: flags,
 );
 
 /// A domain page for tests that don't go through the wire.

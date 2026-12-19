@@ -1,8 +1,8 @@
 import 'package:mbe_ui/features/inventory/domain/entities/kardex.dart';
 
 /// One analytics kardex row, as the server sends it. [withCost] sends the
-/// running `value` (null when [value] is null); without it the key is not
-/// sent.
+/// running `value` and the `movement_value` (null when null); without it
+/// neither key is sent.
 Map<String, Object?> kardexRowJson({
   String date = '2026-11-10T09:30:00',
   int movementType = 4,
@@ -13,6 +13,7 @@ Map<String, Object?> kardexRowJson({
   String balance = '15.0000',
   bool withCost = true,
   String? value = '138.00',
+  String? movementValue = '46.00',
 }) => {
   'date': date,
   'movement_type': movementType,
@@ -22,6 +23,7 @@ Map<String, Object?> kardexRowJson({
   'quantity': quantity,
   'balance': balance,
   if (withCost) 'value': value,
+  if (withCost) 'movement_value': movementValue,
 };
 
 /// A kardex page, as the server sends it: opening 10, one receipt of 5 and
@@ -34,6 +36,10 @@ Map<String, Object?> kardexResponseJson({
   String closing = '15.0000',
   bool withCost = true,
   String? unitCost = '9.20',
+  String unitsIn = '5.0000',
+  String unitsOut = '0.0000',
+  String? openingValue = '92.00',
+  String? closingValue = '138.00',
 }) {
   final items = rows ?? [kardexRowJson(withCost: withCost)];
   return {
@@ -48,23 +54,12 @@ Map<String, Object?> kardexResponseJson({
     'rows': items,
     'total': total ?? items.length,
     'closing': closing,
-    // Required since mbe-api#387; the app reads its totals from the
-    // movements detail, so these only need to parse.
-    'units_in': '5.0000',
-    'units_out': '0.0000',
+    'units_in': unitsIn,
+    'units_out': unitsOut,
+    if (withCost) 'opening_value': openingValue,
+    if (withCost) 'closing_value': closingValue,
   };
 }
-
-/// The movements detail's answer: only its sums matter.
-Map<String, Object?> movementsDetailJson({
-  String unitsIn = '5.0000',
-  String unitsOut = '0.0000',
-}) => {
-  'as_of': '2026-12-17T10:00:00Z',
-  'items': <Object>[],
-  'total': 1,
-  'sums': {'units_in': unitsIn, 'units_out': unitsOut},
-};
 
 /// A domain kardex entry: a receipt of 5 unless overridden.
 KardexEntry aKardexEntry({
@@ -75,6 +70,7 @@ KardexEntry aKardexEntry({
   String quantity = '5.0000',
   String balance = '15.0000',
   String? balanceValue = '138.00',
+  String? movementValue = '46.00',
 }) => KardexEntry(
   date: date ?? DateTime(2026, 11, 10, 9, 30),
   movementType: movementType,
@@ -83,9 +79,10 @@ KardexEntry aKardexEntry({
   quantity: quantity,
   balance: balance,
   balanceValue: balanceValue,
+  movementValue: movementValue,
 );
 
-/// A domain kardex page: one receipt, opening 10, closing 15.
+/// A domain kardex page: one receipt of 5 (none out), opening 10, closing 15.
 KardexPage aKardexPage({
   List<KardexEntry>? rows,
   int? total,
@@ -93,6 +90,10 @@ KardexPage aKardexPage({
   String opening = '10.0000',
   String closing = '15.0000',
   String? unitCost = '9.20',
+  String unitsIn = '5.0000',
+  String unitsOut = '0.0000',
+  String? openingValue = '92.00',
+  String? closingValue = '138.00',
 }) {
   final entries = rows ?? [aKardexEntry()];
   return KardexPage(
@@ -100,15 +101,13 @@ KardexPage aKardexPage({
     warehouseName: 'Almacén 3',
     opening: opening,
     closing: closing,
+    unitsIn: unitsIn,
+    unitsOut: unitsOut,
+    openingValue: openingValue,
+    closingValue: closingValue,
     total: total ?? entries.length,
     pageIndex: pageIndex,
     rows: entries,
     unitCost: unitCost,
   );
 }
-
-/// The range's totals: 5 in, none out.
-KardexTotals aKardexTotals({
-  String? unitsIn = '5.0000',
-  String? unitsOut = '0.0000',
-}) => KardexTotals(unitsIn: unitsIn, unitsOut: unitsOut);

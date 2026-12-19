@@ -10,8 +10,11 @@ import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_analytics_repository_impl.dart';
+import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
+import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/receivables_detail_link.dart';
 import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
@@ -98,6 +101,7 @@ class _Account {
 
   late final analytics = AnalyticsRepositoryImpl(dio);
   late final receivables = ReceivablesAnalyticsRepositoryImpl(dio);
+  late final accounts = ReceivablesRepositoryImpl(dio);
 }
 
 Future<_Account> _signIn(String user, String password) async {
@@ -218,6 +222,84 @@ void main() {
               'credit ${c.creditLimit} util ${c.creditUtilization}';
         });
       }
+
+      // ---- mbe-api#388 -----------------------------------------------------
+      final monthEnd = DateTime(today.year, today.month, 0);
+      if (top != null) {
+        final id = top!.$1;
+        await step('admin C$id: Cliente 360 ending at the last month-end '
+            'reads its balance there, with the new fields', () async {
+          final c = await admin.analytics.customer(
+            Customer360Query(
+              customerId: id,
+              start: DateTime(monthEnd.year - 1, monthEnd.month, 1),
+              end: monthEnd,
+            ),
+          );
+          final raw = admin.capture.customer!;
+          expect(c.aging!.day, monthEnd, reason: 'aging day');
+          expect(c.owedCompany, isNotNull, reason: 'owed_company');
+          expect(raw.containsKey('days_between_orders'), isTrue);
+          for (final p in c.topProducts!.items) {
+            expect(p.units, isNotNull, reason: 'units of ${p.name}');
+          }
+          return 'day ${c.aging!.day.toDate()} balance ${c.aging!.receivable}, '
+              'owed company ${c.owedCompany}, every '
+              '${c.daysBetweenOrders} days, top units '
+              '${c.topProducts!.items.map((p) => p.units).take(3).toList()}';
+        });
+      }
+
+      await step('admin: Cuentas por cobrar at a day of this month reads the '
+          'last month-end', () async {
+        final day = DateTime(today.year, today.month, 1);
+        if (!day.isBefore(today)) {
+          throw _Skip('the 1st: no past day this month');
+        }
+        final page = await admin.accounts.list(
+          sort: AccountsSort.owed,
+          overdueOnly: false,
+          asOf: day,
+          skip: 0,
+          limit: 5,
+        );
+        expect(page.asOf, monthEnd, reason: 'as_of');
+        return 'as_of ${page.asOf?.toDate()}: ${page.total} customers, owed '
+            '${page.totals.owed}';
+      });
+
+      await step('admin: the "(none)" agent row\'s drill [""] lists its '
+          'receivables', () async {
+        final result = await admin.analytics.query(
+          api.AnalyticsQueryRequest(
+            (b) => b
+              ..measures.replace([
+                api.MeasureKey.receivable,
+                api.MeasureKey.openOrders,
+              ])
+              ..dimensions.replace([api.DimensionKey.salesAgent])
+              ..start = today.toDate()
+              ..end = today.toDate(),
+          ),
+        );
+        final none = result.rows
+            .where((r) => r.keys.single.value == null)
+            .firstOrNull;
+        if (none == null) throw _Skip('every receivable has an agent');
+        final page = await admin.analytics.detail(
+          DetailQuery(
+            kind: api.DetailKind.receivables,
+            start: today,
+            end: today,
+            filters: const [
+              (dimension: api.DimensionKey.salesAgent, value: ''),
+            ],
+          ),
+        );
+        expect(page.page.total, int.parse(none.values['open_orders']!));
+        expect(_d(page.sums['amount']), _d(none.values['receivable']));
+        return '${page.page.total} orders, ${page.sums['amount']}';
+      });
 
       // ---- Collection -----------------------------------------------------
       await step('collection: the five figures for the last complete '

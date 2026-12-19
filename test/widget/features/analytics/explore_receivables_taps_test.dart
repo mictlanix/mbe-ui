@@ -146,9 +146,8 @@ void main() {
       expect(find.text('Detalle'), findsOneWidget);
     });
 
-    testWidgets('the "(none)" agent reads Sin agente and does not tap', (
-      tester,
-    ) async {
+    testWidgets('the "(none)" agent reads Sin agente and opens the '
+        'receivables without an agent (mbe-api#388)', (tester) async {
       await pump(tester, _overdueByAgent);
 
       expect(find.text('Sin agente'), findsOneWidget);
@@ -157,9 +156,10 @@ void main() {
       await tester.tap(
         find.byKey(const Key('explore_cell_1_receivable_overdue')),
       );
-      await tester.tap(find.text('Sin agente'));
       await tester.pumpAndSettle();
-      expect(opened, isEmpty);
+      final uri = opened.single;
+      expect(uri.queryParameters['kind'], 'receivables');
+      expect(uri.queryParametersAll['f'], ['sales_agent:']);
     });
 
     testWidgets('without SalesOrders (7) the cells do not tap', (tester) async {
@@ -199,6 +199,31 @@ void main() {
 
       expect(opened.single.path, '$analyticsCustomersPath/4');
       expect(find.text('Cliente 360'), findsOneWidget);
+    });
+
+    testWidgets('Cliente 360 opens at the period and branch the server used '
+        '(mbe-api#388)', (tester) async {
+      harness.repository.queryResult = ExploreResult(
+        asOf: DateTime(2026, 12, 16, 10),
+        rows: [
+          _row(api.DimensionKey.customer, '4', 'Constructora Rivera', {
+            'receivable': '900.00',
+          }),
+        ],
+        totals: const ExploreRow(values: {'receivable': '900.00'}),
+        start: DateTime(2026, 11, 30),
+        end: DateTime(2026, 11, 30),
+      );
+      await pump(tester, _byCustomer.copyWith(facility: 8));
+
+      await tester.tap(find.byKey(const Key('explore_customer_360_4')));
+      await tester.pumpAndSettle();
+
+      expect(opened.single.queryParameters, {
+        'desde': '2026-11-30',
+        'hasta': '2026-11-30',
+        'sucursal': '8',
+      });
     });
 
     testWidgets('is absent without a sales or receivables right', (

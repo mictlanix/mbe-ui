@@ -9,7 +9,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// límite" when there is none, else the ratio as `display.percent` renders it
 /// (`112.00 %`). Past the limit it carries a warning icon and the error tone.
 /// The tooltip gives the available credit, which the summary row has no column
-/// for (spec Clarifications, Q1).
+/// for (spec Clarifications, Q1), and the company-wide balance the ratio reads,
+/// which a branch's balance can be less than (mbe-api#388).
 ///
 /// The widget formats nothing itself: the ratio goes through
 /// `formattersProvider` (constitution §V).
@@ -39,9 +40,14 @@ class UtilizationCell extends ConsumerWidget {
 
     final available = summary.availableCredit;
     return Tooltip(
-      message: l10n.receivablesAvailableTooltip(
-        fmt.display.currency(available?.toString()),
-      ),
+      message: [
+        l10n.receivablesAvailableTooltip(
+          fmt.display.currency(available?.toString()),
+        ),
+        l10n.receivablesOwedCompanyTooltip(
+          fmt.display.currency(summary.owedCompany.toString()),
+        ),
+      ].join('\n'),
       child: over
           // A Wrap, not a Row: at the largest text size the icon drops to its
           // own line rather than overflowing and cutting the percent.

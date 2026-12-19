@@ -22,11 +22,31 @@ enum DetailSort {
   amountDesc('-amount'),
   amountAsc('amount'),
   documentDesc('-document'),
-  documentAsc('document');
+  documentAsc('document'),
+  // Stock only (mbe-api#387), for Existencias's export; the drill-down sheet
+  // offers [general].
+  valueDesc('-value'),
+  valueAsc('value'),
+  coverAsc('cover'),
+  coverDesc('-cover'),
+  suggestedDesc('-suggested'),
+  suggestedAsc('suggested'),
+  nameAsc('name'),
+  nameDesc('-name');
 
   const DetailSort(this.wire);
 
   final String wire;
+
+  /// The sorts every kind takes: date, amount and document.
+  static const general = [
+    dateDesc,
+    dateAsc,
+    amountDesc,
+    amountAsc,
+    documentDesc,
+    documentAsc,
+  ];
 
   static DetailSort? fromWire(String? value) =>
       values.where((s) => s.wire == value).firstOrNull;
@@ -40,9 +60,9 @@ T? _parseEnum<T extends EnumClass>(Iterable<T> values, String? wire) =>
     values.where((e) => wireOf(e) == wire).firstOrNull;
 
 /// A drill-down's definition, carried in the route's query (research R11).
-/// URL keys: `alert`, `kind`, `flag`, `from`, `to`, `facility`, `vat`, `f`
-/// (repeats, `dimension:value`), `sort`, `page` (1-based). Defaults are
-/// omitted.
+/// URL keys: `search`, `alert`, `kind`, `flag`, `from`, `to`, `facility`,
+/// `vat`, `f` (repeats, `dimension:value`), `sort`, `page` (1-based).
+/// Defaults are omitted.
 @freezed
 abstract class DetailQuery with _$DetailQuery {
   const DetailQuery._();
@@ -58,6 +78,9 @@ abstract class DetailQuery with _$DetailQuery {
     @Default(<({api.DimensionKey dimension, String value})>[])
     List<({api.DimensionKey dimension, String value})> filters,
     @Default(DetailSort.dateDesc) DetailSort sort,
+
+    /// Stock only: the server's products search (mbe-api#387).
+    @Default('') String search,
     @Default(0) int pageIndex,
   }) = _DetailQuery;
 
@@ -94,11 +117,12 @@ abstract class DetailQuery with _$DetailQuery {
           api.VatTreatment.excluded,
       filters: filters,
       sort: DetailSort.fromWire(q.facet('sort')) ?? DetailSort.dateDesc,
+      search: q.search,
       pageIndex: q.pageIndex,
     );
   }
 
-  ListQuery toQuery() => ListQuery(pageIndex: pageIndex)
+  ListQuery toQuery() => ListQuery(search: search, pageIndex: pageIndex)
       .withFacet('alert', alertKey)
       .withFacet('kind', wireOf(kind))
       .withFacet('flag', flag == null ? null : wireOf(flag!))
@@ -123,6 +147,7 @@ abstract class DetailQuery with _$DetailQuery {
       ..flag = flag
       ..vat = vat
       ..sort = sort.wire
+      ..search = search.isEmpty ? null : search
       ..skip = pageIndex * kDetailPageSize
       ..limit = kDetailPageSize
       // One filter per dimension holding all its values, as the alert sent

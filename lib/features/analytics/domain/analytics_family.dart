@@ -151,3 +151,7 @@ bool canOpenCustomer360(AccessControlService access) {
 /// The first day of the server's stock history: inventory sends nothing for
 /// a period before it (research R3).
 final kStockHistoryStart = DateTime(2025, 2, 7);
+
+/// The first stored month-end of the receivable balances: an as-of day
+/// before it is `analytics.before_history` (mbe-api#388).
+final kReceivablesHistoryStart = DateTime(2025, 1, 31);

@@ -132,11 +132,16 @@ abstract class Customer360Sales with _$Customer360Sales {
   bool get hasMargin => has('gross_margin') || has('margin_pct');
 }
 
-/// The receivable section: today's balance by aging range (never a past
-/// day's). A range the server left out is absent from [ranges], never zero.
+/// The receivable section: the balance by aging range at [day], which is
+/// today when the period ends today or later, else the stored month-end on
+/// or before the period's end (mbe-api#388). A range the server left out is
+/// absent from [ranges], never zero.
 @freezed
 abstract class Customer360Aging with _$Customer360Aging {
   const factory Customer360Aging({
+    /// The day the server read the balance at (its definition's end).
+    required DateTime day,
+
     /// The ranges sent, in [AgingBucket] order, with their balance.
     required Map<AgingBucket, String?> ranges,
 
@@ -156,6 +161,7 @@ abstract class CustomerTopProduct with _$CustomerTopProduct {
     required String? code,
     required String name,
     required String? netSales,
+    required String? units,
   }) = _CustomerTopProduct;
 }
 
@@ -165,6 +171,7 @@ abstract class Customer360TopProducts with _$Customer360TopProducts {
   const factory Customer360TopProducts({
     required List<CustomerTopProduct> items,
     required String? others,
+    required String? othersUnits,
   }) = _Customer360TopProducts;
 }
 
@@ -184,8 +191,15 @@ abstract class Customer360 with _$Customer360 {
     required DateTime? lastPurchase,
     required String? ordersPerMonth,
 
-    /// Company-wide, whatever the user's branch scope.
+    /// Null with fewer than two orders in the 12 months.
+    required String? daysBetweenOrders,
+
+    /// Company-wide, whatever the user's branch scope, at [Customer360Aging.day].
     required String? creditLimit,
     required String? creditUtilization,
+
+    /// What the customer owes across every branch, the balance
+    /// [creditUtilization] reads; a branch's balance can be less.
+    required String? owedCompany,
   }) = _Customer360;
 }

@@ -168,8 +168,17 @@ void main() {
     ]);
     expect(refunds.start, DateTime(2026, 1, 1));
     expect(refunds.end, DateTime(2026, 12, 18));
-    // Crédito: limit and use, an admin is not told it's company-wide.
+    // Units next to net sales (mbe-api#388).
+    expect(find.text('120'), findsOneWidget);
+    expect(find.text('45'), findsOneWidget);
+    // Today's balance.
+    expect(find.text(_l10n.customer360Aging), findsOneWidget);
+    expect(find.text(_l10n.customer360BalanceToday), findsOneWidget);
+    // Crédito: limit, use and the company-wide balance it reads; an admin
+    // is not told it's company-wide.
     expect(find.text(r'$50,000.00'), findsOneWidget);
+    expect(key('customer360_credit_owed_company'), findsOneWidget);
+    expect(find.text(r'$12,500.00'), findsOneWidget);
     expect(key('customer360_company_wide'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -252,7 +261,7 @@ void main() {
 
   testWidgets('the server\'s share shows where sent', (tester) async {
     harness.repository.customerResult = aCustomer360(
-      aging: const Customer360Aging(
+      aging: anAging(
         ranges: {AgingBucket.current: '4000.00', AgingBucket.b90Plus: null},
         shares: {AgingBucket.current: '0.4000'},
         receivable: '4000.00',
@@ -270,7 +279,11 @@ void main() {
     tester,
   ) async {
     harness.repository.customerResult = aCustomer360(
-      topProducts: const Customer360TopProducts(items: [], others: null),
+      topProducts: const Customer360TopProducts(
+        items: [],
+        others: null,
+        othersUnits: null,
+      ),
     );
     await pump(tester);
     expect(find.text(_l10n.customer360TopEmpty), findsOneWidget);
@@ -399,6 +412,51 @@ void main() {
     final source = dialog.source as CustomerExportSource;
     expect(source.request.customer, 9);
     expect(source.customerCode, 'C-009');
+  });
+
+  testWidgets('the days between orders page in the KPI group', (tester) async {
+    await pump(tester);
+    // Última compra, Pedidos por mes, then Días entre compras.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(key('customer360_kpi_more_next'));
+      await tester.pumpAndSettle();
+    }
+    Finder inGroup(Finder f) =>
+        find.descendant(of: key('customer360_kpi_more'), matching: f);
+    expect(
+      inGroup(find.text(_l10n.customer360KpiDaysBetweenOrders)),
+      findsOneWidget,
+    );
+    expect(inGroup(find.text('8.69', findRichText: true)), findsOneWidget);
+  });
+
+  testWidgets('a past month-end balance reads "Saldo al" and its rows open '
+      'at that day (mbe-api#388)', (tester) async {
+    harness.repository.customerResult = aCustomer360(
+      aging: anAging(day: DateTime(2026, 11, 30)),
+    );
+    await pump(tester);
+
+    expect(
+      find.text(
+        _l10n.customer360ScopeLinePast(
+          '2026-01-01',
+          '2026-12-18',
+          '2026-11-30',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(_l10n.customer360AgingPast), findsOneWidget);
+    expect(find.text(_l10n.customer360Aging), findsNothing);
+    expect(find.text(_l10n.customer360BalanceAt('2026-11-30')), findsOneWidget);
+    await tester.ensureVisible(key('customer360_aging_90+'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('customer360_aging_90+'));
+    await tester.pumpAndSettle();
+    final q = DetailQuery.fromUri(opened!)!;
+    expect(q.start, DateTime(2026, 11, 30));
+    expect(q.end, DateTime(2026, 11, 30));
   });
 
   testWidgets('with SalesOrders (7) an aging row opens its orders', (

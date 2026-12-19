@@ -23934,12 +23934,6 @@ abstract class AppLocalizations {
   /// spec 087: stock and kardex analytics
   ///
   /// In en, this message translates to:
-  /// **'Turnover (annual) · {facility}'**
-  String inventoryStockKpiTurnoverFacility(String facility);
-
-  /// spec 087: stock and kardex analytics
-  ///
-  /// In en, this message translates to:
   /// **'As of {date} · values at current cost'**
   String inventoryStockScope(String date);
 
@@ -24806,6 +24800,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Commissions of the last 6 months'**
   String get analyticsReportCommissionsLastSix;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Opening value'**
+  String get inventoryKardexSummaryOpeningValue;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Closing value'**
+  String get inventoryKardexSummaryClosingValue;
+
+  /// mbe-api#387: kardex values
+  ///
+  /// In en, this message translates to:
+  /// **'Movement value'**
+  String get inventoryKardexColumnMovementValue;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance aging'**
+  String get customer360AgingPast;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance at {date}'**
+  String customer360BalanceAt(String date);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Days between orders'**
+  String get customer360KpiDaysBetweenOrders;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance across the company'**
+  String get customer360OwedCompany;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance across the company {amount}'**
+  String receivablesOwedCompanyTooltip(String amount);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'{desde} – {hasta} · balance as of {day}'**
+  String customer360ScopeLinePast(String desde, String hasta, String day);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance as of'**
+  String get receivablesFilterAsOf;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balances as of {date}'**
+  String receivablesAsOfLine(String date);
 }
 
 class _AppLocalizationsDelegate

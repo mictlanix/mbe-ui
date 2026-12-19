@@ -42,13 +42,25 @@ void main() {
   List<StockPair> pairs() => [
     aStockPair(),
     aStockPair(productId: 8, productCode: 'B-200', value: null, unitCost: null),
-    aStockPair(productId: 9, productCode: 'C-300', available: '-1.0000'),
-    aStockPair(productId: 10, productCode: 'D-400', suggested: '12.0000'),
+    // The server's flags label each row in Todo (mbe-api#387).
+    aStockPair(
+      productId: 9,
+      productCode: 'C-300',
+      available: '-1.0000',
+      flags: {api.DetailFlag.stockOut},
+    ),
+    aStockPair(
+      productId: 10,
+      productCode: 'D-400',
+      suggested: '12.0000',
+      flags: {api.DetailFlag.belowReorder},
+    ),
     aStockPair(
       productId: 11,
       productCode: 'E-500',
       cover: '365.0000',
       velocity: '0.0274',
+      flags: {api.DetailFlag.slow},
     ),
     aStockPair(
       productId: 12,
@@ -189,12 +201,9 @@ void main() {
         tester.widget<Text>(key('stock_kpi_turnover')).data,
         fmt.quantity('2.1332'),
       );
-      // One warehouse: its branch's turnover, named.
-      expect(
-        find.text(l10n.inventoryStockKpiTurnoverFacility('Sucursal 2')),
-        findsOneWidget,
-      );
-      expect(h.stockAnalytics.kpisCalls.single.facility, 2);
+      // One warehouse: its own turnover, under the plain label.
+      expect(find.text(l10n.inventoryStockKpiTurnover), findsOneWidget);
+      expect(h.stockAnalytics.kpisCalls, hasLength(1));
       expect(
         tester.widget<Text>(key('stock_scope')).data,
         l10n.inventoryStockScope(date(DateTime(2026, 12, 17))),
@@ -268,15 +277,71 @@ void main() {
       await openSheet(tester);
       await tester.tap(key('stock_sort'));
       await tester.pumpAndSettle();
-      // Código, Existencia and Último movimiento, each both ways.
+      // Every sort both ways; Valor only with cost (mbe-api#387).
       for (final s in StockSort.values) {
-        expect(key('stock_sort_${s.name}'), findsWidgets);
+        expect(
+          key('stock_sort_${s.name}'),
+          s.needsCost ? findsNothing : findsWidgets,
+        );
       }
       await tester.tap(key('stock_sort_onHandDesc').last);
       await tester.pumpAndSettle();
 
       expect(h.stockAnalytics.listCalls.last.sort, StockSort.onHandDesc);
       expect(location(router).queryParameters['sort'], '-amount');
+    });
+
+    testWidgets('with cost the Valor sorts are offered and sent', (
+      tester,
+    ) async {
+      serve(pairs());
+      final router = await h.pumpStock(
+        tester,
+        who: costUser,
+        location: atWarehouse,
+      );
+      await openSheet(tester);
+      await tester.tap(key('stock_sort'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('stock_sort_valueDesc').last);
+      await tester.pumpAndSettle();
+
+      expect(h.stockAnalytics.listCalls.last.sort, StockSort.valueDesc);
+      expect(location(router).queryParameters['sort'], '-value');
+    });
+
+    testWidgets('the search box narrows the list, the counts and the export', (
+      tester,
+    ) async {
+      serve(pairs());
+      final router = await h.pumpStock(
+        tester,
+        who: costUser,
+        location: atWarehouse,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: key('stock_search'),
+          matching: find.byType(TextField),
+        ),
+        ' tornillo ',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(location(router).queryParameters['search'], 'tornillo');
+      final sent = h.stockAnalytics.listCalls.last;
+      expect(sent.search, 'tornillo');
+      expect(sent.pageIndex, 0);
+      expect(sent.toDetailRequest(DateTime(2026, 12, 17)).search, 'tornillo');
+      expect(h.stockAnalytics.countCalls.last.query.search, 'tornillo');
+
+      await tester.tap(key('stock_export'));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<AnalyticsExportDialog>(
+        find.byType(AnalyticsExportDialog),
+      );
+      expect((dialog.source as DetailExportSource).query.search, 'tornillo');
     });
 
     testWidgets('paging asks for the next 50, through the table\'s pager', (

@@ -195,9 +195,11 @@ const _lineLevel = {
 /// not open that kind (FR-015, FR-016). [today] resolves a preset period.
 ///
 /// The measure's fixed filter joins the row's drill. Also null when the
-/// drill holds an empty value (the "(none)" agent row, drill `[""]`, spec
-/// 088 research R6) or names the fixed filter's dimension with another value
-/// (a 31-60 row's Al corriente: nothing to list).
+/// drill holds an empty value, apart from the "(none)" sales agent row,
+/// whose `[""]` lists the receivables without an agent (mbe-api#388; the
+/// server's other empty values list nothing), or names the fixed filter's
+/// dimension with another value (a 31-60 row's Al corriente: nothing to
+/// list).
 DetailQuery? cellTarget(
   ExploreRow row,
   api.MeasureKey measure,
@@ -207,7 +209,11 @@ DetailQuery? cellTarget(
 }) {
   final detail = kMeasureDetail[measure];
   if (detail == null || row.keys.isEmpty) return null;
-  if (row.drill.any((f) => f.values.contains(''))) return null;
+  if (row.drill.any(
+    (f) => f.values.contains('') && f.dimension != api.DimensionKey.salesAgent,
+  )) {
+    return null;
+  }
   final fixed = detail.filter;
   final drilled = fixed == null
       ? null

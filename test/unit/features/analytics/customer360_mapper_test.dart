@@ -25,6 +25,8 @@ void main() {
     expect(c.ordersPerMonth, '3.5000');
     expect(c.creditLimit, '50000.00');
     expect(c.creditUtilization, '0.2000');
+    expect(c.daysBetweenOrders, '8.6900');
+    expect(c.owedCompany, '12500.00');
     expect(c.lastPurchase, isNotNull);
     final sales = c.sales!;
     expect(sales.netSales, '125000.50');
@@ -64,7 +66,17 @@ void main() {
     expect(top.items.map((p) => p.productId), [77, 78]);
     expect(top.items.first.name, 'Cemento gris 50 kg');
     expect(top.items.first.netSales, '40000.00');
+    expect(top.items.first.units, '120.0000');
     expect(top.others, '5000.00');
+    expect(top.othersUnits, '45.0000');
+  });
+
+  test('the aging day is the day the server read it at (mbe-api#388)', () {
+    expect(_map(customer360Json()).aging!.day, DateTime(2026, 12, 18));
+    final past = _map(
+      customer360Json(receivable: customerReceivableJson(end: '2026-11-30')),
+    );
+    expect(past.aging!.day, DateTime(2026, 11, 30));
   });
 
   test('a null section is null, not an empty or zero one', () {

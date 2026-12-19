@@ -59,7 +59,9 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 ///
 /// With SalesOrders (7) read and a receivables right (spec 088 US2), the
 /// aging figures open the open credit orders behind them (the receivables
-/// drill-down at today), and Exportar… exports that list for the filter.
+/// drill-down at the balances' day), and Exportar… exports that list for the
+/// filter. "Saldo al" (mbe-api#388) reads the list at a past month-end, named
+/// above the totals; a row still opens the customer's account as of today.
 /// With the sales or receivables analytics family, a trailing 360 column
 /// opens the customer's Cliente 360 (spec 088 US3).
 class ReceivablesSummaryScreen extends ConsumerWidget {
@@ -116,6 +118,8 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
 
     final view = viewAsync.value;
     final hasRows = view != null && view.page.items.isNotEmpty;
+    // The day the balances are at: the server's month-end for "Saldo al".
+    final balanceDay = filter.asOf == null ? today : view?.asOf ?? filter.asOf!;
 
     // AccountsReceivable (18) or CustomerDebtReport (46) read: the
     // receivables analytics family the collection query needs.
@@ -147,7 +151,7 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       int? salesAgentId,
     }) => context.push(
       receivablesDetailLocation(
-        asOf: today,
+        asOf: balanceDay,
         customerId: customerId,
         range: range,
         overdue: overdue,
@@ -161,7 +165,7 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
         if (canDrill)
           _ReceivablesExportButton(
             query: receivablesDetailQuery(
-              asOf: today,
+              asOf: balanceDay,
               customerId: filter.partyId,
               overdue: filter.overdueOnly,
               facilityId: filter.facilityId,
@@ -183,6 +187,13 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
               spacing: spacing.fieldGapVertical,
               children: [
                 _ScopeBanner(scope: view.scope),
+                if (filter.asOf != null)
+                  Text(
+                    l10n.receivablesAsOfLine(
+                      ref.watch(formattersProvider).display.date(balanceDay),
+                    ),
+                    key: const Key('receivables_as_of_line'),
+                  ),
                 if (hasRows)
                   ReceivablesTotalsStrip(
                     totals: view.totals,

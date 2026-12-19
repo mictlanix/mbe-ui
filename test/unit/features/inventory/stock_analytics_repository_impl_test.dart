@@ -215,8 +215,8 @@ void main() {
       'stock_cost_coverage': '0.9589',
       'on_hand': '159110.4251',
       'suggested_quantity': '1044.1604',
+      'turnover': '2.1332',
     });
-    final turnover = stockKpiResponseJson({'turnover': '2.1332'});
 
     test('all warehouses is one request with the five measures', () async {
       final requests = <RequestOptions>[];
@@ -236,7 +236,6 @@ void main() {
       final kpis = await repository.kpis(
         const StockAnalyticsQuery(allWarehouses: true),
         _today,
-        facilityForTurnover: null,
       );
 
       expect(requests, hasLength(1));
@@ -260,38 +259,27 @@ void main() {
       expect(kpis.turnover, '2.1332');
     });
 
-    test('one warehouse is two requests: stock by warehouse, turnover by '
-        'branch', () async {
+    test('one warehouse is one request, every measure by warehouse', () async {
       final requests = <RequestOptions>[];
       final repository = _repositoryWith((options) async {
         requests.add(options);
-        final measures = (options.data as Map)['measures'] as List;
-        return _ok(measures.contains('turnover') ? turnover : stock);
+        return _ok(stock);
       });
 
       final kpis = await repository.kpis(
         const StockAnalyticsQuery(warehouseId: 7),
         _today,
-        facilityForTurnover: 8,
       );
 
-      expect(requests, hasLength(2));
-      final bodies = [for (final r in requests) r.data as Map<String, Object?>];
-      final stockBody = bodies.firstWhere(
-        (b) => !(b['measures'] as List).contains('turnover'),
-      );
-      final turnoverBody = bodies.firstWhere(
-        (b) => (b['measures'] as List).contains('turnover'),
-      );
-      expect(stockBody['filters'], [
+      final body = requests.single.data as Map<String, Object?>;
+      expect(body['measures'], contains('turnover'));
+      expect(body['filters'], [
         {
           'dimension': 'warehouse',
           'values': ['7'],
         },
       ]);
-      expect(stockBody.containsKey('facility'), isFalse);
-      expect(turnoverBody['facility'], 8);
-      expect((turnoverBody['filters'] as List), isEmpty);
+      expect(body.containsKey('facility'), isFalse);
       expect(kpis.stockValue, '6159998.60');
       expect(kpis.turnover, '2.1332');
     });
@@ -311,7 +299,6 @@ void main() {
       final kpis = await repository.kpis(
         const StockAnalyticsQuery(allWarehouses: true),
         _today,
-        facilityForTurnover: null,
       );
       expect(kpis.stockValue, isNull);
       expect(kpis.turnover, isNull);
@@ -323,11 +310,7 @@ void main() {
         (_) async => _problem(403, 'auth.forbidden', {'required': <Object>[]}),
       );
       await expectLater(
-        repository.kpis(
-          const StockAnalyticsQuery(),
-          _today,
-          facilityForTurnover: null,
-        ),
+        repository.kpis(const StockAnalyticsQuery(), _today),
         throwsA(
           isA<AppError>().having(
             (e) => e.problem?.code,

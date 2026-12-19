@@ -10,8 +10,4 @@ abstract class KardexRepository {
   /// `GET /analytics/kardex` for [selection]'s page. [selection] must be
   /// `ready`.
   Future<KardexPage> page(KardexSelection selection);
-
-  /// The range's totals in and out: `POST /analytics/detail`, kind
-  /// `movements`, over the same product, warehouse and range, one row.
-  Future<KardexTotals> totals(KardexSelection selection);
 }

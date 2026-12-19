@@ -40,22 +40,6 @@ class KardexRepositoryImpl implements KardexRepository {
       throw _toAppError(e);
     }
   }
-
-  @override
-  Future<KardexTotals> totals(KardexSelection selection) async {
-    try {
-      final result = (await _api.readDetailApiV1AnalyticsDetailPost(
-        analyticsDetailRequest: selection.toMovementsRequest(),
-      )).data;
-      if (result == null) throw const AppError.server();
-      return KardexTotals(
-        unitsIn: result.sums['units_in'],
-        unitsOut: result.sums['units_out'],
-      );
-    } on DioException catch (e) {
-      throw _toAppError(e);
-    }
-  }
 }
 
 /// `source` is not mapped: it is server text (071 research R5).
@@ -67,6 +51,10 @@ KardexPage mapKardexPage(
   warehouseName: r.warehouseName,
   opening: r.opening,
   closing: r.closing,
+  unitsIn: r.unitsIn,
+  unitsOut: r.unitsOut,
+  openingValue: r.openingValue,
+  closingValue: r.closingValue,
   total: r.total,
   pageIndex: pageIndex,
   unitCost: r.unitCost,
@@ -80,6 +68,7 @@ KardexPage mapKardexPage(
         quantity: row.quantity,
         balance: row.balance,
         balanceValue: row.value,
+        movementValue: row.movementValue,
       ),
   ],
 );

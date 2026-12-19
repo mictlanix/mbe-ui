@@ -44,6 +44,7 @@ StockPair mapStockPair(api.AnalyticsDetailItem item) {
     costVisible: costVisible,
     value: costVisible ? figure('value') : null,
     unitCost: costVisible ? item.cost : null,
+    flags: {...?item.figures?.flags},
   );
 }
 

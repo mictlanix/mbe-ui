@@ -147,7 +147,7 @@ class AnalyticsDetailFiltersPanel extends StatelessWidget {
             },
             child: Column(
               children: [
-                for (final s in DetailSort.values)
+                for (final s in DetailSort.general)
                   RadioListTile<DetailSort>(
                     key: Key('analytics_detail_sort_${s.name}'),
                     value: s,
@@ -243,4 +243,6 @@ String detailSortLabel(AppLocalizations l10n, DetailSort sort) =>
       DetailSort.amountAsc => l10n.analyticsSortAmountAsc,
       DetailSort.documentDesc => l10n.analyticsSortDocumentDesc,
       DetailSort.documentAsc => l10n.analyticsSortDocumentAsc,
+      // Stock only, never offered in the drill-down sheet.
+      _ => sort.wire,
     };

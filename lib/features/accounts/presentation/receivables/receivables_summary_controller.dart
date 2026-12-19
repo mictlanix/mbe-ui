@@ -20,12 +20,16 @@ class ReceivablesView {
     required this.page,
     required this.scope,
     required this.totals,
+    this.asOf,
     this.facilityRefused = false,
   });
 
   final CatalogPage<PartyAccountSummary> page;
   final AccountScope scope;
   final AccountTotals totals;
+
+  /// The day the balances are at, as the server answered (mbe-api#388).
+  final DateTime? asOf;
 
   /// The server refused the facility named in the address (403
   /// `facility.other_facility`), so this page was loaded without it. The
@@ -86,6 +90,7 @@ class ReceivablesSummaryController extends _$ReceivablesSummaryController {
               partyId: filter.partyId,
               salesAgentId: filter.salesAgentId,
               facilityId: facilityId,
+              asOf: filter.asOf,
               skip: pageIndex * receivablesPageSize,
               limit: receivablesPageSize,
             );
@@ -102,6 +107,7 @@ class ReceivablesSummaryController extends _$ReceivablesSummaryController {
       page: page,
       scope: last!.scope,
       totals: last!.totals,
+      asOf: last!.asOf,
       facilityRefused: facilityRefused,
     );
   }
