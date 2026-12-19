@@ -59,7 +59,7 @@ Three reads, as now plus two:
 
 **Probe as `qa090commissions`** (112 only, branch 51): spec 078's month shows every agent (167,871.50, 941 lines); the analytics show only branch 51's agents (17 and 76: 25,763.59, 518 lines), and naming branch 52 is `facility.other_facility` (it needs 101). The server scopes analytics commissions by the agent's branch (spec 038 FR-171); spec 078's routes don't scope.
 
-**Decision**: the analytics parts follow the server's scope. When the response's `definition.facility` is set although the app asked for none (the server forced it), a caption under the KPI row reads "Solo agentes de tu sucursal." Spec 078's parts (agent lines, close and pay prompts) keep the whole month. The inconsistency goes into the mbe-api request (R12).
+**Decision** (confirmed by the user, 2026-12-19): the analytics parts follow the server's scope. When the response's `definition.facility` is set although the app asked for none (the server forced it), a caption under the KPI row reads "Solo agentes de tu sucursal." Spec 078's parts (agent lines, close and pay prompts) keep the whole month. The inconsistency goes into the mbe-api request (R12).
 
 **Effect**: such a user's KPI row and agent table show their branch's agents, where spec 078 showed every agent. Admins and holders of 101 see the whole company, equal to spec 078.
 
@@ -79,7 +79,7 @@ The KPI row's Comisión opens the drill-down of the whole month under the agent 
 
 ## R7. The 6-month chart
 
-**Decision**: `AnalyticsBarChart` (horizontal bars, oldest at the top), gaining `faded` (the indexes drawn in the neutral tone). Six slots, one per month; a month absent from the series draws no bar and reads "Sin partidas" in its tooltip. Labels are `monthName` short forms ("jul", "ago"), tooltips the formatted commission and the status. A legend line "Claro = provisional." "Abrir en Explorar" opens Explorar with `commission` by `date` (month) over those 6 months and the agent filter.
+**Decision**: `AnalyticsBarChart` (horizontal bars, oldest at the top), gaining `faded` (the indexes drawn in the neutral tone). Six slots, one per month; a month absent from the series draws no bar and reads "Sin partidas" in its tooltip. Labels are `monthName` short forms ("jul", "ago"), tooltips the formatted commission and the status. A legend line "Claro = provisional." "Abrir en Explorar" opens Explorar with `commission` by `date` (month) over those 6 months and the agent filter, on Comisiones only: Explorar's gate (any measure family's privilege) shuts out an agent without 112, so Mis comisiones doesn't offer it (rights mean absent).
 
 **Rationale**: the core chart is horizontal-only; a vertical bar chart would be a new shared widget for one screen. The fade is an additive parameter. **Alternative**: `AnalyticsLineChart` with two series (provisional and closed), which reads as two measures.
 

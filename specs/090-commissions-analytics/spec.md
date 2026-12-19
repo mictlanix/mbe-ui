@@ -104,7 +104,7 @@ Below the table, a chart shows the 6 months ending with the month on screen. Pro
 1. **Given** the month on screen, **Then** the chart shows that month and the 5 before it, oldest first, each bar the server's commission for that month under the same agent filter.
 2. **Given** a provisional month in the range, **Then** its bar is lighter, and a note reads "Claro = provisional".
 3. **Given** a month with no commission lines, **Then** its slot is shown empty, not dropped from the axis.
-4. **Given** "Abrir en Explorar", **When** tapped, **Then** Explorar opens with commission by month for those 6 months and the same agent.
+4. **Given** "Abrir en Explorar" on Comisiones, **When** tapped, **Then** Explorar opens with commission by month for those 6 months and the same agent. Mis comisiones has no such link: an agent without 112 can't open Explorar.
 
 ---
 
@@ -150,7 +150,7 @@ A salesperson who is a commission agent but has no 112 sees how much they have e
 
 **Acceptance Scenarios**:
 
-1. **Given** an agent without 112, **When** they open Mis comisiones from the Finanzas menu group (where holders of 112 see Comisiones), **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines, all theirs only.
+1. **Given** an agent without 112, **When** they open Mis comisiones from the Finanzas menu group (where holders of 112 see Comisiones), **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines through the drill-down, all theirs only.
 2. **Given** that agent, **Then** the Agente filter, Agrupar por: Agente, the close, reopen and pay actions and the label assignment are absent.
 3. **Given** a user who is neither a holder of 112 nor a commission agent, **Then** no commissions entry, report or file is offered.
 4. **Given** that agent's month, **Then** Provisional follows the server's analytics status for the month (provisional or closed); the "Cerrado el … por …" audit line, which only the 112 routes carry, is absent.
@@ -204,10 +204,10 @@ A manager checks the month's commissions from a phone.
 
 **Comisiones del mes**
 
-- **FR-001**: The month screen MUST show Provisional next to its title for a month the server reports as open, including a reopened one, and MUST NOT show it for a closed or paid month. The live-calculation banner and the audit line stay as in spec 078.
+- **FR-001**: The month screen MUST show Provisional in its month strip, beside the status, for a month the server reports as open, including a reopened one, and MUST NOT show it for a closed or paid month. The live-calculation banner and the audit line stay as in spec 078.
 - **FR-002**: The month screen MUST show a single KPI row with Comisión, Base and Partidas for the month and the Agente filter, as the server sends them, with no figure computed on the client.
 - **FR-003**: An "Agrupar por" choice (Agente, Etiqueta, Participación) MUST switch the table between grouping by agent, label and participation, each row with base, lines and commission and the month total. The choice MUST live in the address and survive a change of month. Grouping by agent keeps spec 078's scheme column.
-- **FR-004**: The month screen MUST show a chart of the commission for the month on screen and the 5 before it, under the same Agente filter, with the months the server marks provisional drawn lighter and a note saying so, and months without lines shown as empty slots. "Abrir en Explorar" MUST open Explorar with commission by month for that range and agent.
+- **FR-004**: The month screen MUST show a chart of the commission for the month on screen and the 5 before it, under the same Agente filter, with the months the server marks provisional drawn lighter and a note saying so, and months without lines shown as empty slots. On Comisiones, "Abrir en Explorar" MUST open Explorar with commission by month for that range and agent; Mis comisiones MUST NOT offer it (its users can't open Explorar).
 - **FR-005**: The KPI row's Comisión and each label or participation row's commission MUST open the drill-down with the month's commission lines under that filter, when not zero; each drill-down MUST total its figure. An agent row MUST keep opening that agent's lines as in spec 078.
 - **FR-006**: The month screen MUST offer Exportar… with the month's commission lines under the current filter as the source, through 085's export.
 
@@ -244,7 +244,7 @@ A manager checks the month's commissions from a phone.
 
 ### Measurable Outcomes
 
-- **SC-001**: For any month, the KPI row and every grouping equal spec 025's month (the month screen's totals) to the cent, per agent and in total.
+- **SC-001**: For any month, the KPI row and every grouping equal spec 025's month (the month screen's totals) to the cent, per agent and in total, for administrators and holders of 101; for a branch-scoped holder of 112 they equal spec 025's month for their branch's agents.
 - **SC-002**: Every drill-down opened from a commission figure totals exactly that figure.
 - **SC-003**: A manager tells whether a month is final, and finds its top label, in under 15 seconds from opening the month.
 - **SC-004**: An agent without 112 sees no figure, row or name belonging to another agent.

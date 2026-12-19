@@ -23,7 +23,7 @@ A failed summary or series shows its own `ErrorBanner` with Reintentar inside it
 Finanzas entry "Mis comisiones" after Comisiones (`my-commissions`). Same section as above (3–6) with:
 - strip: ‹ month ›, Provisional from the series slot of the month, Exportar…;
 - Agrupar por: Etiqueta (default), Participación;
-- no audit line, banner, agent chip or filter, lines table or actions.
+- no audit line, banner, agent chip or filter, lines table, actions or Abrir en Explorar (an agent without 112 can't open Explorar).
 
 `/my-commissions` redirects to the current month.
 

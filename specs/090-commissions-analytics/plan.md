@@ -23,7 +23,7 @@ Spec 078's Comisiones del mes gains the analytics: Provisional, a KPI row, "Agru
 - **Descargas CSV** (089): a Comisiones card (112).
 - **Reportes:** a Comisiones group, four entries (R11).
 
-**The probe changed the plan in three places** (see Spec changes): the agent flag has to be loaded at sign-in, the drill-down route needs a wider gate, and a branch-scoped holder of 112 sees a narrower scope in the analytics than in spec 078's month.
+**The probe changed the plan in three places** (see Spec changes; the branch-scope approach of R5 was confirmed by the user, 2026-12-19): the agent flag has to be loaded at sign-in, the drill-down route needs a wider gate, and a branch-scoped holder of 112 sees a narrower scope in the analytics than in spec 078's month.
 
 ## Technical Context
 
@@ -92,7 +92,7 @@ lib/core/widgets/charts/analytics_bar_chart.dart           # + faded
 lib/app/router/app_router.dart                             # branch 50, redirect case, detail-route clause
 
 lib/features/auth/data/auth_repository_impl.dart           # me(): the catalog check
-lib/features/auth/data/…providers                          # AnalyticsApi into the repository
+lib/features/auth/…                                        # the AuthRepositoryImpl provider: give it AnalyticsApi from the same Dio
 
 lib/features/commissions/
 ├── domain/entities/commission_analytics.dart              # GroupBy, keys, summary, rows, series
