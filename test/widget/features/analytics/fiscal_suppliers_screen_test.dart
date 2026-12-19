@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:mbe_ui/core/access/system_object.dart';
+import 'package:mbe_ui/core/access/user.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/analytics/data/fiscal_suppliers_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
+
+import '../../../unit/features/analytics/fake_fiscal_suppliers_repository.dart';
+import '../../../unit/features/analytics/fiscal_suppliers_fixtures.dart';
+import 'analytics_harness.dart';
+
+/// A holder of FiscalDocumentsReport (48) alone, scoped to branch 51.
+final _fiscalOnly = AnalyticsHarness.user(
+  rights: {SystemObject.fiscalDocumentsReport: 2},
+);
+
+/// A holder of ProductsBySupplierReport (75) alone.
+final _purchasesOnly = AnalyticsHarness.user(
+  rights: {SystemObject.productsBySupplierReport: 2},
+);
+
+/// Spec 091 T012: Facturación's KPI row, issuer filter and type table.
+void main() {
+  late AnalyticsHarness harness;
+  late FakeFiscalSuppliersRepository fake;
+
+  setUp(() {
+    harness = AnalyticsHarness();
+    fake = FakeFiscalSuppliersRepository()
+      ..counts = {
+        'credit_note/stamped': 2,
+        'credit_note/cancelled': 3,
+        'payment_receipt/stamped': 28,
+        'payment_receipt/cancelled': 4,
+      };
+  });
+
+  Future<GoRouter> pump(
+    WidgetTester tester, {
+    String location = analyticsFiscalPath,
+    User? who,
+    Size surface = AnalyticsHarness.desktop,
+  }) => harness.pumpRouter(
+    tester,
+    location: location,
+    who: who ?? AnalyticsHarness.admin(),
+    surface: surface,
+    extraOverrides: [fiscalSuppliersRepositoryProvider.overrideWithValue(fake)],
+    routes: [
+      GoRoute(
+        path: analyticsFiscalPath,
+        // The app shell supplies the Scaffold the page sits in.
+        builder: (context, state) => Scaffold(
+          body: FiscalSuppliersScreen(query: ListQuery.fromUri(state.uri)),
+        ),
+      ),
+    ],
+  );
+
+  /// The text of the `Text` carrying [k], or the first inside it.
+  String textOf(String k) {
+    final w = key(k).evaluate().first.widget;
+    if (w is Text) return w.data!;
+    return (find
+                .descendant(of: key(k), matching: find.byType(Text))
+                .evaluate()
+                .first
+                .widget
+            as Text)
+        .data!;
+  }
+
+  group('the KPI row', () {
+    testWidgets('shows the server\'s figures, formatted, and nothing derived', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(key('fiscal_invoicing'), findsOneWidget);
+      expect(find.text(r'$469.03'), findsWidgets);
+      expect(find.text(r'$74.97'), findsOneWidget);
+      expect(find.text(r'$172.43'), findsOneWidget);
+      expect(find.text('17'), findsWidgets);
+      for (final k in [
+        'fiscal_kpi_invoiced',
+        'fiscal_kpi_invoices',
+        'fiscal_kpi_output_vat',
+        'fiscal_kpi_uninvoiced',
+        'fiscal_kpi_more',
+      ]) {
+        expect(key(k), findsOneWidget, reason: k);
+      }
+      // The last complete month, as the scope line says.
+      expect(textOf('fiscal_scope'), '2026-11-01 a 2026-11-30');
+      expect(fake.summaryCalls.single.start, DateTime(2026, 11));
+    });
+
+    testWidgets('an issuer drops the sales-side figures and says why', (
+      tester,
+    ) async {
+      await pump(tester, location: '$analyticsFiscalPath?emisor=DRA2110148A1');
+
+      expect(key('fiscal_kpi_invoiced'), findsOneWidget);
+      expect(key('fiscal_kpi_uninvoiced'), findsNothing);
+      expect(key('fiscal_kpi_more'), findsNothing);
+      expect(key('fiscal_issuer_caption'), findsOneWidget);
+      expect(fake.summaryCalls.single.issuer, 'DRA2110148A1');
+    });
+
+    testWidgets('an empty period reads zeros', (tester) async {
+      fake
+        ..summaryResult = const InvoicingSummary(
+          invoiced: '0.00',
+          invoices: 0,
+          outputVat: '0.00',
+          uninvoicedSales: '0.00',
+          coverage: '0',
+          lagDays: '0',
+        )
+        ..typesResult = const DocumentTypeFigures();
+      await pump(tester);
+
+      expect(find.text(r'$0.00'), findsWidgets);
+      for (final t in FiscalDocumentType.values) {
+        expect(key('fiscal_type_${t.wire}_stamped'), findsOneWidget);
+      }
+      expect(textOf('fiscal_type_invoice_stamped'), '0');
+      expect(textOf('fiscal_type_invoice_cancelled'), '0');
+    });
+
+    testWidgets('the branch caption shows when the server forced the scope', (
+      tester,
+    ) async {
+      fake.summaryResult = anInvoicingSummary().copyWith(servedFacility: 51);
+      await pump(tester, who: _fiscalOnly);
+      expect(key('fiscal_branch_caption'), findsOneWidget);
+      expect(find.text('Solo tu sucursal'), findsOneWidget);
+    });
+
+    testWidgets('no caption when the branch was asked for', (tester) async {
+      fake.summaryResult = anInvoicingSummary().copyWith(servedFacility: 51);
+      await pump(tester, location: '$analyticsFiscalPath?sucursal=51');
+      expect(key('fiscal_branch_caption'), findsNothing);
+    });
+  });
+
+  group('the type table', () {
+    testWidgets('Factura from the query, the others from the drill-down', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(key('fiscal_types'), findsOneWidget);
+      expect(textOf('fiscal_type_invoice_stamped'), '17');
+      expect(textOf('fiscal_type_invoice_cancelled'), '19');
+      expect(textOf('fiscal_type_invoice_pending'), '10');
+      expect(textOf('fiscal_type_invoice_total'), r'$469.03');
+      expect(textOf('fiscal_type_credit_note_stamped'), '2');
+      expect(textOf('fiscal_type_credit_note_cancelled'), '3');
+      expect(textOf('fiscal_type_payment_receipt_stamped'), '28');
+      expect(textOf('fiscal_type_payment_receipt_cancelled'), '4');
+    });
+
+    testWidgets('credit-note total and the other types\' pending are "—", '
+        'with no call made for pending', (tester) async {
+      await pump(tester);
+
+      expect(textOf('fiscal_type_credit_note_total'), '—');
+      expect(textOf('fiscal_type_credit_note_pending'), '—');
+      expect(textOf('fiscal_type_payment_receipt_pending'), '—');
+      // No table total row.
+      expect(key('fiscal_types_total'), findsNothing);
+      // Four counts: stamped and cancelled for two types; never pending.
+      expect(fake.countCalls, hasLength(4));
+      expect(
+        fake.countCalls.expand((q) => q.filters).map((f) => f.value),
+        isNot(contains('pending')),
+      );
+    });
+
+    testWidgets('a failed count shows "—" and retries on tap', (tester) async {
+      var fail = true;
+      fake.countHandler = (q) async {
+        final wire = q.filters.map((f) => f.value).toList();
+        if (fail && wire.contains('credit_note') && wire.contains('stamped')) {
+          throw const AppError.server();
+        }
+        return 5;
+      };
+      await pump(tester);
+
+      expect(textOf('fiscal_type_credit_note_stamped'), '—');
+      expect(textOf('fiscal_type_credit_note_cancelled'), '5');
+
+      fail = false;
+      await tester.tap(key('fiscal_type_credit_note_stamped_retry'));
+      await tester.pumpAndSettle();
+      expect(textOf('fiscal_type_credit_note_stamped'), '5');
+    });
+  });
+
+  group('failures and rights', () {
+    testWidgets('a failed summary shows its own banner while the table stays', (
+      tester,
+    ) async {
+      fake.summaryHandler = (_) async => throw const AppError.server();
+      await pump(tester);
+
+      expect(key('fiscal_invoicing_error'), findsOneWidget);
+      expect(key('fiscal_kpis'), findsNothing);
+      expect(key('fiscal_types'), findsOneWidget);
+
+      fake.summaryHandler = null;
+      await tester.tap(find.text('Reintentar').first);
+      await tester.pumpAndSettle();
+      expect(key('fiscal_kpis'), findsOneWidget);
+    });
+
+    testWidgets('a holder of the purchases family alone sees no Facturación', (
+      tester,
+    ) async {
+      await pump(tester, who: _purchasesOnly);
+      expect(key('fiscal_invoicing'), findsNothing);
+      expect(fake.summaryCalls, isEmpty);
+    });
+  });
+
+  group('the strip', () {
+    testWidgets('a preset period changes the address', (tester) async {
+      final router = await pump(tester);
+
+      await tester.tap(key('fiscal_period_year'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.queryParameters['desde'], '2026-01-01');
+      expect(uri.queryParameters['hasta'], '2026-12-16');
+      expect(fake.summaryCalls.last.start, DateTime(2026));
+    });
+
+    testWidgets('the filters button is absent for a scoped user with one '
+        'issuer', (tester) async {
+      fake.issuersResult = ['DRA2110148A1'];
+      await pump(tester, who: _fiscalOnly);
+      expect(key('fiscal_filters'), findsNothing);
+    });
+
+    testWidgets('with several issuers it offers them, and choosing one '
+        'lives in the address', (tester) async {
+      final router = await pump(tester, who: _fiscalOnly);
+
+      expect(key('fiscal_filters'), findsOneWidget);
+      await tester.tap(key('fiscal_filters'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('fiscal_issuer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CAG190523ES5').last);
+      await tester.pumpAndSettle();
+
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.queryParameters['emisor'], 'CAG190523ES5');
+      expect(fake.summaryCalls.last.issuer, 'CAG190523ES5');
+    });
+
+    testWidgets('a wide-scope user always has the filters button', (
+      tester,
+    ) async {
+      fake.issuersResult = ['DRA2110148A1'];
+      await pump(tester);
+      expect(key('fiscal_filters'), findsOneWidget);
+    });
+  });
+}

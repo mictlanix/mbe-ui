@@ -94,6 +94,21 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
         .withFacet('proveedor', supplierId?.toString());
   }
 
+  /// The part of the state Facturación reads (period, branch, issuer): the
+  /// purchases fields are cleared so a Compras change never reloads it.
+  FiscalSuppliersQuery get invoicingKey => copyWith(
+    groupBy: PurchasesGroupBy.supplier,
+    productId: null,
+    supplierId: null,
+  );
+
+  /// What the issuers list reads (period and branch).
+  FiscalSuppliersQuery get periodKey => invoicingKey.copyWith(issuer: null);
+
+  /// The part of the state Compras reads: the issuer is cleared so choosing
+  /// one never reloads it.
+  FiscalSuppliersQuery get purchasesKey => copyWith(issuer: null);
+
   api.AnalyticsFilter _filter(api.DimensionKey d, String value) =>
       api.AnalyticsFilter(
         (f) => f
