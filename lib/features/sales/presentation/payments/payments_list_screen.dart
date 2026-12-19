@@ -2,6 +2,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
@@ -25,6 +26,13 @@ import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/payments_detail_link.dart';
+import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/sales/domain/entities/payments_summary.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payments_summary_provider.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payments_summary_strip.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
@@ -77,6 +85,26 @@ class PaymentsListScreen extends ConsumerWidget {
     );
     final compact = LayoutBreakpoints.isCompact(context);
     final pageAsync = ref.watch(paymentsListControllerProvider(filter));
+    // Spec 089: the summary and Exportar… need the payments family (33 or
+    // 109); without it Pagos is the list alone, as before.
+    final canSummary = canSeePaymentsSummary(access);
+    final summaryKey = canSummary
+        ? paymentsSummaryKey(
+            filter,
+            spansBranches: paymentsSummarySpansBranches(access, filter),
+            userFacilityId: ref.watch(userFacilityIdProvider),
+          )
+        : null;
+    final unapplied = unappliedFilters(filter);
+    // Exportar… (research R5): a period, CustomerPayments read (the export
+    // is the payments detail) and no list filter the file can't apply, so
+    // it never holds rows the list hides.
+    final exportKey =
+        summaryKey != null &&
+            unapplied.isEmpty &&
+            canOpenDetail(access, api.DetailKind.payments)
+        ? summaryKey
+        : null;
     final fmt = ref.watch(formattersProvider);
     final spacing = Theme.of(context).spacing;
     // "Clear all" keeps the scope: leaving "all facilities" is the switch's
@@ -86,226 +114,328 @@ class PaymentsListScreen extends ConsumerWidget {
       filter.scope,
     ).toUri(paymentsPath).toString();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.fieldGapVertical,
-      children: [
-        CatalogFilterBar(
-          // The facility scope searches by customer name and the
-          // all-facilities scope by reference (spec 055 FR-009, FR-011). The
-          // box is the same widget in both, so it is re-created when the
-          // scope changes: its text comes from the address, which a switch
-          // clears (FR-012).
-          search: KeyedSubtree(
-            key: ValueKey(filter.scope),
-            child: CatalogSearchBar(
-              key: const Key('payments_search_field'),
-              label: allFacilities
-                  ? l10n.paymentsSearchReferenceHint
-                  : l10n.paymentsSearchCustomerHint,
-              searchTooltip: l10n.searchButtonTooltip,
-              initialValue:
-                  (allFacilities ? filter.reference : filter.customerSearch) ??
-                  '',
-              onSubmitted: (value) => submitCatalogSearch(
-                context: context,
-                query: query,
-                path: paymentsPath,
-                submitted: value,
-                current:
-                    (allFacilities
-                        ? filter.reference
-                        : filter.customerSearch) ??
-                    '',
-                refresh: () =>
-                    ref.invalidate(paymentsListControllerProvider(filter)),
+    final filterBar = CatalogFilterBar(
+      // The facility scope searches by customer name and the
+      // all-facilities scope by reference (spec 055 FR-009, FR-011). The
+      // box is the same widget in both, so it is re-created when the
+      // scope changes: its text comes from the address, which a switch
+      // clears (FR-012).
+      search: KeyedSubtree(
+        key: ValueKey(filter.scope),
+        child: CatalogSearchBar(
+          key: const Key('payments_search_field'),
+          label: allFacilities
+              ? l10n.paymentsSearchReferenceHint
+              : l10n.paymentsSearchCustomerHint,
+          searchTooltip: l10n.searchButtonTooltip,
+          initialValue:
+              (allFacilities ? filter.reference : filter.customerSearch) ?? '',
+          onSubmitted: (value) => submitCatalogSearch(
+            context: context,
+            query: query,
+            path: paymentsPath,
+            submitted: value,
+            current:
+                (allFacilities ? filter.reference : filter.customerSearch) ??
+                '',
+            refresh: () =>
+                ref.invalidate(paymentsListControllerProvider(filter)),
+          ),
+        ),
+      ),
+      // The scope switch exists only for a Payments Editor reader —
+      // absent, not disabled, for everyone else (FR-002). "Registrar
+      // pago" likewise needs Customer Payments create (spec 059 FR-010).
+      actions: [
+        if (exportKey != null) _PaymentsExportButton(summaryKey: exportKey),
+        if (canRecord)
+          FilledButton.icon(
+            key: const Key('payments_record_button'),
+            icon: const Icon(Icons.add),
+            label: Text(
+              compact
+                  ? l10n.paymentRecordActionShort
+                  : l10n.paymentRecordAction,
+            ),
+            onPressed: () => showRecordPaymentDialog(context),
+          ),
+        if (canSearchAll)
+          SegmentedButton<PaymentsScope>(
+            key: const Key('payments_scope_switch'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: PaymentsScope.facility,
+                label: Text(l10n.paymentsScopeFacility),
+              ),
+              ButtonSegment(
+                value: PaymentsScope.allFacilities,
+                label: Text(l10n.paymentsScopeAll),
+              ),
+            ],
+            selected: {filter.scope},
+            onSelectionChanged: (selection) => context.go(
+              paymentsQueryForScope(
+                query,
+                selection.first,
+              ).toUri(paymentsPath).toString(),
+            ),
+          ),
+      ],
+      filters: [
+        Badge.count(
+          count: filter.activeFilterCount,
+          isLabelVisible: filter.hasActiveFilters,
+          child: IconButton.outlined(
+            key: const Key('payments_filter_button'),
+            icon: const Icon(Icons.tune),
+            tooltip: l10n.filtersTooltip,
+            onPressed: () => showCatalogFilterSheet(
+              context,
+              title: l10n.filtersButton,
+              clearAllLabel: l10n.clearAllFilters,
+              applyLabel: l10n.applyFilters,
+              onClearAll: () => context.go(clearedPath),
+              builder: (_) => CurrentListQueryBuilder(
+                builder: (context, query) => _PaymentsFiltersPanel(
+                  query: query,
+                  canSearchAllFacilities: canSearchAll,
+                ),
               ),
             ),
           ),
-          // The scope switch exists only for a Payments Editor reader —
-          // absent, not disabled, for everyone else (FR-002). "Registrar
-          // pago" likewise needs Customer Payments create (spec 059 FR-010).
-          actions: [
-            if (canRecord)
-              FilledButton.icon(
-                key: const Key('payments_record_button'),
-                icon: const Icon(Icons.add),
-                label: Text(
-                  compact
-                      ? l10n.paymentRecordActionShort
-                      : l10n.paymentRecordAction,
-                ),
-                onPressed: () => showRecordPaymentDialog(context),
-              ),
-            if (canSearchAll)
-              SegmentedButton<PaymentsScope>(
-                key: const Key('payments_scope_switch'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: PaymentsScope.facility,
-                    label: Text(l10n.paymentsScopeFacility),
-                  ),
-                  ButtonSegment(
-                    value: PaymentsScope.allFacilities,
-                    label: Text(l10n.paymentsScopeAll),
-                  ),
-                ],
-                selected: {filter.scope},
-                onSelectionChanged: (selection) => context.go(
-                  paymentsQueryForScope(
-                    query,
-                    selection.first,
-                  ).toUri(paymentsPath).toString(),
-                ),
-              ),
-          ],
-          filters: [
-            Badge.count(
-              count: filter.activeFilterCount,
-              isLabelVisible: filter.hasActiveFilters,
-              child: IconButton.outlined(
-                key: const Key('payments_filter_button'),
-                icon: const Icon(Icons.tune),
-                tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
-                  context,
-                  title: l10n.filtersButton,
-                  clearAllLabel: l10n.clearAllFilters,
-                  applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) => _PaymentsFiltersPanel(
-                      query: query,
-                      canSearchAllFacilities: canSearchAll,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Expanded(
-          // A refusal is not a failure (spec 055 FR-016): the user isn't
-          // allowed these payments, and asking again won't change that.
-          child: _isForbidden(pageAsync)
-              ? const _ListForbidden()
-              : CatalogListStateView<CustomerPayment>(
-                  state: pageAsync,
-                  // The filter's own reading, not `query.isFiltered`: it knows which
-                  // scope the address's `search` belongs to, and that nothing but
-                  // the facets and that search narrows the list.
-                  isFiltered: filter.isNarrowed,
-                  emptyMessage: l10n.paymentsListEmpty,
-                  clearFiltersLabel: l10n.clearFiltersButton,
-                  onClearFilters: () => context.go(clearedPath),
-                  retryLabel: l10n.retryButton,
-                  onRetry: () =>
-                      ref.invalidate(paymentsListControllerProvider(filter)),
-                  onData: (page) => DataTableView<CustomerPayment>(
-                    key: const Key('payments_table'),
-                    columns: [
-                      DataTableColumn.id(
-                        label: l10n.paymentsColumnFolio,
-                        fixedWidth: 90,
-                        text: (p) => '${p.serial}',
-                      ),
-                      DataTableColumn.timestamp(
-                        label: l10n.paymentsColumnDate,
-                        size: ColumnSize.L,
-                        text: (p) => fmt.display.dateTime(p.date),
-                      ),
-                      if (allFacilities)
-                        DataTableColumn(
-                          label: l10n.paymentsColumnFacility,
-                          size: ColumnSize.M,
-                          cellBuilder: (context, p) => _FacilityNameCell(
-                            facilityId: p.facilityId,
-                            name: p.facilityName,
-                          ),
-                        ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnCustomer,
-                        size: ColumnSize.L,
-                        cellBuilder: (context, p) => PaymentCustomerName(
-                          customerId: p.customerId,
-                          name: p.customerName,
-                        ),
-                      ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnAmount,
-                        numeric: true,
-                        size: ColumnSize.M,
-                        cellBuilder: (context, p) =>
-                            Text(paymentAmountLabel(fmt, p.amount, p.currency)),
-                      ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnMethod,
-                        size: ColumnSize.L,
-                        cellBuilder: (context, p) =>
-                            PaymentMethodText(payment: p),
-                      ),
-                      DataTableColumn.text(
-                        label: l10n.paymentsColumnReference,
-                        size: ColumnSize.M,
-                        text: (p) => p.reference ?? emptyValuePlaceholder,
-                      ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnType,
-                        size: ColumnSize.M,
-                        cellBuilder: (context, p) =>
-                            Text(paymentTypeLabel(l10n, p.type)),
-                      ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnUnapplied,
-                        numeric: true,
-                        size: ColumnSize.M,
-                        cellBuilder: (context, p) => Text(
-                          paymentAmountLabel(fmt, p.unapplied, p.currency),
-                        ),
-                      ),
-                      DataTableColumn(
-                        label: l10n.paymentsColumnVerified,
-                        // An icon, not a chip (spec 055): only the header
-                        // needs the room.
-                        fixedWidth: 110,
-                        cellBuilder: (context, p) =>
-                            PaymentVerifiedIcon(verified: p.isVerified),
-                      ),
-                    ],
-                    rows: page.items,
-                    pagination: page,
-                    onPageChanged: (pageIndex) => context.go(
-                      query
-                          .copyWith(pageIndex: pageIndex)
-                          .toUri(paymentsPath)
-                          .toString(),
-                    ),
-                    // A payment is read-only here (spec 054 FR-003), so a row has no
-                    // Edit: the row tap opens the payment, and the only icon is the
-                    // ticket of a credit payment or advance (spec 055 FR-002).
-                    rowActionsBuilder: (context, p) => buildCatalogRowActions(
-                      editTooltip: l10n.editActionTooltip,
-                      extraActions: [
-                        if (canShowPaymentTicket(access, p))
-                          CatalogRowAction(
-                            key: Key(
-                              'payment_view_ticket_${p.customerPaymentId}',
-                            ),
-                            icon: Icons.receipt_long_outlined,
-                            tooltip: l10n.paymentViewTicketTooltip,
-                            onPressed: () => ref
-                                .read(documentActionsProvider)
-                                .preview(context, paymentTicketRef(l10n, p)),
-                          ),
-                      ],
-                    ),
-                    onRowTap: (p) =>
-                        context.push('$paymentsPath/${p.customerPaymentId}'),
-                  ),
-                ),
         ),
       ],
+    );
+    // The summary shares the filter bar's and the table's inset, so the
+    // screen has one leading edge (#446).
+    final summary = canSummary
+        ? Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: PaymentsSummaryStrip(
+              summaryKey: summaryKey,
+              unapplied: unapplied,
+              canOpen: canOpenDetail(access, api.DetailKind.payments),
+            ),
+          )
+        : null;
+    final list =
+        // A refusal is not a failure (spec 055 FR-016): the user isn't
+        // allowed these payments, and asking again won't change that.
+        _isForbidden(pageAsync)
+        ? const _ListForbidden()
+        : CatalogListStateView<CustomerPayment>(
+            state: pageAsync,
+            // The filter's own reading, not `query.isFiltered`: it knows which
+            // scope the address's `search` belongs to, and that nothing but
+            // the facets and that search narrows the list.
+            isFiltered: filter.isNarrowed,
+            emptyMessage: l10n.paymentsListEmpty,
+            clearFiltersLabel: l10n.clearFiltersButton,
+            onClearFilters: () => context.go(clearedPath),
+            retryLabel: l10n.retryButton,
+            onRetry: () =>
+                ref.invalidate(paymentsListControllerProvider(filter)),
+            onData: (page) => DataTableView<CustomerPayment>(
+              key: const Key('payments_table'),
+              columns: [
+                DataTableColumn.id(
+                  label: l10n.paymentsColumnFolio,
+                  fixedWidth: 90,
+                  text: (p) => '${p.serial}',
+                ),
+                DataTableColumn.timestamp(
+                  label: l10n.paymentsColumnDate,
+                  size: ColumnSize.L,
+                  text: (p) => fmt.display.dateTime(p.date),
+                ),
+                if (allFacilities)
+                  DataTableColumn(
+                    label: l10n.paymentsColumnFacility,
+                    size: ColumnSize.M,
+                    cellBuilder: (context, p) => _FacilityNameCell(
+                      facilityId: p.facilityId,
+                      name: p.facilityName,
+                    ),
+                  ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnCustomer,
+                  size: ColumnSize.L,
+                  cellBuilder: (context, p) => PaymentCustomerName(
+                    customerId: p.customerId,
+                    name: p.customerName,
+                  ),
+                ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnAmount,
+                  numeric: true,
+                  size: ColumnSize.M,
+                  cellBuilder: (context, p) =>
+                      Text(paymentAmountLabel(fmt, p.amount, p.currency)),
+                ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnMethod,
+                  size: ColumnSize.L,
+                  cellBuilder: (context, p) => PaymentMethodText(payment: p),
+                ),
+                DataTableColumn.text(
+                  label: l10n.paymentsColumnReference,
+                  size: ColumnSize.M,
+                  text: (p) => p.reference ?? emptyValuePlaceholder,
+                ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnType,
+                  size: ColumnSize.M,
+                  cellBuilder: (context, p) =>
+                      Text(paymentTypeLabel(l10n, p.type)),
+                ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnUnapplied,
+                  numeric: true,
+                  size: ColumnSize.M,
+                  cellBuilder: (context, p) =>
+                      Text(paymentAmountLabel(fmt, p.unapplied, p.currency)),
+                ),
+                DataTableColumn(
+                  label: l10n.paymentsColumnVerified,
+                  // An icon, not a chip (spec 055): only the header
+                  // needs the room.
+                  fixedWidth: 110,
+                  cellBuilder: (context, p) =>
+                      PaymentVerifiedIcon(verified: p.isVerified),
+                ),
+              ],
+              rows: page.items,
+              pagination: page,
+              shrinkWrap: compact,
+              onPageChanged: (pageIndex) => context.go(
+                query
+                    .copyWith(pageIndex: pageIndex)
+                    .toUri(paymentsPath)
+                    .toString(),
+              ),
+              // A payment is read-only here (spec 054 FR-003), so a row has no
+              // Edit: the row tap opens the payment, and the only icon is the
+              // ticket of a credit payment or advance (spec 055 FR-002).
+              rowActionsBuilder: (context, p) => buildCatalogRowActions(
+                editTooltip: l10n.editActionTooltip,
+                extraActions: [
+                  if (canShowPaymentTicket(access, p))
+                    CatalogRowAction(
+                      key: Key('payment_view_ticket_${p.customerPaymentId}'),
+                      icon: Icons.receipt_long_outlined,
+                      tooltip: l10n.paymentViewTicketTooltip,
+                      onPressed: () => ref
+                          .read(documentActionsProvider)
+                          .preview(context, paymentTicketRef(l10n, p)),
+                    ),
+                ],
+              ),
+              onRowTap: (p) =>
+                  context.push('$paymentsPath/${p.customerPaymentId}'),
+            ),
+          );
+
+    if (!compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: spacing.fieldGapVertical,
+        children: [
+          filterBar,
+          ?summary,
+          Expanded(child: list),
+        ],
+      );
+    }
+    // A phone (spec 089 US7, as specs 087 and 088): the summary's facts can
+    // outgrow the screen at a large text size, so the whole screen is one
+    // vertical scroll. The table is sized to its rows and scrolls sideways
+    // inside itself; loading, failed and empty fill what is left.
+    final shown = pageAsync.hasError ? null : pageAsync.value;
+    return CustomScrollView(
+      key: const Key('payments_compact_scroll'),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: spacing.fieldGapVertical,
+            children: [filterBar, ?summary],
+          ),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: spacing.fieldGapVertical)),
+        if (shown != null && shown.items.isNotEmpty && !_isForbidden(pageAsync))
+          SliverToBoxAdapter(child: list)
+        else
+          SliverFillRemaining(hasScrollBody: false, child: list),
+      ],
+    );
+  }
+}
+
+/// Exportar… (spec 089 US4, research R5): the payments detail with no flag
+/// over the summary's period, branch and filters, through 085's export. The
+/// server's first page gives the count, so it waits for that and stays off
+/// for an empty list.
+class _PaymentsExportButton extends ConsumerWidget {
+  const _PaymentsExportButton({required this.summaryKey});
+
+  final PaymentsSummaryKey summaryKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final k = summaryKey;
+    final source = paymentsExportSource(
+      start: k.start,
+      end: k.end,
+      facilityId: k.facilityId,
+      customerId: k.customerId,
+      methodCode: k.methodCode,
+      cashSessionId: k.cashSessionId,
+    );
+    final detail = ref.watch(detailPageProvider(source.query));
+    final VoidCallback? onPressed = switch (detail.value) {
+      final DetailPage page when !detail.isLoading && page.page.total > 0 =>
+        () {
+          final d = ref.read(formattersProvider).display;
+          final facilityId = k.facilityId;
+          final branch = facilityId == null
+              ? l10n.analyticsAllBranches
+              : ref.read(facilityDisplayNameProvider(facilityId)).value ??
+                    entityRef(l10n, EntityKind.facility, facilityId);
+          showAnalyticsExportDialog(
+            context,
+            source: source,
+            title: l10n.paymentsMenuTitle,
+            total: page.page.total,
+            scope: l10n.analyticsDetailScope(
+              l10n.dateRangeFilterRange(d.date(k.start), d.date(k.end)),
+              branch,
+              l10n.analyticsVatExcluded,
+            ),
+          );
+        },
+      _ => null,
+    };
+    const key = Key('payments_export');
+    const icon = Icon(Icons.download_outlined);
+    // Pagos' action row already holds the scope switch and Registrar pago:
+    // with larger text the labelled button no longer fits beside them, so
+    // it takes the compact form (icon and tooltip) there too.
+    if (LayoutBreakpoints.isCompact(context) ||
+        MediaQuery.textScalerOf(context).scale(1) > 1) {
+      return IconButton.outlined(
+        key: key,
+        icon: icon,
+        tooltip: l10n.analyticsExploreExport,
+        onPressed: onPressed,
+      );
+    }
+    return OutlinedButton.icon(
+      key: key,
+      icon: icon,
+      label: Text(l10n.analyticsExploreExport),
+      onPressed: onPressed,
     );
   }
 }
@@ -404,6 +534,11 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
     final customerName = filter.customerId == null
         ? null
         : ref.watch(customerDisplayNameProvider(filter.customerId!)).value;
+    // Spec 089 research R3: "Resumen por" only for a user who sees the
+    // summary, and only when it can span branches.
+    final offersSummaryBy =
+        canSeePaymentsSummary(access) &&
+        paymentsSummarySpansBranches(access, filter);
     final sessionLabel = filter.cashSessionId == null
         ? null
         : ref.watch(cashSessionLabelProvider(filter.cashSessionId!)).value;
@@ -456,6 +591,31 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
             ),
           ],
         ),
+        if (offersSummaryBy)
+          DropdownButtonFormField<SummaryBy>(
+            key: Key('payments_filter_summary_by_${filter.summaryBy.wire}'),
+            style: Theme.of(context).dropdownValue,
+            initialValue: filter.summaryBy,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l10n.paymentsSummaryBy),
+            items: [
+              DropdownMenuItem(
+                value: SummaryBy.method,
+                child: Text(l10n.paymentsSummaryByMethod),
+              ),
+              DropdownMenuItem(
+                value: SummaryBy.facility,
+                child: Text(l10n.paymentsSummaryByFacility),
+              ),
+            ],
+            // The list doesn't change, so the page is kept.
+            onChanged: (by) => goTo(
+              query.withFacet(
+                'resumen',
+                by == null || by == SummaryBy.method ? null : by.wire,
+              ),
+            ),
+          ),
         if (!allFacilities)
           DropdownButtonFormField<int?>(
             key: Key('payments_filter_method_${filter.methodCode}'),

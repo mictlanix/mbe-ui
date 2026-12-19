@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/sales/domain/entities/payments_summary.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_filter.dart';
 
 /// Spec 054 data-model.md §4: the Pagos list's whole view state lives in the
@@ -386,6 +387,80 @@ void main() {
       final query = const ListQuery(search: 'ana lópez');
       final restored = ListQuery.fromUri(query.toUri('/sales/payments'));
       expect(PaymentsFilter.fromQuery(restored).customerSearch, 'ana lópez');
+    });
+  });
+
+  group('"Resumen por" (spec 089 T008, URL key resumen)', () {
+    PaymentsFilter decode(String? value) =>
+        PaymentsFilter.fromQuery(const ListQuery().withFacet('resumen', value));
+
+    test('absent is por método', () {
+      expect(decode(null).summaryBy, SummaryBy.method);
+    });
+
+    test('sucursal is read as given, without any right', () {
+      expect(decode('sucursal').summaryBy, SummaryBy.facility);
+      expect(
+        PaymentsFilter.fromQuery(
+          const ListQuery().withFacet('resumen', 'sucursal'),
+          canSearchAllFacilities: false,
+        ).summaryBy,
+        SummaryBy.facility,
+      );
+    });
+
+    test('metodo and an unknown value read as por método', () {
+      expect(decode('metodo').summaryBy, SummaryBy.method);
+      expect(decode('semana').summaryBy, SummaryBy.method);
+    });
+
+    test('the default is omitted from the address, the other is written', () {
+      final base = const ListQuery().withFacet('date-from', '2026-11-01');
+      expect(
+        base.withFacet('resumen', null).toUri('/sales/payments').toString(),
+        isNot(contains('resumen')),
+      );
+      final written = base
+          .withFacet('resumen', SummaryBy.facility.wire)
+          .toUri('/sales/payments');
+      expect(written.queryParameters['resumen'], 'sucursal');
+      expect(
+        PaymentsFilter.fromQuery(ListQuery.fromUri(written)).summaryBy,
+        SummaryBy.facility,
+      );
+    });
+
+    test('it survives all-facilities decoding', () {
+      final filter = PaymentsFilter.fromQuery(
+        const ListQuery()
+            .withFacet('scope', 'all')
+            .withFacet('resumen', 'sucursal'),
+        canSearchAllFacilities: true,
+      );
+      expect(filter.scope, PaymentsScope.allFacilities);
+      expect(filter.summaryBy, SummaryBy.facility);
+    });
+
+    test('it counts as one facet only when not the default', () {
+      expect(const PaymentsFilter().activeFilterCount, 0);
+      expect(
+        const PaymentsFilter(summaryBy: SummaryBy.method).activeFilterCount,
+        0,
+      );
+      final byBranch = decode('sucursal');
+      expect(byBranch.activeFilterCount, 1);
+      expect(byBranch.hasActiveFilters, isTrue);
+      expect(byBranch.isNarrowed, isTrue);
+    });
+
+    test('it adds to the other facets and keeps the page', () {
+      final filter = PaymentsFilter.fromQuery(
+        const ListQuery(
+          pageIndex: 2,
+        ).withFacet('customer', '7').withFacet('resumen', 'sucursal'),
+      );
+      expect(filter.activeFilterCount, 2);
+      expect(filter.pageIndex, 2);
     });
   });
 }

@@ -16,7 +16,7 @@ Labels are Spanish (es); English keys mirror them.
   - Pagos (`payments`), tap → collected detail;
   - Cobrado (`collected`), tap → collected detail;
   - Reembolsos pagados (`refunds_paid_out`), tap → paid_out detail;
-  - and a `KpiTileGroup` "Por forma de pago" / "Por sucursal": one tile per row (figure: collected; label: method or branch; tooltip: "N pagos"), tap → collected detail of that row; `others` last as "Otros".
+  - and an untitled `KpiTileGroup` (it has no title slot; the tile labels name the method or branch): one tile per row (figure: collected; label: method or branch; tooltip: "N pagos"), tap → collected detail of that row; `others` last as "Otros".
 - Taps exist only with CustomerPayments read and a non-zero figure.
 - **Caption** under the row (one line, wraps): "Cuenta el dinero recibido, como el corte de caja." plus, when they apply, "No aplica: Verificación, búsqueda." and "Solo tu sucursal."
 

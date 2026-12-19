@@ -14728,4 +14728,164 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get analyticsExploreReceivables2025Note =>
       'Los cierres de 2025 pueden subestimar el saldo';
+
+  @override
+  String get paymentsSummaryBy => 'Resumen por';
+
+  @override
+  String get paymentsSummaryByMethod => 'Forma de pago';
+
+  @override
+  String get paymentsSummaryByFacility => 'Sucursal';
+
+  @override
+  String get paymentsKpiRefundsPaidOut => 'Reembolsos pagados';
+
+  @override
+  String paymentsSummaryRowCount(String count) {
+    return '$count pagos';
+  }
+
+  @override
+  String get paymentsSummaryOthers => 'Otros';
+
+  @override
+  String get paymentsSummaryNoValue => 'Sin valor';
+
+  @override
+  String get paymentsSummaryNeedsPeriod =>
+      'Elige un periodo para ver el resumen';
+
+  @override
+  String get paymentsSummaryCaption =>
+      'Cuenta el dinero recibido, como el corte de caja.';
+
+  @override
+  String paymentsSummaryNotApplied(String filters) {
+    return 'No aplica: $filters.';
+  }
+
+  @override
+  String get paymentsSummaryFilterVerified => 'Verificación';
+
+  @override
+  String get paymentsSummaryFilterSearch => 'búsqueda';
+
+  @override
+  String get paymentsSummaryBranchOnly => 'Solo tu sucursal.';
+
+  @override
+  String get paymentsSummaryFailed => 'No se pudo cargar el resumen.';
+
+  @override
+  String get analyticsDetailKindPayments => 'Pagos';
+
+  @override
+  String get analyticsDetailKindPaymentsCollected => 'Pagos cobrados';
+
+  @override
+  String get analyticsDetailKindRefundsPaidOut => 'Reembolsos pagados';
+
+  @override
+  String get analyticsDetailKindStoreCredit => 'Saldo a favor emitido';
+
+  @override
+  String get analyticsDownloadsMenu => 'Descargas CSV';
+
+  @override
+  String get analyticsDownloadsSubtitle =>
+      'Datos completos para contabilidad o BI.';
+
+  @override
+  String get analyticsDownloadsPeriod => 'Periodo';
+
+  @override
+  String get analyticsDownloadsSales => 'Ventas';
+
+  @override
+  String get analyticsDownloadsPayments => 'Pagos';
+
+  @override
+  String get analyticsDownloadsPurchases => 'Compras';
+
+  @override
+  String get analyticsDownloadsSalesHint =>
+      'Partidas de venta: pedido, fecha, sucursal, cliente, vendedor, producto, cantidad e importe.';
+
+  @override
+  String get analyticsDownloadsPaymentsHint =>
+      'Pagos de clientes: folio, fecha, sucursal, cliente, vendedor, forma de pago e importe.';
+
+  @override
+  String get analyticsDownloadsPurchasesHint =>
+      'Partidas de órdenes de compra: fecha, sucursal, almacén, producto, cantidad e importe.';
+
+  @override
+  String get analyticsDownloadsButton => 'Descargar CSV';
+
+  @override
+  String get analyticsDownloadsPreparing =>
+      'Se está preparando; aparecerá en Exportaciones recientes.';
+
+  @override
+  String analyticsDownloadsNote(String rows) {
+    return 'Hasta $rows filas se descarga al instante. Más grande: se prepara en segundo plano (24 horas, solo para ti).';
+  }
+
+  @override
+  String get analyticsDownloadsRecent => 'Exportaciones recientes';
+
+  @override
+  String get analyticsDownloadsColFile => 'Archivo';
+
+  @override
+  String get analyticsDownloadsColRows => 'Filas';
+
+  @override
+  String get analyticsDownloadsColStatus => 'Estado';
+
+  @override
+  String get analyticsDownloadsColUntil => 'Disponible hasta';
+
+  @override
+  String get analyticsExportStatusPreparing => 'Preparando';
+
+  @override
+  String get analyticsExportStatusReady => 'Listo';
+
+  @override
+  String get analyticsExportStatusExpired => 'Vencido';
+
+  @override
+  String get analyticsExportStatusFailed => 'Falló';
+
+  @override
+  String get analyticsDownloadsRepeat => 'Repetir';
+
+  @override
+  String get analyticsDownloadsRecentCaption =>
+      'Se conservan 24 horas, solo para ti. Se muestran las de esta sesión.';
+
+  @override
+  String get analyticsDownloadsRecentEmpty =>
+      'Aún no hay exportaciones en esta sesión.';
+
+  @override
+  String get analyticsDownloadsNoFiles => 'No tienes acceso a ningún archivo.';
+
+  @override
+  String get analyticsReportsGroupPayments => 'Pagos recibidos';
+
+  @override
+  String get analyticsReportsGroupDownloads => 'Descargas';
+
+  @override
+  String get analyticsReportPaymentsReceived => 'Pagos recibidos';
+
+  @override
+  String get analyticsReportPaymentsSummary =>
+      'Resumen por forma de pago y sucursal';
+
+  @override
+  String get analyticsReportCsvDownloads => 'Ventas, pagos y compras en CSV';
 }

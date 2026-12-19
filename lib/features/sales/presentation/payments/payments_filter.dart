@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/sales/domain/entities/payments_summary.dart';
 
 part 'payments_filter.freezed.dart';
 
@@ -41,6 +42,11 @@ abstract class PaymentsFilter with _$PaymentsFilter {
     /// search box (spec 055 R3). Carried in `ListQuery.search`, like
     /// [reference]: each scope reads the one the other ignores.
     String? customerSearch,
+
+    /// What the summary's breakdown groups by (spec 089 research R3), URL
+    /// key `resumen`. Parsed as given: the summary's key reads it as método
+    /// where Sucursal isn't offered.
+    @Default(SummaryBy.method) SummaryBy summaryBy,
     @Default(0) int pageIndex,
   }) = _PaymentsFilter;
 
@@ -86,6 +92,7 @@ abstract class PaymentsFilter with _$PaymentsFilter {
           : _parseIntFacet(query.facet('cash-session')),
       reference: allFacilities && reference.isNotEmpty ? reference : null,
       customerSearch: !allFacilities && reference.isNotEmpty ? reference : null,
+      summaryBy: SummaryBy.fromWire(query.facet('resumen')),
       pageIndex: query.pageIndex,
     );
   }
@@ -98,7 +105,8 @@ abstract class PaymentsFilter with _$PaymentsFilter {
       (dateFrom != null ? 1 : 0) +
       (methodCode != null ? 1 : 0) +
       (verified != null ? 1 : 0) +
-      (cashSessionId != null ? 1 : 0);
+      (cashSessionId != null ? 1 : 0) +
+      (summaryBy != SummaryBy.method ? 1 : 0);
 
   bool get hasActiveFilters => activeFilterCount > 0;
 

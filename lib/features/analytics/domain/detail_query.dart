@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 
 part 'detail_query.freezed.dart';
@@ -188,5 +189,11 @@ bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
         access.can(SystemObject.salesOrders, AccessRight.read) &&
             (access.can(SystemObject.accountsReceivable, AccessRight.read) ||
                 access.can(SystemObject.customerDebtReport, AccessRight.read)),
+      // Spec 089 research R4: CustomerPayments (8) read, since a row opens
+      // the payment, and the payments family (33 or 109) the server's
+      // detail route asks for.
+      api.DetailKind.payments =>
+        access.can(SystemObject.customerPayments, AccessRight.read) &&
+            heldFamilies(access).contains(AnalyticsFamily.payments),
       _ => false,
     };

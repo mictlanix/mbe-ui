@@ -1108,13 +1108,19 @@ void main() {
       );
     });
 
-    test('the group lists Tablero, Reportes and Explorar, in that order', () {
+    test('the group lists Tablero, Reportes, Explorar and Descargas CSV, in '
+        'that order', () {
       final group = kNavigationTree.whereType<NavGroup>().firstWhere(
         (g) => g.id == 'analytics',
       );
       expect(
         [for (final d in group.children) d.id],
-        ['analytics-dashboard', 'analytics-reports', 'analytics-explore'],
+        [
+          'analytics-dashboard',
+          'analytics-reports',
+          'analytics-explore',
+          'analytics-downloads',
+        ],
       );
     });
 
@@ -1191,6 +1197,47 @@ void main() {
       );
       expect(ids, isNot(contains('analytics-reports')));
       expect(ids, isNot(contains('analytics-explore')));
+    });
+  });
+
+  group('Descargas CSV destination (spec 089)', () {
+    test('is on branch 49 at /analytics/downloads, gated on CSV downloads '
+        '(113) read', () {
+      final d = kNavigationTree
+          .whereType<NavGroup>()
+          .firstWhere((g) => g.id == 'analytics')
+          .children
+          .firstWhere((d) => d.id == 'analytics-downloads');
+      expect(d.route, '/analytics/downloads');
+      expect(NavBranch.analyticsDownloads, 49);
+      expect(d.branchIndex, NavBranch.analyticsDownloads);
+      expect(
+        d.gate,
+        const PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read),
+      );
+    });
+
+    test('113 alone shows it; a measure family alone does not', () {
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: const [
+            Privilege(systemObject: SystemObject.downloadCSVFiles, rawValue: 2),
+          ],
+        ),
+        contains('analytics-downloads'),
+      );
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: const [
+            Privilege(systemObject: SystemObject.receivedPayments, rawValue: 2),
+          ],
+        ),
+        isNot(contains('analytics-downloads')),
+      );
     });
   });
 
@@ -1724,6 +1771,7 @@ void main() {
           'analytics-dashboard',
           'analytics-reports',
           'analytics-explore',
+          'analytics-downloads',
         ],
         'system': ['users', 'user-profiles', 'employees', 'facilities'],
       },
@@ -1739,11 +1787,11 @@ void main() {
           NavGroup() => item.children.map((d) => d.id),
         },
     ];
-    expect(all.length, 49);
-    expect(all.toSet().length, 49);
+    expect(all.length, 50);
+    expect(all.toSet().length, 50);
   });
 
-  test('the branch indices are 0..48 with no gap and no repeat: a shell '
+  test('the branch indices are 0..49 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1753,6 +1801,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(49, (i) => i));
+    expect(indices, List.generate(50, (i) => i));
   });
 }

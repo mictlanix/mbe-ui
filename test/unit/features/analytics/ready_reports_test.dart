@@ -63,9 +63,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 34 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(34));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(34));
+    test('has 37 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(37));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(37));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -113,7 +113,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(34));
+      expect(_listedIds(_catalog(), _admin), hasLength(37));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -402,7 +402,7 @@ void main() {
     }) => _listedIds(catalog ?? _catalog(), access).intersection({...cobranza});
 
     test('five reports after Inventario, in order', () {
-      expect(ReportGroup.values.last, ReportGroup.cobranza);
+      expect(ReportGroup.values[4], ReportGroup.cobranza);
       expect(
         reportGroupTitle(ReportGroup.cobranza, _es),
         'Clientes y cobranza',
@@ -544,5 +544,115 @@ void main() {
         expect(ids, isNot(contains('credit_collection_by_month')));
       },
     );
+  });
+
+  group('Pagos recibidos and Descargas (spec 089 research R8)', () {
+    const pagos = ['payments_received', 'payments_summary'];
+    const all = [...pagos, 'csv_downloads'];
+
+    Set<String> listed(AccessControlService access) =>
+        _listedIds(_catalog(), access).intersection({...all});
+
+    test('two groups after Clientes y cobranza, in order', () {
+      expect(ReportGroup.values.sublist(5), [
+        ReportGroup.pagos,
+        ReportGroup.descargas,
+      ]);
+      expect(reportGroupTitle(ReportGroup.pagos, _es), 'Pagos recibidos');
+      expect(reportGroupTitle(ReportGroup.descargas, _es), 'Descargas');
+      final grouped = groupReports(kReadyReports);
+      expect(grouped[ReportGroup.pagos]!.map((r) => r.id), pagos);
+      expect(grouped[ReportGroup.descargas]!.map((r) => r.id), [
+        'csv_downloads',
+      ]);
+      expect(_byId('payments_summary').title(_es), startsWith('Resumen por'));
+      expect(
+        _byId('csv_downloads').title(_es),
+        'Ventas, pagos y compras en CSV',
+      );
+    });
+
+    test('Pagos opens the last complete month; in January, the previous '
+        'December', () {
+      for (final id in pagos) {
+        final t = _byId(id).target as ScreenTarget;
+        expect(t.location, '/sales/payments', reason: id);
+        expect(
+          t.locationOn(DateTime(2026, 12, 18, 15)),
+          '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
+          reason: id,
+        );
+        expect(
+          t.locationOn(DateTime(2027, 1, 5)),
+          '/sales/payments?date-from=2026-12-01&date-to=2026-12-31',
+          reason: id,
+        );
+        expect(
+          paymentsLastMonthLocation(DateTime(2027, 1, 5)),
+          t.locationOn(DateTime(2027, 1, 5)),
+        );
+      }
+    });
+
+    test('Descargas has no period of its own and takes no choice', () {
+      final t = _byId('csv_downloads').target as ScreenTarget;
+      expect(t.location, '/analytics/downloads');
+      expect(t.locationOn(DateTime(2026, 12, 18)), '/analytics/downloads');
+      expect(t.needs, isEmpty);
+    });
+
+    test('an administrator sees all three', () {
+      expect(listed(_admin), all.toSet());
+    });
+
+    test('CustomerPayments (8) only: Pagos recibidos, not the summary', () {
+      expect(listed(accessFor({SystemObject.customerPayments: _read})), {
+        'payments_received',
+      });
+    });
+
+    test('8 with a payments-family object (33): both Pagos entries', () {
+      expect(
+        listed(
+          accessFor({
+            SystemObject.customerPayments: _read,
+            SystemObject.receivedPayments: _read,
+          }),
+        ),
+        pagos.toSet(),
+      );
+    });
+
+    test('the family without 8 lists no Pagos entry', () {
+      expect(
+        listed(accessFor({SystemObject.receivedPayments: _read})),
+        isNot(contains('payments_received')),
+      );
+      expect(
+        listed(accessFor({SystemObject.receivedPayments: _read})),
+        isNot(contains('payments_summary')),
+      );
+    });
+
+    test('CSV downloads (113) only: just Descargas', () {
+      expect(listed(accessFor({SystemObject.downloadCSVFiles: _read})), {
+        'csv_downloads',
+      });
+    });
+
+    test('no right: none, and the groups are absent', () {
+      final access = accessFor({});
+      expect(listed(access), isEmpty);
+      final grouped = groupReports(
+        kReadyReports.where((r) => r.listed(_catalog(), access)),
+      );
+      expect(grouped.keys, isNot(contains(ReportGroup.pagos)));
+      expect(grouped.keys, isNot(contains(ReportGroup.descargas)));
+    });
+
+    test('a search finds them', () {
+      expect(_byId('csv_downloads').matches('csv', _es), isTrue);
+      expect(_byId('payments_summary').matches('forma de pago', _es), isTrue);
+    });
   });
 }

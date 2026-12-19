@@ -88,6 +88,23 @@ void main() {
       ),
       api.MeasureKey.receivableCurrent: (api.DetailKind.receivables, null),
       api.MeasureKey.openOrders: (api.DetailKind.receivables, null),
+      // Spec 089 research R4.
+      api.MeasureKey.collected: (
+        api.DetailKind.payments,
+        api.DetailFlag.collected,
+      ),
+      api.MeasureKey.payments: (
+        api.DetailKind.payments,
+        api.DetailFlag.collected,
+      ),
+      api.MeasureKey.refundsPaidOut: (
+        api.DetailKind.payments,
+        api.DetailFlag.paidOut,
+      ),
+      api.MeasureKey.storeCreditIssued: (
+        api.DetailKind.payments,
+        api.DetailFlag.storeCredit,
+      ),
     };
     expect(kMeasureDetail.keys.toSet(), expected.keys.toSet());
     for (final e in expected.entries) {
@@ -369,7 +386,7 @@ void main() {
   });
 
   test('an unmapped measure has no target', () {
-    for (final m in [api.MeasureKey.collected, api.MeasureKey.payable]) {
+    for (final m in [api.MeasureKey.creditSales, api.MeasureKey.payable]) {
       expect(cellTarget(_row(), m, _def([m]), _admin, today: _today), isNull);
     }
   });
@@ -453,7 +470,7 @@ void main() {
     expect(
       rowTarget(
         _row(),
-        _def([api.MeasureKey.netSales, api.MeasureKey.collected]),
+        _def([api.MeasureKey.netSales, api.MeasureKey.creditSales]),
         _admin,
         today: _today,
       ),
@@ -463,7 +480,7 @@ void main() {
     expect(
       rowTarget(
         _row(),
-        _def([api.MeasureKey.collected]),
+        _def([api.MeasureKey.creditSales]),
         _admin,
         today: _today,
       ),

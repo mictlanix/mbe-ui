@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
@@ -18,6 +19,7 @@ import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_s
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 
+import '../../../unit/features/analytics/analytics_fixtures.dart';
 import 'analytics_harness.dart';
 
 /// Rows of one page, ids from [first], and the sums of the whole list.
@@ -425,7 +427,7 @@ void main() {
         'an unknown flag',
         'kind=orders&flag=bogus&from=2026-12-01&to=2026-12-16',
       ),
-      ('a kind no alert opens', 'kind=payments&from=2026-12-01&to=2026-12-16'),
+      ('a kind no alert opens', 'kind=invoices&from=2026-12-01&to=2026-12-16'),
       ('a missing date', 'kind=orders&from=2026-12-01'),
     ]) {
       testWidgets(name, (tester) async {
@@ -513,6 +515,107 @@ void main() {
       expect(find.text('Unidades que salen'), findsOne);
       expect(find.text('Unidades netas'), findsOne);
       expect(key('analytics_detail_not_found'), findsNothing);
+    });
+  });
+
+  group('payments (spec 089 research R4)', () {
+    DetailQuery payments(api.DetailFlag? flag) => DetailQuery(
+      kind: api.DetailKind.payments,
+      flag: flag,
+      start: DateTime(2026, 11, 1),
+      end: DateTime(2026, 11, 30),
+    );
+
+    /// Admin has 8; this user has the payments family and 8 read.
+    final reader = AnalyticsHarness.user(
+      rights: const {
+        SystemObject.receivedPayments: 2,
+        SystemObject.customerPayments: 2,
+      },
+    );
+
+    for (final (flag, title) in [
+      (api.DetailFlag.collected, 'Pagos cobrados'),
+      (api.DetailFlag.paidOut, 'Reembolsos pagados'),
+      (api.DetailFlag.storeCredit, 'Saldo a favor emitido'),
+      (null, 'Pagos'),
+    ]) {
+      testWidgets('the title for ${flag?.name ?? 'no flag'} is $title', (
+        tester,
+      ) async {
+        await pump(tester, _url(payments(flag)));
+        expect(text(tester, 'analytics_detail_title'), title);
+        expect(key('analytics_detail_not_found'), findsNothing);
+      });
+    }
+
+    testWidgets('lists the payments, with the method by its code and the '
+        'whole list\'s amount from the server', (tester) async {
+      harness.repository.paymentsDetailResult = paymentsDetailPageFixture();
+      await pump(tester, _url(payments(api.DetailFlag.collected)));
+
+      expect(find.text('Forma de pago'), findsOne);
+      expect(find.text('Efectivo'), findsOne);
+      expect(find.text('Tarjeta de crédito'), findsOne);
+      expect(text(tester, 'analytics_detail_sum_amount'), r'$1,510.50');
+      final call = harness.repository.detailCalls.single;
+      expect(call.kind, api.DetailKind.payments);
+      expect(call.flag, api.DetailFlag.collected);
+    });
+
+    testWidgets('an empty page shows the empty state, not the not-found '
+        'one', (tester) async {
+      harness.repository.paymentsDetailResult = paymentsEmptyPageFixture();
+      await pump(tester, _url(payments(api.DetailFlag.paidOut)));
+
+      expect(key('analytics_detail_not_found'), findsNothing);
+      expect(key('analytics_detail_row_500'), findsNothing);
+    });
+
+    testWidgets('a row tap opens /sales/payments/<document_id> with '
+        'CustomerPayments (8) read', (tester) async {
+      harness.repository.paymentsDetailResult = paymentsDetailPageFixture();
+      final router = await harness.pumpRouter(
+        tester,
+        location: _url(payments(api.DetailFlag.collected)),
+        who: reader,
+        routes: [
+          GoRoute(
+            path: analyticsDetailPath,
+            builder: (_, state) =>
+                AnalyticsDetailScreen(query: DetailQuery.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: '/sales/payments/:id',
+            builder: (_, state) =>
+                Scaffold(body: Text('pago ${state.pathParameters['id']}')),
+          ),
+        ],
+      );
+
+      await tester.tap(key('analytics_detail_row_500'));
+      await tester.pumpAndSettle();
+
+      expect(currentRouteUri(router).path, '/sales/payments/9500');
+      expect(find.text('pago 9500'), findsOne);
+    });
+
+    testWidgets('without 8 the rows open nothing', (tester) async {
+      harness.repository.paymentsDetailResult = paymentsDetailPageFixture();
+      // 33 alone cannot open the drill-down by the entry points; the screen
+      // itself still lists, with no row target.
+      await pump(
+        tester,
+        _url(payments(api.DetailFlag.collected)),
+        who: AnalyticsHarness.user(
+          rights: const {SystemObject.receivedPayments: 2},
+        ),
+      );
+
+      final table = tester.widget<DataTableView<api.AnalyticsDetailItem>>(
+        key('analytics_detail_table'),
+      );
+      expect(table.onRowTap, isNull);
     });
   });
 

@@ -179,7 +179,7 @@ class _ReportList extends ConsumerWidget {
         final definition = target.definition(ref.read(analyticsTodayProvider));
         context.go(definition.toQuery().toUri(analyticsExplorePath).toString());
       case final ScreenTarget target when target.needs.isEmpty:
-        context.go(target.location);
+        context.go(target.locationOn(ref.read(analyticsTodayProvider)));
       case final ScreenTarget target:
         // Only Cliente 360 asks for a choice: "Ver análisis".
         final l10n = AppLocalizations.of(context)!;
