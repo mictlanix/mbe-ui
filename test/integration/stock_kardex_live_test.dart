@@ -198,6 +198,27 @@ void main() {
         return notes.join('; ');
       });
 
+      await step('admin W$w: the search narrows the list to matching '
+          'products, and the new sorts answer (mbe-api#387)', () async {
+        final all = await admin.stock.list(query, today);
+        if (all.items.isEmpty) throw _Skip('W$w holds nothing');
+        final word = all.items.first.productName.split(' ').first;
+        final found = await admin.stock.list(query.withSearch(word), today);
+        expect(found.total, greaterThan(0), reason: 'search "$word"');
+        expect(found.total, lessThanOrEqualTo(all.total));
+        final counted = await admin.stock.count(
+          query.withSearch(word),
+          StockView.all,
+          today,
+        );
+        expect(counted, found.total, reason: 'the count follows the search');
+        for (final sort in StockSort.values) {
+          await admin.stock.list(query.withSort(sort), today);
+        }
+        return '"$word": ${found.total} of ${all.total}; '
+            '${StockSort.values.length} sorts answered';
+      });
+
       await step('admin W$w: each chip count equals its list total', () async {
         final notes = <String>[];
         for (final view in StockView.values) {
