@@ -14,7 +14,7 @@
   - spec 087 (stock and kardex, merged in mictlanix/mbe-ui#487);
   - spec 088 (receivables and Cliente 360, merged in mictlanix/mbe-ui#490);
   - spec 089 (payments and CSV downloads, merged in mictlanix/mbe-ui#492): Descargas CSV.
-- **Extends:** spec 078's Comisiones month screen (Operación › Comisiones › a month).
+- **Extends:** spec 078's Comisiones month screen (Finanzas › Comisiones › a month).
 - **Design:** the analytics canvas, repo copy `artifacts/analytics-canvas/`, artboard `Commissions.dc.html` (11 · Comisiones del mes, extendida). The Reportes entries are in `Reports.dc.html`, and the notes in `canvas.json`. The artboard is drawn at desktop width only. The canvas stands in for the wireframes step.
 - **API contract:** mbe-api specs 038 (commissions, FR-130–FR-133) and 025 (the commission rule and the commission periods):
   - the commissions analytics family (privilege 112) and its measures: commission, commission base, commission lines;
@@ -53,7 +53,7 @@ The rules from 085–089 still hold:
 ### Session 2026-12-19
 
 - Q: Should agents without 112 get an own-commissions view, and on what? → A: Yes, a "Mis comisiones" entry built on the analytics alone (Story 6, FR-007); no server change.
-- Q: Where does an agent without 112 find Mis comisiones? → A: A menu entry in the same group as Comisiones (Operación), shown only to commission agents without 112; holders of 112 see Comisiones instead.
+- Q: Where does an agent without 112 find Mis comisiones? → A: A menu entry in the same group as Comisiones, shown only to commission agents without 112; holders of 112 see Comisiones instead. *(Planning: that group is Finanzas, not Operación as the canvas breadcrumb says.)*
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,7 +86,7 @@ The manager switches "Agrupar por" to Etiqueta to see which product labels earne
 
 1. **Given** a month, **When** the manager chooses Agrupar por: Etiqueta, **Then** the table lists each label's base, lines and commission, with the month total.
 2. **Given** Agrupar por: Participación, **Then** it lists each participation (lifetime client, channelling, field attention, by the server's names) the same way.
-3. **Given** an agent chosen in the Agente filter, **Then** the KPI row and every grouping cover that agent only.
+3. **Given** an agent chosen in the Agente filter, **Then** the KPI row and every grouping cover that agent only, and Agrupar por offers Etiqueta (the default) and Participación.
 4. **Given** the grouping and the agent, **Then** both live in the address and survive a reload and a change of month.
 
 ---
@@ -150,7 +150,7 @@ A salesperson who is a commission agent but has no 112 sees how much they have e
 
 **Acceptance Scenarios**:
 
-1. **Given** an agent without 112, **When** they open Mis comisiones from the Operación menu group (where holders of 112 see Comisiones), **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines, all theirs only.
+1. **Given** an agent without 112, **When** they open Mis comisiones from the Finanzas menu group (where holders of 112 see Comisiones), **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines, all theirs only.
 2. **Given** that agent, **Then** the Agente filter, Agrupar por: Agente, the close, reopen and pay actions and the label assignment are absent.
 3. **Given** a user who is neither a holder of 112 nor a commission agent, **Then** no commissions entry, report or file is offered.
 4. **Given** that agent's month, **Then** Provisional follows the server's analytics status for the month (provisional or closed); the "Cerrado el … por …" audit line, which only the 112 routes carry, is absent.
@@ -193,6 +193,8 @@ A manager checks the month's commissions from a phone.
 - **Refunds after a month closed** fall in the refund's month as negative lines; a group or month can be negative and is shown as sent.
 - **The server's "none" value** (a line with no label): labelled "Sin etiqueta", as spec 078 does, and opens its lines like any other.
 - **An agent with commissions in another branch:** the server scopes commissions by the agent's branch; the app shows what it sends.
+- **A holder of 112 limited to their branch** (no 101): the KPI row, grouping and chart cover their branch's agents, as the server scopes them, with the caption "Solo agentes de tu sucursal."; spec 078's agent lines and close and pay prompts keep the whole month. *(Added by planning, research R5.)*
+- **A month without lines in Mis comisiones:** no Provisional badge, since the server sends no status for it.
 - **A month before the first closed one, or in the future:** the month screen's own navigation limits apply; the chart shows the months the server returns, empty slots for months without lines.
 - **Server refusals:** they show the localized message for their code, never the server's text.
 
@@ -211,7 +213,7 @@ A manager checks the month's commissions from a phone.
 
 **An agent's own commissions**
 
-- **FR-007**: A commission agent without 112 MUST get a "Mis comisiones" menu entry in the same group as Comisiones (Operación), shown only to them and built on the analytics alone, showing their own commissions only, as the server scopes them: a month with previous/next navigation, the KPI row, grouping by label and participation, the chart, the drill-down into their lines and Exportar…, with Provisional from the analytics status. It MUST have no Agente filter, no grouping by agent, no audit line, no period actions and no label assignment. Holders of 112 keep spec 078's Comisiones and never see Mis comisiones.
+- **FR-007**: A commission agent without 112 MUST get a "Mis comisiones" menu entry in the same group as Comisiones (Finanzas), shown only to them and built on the analytics alone, showing their own commissions only, as the server scopes them: a month with previous/next navigation, the KPI row, grouping by label and participation, the chart, the drill-down into their lines and Exportar…, with Provisional from the analytics status. It MUST have no Agente filter, no grouping by agent, no audit line, no period actions and no label assignment. Holders of 112 keep spec 078's Comisiones and never see Mis comisiones.
 
 **Reportes and Descargas CSV**
 
