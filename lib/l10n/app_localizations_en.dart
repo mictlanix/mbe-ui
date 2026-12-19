@@ -14890,4 +14890,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryKardexColumnMovementValue => 'Movement value';
+
+  @override
+  String get customer360AgingPast => 'Balance aging';
+
+  @override
+  String customer360BalanceAt(String date) {
+    return 'Balance at $date';
+  }
+
+  @override
+  String get customer360KpiDaysBetweenOrders => 'Days between orders';
+
+  @override
+  String get customer360OwedCompany => 'Balance across the company';
+
+  @override
+  String receivablesOwedCompanyTooltip(String amount) {
+    return 'Balance across the company $amount';
+  }
+
+  @override
+  String customer360ScopeLinePast(String desde, String hasta, String day) {
+    return '$desde – $hasta · balance as of $day';
+  }
 }

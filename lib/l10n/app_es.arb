@@ -5613,5 +5613,17 @@
   "inventoryKardexSummaryClosingValue": "Valor final",
   "@inventoryKardexSummaryClosingValue": {"description": "mbe-api#387: kardex values"},
   "inventoryKardexColumnMovementValue": "Valor del movimiento",
-  "@inventoryKardexColumnMovementValue": {"description": "mbe-api#387: kardex values"}
+  "@inventoryKardexColumnMovementValue": {"description": "mbe-api#387: kardex values"},
+  "customer360AgingPast": "Antigüedad del saldo",
+  "@customer360AgingPast": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "customer360BalanceAt": "Saldo al {date}",
+  "@customer360BalanceAt": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"date": {"type": "String"}}},
+  "customer360KpiDaysBetweenOrders": "Días entre compras",
+  "@customer360KpiDaysBetweenOrders": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "customer360OwedCompany": "Saldo en toda la empresa",
+  "@customer360OwedCompany": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "receivablesOwedCompanyTooltip": "Saldo en toda la empresa {amount}",
+  "@receivablesOwedCompanyTooltip": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"amount": {"type": "String"}}},
+  "customer360ScopeLinePast": "{desde} – {hasta} · saldo al {day}",
+  "@customer360ScopeLinePast": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"desde": {"type": "String"}, "hasta": {"type": "String"}, "day": {"type": "String"}}}
 }

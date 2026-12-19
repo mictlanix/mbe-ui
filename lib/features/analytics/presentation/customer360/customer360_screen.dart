@@ -298,6 +298,8 @@ class _Body extends ConsumerWidget {
       children: children,
     );
 
+    final now = ref.watch(analyticsTodayProvider);
+    final today = DateTime(now.year, now.month, now.day);
     final compact = LayoutBreakpoints.isCompact(context);
     final sections = compact
         ? column([?credit, ...left])
@@ -324,7 +326,20 @@ class _Body extends ConsumerWidget {
         spacing: spacing.sectionGap,
         children: [
           Text(
-            l10n.customer360ScopeLine(d.date(data.start), d.date(data.end)),
+            // The balance is a past month-end's when the period ends before
+            // today (mbe-api#388).
+            switch (data.aging?.day) {
+              final day? when day.isBefore(today) =>
+                l10n.customer360ScopeLinePast(
+                  d.date(data.start),
+                  d.date(data.end),
+                  d.date(day),
+                ),
+              _ => l10n.customer360ScopeLine(
+                d.date(data.start),
+                d.date(data.end),
+              ),
+            },
             key: const Key('customer360_scope'),
           ),
           if (data.sales != null)

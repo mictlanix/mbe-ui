@@ -159,8 +159,9 @@ ExploreResult mapExploreResult(api.AnalyticsQueryResponse r) => ExploreResult(
 /// none, goes after the known ones. Rows without a range key keep the
 /// server's order.
 List<ExploreRow> orderRangeRows(List<ExploreRow> rows) {
-  // simplified: the server sends the ranges in label order (90+ before
-  // current); drop this once mbe-api#388 orders them.
+  // The server orders the ranges, with zeros, only when the range is the
+  // first or only dimension (mbe-api#388); customer × aging and the due
+  // ranges still come in its own order, so the order is kept here.
   int? rank(RowKey k) => switch (k.dimension) {
     api.DimensionKey.agingBucket =>
       AgingBucket.fromWire(k.value)?.index ?? AgingBucket.values.length,

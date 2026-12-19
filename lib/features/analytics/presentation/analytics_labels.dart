@@ -202,16 +202,14 @@ String dimensionLabel(AppLocalizations l10n, String key, [String? fallback]) =>
     };
 
 /// A result row key's text: "Sin valor" for none, but "Sin agente" for an
-/// empty sales agent or salesperson (spec 088 research R6); a movement type
-/// by the app's name for its number (spec 087 research R6: the server labels
-/// it with the bare number), or the server's label when the value is not a
-/// number; an aging or due range by the app's name (spec 088 research R6),
-/// or the server's label for a range the app doesn't know; any other
-/// dimension by the server's label.
+/// empty sales agent or salesperson (spec 088 research R6: the server labels
+/// it "(none)"); a movement type by the app's name for its number (the
+/// server's label is an English word, such as `customer_refund`), or the
+/// server's label when the value is not a number; an aging or due range by
+/// the app's name (spec 088 research R6), or the server's label for a range
+/// the app doesn't know; any other dimension by the server's label.
 String rowKeyLabel(AppLocalizations l10n, RowKey key) {
   final value = key.value;
-  // simplified: the server sends orders without an agent as a "(none)" row;
-  // until mbe-api#388 fixes that row, it is labelled here.
   if ((value == null || value.isEmpty) &&
       (key.dimension == api.DimensionKey.salesAgent ||
           key.dimension == api.DimensionKey.salesperson)) {

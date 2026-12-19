@@ -8617,5 +8617,17 @@
   "inventoryKardexSummaryClosingValue": "Closing value",
   "@inventoryKardexSummaryClosingValue": {"description": "mbe-api#387: kardex values"},
   "inventoryKardexColumnMovementValue": "Movement value",
-  "@inventoryKardexColumnMovementValue": {"description": "mbe-api#387: kardex values"}
+  "@inventoryKardexColumnMovementValue": {"description": "mbe-api#387: kardex values"},
+  "customer360AgingPast": "Balance aging",
+  "@customer360AgingPast": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "customer360BalanceAt": "Balance at {date}",
+  "@customer360BalanceAt": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"date": {"type": "String"}}},
+  "customer360KpiDaysBetweenOrders": "Days between orders",
+  "@customer360KpiDaysBetweenOrders": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "customer360OwedCompany": "Balance across the company",
+  "@customer360OwedCompany": {"description": "mbe-api#388: Cliente 360 and receivables"},
+  "receivablesOwedCompanyTooltip": "Balance across the company {amount}",
+  "@receivablesOwedCompanyTooltip": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"amount": {"type": "String"}}},
+  "customer360ScopeLinePast": "{desde} – {hasta} · balance as of {day}",
+  "@customer360ScopeLinePast": {"description": "mbe-api#388: Cliente 360 and receivables", "placeholders": {"desde": {"type": "String"}, "hasta": {"type": "String"}, "day": {"type": "String"}}}
 }

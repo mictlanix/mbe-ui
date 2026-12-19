@@ -24818,6 +24818,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Movement value'**
   String get inventoryKardexColumnMovementValue;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance aging'**
+  String get customer360AgingPast;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance at {date}'**
+  String customer360BalanceAt(String date);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Days between orders'**
+  String get customer360KpiDaysBetweenOrders;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance across the company'**
+  String get customer360OwedCompany;
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Balance across the company {amount}'**
+  String receivablesOwedCompanyTooltip(String amount);
+
+  /// mbe-api#388: Cliente 360 and receivables
+  ///
+  /// In en, this message translates to:
+  /// **'{desde} – {hasta} · balance as of {day}'**
+  String customer360ScopeLinePast(String desde, String hasta, String day);
 }
 
 class _AppLocalizationsDelegate
