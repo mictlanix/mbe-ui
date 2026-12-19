@@ -110,12 +110,10 @@ void main() {
       ]);
     });
 
-    test('the export names every status', () {
+    test('the export names stamped and cancelled, never pending (the server '
+        'answers 500 to a filter naming it, mbe-api#399)', () {
       final q = base().invoicesDetail(allStatuses: true);
-      expect(
-        [for (final f in q.filters) f.value],
-        ['stamped', 'cancelled', 'pending'],
-      );
+      expect([for (final f in q.filters) f.value], ['stamped', 'cancelled']);
     });
 
     test('by supplier there is no sale price and no spread', () {
@@ -193,11 +191,11 @@ void main() {
         (dimension: api.DimensionKey.issuer, value: 'DRA2110148A1'),
         (dimension: api.DimensionKey.documentStatus, value: 'stamped'),
         (dimension: api.DimensionKey.documentStatus, value: 'cancelled'),
-        (dimension: api.DimensionKey.documentStatus, value: 'pending'),
       ]);
-      // One request filter holding the three statuses.
+      // One request filter holding the two statuses (pending is refused by
+      // the server, mbe-api#399).
       final f = d.toRequest().filters!.last;
-      expect(f.values.toList(), ['stamped', 'cancelled', 'pending']);
+      expect(f.values.toList(), ['stamped', 'cancelled']);
     });
 
     test('Compras: the purchase lines under the product and supplier '

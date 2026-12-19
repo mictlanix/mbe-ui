@@ -82,7 +82,7 @@ void main() {
         for (final f in q.filters)
           if (f.dimension == api.DimensionKey.documentStatus) f.value,
       ],
-      ['stamped', 'cancelled', 'pending'],
+      ['stamped', 'cancelled'],
     );
   });
 

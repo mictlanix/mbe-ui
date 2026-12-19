@@ -70,7 +70,7 @@ enum CsvFile {
   }
 
   /// The export of this file for [range]: CSV, every payment class for
-  /// pagos (no flag), and every status for facturas (the detail defaults to
+  /// pagos (no flag), and stamped and cancelled for facturas (the detail defaults to
   /// stamped, so the file names them, as Exportar… on Fiscal y proveedores).
   DetailExportSource source(DownloadsRange range) => DetailExportSource(
     DetailQuery(
@@ -80,7 +80,9 @@ enum CsvFile {
       facilityId: range.facilityId,
       filters: [
         if (this == facturas)
-          for (final status in const ['stamped', 'cancelled', 'pending'])
+          // Pending is left out: the server answers 500 to any status filter
+          // that names it (mbe-api#399).
+          for (final status in const ['stamped', 'cancelled'])
             (dimension: api.DimensionKey.documentStatus, value: status),
       ],
     ),

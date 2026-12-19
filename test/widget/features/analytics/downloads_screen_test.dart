@@ -225,11 +225,7 @@ void main() {
                   as DetailExportSource)
               .query;
       expect(q.kind, api.DetailKind.invoices);
-      expect(q.filters.map((f) => f.value), [
-        'stamped',
-        'cancelled',
-        'pending',
-      ]);
+      expect(q.filters.map((f) => f.value), ['stamped', 'cancelled']);
       expect(saver.saved.single.filename, 'facturas_2026-11-01_2026-11-30.csv');
     });
 

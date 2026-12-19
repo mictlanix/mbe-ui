@@ -177,7 +177,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
 
   /// The `invoices` drill-down, for the period, branch and issuer, narrowed
   /// to a [type] and [status] when given. Without a status the server
-  /// defaults to stamped; the export names every status ([allStatuses]).
+  /// defaults to stamped; the export names stamped and cancelled ([allStatuses]).
   DetailQuery invoicesDetail({
     FiscalDocumentType? type,
     FiscalDocumentStatus? status,
@@ -194,15 +194,18 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
       if (status != null)
         (dimension: api.DimensionKey.documentStatus, value: status.wire),
       if (allStatuses && status == null)
+        // Pending is left out: the server answers 500 to any status filter
+        // that names it (mbe-api#399).
         for (final s in FiscalDocumentStatus.values)
-          (dimension: api.DimensionKey.documentStatus, value: s.wire),
+          if (s != FiscalDocumentStatus.pending)
+            (dimension: api.DimensionKey.documentStatus, value: s.wire),
     ],
   );
 
   /// What Exportar… exports of Facturación: the `invoices` list under the
-  /// period, branch and issuer, every status named. The detail defaults to
+  /// period, branch and issuer, stamped and cancelled named. The detail defaults to
   /// stamped, so the explicit filter is what makes the file hold cancelled
-  /// and pending documents too (research R5, R9).
+  /// documents too (research R5, R9); the pending ones wait for mbe-api#399.
   DetailExportSource invoicesExport() =>
       DetailExportSource(invoicesDetail(allStatuses: true));
 
