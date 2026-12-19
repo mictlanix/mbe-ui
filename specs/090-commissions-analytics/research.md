@@ -116,11 +116,13 @@ Group **Comisiones**, after Descargas:
 
 The first three are `ScreenTarget`s with `datedLocation` and gate 112 read; the fourth an `ExploreTarget` (Explorar's own gate includes 112). Agents without 112 don't reach Reportes (it is gated on a measure family's privilege) and use Mis comisiones.
 
-## R12. mbe-api request (one issue, to file with the user's OK)
+## R12. mbe-api request (filed as mictlanix/mbe-api#395)
 
 1. **`UserResponse`:** a flag saying the user is a commission agent who reads only their own commissions, so the app needn't call the catalog at sign-in (R2).
 2. **Scope:** spec 078's month routes show every agent to a branch-scoped holder of 112, while the analytics show only their branch's (R5). One of them should change; the app follows the analytics meanwhile.
 3. **`commission_lines` detail and CSV:** the salesperson's name beside the id, and the order salesperson and customer salesperson spec 078's lines carry.
+
+4. **Export rights** (from the live test, T039): `qa090agent` and `qa090commissions` (112, no 113) may export `commission_lines`, scoped to what they read; asked to confirm that exports need only the family's read right.
 
 None blocks this spec.
 

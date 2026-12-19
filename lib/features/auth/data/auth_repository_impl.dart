@@ -75,7 +75,7 @@ class AuthRepositoryImpl implements AuthRepository {
   /// refusal or any failure leaves the flag off: the sign-in never fails on
   /// it.
   // simplified: one extra catalog call at sign-in; drop it when `UserResponse`
-  // carries the flag (mbe-api request, research R12).
+  // carries the flag (mbe-api#395).
   Future<User> _withCommissionAgentFlag(User user) async {
     final holds112 = user.privileges.any(
       (p) =>

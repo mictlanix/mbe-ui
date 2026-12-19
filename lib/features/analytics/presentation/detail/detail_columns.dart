@@ -344,8 +344,7 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
             label: l10n.analyticsDetailCommissionAgent,
             size: ColumnSize.M,
             // simplified: the agent's name comes from the employee lookup,
-            // one read per id; when the detail carries the name (mbe-api
-            // request, research R12), show it and drop the lookup.
+            // one read per id; when the detail carries the name (mbe-api#395), show it and drop the lookup.
             cellBuilder: (context, i) => _EmployeeName(id: i.salesperson),
           ),
         customer(),
