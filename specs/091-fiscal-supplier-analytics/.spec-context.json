@@ -1,0 +1,24 @@
+{
+  "workflow": "speckit",
+  "specName": "Fiscal and purchases-by-supplier analytics (Facturación and Compras por proveedor, with drill-down and export)",
+  "branch": "091-fiscal-supplier-analytics",
+  "currentStep": "specify",
+  "status": "specified",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-19T17:17:41.273Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-19T17:19:49.477Z"
+    }
+  ],
+  "telemetryInstanceId": "ea19c3bd-7779-47fc-ab05-e6c812e89b6a"
+}
