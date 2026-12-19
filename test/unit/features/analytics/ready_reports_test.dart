@@ -65,9 +65,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 42 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(42));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(42));
+    test('has 47 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(47));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(47));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -115,7 +115,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(42));
+      expect(_listedIds(_catalog(), _admin), hasLength(47));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -202,6 +202,8 @@ void main() {
         // The six-month Explorar report needs only the measure in the
         // catalog (spec 090).
         ReportGroup.comisiones,
+        // The price history needs only its measure in the catalog (091).
+        ReportGroup.fiscal,
       ]);
     });
 
@@ -836,11 +838,99 @@ void main() {
       );
     });
 
+    test('the group holds six entries, the five new ones before Productos por '
+        'proveedor, each with a title in both locales', () {
+      final ids = [
+        for (final r in kReadyReports)
+          if (r.group == ReportGroup.fiscal) r.id,
+      ];
+      expect(ids, [
+        'fiscal_month',
+        'fiscal_documents',
+        'uninvoiced_sales',
+        'purchases_by_supplier',
+        'purchase_price_history',
+        'products_by_supplier',
+      ]);
+      for (final i in ids) {
+        expect(_byId(i).title(_es), isNot(i));
+        expect(_byId(i).title(_en), isNot(i));
+      }
+    });
+
+    test('targets: the page, two drill-downs, Compras by supplier and the '
+        'price history in Explorar', () {
+      expect(
+        (_byId('fiscal_month').target as ScreenTarget).location,
+        '/analytics/fiscal',
+      );
+      expect(
+        (_byId('fiscal_documents').target as DocumentTarget).kind,
+        api.DetailKind.invoices,
+      );
+      expect(
+        (_byId('uninvoiced_sales').target as DocumentTarget).kind,
+        api.DetailKind.uninvoicedLines,
+      );
+      expect(
+        (_byId('purchases_by_supplier').target as ScreenTarget).location,
+        '/analytics/fiscal?agrupar=proveedor',
+      );
+      final t = _byId('purchase_price_history').target as ExploreTarget;
+      expect(t.template.measures, [api.MeasureKey.averagePurchasePrice]);
+      expect(t.template.dimensions, [
+        api.DimensionKey.product,
+        api.DimensionKey.date,
+      ]);
+      expect(t.template.top, 50);
+      expect(t.lastMonths, 12);
+      expect(t.completeMonths, isTrue);
+    });
+
+    test('each entry is listed by its own rights', () {
+      Set<String> listed(Map<SystemObject, int> g) =>
+          _listedIds(
+            _catalog(without: {api.MeasureKey.averagePurchasePrice}),
+            accessFor(g),
+          ).intersection({
+            'fiscal_month',
+            'fiscal_documents',
+            'uninvoiced_sales',
+            'purchases_by_supplier',
+          });
+
+      // 48 opens the fiscal family but not the invoices' detail (23).
+      expect(listed({SystemObject.fiscalDocumentsReport: read}), {
+        'fiscal_month',
+      });
+      // The price history follows the server's catalog (the purchases
+      // measures), not a right named here.
+      expect(listed({SystemObject.fiscalDocuments: read}), {
+        'fiscal_month',
+        'fiscal_documents',
+      });
+      expect(listed({SystemObject.purchasesOrders: read}), {
+        'purchases_by_supplier',
+      });
+      expect(listed({}), isEmpty);
+      expect(
+        _listedIds(_catalog(), _admin).containsAll({
+          'fiscal_month',
+          'fiscal_documents',
+          'uninvoiced_sales',
+          'purchases_by_supplier',
+          'purchase_price_history',
+        }),
+        isTrue,
+      );
+    });
+
     test('the group is left out when its only report is not listed', () {
-      final access = accessFor({SystemObject.salesOrders: read});
+      final access = accessFor({SystemObject.customers: read});
+      final catalog = _catalog(without: {api.MeasureKey.averagePurchasePrice});
       final grouped = groupReports([
         for (final r in kReadyReports)
-          if (r.listed(_catalog(), access)) r,
+          if (r.listed(catalog, access)) r,
       ]);
       expect(grouped.keys, isNot(contains(ReportGroup.fiscal)));
     });

@@ -8749,5 +8749,15 @@
   "analyticsExploreNeedSupplier": "a supplier",
   "@analyticsExploreNeedSupplier": {"description": "spec 091: fiscal and supplier analytics"},
   "fiscalViewProducts": "View products",
-  "@fiscalViewProducts": {"description": "spec 091: fiscal and supplier analytics"}
+  "@fiscalViewProducts": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportFiscalMonth": "Invoicing for the month",
+  "@analyticsReportFiscalMonth": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportFiscalDocuments": "Fiscal documents",
+  "@analyticsReportFiscalDocuments": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportUninvoicedSales": "Uninvoiced sales",
+  "@analyticsReportUninvoicedSales": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportPurchasesBySupplier": "Purchases by supplier",
+  "@analyticsReportPurchasesBySupplier": {"description": "spec 091: fiscal and supplier analytics"},
+  "analyticsReportPurchasePriceHistory": "Purchase price history",
+  "@analyticsReportPurchasePriceHistory": {"description": "spec 091: fiscal and supplier analytics"}
 }

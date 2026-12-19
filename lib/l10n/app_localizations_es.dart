@@ -15183,4 +15183,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fiscalViewProducts => 'Ver productos';
+
+  @override
+  String get analyticsReportFiscalMonth => 'Facturación del mes';
+
+  @override
+  String get analyticsReportFiscalDocuments => 'Documentos fiscales';
+
+  @override
+  String get analyticsReportUninvoicedSales => 'Ventas sin facturar';
+
+  @override
+  String get analyticsReportPurchasesBySupplier => 'Compras por proveedor';
+
+  @override
+  String get analyticsReportPurchasePriceHistory =>
+      'Historial de precio de compra';
 }

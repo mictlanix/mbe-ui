@@ -25214,6 +25214,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View products'**
   String get fiscalViewProducts;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Invoicing for the month'**
+  String get analyticsReportFiscalMonth;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal documents'**
+  String get analyticsReportFiscalDocuments;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Uninvoiced sales'**
+  String get analyticsReportUninvoicedSales;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases by supplier'**
+  String get analyticsReportPurchasesBySupplier;
+
+  /// spec 091: fiscal and supplier analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase price history'**
+  String get analyticsReportPurchasePriceHistory;
 }
 
 class _AppLocalizationsDelegate

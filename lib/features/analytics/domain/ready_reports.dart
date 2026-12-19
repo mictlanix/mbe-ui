@@ -263,6 +263,11 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'commissions_by_participation' =>
     l10n.analyticsReportCommissionsByParticipation,
   'commissions_last_six' => l10n.analyticsReportCommissionsLastSix,
+  'fiscal_month' => l10n.analyticsReportFiscalMonth,
+  'fiscal_documents' => l10n.analyticsReportFiscalDocuments,
+  'uninvoiced_sales' => l10n.analyticsReportUninvoicedSales,
+  'purchases_by_supplier' => l10n.analyticsReportPurchasesBySupplier,
+  'purchase_price_history' => l10n.analyticsReportPurchasePriceHistory,
   'products_by_supplier' => l10n.analyticsReportProductsBySupplier,
   _ => id,
 };
@@ -312,6 +317,7 @@ const _customersPath = '/analytics/customers';
 
 // Comisiones, likewise pinned to `commissionsPath`.
 const _commissionsPath = '/commissions';
+const _fiscalPath = '/analytics/fiscal';
 
 // The Products list, which Productos por proveedor opens filtered.
 const _productsPath = '/products';
@@ -809,6 +815,47 @@ const kReadyReports = <ReadyReport>[
         comparison: ExploreComparison.none,
       ),
       lastMonths: 6,
+      completeMonths: true,
+    ),
+  ),
+  // Fiscal y proveedores (spec 091 research R10, R11): the page for the last
+  // complete month (its default period), the two fiscal drill-downs, Compras
+  // grouped by supplier (the page's default grouping) and the price history
+  // in Explorar.
+  ReadyReport(
+    id: 'fiscal_month',
+    group: ReportGroup.fiscal,
+    target: ScreenTarget(location: _fiscalPath, gate: holdsFiscalFamily),
+  ),
+  ReadyReport(
+    id: 'fiscal_documents',
+    group: ReportGroup.fiscal,
+    target: DocumentTarget(api.DetailKind.invoices),
+  ),
+  ReadyReport(
+    id: 'uninvoiced_sales',
+    group: ReportGroup.fiscal,
+    target: DocumentTarget(api.DetailKind.uninvoicedLines),
+  ),
+  ReadyReport(
+    id: 'purchases_by_supplier',
+    group: ReportGroup.fiscal,
+    target: ScreenTarget(
+      location: '$_fiscalPath?agrupar=proveedor',
+      gate: holdsPurchasesFamily,
+    ),
+  ),
+  ReadyReport(
+    id: 'purchase_price_history',
+    group: ReportGroup.fiscal,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: [api.MeasureKey.averagePurchasePrice],
+        dimensions: [api.DimensionKey.product, api.DimensionKey.date],
+        top: 50,
+        comparison: ExploreComparison.none,
+      ),
+      lastMonths: 12,
       completeMonths: true,
     ),
   ),
