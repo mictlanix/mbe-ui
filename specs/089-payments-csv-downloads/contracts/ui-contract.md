@@ -24,7 +24,7 @@ Labels are Spanish (es); English keys mirror them.
 
 ## Drill-down: kind `payments`
 
-Columns: Folio (mono, link to `/customer-payments/{document_id}`), Fecha (mono), Cliente, Forma de pago (`paymentMethodLabel`), Sucursal, Importe (right, sum in the footer from `sums.amount`). Title from the flag: "Pagos cobrados" | "Reembolsos pagados" | "Saldo a favor emitido".
+Columns: Folio (mono, linking to the payment through the existing `payment_link_providers` route, `/sales/payments/:paymentId`), Fecha (mono), Cliente, Forma de pago (`paymentMethodLabel`), Sucursal, Importe (right, sum in the footer from `sums.amount`). Title from the flag: "Pagos cobrados" | "Reembolsos pagados" | "Saldo a favor emitido".
 
 ## Explorar
 

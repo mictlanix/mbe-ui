@@ -6,11 +6,11 @@ Client-side types only; the server owns every figure. Money stays a decimal stri
 
 ### SummaryBy
 
-`method` (default) | `facility`. URL key `resumen`: `metodo` | `sucursal`; absent or unknown = `method`. `facility` is honoured only when the summary can span branches (all-facilities scope, admin or 101); otherwise read as `method`.
+`method` (default) | `facility`. URL key `resumen`: `metodo` | `sucursal`; absent or unknown = `method`. `facility` is honoured only when the summary can span branches (all-facilities scope, admin or 101); otherwise the summary key reads it as `method` (the filter itself parses it as given).
 
 ### PaymentsFilter (054/055, extended)
 
-Gains `summaryBy` (SummaryBy, default `method`), parsed by `fromQuery` with the honouring rule above and written by `toQuery`.
+Gains `summaryBy` (SummaryBy, default `method`), parsed by `fromQuery` as given and written by `toQuery`; the honouring rule is applied when the key is built.
 
 ### PaymentsSummaryKey
 
@@ -50,7 +50,9 @@ What one summary query needs; equality keys the provider.
 
 ### Payments detail link (`payments_detail_link.dart`)
 
-`paymentsDetailQuery({required PaymentsSummaryKey key, required api.DetailFlag flag, SummaryRow? row})` and `paymentsDetailLocation(...)`. A row with `value == ""` or a zero figure gives no link.
+`paymentsDetailQuery({required DateTime start, required DateTime end, int? facilityId, int? customerId, String? methodCode, String? cashSessionId, required api.DetailFlag flag, ({api.DimensionKey dimension, String value})? row})` and `paymentsDetailLocation(...)`. It takes primitives only: analytics never imports sales' `PaymentsSummaryKey` or `SummaryRow`; sales' strip unpacks its key into these arguments. A row with `value == ""` or a zero figure gives no link (the strip decides; the builder returns null for an empty row value).
+
+`paymentsExportSource(...)` beside it takes the same primitives (no flag) and returns the `DetailExportSource` for Exportar….
 
 ### MeasureDetail (086, extended)
 

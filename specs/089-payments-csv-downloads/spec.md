@@ -78,7 +78,7 @@ A store manager opens Pagos, chooses last week, and sees at the top how many pay
 1. **Given** a user with the payments analytics right and a chosen period, **When** Pagos loads, **Then** the KPI row shows Pagos (count), Cobrado and Reembolsos pagados for that period, as the server sends them.
 2. **Given** the same, **When** they look at the breakdown, **Then** one paged group shows, for each payment method the server returns, its count and collected amount, in the server's order, with "Otros" or "Sin valor" as the server labels them.
 3. **Given** a summary that can span branches (the all-branches scope, for an admin or a holder of 101), **When** they choose "Resumen por: Sucursal" in the filter panel, **Then** the group shows each branch's count and collected amount instead, and the choice stays in the address.
-4. **Given** the list's other filters (branch scope, customer, payment method, cash session, salesperson), **When** any changes, **Then** the KPI row and breakdown follow it; a caption names any active list filter the summary doesn't apply (Verificación, the search box)
+4. **Given** the list's other filters (branch scope, customer, payment method, cash session, salesperson), **When** any changes, **Then** the KPI row and breakdown follow it (salesperson only once Vendedor ships); a caption names any active list filter the summary doesn't apply (Verificación, the search box)
 6. **Given** no date range on the list, **When** Pagos loads, **Then** the KPI row and breakdown are replaced by "Elige un periodo para ver el resumen", and the list shows every payment as today.
 5. **Given** a user without the payments analytics right, **When** they open Pagos, **Then** the KPI row and breakdown are absent and the list works as today.
 
@@ -99,10 +99,11 @@ The supervisor sees that Transferencia collected more than expected and taps it.
 3. **Given** a drill-down row, **When** they tap it, **Then** the payment (or refund) opens in its existing screen.
 4. **Given** a user who cannot read payments, **When** they see the figures, **Then** the figures are not tappable.
 5. **Given** a figure of zero, **When** it shows, **Then** it is not tappable.
+6. **Given** Explorar showing a payments measure (Cobrado, Pagos, Reembolsos pagados, Saldo a favor emitido), **When** a user who can read payments taps a cell, **Then** the drill-down opens with the payments behind it under the cell's keys, and its total equals the cell (FR-021).
 
 ---
 
-### User Story 3 - Filter payments by salesperson (Priority: P1)
+### User Story 3 - Filter payments by salesperson (Priority: P1, deferred)
 
 A sales manager wants Juan's payments for the month. They open the filter panel, choose Juan under Vendedor, and the list, the totals and the breakdown all narrow to him.
 
@@ -192,7 +193,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 - **All-branches scope (Payments Editor reader):** the summary covers every branch for an admin or a holder of 101, and "Resumen por: Sucursal" is offered. Without 101 the server limits the summary to their branch, and the caption says "Solo tu sucursal".
 - **No payments analytics right:** the KPI row, breakdown, drill-down and Exportar… are absent from Pagos; the list keeps 054's rights. The Pagos recibidos reports are absent unless the user can open Pagos, in which case Pagos recibidos opens the list without the summary.
 - **No CSV download right:** Descargas CSV and the Descargas group are absent. Exportar… on Pagos still works for filtered exports; an unfiltered export of more than one day is refused by the server with its localized message.
-- **Payments with no salesperson or no cash session:** they group under the server's "none" value, labelled "Sin vendedor" and "Sin sesión de caja".
+- **A breakdown row with the server's "none" value** (no payment method, no branch): labelled "Sin valor" and not tappable. Grouping by salesperson or cash session ("Sin vendedor", "Sin sesión de caja") is deferred with Vendedor (FR-005).
 - **Store credit:** payments applied from store credit are not collected money; the server leaves them out of Cobrado. Pagos's list still shows them, so the list's row count can exceed the Pagos figure; a caption under the KPI row says the summary counts money received, as the cash cut does.
 - **Empty period:** the KPI row reads zero and the breakdown shows its empty state.
 - **Export expired or removed:** a recent export past its time reads Vencido and offers Repetir, which starts the same export again.
@@ -208,7 +209,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 
 - **FR-001**: Pagos MUST show, for users with the payments analytics right, a single KPI row with Pagos (count), Cobrado and Reembolsos pagados for the list's period, as the server sends them, with no figure computed on the client.
 - **FR-002**: Below the KPI row, Pagos MUST show one paged breakdown group with each payment method's count and collected amount. A filter-panel facet "Resumen por" (Forma de pago, Sucursal) MUST switch it to each branch's, offered only when the summary can span branches; the choice MUST live in the address.
-- **FR-003**: The KPI row and the breakdown MUST follow every list filter the server can apply (period, branch scope, customer, payment method, cash session, salesperson) and MUST name, in a caption, any active list filter they don't apply (Verificación, the search box). With no date range they MUST be replaced by "Elige un periodo para ver el resumen"; the list keeps no default range.
+- **FR-003**: The KPI row and the breakdown MUST follow every list filter the server can apply (period, branch scope, customer, payment method, cash session; salesperson too once Vendedor ships, FR-005) and MUST name, in a caption, any active list filter they don't apply (Verificación, the search box). With no date range they MUST be replaced by "Elige un periodo para ver el resumen"; the list keeps no default range.
 - **FR-004**: The collected figures and Reembolsos pagados MUST open the drill-down with the payments behind them (collected or paid out), under the same period and filters, when the user can read payments, and MUST NOT be tappable when zero.
 - **FR-005**: The filter panel MUST gain Vendedor (the salesperson the server assigns to a payment: the cash session's cashier), shown as a chip and kept in the address, with the list, KPI row and breakdown following it, **once the payments list accepts a salesperson filter**, requested from mbe-api. If the server lacks it at task time, Vendedor is left out of this spec and moves to a follow-up. The list MUST NOT switch to another data source.
 - **FR-006**: Pagos MUST offer Exportar… with the payments matching the list's filters as the source, through 085's export, for users with the payments analytics right and payments read. It MUST be offered only with a date range and only when every active list filter can be applied to the file (no Verificación, no search), so the file never holds rows the list hides.
@@ -253,7 +254,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 
 ### Measurable Outcomes
 
-- **SC-001**: For any closed day, the collected amount per payment method on Pagos equals that day's cash cuts by method, to the cent.
+- **SC-001**: For any closed day, the collected amount per payment method on Pagos equals the server's collected figure for that day, branch and method, to the cent (the same measure the cash cut uses); the manual walkthrough also compares one closed day with its cash cuts.
 - **SC-002**: Every drill-down opened from a Pagos figure totals exactly that figure.
 - **SC-003**: A supervisor gets a period's collection by payment method in under 30 seconds from opening Pagos.
 - **SC-004**: Each CSV file of one month downloads (small) or becomes ready (large) and its row count matches the matching list or drill-down for the same range and branch.
