@@ -304,7 +304,8 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 
 ## Phase 11: Polish & cross-cutting
 
-- [ ] T032 [P] Goldens in `test/golden/fiscal_suppliers_golden_test.dart`: the page with both sections, Facturación with an issuer chosen, Compras by supplier, by product and by month, the branch caption, an empty period, a section error, each light/dark and wide/narrow. Generate with `--update-goldens`, look at every image, and restore the failures folders.
+- [X] T032 [P] Goldens in `test/golden/fiscal_suppliers_golden_test.dart`: the page with both sections, Facturación with an issuer chosen, Compras by supplier, by product and by month, the branch caption, an empty period, a section error, each light/dark and wide/narrow. Generate with `--update-goldens`, look at every image, and restore the failures folders.
+  **Result:** `fiscal_suppliers_golden_test.dart`: 7 scenarios x light/dark x narrow/wide = 28 images (both sections, issuer chosen, Compras by product, by month, branch caption, empty, section error); every image looked at. Found and fixed: the Tipo de documento count headings read "Tim…", "Can…" at phone width, so the three count columns are now `fitted`. Known: at the 1024 wide width the fifth KPI wraps to a second row (the group's tile width is fixed; it fits on wider screens). Goldens are checked on CI (mbe-ui#209); no failures folders touched.
 - [ ] T033 Live test `test/integration/fiscal_suppliers_live_test.dart` against the test API (run alone with the `.env` defines):
   - November 2026 as admin: every KPI equals the raw query; each type-table count equals its drill-down total; Ventas sin facturar's drill-down sums to it;
   - a supplier row's purchases equal its drill-down sum; the month grouping's row equals its range's drill-down;

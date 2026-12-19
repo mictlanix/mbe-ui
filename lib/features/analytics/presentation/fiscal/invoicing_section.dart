@@ -220,14 +220,16 @@ class _TypeTable extends ConsumerWidget {
               text: (t) => fiscalTypeLabel(l10n, t),
             ),
             for (final status in FiscalDocumentStatus.values)
-              DataTableColumn<FiscalDocumentType>(
+              // Fitted, so a heading never reads "Tim…" at phone width: counts
+              // are short, and the label sets the width.
+              DataTableColumn<FiscalDocumentType>.fitted(
                 label: switch (status) {
                   FiscalDocumentStatus.stamped => l10n.fiscalStatusStamped,
                   FiscalDocumentStatus.cancelled => l10n.fiscalStatusCancelled,
                   FiscalDocumentStatus.pending => l10n.fiscalStatusPending,
                 },
                 numeric: true,
-                size: ColumnSize.S,
+                fitText: (t) => d.count(value.invoiceCounts[status] ?? 0),
                 cellBuilder: (context, t) => _CountCell(
                   query: key,
                   type: t,
