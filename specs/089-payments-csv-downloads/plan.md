@@ -146,7 +146,7 @@ Also recorded: payment flows have no history limit, so no 2025 note applies; the
 - Recent exports from earlier sessions (R7), until mbe-api lists the caller's exports.
 - CSV columns short of legacy §38 (R1), until mbe-api adds them.
 - Pagos' regular tier at 1280×800 with extra-large text leaves the table too little height (its footer overflows); clean at 1280×1000. Same layout as the other KPI-row list screens.
-- The generated client fails on the catalog's new `units_in_value` measure (mbe-api #387), which breaks Explorar and Reportes on main as well; needs a client regeneration on a fix branch (found by T036).
+- The generated client fails on the catalog's new `units_in_value` measure (mbe-api #387), which breaks Explorar and Reportes on main as well; needs a client regeneration on a fix branch (found by T036). Fixed by PR #494, merged 2026-12-19.
 
 ## Complexity Tracking
 

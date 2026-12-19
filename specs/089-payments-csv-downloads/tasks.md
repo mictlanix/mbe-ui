@@ -265,12 +265,13 @@ Each comment names the mbe-api issue number recorded in T002 (the R14 request), 
   - an all-branches summary for `qa089downloads` (branch-scoped, 33 without 101; check it lacks 101) is limited to its branch (`branchOnly`);
   - an unfiltered multi-day export by an account without 113 is `auth.forbidden`.
   - **Result**: 6/6 pass on test.api 2026-12-18: March 2025 F51 432 payments / $6,263,810.52 equal a plain query; 5 method rows reconcile with their collected drill-down (sum and count); paid_out = $0.00 = Reembolsos pagados; last month's Pagos CSV ready with 17 rows = detail total; qa089downloads asking for every branch gets F51 only (branchOnly); qa085sales lines export refused `auth.forbidden`.
-- [ ] T036 [P] `integration_test/payments_downloads_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
+- [X] T036 [P] `integration_test/payments_downloads_quickstart_test.dart` (macOS, `caffeinate -dims`). It should:
   - open Pagos, set March 2025 and see the method group;
   - tap a method and see the drill-down total;
   - open Análisis › Descargas CSV and download the Pagos file for November 2026;
   - open Reportes › Pagos recibidos and land on Pagos with the month set.
   - **Result**: steps 1–3 pass (KPI row = server, EFT drill-down = $3,394,472.85, Pagos CSV saved). Step 4 fails: Reportes shows "No se pudo cargar la lista" because GET /analytics/catalog now carries measure `units_in_value` (mbe-api #387, merged) that the generated client cannot deserialize. Not caused by this spec; it breaks Explorar and Reportes on main too. Needs a client regeneration (fix branch).
+  - **Re-run 2026-12-19** after the regenerated client (PR #494) was merged into this branch: 4/4 pass, including Reportes › Pagos recibidos landing on Pagos for last month.
 - [X] T037 Run the final checks and write a **Result** line under this task:
   - `flutter analyze`;
   - `dart format` on the changed files;
@@ -279,9 +280,9 @@ Each comment names the mbe-api issue number recorded in T002 (the R14 request), 
   - the live and device tests on their own.
 
   Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Confirm FR-017 and FR-020: no figure computed on the client, no file built or reshaped, no Vendedor control, and every server gap listed in research R14 and filed as the issue recorded in T002. Update plan.md's "Known gaps" if anything new turns up.
-  - **Result**: flutter analyze clean; dart format clean on the 54 changed files; unit + widget 9,801 pass (guard tests included); new goldens pass; live 6/6, device 3/4 (step 4 blocked by the client/catalog mismatch, see T036). No NumberFormat/DateFormat/toStringAsFixed/double.parse or spacing literals in changed lib files. No figure computed on the client, no CSV built or reshaped, no Vendedor control; gaps in R14/mbe-api#394. Lane-test fixes: Exportar… takes its icon form with scaled text (action bar overflow), unused group-title strings removed. New known gaps added to plan.md.
+  - **Result**: flutter analyze clean; dart format clean on the 54 changed files; unit + widget 9,801 pass (guard tests included); new goldens pass; live 6/6, device 3/4 (step 4 blocked by the client/catalog mismatch, see T036; 4/4 after PR #494). No NumberFormat/DateFormat/toStringAsFixed/double.parse or spacing literals in changed lib files. No figure computed on the client, no CSV built or reshaped, no Vendedor control; gaps in R14/mbe-api#394. Lane-test fixes: Exportar… takes its icon form with scaled text (action bar overflow), unused group-title strings removed. New known gaps added to plan.md.
 - [X] T038 Update `docs/reports-roadmap.md`: row 4 to "Merged (#490)" and row 5 to this spec's status (PR number once known, manual-checks issue), and note the gaps still open in mbe-api (R14).
-  - **Result**: row 4 → "Merged, #490"; row 5 → implemented, PR not yet opened (update with the PR and manual-checks issue numbers when they exist).
+  - **Result**: row 4 → "Merged, #490"; row 5 → implemented, PR not yet opened; later updated to PR #492 and manual checks #493.
 - [ ] T039 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
