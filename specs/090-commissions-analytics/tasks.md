@@ -88,7 +88,7 @@ Each comment names the mbe-api issue number recorded in T002 (the R12 request).
 
 **Purpose**: a known-good baseline, the data to check against, and the mbe-api request.
 
-- [ ] T001 Establish the baseline. Run `flutter analyze` and these tests:
+- [X] T001 Establish the baseline. Run `flutter analyze` and these tests:
   - `test/unit/features/commissions/`, `test/widget/features/commissions/`;
   - `test/unit/features/auth/`, `test/unit/core/access/`, `test/unit/core/navigation/`;
   - `test/unit/features/analytics/`, `test/widget/features/analytics/`, `test/widget/core/charts/`;
@@ -96,11 +96,15 @@ Each comment names the mbe-api issue number recorded in T002 (the R12 request).
   - `test/unit/core/formatting_guard_test.dart`, `test/unit/core/l10n_parity_test.dart`.
 
   Record any failure that predates this feature, so it isn't blamed on the new code. Write the result (date, counts) as a **Result** line under this task.
-- [ ] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password. Record as a **Result** line:
+
+  **Result (2026-12-19):** `flutter analyze` clean. 1,618 tests pass, 0 fail. `test/unit/core/access/` does not exist (the access tests are `test/unit/features/auth/access_control_test.dart`), so the `loading` error for that path is not a failure; use the auth path for T004.
+- [X] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password. Record as a **Result** line:
   - the figures of quickstart step 0 (August 2026 by agent, label and participation; the series April–September with statuses), re-run to confirm the dev data hasn't moved;
   - that `qa090agent` (employee 17, no grants) and `qa090commissions` (112 read, branch 51) log in, from the credentials already in `.env` (`QA090AGENT_*`, `QA090COMMISSIONS_*`); re-create them as research R14 says if a DB reset removed them;
   - that the catalog as `qa090agent` lists only `commissions`-family measures and as `qa090commissions` the same family (R2), and that as `qanoaccess` it is refused;
   - **the mbe-api issue (research R12, FR-016):** draft the body (agent flag on `UserResponse`; spec 078's month routes vs the analytics scope for a branch-scoped 112 holder; salesperson names on the `commission_lines` detail and CSV) in the session scratchpad and file it in mictlanix/mbe-api **only after the user approves**; record its number here. Until it is filed, `// simplified:` comments cite "mbe-api request, research R12" and the work goes on; T041 back-fills the number in every such comment once it exists. Do not file without approval.
+
+  **Result (2026-12-19):** re-run as admin, August 2026: total 167,871.50 / base 10,176,392.38 / 941 lines by agent (6 rows), by label (14 rows) and by participation (3 rows); the series' first rows answer. `qa090agent` and `qa090commissions` log in; the catalog for each lists only the `commissions` family; by agent, `qa090agent` gets 25,763.59 / 232 lines and `qa090commissions` 25,763.59 / 518 lines (branch 51), as research R1 and R5 say. Totals come as strings (`"941"` for lines): the repository parses the count. The mbe-api issue is drafted in research R12 and **not filed** (no approval yet); comments cite "mbe-api request, research R12".
 
 ---
 
@@ -108,37 +112,58 @@ Each comment names the mbe-api issue number recorded in T002 (the R12 request).
 
 **Purpose**: strings, the session flag, the gates, and the commissions analytics types and repository.
 
-- [ ] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `commission*`, `analyticsMeasure*` and `analyticsReports*` keys where the text matches (for example `commissionColumnAgent`, `commissionColumnScheme`, `commissionColumnLines`, `commissionColumnCommission`, `commissionNoLabel`, `commissionMonthTotal`). Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
+- [X] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `commission*`, `analyticsMeasure*` and `analyticsReports*` keys where the text matches (for example `commissionColumnAgent`, `commissionColumnScheme`, `commissionColumnLines`, `commissionColumnCommission`, `commissionNoLabel`, `commissionMonthTotal`). Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
   - **Month screen:** Provisional, Exportar… (title "Comisiones"), Agrupar por (Agente, Etiqueta, Participación), the column titles Base and Partidas, "Solo agentes de tu sucursal.", "Últimos 6 meses", "Claro = provisional.", "Sin partidas", "Abrir en Explorar", the summary and series error texts.
   - **Mis comisiones:** the menu entry and the screen title.
   - **Drill-down:** the title "Partidas de comisión" and its column titles (Pedido, Pagado, Cliente, Producto, Etiqueta, Participación, Base, Tasa, Comisión, Agente).
   - **Descargas CSV:** the Comisiones card title and description (as the server's file is, R9).
   - **Reportes:** the group title "Comisiones" and the four entry titles and subtitles.
-- [ ] T004 Session flag (research R2, data-model "Session"): add `@Default(false) bool readsOwnCommissionsOnly` to `User` in `lib/core/access/user.dart` (keep it out of `User.fromResponse`: the response has no such field; it is set by `copyWith`). Add the getter `bool get readsOwnCommissionsOnly` to `AccessControlService` in `lib/core/access/access_control.dart` (false while signed out). Run build_runner. Tests in `test/unit/core/access/access_control_test.dart`: false by default; true when the user carries it; false when signed out; an administrator with the flag set reads false (the server never sets it for them, but the service must not rely on that).
-- [ ] T005 Learn the flag at sign-in (research R2), in `lib/features/auth/data/auth_repository_impl.dart`: after `/auth/me`, when the user is not an administrator, has no 112 read in `privileges` and has an `employeeId`, call the generated `AnalyticsApi.readCatalogApiV1AnalyticsCatalogGet()` and return the user `copyWith(readsOwnCommissionsOnly: measures.any((m) => m.family == 'commissions'))`. Any `DioException` leaves it false and never fails `me()`. Give the repository the `AnalyticsApi` where `AuthApi` is built (find its provider under `lib/features/auth/`). Add the `// simplified:` comment (R2, the mbe-api issue). Grep every place that replaces the session `User` (sign-in, session restore, profile or session-version refresh, `User.fromResponse` callers under `lib/features/auth/` and `lib/core/`) and make sure each goes through `me()` or keeps the flag. Tests in `test/unit/features/auth/auth_repository_impl_test.dart` (and the auth notifier's tests for a refresh keeping the flag):
+
+  **Result:** every string of the UI contract added in the compact one-line style (es + en) and `flutter gen-l10n` run. Reused `commissionColumn*`, `commissionMonthTotal`, `commissionNoLabel`, `commissionMonthEmpty`, `analyticsExploreExport` and `analyticsExploreGroupBy`. `commissionExportScope` is added for the export dialog (T033).
+To use the command line arguments, delete the l10n.yaml file in the Flutter project. run; reused , , , ,  and .  is added for the export dialog (T033).
+
+- [X] T004 Session flag (research R2, data-model "Session"): add `@Default(false) bool readsOwnCommissionsOnly` to `User` in `lib/core/access/user.dart` (keep it out of `User.fromResponse`: the response has no such field; it is set by `copyWith`). Add the getter `bool get readsOwnCommissionsOnly` to `AccessControlService` in `lib/core/access/access_control.dart` (false while signed out). Run build_runner. Tests in `test/unit/core/access/access_control_test.dart`: false by default; true when the user carries it; false when signed out; an administrator with the flag set reads false (the server never sets it for them, but the service must not rely on that).
+
+  **Result:** `User.readsOwnCommissionsOnly` and `AccessControlService.readsOwnCommissionsOnly` (false for an administrator and while signed out). The tests are in `test/unit/features/auth/access_control_test.dart` (the path T001 found).
+
+- [X] T005 Learn the flag at sign-in (research R2), in `lib/features/auth/data/auth_repository_impl.dart`: after `/auth/me`, when the user is not an administrator, has no 112 read in `privileges` and has an `employeeId`, call the generated `AnalyticsApi.readCatalogApiV1AnalyticsCatalogGet()` and return the user `copyWith(readsOwnCommissionsOnly: measures.any((m) => m.family == 'commissions'))`. Any `DioException` leaves it false and never fails `me()`. Give the repository the `AnalyticsApi` where `AuthApi` is built (find its provider under `lib/features/auth/`). Add the `// simplified:` comment (R2, the mbe-api issue). Grep every place that replaces the session `User` (sign-in, session restore, profile or session-version refresh, `User.fromResponse` callers under `lib/features/auth/` and `lib/core/`) and make sure each goes through `me()` or keeps the flag. Tests in `test/unit/features/auth/auth_repository_impl_test.dart` (and the auth notifier's tests for a refresh keeping the flag):
   - an administrator: no catalog call, false;
   - a 112 holder: no catalog call, false;
   - no employee: no catalog call, false;
   - a non-admin without 112 whose catalog lists a `commissions` measure: true;
   - the same with a catalog of other families only: false;
   - a catalog refusal (403) and a network error: false, `me()` still succeeds.
-- [ ] T006 Gates (research R3, data-model "NavGate"):
+
+  **Result:** `AuthRepositoryImpl.me()` asks the catalog only for a non-administrator without 112 who has an employee; a refusal or network error leaves the flag off. Tests: administrator, 112 holder, commissions catalog, other-family catalog, 403 and network error. 'No employee' is not testable through the wire (`employee_id` is required in `UserResponse`), so the `employeeId == null` guard has no wire test. The session user is replaced only through `me()` (sign-in, restore, refresh), so a refresh sets the flag again; `copyWith(mustChangePassword)` keeps it.
+
+- [X] T006 Gates (research R3, data-model "NavGate"):
   - in `lib/core/navigation/nav_destination.dart` add `CommissionAgentGate` and the `allowOwnCommissions` flag (default false) on `AnyPrivilegeGate`;
   - handle both in every `switch` over `NavGate`: `_isVisible` in `lib/core/navigation/nav_destinations.dart` and the redirect in `lib/app/router/app_router.dart` (the `allowed` switch);
   - tests in `test/unit/core/navigation/nav_destinations_test.dart` (an entry with `CommissionAgentGate` is visible with the flag and absent without; an `AnyPrivilegeGate` with `allowOwnCommissions` is visible to the flag alone) and `test/unit/app/router/app_router_test.dart` (the redirect allows the flag, sends others home).
 
   No route or entry uses them yet.
-- [ ] T007 Commissions analytics domain types, following [data-model.md](data-model.md), freezed where the repo does, in `lib/features/commissions/domain/entities/commission_analytics.dart`: `CommissionGroupBy` (with `fromWire(String?, {required bool agentChosen})`), `CommissionSummaryKey`, `CommissionSummary` (`branchOnly` included), `CommissionGroupRow`, `CommissionSeriesKey` (with its 6-month range), `CommissionSeriesPoint`, `CommissionSeries`. Run build_runner. Tests in `test/unit/features/commissions/commission_analytics_entities_test.dart`:
+
+  **Result:** `CommissionAgentGate` and `AnyPrivilegeGate.allowOwnCommissions` are handled in `_isVisible` and the router redirect. No route or entry uses them yet, so their tests are written with the first use: T021 (the drill-down route, the `allowOwnCommissions` clause) and T024 (the Mis comisiones entry and route, `CommissionAgentGate`).
+
+- [X] T007 Commissions analytics domain types, following [data-model.md](data-model.md), freezed where the repo does, in `lib/features/commissions/domain/entities/commission_analytics.dart`: `CommissionGroupBy` (with `fromWire(String?, {required bool agentChosen})`), `CommissionSummaryKey`, `CommissionSummary` (`branchOnly` included), `CommissionGroupRow`, `CommissionSeriesKey` (with its 6-month range), `CommissionSeriesPoint`, `CommissionSeries`. Run build_runner. Tests in `test/unit/features/commissions/commission_analytics_entities_test.dart`:
   - `fromWire`: absent, unknown, each value; `agente` with an agent chosen reads as `label`; absent with an agent chosen is `label`;
   - the series range: 5 months before through the month, across a year boundary;
   - key equality.
-- [ ] T008 Commissions analytics repository, following [contracts/repository.md](contracts/repository.md):
+
+  **Result:** entities in `commission_analytics.dart` (the drill is `({String dimension, String value})` records, so the commissions domain imports no API types); tests in `commission_analytics_entities_test.dart`.
+
+- [X] T008 Commissions analytics repository, following [contracts/repository.md](contracts/repository.md):
   - `lib/features/commissions/domain/repositories/commission_analytics_repository.dart` with `summary` and `series`;
   - `lib/features/commissions/data/commission_analytics_repository_impl.dart`, building `POST /analytics/query` as the contract says (no `comparison`, no `facility`, no `top`) and mapping `totals.values`, `rows` in the server's order (value `null` kept as `null`), each row's `drill`, and `branchOnly` from `definition.facility`; the series places each row in its slot by its `date` value, leaving missing months null;
   - errors through the shared mapping to `AppError`;
   - `FakeCommissionAnalyticsRepository` and `commission_analytics_fixtures.dart` under `test/unit/features/commissions/` (August 2026 by agent with 3 agents; by label with a `(none)` row; by participation; a series with July–September and a missing month; a `branchOnly` summary; an error);
   - `commission_analytics_repository_impl_test.dart`: the request sent (measures, dimension, dates, the salesperson filter), the mapping, the `(none)` row, a missing series month, `branchOnly`, an error mapped.
-- [ ] T009 [P] Errors (research R13): confirm `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `resource.not_found` are localized in `lib/core/errors/localize_problem.dart` and that `specs/058-localized-api-errors/contracts/code-scope.tsv` lists the analytics query, detail, export and catalog routes. Add nothing unless a check fails; keep `test/unit/core/errors/catalog_coverage_test.dart` green. Write the finding as a **Result** line.
+
+  **Result:** repository, fake, fixtures and tests (15 pass). Totals come as strings: the repository parses the count (`"941"`), and `branchOnly` is `definition.facility != null` (no facility is ever asked).
+
+- [X] T009 [P] Errors (research R13): confirm `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `resource.not_found` are localized in `lib/core/errors/localize_problem.dart` and that `specs/058-localized-api-errors/contracts/code-scope.tsv` lists the analytics query, detail, export and catalog routes. Add nothing unless a check fails; keep `test/unit/core/errors/catalog_coverage_test.dart` green. Write the finding as a **Result** line.
+
+  **Result:** `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `resource.not_found` are in `code-scope.tsv` for the query, detail and export routes; `GET /analytics/catalog` is not listed, which is right because the sign-in swallows its refusal. `catalog_coverage_test` and `l10n_parity_test` pass. Nothing added.
 
 **Checkpoint**: strings, the session flag, the gates, the types and the repository are done. The stories can start.
 

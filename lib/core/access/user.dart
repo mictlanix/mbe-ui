@@ -33,6 +33,12 @@ abstract class User with _$User {
     /// (spec 048 US5); every request but `/auth/me` and change-password is
     /// refused until it clears.
     @Default(false) bool mustChangePassword,
+
+    /// Set at sign-in for a commission agent who reads only their own
+    /// commissions: not an administrator, no Commissions (112) read, and the
+    /// analytics catalog lists a `commissions` measure (spec 090 R2). Never
+    /// read from the response, which carries no such field.
+    @Default(false) bool readsOwnCommissionsOnly,
   }) = _User;
 
   factory User.fromResponse(UserResponse response) {

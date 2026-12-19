@@ -1203,8 +1203,11 @@ String? _redirect(Ref ref, GoRouterState state) {
   final allowed = switch (gate) {
     null => true,
     PrivilegeGate(:final object, :final right) => access.can(object, right),
-    AnyPrivilegeGate(:final pairs) => pairs.any((p) => access.can(p.$1, p.$2)),
+    AnyPrivilegeGate(:final pairs, :final allowOwnCommissions) =>
+      pairs.any((p) => access.can(p.$1, p.$2)) ||
+          (allowOwnCommissions && access.readsOwnCommissionsOnly),
     AdministratorGate() => access.isAdministrator,
+    CommissionAgentGate() => access.readsOwnCommissionsOnly,
   };
   if (!allowed) return '/';
   return null;

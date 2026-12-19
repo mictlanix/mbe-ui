@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart';
 
+import 'package:mbe_ui/core/access/access_right.dart';
+import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
@@ -25,9 +27,12 @@ final passwordPolicyProvider = FutureProvider<PasswordPolicy>((ref) {
 /// (contracts/mbe-api-auth-users.md "POST /api/v1/auth/login",
 /// "GET /api/v1/auth/me").
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(Dio dio) : _api = AuthApi(dio, appSerializers);
+  AuthRepositoryImpl(Dio dio)
+    : _api = AuthApi(dio, appSerializers),
+      _analytics = AnalyticsApi(dio, appSerializers);
 
   final AuthApi _api;
+  final AnalyticsApi _analytics;
 
   @override
   Future<String> login({
@@ -57,9 +62,38 @@ class AuthRepositoryImpl implements AuthRepository {
       if (user == null) {
         throw const AppError.auth();
       }
-      return User.fromResponse(user);
+      return _withCommissionAgentFlag(User.fromResponse(user));
     } on DioException catch (e) {
       throw _toAppError(e);
+    }
+  }
+
+  /// A commission agent without Commissions (112) holds the commissions
+  /// family on the server and reads only their own lines, but `/auth/me`
+  /// carries no flag for it, so the catalog tells (spec 090 R2). Only a
+  /// non-administrator without 112 read who has an employee is asked, and a
+  /// refusal or any failure leaves the flag off: the sign-in never fails on
+  /// it.
+  // simplified: one extra catalog call at sign-in; drop it when `UserResponse`
+  // carries the flag (mbe-api request, research R12).
+  Future<User> _withCommissionAgentFlag(User user) async {
+    final holds112 = user.privileges.any(
+      (p) =>
+          p.systemObject == SystemObject.commissionsBySalesPerson &&
+          p.has(AccessRight.read),
+    );
+    if (user.administrator || holds112 || user.employeeId == null) {
+      return user;
+    }
+    try {
+      final response = await _analytics.readCatalogApiV1AnalyticsCatalogGet();
+      final measures = response.data?.measures;
+      if (measures == null) return user;
+      return user.copyWith(
+        readsOwnCommissionsOnly: measures.any((m) => m.family == 'commissions'),
+      );
+    } on DioException {
+      return user;
     }
   }
 

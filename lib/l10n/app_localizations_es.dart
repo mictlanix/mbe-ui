@@ -14894,4 +14894,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get analyticsReportCsvDownloads => 'Ventas, pagos y compras en CSV';
+
+  @override
+  String get commissionProvisional => 'Provisional';
+
+  @override
+  String get commissionGroupBy => 'Agrupar por';
+
+  @override
+  String get commissionColumnBase => 'Base';
+
+  @override
+  String get commissionColumnItems => 'Partidas';
+
+  @override
+  String get commissionBranchOnly => 'Solo agentes de tu sucursal.';
+
+  @override
+  String get commissionSeriesTitle => 'Últimos 6 meses';
+
+  @override
+  String get commissionSeriesLegend => 'Claro = provisional.';
+
+  @override
+  String get commissionSeriesNoLines => 'Sin partidas';
+
+  @override
+  String get commissionSeriesOpenExplore => 'Abrir en Explorar';
+
+  @override
+  String get commissionSummaryLoadFailed =>
+      'No se pudieron cargar las comisiones del mes.';
+
+  @override
+  String get commissionSeriesLoadFailed =>
+      'No se pudo cargar la gráfica de los últimos 6 meses.';
+
+  @override
+  String commissionExportScope(String start, String end) {
+    return '$start a $end';
+  }
+
+  @override
+  String get navMyCommissions => 'Mis comisiones';
+
+  @override
+  String get myCommissionsTitle => 'Mis comisiones';
+
+  @override
+  String myCommissionsTitleMonth(String month) {
+    return 'Mis comisiones · $month';
+  }
+
+  @override
+  String get analyticsDetailKindCommissionLines => 'Partidas de comisión';
+
+  @override
+  String get analyticsDetailCommissionAgent => 'Agente';
+
+  @override
+  String get analyticsDownloadsCommissions => 'Comisiones';
+
+  @override
+  String get analyticsDownloadsCommissionsHint =>
+      'Partidas de comisión del periodo: pedido, producto, etiqueta, participación, base y comisión.';
+
+  @override
+  String get analyticsReportsGroupCommissions => 'Comisiones';
+
+  @override
+  String get analyticsReportCommissionsByAgent =>
+      'Comisiones del mes por agente';
+
+  @override
+  String get analyticsReportCommissionsByLabel => 'Comisiones por etiqueta';
+
+  @override
+  String get analyticsReportCommissionsByParticipation =>
+      'Comisiones por participación';
+
+  @override
+  String get analyticsReportCommissionsLastSix =>
+      'Comisiones de los últimos 6 meses';
 }
