@@ -53,6 +53,7 @@ The rules from 085–089 still hold:
 ### Session 2026-12-19
 
 - Q: Should agents without 112 get an own-commissions view, and on what? → A: Yes, a "Mis comisiones" entry built on the analytics alone (Story 6, FR-007); no server change.
+- Q: Where does an agent without 112 find Mis comisiones? → A: A menu entry in the same group as Comisiones (Operación), shown only to commission agents without 112; holders of 112 see Comisiones instead.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -149,7 +150,7 @@ A salesperson who is a commission agent but has no 112 sees how much they have e
 
 **Acceptance Scenarios**:
 
-1. **Given** an agent without 112, **When** they open Mis comisiones, **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines, all theirs only.
+1. **Given** an agent without 112, **When** they open Mis comisiones from the Operación menu group (where holders of 112 see Comisiones), **Then** they land directly on their own current month: the KPI row, grouping by label or participation, the 6-month chart and their lines, all theirs only.
 2. **Given** that agent, **Then** the Agente filter, Agrupar por: Agente, the close, reopen and pay actions and the label assignment are absent.
 3. **Given** a user who is neither a holder of 112 nor a commission agent, **Then** no commissions entry, report or file is offered.
 4. **Given** that agent's month, **Then** Provisional follows the server's analytics status for the month (provisional or closed); the "Cerrado el … por …" audit line, which only the 112 routes carry, is absent.
@@ -210,7 +211,7 @@ A manager checks the month's commissions from a phone.
 
 **An agent's own commissions**
 
-- **FR-007**: A commission agent without 112 MUST get a "Mis comisiones" entry, built on the analytics alone, showing their own commissions only, as the server scopes them: a month with previous/next navigation, the KPI row, grouping by label and participation, the chart, the drill-down into their lines and Exportar…, with Provisional from the analytics status. It MUST have no Agente filter, no grouping by agent, no audit line, no period actions and no label assignment. Holders of 112 keep spec 078's Comisiones and never see Mis comisiones.
+- **FR-007**: A commission agent without 112 MUST get a "Mis comisiones" menu entry in the same group as Comisiones (Operación), shown only to them and built on the analytics alone, showing their own commissions only, as the server scopes them: a month with previous/next navigation, the KPI row, grouping by label and participation, the chart, the drill-down into their lines and Exportar…, with Provisional from the analytics status. It MUST have no Agente filter, no grouping by agent, no audit line, no period actions and no label assignment. Holders of 112 keep spec 078's Comisiones and never see Mis comisiones.
 
 **Reportes and Descargas CSV**
 
