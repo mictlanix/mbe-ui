@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Commissions analytics (Comisiones del mes with Provisional, grouping, a 6-month chart, drill-down and export)",
   "branch": "090-commissions-analytics",
-  "currentStep": "plan",
-  "status": "planned",
+  "currentStep": "tasks",
+  "status": "ready-to-implement",
   "history": [
     {
       "step": "specify",
@@ -32,6 +32,20 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-19T14:05:54.587Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-19T14:11:04.403Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-19T14:13:15.755Z"
     }
   ],
   "telemetryInstanceId": "b3e277d5-7e64-4958-a8dc-e7a76ce8abd2"
