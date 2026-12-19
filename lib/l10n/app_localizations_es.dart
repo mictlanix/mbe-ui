@@ -13788,6 +13788,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsMeasureUnitsOut => 'Unidades que salen';
 
   @override
+  String get analyticsMeasureUnitsInValue => 'Valor de las entradas';
+
+  @override
+  String get analyticsMeasureUnitsOutValue => 'Valor de las salidas';
+
+  @override
   String get analyticsMeasureMovementDocuments => 'Documentos de movimiento';
 
   @override

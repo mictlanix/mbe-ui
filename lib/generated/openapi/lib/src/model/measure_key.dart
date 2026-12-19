@@ -66,6 +66,10 @@ class MeasureKey extends EnumClass {
   static const MeasureKey unitsIn = _$unitsIn;
   @BuiltValueEnumConst(wireName: r'units_out')
   static const MeasureKey unitsOut = _$unitsOut;
+  @BuiltValueEnumConst(wireName: r'units_in_value')
+  static const MeasureKey unitsInValue = _$unitsInValue;
+  @BuiltValueEnumConst(wireName: r'units_out_value')
+  static const MeasureKey unitsOutValue = _$unitsOutValue;
   @BuiltValueEnumConst(wireName: r'movement_documents')
   static const MeasureKey movementDocuments = _$movementDocuments;
   @BuiltValueEnumConst(wireName: r'sales_velocity')

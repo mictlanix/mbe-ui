@@ -19,6 +19,7 @@ part 'analytics_kardex_row.g.dart';
 /// * [quantity] - Signed: positive in, negative out.
 /// * [balance]
 /// * [value] - Balance × unit_cost. Cost privilege only, absent otherwise; null when the product is uncosted.
+/// * [movementValue] - Quantity × unit_cost, signed, to the cent: the ledger keeps no cost per entry, so every entry is valued at the current cost, as the balance is. Cost privilege only, absent otherwise; null when the product is uncosted.
 @BuiltValue()
 abstract class AnalyticsKardexRow
     implements Built<AnalyticsKardexRow, AnalyticsKardexRowBuilder> {
@@ -49,6 +50,10 @@ abstract class AnalyticsKardexRow
   /// Balance × unit_cost. Cost privilege only, absent otherwise; null when the product is uncosted.
   @BuiltValueField(wireName: r'value')
   String? get value;
+
+  /// Quantity × unit_cost, signed, to the cent: the ledger keeps no cost per entry, so every entry is valued at the current cost, as the balance is. Cost privilege only, absent otherwise; null when the product is uncosted.
+  @BuiltValueField(wireName: r'movement_value')
+  String? get movementValue;
 
   AnalyticsKardexRow._();
 
@@ -117,6 +122,13 @@ class _$AnalyticsKardexRowSerializer
       yield r'value';
       yield serializers.serialize(
         object.value,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.movementValue != null) {
+      yield r'movement_value';
+      yield serializers.serialize(
+        object.movementValue,
         specifiedType: const FullType.nullable(String),
       );
     }
@@ -214,6 +226,16 @@ class _$AnalyticsKardexRowSerializer
                   as String?;
           if (valueDes == null) continue;
           result.value = valueDes;
+          break;
+        case r'movement_value':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.movementValue = valueDes;
           break;
         default:
           unhandled.add(key);

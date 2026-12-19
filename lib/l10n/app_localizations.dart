@@ -22734,6 +22734,18 @@ abstract class AppLocalizations {
   /// **'Units out'**
   String get analyticsMeasureUnitsOut;
 
+  /// mbe-api#387: units in at current cost
+  ///
+  /// In en, this message translates to:
+  /// **'Units in value'**
+  String get analyticsMeasureUnitsInValue;
+
+  /// mbe-api#387: units out at current cost
+  ///
+  /// In en, this message translates to:
+  /// **'Units out value'**
+  String get analyticsMeasureUnitsOutValue;
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:

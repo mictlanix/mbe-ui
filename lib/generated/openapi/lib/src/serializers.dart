@@ -1034,6 +1034,10 @@ Serializers serializers =
             () => ListBuilder<DeliveryOrderStatus>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(DetailFlag)]),
+            () => ListBuilder<DetailFlag>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltList, [FullType(WarehouseResponse)]),
             () => ListBuilder<WarehouseResponse>(),
           )
