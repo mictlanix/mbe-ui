@@ -3,10 +3,11 @@
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
 Sources:
-- a read-only probe of test.api on 2026-12-19, scripts `p091a.py` to `p091e.py`;
-- the accounts: admin (`MBE_POS_*`) and two scratch accounts made for this probe, both tied to facility 51:
+- a read-only probe of test.api on 2026-12-19, scripts `p091a.py` to `p091g.py` (the last two after `/speckit-analyze`);
+- the accounts: admin (`MBE_POS_*`) and three scratch accounts made for this probe, all tied to facility 51:
   - `qa091fiscal`: FiscalDocumentsReport (48) read only;
-  - `qa091purch`: ProductsBySupplierReport (75) read only, no cost.
+  - `qa091purch`: ProductsBySupplierReport (75) read only, no cost;
+  - `qa091fdocs`: FiscalDocuments (23) read only.
 
 ## R1. What the server answers
 
@@ -101,9 +102,14 @@ This is a spec change, and the gap goes to mbe-api (R14).
 
 **Decision:**
 - One query of `invoices`, `invoiced` and `payment_receipts` by `document_type` × `document_status` gives the Factura counts and the per-type amounts.
-- The Nota de crédito and Recibo de pago counts come from the `invoices` drill-down's `total` with that type and status, `limit` 1: six small calls. This follows 087's chip counts, and the server sends each count.
+- The Nota de crédito and Recibo de pago counts come from the `invoices` drill-down's `total` with that type and status, `limit` 1: four small calls (pending is guarded, below). This follows 087's chip counts, and the server sends each count.
 - The Total column is the stamped amount: Factura is `invoiced`, Recibo de pago is `payment_receipts`, and Nota de crédito shows "—" (no measure, R14).
-- A total row sums nothing on the client. It shows the query's totals where they are additive (Factura and Recibo amounts, the invoice count). This is a spec change, recorded below.
+- **No total row.** The query's grand totals over type × status would mix invoice lines and receipts, and the client may not sum (FR-016). The KPI row already carries Facturado and Facturas. An empty period shows the three rows at zero. This is a spec change (plan, item 8).
+- **Pendientes is guarded.** The `invoices` drill-down with `document_status=pending` alone returns 500 `server.error`, with or without a type filter; a multi-status filter that includes pending answers (50 documents in November). So:
+  - Factura's pending count comes from the query (10) and shows;
+  - the credit-note and receipt pending counts can't be fetched and show "—";
+  - no Pendientes cell opens a drill-down;
+  - each guard carries `// simplified:` citing mbe-api#399. This is a spec change (plan, item 9).
 
 **Rationale:** the `invoices` measure counts invoices only (credit notes read 0). Counting per type through the drill-down is exact (SC-002), since each cell opens the same request it counts.
 
@@ -237,11 +243,15 @@ Nothing new.
 
    Today the UI counts credit notes and receipts through six detail totals and shows "—" for the credit-note amount.
 5. **The purchases detail's `folio`** is null; send the purchase order's folio.
+6. **Found after filing:** `POST /analytics/detail` kind `invoices` with the filter `document_status: ["pending"]` returns 500 `server.error` (November 2026, admin, with or without a `document_type` filter). `["stamped","cancelled","pending"]` answers. To be added to #399 as a comment, with the user's OK.
+
+**Filed** as mictlanix/mbe-api#399 on 2026-12-19 (points 1–5).
 
 ## R15. Accounts and data
 
 - **Test data:** the test tenant's November 2026 has few fiscal documents (17 stamped invoices) and few purchases (24 lines). The live test reconciles there and also over 2026 to date, where every type appears.
-- **Accounts:** `qa091fiscal` and `qa091purch` exist on test.api (credentials in `.env`, `MBE_QA091FISCAL_*` and `MBE_QA091PURCH_*`).
-  - They are scratch accounts, not in `tool/seed_test_accounts.py`.
+- **Accounts:** `qa091fiscal`, `qa091purch` and `qa091fdocs` exist on test.api (credentials in `.env`, `MBE_QA091FISCAL_*`, `MBE_QA091PURCH_*` and `MBE_QA091FDOCS_*`).
+  - They join `tool/seed_test_accounts.py` in T036, since the live test uses them.
   - The live test skips them when absent.
-  - They should join the seed list if the live test keeps them.
+- **23 alone:** `qa091fdocs` gets the fiscal queries scoped to facility 51 (469.03 / 17 / 172.43, the same as admin in November) and the `invoices` detail (17). So 23 opens both the family and the drill-down.
+- **Quickstart figures, re-checked:** the one November supplier is id 86, DEACERO, S.A. DE C.V. (1,050.60, 10 orders, ordered 24.938, received 3). November has a single issuer (DRA2110148A1), so the issuer filter is not offered there; 2026 to date has five (CAG190523ES5, CMR1801136L6, DRA2110148A1, RAGA840915R90, RAGM600610LJ2).

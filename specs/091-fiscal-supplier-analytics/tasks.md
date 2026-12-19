@@ -71,7 +71,8 @@ A missing right means the control or section is absent, never disabled (§IV). C
 
 Any shortcut carries a comment `// simplified: <ceiling>, <what to do when it binds>`. This plan records:
 - Supplier names come from `supplierDisplayNameProvider`, until the server labels suppliers (R7, R14).
-- The credit-note and receipt counts come from six detail totals, until a document-count measure exists (R5, R14).
+- The credit-note and receipt counts come from four detail totals (stamped and cancelled), until a document-count measure exists (R5, R14).
+- Pendientes cells never open a drill-down, and the credit-note and receipt pending counts read "—", because the detail's pending-only filter returns 500 (R5, R14 point 6).
 
 Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T002).
 
@@ -100,6 +101,9 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 - [ ] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password. Record as a **Result** line:
   - the figures of quickstart "The server's figures to compare" (November 2026), re-run to confirm the dev data hasn't moved;
   - that `qa091fiscal` (48, facility 51) and `qa091purch` (75, facility 51) log in, from `.env` (`MBE_QA091FISCAL_*`, `MBE_QA091PURCH_*`); re-create them as research R15 says if a DB reset removed them;
+  - that `qa091fdocs` (23, facility 51, `MBE_QA091FDOCS_*`) logs in and gets the `invoices` detail (research R15);
+  - the quickstart's supplier name (DEACERO, S.A. DE C.V.) and issuers (one in November, five in 2026 to date) still hold; correct quickstart.md if they don't;
+  - whether the `invoices` detail with `document_status: ["pending"]` alone still returns 500 (research R5, R14 point 6); if fixed, drop the Pendientes guard from T011 and T015 and say so here;
   - **the mbe-api request is filed as mictlanix/mbe-api#399** (research R14, FR-019), with the user's OK; nothing to file here.
 
 ---
@@ -140,12 +144,12 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 **Independent test**: for one period, every KPI and every row of the type table equals the server's figure (spec US1).
 
 - [ ] T010 [US1] Providers in `lib/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart`: `invoicingSummaryProvider(FiscalKey)`, `documentTypesProvider(FiscalKey)`, `documentCountProvider((FiscalKey, type, status))` and `issuersProvider(PeriodKey)`, autoDispose, `retry`-safe, keyed by freezed keys so a purchases change never reloads them. Run build_runner. Tests in `test/unit/features/analytics/fiscal_suppliers_providers_test.dart`: each key returns the fake's data; a different issuer refetches only the invoicing providers.
-- [ ] T011 [US1] The page strip and Facturación in `fiscal_suppliers_screen.dart` and `lib/features/analytics/presentation/fiscal/invoicing_section.dart` (key `fiscal_invoicing`): `AnalyticsPeriodChips` (default Mes pasado), a filters button (badged) opening a sheet with Sucursal (wide scope only, as Cliente 360 does it) and Emisor (offered only with more than one issuer, FR-004); the scope line and the "Solo tu sucursal" caption when the server forced the branch; the KPI row (`KpiTileRow`) with Facturado, Facturas, IVA trasladado and Ventas sin facturar and the paged group `fiscal_kpi_more` with Cobertura de facturación and Retraso promedio; with an issuer, the sales-side tiles absent and `fiscal_issuer_caption`; the type table `fiscal_types` (Tipo, Timbrados, Cancelados, Pendientes, Total; rows Factura, Nota de crédito, Recibo de pago; the total row; the credit-note total "—" with its tooltip), the Factura counts from the query and the other counts from `documentCountProvider` with `// simplified:` (R5, mbe-api#399), a failed count showing "—" with a retry on that row; the section's own `ErrorBanner` with Reintentar. Money through `formattersProvider`. The KPI row, caption and text lines sit on the content column's leading edge: horizontal `spacing.cardPadding` inset (constitution §VI). Everything absent without the fiscal family (23 or 48).
+- [ ] T011 [US1] The page strip and Facturación in `fiscal_suppliers_screen.dart` and `lib/features/analytics/presentation/fiscal/invoicing_section.dart` (key `fiscal_invoicing`): `AnalyticsPeriodChips` (default Mes pasado), a filters button (badged) opening a sheet with Sucursal (wide scope only, as Cliente 360 does it) and Emisor (offered only with more than one issuer, FR-004); the scope line and the "Solo tu sucursal" caption when the server forced the branch; the KPI row (`KpiTileRow`) with Facturado, Facturas, IVA trasladado and Ventas sin facturar and the paged group `fiscal_kpi_more` with Cobertura de facturación and Retraso promedio; with an issuer, the sales-side tiles absent and `fiscal_issuer_caption`; the type table `fiscal_types` (Tipo, Timbrados, Cancelados, Pendientes, Total; rows Factura, Nota de crédito, Recibo de pago; **no total row**; an empty period shows the three rows at zero; the credit-note total "—" with its tooltip), the Factura counts from the query and the credit-note and receipt stamped and cancelled counts from `documentCountProvider` with `// simplified:` (R5, mbe-api#399); their Pendientes read "—" and are never requested (`// simplified:`, the server's pending filter fails); a failed count showing "—" with a retry on that row; the section's own `ErrorBanner` with Reintentar. Money through `formattersProvider`. The KPI row, caption and text lines sit on the content column's leading edge: horizontal `spacing.cardPadding` inset (constitution §VI). Everything absent without the fiscal family (23 or 48).
 - [ ] T012 [US1] Widget tests in `test/widget/features/analytics/fiscal_suppliers_screen_test.dart`, with the fake repository:
   - the KPI row equals the fixture, nothing derived;
-  - the type table's rows, statuses and totals; the credit-note "—";
+  - the type table's rows, statuses and stamped totals; no total row; the credit-note total "—"; the credit-note and receipt Pendientes "—" with no detail call made for them;
   - the issuer filter absent with one issuer, present with several; choosing one hides the three tiles and shows the caption, and lives in the address;
-  - the period chips change the address; the empty period reads zeros;
+  - the period chips change the address; the empty period reads zeros in the KPI row and the three table rows;
   - the branch caption; a failed count with its retry; a section error with its banner;
   - the section is absent for a holder of the purchases family alone.
 
@@ -165,10 +169,10 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 
   Tests: `canOpenDetail` for admin, each single right, none; each measure's mapping and `reconciles`; unmapped measures stay inert.
 - [ ] T014 [US2] Drill-down columns, titles and sums, in `lib/features/analytics/presentation/detail/detail_columns.dart` and the title mapping (research R6, [ui-contract](contracts/ui-contract.md)): `invoices` (Folio frozen and mono, Fecha, Tipo, Estado as a `StatusChip`, Emisor mono, Cliente, UUID mono with a tooltip, Subtotal, IVA, Total; sums Documentos, Facturado, IVA trasladado, Recibos de pago), `uninvoiced_lines` (Folio, Fecha, Cliente, Producto, Vendido, Facturado, Importe, Días; sums Importe, Cantidad) and `purchases` (Fecha, Proveedor name via `supplierDisplayNameProvider` with `// simplified:`, Producto, Cantidad, Recibido, P. unitario, P. anterior, Cambio, Importe; sums Importe, Cantidad, Recibido). Values from the item's `figures.values`, nothing derived; fiscal rows open the fiscal document with 23, sales lines the sales order with 7, purchase lines the purchase order with 20, plain text otherwise. Tests in the existing detail widget tests: each kind's columns and sums, the links and their absence, a cancelled and a credit-note row, a price-change line.
-- [ ] T015 [US2] Taps in `invoicing_section.dart`: Facturado, Facturas and IVA trasladado open `invoices` for the period, branch and issuer; Ventas sin facturar opens `uninvoiced_lines`; each table cell opens `invoices` with its type and status; only when `canOpenDetail` holds and the figure is non-zero, never for coverage, lag or "—". Tests added to `fiscal_suppliers_screen_test.dart`: each tap pushes the expected `/analytics/detail` address; zero and ratios are inert; a holder of 48 alone sees the figures without taps.
+- [ ] T015 [US2] Taps in `invoicing_section.dart`: Facturado, Facturas and IVA trasladado open `invoices` for the period, branch and issuer; Ventas sin facturar opens `uninvoiced_lines`; each Timbrados and Cancelados cell and each Total opens `invoices` with its type and status; only when `canOpenDetail` holds and the figure is non-zero, never for coverage, lag, "—" or any Pendientes cell (R5, `// simplified:` citing mbe-api#399). Tests added to `fiscal_suppliers_screen_test.dart`: each tap pushes the expected `/analytics/detail` address; zero, ratios and Pendientes cells are inert; a holder of 48 alone sees the figures without taps; a holder of 23 alone can open the documents but not Ventas sin facturar.
 - [ ] T016 [P] [US2] Explorar's cells: widget tests added to `test/widget/features/analytics/explore_table_test.dart` (or a new `explore_fiscal_taps_test.dart`): the fiscal and purchases measures of T013 open their drill-down for a holder of the right; `purchase_orders` opens without a reconciliation claim; `standalone_invoiced` and averages are inert; no tap without the right.
 
-**Checkpoint**: US2 is demoable: quickstart steps 2 and 8 (the first part).
+**Checkpoint**: US2 is demoable: quickstart steps 2 and 12.
 
 ---
 
@@ -199,7 +203,7 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 **Independent test**: for one product and a year, each month's average purchase price equals the server's (spec US4).
 
 - [ ] T020 [US4] Compras filters: the producto and proveedor choices in the filters sheet (`producto`, `proveedor` in the address, with the existing product and supplier pickers), narrowing the purchases query; a chosen product with Agrupar por Mes is the month-by-month table. Tests added to `fiscal_suppliers_purchases_test.dart`: the filters reach the request and the address; the month table for a chosen product; the filter badge counts them.
-- [ ] T021 [US4] "Abrir en Explorar" (`fiscal_purchases_explore`) on the section: Explorar with the section's measures, grouping, period, branch, product and supplier filters, table view, through the existing Explorar definition link. Tests: the address carries `average_purchase_price` by month, the period and the product.
+- [ ] T021 [US4] "Abrir en Explorar" (`fiscal_purchases_explore`) on the section: Explorar with the section's current measures and grouping (FR-009), period, branch, product and supplier filters, table view, through the existing Explorar definition link. With a product chosen and Agrupar por Mes, that is the product's price history (US4.3). Tests: by supplier, the address carries the supplier measures and dimension; by month with a product, it carries `average_purchase_price` among the measures, the month grain, the period and the product.
 - [ ] T022 [US4] Widget test that a product row's Compras opens its purchase lines, and that those lines show the previous price and change (drill-down columns from T014).
 
 **Checkpoint**: US4 is demoable: quickstart step 5.
@@ -213,9 +217,9 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 **Independent test**: the entry opens `/products?supplier=<id>` and the list shows that supplier's products (spec US5).
 
 - [ ] T023 [US5] `NeedChoice.supplier` in `lib/features/analytics/domain/explore_definition.dart` (`DimensionKey.supplier`), `ReportChoice` gains `supplierId`, and the choice dialog (`lib/features/analytics/presentation/reports/report_choice_dialog.dart`) gains the supplier picker (`report_choice_supplier`, the existing supplier picker widget). Update every switch over `NeedChoice` and every place that builds a `ReportChoice`. Tests: the dialog offers the supplier picker for this need and returns the id; Cliente 360's and the commissions entries' choices are unchanged.
-- [ ] T024 [US5] The `products_by_supplier` entry's `ScreenTarget('/products')` with `chosenLocation` building `/products?supplier=<id>`, gated by Products (0) read and 20 or 75 read, in `ready_reports.dart` (the rest of the group arrives in T036). Test: the location, and the gate. Check in the Products list tests that `supplier=<id>` preselects the filter (add a test if none).
+- [ ] T024 [US5] The `products_by_supplier` entry's `ScreenTarget('/products')` with `chosenLocation` building `/products?supplier=<id>`, gated by Products (0) read and 20 or 75 read, in `ready_reports.dart`. This task adds `ReportGroup.fiscal` (after `comisiones`) with this one entry, updating `reportGroupTitle` and every `ReportGroup` switch; T028 adds the other five entries. Tests: the location, the gate, and the group's title. Check in the Products list tests that `supplier=<id>` preselects the filter (add a test if none).
 
-**Checkpoint**: US5 is demoable: quickstart step 8 (Productos por proveedor).
+**Checkpoint**: US5 is demoable: quickstart step 9 (Productos por proveedor).
 
 ---
 
@@ -225,7 +229,7 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 
 **Independent test**: each file's rows equal the drill-down's count for the same period and filter (spec US6).
 
-- [ ] T025 [US6] Export sources in `fiscal_suppliers_query.dart`'s targets: `invoices` under the period, branch and issuer (all statuses), and `purchases` under the period, branch and the section's filters, as `DetailQuery` values for 085's export.
+- [ ] T025 [US6] Export sources in `fiscal_suppliers_query.dart`'s targets: `invoices` under the period, branch and issuer with the explicit filter `document_status: [stamped, cancelled, pending]` (the detail defaults to stamped; this multi-value filter answers, research R5), and `purchases` under the period, branch and the section's filters, as `DetailQuery` values for 085's export.
 - [ ] T026 [US6] Exportar… (`fiscal_export`) in the strip of `fiscal_suppliers_screen.dart`: an icon on compact; with both sections it offers Facturación or Compras (each only with its family and the right to open its detail), with one it exports that one directly, through 085's export dialog. Tests: the source offered for each section, the choice with both, the direct export with one, absent without rights.
 - [ ] T027 [US6] `CsvFile.facturas(invoices)` after `compras` in `lib/features/analytics/domain/csv_download.dart` and its card (`downloads_facturas`) in the Descargas CSV screen: 113 read, 23 read and the fiscal family. Update every `CsvFile` switch. Tests in the downloads widget tests: the card with the rights, absent without 113 or without 23; the request it sends.
 
@@ -239,10 +243,10 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 
 **Independent test**: each entry opens its target with the stated preset and is absent without its rights (spec US7).
 
-- [ ] T028 [US7] `ReportGroup.fiscal` after `comisiones` and the six entries of research R11 in `ready_reports.dart` (`fiscal_month`, `fiscal_documents`, `uninvoiced_sales`, `purchases_by_supplier`, `purchase_price_history`, and T024's `products_by_supplier`), each with its target, last-complete-month preset and gate; update `reportGroupTitle` and every `ReportGroup` switch. Tests in `test/unit/features/analytics/ready_reports_test.dart`: each entry's target and gate, the group absent for a user with neither family, the price-history entry's Explorar definition (average purchase price by product × month, last 12 months, top 50).
+- [ ] T028 [US7] The other five entries of research R11 in `ready_reports.dart`, in `ReportGroup.fiscal` (created by T024): `fiscal_month`, `fiscal_documents`, `uninvoiced_sales`, `purchases_by_supplier` and `purchase_price_history`, placed before T024's `products_by_supplier`, each with its target, last-complete-month preset and gate. Tests in `test/unit/features/analytics/ready_reports_test.dart`: each entry's target and gate, the group absent for a user with neither family, the price-history entry's Explorar definition (average purchase price by product × month, last 12 months, top 50).
 - [ ] T029 [US7] The group in `lib/features/analytics/presentation/reports/reports_screen.dart` (title `reports_group_fiscal`, entry keys `report_<id>`). Widget tests: the group's entries per right set, each tap opens its location.
 
-**Checkpoint**: US7 is demoable: quickstart step 8.
+**Checkpoint**: US7 is demoable: quickstart steps 8 and 9.
 
 ---
 
@@ -255,7 +259,7 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 - [ ] T030 [US8] The compact tier (research R12) in `fiscal_suppliers_screen.dart`, `invoicing_section.dart` and `purchases_section.dart`: period chips scroll sideways in their row; KPIs two by two with the paged group spanning two; the type table with Tipo frozen and the four numeric columns scrolling inside it; the Compras table's first column frozen and capped at 40% of the width, amounts `fitted`; both tables shrink-wrap, the screen scrolls as one above 1.0 text scale, Exportar… as an icon, the filters sheet usable. Take care that Cliente 360's golden does not change (T004).
 - [ ] T031 [US8] Widget tests in `test/widget/features/analytics/fiscal_suppliers_large_text_test.dart` at 360 wide and 2.0 text scale: no overflow in the screen, either section or the filters sheet; an amount is never ellipsized; the drill-down tiers for the three new kinds do not overflow either.
 
-**Checkpoint**: US8 is demoable: quickstart step 11.
+**Checkpoint**: US8 is demoable: quickstart step 13.
 
 ---
 
@@ -266,8 +270,9 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
   - November 2026 as admin: every KPI equals the raw query; each type-table count equals its drill-down total; Ventas sin facturar's drill-down sums to it;
   - a supplier row's purchases equal its drill-down sum; the month grouping's row equals its range's drill-down;
   - an issuer query with `uninvoiced_sales` is refused 422, and the UI request never sends it (guard);
-  - `qa091fiscal`: fiscal queries answer in facility 51, the `invoices` detail and export are refused; `qa091purch`: purchases answer, the spread is refused, the `purchases` detail is refused;
-  - the `invoices` export's `row_count` equals the detail total.
+  - `qa091fiscal`: fiscal queries answer in facility 51, the `invoices` detail and export are refused; `qa091purch`: purchases answer, the spread is refused, the `purchases` detail is refused; `qa091fdocs` (23): fiscal queries answer in facility 51 and the `invoices` detail answers, `uninvoiced_lines` is refused;
+  - the `invoices` export's `row_count` equals the detail total under the same explicit filter `document_status: [stamped, cancelled, pending]` (T025);
+  - the pending-only detail still returns 500 (a test that fails once the server is fixed, so the guard is dropped then; name mbe-api#399 in its message).
 
   Skip the account checks, saying so, when the accounts are absent.
 - [ ] T034 Device test `integration_test/fiscal_suppliers_quickstart_test.dart` (macOS, `caffeinate -dims`; the 089 and 090 tests and their harness as the model, and the traps of `reference_macos_integration_test_traps`): admin opens Fiscal y proveedores for November (KPIs = server), opens Factura › Cancelados (19 documents, total = figure), groups Compras by product, and Reportes › Fiscal y proveedores › Facturación del mes opens the page. Record which steps pass.
@@ -279,8 +284,8 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
   - greps over the changed `lib/` files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` and spacing literals;
   - every `// simplified:` comment cites mbe-api#399;
   - the failure folders are clean.
-- [ ] T036 Update `docs/reports-roadmap.md` row 7 to this spec's status (PR number once known, manual-checks issue), note what stays open in mbe-api (#399), and add the Known gaps from plan.md that the implementation confirmed. Add `qa091fiscal` and `qa091purch` to `tool/seed_test_accounts.py` if the live test keeps them.
-- [ ] T037 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T036 Update `docs/reports-roadmap.md` row 7 to this spec's status (PR number once known, manual-checks issue), note what stays open in mbe-api (#399), and add the Known gaps from plan.md that the implementation confirmed. Add `qa091fiscal` (48), `qa091purch` (75) and `qa091fdocs` (23), each facility 51, to `tool/seed_test_accounts.py`, since the live test uses them.
+- [ ] T037 Manual walkthrough (quickstart steps 1–13) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
@@ -294,7 +299,7 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 - **US4 (T020–T022)** needs US3's section.
 - **US5 (T023–T024)** can start after T003; no screen shared.
 - **US6 (T025–T027)** T025 needs T005; T026 needs US1 and US3's page; T027 needs only T013.
-- **US7 (T028–T029)** needs T024 (and T013 for the document entries).
+- **US7 (T028–T029)** needs T024, which creates the group (and T013 for the document entries).
 - **US8 (T030–T031)** comes after US1–US4 and US6.
 - **Polish (T032–T037)** comes last.
 

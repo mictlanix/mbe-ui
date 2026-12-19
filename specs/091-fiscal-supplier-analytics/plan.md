@@ -44,7 +44,7 @@ Every figure opens the documents or lines behind it where the server's drill-dow
 - `ReportGroup.fiscal` with six entries (R11);
 - `NeedChoice.supplier` (R10).
 
-**The probe changed the plan in five places** (see Spec changes). The server has every canvas KPI. What it lacks:
+**The probe and the analysis changed the plan in nine places** (see Spec changes). The server has every canvas KPI. What it lacks:
 - sales-side measures by issuer;
 - a sale price by supplier;
 - supplier names;
@@ -77,7 +77,7 @@ These go in one mbe-api request (R14), and the UI shows what the server sends.
 **Project Type**: Flutter app, feature-first.
 
 **Performance Goals**:
-- Facturación: three queries per period, branch or issuer change (KPIs, type table, issuers), plus six one-row detail calls for the counts;
+- Facturación: three queries per period, branch or issuer change (KPIs, type table, issuers), plus four one-row detail calls for the counts (stamped and cancelled credit notes and receipts);
 - Compras: one query per grouping or filter change.
 
 The two sections load independently.
@@ -190,11 +190,16 @@ integration_test/fiscal_suppliers_quickstart_test.dart
 3. **The type table's Nota de crédito Total is "—".** The server has no credit-note amount (R5); FR-003 says so. Its counts and the receipt counts come from drill-down totals, which are exact, since each cell opens what it counts.
 4. **Descargas CSV gains only Facturas.** Compras already exists from spec 089 (R9); FR-013 is narrowed.
 5. **Drill-down needs the document's right:** 23 for documents, 7 for unbilled lines, 20 for purchase lines (R1, R6). A holder of 48 or 75 alone sees the figures but can't open them. This is recorded in FR-005, FR-008 and the edge cases.
+6. **Productos por proveedor asks for a supplier first**, then opens the Products list filtered by it (R10), instead of opening the list with its filter waiting; FR-010 and US5 reworded.
+7. **One Exportar… in the page's strip** offers each visible section's source (R9), instead of one per section; FR-011 reworded.
+8. **The type table has no total row** (R5). The server's grand totals would mix invoice lines and receipts, and the client may not sum (FR-016); the KPI row already carries Facturado and Facturas. An empty period shows the three rows at zero, not an empty state. FR-003 and US1 reworded.
+9. **Pendientes cells are guarded** (R5): the `invoices` drill-down with `document_status=pending` alone returns 500, so credit-note and receipt pending counts show "—" and no Pendientes cell opens a drill-down until mbe-api#399 is fixed. Recorded as an edge case.
 
 ## Known gaps (recorded, not built)
 
 - **Supplier names** are looked up per row until the server labels them (R14).
-- **The six detail calls** for the credit-note and receipt counts stay until a document-count measure exists (R14).
+- **The four detail calls** for the credit-note and receipt counts stay until a document-count measure exists (R14).
+- **Pending documents can't be drilled into** (the detail's pending-only filter returns 500), until the server is fixed (R5, R14).
 - **The purchases drill-down has no folio** until the server sends it (R14).
 - **Standalone invoices** (`standalone_invoiced`) are not shown on the page or mapped in Explorar, since there is no drill-down for them. The canvas doesn't draw them.
 

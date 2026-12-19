@@ -34,8 +34,9 @@ Keys are stable for tests.
 **Type table** (`fiscal_types`, `DataTableView`):
 - **Columns:** Tipo, Timbrados, Cancelados, Pendientes, Total.
 - **Rows** `fiscal_type_<wire>`, cells `fiscal_type_<wire>_<status>` and `fiscal_type_<wire>_total`;
-- **Total row:** `fiscal_types_total`;
-- **Taps:** a tappable cell opens `invoices` with its type and status (R6);
+- **No total row** (R5; the KPI row carries the period's totals);
+- **Taps:** a tappable cell opens `invoices` with its type and status (R6); Pendientes cells never open one (the server's pending filter fails, mbe-api#399);
+- **Nota de crédito and Recibo de pago Pendientes:** "—" until the server is fixed;
 - **Nota de crédito Total:** "—" with a tooltip "El servidor aún no envía el importe de las notas de crédito".
 
 **Empty period:** zeros in the row; the table shows its zero counts, with no empty state, since the three types always list.

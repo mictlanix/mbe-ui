@@ -55,7 +55,7 @@ One row of the type table.
 | Field | Type | Source |
 |---|---|---|
 | `type` | `FiscalDocumentType` (`invoice`, `creditNote`, `paymentReceipt`; wire `invoice`, `credit_note`, `payment_receipt`) | fixed rows, in this order |
-| `stamped`, `cancelled`, `pending` | `AsyncValue<int>`, or a sent count | Factura: the query's `invoices` per status; the others: the detail `total` (R5) |
+| `stamped`, `cancelled`, `pending` | `AsyncValue<int>`, or a sent count | Factura: the query's `invoices` per status; the others: the detail `total` (R5), except pending, which is not fetched (the detail's pending filter returns 500) and reads "—" |
 | `total` | `String?` | Factura: `invoiced` stamped; Recibo: `payment_receipts` stamped; Nota de crédito: null ("—") |
 
 A count that fails to load shows "—" with a retry on the row. The other rows stay.
@@ -106,7 +106,7 @@ A count that fails to load shows "—" with a retry on the row. The other rows s
 
 ## Validation and rules
 
-- **Sections:** Facturación exists when the user holds the fiscal family; Compras when they hold the purchases family. The page is unreachable without both.
+- **Sections:** Facturación exists when the user holds the fiscal family; Compras when they hold the purchases family. The page is unreachable when the user holds neither family.
 - **Rights for the figures:**
   - Diferencia, and the spread measure in the request, need the cost privilege (`kCostObjects`);
   - without it the measure is never sent, since the server refuses the whole query.

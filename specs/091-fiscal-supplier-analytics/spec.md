@@ -80,9 +80,9 @@ An accountant opens Facturación for November. One KPI row gives what was invoic
 **Acceptance Scenarios**:
 
 1. **Given** a period, **When** the accountant opens Facturación, **Then** the KPI row shows Facturado, Facturas, IVA trasladado, Ventas sin facturar, Cobertura de facturación and Retraso promedio as the server sends them.
-2. **Given** that period, **Then** the table lists Factura, Nota de crédito and Recibo de pago, each with its stamped, cancelled and pending counts and its total, and a total row where the server sends totals.
-3. **Given** more than one issuer, **When** the accountant chooses an issuer, **Then** the KPI row and the table cover that issuer only, and the choice lives in the address.
-4. **Given** a period with no fiscal documents, **Then** the KPI row reads zero and the table shows its empty state.
+2. **Given** that period, **Then** the table lists Factura, Nota de crédito and Recibo de pago, each with its stamped, cancelled and pending counts and its stamped total where the server sends one (the KPI row carries the period's totals, so the table has no total row).
+3. **Given** more than one issuer, **When** the accountant chooses an issuer, **Then** the table and the issuer-separable KPIs (Facturado, Facturas, IVA trasladado) cover that issuer only, Ventas sin facturar, Cobertura and Retraso promedio leave the row with a caption saying why, and the choice lives in the address.
+4. **Given** a period with no fiscal documents, **Then** the KPI row reads zero and the table shows its three rows with zero counts.
 
 ---
 
@@ -113,8 +113,8 @@ A purchasing manager opens Compras por proveedor for the quarter. Each supplier 
 
 **Acceptance Scenarios**:
 
-1. **Given** a period, **When** the manager opens Compras por proveedor, **Then** the table lists each supplier with Compras, Órdenes, Pedido, Recibido, P. compra prom., P. venta prom. and Diferencia, and a total row with the additive figures.
-2. **Given** Agrupar por: Producto, **Then** the table lists each product with the same columns; given Mes, each month.
+1. **Given** a period, **When** the manager opens Compras por proveedor, **Then** the table lists each supplier with Compras, Órdenes, Pedido, Recibido and P. compra prom., and a total row with the additive figures; P. venta prom. and Diferencia are absent by supplier, with a caption saying why.
+2. **Given** Agrupar por: Producto, **Then** the table lists each product with the same columns plus P. venta prom. and Diferencia; given Mes, each month, with the same columns.
 3. **Given** a user without the cost privilege, **Then** the Diferencia column is absent, not zero.
 4. **Given** the grouping, **Then** it lives in the address and survives a reload.
 5. **Given** a note under the table, **Then** it says that prices are before tax and that zero-price lines don't count in the price history.
@@ -133,7 +133,7 @@ The manager wants to know how the price paid for one product moved over the year
 
 1. **Given** Agrupar por: Producto, **When** the manager opens a product's row, **Then** its purchase lines open in the drill-down: supplier, unit price, previous price, change and received quantity.
 2. **Given** a product chosen and Agrupar por: Mes, **Then** the table is that product's month-by-month purchase price.
-3. **Given** "Abrir en Explorar", **When** tapped, **Then** Explorar opens with average purchase price by month for the same period, product and supplier.
+3. **Given** a product chosen and Agrupar por: Mes, **When** "Abrir en Explorar" is tapped, **Then** Explorar opens with the section's measures (average purchase price among them) by month for the same period, product and supplier.
 
 ---
 
@@ -147,7 +147,7 @@ A buyer wants the list of products a supplier provides, as legacy §30 gave.
 
 **Acceptance Scenarios**:
 
-1. **Given** Reportes › Fiscal y proveedores › Productos por proveedor, **When** chosen, **Then** the Products list opens with its supplier filter open to choose a supplier.
+1. **Given** Reportes › Fiscal y proveedores › Productos por proveedor, **When** chosen, **Then** a supplier is asked for first, and the Products list opens filtered by that supplier.
 2. **Given** a supplier chosen, **Then** the list shows that supplier's products with its usual columns (code, name, brand, unit, status); model and minimum order quantity stay on each product's detail, and the list is unchanged.
 
 ---
@@ -164,7 +164,7 @@ The accountant uses Exportar… to download the period's fiscal documents; the m
 
 1. **Given** Facturación with a period and issuer, **When** Exportar… is chosen, **Then** 085's export starts with the documents under that filter, and the job appears in Descargas CSV's recent exports.
 2. **Given** Compras por proveedor, **When** Exportar… is chosen, **Then** the export holds the purchase lines under the period and grouping's filter.
-3. **Given** Descargas CSV, **When** a user with the rights opens it, **Then** a Facturas file and a Compras file are offered for the chosen range and branch, each only with its family's rights and 113.
+3. **Given** Descargas CSV, **When** a user with the rights opens it, **Then** a Facturas file is offered for the chosen range and branch, beside spec 089's Compras file, each only with its family's rights and 113.
 
 ---
 
@@ -209,6 +209,7 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 - **No issuer configured, or one only:** the issuer filter is not offered when there is nothing to choose.
 - **Server refusals:** they show the localized message for their code, never the server's text.
 - **Figures without their records' rights:** a holder of 48 or 75 alone sees the figures but cannot open them; the drill-downs need fiscal documents (23), sales orders (7) or purchase orders (20).
+- **Pending documents:** the server's document drill-down fails when asked for pending documents alone (mbe-api#399), so the Pendientes cells it can't count show "—" and no Pendientes cell opens a drill-down until that is fixed.
 - **Issuer chosen:** the sales-side figures (Ventas sin facturar, Cobertura, Retraso promedio) do not separate by issuer on the server, so they leave the row while an issuer is chosen.
 
 ## Requirements *(mandatory)*
@@ -222,7 +223,7 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 **Facturación**
 
 - **FR-002**: Facturación MUST show one KPI row with Facturado, Facturas, IVA trasladado, Ventas sin facturar, Cobertura de facturación and Retraso promedio for the period, branch and issuer, as the server sends them.
-- **FR-003**: Facturación MUST show a table by document type (Factura, Nota de crédito, Recibo de pago) with stamped, cancelled and pending counts and the total per type. A total the server does not send (credit notes have no amount measure) MUST show "—", never a client sum.
+- **FR-003**: Facturación MUST show a table by document type (Factura, Nota de crédito, Recibo de pago) with stamped, cancelled and pending counts and the stamped total per type, and no total row (the KPI row carries the period's totals). A total the server does not send (credit notes have no amount measure) MUST show "—", never a client sum.
 - **FR-004**: An issuer filter MUST narrow the KPI row and the table where the server allows it (Ventas sin facturar, Cobertura and Retraso promedio do not separate by issuer: with an issuer chosen they MUST be absent, with a caption saying why), MUST live in the address, and MUST be offered only when there is more than one issuer to choose.
 - **FR-005**: Every count and amount of the KPI row and the type table MUST open the drill-down with the documents behind it (`invoices`), and Ventas sin facturar MUST open the uninvoiced sale lines (`uninvoiced_lines`), each totalling its figure; zero figures, ratios and averages MUST NOT open one. A figure MUST open its drill-down only for a user who may open those records: fiscal documents (23), sales orders (7).
 
@@ -235,11 +236,11 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 
 **Products by supplier (legacy §30)**
 
-- **FR-010**: Reportes MUST offer Productos por proveedor, opening the Products list with its supplier filter ready to choose.
+- **FR-010**: Reportes MUST offer Productos por proveedor, which asks for a supplier first and opens the Products list filtered by that supplier.
 
 **Export, Reportes and Descargas CSV**
 
-- **FR-011**: Each section MUST offer Exportar… with its detail as the source, through 085's export.
+- **FR-011**: The page MUST offer one Exportar… in its strip, offering each visible section's detail as the source (directly when only one section shows), through 085's export.
 - **FR-012**: Reportes MUST gain a Fiscal y proveedores group with the entries of Story 7, each opening its target for the last complete month.
 - **FR-013**: Descargas CSV MUST gain a Facturas file (`invoices`) for the chosen range and branch. (The Compras file already exists from spec 089.)
 - **FR-014**: In Explorar, cells of the fiscal and purchases measures MUST open their detail in the drill-down.
