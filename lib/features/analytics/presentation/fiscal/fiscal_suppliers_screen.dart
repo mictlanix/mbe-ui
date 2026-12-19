@@ -21,6 +21,7 @@ import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/invoicing_section.dart';
+import 'package:mbe_ui/features/analytics/presentation/fiscal/purchases_section.dart';
 import 'package:mbe_ui/features/analytics/presentation/range_period_chips.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
@@ -47,6 +48,7 @@ class FiscalSuppliersScreen extends ConsumerWidget {
     final access = ref.watch(accessControlProvider);
     final q = FiscalSuppliersQuery.fromQuery(query, today);
     final showInvoicing = holdsFiscalFamily(access);
+    final showPurchases = holdsPurchasesFamily(access);
 
     void apply(FiscalSuppliersQuery next) => context.replace(
       next.toQuery(today).toUri(analyticsFiscalPath).toString(),
@@ -76,8 +78,17 @@ class FiscalSuppliersScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: spacing.sectionGap,
               children: [
-                _ScopeLines(query: q, showInvoicing: showInvoicing),
+                _ScopeLines(
+                  query: q,
+                  showInvoicing: showInvoicing,
+                  showPurchases: showPurchases,
+                ),
                 if (showInvoicing) InvoicingSection(query: q),
+                if (showPurchases)
+                  PurchasesSection(
+                    query: q,
+                    onGroupBy: (g) => apply(q.copyWith(groupBy: g)),
+                  ),
               ],
             ),
           ),
@@ -160,22 +171,36 @@ class _PeriodChips extends ConsumerWidget {
 /// The scope line (the period) and, when the server limited the scope to
 /// the user's branch although no branch was asked for, "Solo tu sucursal".
 class _ScopeLines extends ConsumerWidget {
-  const _ScopeLines({required this.query, required this.showInvoicing});
+  const _ScopeLines({
+    required this.query,
+    required this.showInvoicing,
+    required this.showPurchases,
+  });
 
   final FiscalSuppliersQuery query;
   final bool showInvoicing;
+  final bool showPurchases;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final d = ref.watch(formattersProvider).display;
-    // The server echoes the facility it scoped to. simplified: read from
-    // the invoicing summary; a purchases-only user's comes with Compras
-    // (T018).
+    // The server echoes the facility it scoped to. simplified: read from the
+    // invoicing summary, or from Compras for a user without Facturación.
     final served = showInvoicing
         ? ref
               .watch(invoicingSummaryProvider(query.invoicingKey))
+              .value
+              ?.servedFacility
+        : showPurchases
+        ? ref
+              .watch(
+                purchasesTableProvider(
+                  query.purchasesKey,
+                  holdsCost(ref.watch(accessControlProvider)),
+                ),
+              )
               .value
               ?.servedFacility
         : null;

@@ -102,4 +102,36 @@ void main() {
       expect(fake.purchasesCalls, hasLength(1));
     },
   );
+
+  test(
+    'a purchases key returns the fake\'s table, with the cost flag',
+    () async {
+      final q = _query(groupBy: PurchasesGroupBy.product);
+      final withCost = await container.read(
+        purchasesTableProvider(q.purchasesKey, true).future,
+      );
+      expect(withCost.hasSpread, isTrue);
+      final noCost = await container.read(
+        purchasesTableProvider(q.purchasesKey, false).future,
+      );
+      expect(noCost.hasSpread, isFalse);
+      expect(noCost.hasSalePrice, isTrue);
+      expect(fake.purchasesCalls.map((c) => c.$2), [true, false]);
+    },
+  );
+
+  test('a grouping change reloads Compras only', () async {
+    final a = _query();
+    await container.read(invoicingSummaryProvider(a.invoicingKey).future);
+    await container.read(purchasesTableProvider(a.purchasesKey, false).future);
+    final b = a.copyWith(groupBy: PurchasesGroupBy.month);
+    expect(b.invoicingKey, a.invoicingKey);
+    await container.read(invoicingSummaryProvider(b.invoicingKey).future);
+    await container.read(purchasesTableProvider(b.purchasesKey, false).future);
+    expect(fake.summaryCalls, hasLength(1));
+    expect(fake.purchasesCalls.map((c) => c.$1.groupBy), [
+      PurchasesGroupBy.supplier,
+      PurchasesGroupBy.month,
+    ]);
+  });
 }
