@@ -9,6 +9,7 @@ import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_providers.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_section.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_export_button.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_period_status_chip.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -177,8 +178,10 @@ class _Strip extends ConsumerWidget {
         ),
         if (slot != null && slot.provisional) const CommissionProvisionalChip(),
       ],
-      // Exportar… joins here (T033).
-      trailing: const SizedBox.shrink(),
+      trailing: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: CommissionExportButton(month: month),
+      ),
     );
   }
 }

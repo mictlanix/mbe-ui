@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
+import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -25,6 +26,7 @@ import 'package:mbe_ui/features/commissions/presentation/periods/commission_peri
 import 'package:mbe_ui/features/commissions/presentation/settings/commission_settings_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
+import '../../../unit/features/analytics/fake_analytics_repository.dart';
 import '../../../unit/features/commissions/fake_commission_analytics_repository.dart';
 
 class MockCommissionRepository extends Mock implements CommissionRepository {}
@@ -49,6 +51,10 @@ class CommissionHarness {
   /// The analytics the month screen reads (spec 090); a test sets its
   /// results before [pump].
   final analytics = FakeCommissionAnalyticsRepository();
+
+  /// The general analytics the drill-down count and Exportar… read (the
+  /// commission lines' first page).
+  final detail = FakeAnalyticsRepository();
 
   /// The last [pump]'s providers, for reading the formatters in a test.
   late ProviderContainer container;
@@ -119,6 +125,7 @@ class CommissionHarness {
         ),
         commissionRepositoryProvider.overrideWithValue(repo),
         commissionAnalyticsRepositoryProvider.overrideWithValue(analytics),
+        analyticsRepositoryProvider.overrideWithValue(detail),
         employeeDisplayNameProvider.overrideWith(
           (ref, id) async => namesFail ? null : 'Empleado $id',
         ),

@@ -31,6 +31,7 @@ import 'package:mbe_ui/features/commissions/domain/entities/commission_period.da
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/assign_label_dialog.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_section.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_export_button.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_line_panel.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_month_controller.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_period_status_chip.dart';
@@ -305,15 +306,22 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       ],
       trailing: Align(
         alignment: AlignmentDirectional.centerEnd,
-        child: Badge.count(
-          count: agentId == null ? 0 : 1,
-          isLabelVisible: agentId != null,
-          child: IconButton.outlined(
-            key: const Key('commission_month_filter_button'),
-            icon: const Icon(Icons.tune),
-            tooltip: l10n.filtersTooltip,
-            onPressed: _openFilters,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Theme.of(context).spacing.sm,
+          children: [
+            CommissionExportButton(month: _month, agentId: agentId),
+            Badge.count(
+              count: agentId == null ? 0 : 1,
+              isLabelVisible: agentId != null,
+              child: IconButton.outlined(
+                key: const Key('commission_month_filter_button'),
+                icon: const Icon(Icons.tune),
+                tooltip: l10n.filtersTooltip,
+                onPressed: _openFilters,
+              ),
+            ),
+          ],
         ),
       ),
     );

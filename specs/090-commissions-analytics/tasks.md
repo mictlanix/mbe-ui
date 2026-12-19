@@ -318,9 +318,17 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: the file's rows equal the drill-down's line count for the same month and filter (spec US5).
 
-- [ ] T031 [P] [US5] Export source in `lib/features/analytics/domain/commission_detail_link.dart`: `commissionLinesExportSource({start, end, agentId, filters})` → a CSV `DetailExportSource` of kind `commission_lines`. Tests: the request fields, the agent filter.
-- [ ] T032 [P] [US5] `CsvFile.comisiones` in `lib/features/analytics/domain/csv_download.dart` (`commission_lines`, 112 read, `comisiones_<desde>_<hasta>.csv`, no other filter) and its card in `lib/features/analytics/presentation/downloads/downloads_screen.dart` with the T003 description. Update every `switch` over `CsvFile`. Tests added to `csv_download_test.dart` and `downloads_screen_test.dart`: shown with 112 and absent without; the source; the description; a `qa090commissions`-like user (112, no 113) never reaches the screen.
-- [ ] T033 [US5] Exportar… in the month strip (`commission_month_screen.dart`, key `commission_export`) and in Mis comisiones' strip: opens 085's `showAnalyticsExportDialog` with T031's source for the month and the chosen agent, offered with 112 read or the agent flag, in the icon form at compact width or scaled text (as 089's `_PaymentsExportButton`). A refusal shows its localized message. Tests added to `commission_month_screen_test.dart` and `my_commissions_screen_test.dart`: present with the right, absent without, the source passed, the icon form at scaled text.
+- [X] T031 [P] [US5] Export source in `lib/features/analytics/domain/commission_detail_link.dart`: `commissionLinesExportSource({start, end, agentId, filters})` → a CSV `DetailExportSource` of kind `commission_lines`. Tests: the request fields, the agent filter.
+
+  **Result:** commissionLinesExportSource was written with T019; its request tests are in commission_detail_link_test.dart.
+
+- [X] T032 [P] [US5] `CsvFile.comisiones` in `lib/features/analytics/domain/csv_download.dart` (`commission_lines`, 112 read, `comisiones_<desde>_<hasta>.csv`, no other filter) and its card in `lib/features/analytics/presentation/downloads/downloads_screen.dart` with the T003 description. Update every `switch` over `CsvFile`. Tests added to `csv_download_test.dart` and `downloads_screen_test.dart`: shown with 112 and absent without; the source; the description; a `qa090commissions`-like user (112, no 113) never reaches the screen.
+
+  **Result:** CsvFile.comisiones (112 read, range and branch) with its card and description; tests in csv_download_test and downloads_screen_test (four cards for an admin, 113+112 sees Comisiones only).
+
+- [X] T033 [US5] Exportar… in the month strip (`commission_month_screen.dart`, key `commission_export`) and in Mis comisiones' strip: opens 085's `showAnalyticsExportDialog` with T031's source for the month and the chosen agent, offered with 112 read or the agent flag, in the icon form at compact width or scaled text (as 089's `_PaymentsExportButton`). A refusal shows its localized message. Tests added to `commission_month_screen_test.dart` and `my_commissions_screen_test.dart`: present with the right, absent without, the source passed, the icon form at scaled text.
+
+  **Result:** CommissionExportButton (key commission_export) in the month strip beside the filter button and in Mis comisiones; commission_export_test.dart (7 tests: source with the agent, count, empty off, absent without 112, icon form at phone width and scaled text, the agent). Harness gained a FakeAnalyticsRepository.
 
 **Checkpoint**: US5 is demoable: quickstart steps 5 and 10.
 

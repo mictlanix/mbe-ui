@@ -102,7 +102,7 @@ void main() {
   }
 
   group('the cards (FR-008)', () {
-    testWidgets('an administrator sees the three files and the note', (
+    testWidgets('an administrator sees the four files and the note', (
       tester,
     ) async {
       await pump(tester);
@@ -112,7 +112,9 @@ void main() {
         expect(key('downloads_button_${f.name}'), findsOne);
       }
       expect(find.text('Ventas'), findsWidgets);
-      expect(find.text('Descargar CSV'), findsNWidgets(3));
+      expect(find.text('Descargar CSV'), findsNWidgets(4));
+      expect(find.text('Comisiones'), findsWidgets);
+      expect(find.textContaining('Partidas de comisión del periodo'), findsOne);
       expect(find.textContaining('Hasta 10,000 filas'), findsOne);
       expect(key('downloads_no_files'), findsNothing);
     });
@@ -126,6 +128,22 @@ void main() {
       expect(key('downloads_card_pagos'), findsOne);
       expect(key('downloads_card_ventas'), findsNothing);
       expect(key('downloads_card_compras'), findsNothing);
+    });
+
+    testWidgets('113 with 112 sees Comisiones only', (tester) async {
+      await pump(
+        tester,
+        who: AnalyticsHarness.user(
+          rights: const {
+            SystemObject.downloadCSVFiles: 2,
+            SystemObject.commissionsBySalesPerson: 2,
+          },
+        ),
+      );
+
+      expect(key('downloads_card_comisiones'), findsOne);
+      expect(key('downloads_card_pagos'), findsNothing);
+      expect(key('downloads_card_ventas'), findsNothing);
     });
 
     testWidgets('113 without any file right sees the message and no card', (
