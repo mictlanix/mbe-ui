@@ -362,8 +362,13 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: stories 1–6 pass at phone width and the largest text size, with no sideways page scroll (spec US8).
 
-- [ ] T036 [US8] Compact tier (plan, `contracts/ui-contract.md`): the section's tables become name + amount `Card` rows at compact width, the KPI row wraps, the chart card has a height that fits, Exportar… and the filters button take their icon forms. The month screen stays one `SingleChildScrollView` (the strip above). Fix whatever overflows at 360 px and text scale 1.3 and 2.0.
-- [ ] T037 [US8] Widget tests in `test/widget/features/commissions/commission_analytics_large_text_test.dart` (the 089 `test/widget/features/sales/payments_summary_large_text_test.dart` as the model): both screens at 360×800 with scale 1.0, 1.3 and 2.0 and at 1280×1000 with 2.0; no `takeException`, no horizontal scroll, every figure and action reachable by scrolling.
+- [X] T036 [US8] Compact tier (plan, `contracts/ui-contract.md`): the section's tables become name + amount `Card` rows at compact width, the KPI row wraps, the chart card has a height that fits, Exportar… and the filters button take their icon forms. The month screen stays one `SingleChildScrollView` (the strip above). Fix whatever overflows at 360 px and text scale 1.3 and 2.0.
+
+  **Result:** The compact tier was already in place (card rows, wrapping KPI row, icon-form Exportar...); the one overflow found was the chart card header, now a Wrap so Abrir en Explorar drops under the title.
+
+- [X] T037 [US8] Widget tests in `test/widget/features/commissions/commission_analytics_large_text_test.dart` (the 089 `test/widget/features/sales/payments_summary_large_text_test.dart` as the model): both screens at 360×800 with scale 1.0, 1.3 and 2.0 and at 1280×1000 with 2.0; no `takeException`, no horizontal scroll, every figure and action reachable by scrolling.
+
+  **Result:** commission_analytics_large_text_test.dart: both screens (three groupings on Comisiones) at 360x800 with 1.0/1.3/2.0 and 1280x1000 with 2.0: no exception, no page-level horizontal scroll (only a table scrolls its own columns), every figure and action reachable.
 
 **Checkpoint**: all stories are done.
 

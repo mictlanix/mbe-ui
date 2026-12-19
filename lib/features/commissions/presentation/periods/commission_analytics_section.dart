@@ -598,13 +598,15 @@ class _SeriesCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: spacing.sm,
           children: [
-            Row(
+            // A Wrap: with larger text or at phone width the link goes
+            // under the title instead of overflowing.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.commissionSeriesTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                Text(
+                  l10n.commissionSeriesTitle,
+                  style: theme.textTheme.titleMedium,
                 ),
                 if (explore && series != null)
                   TextButton(
