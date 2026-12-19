@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/data/fiscal_suppliers_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
@@ -142,6 +143,7 @@ import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
 import '../../features/analytics/fake_analytics_repository.dart';
+import '../../features/analytics/fake_fiscal_suppliers_repository.dart';
 import '../../features/commissions/fake_commission_analytics_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
 import '../../features/accounts/payables_fixtures.dart';
@@ -3865,7 +3867,20 @@ void main() {
     );
 
     Future<void> expectPage(WidgetTester tester, User user) async {
-      final handle = await pumpAt(tester, user, '/analytics/fiscal');
+      final handle = await pumpAt(
+        tester,
+        user,
+        '/analytics/fiscal',
+        extraOverrides: [
+          analyticsRepositoryProvider.overrideWithValue(
+            FakeAnalyticsRepository(),
+          ),
+          fiscalSuppliersRepositoryProvider.overrideWithValue(
+            FakeFiscalSuppliersRepository(),
+          ),
+          analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+        ],
+      );
       await tester.pumpAndSettle();
       expect(handle.router.state.uri.path, '/analytics/fiscal');
       expect(find.byType(FiscalSuppliersScreen), findsOneWidget);

@@ -209,7 +209,7 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 - **No issuer configured, or one only:** the issuer filter is not offered when there is nothing to choose.
 - **Server refusals:** they show the localized message for their code, never the server's text.
 - **Figures without their records' rights:** a holder of 48 or 75 alone sees the figures but cannot open them; the drill-downs need fiscal documents (23), sales orders (7) or purchase orders (20).
-- **Pending documents:** the server's document drill-down fails when asked for pending documents alone (mbe-api#399), so the Pendientes cells it can't count show "—" and no Pendientes cell opens a drill-down until that is fixed.
+- **Pending documents:** the server's document drill-down fails when a status filter names pending, alone or with others (mbe-api#399), so the invoices exports hold stamped and cancelled documents only; it, so the Pendientes cells it can't count show "—" and no Pendientes cell opens a drill-down until that is fixed.
 - **Issuer chosen:** the sales-side figures (Ventas sin facturar, Cobertura, Retraso promedio) do not separate by issuer on the server, so they leave the row while an issuer is chosen.
 
 ## Requirements *(mandatory)*

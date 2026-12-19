@@ -341,7 +341,7 @@ class _CountCell extends ConsumerWidget {
     final cellKey = Key('fiscal_type_${type.wire}_${status.wire}');
     final access = ref.watch(accessControlProvider);
     // A count opens the documents it counts; never a zero, never Pendientes.
-    // simplified: the server's pending-only drill-down fails (mbe-api#399),
+    // simplified: the server's drill-down fails for a status filter naming pending (mbe-api#399),
     // so no Pendientes cell opens it; allow it when that is fixed.
     VoidCallback? tap(int count) => _tapTo(
       context,
@@ -357,7 +357,7 @@ class _CountCell extends ConsumerWidget {
         onTap: tap(invoiceCount),
       );
     }
-    // simplified: the server's pending-only drill-down fails (mbe-api#399),
+    // simplified: the server's drill-down fails for a status filter naming pending (mbe-api#399),
     // so Pendientes of these types isn't requested; ask for it when fixed.
     if (status == FiscalDocumentStatus.pending) {
       return Tooltip(
