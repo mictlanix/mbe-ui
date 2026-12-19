@@ -142,6 +142,7 @@ Future<void> expectGoldenMatrix(
   Widget Function(Brightness brightness, double width) scenario, {
   List<Override> overrides = const [],
   BrandConfig brand = _defaultBrand,
+  double height = _goldenHeight,
 }) async {
   for (final brightness in Brightness.values) {
     for (final width in [goldenNarrowWidth, goldenWideWidth]) {
@@ -152,6 +153,7 @@ Future<void> expectGoldenMatrix(
         width: width,
         overrides: overrides,
         brand: brand,
+        height: height,
       );
       final widthLabel = width == goldenNarrowWidth ? 'narrow' : 'wide';
       await expectLater(

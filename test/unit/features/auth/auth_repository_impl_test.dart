@@ -106,6 +106,131 @@ void main() {
     });
   });
 
+  group('AuthRepositoryImpl.me, the commission-agent flag', () {
+    Map<String, Object?> meJson({
+      bool administrator = false,
+      int employeeId = 17,
+      List<Map<String, Object?>> privileges = const [],
+    }) => {
+      'user_id': 'qa',
+      'email': 'qa@example.com',
+      'employee_id': employeeId,
+      'administrator': administrator,
+      'status': 0,
+      'session_version': 1,
+      'settings': null,
+      'privileges': privileges,
+    };
+    Map<String, Object?> grant(int object, int bits) => {
+      'system_object': object,
+      'privileges': bits,
+      'allow_create': false,
+      'allow_read': bits & 2 != 0,
+      'allow_update': false,
+      'allow_delete': false,
+    };
+    Map<String, Object?> catalog(List<String> families) => {
+      'as_of': '2026-12-19T00:00:00Z',
+      'measures': [
+        for (final f in families)
+          {
+            'key': f == 'commissions' ? 'commission' : 'net_sales',
+            'label': 'm',
+            'unit': 'money',
+            'family': f,
+            'kind': 'flow',
+            'sensitive': false,
+            'vat': false,
+            'additive': true,
+            'dimensions': ['date'],
+            'definition': 'd',
+          },
+      ],
+      'dimensions': <Object?>[],
+    };
+
+    ({AuthRepositoryImpl repo, List<String> paths}) build(
+      Map<String, Object?> me, {
+      Object? catalogBody,
+      int catalogStatus = 200,
+      bool networkError = false,
+    }) {
+      final paths = <String>[];
+      final repo = _repositoryWith((options) async {
+        paths.add(options.path);
+        if (options.path.endsWith('/auth/me')) {
+          return ResponseBody.fromString(
+            jsonEncode(me),
+            200,
+            headers: _jsonHeaders,
+          );
+        }
+        if (networkError) {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionError,
+          );
+        }
+        return ResponseBody.fromString(
+          jsonEncode(catalogBody ?? <String, Object?>{}),
+          catalogStatus,
+          headers: _jsonHeaders,
+        );
+      });
+      return (repo: repo, paths: paths);
+    }
+
+    bool catalogCalled(List<String> paths) =>
+        paths.any((p) => p.endsWith('/analytics/catalog'));
+
+    test('an administrator: no catalog call, false', () async {
+      final t = build(meJson(administrator: true));
+      final user = await t.repo.me();
+      expect(user.readsOwnCommissionsOnly, isFalse);
+      expect(catalogCalled(t.paths), isFalse);
+    });
+
+    test('a holder of 112: no catalog call, false', () async {
+      final t = build(meJson(privileges: [grant(112, 2)]));
+      final user = await t.repo.me();
+      expect(user.readsOwnCommissionsOnly, isFalse);
+      expect(catalogCalled(t.paths), isFalse);
+    });
+
+    test('a catalog with a commissions measure: true', () async {
+      final t = build(meJson(), catalogBody: catalog(['commissions']));
+      final user = await t.repo.me();
+      expect(user.readsOwnCommissionsOnly, isTrue);
+      expect(catalogCalled(t.paths), isTrue);
+    });
+
+    test('a catalog of other families only: false', () async {
+      final t = build(meJson(), catalogBody: catalog(['sales']));
+      final user = await t.repo.me();
+      expect(user.readsOwnCommissionsOnly, isFalse);
+    });
+
+    test('a catalog refusal (403): false, me() still succeeds', () async {
+      final t = build(
+        meJson(),
+        catalogBody: {'detail': 'forbidden'},
+        catalogStatus: 403,
+      );
+      final user = await t.repo.me();
+      expect(user.readsOwnCommissionsOnly, isFalse);
+      expect(user.userId, 'qa');
+    });
+
+    test(
+      'a network error on the catalog: false, me() still succeeds',
+      () async {
+        final t = build(meJson(), networkError: true);
+        final user = await t.repo.me();
+        expect(user.readsOwnCommissionsOnly, isFalse);
+      },
+    );
+  });
+
   group('AuthRepositoryImpl.me', () {
     test('200 maps to a User', () async {
       final repository = _repositoryWith(

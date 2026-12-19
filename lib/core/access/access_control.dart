@@ -23,6 +23,16 @@ class AccessControlService {
     return state is AuthAuthenticated && state.user.administrator;
   }
 
+  /// `true` for a commission agent who reads only their own commissions
+  /// (spec 090 R2): set at sign-in, never for an administrator or a holder of
+  /// Commissions (112) read. `false` while signed out.
+  bool get readsOwnCommissionsOnly {
+    final state = _authState;
+    return state is AuthAuthenticated &&
+        !state.user.administrator &&
+        state.user.readsOwnCommissionsOnly;
+  }
+
   /// `true` if the current user is an administrator, OR has a `Privilege`
   /// for [object] whose bitmask includes [right]. `false` if
   /// unauthenticated, if [object] has no `Privilege` entry, or if the bit is

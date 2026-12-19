@@ -115,6 +115,7 @@ import 'package:mbe_ui/features/sales/domain/entities/sales_quote_summary.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/cash_session_repository.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/sales_order_repository.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/sales_quote_repository.dart';
+import 'package:mbe_ui/features/commissions/data/commission_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
 import 'package:mbe_ui/features/purchases/data/purchase_order_repository_impl.dart';
@@ -140,6 +141,7 @@ import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
 import '../../features/analytics/fake_analytics_repository.dart';
+import '../../features/commissions/fake_commission_analytics_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
 import '../../features/accounts/payables_fixtures.dart';
 
@@ -2895,6 +2897,184 @@ void main() {
     });
   });
 
+  group('090-commissions-analytics — Mis comisiones and the drill-down gate '
+      '(T006, T021, T024, T027)', () {
+    const agentUser = User(
+      userId: 'commission-agent',
+      email: 'commission-agent@example.com',
+      employeeId: 17,
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      readsOwnCommissionsOnly: true,
+      privileges: [],
+    );
+    const tileReaderUser = User(
+      userId: 'payments-analyst',
+      email: 'payments-analyst@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: UserSettings(facilityId: 51),
+      privileges: [
+        Privilege(systemObject: SystemObject.receivedPayments, rawValue: 2),
+      ],
+    );
+    const detail =
+        '/analytics/detail?kind=commission_lines&from=2026-08-01&to=2026-08-31';
+
+    List<Override> overrides() => [
+      analyticsRepositoryProvider.overrideWithValue(FakeAnalyticsRepository()),
+      analyticsTodayProvider.overrideWithValue(DateTime(2026, 12, 16)),
+      commissionAnalyticsRepositoryProvider.overrideWithValue(
+        FakeCommissionAnalyticsRepository(),
+      ),
+    ];
+
+    testWidgets('the agent reaches their month, on shell branch '
+        'NavBranch.myCommissions (50)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        agentUser,
+        '/my-commissions/2026/8',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(handle.router.state.uri.path, '/my-commissions/2026/8');
+      expect(find.byKey(const Key('my_commissions_strip')), findsOneWidget);
+      final shell = tester.widget<AppShell>(find.byType(AppShell));
+      expect(NavBranch.myCommissions, 50);
+      expect(shell.navigationShell.currentIndex, NavBranch.myCommissions);
+    });
+
+    testWidgets('/my-commissions opens the current month; so does a future '
+        'or invalid one', (tester) async {
+      final now = DateTime.now();
+      final handle = await pumpAt(
+        tester,
+        agentUser,
+        '/my-commissions',
+        extraOverrides: overrides(),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        handle.router.state.uri.path,
+        '/my-commissions/${now.year}/${now.month}',
+      );
+
+      handle.router.go('/my-commissions/${now.year + 1}/1');
+      await tester.pumpAndSettle();
+      expect(
+        handle.router.state.uri.path,
+        '/my-commissions/${now.year}/${now.month}',
+      );
+
+      handle.router.go('/my-commissions/2026/13');
+      await tester.pumpAndSettle();
+      expect(
+        handle.router.state.uri.path,
+        '/my-commissions/${now.year}/${now.month}',
+      );
+    });
+
+    testWidgets('a 112 holder is sent home from Mis comisiones', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _commissionsReaderUser,
+        '/my-commissions/2026/8',
+        extraOverrides: overrides(),
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('a user with no access is sent home from Mis comisiones', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        _noAccessUser,
+        '/my-commissions/2026/8',
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('the agent is refused Comisiones (112 only)', (tester) async {
+      final handle = await pumpAt(
+        tester,
+        agentUser,
+        '/commissions/2026/8',
+        extraOverrides: overrides(),
+      );
+      expect(handle.router.state.uri.path, '/');
+    });
+
+    testWidgets('the agent reaches the drill-down, and not Tablero', (
+      tester,
+    ) async {
+      final handle = await pumpAt(
+        tester,
+        agentUser,
+        detail,
+        extraOverrides: overrides(),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(handle.router.state.uri.path, '/analytics/detail');
+    });
+
+    for (final path in [
+      '/analytics',
+      '/analytics/reports',
+      '/analytics/explore',
+      '/analytics/downloads',
+    ]) {
+      testWidgets('the agent is sent home from $path', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          agentUser,
+          path,
+          extraOverrides: overrides(),
+        );
+        expect(handle.router.state.uri.path, '/');
+      });
+    }
+
+    testWidgets('a 112-only user reaches the drill-down; Tablero keeps its '
+        'tile-family gate', (tester) async {
+      final reader = await pumpAt(
+        tester,
+        _commissionsReaderUser,
+        detail,
+        extraOverrides: overrides(),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(reader.router.state.uri.path, '/analytics/detail');
+      reader.router.go('/analytics');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(reader.router.state.uri.path, '/');
+    });
+
+    testWidgets('a tile-family user reaches the drill-down', (tester) async {
+      final tiles = await pumpAt(
+        tester,
+        tileReaderUser,
+        detail,
+        extraOverrides: overrides(),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tiles.router.state.uri.path, '/analytics/detail');
+    });
+
+    testWidgets('a user with no access is sent home from the drill-down', (
+      tester,
+    ) async {
+      final handle = await pumpAt(tester, _noAccessUser, detail);
+      expect(handle.router.state.uri.path, '/');
+    });
+  });
+
   group('079-purchase-requests — /purchases/requests gates on '
       'purchaseRequest (86) read', () {
     List<Override> overrides() {
@@ -3133,7 +3313,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 50);
+      expect(shell.navigationShell.route.branches.length, 51);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3257,7 +3437,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 50);
+      expect(shell.navigationShell.route.branches.length, 51);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3530,7 +3710,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsReports, 47);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsReports);
-      expect(shell.navigationShell.route.branches.length, 50);
+      expect(shell.navigationShell.route.branches.length, 51);
     });
 
     testWidgets('a CommissionsBySalesPerson (112) reader reaches Explorar, on '
@@ -3627,7 +3807,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsDownloads, 49);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsDownloads);
-      expect(shell.navigationShell.route.branches.length, 50);
+      expect(shell.navigationShell.route.branches.length, 51);
     }
 
     testWidgets('an administrator reaches Descargas CSV, on shell branch '

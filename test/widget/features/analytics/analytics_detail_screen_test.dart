@@ -668,4 +668,47 @@ void main() {
       expect(onPressed(tester), isNotNull);
     });
   });
+
+  group('commission lines (spec 090 research R8)', () {
+    final query = DetailQuery(
+      kind: api.DetailKind.commissionLines,
+      start: DateTime(2026, 8, 1),
+      end: DateTime(2026, 8, 31),
+    );
+
+    setUp(() {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.commissionLines,
+        sums: const {'amount': '25763.59', 'base': '2562826.94'},
+      );
+    });
+
+    testWidgets('titled Partidas de comisión, with Comisión and Base sums '
+        'from the server, and the agent column for a 112 holder', (
+      tester,
+    ) async {
+      await pump(tester, _url(query));
+
+      expect(text(tester, 'analytics_detail_title'), 'Partidas de comisión');
+      expect(key('analytics_detail_not_found'), findsNothing);
+      expect(text(tester, 'analytics_detail_sum_amount'), r'$25,763.59');
+      expect(text(tester, 'analytics_detail_sum_base'), r'$2,562,826.94');
+      expect(find.text('Comisión'), findsWidgets);
+      expect(find.text('Agente'), findsOneWidget);
+      final call = harness.repository.detailCalls.single;
+      expect(call.kind, api.DetailKind.commissionLines);
+    });
+
+    testWidgets('an agent without 112 opens it too, without the Agente '
+        'column', (tester) async {
+      final agent = AnalyticsHarness.user(
+        rights: const {},
+      ).copyWith(readsOwnCommissionsOnly: true);
+      await pump(tester, _url(query), who: agent);
+
+      expect(text(tester, 'analytics_detail_title'), 'Partidas de comisión');
+      expect(find.text('Agente'), findsNothing);
+      expect(find.text('Comisión'), findsWidgets);
+    });
+  });
 }

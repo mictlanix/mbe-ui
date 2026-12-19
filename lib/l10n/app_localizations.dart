@@ -24680,6 +24680,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sales, payments and purchases as CSV'**
   String get analyticsReportCsvDownloads;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get commissionProvisional;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get commissionGroupBy;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get commissionColumnBase;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get commissionColumnItems;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Only agents of your branch.'**
+  String get commissionBranchOnly;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 months'**
+  String get commissionSeriesTitle;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Light = provisional.'**
+  String get commissionSeriesLegend;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'No lines'**
+  String get commissionSeriesNoLines;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Explore'**
+  String get commissionSeriesOpenExplore;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String commissionExportScope(String start, String end);
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'My commissions'**
+  String get navMyCommissions;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'My commissions'**
+  String get myCommissionsTitle;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commission lines'**
+  String get analyticsDetailKindCommissionLines;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get analyticsDetailCommissionAgent;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions'**
+  String get analyticsDownloadsCommissions;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commission lines of the period: order, product, label, participation, base and commission.'**
+  String get analyticsDownloadsCommissionsHint;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions'**
+  String get analyticsReportsGroupCommissions;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Month commissions by agent'**
+  String get analyticsReportCommissionsByAgent;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions by label'**
+  String get analyticsReportCommissionsByLabel;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions by participation'**
+  String get analyticsReportCommissionsByParticipation;
+
+  /// spec 090: commissions analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions of the last 6 months'**
+  String get analyticsReportCommissionsLastSix;
 }
 
 class _AppLocalizationsDelegate

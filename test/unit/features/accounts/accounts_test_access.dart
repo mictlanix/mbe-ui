@@ -12,6 +12,7 @@ const update = 4;
 AccessControlService accessFor(
   Map<SystemObject, int> grants, {
   bool administrator = false,
+  bool readsOwnCommissionsOnly = false,
 }) => AccessControlService(
   AuthState.authenticated(
     token: 't',
@@ -19,6 +20,7 @@ AccessControlService accessFor(
       userId: 'u',
       email: 'u@example.com',
       administrator: administrator,
+      readsOwnCommissionsOnly: readsOwnCommissionsOnly,
       status: EntityStatus.active,
       sessionVersion: 1,
       privileges: [

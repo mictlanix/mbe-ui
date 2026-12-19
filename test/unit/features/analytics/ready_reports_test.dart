@@ -13,6 +13,8 @@ import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart'
     show receivablesPath;
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart'
+    show commissionsPath;
 import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 import 'package:mbe_ui/features/inventory/presentation/kardex/kardex_screen.dart'
     show kardexPath;
@@ -63,9 +65,9 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 
 void main() {
   group('kReadyReports (research R9)', () {
-    test('has 37 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(37));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(37));
+    test('has 41 entries with unique ids and a title in each locale', () {
+      expect(kReadyReports, hasLength(41));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(41));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -113,7 +115,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(37));
+      expect(_listedIds(_catalog(), _admin), hasLength(41));
     });
 
     test('profit reports are absent without the cost measures', () {
@@ -197,6 +199,9 @@ void main() {
         ReportGroup.productos,
         ReportGroup.inventario,
         ReportGroup.cobranza,
+        // The six-month Explorar report needs only the measure in the
+        // catalog (spec 090).
+        ReportGroup.comisiones,
       ]);
     });
 
@@ -554,7 +559,7 @@ void main() {
         _listedIds(_catalog(), access).intersection({...all});
 
     test('two groups after Clientes y cobranza, in order', () {
-      expect(ReportGroup.values.sublist(5), [
+      expect(ReportGroup.values.sublist(5, 7), [
         ReportGroup.pagos,
         ReportGroup.descargas,
       ]);
@@ -653,6 +658,119 @@ void main() {
     test('a search finds them', () {
       expect(_byId('csv_downloads').matches('csv', _es), isTrue);
       expect(_byId('payments_summary').matches('forma de pago', _es), isTrue);
+    });
+  });
+
+  group('Comisiones (spec 090 research R11)', () {
+    const ids = [
+      'commissions_by_agent',
+      'commissions_by_label',
+      'commissions_by_participation',
+      'commissions_last_six',
+    ];
+
+    Set<String> listed(AccessControlService access) =>
+        _listedIds(_catalog(), access).intersection({...ids});
+
+    test('a group after Descargas with its four entries, in order', () {
+      expect(ReportGroup.values.last, ReportGroup.comisiones);
+      expect(reportGroupTitle(ReportGroup.comisiones, _es), 'Comisiones');
+      final grouped = groupReports(kReadyReports);
+      expect(grouped[ReportGroup.comisiones]!.map((r) => r.id), ids);
+      expect(_byId(ids[0]).title(_es), 'Comisiones del mes por agente');
+      expect(_byId(ids[3]).title(_es), 'Comisiones de los últimos 6 meses');
+      expect(_byId(ids[0]).title(_en), isNot(ids[0]));
+    });
+
+    test('the month entries open the last complete month; in January, '
+        'the previous December', () {
+      final base = '/commissions';
+      for (final (id, query) in [
+        (ids[0], ''),
+        (ids[1], '?agrupar=etiqueta'),
+        (ids[2], '?agrupar=participacion'),
+      ]) {
+        final t = _byId(id).target as ScreenTarget;
+        expect(t.location, base, reason: id);
+        expect(t.needs, isEmpty, reason: id);
+        expect(
+          t.locationOn(DateTime(2026, 12, 19)),
+          '$base/2026/11$query',
+          reason: id,
+        );
+        expect(
+          t.locationOn(DateTime(2027, 1, 5)),
+          '$base/2026/12$query',
+          reason: id,
+        );
+      }
+    });
+
+    test('the path is the Comisiones screen\'s', () {
+      final t = _byId(ids[0]).target as ScreenTarget;
+      expect(t.location, commissionsPath);
+    });
+
+    test('the six months open Explorar: commission by month, no '
+        'comparison, the last 6 whole months', () {
+      final t = _byId(ids[3]).target as ExploreTarget;
+      expect(t.template.measures, [api.MeasureKey.commission]);
+      expect(t.template.dimensions, [api.DimensionKey.date]);
+      expect(t.template.grain, api.Grain.month);
+      expect(t.template.comparison, ExploreComparison.none);
+      final d = t.definition(DateTime(2027, 1, 5));
+      expect(
+        d.period,
+        CustomPeriod(DateTime(2026, 7, 1), DateTime(2026, 12, 31)),
+      );
+    });
+
+    test('an administrator sees all four', () {
+      expect(listed(_admin), ids.toSet());
+    });
+
+    test('Commissions (112) read alone sees all four, with the measure in '
+        'the catalog', () {
+      expect(
+        listed(accessFor({SystemObject.commissionsBySalesPerson: _read})),
+        {ids[0], ids[1], ids[2], ids[3]},
+      );
+    });
+
+    test('without 112 the screens are absent; the Explorar entry follows '
+        'the catalog', () {
+      final access = accessFor({SystemObject.salesOrders: _read});
+      expect(
+        _listedIds(_catalog(), access).intersection({ids[0], ids[1], ids[2]}),
+        isEmpty,
+      );
+      expect(
+        _listedIds(
+          _catalog(without: {api.MeasureKey.commission}),
+          _admin,
+        ).intersection({...ids}),
+        {ids[0], ids[1], ids[2]},
+      );
+    });
+
+    test('an agent without 112 sees no screen entry; without the measure '
+        'in their catalog, no Explorar entry and no group', () {
+      final access = accessFor({}, readsOwnCommissionsOnly: true);
+      expect(
+        _listedIds(_catalog(), access).intersection({ids[0], ids[1], ids[2]}),
+        isEmpty,
+      );
+      // Reportes itself is not theirs (the router sends them home); even
+      // so the entry follows the catalog the server gave them.
+      final shown = kReadyReports.where(
+        (r) => r.listed(_catalog(without: {api.MeasureKey.commission}), access),
+      );
+      expect(groupReports(shown).keys, isNot(contains(ReportGroup.comisiones)));
+    });
+
+    test('a search finds them', () {
+      expect(_byId(ids[1]).matches('etiqueta', _es), isTrue);
+      expect(_byId(ids[3]).matches('6 meses', _es), isTrue);
     });
   });
 }

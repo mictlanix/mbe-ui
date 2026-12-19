@@ -27,7 +27,9 @@ bool canPickDownloadsFacility(AccessControlService access) =>
 enum CsvFile {
   ventas(api.DetailKind.lines),
   pagos(api.DetailKind.payments),
-  compras(api.DetailKind.purchases);
+  compras(api.DetailKind.purchases),
+  // Spec 090 research R9: after Compras.
+  comisiones(api.DetailKind.commissionLines);
 
   const CsvFile(this.kind);
 
@@ -37,7 +39,8 @@ enum CsvFile {
   /// (data-model.md "CsvFile"):
   /// - ventas: SalesOrders (7) read and the sales family;
   /// - pagos: CustomerPayments (8) read and the payments family (33, 109);
-  /// - compras: PurchasesOrders (20) read and the purchases family (20, 75).
+  /// - compras: PurchasesOrders (20) read and the purchases family (20, 75);
+  /// - comisiones: Commissions (112) read (an agent without 112 has no 113).
   bool canDownload(AccessControlService access) {
     final held = heldFamilies(access);
     return switch (this) {
@@ -53,6 +56,10 @@ enum CsvFile {
                 kExploreOnlyFamilyObjects[api.Family.purchases]!.any(
                   (o) => access.can(o, AccessRight.read),
                 )),
+      comisiones => access.can(
+        SystemObject.commissionsBySalesPerson,
+        AccessRight.read,
+      ),
     };
   }
 

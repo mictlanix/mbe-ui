@@ -66,4 +66,37 @@ void main() {
       expect(service.can(SystemObject.users, AccessRight.create), isFalse);
     });
   });
+
+  group('AccessControlService.readsOwnCommissionsOnly', () {
+    final agent = regularUser.copyWith(readsOwnCommissionsOnly: true);
+
+    test('is false by default', () {
+      final service = AccessControlService(
+        AuthState.authenticated(token: 't', user: regularUser),
+      );
+      expect(service.readsOwnCommissionsOnly, isFalse);
+    });
+
+    test('is true when the user carries the flag', () {
+      final service = AccessControlService(
+        AuthState.authenticated(token: 't', user: agent),
+      );
+      expect(service.readsOwnCommissionsOnly, isTrue);
+    });
+
+    test('is false while signed out', () {
+      const service = AccessControlService(AuthState.unauthenticated());
+      expect(service.readsOwnCommissionsOnly, isFalse);
+    });
+
+    test('an administrator with the flag set reads false', () {
+      final service = AccessControlService(
+        AuthState.authenticated(
+          token: 't',
+          user: adminUser.copyWith(readsOwnCommissionsOnly: true),
+        ),
+      );
+      expect(service.readsOwnCommissionsOnly, isFalse);
+    });
+  });
 }

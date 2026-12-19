@@ -14818,4 +14818,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsReportCsvDownloads =>
       'Sales, payments and purchases as CSV';
+
+  @override
+  String get commissionProvisional => 'Provisional';
+
+  @override
+  String get commissionGroupBy => 'Group by';
+
+  @override
+  String get commissionColumnBase => 'Base';
+
+  @override
+  String get commissionColumnItems => 'Lines';
+
+  @override
+  String get commissionBranchOnly => 'Only agents of your branch.';
+
+  @override
+  String get commissionSeriesTitle => 'Last 6 months';
+
+  @override
+  String get commissionSeriesLegend => 'Light = provisional.';
+
+  @override
+  String get commissionSeriesNoLines => 'No lines';
+
+  @override
+  String get commissionSeriesOpenExplore => 'Open in Explore';
+
+  @override
+  String commissionExportScope(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get navMyCommissions => 'My commissions';
+
+  @override
+  String get myCommissionsTitle => 'My commissions';
+
+  @override
+  String get analyticsDetailKindCommissionLines => 'Commission lines';
+
+  @override
+  String get analyticsDetailCommissionAgent => 'Agent';
+
+  @override
+  String get analyticsDownloadsCommissions => 'Commissions';
+
+  @override
+  String get analyticsDownloadsCommissionsHint =>
+      'Commission lines of the period: order, product, label, participation, base and commission.';
+
+  @override
+  String get analyticsReportsGroupCommissions => 'Commissions';
+
+  @override
+  String get analyticsReportCommissionsByAgent => 'Month commissions by agent';
+
+  @override
+  String get analyticsReportCommissionsByLabel => 'Commissions by label';
+
+  @override
+  String get analyticsReportCommissionsByParticipation =>
+      'Commissions by participation';
+
+  @override
+  String get analyticsReportCommissionsLastSix =>
+      'Commissions of the last 6 months';
 }

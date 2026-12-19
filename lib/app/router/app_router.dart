@@ -23,6 +23,7 @@ import 'package:mbe_ui/features/catalog/presentation/customer_detail_screen.dart
 import 'package:mbe_ui/features/catalog/presentation/customers_list_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/employees_list_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/expenses_list_screen.dart';
+import 'package:mbe_ui/features/commissions/presentation/mine/my_commissions_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/settings/commission_settings_screen.dart';
 import 'package:mbe_ui/features/catalog/presentation/labels_list_screen.dart';
@@ -752,6 +753,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 090-commissions-analytics: appended last (index 50), same rationale
+          // as `payments` above. Gated on the own-commissions flag
+          // (`CommissionAgentGate`), see `_routeGate`.
+          StatefulShellBranch(routes: [myCommissionsRoute()]),
         ],
       ),
       GoRoute(
@@ -1203,8 +1208,11 @@ String? _redirect(Ref ref, GoRouterState state) {
   final allowed = switch (gate) {
     null => true,
     PrivilegeGate(:final object, :final right) => access.can(object, right),
-    AnyPrivilegeGate(:final pairs) => pairs.any((p) => access.can(p.$1, p.$2)),
+    AnyPrivilegeGate(:final pairs, :final allowOwnCommissions) =>
+      pairs.any((p) => access.can(p.$1, p.$2)) ||
+          (allowOwnCommissions && access.readsOwnCommissionsOnly),
     AdministratorGate() => access.isAdministrator,
+    CommissionAgentGate() => access.readsOwnCommissionsOnly,
   };
   if (!allowed) return '/';
   return null;
@@ -1523,6 +1531,17 @@ NavGate? _routeGate(String location) {
   if (location.startsWith(analyticsDownloadsPath)) {
     return PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read);
   }
+  // 090-commissions-analytics: the drill-down opens from every measure
+  // family's figures (Explorar, a commissions screen), so it needs any
+  // measure family's read right, or the own-commissions flag of an agent
+  // without 112 (research R3). It must precede the `analyticsPath` prefix
+  // clause below, which would shut out a holder of 112 alone and an agent.
+  if (location == analyticsDetailPath) {
+    return const AnyPrivilegeGate(
+      kMeasureFamilyReadPairs,
+      allowOwnCommissions: true,
+    );
+  }
   // 086-explorar-reportes: any measure family's read right (research R2),
   // the same gate as the menu entries: the tile families plus Commissions 112
   // and Purchases 20/75. These clauses must precede the `analyticsPath`
@@ -1553,6 +1572,11 @@ NavGate? _routeGate(String location) {
       SystemObject.commissionsBySalesPerson,
       AccessRight.read,
     );
+  }
+  // 090-commissions-analytics: Mis comisiones is for an agent the sign-in
+  // flagged as reading only their own commissions (research R3, R10).
+  if (location.startsWith(myCommissionsPath)) {
+    return const CommissionAgentGate();
   }
   // 061-delivery-orders: SystemObject 71 (`deliveryOrders`) read, matching
   // the server's GET /delivery-orders. The prefix covers the list and every

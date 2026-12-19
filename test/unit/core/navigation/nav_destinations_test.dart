@@ -26,11 +26,13 @@ void main() {
     required bool multiCurrency,
     required bool administrator,
     List<Privilege> privileges = const [],
+    bool readsOwnCommissionsOnly = false,
   }) {
     final user = User(
       userId: 'u',
       email: 'u@example.com',
       administrator: administrator,
+      readsOwnCommissionsOnly: readsOwnCommissionsOnly,
       status: EntityStatus.active,
       sessionVersion: 1,
       privileges: privileges,
@@ -51,11 +53,13 @@ void main() {
     required bool multiCurrency,
     required bool administrator,
     List<Privilege> privileges = const [],
+    bool readsOwnCommissionsOnly = false,
   }) => {
     for (final item in visibleTree(
       multiCurrency: multiCurrency,
       administrator: administrator,
       privileges: privileges,
+      readsOwnCommissionsOnly: readsOwnCommissionsOnly,
     ))
       ...switch (item) {
         NavDestination() => [item.id],
@@ -762,6 +766,60 @@ void main() {
       expect(entry.branchIndex, NavBranch.commissions);
       expect(entry.route, '/commissions');
       expect(NavBranch.commissions, 37);
+    });
+  });
+
+  group('Mis comisiones destination (spec 090 research R10)', () {
+    test('the own-commissions flag shows it, and not Comisiones', () {
+      final ids = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        readsOwnCommissionsOnly: true,
+      );
+      expect(ids, contains('my-commissions'));
+      expect(ids, isNot(contains('commissions')));
+    });
+
+    test('a 112 holder, an administrator and a user with no access do not '
+        'see it', () {
+      expect(
+        visibleIds(
+          multiCurrency: false,
+          administrator: false,
+          privileges: const [
+            Privilege(
+              systemObject: SystemObject.commissionsBySalesPerson,
+              rawValue: 2,
+            ),
+          ],
+        ),
+        isNot(contains('my-commissions')),
+      );
+      expect(
+        visibleIds(multiCurrency: false, administrator: true),
+        isNot(contains('my-commissions')),
+      );
+      expect(
+        visibleIds(multiCurrency: false, administrator: false),
+        isNot(contains('my-commissions')),
+      );
+    });
+
+    test('it sits right after Comisiones in Finanzas, on branch 50 at '
+        '/my-commissions', () {
+      final finance =
+          visibleTree(
+                multiCurrency: false,
+                administrator: false,
+                readsOwnCommissionsOnly: true,
+              ).firstWhere((i) => i is NavGroup && i.id == 'finance')
+              as NavGroup;
+      final ids = [for (final d in finance.children) d.id];
+      expect(ids.last, 'my-commissions');
+      final entry = finance.children.last;
+      expect(entry.branchIndex, NavBranch.myCommissions);
+      expect(entry.route, '/my-commissions');
+      expect(NavBranch.myCommissions, 50);
     });
   });
 
@@ -1766,6 +1824,7 @@ void main() {
           'payment-method-options',
           'expenses',
           'commissions',
+          'my-commissions',
         ],
         'analytics': [
           'analytics-dashboard',
@@ -1787,11 +1846,11 @@ void main() {
           NavGroup() => item.children.map((d) => d.id),
         },
     ];
-    expect(all.length, 50);
-    expect(all.toSet().length, 50);
+    expect(all.length, 51);
+    expect(all.toSet().length, 51);
   });
 
-  test('the branch indices are 0..49 with no gap and no repeat: a shell '
+  test('the branch indices are 0..50 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1801,6 +1860,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(50, (i) => i));
+    expect(indices, List.generate(51, (i) => i));
   });
 }

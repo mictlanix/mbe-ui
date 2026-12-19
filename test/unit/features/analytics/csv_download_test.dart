@@ -38,6 +38,7 @@ void main() {
         (CsvFile.ventas, api.DetailKind.lines),
         (CsvFile.pagos, api.DetailKind.payments),
         (CsvFile.compras, api.DetailKind.purchases),
+        (CsvFile.comisiones, api.DetailKind.commissionLines),
       ]) {
         final source = file.source(range);
         final r = source.query.toRequest();
@@ -72,9 +73,14 @@ void main() {
   });
 
   group('availableCsvFiles (FR-008)', () {
-    test('an administrator gets the three, in order', () {
+    test('an administrator gets the four, in order', () {
       expect(availableCsvFiles(_admin), CsvFile.values);
-      expect(CsvFile.values, [CsvFile.ventas, CsvFile.pagos, CsvFile.compras]);
+      expect(CsvFile.values, [
+        CsvFile.ventas,
+        CsvFile.pagos,
+        CsvFile.compras,
+        CsvFile.comisiones,
+      ]);
     });
 
     test('qa089downloads (113, 8, 33): only pagos', () {
@@ -130,6 +136,37 @@ void main() {
         reason: '20 is itself a purchases-family object',
       );
       expect(CsvFile.compras.canDownload(accessFor({})), isFalse);
+    });
+
+    test('comisiones needs Commissions (112) read alone (spec 090 R9)', () {
+      expect(
+        CsvFile.comisiones.canDownload(
+          accessFor({SystemObject.commissionsBySalesPerson: read}),
+        ),
+        isTrue,
+      );
+      expect(
+        CsvFile.comisiones.canDownload(
+          accessFor({SystemObject.downloadCSVFiles: read}),
+        ),
+        isFalse,
+        reason: '113 alone',
+      );
+      expect(
+        CsvFile.comisiones.canDownload(
+          accessFor({}, readsOwnCommissionsOnly: true),
+        ),
+        isFalse,
+        reason: 'an agent without 112 has no 113',
+      );
+    });
+
+    test('113 and 112 give the Comisiones file and nothing else', () {
+      final access = accessFor({
+        SystemObject.downloadCSVFiles: read,
+        SystemObject.commissionsBySalesPerson: read,
+      });
+      expect(availableCsvFiles(access), [CsvFile.comisiones]);
     });
   });
 

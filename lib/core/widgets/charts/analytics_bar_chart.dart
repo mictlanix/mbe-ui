@@ -12,11 +12,16 @@ import 'package:mbe_ui/core/widgets/list_state_views.dart';
 /// The chart formats nothing: [label] names bar `i` and [tooltip] is its
 /// tooltip, shown on hover or long-press; bar `values.length` is the
 /// "Otros" bar. With no bar at all it shows [emptyText].
+///
+/// The bars in [faded] are drawn in the neutral tone, like "Otros", for a
+/// caller that marks some figures apart (spec 090: provisional months). The
+/// chart doesn't say what the tone means: the caller's legend does.
 class AnalyticsBarChart extends StatelessWidget {
   const AnalyticsBarChart({
     super.key,
     required this.values,
     this.others,
+    this.faded = const {},
     required this.label,
     required this.tooltip,
     required this.emptyText,
@@ -28,6 +33,9 @@ class AnalyticsBarChart extends StatelessWidget {
 
   /// The rest, summed, drawn last. `null` draws no "Otros" bar.
   final double? others;
+
+  /// Indexes of the bars drawn in the neutral tone.
+  final Set<int> faded;
 
   final String Function(int index) label;
   final String Function(int index) tooltip;
@@ -73,7 +81,9 @@ class AnalyticsBarChart extends StatelessWidget {
                       BarChartRodData(
                         toY: value,
                         width: thickness,
-                        color: others != null && i == values.length
+                        color:
+                            (others != null && i == values.length) ||
+                                faded.contains(i)
                             ? chart.othersColor
                             : chart.seriesColor(0),
                         borderRadius: BorderRadius.all(

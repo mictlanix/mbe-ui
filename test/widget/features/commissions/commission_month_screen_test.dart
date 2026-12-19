@@ -10,8 +10,11 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
+import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 
+import '../../../unit/features/commissions/commission_analytics_fixtures.dart'
+    show october2026Summary;
 import '../../../unit/features/commissions/commission_fixtures.dart';
 import 'commission_harness.dart';
 
@@ -78,6 +81,7 @@ void main() {
 
   setUp(() {
     h = CommissionHarness();
+    h.analytics.summaryHandler = (k) async => october2026Summary(k);
     status = CommissionPeriodStatus.open;
     months = [];
     reopenedStamp = null;
@@ -107,8 +111,11 @@ void main() {
     expect(find.text('Comisiones · Octubre de 2026'), findsOneWidget);
     expect(key('commission_live_notice'), findsOneWidget);
     expect(find.text('Total del mes'), findsOneWidget);
-    expect(find.text(r'$420.00'), findsOneWidget);
-    expect(key('commission_agents_table'), findsOneWidget);
+    // The KPI row and the table's total row both read the server's total.
+    expect(find.text(r'$420.00'), findsNWidgets(2));
+    expect(key('commission_provisional'), findsOneWidget);
+    expect(key('commission_kpis'), findsOneWidget);
+    expect(key('commission_groups_table'), findsOneWidget);
     expect(find.text('Ana Ruiz'), findsOneWidget);
     expect(find.text('Pago total'), findsOneWidget);
     expect(find.text(r'$120.00'), findsOneWidget);
@@ -136,10 +143,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(uri(router), '$_octPath?agent=7');
-    expect(find.text('Total de Ana Ruiz'), findsOneWidget);
     expect(key('commission_agent_chip'), findsOneWidget);
     expect(key('commission_lines_table'), findsOneWidget);
-    expect(key('commission_agents_table'), findsNothing);
+    // One agent's own row says nothing: Agente is not offered.
+    expect(key('commission_group_agente'), findsNothing);
+    expect(key('commission_group_etiqueta'), findsOneWidget);
   });
 
   testWidgets('choosing an agent from the drawer writes ?agent=', (
@@ -171,8 +179,8 @@ void main() {
     await h.pump(tester, location: '$_octPath?agent=7');
 
     expect(find.text(r'$120.00'), findsWidgets);
-    expect(key('commission_agent_total'), findsOneWidget);
-    expect(key('commission_labels_table'), findsOneWidget);
+    expect(key('commission_kpi_commission'), findsOneWidget);
+    expect(key('commission_groups_table'), findsOneWidget);
     expect(find.text('Premium'), findsWidgets);
     // The unlabelled total; the unlabelled line offers Asignar… on this open
     // month (FR-016a).
@@ -180,7 +188,8 @@ void main() {
     expect(find.text('Asignar…'), findsOneWidget);
     expect(key('commission_lines_table'), findsOneWidget);
     expect(find.text('Pedido'), findsOneWidget);
-    expect(find.text('Participación'), findsOneWidget);
+    // The grouping's segment and the lines table's column.
+    expect(find.text('Participación'), findsNWidgets(2));
     expect(find.text('2.50 %'), findsWidgets);
     expect(find.text('Tornillo'), findsWidgets);
   });
@@ -212,10 +221,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(uri(router), _octPath);
-    expect(key('commission_agents_table'), findsOneWidget);
+    expect(key('commission_groups_table'), findsOneWidget);
+    expect(key('commission_group_agente'), findsOneWidget);
   });
 
   testWidgets('a negative agent total stays negative', (tester) async {
+    h.analytics.summaryHandler = (k) async =>
+        const CommissionSummary(commission: '-50.00', base: '0.00', lines: 2);
     when(() => h.repo.getPeriod(_oct, agentId: 7)).thenAnswer(
       (_) async => periodOf(
         status,
@@ -239,7 +251,10 @@ void main() {
         .display
         .currency('-50.00');
     expect(negative, contains('-'));
-    expect(tester.widget<Text>(key('commission_agent_total')).data, negative);
+    expect(
+      tester.widget<Text>(key('commission_kpi_commission')).data,
+      negative,
+    );
   });
 
   testWidgets('the steppers move month and keep the agent; next hides at '
@@ -314,6 +329,8 @@ void main() {
       'chosen', (tester) async {
     await h.pump(tester, location: '$_octPath?agent=7');
 
+    // The figures push the actions below the first screen.
+    await tester.ensureVisible(key('commission_close_button'));
     await tester.tap(key('commission_close_button'));
     await tester.pumpAndSettle();
 
@@ -420,7 +437,8 @@ void main() {
       expect(key('commission_reopen_button'), findsOneWidget);
       expect(key('commission_pay_button'), findsOneWidget);
       expect(key('commission_close_button'), findsNothing);
-      expect(find.byType(OutlinedButton), findsOneWidget);
+      // Reabrir, and Exportar… in the strip.
+      expect(find.byType(OutlinedButton), findsNWidgets(2));
       // Reabrir sits left of the primary button.
       expect(
         tester.getTopLeft(key('commission_reopen_button')).dx,
@@ -614,9 +632,10 @@ void main() {
       location: _octPath,
       surface: const Size(400, 900),
     );
-    expect(key('commission_agent_row_7'), findsOneWidget);
+    expect(key('commission_group_row_7'), findsOneWidget);
 
-    await tester.tap(key('commission_agent_row_7'));
+    await tester.ensureVisible(key('commission_group_row_7'));
+    await tester.tap(key('commission_group_row_7'));
     await tester.pumpAndSettle();
 
     expect(uri(router), '$_octPath?agent=7');
@@ -701,7 +720,7 @@ void main() {
         isFalse,
       );
       for (final table in [
-        'commission_labels_table',
+        'commission_groups_table',
         'commission_lines_table',
       ]) {
         expect(

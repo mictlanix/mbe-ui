@@ -21,7 +21,11 @@ mixin _$User {
  int? get profileId; String? get profileName;/// Set while the server requires a password change before anything else
 /// (spec 048 US5); every request but `/auth/me` and change-password is
 /// refused until it clears.
- bool get mustChangePassword;
+ bool get mustChangePassword;/// Set at sign-in for a commission agent who reads only their own
+/// commissions: not an administrator, no Commissions (112) read, and the
+/// analytics catalog lists a `commissions` measure (spec 090 R2). Never
+/// read from the response, which carries no such field.
+ bool get readsOwnCommissionsOnly;
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +37,20 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as User;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.employeeId, _this.employeeId) || other.employeeId == _this.employeeId)&&(identical(other.administrator, _this.administrator) || other.administrator == _this.administrator)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sessionVersion, _this.sessionVersion) || other.sessionVersion == _this.sessionVersion)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&const DeepCollectionEquality().equals(other.privileges, _this.privileges)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.profileName, _this.profileName) || other.profileName == _this.profileName)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.employeeId, _this.employeeId) || other.employeeId == _this.employeeId)&&(identical(other.administrator, _this.administrator) || other.administrator == _this.administrator)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sessionVersion, _this.sessionVersion) || other.sessionVersion == _this.sessionVersion)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&const DeepCollectionEquality().equals(other.privileges, _this.privileges)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.profileName, _this.profileName) || other.profileName == _this.profileName)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword)&&(identical(other.readsOwnCommissionsOnly, _this.readsOwnCommissionsOnly) || other.readsOwnCommissionsOnly == _this.readsOwnCommissionsOnly));
 }
 
 
 @override
 int get hashCode {
   final _this = this as User;
-  return Object.hash(runtimeType,_this.userId,_this.email,_this.employeeId,_this.administrator,_this.status,_this.sessionVersion,_this.settings,const DeepCollectionEquality().hash(_this.privileges),_this.profileId,_this.profileName,_this.mustChangePassword);
+  return Object.hash(runtimeType,_this.userId,_this.email,_this.employeeId,_this.administrator,_this.status,_this.sessionVersion,_this.settings,const DeepCollectionEquality().hash(_this.privileges),_this.profileId,_this.profileName,_this.mustChangePassword,_this.readsOwnCommissionsOnly);
 }
 
 @override
 String toString() {
   final _this = this as User;
-  return 'User(userId: ${_this.userId}, email: ${_this.email}, employeeId: ${_this.employeeId}, administrator: ${_this.administrator}, status: ${_this.status}, sessionVersion: ${_this.sessionVersion}, settings: ${_this.settings}, privileges: ${_this.privileges}, profileId: ${_this.profileId}, profileName: ${_this.profileName}, mustChangePassword: ${_this.mustChangePassword})';
+  return 'User(userId: ${_this.userId}, email: ${_this.email}, employeeId: ${_this.employeeId}, administrator: ${_this.administrator}, status: ${_this.status}, sessionVersion: ${_this.sessionVersion}, settings: ${_this.settings}, privileges: ${_this.privileges}, profileId: ${_this.profileId}, profileName: ${_this.profileName}, mustChangePassword: ${_this.mustChangePassword}, readsOwnCommissionsOnly: ${_this.readsOwnCommissionsOnly})';
 }
 
 
@@ -57,7 +61,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
- String userId, String email, int? employeeId, bool administrator, EntityStatus status, int sessionVersion, UserSettings? settings, List<Privilege> privileges, int? profileId, String? profileName, bool mustChangePassword
+ String userId, String email, int? employeeId, bool administrator, EntityStatus status, int sessionVersion, UserSettings? settings, List<Privilege> privileges, int? profileId, String? profileName, bool mustChangePassword, bool readsOwnCommissionsOnly
 });
 
 
@@ -74,7 +78,7 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? email = null,Object? employeeId = freezed,Object? administrator = null,Object? status = null,Object? sessionVersion = null,Object? settings = freezed,Object? privileges = null,Object? profileId = freezed,Object? profileName = freezed,Object? mustChangePassword = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? email = null,Object? employeeId = freezed,Object? administrator = null,Object? status = null,Object? sessionVersion = null,Object? settings = freezed,Object? privileges = null,Object? profileId = freezed,Object? profileName = freezed,Object? mustChangePassword = null,Object? readsOwnCommissionsOnly = null,}) {
   return _then(User(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -87,6 +91,7 @@ as UserSettings?,privileges: null == privileges ? _self.privileges : privileges 
 as List<Privilege>,profileId: freezed == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as int?,profileName: freezed == profileName ? _self.profileName : profileName // ignore: cast_nullable_to_non_nullable
 as String?,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
+as bool,readsOwnCommissionsOnly: null == readsOwnCommissionsOnly ? _self.readsOwnCommissionsOnly : readsOwnCommissionsOnly // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -184,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword,  bool readsOwnCommissionsOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword);case _:
+return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword,_that.readsOwnCommissionsOnly);case _:
   return orElse();
 
 }
@@ -205,10 +210,10 @@ return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword,  bool readsOwnCommissionsOnly)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword);case _:
+return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword,_that.readsOwnCommissionsOnly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +230,10 @@ return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String email,  int? employeeId,  bool administrator,  EntityStatus status,  int sessionVersion,  UserSettings? settings,  List<Privilege> privileges,  int? profileId,  String? profileName,  bool mustChangePassword,  bool readsOwnCommissionsOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword);case _:
+return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_that.status,_that.sessionVersion,_that.settings,_that.privileges,_that.profileId,_that.profileName,_that.mustChangePassword,_that.readsOwnCommissionsOnly);case _:
   return null;
 
 }
@@ -240,7 +245,7 @@ return $default(_that.userId,_that.email,_that.employeeId,_that.administrator,_t
 
 
 class _User implements User {
-  const _User({required this.userId, required this.email, this.employeeId, required this.administrator, required this.status, required this.sessionVersion, this.settings, required  List<Privilege> privileges, this.profileId, this.profileName, this.mustChangePassword = false}): _privileges = privileges;
+  const _User({required this.userId, required this.email, this.employeeId, required this.administrator, required this.status, required this.sessionVersion, this.settings, required  List<Privilege> privileges, this.profileId, this.profileName, this.mustChangePassword = false, this.readsOwnCommissionsOnly = false}): _privileges = privileges;
   
 
 @override final  String userId;
@@ -266,6 +271,11 @@ class _User implements User {
 /// (spec 048 US5); every request but `/auth/me` and change-password is
 /// refused until it clears.
 @override@JsonKey() final  bool mustChangePassword;
+/// Set at sign-in for a commission agent who reads only their own
+/// commissions: not an administrator, no Commissions (112) read, and the
+/// analytics catalog lists a `commissions` measure (spec 090 R2). Never
+/// read from the response, which carries no such field.
+@override@JsonKey() final  bool readsOwnCommissionsOnly;
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
@@ -277,18 +287,18 @@ _$UserCopyWith<_User> get copyWith => __$UserCopyWithImpl<_User>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.employeeId, employeeId) || other.employeeId == employeeId)&&(identical(other.administrator, administrator) || other.administrator == administrator)&&(identical(other.status, status) || other.status == status)&&(identical(other.sessionVersion, sessionVersion) || other.sessionVersion == sessionVersion)&&(identical(other.settings, settings) || other.settings == settings)&&const DeepCollectionEquality().equals(other.privileges, _privileges)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.profileName, profileName) || other.profileName == profileName)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.employeeId, employeeId) || other.employeeId == employeeId)&&(identical(other.administrator, administrator) || other.administrator == administrator)&&(identical(other.status, status) || other.status == status)&&(identical(other.sessionVersion, sessionVersion) || other.sessionVersion == sessionVersion)&&(identical(other.settings, settings) || other.settings == settings)&&const DeepCollectionEquality().equals(other.privileges, _privileges)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.profileName, profileName) || other.profileName == profileName)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword)&&(identical(other.readsOwnCommissionsOnly, readsOwnCommissionsOnly) || other.readsOwnCommissionsOnly == readsOwnCommissionsOnly));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,userId,email,employeeId,administrator,status,sessionVersion,settings,const DeepCollectionEquality().hash(_privileges),profileId,profileName,mustChangePassword);
+    return Object.hash(runtimeType,userId,email,employeeId,administrator,status,sessionVersion,settings,const DeepCollectionEquality().hash(_privileges),profileId,profileName,mustChangePassword,readsOwnCommissionsOnly);
 }
 
 @override
 String toString() {
-    return 'User(userId: $userId, email: $email, employeeId: $employeeId, administrator: $administrator, status: $status, sessionVersion: $sessionVersion, settings: $settings, privileges: $privileges, profileId: $profileId, profileName: $profileName, mustChangePassword: $mustChangePassword)';
+    return 'User(userId: $userId, email: $email, employeeId: $employeeId, administrator: $administrator, status: $status, sessionVersion: $sessionVersion, settings: $settings, privileges: $privileges, profileId: $profileId, profileName: $profileName, mustChangePassword: $mustChangePassword, readsOwnCommissionsOnly: $readsOwnCommissionsOnly)';
 }
 
 
@@ -299,7 +309,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
- String userId, String email, int? employeeId, bool administrator, EntityStatus status, int sessionVersion, UserSettings? settings, List<Privilege> privileges, int? profileId, String? profileName, bool mustChangePassword
+ String userId, String email, int? employeeId, bool administrator, EntityStatus status, int sessionVersion, UserSettings? settings, List<Privilege> privileges, int? profileId, String? profileName, bool mustChangePassword, bool readsOwnCommissionsOnly
 });
 
 
@@ -316,7 +326,7 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? email = null,Object? employeeId = freezed,Object? administrator = null,Object? status = null,Object? sessionVersion = null,Object? settings = freezed,Object? privileges = null,Object? profileId = freezed,Object? profileName = freezed,Object? mustChangePassword = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? email = null,Object? employeeId = freezed,Object? administrator = null,Object? status = null,Object? sessionVersion = null,Object? settings = freezed,Object? privileges = null,Object? profileId = freezed,Object? profileName = freezed,Object? mustChangePassword = null,Object? readsOwnCommissionsOnly = null,}) {
   return _then(_User(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -329,6 +339,7 @@ as UserSettings?,privileges: null == privileges ? _self._privileges : privileges
 as List<Privilege>,profileId: freezed == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as int?,profileName: freezed == profileName ? _self.profileName : profileName // ignore: cast_nullable_to_non_nullable
 as String?,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
+as bool,readsOwnCommissionsOnly: null == readsOwnCommissionsOnly ? _self.readsOwnCommissionsOnly : readsOwnCommissionsOnly // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

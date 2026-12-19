@@ -42,3 +42,20 @@ class CommissionPeriodStatusChip extends StatelessWidget {
     );
   }
 }
+
+/// "Provisional", beside the status of a month that is not closed (spec 090
+/// FR-001): its figures are still moving until the month closes.
+class CommissionProvisionalChip extends StatelessWidget {
+  const CommissionProvisionalChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return StatusChip<bool>(
+      key: const Key('commission_provisional'),
+      value: true,
+      label: l10n.commissionProvisional,
+      tone: StatusTone.warning,
+    );
+  }
+}

@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_month_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_period_status_chip.dart';
@@ -28,10 +29,17 @@ GoRoute commissionMonthRoute() => GoRoute(
   path: '$commissionsPath/:year/:month',
   redirect: (context, state) =>
       _monthOf(state) == null ? commissionsPath : null,
-  builder: (context, state) => CommissionMonthScreen(
-    month: _monthOf(state)!,
-    agentId: int.tryParse(state.uri.queryParameters['agent'] ?? ''),
-  ),
+  builder: (context, state) {
+    final agentId = int.tryParse(state.uri.queryParameters['agent'] ?? '');
+    return CommissionMonthScreen(
+      month: _monthOf(state)!,
+      agentId: agentId,
+      groupBy: CommissionGroupBy.fromWire(
+        state.uri.queryParameters['agrupar'],
+        agentChosen: agentId != null,
+      ),
+    );
+  },
 );
 
 CommissionMonth? _monthOf(GoRouterState state) {

@@ -36,10 +36,15 @@ class PrivilegeGate extends NavGate {
 /// the server opens to either of two rights (mbe-api#381: a purchase request
 /// opens to PurchaseRequest read, or to PurchaseRequestApproval read while it
 /// is queued; the server enforces the queued part).
+///
+/// [allowOwnCommissions] also opens it to a commission agent who reads only
+/// their own commissions (spec 090 R3): the commissions drill-down is
+/// theirs without any privilege.
 class AnyPrivilegeGate extends NavGate {
-  const AnyPrivilegeGate(this.pairs);
+  const AnyPrivilegeGate(this.pairs, {this.allowOwnCommissions = false});
 
   final List<(SystemObject, AccessRight)> pairs;
+  final bool allowOwnCommissions;
 }
 
 /// Visible/reachable only for the signed-in user's `administrator` flag —
@@ -47,6 +52,14 @@ class AnyPrivilegeGate extends NavGate {
 /// profiles).
 class AdministratorGate extends NavGate {
   const AdministratorGate();
+}
+
+/// Visible/reachable for a commission agent who reads only their own
+/// commissions, a user property the server gates on and that no
+/// `SystemObject` expresses (spec 090 R3), as [AdministratorGate] is for the
+/// `administrator` flag.
+class CommissionAgentGate extends NavGate {
+  const CommissionAgentGate();
 }
 
 /// A reachable destination in the shell — one branch of the router's
