@@ -101,7 +101,7 @@ Each comment names the mbe-api issue number recorded in T002 (the R14 request), 
   - **the Vendedor decision (research R6):** does `GET /customer-payments` in the live `openapi.json` now take a `salesperson` filter? Is a mbe-api issue for it filed (the draft is `api089-body.md`, not filed until the user says so)? Write "Vendedor: deferred" or "Vendedor: server ships it, stop and report so the spec is amended";
   - whether `GET /analytics/exports` (a list) exists now;
   - **`branchOnly` (research R2):** as a branch-scoped account with the payments family and without 101 (`qa089downloads`, seeded below), send the summary query with no `facility` and record how the response shows the forced branch (`definition.facility`, a filter echo, or nothing). If nothing shows it, write that down: T005 then sets `branchOnly` from the caller's rights (all-facilities scope asked, user neither admin nor 101) instead of the response;
-  - **the mbe-api issue (research R14, FR-020):** file it in mictlanix/mbe-api from the drafted body **only after the user approves**, and record its number here. Every `// simplified:` comment and T037's gap check cite that number. If it isn't approved yet, stop before T027 and ask;
+  - **the mbe-api issue (research R14, FR-020):** filed 2026-12-18 as mictlanix/mbe-api#394 (user approved). Originally: file it in mictlanix/mbe-api from the drafted body **only after the user approves**, and record its number here. Every `// simplified:` comment and T037's gap check cite that number. If it isn't approved yet, stop before T027 and ask;
   - seed `qa089payments` (CustomerPayments 8 read only) and `qa089downloads` (113, 8, 33, no 7 or 20) with a scratch `seed()` call (standing OK, not the repo seed list). Record that they log in.
 
 ---

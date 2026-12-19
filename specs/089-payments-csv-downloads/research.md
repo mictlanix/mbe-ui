@@ -132,7 +132,7 @@ Seeded by a scratch `seed()` call (standing OK), not the repo seed list.
 - The list counts every payment class; the summary counts collected money (FR-007's caption).
 - CSV files carry ids and codes, not names (R14).
 
-## R14. mbe-api request (one issue, for the user's OK)
+## R14. mbe-api request (filed as mictlanix/mbe-api#394, 2026-12-18)
 
 1. `GET /customer-payments`: a `salesperson` filter (the cash session's cashier, as analytics defines it) and the salesperson's id and name on each row.
 2. `GET /analytics/exports`: the caller's own exports (status, rows, expiry, source summary), newest first, so a background export survives a new session.
