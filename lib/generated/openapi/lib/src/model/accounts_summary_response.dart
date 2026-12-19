@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/account_scope.dart';
 import 'package:mbe_api_client/src/model/party_summary.dart';
@@ -20,6 +21,7 @@ part 'accounts_summary_response.g.dart';
 /// * [scope]
 /// * [totals]
 /// * [cutoff] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+/// * [asOf] - Customers only: the day the balances are at, today or the stored month-end the `as_of` parameter read (#388). Null on accounts payable.
 @BuiltValue()
 abstract class AccountsSummaryResponse
     implements Built<AccountsSummaryResponse, AccountsSummaryResponseBuilder> {
@@ -38,6 +40,10 @@ abstract class AccountsSummaryResponse
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'cutoff')
   DateTime? get cutoff;
+
+  /// Customers only: the day the balances are at, today or the stored month-end the `as_of` parameter read (#388). Null on accounts payable.
+  @BuiltValueField(wireName: r'as_of')
+  Date? get asOf;
 
   AccountsSummaryResponse._();
 
@@ -94,6 +100,13 @@ class _$AccountsSummaryResponseSerializer
       yield serializers.serialize(
         object.cutoff,
         specifiedType: const FullType.nullable(DateTime),
+      );
+    }
+    if (object.asOf != null) {
+      yield r'as_of';
+      yield serializers.serialize(
+        object.asOf,
+        specifiedType: const FullType.nullable(Date),
       );
     }
   }
@@ -167,6 +180,16 @@ class _$AccountsSummaryResponseSerializer
                   as DateTime?;
           if (valueDes == null) continue;
           result.cutoff = valueDes;
+          break;
+        case r'as_of':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(Date),
+                  )
+                  as Date?;
+          if (valueDes == null) continue;
+          result.asOf = valueDes;
           break;
         default:
           unhandled.add(key);

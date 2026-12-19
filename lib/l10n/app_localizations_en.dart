@@ -13719,6 +13719,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsMeasureUnitsOut => 'Units out';
 
   @override
+  String get analyticsMeasureUnitsInValue => 'Units in value';
+
+  @override
+  String get analyticsMeasureUnitsOutValue => 'Units out value';
+
+  @override
   String get analyticsMeasureMovementDocuments => 'Movement documents';
 
   @override

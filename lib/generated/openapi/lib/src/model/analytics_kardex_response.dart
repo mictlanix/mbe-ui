@@ -25,6 +25,10 @@ part 'analytics_kardex_response.g.dart';
 /// * [rows]
 /// * [total]
 /// * [closing] - The balance at the end of end.
+/// * [unitsIn] - Σ positive quantities over the whole range.
+/// * [unitsOut] - −Σ negative quantities over the whole range.
+/// * [openingValue] - opening × unit_cost (current cost). Cost privilege only, absent otherwise; null when uncosted.
+/// * [closingValue] - closing × unit_cost (current cost). Cost privilege only, absent otherwise; null when uncosted.
 @BuiltValue()
 abstract class AnalyticsKardexResponse
     implements Built<AnalyticsKardexResponse, AnalyticsKardexResponseBuilder> {
@@ -64,6 +68,22 @@ abstract class AnalyticsKardexResponse
   /// The balance at the end of end.
   @BuiltValueField(wireName: r'closing')
   String get closing;
+
+  /// Σ positive quantities over the whole range.
+  @BuiltValueField(wireName: r'units_in')
+  String get unitsIn;
+
+  /// −Σ negative quantities over the whole range.
+  @BuiltValueField(wireName: r'units_out')
+  String get unitsOut;
+
+  /// opening × unit_cost (current cost). Cost privilege only, absent otherwise; null when uncosted.
+  @BuiltValueField(wireName: r'opening_value')
+  String? get openingValue;
+
+  /// closing × unit_cost (current cost). Cost privilege only, absent otherwise; null when uncosted.
+  @BuiltValueField(wireName: r'closing_value')
+  String? get closingValue;
 
   AnalyticsKardexResponse._();
 
@@ -154,6 +174,30 @@ class _$AnalyticsKardexResponseSerializer
       object.closing,
       specifiedType: const FullType(String),
     );
+    yield r'units_in';
+    yield serializers.serialize(
+      object.unitsIn,
+      specifiedType: const FullType(String),
+    );
+    yield r'units_out';
+    yield serializers.serialize(
+      object.unitsOut,
+      specifiedType: const FullType(String),
+    );
+    if (object.openingValue != null) {
+      yield r'opening_value';
+      yield serializers.serialize(
+        object.openingValue,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.closingValue != null) {
+      yield r'closing_value';
+      yield serializers.serialize(
+        object.closingValue,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
   }
 
   @override
@@ -274,6 +318,44 @@ class _$AnalyticsKardexResponseSerializer
                   )
                   as String;
           result.closing = valueDes;
+          break;
+        case r'units_in':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )
+                  as String;
+          result.unitsIn = valueDes;
+          break;
+        case r'units_out':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )
+                  as String;
+          result.unitsOut = valueDes;
+          break;
+        case r'opening_value':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.openingValue = valueDes;
+          break;
+        case r'closing_value':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.closingValue = valueDes;
           break;
         default:
           unhandled.add(key);

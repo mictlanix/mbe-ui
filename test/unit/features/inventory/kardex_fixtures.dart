@@ -48,6 +48,10 @@ Map<String, Object?> kardexResponseJson({
     'rows': items,
     'total': total ?? items.length,
     'closing': closing,
+    // Required since mbe-api#387; the app reads its totals from the
+    // movements detail, so these only need to parse.
+    'units_in': '5.0000',
+    'units_out': '0.0000',
   };
 }
 
