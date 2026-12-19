@@ -33,7 +33,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// R13 "Scope"), the movements behind Explorar's movement cells (spec 087
 /// research R7), and the open credit orders behind receivables figures
 /// (spec 088 research R3), and the payments behind Pagos' and Explorar's
-/// payments figures (spec 089 research R4). Any other kind shows the
+/// payments figures (spec 089 research R4), and the commission lines behind
+/// the commissions figures (spec 090 research R8). Any other kind shows the
 /// not-found state.
 const kBuiltDetailKinds = {
   api.DetailKind.orders,
@@ -43,6 +44,7 @@ const kBuiltDetailKinds = {
   api.DetailKind.movements,
   api.DetailKind.receivables,
   api.DetailKind.payments,
+  api.DetailKind.commissionLines,
 };
 
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
@@ -56,6 +58,11 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
   required api.DetailKind kind,
   api.DetailFlag? flag,
   required DetailPage page,
+
+  /// Whether the commission lines name their agent: a holder of Commissions
+  /// (112) sees every agent's; an agent without it sees only their own, so
+  /// the column would say nothing (spec 090 research R8).
+  bool showAgent = true,
 }) {
   final d = fmt.display;
 
@@ -288,6 +295,80 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
         facility(),
         money(l10n.analyticsDetailAmount, (i) => i.amount),
       ];
+    case api.DetailKind.commissionLines:
+      // Spec 090: the lines behind a commission figure. Values are the
+      // server's: the commission is the row's `amount`, the rest are in its
+      // figures. A refund keeps its negative amounts.
+      String? figure(api.AnalyticsDetailItem i, String key) =>
+          i.figures?.values[key];
+      return [
+        DataTableColumn<api.AnalyticsDetailItem>(
+          label: l10n.commissionColumnOrder,
+          size: ColumnSize.S,
+          cellBuilder: (context, i) {
+            final text = i.folio ?? emptyValuePlaceholder;
+            final refund = figure(i, 'movement') == 'refund';
+            return Tooltip(
+              message: text,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (refund)
+                    Tooltip(
+                      message: l10n.commissionRefund,
+                      child: const Icon(
+                        Icons.undo,
+                        size: 16,
+                        key: Key('analytics_detail_refund_icon'),
+                      ),
+                    ),
+                  Flexible(
+                    child: RecordIdText(
+                      text,
+                      key: Key('analytics_detail_row_${i.id}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.timestamp(
+          label: l10n.commissionColumnPaid,
+          text: (i) => d.date(i.date?.toLocal()),
+        ),
+        if (showAgent)
+          DataTableColumn<api.AnalyticsDetailItem>(
+            label: l10n.analyticsDetailCommissionAgent,
+            size: ColumnSize.M,
+            // simplified: the agent's name comes from the employee lookup,
+            // one read per id; when the detail carries the name (mbe-api
+            // request, research R12), show it and drop the lookup.
+            cellBuilder: (context, i) => _EmployeeName(id: i.salesperson),
+          ),
+        customer(),
+        product(),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.commissionColumnLabel,
+          size: ColumnSize.M,
+          text: (i) => figure(i, 'label_name') ?? l10n.commissionNoLabel,
+        ),
+        DataTableColumn<api.AnalyticsDetailItem>.text(
+          label: l10n.commissionColumnParticipation,
+          size: ColumnSize.M,
+          text: (i) => figure(i, 'participation_name') ?? emptyValuePlaceholder,
+        ),
+        money(l10n.commissionColumnBase, (i) => figure(i, 'base')),
+        DataTableColumn<api.AnalyticsDetailItem>.fitted(
+          label: l10n.commissionColumnRate,
+          numeric: true,
+          fitText: (i) => d.percent(figure(i, 'rate')),
+          cellBuilder: (context, i) => Text(d.percent(figure(i, 'rate'))),
+        ),
+        money(l10n.commissionColumnCommission, (i) => i.amount),
+      ];
     default:
       return const [];
   }
@@ -308,7 +389,9 @@ bool detailRowsOpen(AccessControlService access, api.DetailKind kind) =>
     switch (kind) {
       api.DetailKind.orders ||
       api.DetailKind.lines ||
-      api.DetailKind.receivables => access.can(
+      api.DetailKind.receivables ||
+      // A commission line opens its sales order (spec 090 research R8).
+      api.DetailKind.commissionLines => access.can(
         SystemObject.salesOrders,
         AccessRight.read,
       ),
@@ -334,12 +417,16 @@ final detailRowTargetProvider =
       switch (item.kind) {
         case api.DetailKind.orders ||
             api.DetailKind.lines ||
-            api.DetailKind.receivables:
+            api.DetailKind.receivables ||
+            api.DetailKind.commissionLines:
           // A line's `id` is the line; its order is `document_id`. An order
           // or a receivable is the order itself.
           final orderId =
               item.documentId ??
-              (item.kind == api.DetailKind.lines ? null : item.id);
+              (item.kind == api.DetailKind.lines ||
+                      item.kind == api.DetailKind.commissionLines
+                  ? null
+                  : item.id);
           if (orderId == null) return null;
           return ref.watch(orderLinkTargetProvider(orderId).future);
         case api.DetailKind.refunds:

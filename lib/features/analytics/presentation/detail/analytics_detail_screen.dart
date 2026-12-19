@@ -152,6 +152,7 @@ String _title(
     api.DetailKind.lines => l10n.analyticsDetailKindLines,
     api.DetailKind.refunds => l10n.analyticsDetailKindRefunds,
     api.DetailKind.movements => l10n.analyticsDetailKindMovements,
+    api.DetailKind.commissionLines => l10n.analyticsDetailKindCommissionLines,
     // Spec 089: named by the flag, the documents behind the figure.
     api.DetailKind.payments => switch (q.flag) {
       api.DetailFlag.collected => l10n.analyticsDetailKindPaymentsCollected,
@@ -238,8 +239,19 @@ class _DetailBody extends ConsumerWidget {
           query.flag == api.DetailFlag.overdue ||
                   query.kind == api.DetailKind.receivables
               ? l10n.analyticsDetailBalance
+              : query.kind == api.DetailKind.commissionLines
+              ? l10n.commissionColumnCommission
               : l10n.analyticsDetailAmount,
           d.currency(sums['amount']),
+        ),
+      // The commission lines' base (spec 090 research R8).
+      if (query.kind == api.DetailKind.commissionLines &&
+          sums.containsKey('base'))
+        (
+          'base',
+          Icons.account_balance_wallet_outlined,
+          l10n.commissionColumnBase,
+          d.currency(sums['base']),
         ),
       // Movements (spec 087 research R7): units in, out and net, each the
       // server's sum.
@@ -346,6 +358,9 @@ class _DetailBody extends ConsumerWidget {
               kind: query.kind,
               flag: query.flag,
               page: page,
+              showAgent: ref
+                  .watch(accessControlProvider)
+                  .can(SystemObject.commissionsBySalesPerson, AccessRight.read),
             ),
           ),
         ),

@@ -175,15 +175,29 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: an open month and a closed month: the badge shows on the first only, and the KPI row and agents table equal the server's figures (spec US1).
 
-- [ ] T010 [US1] Providers in `lib/features/commissions/presentation/periods/commission_analytics_providers.dart`: `commissionSummaryProvider(CommissionSummaryKey)` and `commissionSeriesProvider(CommissionSeriesKey)`, autoDispose, `retry`-safe, reading the repository (provider in the same file or beside `commission_repository_impl`'s). Invalidate both where spec 078's month is invalidated after close, reopen and pay (`commission_period_actions.dart`). Run build_runner. Tests in `test/unit/features/commissions/commission_analytics_providers_test.dart`: a key returns the fake's summary; the actions' invalidation refetches.
-- [ ] T011 [P] [US1] Provisional chip in `lib/features/commissions/presentation/periods/commission_period_status_chip.dart` (or a sibling `commission_provisional_chip.dart`): a `StatusChip` in the warning tone labelled "Provisional" with key `commission_provisional`, shown by the strip for an open month. Tests added to `test/widget/features/commissions/commission_period_status_chip_test.dart`: label and tone; absent for closed and paid.
-- [ ] T012 [US1] The analytics section, first part, in `lib/features/commissions/presentation/periods/commission_analytics_section.dart` (a `ConsumerWidget` taking the month, the agent id and a mode; the `own` mode comes in T029): the KPI row (`KpiTileRow`, key `commission_kpis`) with Comisión, Base and Partidas from `CommissionSummary`; the "Solo agentes de tu sucursal." caption when `branchOnly`; the Agente table (`DataTableView`, key `commission_groups_table`: Agente, Esquema from `commissionAgentsProvider`, Base, Partidas, Comisión, a last "Total del mes" row; compact: name + commission rows in a `Card`); the empty state; the section's own `ErrorBanner` with Reintentar on failure. Money through `formattersProvider`, ids mono. The KPI row, caption and every text line sit on the content column's leading edge: horizontal `spacing.cardPadding` inset, as 089's summary strip (constitution §VI, #446). An agent row's tap keeps choosing the agent (spec 078's behaviour, through a callback from the screen); the drill-down taps come in T022.
-- [ ] T013 [US1] Wire the month screen (`commission_month_screen.dart`): show the Provisional chip in the strip when `period.status == open`; replace `_allAgents`' total row and agents table with the section when no agent is chosen (keep the audit line, banner and actions). Update spec 078's tests that pin the replaced keys.
-- [ ] T014 [US1] Widget tests in `test/widget/features/commissions/commission_analytics_section_test.dart` and `commission_month_screen_test.dart`, with the fake repository and the spec 078 harness:
+- [X] T010 [US1] Providers in `lib/features/commissions/presentation/periods/commission_analytics_providers.dart`: `commissionSummaryProvider(CommissionSummaryKey)` and `commissionSeriesProvider(CommissionSeriesKey)`, autoDispose, `retry`-safe, reading the repository (provider in the same file or beside `commission_repository_impl`'s). Invalidate both where spec 078's month is invalidated after close, reopen and pay (`commission_period_actions.dart`). Run build_runner. Tests in `test/unit/features/commissions/commission_analytics_providers_test.dart`: a key returns the fake's summary; the actions' invalidation refetches.
+
+  **Result:** commissionSummaryProvider and commissionSeriesProvider; period actions invalidate both. Tests in commission_analytics_providers_test.dart.
+
+- [X] T011 [P] [US1] Provisional chip in `lib/features/commissions/presentation/periods/commission_period_status_chip.dart` (or a sibling `commission_provisional_chip.dart`): a `StatusChip` in the warning tone labelled "Provisional" with key `commission_provisional`, shown by the strip for an open month. Tests added to `test/widget/features/commissions/commission_period_status_chip_test.dart`: label and tone; absent for closed and paid.
+
+  **Result:** CommissionProvisionalChip (key commission_provisional, warning tone); test added.
+
+- [X] T012 [US1] The analytics section, first part, in `lib/features/commissions/presentation/periods/commission_analytics_section.dart` (a `ConsumerWidget` taking the month, the agent id and a mode; the `own` mode comes in T029): the KPI row (`KpiTileRow`, key `commission_kpis`) with Comisión, Base and Partidas from `CommissionSummary`; the "Solo agentes de tu sucursal." caption when `branchOnly`; the Agente table (`DataTableView`, key `commission_groups_table`: Agente, Esquema from `commissionAgentsProvider`, Base, Partidas, Comisión, a last "Total del mes" row; compact: name + commission rows in a `Card`); the empty state; the section's own `ErrorBanner` with Reintentar on failure. Money through `formattersProvider`, ids mono. The KPI row, caption and every text line sit on the content column's leading edge: horizontal `spacing.cardPadding` inset, as 089's summary strip (constitution §VI, #446). An agent row's tap keeps choosing the agent (spec 078's behaviour, through a callback from the screen); the drill-down taps come in T022.
+
+  **Result:** CommissionAnalyticsSection: KPI row, branch caption, grouping table (phone card tier), empty and error states.
+
+- [X] T013 [US1] Wire the month screen (`commission_month_screen.dart`): show the Provisional chip in the strip when `period.status == open`; replace `_allAgents`' total row and agents table with the section when no agent is chosen (keep the audit line, banner and actions). Update spec 078's tests that pin the replaced keys.
+
+  **Result:** Month screen shows the chip for open periods, the section replaces the old totals and by-label table; 078 tests updated.
+
+- [X] T014 [US1] Widget tests in `test/widget/features/commissions/commission_analytics_section_test.dart` and `commission_month_screen_test.dart`, with the fake repository and the spec 078 harness:
   - Provisional on an open and on a reopened month; absent on closed and paid;
   - the KPI row equals the fixture's totals, nothing derived (the table's rows summed differently from the totals still shows the totals);
   - the agents table rows, the scheme column and the total row;
   - the empty month; the `branchOnly` caption; a summary error with its banner while the audit line and actions still show.
+
+  **Result:** commission_analytics_section_test.dart (23 tests).
 
 **Checkpoint**: US1 is demoable: quickstart steps 1–2.
 
@@ -195,10 +209,21 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: for one month, each grouping's rows equal the server's figures for that grouping and the total (spec US2).
 
-- [ ] T015 [P] [US2] The address (research R6): `commissionMonthPath(month, {agentId, groupBy})` in `commission_month_screen.dart` carries `agrupar` (absent for the default), the month route's parser in `lib/features/commissions/presentation/periods/commission_periods_screen.dart` or where `commissionMonthRoute()` is defined reads it with `CommissionGroupBy.fromWire(..., agentChosen: agentId != null)`, and the ‹ › buttons keep it. Tests in `test/unit/features/commissions/commission_month_path_test.dart`: build and parse, round trip, the downgrade with an agent chosen.
-- [ ] T016 [US2] Grouping in the section: the `SegmentedButton` (key `commission_group_by`; Agente is not offered while an agent is chosen), and the Etiqueta and Participación tables (name, Base, Partidas, Comisión, the total row; `(none)` reads "Sin etiqueta"). A segment change navigates with `context.replace` to the new address. The summary key uses the chosen grouping and agent.
-- [ ] T017 [US2] Wire the grouping into the month screen: pass `groupBy` from the route to the section; an agent chip (spec 078's) keeps working and now also filters the KPI row and the tables. Update spec 078's tests that pin the old tables.
-- [ ] T018 [US2] Widget tests added to `commission_analytics_section_test.dart`: each segment shows its table from the fixtures; the `(none)` row's text; an agent chosen hides Agente and defaults to Etiqueta; the address keeps the grouping across a month change; the KPI row equals the server for each grouping.
+- [X] T015 [P] [US2] The address (research R6): `commissionMonthPath(month, {agentId, groupBy})` in `commission_month_screen.dart` carries `agrupar` (absent for the default), the month route's parser in `lib/features/commissions/presentation/periods/commission_periods_screen.dart` or where `commissionMonthRoute()` is defined reads it with `CommissionGroupBy.fromWire(..., agentChosen: agentId != null)`, and the ‹ › buttons keep it. Tests in `test/unit/features/commissions/commission_month_path_test.dart`: build and parse, round trip, the downgrade with an agent chosen.
+
+  **Result:** commissionMonthPath writes agrupar only when not the default; commission_month_path_test.dart.
+
+- [X] T016 [US2] Grouping in the section: the `SegmentedButton` (key `commission_group_by`; Agente is not offered while an agent is chosen), and the Etiqueta and Participación tables (name, Base, Partidas, Comisión, the total row; `(none)` reads "Sin etiqueta"). A segment change navigates with `context.replace` to the new address. The summary key uses the chosen grouping and agent.
+
+  **Result:** Agrupar por SegmentedButton; Agente hidden with an agent chosen or in own mode.
+
+- [X] T017 [US2] Wire the grouping into the month screen: pass `groupBy` from the route to the section; an agent chip (spec 078's) keeps working and now also filters the KPI row and the tables. Update spec 078's tests that pin the old tables.
+
+  **Result:** groupBy from the route; clearing the agent drops the grouping (keepGrouping: false).
+
+- [X] T018 [US2] Widget tests added to `commission_analytics_section_test.dart`: each segment shows its table from the fixtures; the `(none)` row's text; an agent chosen hides Agente and defaults to Etiqueta; the address keeps the grouping across a month change; the KPI row equals the server for each grouping.
+
+  **Result:** Grouping tests added to the section tests.
 
 **Checkpoint**: US2 is demoable: quickstart steps 1 and 3.
 
@@ -210,16 +235,27 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
 **Independent test**: for each grouping, a row's drill-down totals exactly that row's commission (spec US4).
 
-- [ ] T019 [US4] Analytics domain, in `lib/features/analytics/domain/`:
+- [X] T019 [US4] Analytics domain, in `lib/features/analytics/domain/`:
   - `detail_query.dart`: `canOpenDetail` for `commission_lines` = 112 read or `access.readsOwnCommissionsOnly`;
   - `measure_detail.dart`: `commission`, `commission_base`, `commission_lines` → `MeasureDetail(commission_lines, reconciles: true)`; update the map's comment;
   - `commission_detail_link.dart` (new, primitives only): `commissionLinesDetailQuery({start, end, agentId, filters})`, `commissionLinesDetailLocation(...)` under `analyticsDetailPath`.
 
   Tests: `canOpenDetail` for admin, 112, agent flag, none; the three measures map; the query's dates, salesperson and extra filters; the address round trip through the detail screen's parser.
-- [ ] T020 [US4] Drill-down columns and title, in `lib/features/analytics/presentation/detail/detail_columns.dart` and the title mapping (research R8): Pedido, Pagado, Cliente, Producto, Etiqueta, Participación, Base, Tasa, Comisión, plus Agente for holders of 112 (`employeeDisplayNameProvider`, or `entityRef`). Values from the item's `figures.values`; Tasa through `display.percent`; a refund line's negative amounts as sent. The sums Comisión (`sums.amount`) and Base (`sums.base`). The Pedido cell links to the sales order with 7 read, plain text otherwise. Add the `// simplified:` comment for the agent name. Tests in the existing detail widget tests: columns for 112 and for the agent flag (no Agente column), the sums, the link and its absence without 7, a refund line.
+
+  **Result:** canOpenDetail, kMeasureDetail and commission_detail_link.dart; tests in detail_query_test, measure_detail_test, commission_detail_link_test. accessFor gained readsOwnCommissionsOnly.
+
+- [X] T020 [US4] Drill-down columns and title, in `lib/features/analytics/presentation/detail/detail_columns.dart` and the title mapping (research R8): Pedido, Pagado, Cliente, Producto, Etiqueta, Participación, Base, Tasa, Comisión, plus Agente for holders of 112 (`employeeDisplayNameProvider`, or `entityRef`). Values from the item's `figures.values`; Tasa through `display.percent`; a refund line's negative amounts as sent. The sums Comisión (`sums.amount`) and Base (`sums.base`). The Pedido cell links to the sales order with 7 read, plain text otherwise. Add the `// simplified:` comment for the agent name. Tests in the existing detail widget tests: columns for 112 and for the agent flag (no Agente column), the sums, the link and its absence without 7, a refund line.
+
+  **Result:** commission_lines columns, title and Comision/Base sums; tests in detail_columns_test and analytics_detail_screen_test (Agente column absent for the agent flag).
+
 - [ ] T021 [US4] Route gate: in `lib/app/router/app_router.dart` give `/analytics/detail` its own `_routeGate` clause before the `analyticsPath` prefix clause: `AnyPrivilegeGate(kMeasureFamilyReadPairs, allowOwnCommissions: true)` (research R3). Test in `app_router_test.dart`: a 112-only user, an agent and a tile-family user are allowed; `qanoaccess` is sent home; Tablero itself keeps the tile-family gate.
-- [ ] T022 [US4] Taps in the section: the Comisión tile and each Etiqueta and Participación row's commission open the drill-down (`commissionLinesDetailLocation`, the month's dates, the chosen agent, the row's `drill` as filters, `""` for none), only when `canOpenDetail` holds and the figure isn't zero; an agent row keeps choosing the agent (spec 078). Tests added to `commission_analytics_section_test.dart`: each tap pushes the expected address; zero is inert; no tap without the right.
-- [ ] T023 [P] [US4] Explorar's cells: widget tests added to `test/widget/features/analytics/explore_table_test.dart` (and `explore_result_view` tests if they own the tap): the three commission measures open the `commission_lines` drill-down for a 112 holder; a `(none)` label row is inert; no tap without 112.
+- [X] T022 [US4] Taps in the section: the Comisión tile and each Etiqueta and Participación row's commission open the drill-down (`commissionLinesDetailLocation`, the month's dates, the chosen agent, the row's `drill` as filters, `""` for none), only when `canOpenDetail` holds and the figure isn't zero; an agent row keeps choosing the agent (spec 078). Tests added to `commission_analytics_section_test.dart`: each tap pushes the expected address; zero is inert; no tap without the right.
+
+  **Result:** Section taps open the lines; tests with /analytics/detail addresses.
+
+- [X] T023 [P] [US4] Explorar's cells: widget tests added to `test/widget/features/analytics/explore_table_test.dart` (and `explore_result_view` tests if they own the tap): the three commission measures open the `commission_lines` drill-down for a 112 holder; a `(none)` label row is inert; no tap without 112.
+
+  **Result:** explore_commission_taps_test.dart (new file): three measures open the lines, (none) row inert, no tap without 112.
 
 **Checkpoint**: US4 is demoable: quickstart steps 1 and 9.
 

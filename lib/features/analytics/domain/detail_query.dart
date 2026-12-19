@@ -167,7 +167,8 @@ class DetailPage {
 /// family that showed the alert; movements need Kardex (32) or Store
 /// movements (99) read (spec 087 research R7); receivables need SalesOrders
 /// (7) read and a receivables right, Accounts receivable (18) or Customer
-/// debt report (46) read (spec 088 research R6). Administrators pass, as
+/// debt report (46) read (spec 088 research R6); commission lines need
+/// Commissions (112) read or the own-commissions flag (spec 090 R8). Administrators pass, as
 /// with every `can`.
 /// The kinds no alert uses are not built (research R13 "Scope"), so they
 /// are refused.
@@ -195,5 +196,11 @@ bool canOpenDetail(AccessControlService access, api.DetailKind kind) =>
       api.DetailKind.payments =>
         access.can(SystemObject.customerPayments, AccessRight.read) &&
             heldFamilies(access).contains(AnalyticsFamily.payments),
+      // Spec 090 research R8: Commissions by salesperson (112) read, or a
+      // commission agent who reads only their own lines (the server forces
+      // the salesperson filter).
+      api.DetailKind.commissionLines =>
+        access.can(SystemObject.commissionsBySalesPerson, AccessRight.read) ||
+            access.readsOwnCommissionsOnly,
       _ => false,
     };

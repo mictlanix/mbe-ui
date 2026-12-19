@@ -1526,6 +1526,17 @@ NavGate? _routeGate(String location) {
   if (location.startsWith(analyticsDownloadsPath)) {
     return PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read);
   }
+  // 090-commissions-analytics: the drill-down opens from every measure
+  // family's figures (Explorar, a commissions screen), so it needs any
+  // measure family's read right, or the own-commissions flag of an agent
+  // without 112 (research R3). It must precede the `analyticsPath` prefix
+  // clause below, which would shut out a holder of 112 alone and an agent.
+  if (location == analyticsDetailPath) {
+    return const AnyPrivilegeGate(
+      kMeasureFamilyReadPairs,
+      allowOwnCommissions: true,
+    );
+  }
   // 086-explorar-reportes: any measure family's read right (research R2),
   // the same gate as the menu entries: the tile families plus Commissions 112
   // and Purchases 20/75. These clauses must precede the `analyticsPath`

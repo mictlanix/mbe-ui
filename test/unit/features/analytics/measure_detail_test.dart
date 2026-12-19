@@ -105,6 +105,10 @@ void main() {
         api.DetailKind.payments,
         api.DetailFlag.storeCredit,
       ),
+      // Spec 090 research R8.
+      api.MeasureKey.commission: (api.DetailKind.commissionLines, null),
+      api.MeasureKey.commissionBase: (api.DetailKind.commissionLines, null),
+      api.MeasureKey.commissionLines: (api.DetailKind.commissionLines, null),
     };
     expect(kMeasureDetail.keys.toSet(), expected.keys.toSet());
     for (final e in expected.entries) {
@@ -528,5 +532,71 @@ void main() {
       today: _today,
     )!;
     expect((t.start, t.end), (DateTime(2026, 1, 5), DateTime(2026, 2, 6)));
+  });
+
+  group('the commission measures (spec 090 research R8)', () {
+    final commissions = accessFor({SystemObject.commissionsBySalesPerson: 2});
+
+    ExploreRow labelRow(String value) => ExploreRow(
+      keys: [
+        RowKey(
+          dimension: api.DimensionKey.label,
+          value: value.isEmpty ? null : value,
+          label: value.isEmpty ? '(none)' : 'Premium',
+        ),
+      ],
+      drill: [
+        api.AnalyticsFilter(
+          (b) => b
+            ..dimension = api.DimensionKey.label
+            ..values.replace([value]),
+        ),
+      ],
+    );
+
+    test('a 112 holder opens the lines of a label row, filter and all', () {
+      final t = cellTarget(
+        labelRow('3'),
+        api.MeasureKey.commission,
+        _def([api.MeasureKey.commission], dimensions: [api.DimensionKey.label]),
+        commissions,
+        today: _today,
+      );
+      expect(t?.kind, api.DetailKind.commissionLines);
+      expect(t?.filters, [(dimension: api.DimensionKey.label, value: '3')]);
+    });
+
+    test('the (none) label row stays inert', () {
+      final t = cellTarget(
+        labelRow(''),
+        api.MeasureKey.commission,
+        _def([api.MeasureKey.commission], dimensions: [api.DimensionKey.label]),
+        commissions,
+        today: _today,
+      );
+      expect(t, isNull);
+    });
+
+    test('without 112 and without the own-commissions flag, no tap', () {
+      final t = cellTarget(
+        labelRow('3'),
+        api.MeasureKey.commissionBase,
+        _def([api.MeasureKey.commissionBase]),
+        accessFor({SystemObject.salesOrders: 2}),
+        today: _today,
+      );
+      expect(t, isNull);
+    });
+
+    test('an agent without 112 taps through the flag', () {
+      final t = cellTarget(
+        labelRow('3'),
+        api.MeasureKey.commissionLines,
+        _def([api.MeasureKey.commissionLines]),
+        accessFor({}, readsOwnCommissionsOnly: true),
+        today: _today,
+      );
+      expect(t?.kind, api.DetailKind.commissionLines);
+    });
   });
 }

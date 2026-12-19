@@ -17,11 +17,14 @@ import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/commissions/data/commission_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/domain/repositories/commission_repository.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 import 'package:mbe_ui/features/commissions/presentation/settings/commission_settings_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+
+import '../../../unit/features/commissions/fake_commission_analytics_repository.dart';
 
 class MockCommissionRepository extends Mock implements CommissionRepository {}
 
@@ -41,6 +44,10 @@ class _FixedAuthNotifier extends AuthNotifier {
 /// commissions routes.
 class CommissionHarness {
   final repo = MockCommissionRepository();
+
+  /// The analytics the month screen reads (spec 090); a test sets its
+  /// results before [pump].
+  final analytics = FakeCommissionAnalyticsRepository();
 
   /// The last [pump]'s providers, for reading the formatters in a test.
   late ProviderContainer container;
@@ -97,6 +104,7 @@ class CommissionHarness {
           ),
         ),
         commissionRepositoryProvider.overrideWithValue(repo),
+        commissionAnalyticsRepositoryProvider.overrideWithValue(analytics),
         employeeDisplayNameProvider.overrideWith(
           (ref, id) async => namesFail ? null : 'Empleado $id',
         ),

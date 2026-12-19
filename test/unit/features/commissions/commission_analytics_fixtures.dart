@@ -192,3 +192,57 @@ CommissionSeries aSeries() {
     ],
   );
 }
+
+/// October 2026 as spec 078's month tests read it (agents 7 and 8, total
+/// 420.00 over 6 lines): by agent, by label of agent 7 (Premium and the
+/// unlabelled lines) and by participation. Agent 8 has no server name.
+CommissionSummary october2026Summary(CommissionSummaryKey k) {
+  CommissionGroupRow row(
+    String dimension,
+    String? value,
+    String? label,
+    String commission,
+    int lines,
+  ) => CommissionGroupRow(
+    value: value,
+    label: label,
+    commission: commission,
+    base: '${lines * 1000}.00',
+    lines: lines,
+    drill: [(dimension: dimension, value: value ?? '')],
+  );
+  if (k.agentId == 7) {
+    return CommissionSummary(
+      commission: '120.00',
+      base: '3000.00',
+      lines: 3,
+      rows: switch (k.groupBy) {
+        CommissionGroupBy.participation => [
+          row('commission_participation', '1', 'VITALICIO', '120.00', 3),
+        ],
+        _ => [
+          row('label', '3', 'Premium', '100.00', 2),
+          row('label', null, '(none)', '20.00', 1),
+        ],
+      },
+    );
+  }
+  return CommissionSummary(
+    commission: '420.00',
+    base: '6000.00',
+    lines: 6,
+    rows: switch (k.groupBy) {
+      CommissionGroupBy.label => [
+        row('label', '3', 'Premium', '400.00', 5),
+        row('label', null, '(none)', '20.00', 1),
+      ],
+      CommissionGroupBy.participation => [
+        row('commission_participation', '1', 'VITALICIO', '420.00', 6),
+      ],
+      _ => [
+        row('salesperson', '7', 'Ana Ruiz', '120.00', 3),
+        row('salesperson', '8', null, '300.00', 3),
+      ],
+    },
+  );
+}

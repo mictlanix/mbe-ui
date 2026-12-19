@@ -288,6 +288,37 @@ void main() {
       );
     });
 
+    test('commission lines need Commissions (112) read or the '
+        'own-commissions flag (spec 090 research R8)', () {
+      const commissionLines = api.DetailKind.commissionLines;
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.commissionsBySalesPerson: read}),
+          commissionLines,
+        ),
+        isTrue,
+      );
+      expect(
+        canOpenDetail(
+          accessFor({}, readsOwnCommissionsOnly: true),
+          commissionLines,
+        ),
+        isTrue,
+      );
+      expect(
+        canOpenDetail(
+          accessFor({SystemObject.salesOrders: read}),
+          commissionLines,
+        ),
+        isFalse,
+      );
+      expect(canOpenDetail(accessFor({}), commissionLines), isFalse);
+      expect(
+        canOpenDetail(accessFor({}, administrator: true), commissionLines),
+        isTrue,
+      );
+    });
+
     test('payments need CustomerPayments (8) read and a payments-family '
         'object (spec 089 research R4)', () {
       const payments = api.DetailKind.payments;

@@ -38,10 +38,10 @@ const _orderOrLines = MeasureDetail(
 
 /// The measure to documents map (research R8; spec 087 research R7 adds
 /// movements, dead and slow stock; spec 088 research R6 adds the receivables
-/// balances; spec 089 research R4 adds the payments measures). Every measure
-/// not listed (the receivables flows,
-/// payables, commissions, fiscal, purchases) has no list, so its cell is not
-/// tappable.
+/// balances; spec 089 research R4 adds the payments measures; spec 090
+/// research R8 adds the commissions measures). Every measure not listed (the
+/// receivables flows, payables, fiscal, purchases) has no list, so its cell
+/// is not tappable.
 // simplified: a client-side map limited to the kinds spec 085 builds, because
 // the server has no measure-to-detail map; when the server publishes one,
 // read it from the catalog instead.
@@ -162,6 +162,22 @@ const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
   api.MeasureKey.storeCreditIssued: MeasureDetail(
     api.DetailKind.payments,
     flag: api.DetailFlag.storeCredit,
+    reconciles: true,
+  ),
+  // The commission lines behind each commissions figure (spec 090 research
+  // R8): `sums.amount` is the commission, `sums.base` the base, `total` the
+  // count. A `(none)` label row's drill is `[""]`, which is inert like any
+  // other empty value.
+  api.MeasureKey.commission: MeasureDetail(
+    api.DetailKind.commissionLines,
+    reconciles: true,
+  ),
+  api.MeasureKey.commissionBase: MeasureDetail(
+    api.DetailKind.commissionLines,
+    reconciles: true,
+  ),
+  api.MeasureKey.commissionLines: MeasureDetail(
+    api.DetailKind.commissionLines,
     reconciles: true,
   ),
 };

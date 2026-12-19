@@ -28,4 +28,23 @@ void main() {
       expect(commissionPeriodStatusLook(status).$1, tone);
     });
   }
+
+  testWidgets('Provisional reads "Provisional" in the warning tone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es', 'MX'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: CommissionProvisionalChip()),
+      ),
+    );
+    expect(find.text('Provisional'), findsOneWidget);
+    expect(find.byKey(const Key('commission_provisional')), findsOneWidget);
+    final chip = tester.widget<StatusChip<bool>>(
+      find.byKey(const Key('commission_provisional')),
+    );
+    expect(chip.tone, StatusTone.warning);
+  });
 }

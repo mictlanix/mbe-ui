@@ -151,6 +151,25 @@ void main() {
       expect(row.drill, [(dimension: 'label', value: '')]);
     });
 
+    test('a participation row drills by its wire dimension name', () async {
+      final repo = _repo(
+        (_) async => okJson(
+          commissionSummaryResponseJson(
+            dimension: 'commission_participation',
+            rows: [('1', 'CLIENTE VITALICIO', '10.00', '100.00', '3')],
+          ),
+        ),
+      );
+
+      final s = await repo.summary(
+        _key(groupBy: CommissionGroupBy.participation),
+      );
+
+      expect(s.rows.single.drill, [
+        (dimension: 'commission_participation', value: '1'),
+      ]);
+    });
+
     test('a figure the server leaves null stays null, never zero', () async {
       final repo = _repo(
         (_) async => okJson(

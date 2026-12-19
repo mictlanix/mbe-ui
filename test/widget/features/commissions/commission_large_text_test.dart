@@ -7,6 +7,8 @@ import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 
+import '../../../unit/features/commissions/commission_analytics_fixtures.dart'
+    show october2026Summary;
 import '../../../unit/features/commissions/commission_fixtures.dart';
 import 'commission_harness.dart';
 
@@ -25,6 +27,7 @@ void main() {
 
   setUp(() {
     h = CommissionHarness();
+    h.analytics.summaryHandler = (k) async => october2026Summary(k);
   });
 
   void useExtraLargeText(WidgetTester tester) {
@@ -108,9 +111,12 @@ void main() {
     );
 
     expect(key('commission_lines_table'), findsOneWidget);
-    expectVisible(tester, key('commission_agent_total'), desktop);
-    expectVisible(tester, find.text(r'$120.00'), desktop);
-    expectVisible(tester, find.text(r'$50.00'), desktop);
+    expectVisible(tester, key('commission_kpis'), desktop);
+    expectVisible(tester, find.text(r'$120.00').first, desktop);
+    // The figures above push the lines down: reachable by scrolling.
+    await tester.ensureVisible(find.text(r'$50.00').last);
+    await tester.pump();
+    expectVisible(tester, find.text(r'$50.00').last, desktop);
     // "Asignar…" fits its column on one line (#405).
     expect(
       tester

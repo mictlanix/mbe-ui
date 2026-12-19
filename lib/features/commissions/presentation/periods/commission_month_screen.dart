@@ -26,9 +26,11 @@ import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
+import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/assign_label_dialog.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_section.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_line_panel.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_month_controller.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_period_status_chip.dart';
@@ -39,12 +41,25 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 
-/// `/commissions/:year/:month[?agent=ID]`: one month's path, with the chosen
-/// agent when there is one. Gated by SystemObject 112
-/// (`commissionsBySalesPerson`) read.
-String commissionMonthPath(CommissionMonth month, {int? agentId}) {
+/// `/commissions/:year/:month[?agent=ID][&agrupar=…]`: one month's path, with
+/// the chosen agent and the table's grouping (spec 090 research R6). The
+/// grouping is left out when it is the default: agent, or label once an
+/// agent is chosen. Gated by SystemObject 112 (`commissionsBySalesPerson`)
+/// read.
+String commissionMonthPath(
+  CommissionMonth month, {
+  int? agentId,
+  CommissionGroupBy? groupBy,
+}) {
   final path = '/commissions/${month.year}/${month.month}';
-  return agentId == null ? path : '$path?agent=$agentId';
+  final defaultGroup = agentId == null
+      ? CommissionGroupBy.agent
+      : CommissionGroupBy.label;
+  final query = [
+    if (agentId != null) 'agent=$agentId',
+    if (groupBy != null && groupBy != defaultGroup) 'agrupar=${groupBy.wire}',
+  ];
+  return query.isEmpty ? path : '$path?${query.join('&')}';
 }
 
 /// Lines per in-memory page (research R8).
@@ -60,10 +75,18 @@ const commissionLinesPageSize = 50;
 /// choice lives in the URL). Totals come from the server's response, never
 /// from the visible page of lines (R8).
 class CommissionMonthScreen extends ConsumerStatefulWidget {
-  const CommissionMonthScreen({super.key, required this.month, this.agentId});
+  const CommissionMonthScreen({
+    super.key,
+    required this.month,
+    this.agentId,
+    this.groupBy = CommissionGroupBy.agent,
+  });
 
   final CommissionMonth month;
   final int? agentId;
+
+  /// The table's grouping, from `agrupar` (spec 090 US2).
+  final CommissionGroupBy groupBy;
 
   @override
   ConsumerState<CommissionMonthScreen> createState() =>
@@ -88,8 +111,16 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
 
   CommissionMonth get _month => widget.month;
 
-  void _go(CommissionMonth month, int? agentId) =>
-      context.replace(commissionMonthPath(month, agentId: agentId));
+  /// [groupBy] keeps the table's grouping across a month or agent change;
+  /// choosing an agent drops it, so the agent's table opens on its default.
+  void _go(CommissionMonth month, int? agentId, {bool keepGrouping = true}) =>
+      context.replace(
+        commissionMonthPath(
+          month,
+          agentId: agentId,
+          groupBy: keepGrouping ? widget.groupBy : null,
+        ),
+      );
 
   void _openFilters() {
     final l10n = AppLocalizations.of(context)!;
@@ -98,7 +129,7 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () => _go(_month, null),
+      onClearAll: () => _go(_month, null, keepGrouping: false),
       builder: (_) => _AgentFilterPanel(month: _month),
     );
   }
@@ -260,12 +291,16 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
           ],
         ),
         if (period != null) CommissionPeriodStatusChip(status: period.status),
+        // Figures of an open month still move until it closes (spec 090
+        // FR-001); a reopened month is open again.
+        if (period?.status == CommissionPeriodStatus.open)
+          const CommissionProvisionalChip(),
         if (agentId != null)
           InputChip(
             key: const Key('commission_agent_chip'),
             label: CommissionAgentName(agentId: agentId),
             deleteButtonTooltipMessage: l10n.commissionClearAgentTooltip,
-            onDeleted: () => _go(_month, null),
+            onDeleted: () => _go(_month, null, keepGrouping: false),
           ),
       ],
       trailing: Align(
@@ -343,7 +378,11 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
     final audit = _auditLine(period);
     final agentId = widget.agentId;
     return SingleChildScrollView(
-      padding: EdgeInsets.all(spacing.screenMargin),
+      // The strip's inset, so the screen has one leading edge (#446).
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.cardPadding,
+        vertical: spacing.screenMargin,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.sectionGap,
@@ -354,31 +393,19 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
               key: const Key('commission_live_notice'),
               message: l10n.commissionLiveNotice,
             ),
-          if (agentId == null)
-            ..._allAgents(period)
-          else
-            ..._oneAgent(period, agentId),
+          CommissionAnalyticsSection(
+            month: _month,
+            agentId: agentId,
+            groupBy: widget.groupBy,
+            onGroupBy: (g) => context.replace(
+              commissionMonthPath(_month, agentId: agentId, groupBy: g),
+            ),
+            onChooseAgent: (id) => _go(_month, id, keepGrouping: false),
+          ),
+          if (agentId != null) ..._oneAgent(period, agentId),
           ..._actions(period),
         ],
       ),
-    );
-  }
-
-  Widget _totalRow(Key key, String label, String amount) {
-    final theme = Theme.of(context);
-    return Wrap(
-      spacing: theme.spacing.md,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(label, style: theme.textTheme.titleMedium),
-        Text(
-          amount,
-          key: key,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
     );
   }
 
@@ -393,90 +420,10 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
     return emptyValuePlaceholder;
   }
 
-  List<Widget> _allAgents(CommissionPeriod period) {
-    final l10n = AppLocalizations.of(context)!;
-    final fmt = ref.watch(formattersProvider);
-    final compact = LayoutBreakpoints.isCompact(context);
-    final rows = period.totalsByAgent;
-    return [
-      _totalRow(
-        const Key('commission_month_total'),
-        l10n.commissionMonthTotal,
-        fmt.display.currency(period.grandTotal.toString()),
-      ),
-      if (rows.isEmpty)
-        Text(
-          l10n.commissionMonthEmpty,
-          key: const Key('commission_month_empty'),
-        )
-      else if (compact)
-        // Agents become name + total rows.
-        Card(
-          key: const Key('commission_agents_table'),
-          child: Column(
-            children: [
-              for (final r in rows)
-                ListTile(
-                  key: Key('commission_agent_row_${r.agentId}'),
-                  title: CommissionAgentName(
-                    agentId: r.agentId,
-                    name: r.agentName,
-                  ),
-                  trailing: Text(fmt.display.currency(r.commission.toString())),
-                  onTap: () => _go(_month, r.agentId),
-                ),
-            ],
-          ),
-        )
-      else
-        DataTableView<CommissionAgentTotal>(
-          key: const Key('commission_agents_table'),
-          margin: EdgeInsets.zero,
-          shrinkWrap: true,
-          rows: rows,
-          onRowTap: (r) => _go(_month, r.agentId),
-          columns: [
-            DataTableColumn(
-              label: l10n.commissionColumnAgent,
-              size: ColumnSize.L,
-              cellBuilder: (context, r) =>
-                  CommissionAgentName(agentId: r.agentId, name: r.agentName),
-            ),
-            DataTableColumn.text(
-              label: l10n.commissionColumnScheme,
-              size: ColumnSize.M,
-              text: (r) => _schemeOf(r.agentId),
-            ),
-            DataTableColumn.text(
-              label: l10n.commissionColumnLines,
-              size: ColumnSize.S,
-              numeric: true,
-              text: (r) => fmt.display.count(r.lines),
-            ),
-            DataTableColumn.text(
-              label: l10n.commissionColumnCommission,
-              size: ColumnSize.M,
-              numeric: true,
-              text: (r) => fmt.display.currency(r.commission.toString()),
-            ),
-          ],
-        ),
-    ];
-  }
-
   List<Widget> _oneAgent(CommissionPeriod period, int agentId) {
     final l10n = AppLocalizations.of(context)!;
     final fmt = ref.watch(formattersProvider);
-    final spacing = Theme.of(context).spacing;
     final compact = LayoutBreakpoints.isCompact(context);
-    final name =
-        period.totals
-            .where((t) => t.agentId == agentId)
-            .firstOrNull
-            ?.agentName ??
-        ref.watch(commissionAgentNameProvider(agentId)).value ??
-        l10n.commissionAgentFallback('$agentId');
-    final byLabel = period.totalsByLabel(agentId);
     final lines = period.lines;
     final assignable = _canAssignLabel(period);
     final lastPage = lines.isEmpty
@@ -491,48 +438,15 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
       pageSize: commissionLinesPageSize,
     );
     return [
-      Wrap(
-        spacing: spacing.lg,
-        runSpacing: spacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          _totalRow(
-            const Key('commission_agent_total'),
-            l10n.commissionAgentTotal(name),
-            fmt.display.currency(period.grandTotal.toString()),
-          ),
-          CompactField(
-            label: l10n.commissionColumnScheme,
-            child: Text(_schemeOf(agentId)),
-          ),
-        ],
-      ),
-      if (byLabel.isNotEmpty)
-        DataTableView<CommissionTotal>(
-          key: const Key('commission_labels_table'),
-          margin: EdgeInsets.zero,
-          shrinkWrap: true,
-          rows: byLabel,
-          columns: [
-            DataTableColumn.text(
-              label: l10n.commissionColumnLabel,
-              size: ColumnSize.L,
-              text: (r) => r.labelName ?? l10n.commissionNoLabel,
-            ),
-            DataTableColumn.text(
-              label: l10n.commissionColumnLines,
-              size: ColumnSize.S,
-              numeric: true,
-              text: (r) => fmt.display.count(r.lines),
-            ),
-            DataTableColumn.text(
-              label: l10n.commissionColumnCommission,
-              size: ColumnSize.M,
-              numeric: true,
-              text: (r) => fmt.display.currency(r.commission.toString()),
-            ),
-          ],
+      // The agent's total and their totals by label are the section's KPI
+      // row and table (spec 090); the scheme stays beside the lines.
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: CompactField(
+          label: l10n.commissionColumnScheme,
+          child: Text(_schemeOf(agentId)),
         ),
+      ),
       if (lines.isEmpty)
         Text(
           l10n.commissionLinesEmpty,

@@ -95,6 +95,7 @@ void main() {
     api.DetailKind kind,
     DetailPage page, {
     api.DetailFlag? flag,
+    bool showAgent = true,
   }) async {
     late List<String> labels;
     await harness.pumpChild(
@@ -107,6 +108,7 @@ void main() {
             kind: kind,
             flag: flag,
             page: page,
+            showAgent: showAgent,
           );
           labels = [for (final c in columns) c.label];
           return DataTableView<api.AnalyticsDetailItem>(
@@ -372,6 +374,111 @@ void main() {
       );
       addTearDown(without.dispose);
       expect(await without.read(detailRowTargetProvider(item).future), isNull);
+    });
+  });
+
+  group('commission lines columns (spec 090 research R8)', () {
+    api.AnalyticsDetailItem line({
+      int id = 700,
+      String movement = 'sale',
+      String amount = '14.40',
+      String? labelName = 'FERRETERÍA',
+    }) => api.AnalyticsDetailItem((b) {
+      b
+        ..kind = api.DetailKind.commissionLines
+        ..id = id
+        ..documentId = 9000 + id
+        ..folio = '5983'
+        ..date = DateTime(2026, 8, 31, 14, 16)
+        ..salesperson = 17
+        ..customerName = 'TRANSPORTES FERMAN'
+        ..productCode = 'P-9'
+        ..productName = 'DISCO ABRASIVO'
+        ..amount = amount;
+      b.figures.values.replace({
+        'movement': movement,
+        'label_name': ?labelName,
+        'participation_name': 'CLIENTE VITALICIO',
+        'rate': '0.040000',
+        'base': '360.00',
+        'amount': amount,
+      });
+    });
+
+    test('is a built kind', () {
+      expect(kBuiltDetailKinds, contains(api.DetailKind.commissionLines));
+    });
+
+    testWidgets('Pedido, Pagado, Agente, Cliente, Producto, Etiqueta, '
+        'Participación, Base, Tasa, Comisión; the figures are the '
+        'server\'s', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.commissionLines,
+        _page([line()], sums: const {'amount': '14.40', 'base': '360.00'}),
+      );
+
+      expect(labels, [
+        'Pedido',
+        'Pagado',
+        'Agente',
+        'Cliente',
+        'Producto',
+        'Etiqueta',
+        'Participación',
+        'Base',
+        'Tasa',
+        'Comisión',
+      ]);
+      expect(find.text('5983'), findsOneWidget);
+      expect(find.text('FERRETERÍA'), findsOneWidget);
+      expect(find.text('CLIENTE VITALICIO'), findsOneWidget);
+      expect(find.text(r'$360.00'), findsOneWidget);
+      expect(find.text('4.00 %'), findsOneWidget);
+      expect(find.text(r'$14.40'), findsOneWidget);
+    });
+
+    testWidgets('an agent without 112 has no Agente column', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.commissionLines,
+        _page([line()]),
+        showAgent: false,
+      );
+
+      expect(labels, isNot(contains('Agente')));
+      expect(labels.first, 'Pedido');
+      expect(labels.last, 'Comisión');
+    });
+
+    testWidgets('a refund keeps its negative amounts and shows the arrow; a '
+        'line with no label reads Sin etiqueta', (tester) async {
+      await pumpTable(
+        tester,
+        api.DetailKind.commissionLines,
+        _page([line(movement: 'refund', amount: '-80.00', labelName: null)]),
+      );
+
+      expect(find.text(r'-$80.00'), findsOneWidget);
+      expect(find.byKey(const Key('analytics_detail_refund_icon')), findsOne);
+      expect(find.text('Sin etiqueta'), findsOneWidget);
+    });
+
+    test('rows open the sales order with SalesOrders (7) read', () {
+      expect(
+        detailRowsOpen(
+          accessFor({SystemObject.salesOrders: read}),
+          api.DetailKind.commissionLines,
+        ),
+        isTrue,
+      );
+      expect(
+        detailRowsOpen(
+          accessFor({SystemObject.commissionsBySalesPerson: read}),
+          api.DetailKind.commissionLines,
+        ),
+        isFalse,
+      );
     });
   });
 

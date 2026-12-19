@@ -4,6 +4,7 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/domain/repositories/commission_repository.dart';
+import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_providers.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_month_controller.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_controller.dart';
 
@@ -54,6 +55,9 @@ class CommissionPeriodActions extends _$CommissionPeriodActions {
     }
     ref.invalidate(commissionMonthControllerProvider);
     ref.invalidate(commissionPeriodsControllerProvider);
+    // The analytics figures and the chart's provisional months (spec 090).
+    ref.invalidate(commissionSummaryProvider);
+    ref.invalidate(commissionSeriesProvider);
     return refusal;
   }
 }

@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/network/auth_interceptor.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
 import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
 import 'package:mbe_ui/features/commissions/domain/repositories/commission_analytics_repository.dart';
@@ -109,7 +110,7 @@ CommissionSummary mapCommissionSummary(api.AnalyticsQueryResponse r) {
     lines: _count(x.values['commission_lines']),
     drill: [
       for (final f in x.drill)
-        for (final v in f.values) (dimension: f.dimension.name, value: v),
+        for (final v in f.values) (dimension: wireOf(f.dimension), value: v),
     ],
   );
   return CommissionSummary(
