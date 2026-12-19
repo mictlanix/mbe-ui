@@ -19,12 +19,14 @@ part 'analytics_customer_response.g.dart';
 /// * [start]
 /// * [end]
 /// * [sales] - Net sales, refunds, collected (payments family) and margin (cost) for the period, with the previous period. Null without the sales family.
-/// * [receivable] - Receivable, current and overdue now, by aging bucket. Null without the receivables family.
-/// * [topProducts] - The ten products with the most net sales in the period. Null without the sales family.
+/// * [receivable] - Receivable, current and overdue at end, by aging bucket: now when end is today or later, else the stored month-end on or before end, which the definition shows. Null without the receivables family or when end is before 2025-01-31.
+/// * [topProducts] - The ten products with the most net sales in the period, with their units. Null without the sales family.
 /// * [lastPurchase] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [ordersPerMonth] - Orders in the 12 months up to end ÷ 12, two decimals. Sales family.
-/// * [creditLimit] - Spec 033's. Receivables family.
-/// * [creditUtilization] - Spec 033's: owed across every facility ÷ the limit; null without a limit. Receivables family.
+/// * [daysBetweenOrders] - The days of the same 12 months ÷ its orders, two decimals; null with fewer than 2 orders. Sales family.
+/// * [creditLimit] - Spec 033's: the customer's one limit, company-wide, not per facility. Receivables family.
+/// * [creditUtilization] - Spec 033's: owed_company ÷ the limit, company-wide whatever the facility scope; null without a limit. At the receivable section's moment. Receivables family.
+/// * [owedCompany] - Spec 033's: what the customer owes across every facility at the receivable section's moment, the balance credit_utilization reads. A facility-scoped receivable can be less. Receivables family.
 @BuiltValue()
 abstract class AnalyticsCustomerResponse
     implements
@@ -49,11 +51,11 @@ abstract class AnalyticsCustomerResponse
   @BuiltValueField(wireName: r'sales')
   AnalyticsQueryResponse? get sales;
 
-  /// Receivable, current and overdue now, by aging bucket. Null without the receivables family.
+  /// Receivable, current and overdue at end, by aging bucket: now when end is today or later, else the stored month-end on or before end, which the definition shows. Null without the receivables family or when end is before 2025-01-31.
   @BuiltValueField(wireName: r'receivable')
   AnalyticsQueryResponse? get receivable;
 
-  /// The ten products with the most net sales in the period. Null without the sales family.
+  /// The ten products with the most net sales in the period, with their units. Null without the sales family.
   @BuiltValueField(wireName: r'top_products')
   AnalyticsQueryResponse? get topProducts;
 
@@ -65,13 +67,21 @@ abstract class AnalyticsCustomerResponse
   @BuiltValueField(wireName: r'orders_per_month')
   String? get ordersPerMonth;
 
-  /// Spec 033's. Receivables family.
+  /// The days of the same 12 months ÷ its orders, two decimals; null with fewer than 2 orders. Sales family.
+  @BuiltValueField(wireName: r'days_between_orders')
+  String? get daysBetweenOrders;
+
+  /// Spec 033's: the customer's one limit, company-wide, not per facility. Receivables family.
   @BuiltValueField(wireName: r'credit_limit')
   String? get creditLimit;
 
-  /// Spec 033's: owed across every facility ÷ the limit; null without a limit. Receivables family.
+  /// Spec 033's: owed_company ÷ the limit, company-wide whatever the facility scope; null without a limit. At the receivable section's moment. Receivables family.
   @BuiltValueField(wireName: r'credit_utilization')
   String? get creditUtilization;
+
+  /// Spec 033's: what the customer owes across every facility at the receivable section's moment, the balance credit_utilization reads. A facility-scoped receivable can be less. Receivables family.
+  @BuiltValueField(wireName: r'owed_company')
+  String? get owedCompany;
 
   AnalyticsCustomerResponse._();
 
@@ -163,6 +173,13 @@ class _$AnalyticsCustomerResponseSerializer
             object.ordersPerMonth,
             specifiedType: const FullType.nullable(String),
           );
+    yield r'days_between_orders';
+    yield object.daysBetweenOrders == null
+        ? null
+        : serializers.serialize(
+            object.daysBetweenOrders,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'credit_limit';
     yield object.creditLimit == null
         ? null
@@ -175,6 +192,13 @@ class _$AnalyticsCustomerResponseSerializer
         ? null
         : serializers.serialize(
             object.creditUtilization,
+            specifiedType: const FullType.nullable(String),
+          );
+    yield r'owed_company';
+    yield object.owedCompany == null
+        ? null
+        : serializers.serialize(
+            object.owedCompany,
             specifiedType: const FullType.nullable(String),
           );
   }
@@ -302,6 +326,16 @@ class _$AnalyticsCustomerResponseSerializer
           if (valueDes == null) continue;
           result.ordersPerMonth = valueDes;
           break;
+        case r'days_between_orders':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.daysBetweenOrders = valueDes;
+          break;
         case r'credit_limit':
           final valueDes =
               serializers.deserialize(
@@ -321,6 +355,16 @@ class _$AnalyticsCustomerResponseSerializer
                   as String?;
           if (valueDes == null) continue;
           result.creditUtilization = valueDes;
+          break;
+        case r'owed_company':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.owedCompany = valueDes;
           break;
         default:
           unhandled.add(key);

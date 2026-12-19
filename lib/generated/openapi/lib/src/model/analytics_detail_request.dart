@@ -24,9 +24,10 @@ part 'analytics_detail_request.g.dart';
 /// * [filters]
 /// * [flag] - overdue (orders, receivables) | below_cost, without_cost (lines, cost privilege) | collected, paid_out, store_credit (payments) | stock_out, below_reorder, dead, slow, uncosted (stock) | price_change (purchases)
 /// * [vat]
-/// * [sort] - date | amount | document; \"-\" = descending (default -date)
+/// * [sort] - date | amount | document, and for stock value (cost privilege), cover, suggested and name; \"-\" = descending (default -date)
 /// * [skip]
 /// * [limit]
+/// * [search] - Stock only: the pairs of the products the products search finds (code, name, model, SKU or brand containing it, or the exact barcode).
 /// * [priceChangePct] - Whole percent: flag price_change selects purchases whose price changed by more than it (default 10).
 @BuiltValue()
 abstract class AnalyticsDetailRequest
@@ -56,7 +57,7 @@ abstract class AnalyticsDetailRequest
   VatTreatment? get vat;
   // enum vatEnum {  excluded,  included,  };
 
-  /// date | amount | document; \"-\" = descending (default -date)
+  /// date | amount | document, and for stock value (cost privilege), cover, suggested and name; \"-\" = descending (default -date)
   @BuiltValueField(wireName: r'sort')
   String? get sort;
 
@@ -65,6 +66,10 @@ abstract class AnalyticsDetailRequest
 
   @BuiltValueField(wireName: r'limit')
   int? get limit;
+
+  /// Stock only: the pairs of the products the products search finds (code, name, model, SKU or brand containing it, or the exact barcode).
+  @BuiltValueField(wireName: r'search')
+  String? get search;
 
   /// Whole percent: flag price_change selects purchases whose price changed by more than it (default 10).
   @BuiltValueField(wireName: r'price_change_pct')
@@ -166,6 +171,13 @@ class _$AnalyticsDetailRequestSerializer
       yield serializers.serialize(
         object.limit,
         specifiedType: const FullType(int),
+      );
+    }
+    if (object.search != null) {
+      yield r'search';
+      yield serializers.serialize(
+        object.search,
+        specifiedType: const FullType.nullable(String),
       );
     }
     if (object.priceChangePct != null) {
@@ -300,6 +312,16 @@ class _$AnalyticsDetailRequestSerializer
                   as int?;
           if (valueDes == null) continue;
           result.limit = valueDes;
+          break;
+        case r'search':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.search = valueDes;
           break;
         case r'price_change_pct':
           final valueDes =
