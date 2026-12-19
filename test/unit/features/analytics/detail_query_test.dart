@@ -241,6 +241,29 @@ void main() {
       );
     });
 
+    test('the fiscal kinds need FiscalDocuments (23), SalesOrders (7) and '
+        'PurchasesOrders (20) read (spec 091 research R6)', () {
+      const invoices = api.DetailKind.invoices;
+      const unbilled = api.DetailKind.uninvoicedLines;
+      const purchases = api.DetailKind.purchases;
+      final fiscal = accessFor({SystemObject.fiscalDocuments: read});
+      final sales = accessFor({SystemObject.salesOrders: read});
+      final buying = accessFor({SystemObject.purchasesOrders: read});
+      final report = accessFor({SystemObject.fiscalDocumentsReport: read});
+      final admin = accessFor({}, administrator: true);
+      expect(canOpenDetail(fiscal, invoices), isTrue);
+      expect(canOpenDetail(sales, invoices), isFalse);
+      expect(canOpenDetail(report, invoices), isFalse);
+      expect(canOpenDetail(sales, unbilled), isTrue);
+      expect(canOpenDetail(fiscal, unbilled), isFalse);
+      expect(canOpenDetail(buying, purchases), isTrue);
+      expect(canOpenDetail(fiscal, purchases), isFalse);
+      expect(canOpenDetail(accessFor({}), invoices), isFalse);
+      for (final k in [invoices, unbilled, purchases]) {
+        expect(canOpenDetail(admin, k), isTrue, reason: k.name);
+      }
+    });
+
     test('stock needs nothing more', () {
       expect(canOpenDetail(accessFor({}), stock), isTrue);
     });
@@ -395,7 +418,7 @@ void main() {
 
     test('a kind no alert opens is refused', () {
       final admin = accessFor({}, administrator: true);
-      expect(canOpenDetail(admin, api.DetailKind.invoices), isFalse);
+      expect(canOpenDetail(admin, api.DetailKind.creditNotes), isFalse);
     });
   });
 

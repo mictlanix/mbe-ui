@@ -15052,4 +15052,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsDownloadsInvoicesHint =>
       'Fiscal documents: folio, date, issuer, type, status, UUID, customer, subtotal, VAT and total.';
+
+  @override
+  String get analyticsDetailKindInvoices => 'Fiscal documents';
+
+  @override
+  String get analyticsDetailKindUninvoicedLines => 'Unbilled sales';
+
+  @override
+  String get analyticsDetailKindPurchases => 'Purchase lines';
+
+  @override
+  String get analyticsColVat => 'VAT';
+
+  @override
+  String get analyticsColSold => 'Sold';
+
+  @override
+  String get analyticsColInvoicedQuantity => 'Invoiced';
+
+  @override
+  String get analyticsColDaysToInvoice => 'Days';
+
+  @override
+  String get analyticsColUnitPrice => 'Unit price';
+
+  @override
+  String get analyticsColPreviousPrice => 'Previous price';
+
+  @override
+  String get analyticsColPriceChange => 'Change';
+
+  @override
+  String get fiscalRowStamped => 'Stamped';
+
+  @override
+  String get fiscalRowCancelled => 'Cancelled';
+
+  @override
+  String get fiscalRowPending => 'Pending';
 }

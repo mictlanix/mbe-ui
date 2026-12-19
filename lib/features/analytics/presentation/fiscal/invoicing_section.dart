@@ -1,20 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:data_table_2/data_table_2.dart' show ColumnSize;
+import 'package:go_router/go_router.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_sections.dart'
     show Customer360Card;
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_section_error.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// Whether a server figure is zero or missing: such a figure lists nothing,
+/// so it is not a tap target (the check reads the figure, never computes one).
+bool _isZero(String? figure) => (num.tryParse(figure ?? '') ?? 0) == 0;
+
+/// The tap on a figure: opens [target] when the user may open its kind and
+/// the figure has documents behind it, otherwise nothing.
+VoidCallback? _tapTo(
+  BuildContext context,
+  AccessControlService access,
+  DetailQuery target, {
+  required bool hasRows,
+}) {
+  if (!hasRows || !canOpenDetail(access, target.kind)) return null;
+  return () => context.push(target.toUri(analyticsDetailPath).toString());
+}
 
 String fiscalTypeLabel(AppLocalizations l10n, FiscalDocumentType type) =>
     switch (type) {
@@ -49,6 +69,7 @@ class InvoicingSection extends ConsumerWidget {
         switch (summary) {
           AsyncValue(:final value?) when !summary.isLoading => _Kpis(
             summary: value,
+            query: key,
           ),
           AsyncValue(:final error?) when !summary.isLoading =>
             FiscalSectionError(
@@ -78,9 +99,10 @@ class InvoicingSection extends ConsumerWidget {
 /// issuer chosen the sales-side figures were not asked for, so Ventas sin
 /// facturar and the group are absent (research R4).
 class _Kpis extends ConsumerWidget {
-  const _Kpis({required this.summary});
+  const _Kpis({required this.summary, required this.query});
 
   final InvoicingSummary summary;
+  final FiscalSuppliersQuery query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +110,12 @@ class _Kpis extends ConsumerWidget {
     final d = ref.watch(formattersProvider).display;
     final compact = LayoutBreakpoints.isCompact(context);
     final salesSide = !summary.issuerScoped;
+    final access = ref.watch(accessControlProvider);
+    // Facturado, Facturas and IVA trasladado open the stamped documents;
+    // Ventas sin facturar the sale lines behind it. Coverage and lag are
+    // ratios: no list stands behind them.
+    VoidCallback? tap(DetailQuery target, String? figure) =>
+        _tapTo(context, access, target, hasRows: !_isZero(figure));
 
     Widget row(double? tileWidth) => KpiTileRow(
       key: const Key('fiscal_kpis'),
@@ -100,6 +128,7 @@ class _Kpis extends ConsumerWidget {
           icon: Icons.receipt_long_outlined,
           label: l10n.analyticsMeasureInvoiced,
           value: d.currency(summary.invoiced),
+          onTap: tap(query.invoicesDetail(), summary.invoiced),
         ),
         KpiTile(
           key: const Key('fiscal_kpi_invoices'),
@@ -108,12 +137,14 @@ class _Kpis extends ConsumerWidget {
           value: summary.invoices == null
               ? emptyValuePlaceholder
               : d.count(summary.invoices!),
+          onTap: tap(query.invoicesDetail(), summary.invoices?.toString()),
         ),
         KpiTile(
           key: const Key('fiscal_kpi_output_vat'),
           icon: Icons.account_balance_outlined,
           label: l10n.analyticsMeasureOutputVat,
           value: d.currency(summary.outputVat),
+          onTap: tap(query.invoicesDetail(), summary.outputVat),
         ),
         if (salesSide)
           KpiTile(
@@ -121,6 +152,7 @@ class _Kpis extends ConsumerWidget {
             icon: Icons.pending_actions_outlined,
             label: l10n.analyticsMeasureUninvoicedSales,
             value: d.currency(summary.uninvoicedSales),
+            onTap: tap(query.uninvoicedDetail(), summary.uninvoicedSales),
           ),
       ],
       group: salesSide
@@ -207,7 +239,8 @@ class _TypeTable extends ConsumerWidget {
               label: l10n.fiscalTotalColumn,
               numeric: true,
               fitText: (t) => _totalText(d, value, t),
-              cellBuilder: (context, t) => _TotalCell(figures: value, type: t),
+              cellBuilder: (context, t) =>
+                  _TotalCell(figures: value, type: t, query: key),
             ),
           ],
         ),
@@ -241,8 +274,13 @@ String _totalText(
 };
 
 class _TotalCell extends ConsumerWidget {
-  const _TotalCell({required this.figures, required this.type});
+  const _TotalCell({
+    required this.figures,
+    required this.type,
+    required this.query,
+  });
 
+  final FiscalSuppliersQuery query;
   final DocumentTypeFigures figures;
   final FiscalDocumentType type;
 
@@ -250,13 +288,30 @@ class _TotalCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final d = ref.watch(formattersProvider).display;
-    final text = Text(
+    if (type == FiscalDocumentType.creditNote) {
+      return Tooltip(
+        message: l10n.fiscalCreditNoteTotalTooltip,
+        child: Text(
+          _totalText(d, figures, type),
+          key: Key('fiscal_type_${type.wire}_total'),
+        ),
+      );
+    }
+    // The total is of the stamped documents of the type.
+    return _TapText(
       _totalText(d, figures, type),
       key: Key('fiscal_type_${type.wire}_total'),
+      onTap: _tapTo(
+        context,
+        ref.watch(accessControlProvider),
+        query.invoicesDetail(type: type, status: FiscalDocumentStatus.stamped),
+        hasRows: !_isZero(
+          type == FiscalDocumentType.invoice
+              ? figures.invoiceTotal
+              : figures.receiptTotal,
+        ),
+      ),
     );
-    return type == FiscalDocumentType.creditNote
-        ? Tooltip(message: l10n.fiscalCreditNoteTotalTooltip, child: text)
-        : text;
   }
 }
 
@@ -282,9 +337,23 @@ class _CountCell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final d = ref.watch(formattersProvider).display;
     final cellKey = Key('fiscal_type_${type.wire}_${status.wire}');
+    final access = ref.watch(accessControlProvider);
+    // A count opens the documents it counts; never a zero, never Pendientes.
+    // simplified: the server's pending-only drill-down fails (mbe-api#399),
+    // so no Pendientes cell opens it; allow it when that is fixed.
+    VoidCallback? tap(int count) => _tapTo(
+      context,
+      access,
+      query.invoicesDetail(type: type, status: status),
+      hasRows: count > 0 && status != FiscalDocumentStatus.pending,
+    );
 
     if (type == FiscalDocumentType.invoice) {
-      return Text(d.count(invoiceCount), key: cellKey);
+      return _TapText(
+        d.count(invoiceCount),
+        key: cellKey,
+        onTap: tap(invoiceCount),
+      );
     }
     // simplified: the server's pending-only drill-down fails (mbe-api#399),
     // so Pendientes of these types isn't requested; ask for it when fixed.
@@ -296,9 +365,10 @@ class _CountCell extends ConsumerWidget {
     }
     final count = ref.watch(documentCountProvider(query, type, status));
     return switch (count) {
-      AsyncValue(:final value?) when !count.isLoading => Text(
+      AsyncValue(:final value?) when !count.isLoading => _TapText(
         d.count(value),
         key: cellKey,
+        onTap: tap(value),
       ),
       AsyncValue(hasError: true) when !count.isLoading => Tooltip(
         message: l10n.fiscalCountFailed,
@@ -314,5 +384,27 @@ class _CountCell extends ConsumerWidget {
         child: CircularProgressIndicator(key: cellKey, strokeWidth: 2),
       ),
     };
+  }
+}
+
+/// A figure's text, a link to its documents when [onTap] is set. The key sits
+/// on the text, so a test reads and taps the same widget.
+class _TapText extends StatelessWidget {
+  const _TapText(this.text, {super.key, required this.onTap});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = this.onTap;
+    if (onTap == null) return Text(text);
+    return InkWell(
+      onTap: onTap,
+      child: Text(
+        text,
+        style: TextStyle(color: Theme.of(context).colorScheme.primary),
+      ),
+    );
   }
 }

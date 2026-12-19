@@ -39,8 +39,9 @@ const _orderOrLines = MeasureDetail(
 /// The measure to documents map (research R8; spec 087 research R7 adds
 /// movements, dead and slow stock; spec 088 research R6 adds the receivables
 /// balances; spec 089 research R4 adds the payments measures; spec 090
-/// research R8 adds the commissions measures). Every measure not listed (the
-/// receivables flows, payables, fiscal, purchases) has no list, so its cell
+/// research R8 adds the commissions measures; spec 091 research R9 the fiscal
+/// and purchases measures). Every measure not listed (the receivables flows,
+/// payables, ratios and averages) has no list, so its cell
 /// is not tappable.
 // simplified: a client-side map limited to the kinds spec 085 builds, because
 // the server has no measure-to-detail map; when the server publishes one,
@@ -180,6 +181,48 @@ const Map<api.MeasureKey, MeasureDetail> kMeasureDetail = {
     api.DetailKind.commissionLines,
     reconciles: true,
   ),
+  // Spec 091 research R9: the fiscal documents behind the invoicing figures
+  // and the purchase lines behind the purchases figures. `payment_receipts`
+  // adds the receipt type to the row's own filters. A count of orders over
+  // lines does not reconcile; ratios, averages and `standalone_invoiced` have
+  // no list.
+  api.MeasureKey.invoiced: MeasureDetail(
+    api.DetailKind.invoices,
+    reconciles: true,
+  ),
+  api.MeasureKey.invoices: MeasureDetail(
+    api.DetailKind.invoices,
+    reconciles: true,
+  ),
+  api.MeasureKey.outputVat: MeasureDetail(
+    api.DetailKind.invoices,
+    reconciles: true,
+  ),
+  api.MeasureKey.paymentReceipts: MeasureDetail(
+    api.DetailKind.invoices,
+    filter: (
+      dimension: api.DimensionKey.documentType,
+      value: 'payment_receipt',
+    ),
+    reconciles: true,
+  ),
+  api.MeasureKey.uninvoicedSales: MeasureDetail(
+    api.DetailKind.uninvoicedLines,
+    reconciles: true,
+  ),
+  api.MeasureKey.purchases: MeasureDetail(
+    api.DetailKind.purchases,
+    reconciles: true,
+  ),
+  api.MeasureKey.purchaseQuantity: MeasureDetail(
+    api.DetailKind.purchases,
+    reconciles: true,
+  ),
+  api.MeasureKey.receivedQuantity: MeasureDetail(
+    api.DetailKind.purchases,
+    reconciles: true,
+  ),
+  api.MeasureKey.purchaseOrders: MeasureDetail(api.DetailKind.purchases),
 };
 
 /// The dimensions that group at line level, which switch orders to lines.

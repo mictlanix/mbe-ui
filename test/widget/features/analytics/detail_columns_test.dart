@@ -482,6 +482,244 @@ void main() {
     });
   });
 
+  group('fiscal and purchases kinds (spec 091 research R6)', () {
+    api.AnalyticsDetailItem invoice({
+      int id = 63955,
+      String status = 'stamped',
+      String type = 'invoice',
+      String? uuid = '2F7130C5-43D3-4A2C-A59E-B7386267FB49',
+    }) => api.AnalyticsDetailItem((b) {
+      b
+        ..kind = api.DetailKind.invoices
+        ..id = id
+        ..documentId = id
+        ..folio = 'A-5275'
+        ..date = DateTime(2026, 11, 19, 10, 30)
+        ..customerName = 'PÚBLICO EN GENERAL'
+        ..amount = '27.59';
+      b.figures.values.replace({
+        'type': type,
+        'status': status,
+        'issuer': 'DRA2110148A1',
+        'uuid': ?uuid,
+        'subtotal': '27.59',
+        'vat': '4.41',
+        'total': '32.00',
+      });
+    });
+
+    api.AnalyticsDetailItem unbilled() => api.AnalyticsDetailItem((b) {
+      b
+        ..kind = api.DetailKind.uninvoicedLines
+        ..id = 1086997
+        ..documentId = 344219
+        ..folio = '20499'
+        ..date = DateTime(2026, 11, 19)
+        ..customerName = 'PÚBLICO EN GENERAL'
+        ..productCode = 'CLASTDCC4MS'
+        ..productName = 'CLAVO'
+        ..quantity = '1.0000'
+        ..amount = '27.59';
+      b.figures.values.replace({
+        'sold': '1.0000',
+        'invoiced': '0.0000',
+        'invoiced_amount': '0.00',
+      });
+    });
+
+    api.AnalyticsDetailItem purchase({String? supplierName = 'DEACERO'}) =>
+        api.AnalyticsDetailItem((b) {
+          b
+            ..kind = api.DetailKind.purchases
+            ..id = 88076
+            ..documentId = 11093
+            ..date = DateTime(2026, 11, 28)
+            ..productCode = '30733'
+            ..productName = 'CLAVO'
+            ..quantity = '1.0000'
+            ..amount = '30.06';
+          b.figures.values.replace({
+            'supplier': '86',
+            'supplier_name': ?supplierName,
+            'unit_price': '30.0600',
+            'previous_price': '10.1235',
+            'change': '19.9365',
+            'change_pct': '1.9693',
+            'received': '0.0000',
+          });
+        });
+
+    test('all three are built kinds', () {
+      expect(kBuiltDetailKinds, contains(api.DetailKind.invoices));
+      expect(kBuiltDetailKinds, contains(api.DetailKind.uninvoicedLines));
+      expect(kBuiltDetailKinds, contains(api.DetailKind.purchases));
+    });
+
+    testWidgets('invoices: the server\'s figures, a status chip, mono ids', (
+      tester,
+    ) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.invoices,
+        _page([invoice()]),
+      );
+
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Tipo',
+        'Estado',
+        'Emisor',
+        'Cliente',
+        'UUID',
+        'Subtotal',
+        'IVA',
+        'Total',
+      ]);
+      expect(find.text('Factura'), findsOneWidget);
+      expect(
+        find.byKey(const Key('analytics_detail_status_stamped')),
+        findsOne,
+      );
+      expect(find.text('Timbrado'), findsOneWidget);
+      expect(find.text('DRA2110148A1'), findsOneWidget);
+      expect(find.text('2F7130C5-43D3-4A2C-A59E-B7386267FB49'), findsOne);
+      expect(find.text(r'$27.59'), findsOneWidget);
+      expect(find.text(r'$4.41'), findsOneWidget);
+      expect(find.text(r'$32.00'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled invoice and a credit note read as such', (
+      tester,
+    ) async {
+      await pumpTable(
+        tester,
+        api.DetailKind.invoices,
+        _page([
+          invoice(id: 1, status: 'cancelled'),
+          invoice(id: 2, type: 'credit_note', uuid: null),
+        ]),
+      );
+
+      expect(find.text('Cancelado'), findsOneWidget);
+      expect(
+        find.byKey(const Key('analytics_detail_status_cancelled')),
+        findsOne,
+      );
+      expect(find.text('Nota de crédito'), findsOneWidget);
+      // The credit note without a UUID shows a dash there.
+      expect(find.text(emptyValuePlaceholder), findsOneWidget);
+    });
+
+    testWidgets('unbilled lines: sold, invoiced and the amount', (
+      tester,
+    ) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.uninvoicedLines,
+        _page([unbilled()]),
+      );
+
+      expect(labels, [
+        'Folio',
+        'Fecha',
+        'Cliente',
+        'Producto',
+        'Vendido',
+        'Facturado',
+        'Importe',
+        'Días',
+      ]);
+      expect(find.text('20499'), findsOneWidget);
+      expect(find.text('CLASTDCC4MS CLAVO'), findsOneWidget);
+      expect(find.text(r'$27.59'), findsOneWidget);
+    });
+
+    testWidgets('purchase lines: the supplier\'s name, prices and the change '
+        'as the server sent it', (tester) async {
+      final labels = await pumpTable(
+        tester,
+        api.DetailKind.purchases,
+        _page([purchase()]),
+      );
+
+      expect(labels, [
+        'Fecha',
+        'Proveedor',
+        'Producto',
+        'Cantidad',
+        'Recibido',
+        'P. unitario',
+        'P. anterior',
+        'Cambio',
+        'Importe',
+      ]);
+      expect(find.text('DEACERO'), findsOneWidget);
+      expect(find.text(r'$30.06'), findsNWidgets(2));
+      expect(find.text(r'$10.12'), findsOneWidget);
+      expect(find.text('196.93 %'), findsOneWidget);
+    });
+
+    testWidgets('a purchase line without a supplier name shows a dash', (
+      tester,
+    ) async {
+      await pumpTable(
+        tester,
+        api.DetailKind.purchases,
+        _page([purchase(supplierName: null)]),
+      );
+      expect(find.text('DEACERO'), findsNothing);
+      expect(find.text(emptyValuePlaceholder), findsOneWidget);
+    });
+
+    test('rows open with the right of their document', () {
+      bool opens(api.DetailKind k, Map<SystemObject, int> g) =>
+          detailRowsOpen(accessFor(g), k);
+      expect(
+        opens(api.DetailKind.invoices, {SystemObject.fiscalDocuments: read}),
+        isTrue,
+      );
+      expect(
+        opens(api.DetailKind.invoices, {
+          SystemObject.fiscalDocumentsReport: read,
+        }),
+        isFalse,
+      );
+      expect(
+        opens(api.DetailKind.uninvoicedLines, {SystemObject.salesOrders: read}),
+        isTrue,
+      );
+      expect(
+        opens(api.DetailKind.purchases, {SystemObject.purchasesOrders: read}),
+        isTrue,
+      );
+      expect(opens(api.DetailKind.purchases, {}), isFalse);
+    });
+
+    test('row targets: the fiscal document and the purchase order', () async {
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          accessControlProvider.overrideWithValue(
+            accessFor({
+              SystemObject.fiscalDocuments: read,
+              SystemObject.purchasesOrders: read,
+            }),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(
+        await c.read(detailRowTargetProvider(invoice(id: 7)).future),
+        '/invoicing/fiscal-documents/7',
+      );
+      expect(
+        await c.read(detailRowTargetProvider(purchase()).future),
+        '/purchases/orders/11093',
+      );
+    });
+  });
+
   group('cost columns (FR-014)', () {
     testWidgets('absent when the sums lack cost', (tester) async {
       final labels = await pumpTable(

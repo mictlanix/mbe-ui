@@ -294,6 +294,65 @@ void main() {
     });
   });
 
+  group('fiscal and purchases kinds (spec 091 research R6)', () {
+    DetailQuery query(api.DetailKind kind) => DetailQuery(
+      kind: kind,
+      start: DateTime(2026, 11),
+      end: DateTime(2026, 11, 30),
+    );
+
+    testWidgets('invoices: titled, with the server\'s three sums', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.invoices,
+        sums: const {
+          'invoiced': '469.03',
+          'output_vat': '74.97',
+          'payment_receipts': '0.00',
+        },
+      );
+      await pump(tester, _url(query(api.DetailKind.invoices)));
+
+      expect(find.text('Documentos fiscales'), findsWidgets);
+      expect(text(tester, 'analytics_detail_sum_invoiced'), r'$469.03');
+      expect(text(tester, 'analytics_detail_sum_output_vat'), r'$74.97');
+      expect(text(tester, 'analytics_detail_sum_payment_receipts'), r'$0.00');
+      expect(key('analytics_detail_sum_amount'), findsNothing);
+    });
+
+    testWidgets('unbilled lines: Importe and Cantidad', (tester) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.uninvoicedLines,
+        sums: const {'amount': '172.43', 'quantity': '5.0000'},
+      );
+      await pump(tester, _url(query(api.DetailKind.uninvoicedLines)));
+
+      expect(find.text('Ventas sin facturar'), findsWidgets);
+      expect(text(tester, 'analytics_detail_sum_amount'), r'$172.43');
+      expect(text(tester, 'analytics_detail_sum_quantity'), '5');
+    });
+
+    testWidgets('purchase lines: Importe, Cantidad and Recibido', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page(
+        kind: api.DetailKind.purchases,
+        sums: const {
+          'amount': '1050.60',
+          'quantity': '24.9380',
+          'received': '3.0000',
+        },
+      );
+      await pump(tester, _url(query(api.DetailKind.purchases)));
+
+      expect(find.text('Partidas de compra'), findsWidgets);
+      expect(text(tester, 'analytics_detail_sum_amount'), r'$1,050.60');
+      expect(text(tester, 'analytics_detail_sum_quantity'), '24.938');
+      expect(text(tester, 'analytics_detail_sum_received'), '3');
+    });
+  });
+
   testWidgets('without cost: no Costo, Margen, cost sum or empty column '
       '(SC-002)', (tester) async {
     harness.repository.detailResult = _page(
@@ -427,7 +486,10 @@ void main() {
         'an unknown flag',
         'kind=orders&flag=bogus&from=2026-12-01&to=2026-12-16',
       ),
-      ('a kind no alert opens', 'kind=invoices&from=2026-12-01&to=2026-12-16'),
+      (
+        'a kind no alert opens',
+        'kind=credit_notes&from=2026-12-01&to=2026-12-16',
+      ),
       ('a missing date', 'kind=orders&from=2026-12-01'),
     ]) {
       testWidgets(name, (tester) async {

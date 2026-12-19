@@ -29,9 +29,11 @@ final _purchasesOnly = AnalyticsHarness.user(
 void main() {
   late AnalyticsHarness harness;
   late FakeFiscalSuppliersRepository fake;
+  Uri? opened;
 
   setUp(() {
     harness = AnalyticsHarness();
+    opened = null;
     fake = FakeFiscalSuppliersRepository()
       ..counts = {
         'credit_note/stamped': 2,
@@ -53,6 +55,13 @@ void main() {
     surface: surface,
     extraOverrides: [fiscalSuppliersRepositoryProvider.overrideWithValue(fake)],
     routes: [
+      GoRoute(
+        path: analyticsDetailPath,
+        builder: (context, state) {
+          opened = state.uri;
+          return const Text('detail');
+        },
+      ),
       GoRoute(
         path: analyticsFiscalPath,
         // The app shell supplies the Scaffold the page sits in.
@@ -202,6 +211,137 @@ void main() {
       await tester.tap(key('fiscal_type_credit_note_stamped_retry'));
       await tester.pumpAndSettle();
       expect(textOf('fiscal_type_credit_note_stamped'), '5');
+    });
+  });
+
+  group('taps open the documents behind a figure (US2)', () {
+    Future<void> tapKey(WidgetTester tester, String k) async {
+      await tester.tap(key(k));
+      await tester.pumpAndSettle();
+    }
+
+    for (final k in [
+      'fiscal_kpi_invoiced',
+      'fiscal_kpi_invoices',
+      'fiscal_kpi_output_vat',
+    ]) {
+      testWidgets('$k opens the stamped invoices of the period', (
+        tester,
+      ) async {
+        await pump(tester);
+        await tapKey(tester, k);
+
+        expect(opened?.path, analyticsDetailPath);
+        final q = opened!.queryParameters;
+        expect(q['kind'], 'invoices');
+        expect(q['from'], '2026-11-01');
+        expect(q['to'], '2026-11-30');
+        expect(opened!.queryParametersAll['f'], isNull);
+      });
+    }
+
+    testWidgets('Ventas sin facturar opens the unbilled lines', (tester) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_kpi_uninvoiced');
+      expect(opened?.queryParameters['kind'], 'uninvoiced_lines');
+    });
+
+    testWidgets('an issuer and a branch travel with the tap', (tester) async {
+      await pump(
+        tester,
+        location: '$analyticsFiscalPath?emisor=DRA2110148A1&sucursal=51',
+      );
+      await tapKey(tester, 'fiscal_kpi_invoiced');
+
+      expect(opened!.queryParameters['facility'], '51');
+      expect(opened!.queryParametersAll['f'], ['issuer:DRA2110148A1']);
+    });
+
+    testWidgets('a Factura count opens its type and status', (tester) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_type_invoice_cancelled');
+      expect(opened!.queryParametersAll['f'], [
+        'document_type:invoice',
+        'document_status:cancelled',
+      ]);
+    });
+
+    testWidgets('a credit-note count opens its type and status', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_type_credit_note_stamped');
+      expect(opened!.queryParametersAll['f'], [
+        'document_type:credit_note',
+        'document_status:stamped',
+      ]);
+    });
+
+    testWidgets('a Total opens the type\'s stamped documents', (tester) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_type_invoice_total');
+      expect(opened!.queryParametersAll['f'], [
+        'document_type:invoice',
+        'document_status:stamped',
+      ]);
+    });
+
+    testWidgets('coverage, lag, Pendientes, "—" and zero cells are inert', (
+      tester,
+    ) async {
+      fake.countHandler = (q) async =>
+          q.filters.any((f) => f.value == 'cancelled') ? 0 : 5;
+      await pump(tester);
+
+      for (final k in [
+        'fiscal_type_invoice_pending',
+        'fiscal_type_credit_note_pending',
+        'fiscal_type_credit_note_total',
+        // A zero count: nothing to list.
+        'fiscal_type_credit_note_cancelled',
+      ]) {
+        await tester.ensureVisible(key(k));
+        await tester.tap(key(k), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(opened, isNull, reason: k);
+      }
+      expect(
+        find.descendant(
+          of: key('fiscal_kpi_coverage'),
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: key('fiscal_kpi_lag'),
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a holder of 48 alone sees the figures without taps', (
+      tester,
+    ) async {
+      await pump(tester, who: _fiscalOnly);
+      await tester.tap(key('fiscal_kpi_invoiced'));
+      await tester.tap(key('fiscal_kpi_uninvoiced'));
+      await tester.tap(key('fiscal_type_invoice_stamped'));
+      await tester.pumpAndSettle();
+      expect(opened, isNull);
+    });
+
+    testWidgets('a holder of 23 alone opens documents but not the unbilled '
+        'lines', (tester) async {
+      await pump(
+        tester,
+        who: AnalyticsHarness.user(rights: {SystemObject.fiscalDocuments: 2}),
+      );
+      await tapKey(tester, 'fiscal_kpi_uninvoiced');
+      expect(opened, isNull);
+      await tapKey(tester, 'fiscal_kpi_invoiced');
+      expect(opened?.queryParameters['kind'], 'invoices');
     });
   });
 
