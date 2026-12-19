@@ -29,13 +29,16 @@ Customer360 mapCustomer360(api.AnalyticsCustomerResponse r) => Customer360(
     final s? => Customer360TopProducts(
       items: [for (final row in s.rows) _mapTopProduct(row)],
       others: s.others?.values['net_sales'],
+      othersUnits: s.others?.values['units'],
     ),
     null => null,
   },
   lastPurchase: r.lastPurchase,
   ordersPerMonth: r.ordersPerMonth,
+  daysBetweenOrders: r.daysBetweenOrders,
   creditLimit: r.creditLimit,
   creditUtilization: r.creditUtilization,
+  owedCompany: r.owedCompany,
 );
 
 /// The ranges come in the server's order; they are placed in [AgingBucket]
@@ -54,6 +57,7 @@ Customer360Aging _mapAging(api.AnalyticsQueryResponse s) {
       if (sent[b] case final row?) (b, row),
   ];
   return Customer360Aging(
+    day: s.definition.end.toDateTime(),
     ranges: {for (final (b, row) in ordered) b: row.values['receivable']},
     shares: {
       for (final (b, row) in ordered)
@@ -75,5 +79,6 @@ CustomerTopProduct _mapTopProduct(api.AnalyticsRow row) {
     code: null,
     name: key?.label ?? '',
     netSales: row.values['net_sales'],
+    units: row.values['units'],
   );
 }

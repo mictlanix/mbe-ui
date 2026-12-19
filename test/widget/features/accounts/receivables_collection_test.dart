@@ -117,6 +117,29 @@ void main() {
     expect(tester.widget<IconButton>(next()).onPressed, isNull);
   });
 
+  testWidgets('Saldo al shows the day, and Hoy clears it from the address '
+      '(mbe-api#388)', (tester) async {
+    final router = await harness.pump(
+      tester,
+      who: admin,
+      surface: wide,
+      location: '/sales/receivables?al=2026-11-30',
+    );
+    await tester.tap(key('receivables_filters_button'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: key('receivables_as_of'),
+        matching: find.text('2026-11-30'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(key('receivables_as_of_today'));
+    await tester.pumpAndSettle();
+    expect(path(router), '/sales/receivables');
+    expect(harness.repository.listCalls.last.asOf, isNull);
+  });
+
   testWidgets('choosing another period names it in the labels, asks once, '
       'and keeps the page', (tester) async {
     harness.repository.pageResult = defaultPage(

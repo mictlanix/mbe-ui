@@ -329,22 +329,26 @@ void main() {
       );
     });
 
-    test('the "(none)" agent row (drill [""]) never opens', () {
+    test('the "(none)" agent row (drill [""]) lists the receivables '
+        'without an agent (mbe-api#388)', () {
       for (final m in [...balances, api.MeasureKey.openOrders]) {
-        expect(target(agentRow(''), m), isNull, reason: m.name);
+        expect(
+          target(agentRow(''), m)?.filters,
+          contains((dimension: api.DimensionKey.salesAgent, value: '')),
+          reason: m.name,
+        );
       }
-      expect(
-        rowTarget(
-          agentRow(''),
-          _def(
-            [api.MeasureKey.receivable],
-            dimensions: const [api.DimensionKey.salesAgent],
-          ),
-          _admin,
-          today: _today,
+      final t = rowTarget(
+        agentRow(''),
+        _def(
+          [api.MeasureKey.receivable],
+          dimensions: const [api.DimensionKey.salesAgent],
         ),
-        isNull,
-      );
+        _admin,
+        today: _today,
+      )!;
+      // The empty value survives the address.
+      expect(DetailQuery.fromUri(t.toUri('/x'))!.filters, t.filters);
     });
 
     test('the flow measures stay unmapped', () {

@@ -53,15 +53,11 @@ class StockAnalyticsRepositoryImpl implements StockAnalyticsRepository {
   @override
   Future<StockKpis> kpis(
     StockAnalyticsQuery query,
-    DateTime today, {
-    required int? facilityForTurnover,
-  }) async {
+    DateTime today,
+  ) async {
     try {
       final responses = await Future.wait([
-        for (final request in query.kpiRequests(
-          today,
-          facilityId: facilityForTurnover,
-        ))
+        for (final request in query.kpiRequests(today))
           _api
               .queryApiV1AnalyticsQueryPost(analyticsQueryRequest: request)
               .then((r) => r.data ?? (throw const AppError.server())),

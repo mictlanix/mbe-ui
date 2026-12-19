@@ -25,10 +25,12 @@ void main() {
         productId: 18829,
         view: StockView.reorder,
         sort: StockSort.onHandDesc,
+        search: 'tornillo',
         pageIndex: 2,
       );
       final uri = q.toQuery().toUri('/inventory/stock');
       expect(uri.queryParameters, {
+        'search': 'tornillo',
         'almacen': '7',
         'al': '2026-12-01',
         'producto': '18829',
@@ -108,6 +110,13 @@ void main() {
       expect(base.withProduct(6).pageIndex, 0);
       expect(base.withView(StockView.dead).pageIndex, 0);
       expect(base.withSort(StockSort.codeDesc).pageIndex, 0);
+      expect(base.withSearch('x').pageIndex, 0);
+    });
+
+    test('the search is trimmed, and blank is no search', () {
+      expect(base.withSearch('  tornillo ').search, 'tornillo');
+      expect(base.withSearch('   ').search, '');
+      expect(base.withSearch('x').productId, 5);
     });
 
     test('the product survives a change of warehouse', () {
@@ -163,6 +172,30 @@ void main() {
         api.DimensionKey.warehouse: ['7'],
         api.DimensionKey.product: ['18829'],
       });
+      expect(r.search, isNull);
+    });
+
+    test('carries the search (mbe-api#387)', () {
+      const q = StockAnalyticsQuery(warehouseId: 7, search: 'cemento');
+      expect(q.toDetailRequest(today).search, 'cemento');
+      expect(q.countRequest(StockView.dead, today).search, 'cemento');
+    });
+
+    test('the new sorts send the server\'s keys; only value needs cost', () {
+      expect({for (final s in StockSort.values) s: s.wire}.values.skip(6), [
+        '-value',
+        'value',
+        'cover',
+        '-cover',
+        '-suggested',
+        'suggested',
+        'name',
+        '-name',
+      ]);
+      expect(StockSort.values.where((s) => s.needsCost), [
+        StockSort.valueDesc,
+        StockSort.valueAsc,
+      ]);
     });
 
     test('all warehouses leaves the warehouse filter out', () {
@@ -231,29 +264,20 @@ void main() {
       expect(r.start, api.Date(2025, 12, 1));
     });
 
-    test('with a warehouse: stock by warehouse, turnover by branch', () {
-      final rs = const StockAnalyticsQuery(
+    test('with a warehouse: one request, every measure by warehouse', () {
+      final r = const StockAnalyticsQuery(
         warehouseId: 7,
-      ).kpiRequests(today, facilityId: 8);
-      expect(rs, hasLength(2));
-      expect(rs[0].measures.toList(), [
+      ).kpiRequests(today).single;
+      expect(r.measures.toList(), [
         api.MeasureKey.stockValue,
         api.MeasureKey.stockCostCoverage,
         api.MeasureKey.onHand,
         api.MeasureKey.suggestedQuantity,
+        api.MeasureKey.turnover,
       ]);
-      expect(rs[0].filters!.single.dimension, api.DimensionKey.warehouse);
-      expect(rs[0].filters!.single.values.toList(), ['7']);
-      expect(rs[0].facility, isNull);
-      expect(rs[1].measures.toList(), [api.MeasureKey.turnover]);
-      expect(rs[1].facility, 8);
-      expect(rs[1].filters, isEmpty);
-    });
-
-    test('a warehouse whose branch is unknown asks no turnover', () {
-      final rs = const StockAnalyticsQuery(warehouseId: 7).kpiRequests(today);
-      expect(rs, hasLength(1));
-      expect(rs.single.measures, isNot(contains(api.MeasureKey.turnover)));
+      expect(r.filters!.single.dimension, api.DimensionKey.warehouse);
+      expect(r.filters!.single.values.toList(), ['7']);
+      expect(r.facility, isNull);
     });
 
     test('the view, the product and the page do not change them', () {
@@ -264,10 +288,7 @@ void main() {
         view: StockView.slow,
         pageIndex: 2,
       );
-      expect(
-        b.kpiRequests(today, facilityId: 8),
-        a.kpiRequests(today, facilityId: 8),
-      );
+      expect(b.kpiRequests(today), a.kpiRequests(today));
     });
   });
 
@@ -279,35 +300,37 @@ void main() {
       expect(of(aStockPair()), StockRowLabels.none);
     });
 
-    test('Agotado: it sells and nothing is available', () {
-      expect(of(aStockPair(available: '0.0000')).stockOut, isTrue);
-      expect(of(aStockPair(available: '-2.0000')).stockOut, isTrue);
-      expect(of(aStockPair(available: '1.0000')).stockOut, isFalse);
+    test('Todo: the labels are the server\'s flags, not the figures', () {
+      // Figures that once meant every label, and no flags: no label.
       expect(
-        of(aStockPair(available: '0.0000', velocity: '0.0000')).stockOut,
-        isFalse,
+        of(aStockPair(available: '-1', suggested: '3', cover: '400')),
+        StockRowLabels.none,
+      );
+      expect(
+        of(aStockPair(flags: {api.DetailFlag.stockOut})),
+        const StockRowLabels(stockOut: true),
+      );
+      expect(
+        of(
+          aStockPair(flags: {api.DetailFlag.belowReorder, api.DetailFlag.slow}),
+        ),
+        const StockRowLabels(belowReorder: true, slow: true),
+      );
+      // Flags without a label (dead, uncosted) add none.
+      expect(
+        of(aStockPair(flags: {api.DetailFlag.dead, api.DetailFlag.uncosted})),
+        StockRowLabels.none,
       );
     });
 
-    test('a past day has no available, so no Agotado label', () {
-      expect(of(aStockPair(available: null)).stockOut, isFalse);
-    });
-
-    test('below reorder: a suggested quantity above zero', () {
-      expect(of(aStockPair(suggested: '12.0000')).belowReorder, isTrue);
-      expect(of(aStockPair(suggested: '0.0000')).belowReorder, isFalse);
-      expect(of(aStockPair(suggested: null)).belowReorder, isFalse);
-    });
-
-    test('slow: cover above 180 days, and it sells', () {
-      expect(of(aStockPair(cover: '181.0000')).slow, isTrue);
-      expect(of(aStockPair(cover: '180.0000')).slow, isFalse);
-      expect(of(aStockPair(cover: null)).slow, isFalse);
-      expect(of(aStockPair(cover: '365', velocity: '0')).slow, isFalse);
-    });
-
-    test('the chosen view wins over the figures', () {
-      final p = aStockPair(available: '-1', suggested: '3', cover: '400');
+    test('the chosen view wins over the flags', () {
+      final p = aStockPair(
+        flags: {
+          api.DetailFlag.stockOut,
+          api.DetailFlag.belowReorder,
+          api.DetailFlag.slow,
+        },
+      );
       expect(
         of(p, StockView.reorder),
         const StockRowLabels(belowReorder: true),

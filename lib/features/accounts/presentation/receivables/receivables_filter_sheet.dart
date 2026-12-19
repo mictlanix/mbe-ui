@@ -14,11 +14,13 @@ import 'package:mbe_ui/core/widgets/applied_filter_field.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
+import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/accounts/domain/accounts_filter.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/collection_performance_provider.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/receivables_paths.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
@@ -192,6 +194,9 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
               ),
             ),
           ),
+        WideFilterField(
+          child: _AsOfField(filter: filter, onChanged: onChanged),
+        ),
         CheckboxListTile(
           key: const Key('receivables_overdue_only'),
           value: filter.overdueOnly,
@@ -320,6 +325,59 @@ class ReceivablesFiltersPanel extends ConsumerWidget {
 /// The "Periodo de cobranza" choices, in the contract's order: last month
 /// (the default), this month, the last 3, 6 and 12 months, then each of the
 /// last 12 complete months.
+/// Saldo al (mbe-api#388): a day from the first stored month-end to today;
+/// "Hoy" clears it.
+class _AsOfField extends ConsumerWidget {
+  const _AsOfField({required this.filter, required this.onChanged});
+
+  final AccountsFilter filter;
+  final ValueChanged<AccountsFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final fmt = ref.watch(formattersProvider);
+    final now = ref.watch(analyticsTodayProvider);
+    final today = DateTime(now.year, now.month, now.day);
+    final asOf = filter.asOf;
+
+    Future<void> pick() async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: asOf ?? today,
+        firstDate: kReceivablesHistoryStart,
+        lastDate: today,
+      );
+      if (picked == null || !context.mounted) return;
+      onChanged(
+        filter.copyWith(
+          asOf: DateUtils.isSameDay(picked, today) ? null : picked,
+        ),
+      );
+    }
+
+    return InkWell(
+      key: const Key('receivables_as_of'),
+      onTap: pick,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l10n.receivablesFilterAsOf,
+          suffixIcon: asOf == null
+              ? const Icon(Icons.calendar_today_outlined)
+              : TextButton(
+                  key: const Key('receivables_as_of_today'),
+                  onPressed: () => onChanged(filter.copyWith(asOf: null)),
+                  child: Text(l10n.analyticsPeriodToday),
+                ),
+        ),
+        child: asOf == null
+            ? Text(l10n.analyticsPeriodToday)
+            : TimestampText.inherit(fmt.display.date(asOf)),
+      ),
+    );
+  }
+}
+
 List<CollectionPeriod> collectionPeriodOptions(DateTime today) => [
   const CollectionPeriod.lastMonth(),
   const CollectionPeriod.thisMonth(),

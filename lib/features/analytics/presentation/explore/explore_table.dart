@@ -13,6 +13,7 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
@@ -20,6 +21,7 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
@@ -289,6 +291,19 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     );
   }
 
+  /// Explorar's served period and branch as Cliente 360's address; null
+  /// (its defaults) while the served dates are unknown.
+  ListQuery? _customer360Query(int customerId) {
+    final served = widget.result.served;
+    if (served == null) return null;
+    return Customer360Query(
+      customerId: customerId,
+      start: served.start,
+      end: served.end,
+      facilityId: widget.definition.facility,
+    ).toQuery(ref.read(analyticsTodayProvider));
+  }
+
   DataTableColumn<ExploreTableRow> _dimensionColumn(
     BuildContext context,
     AppLocalizations l10n,
@@ -365,14 +380,17 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   )
-                // simplified: Cliente 360 opens at its own default period
-                // with today's balance, not Explorar's period, because the
-                // customer route has no past-date balance; when mbe-api#388
-                // adds it, pass Explorar's period along.
+                // Cliente 360 opens at the period the server used here, so
+                // its balance is at the same day (mbe-api#388).
                 : RecordLink(
                     key: Key('explore_customer_360_$customerId'),
                     label: value,
-                    onPressed: () => context.push(customer360Path(customerId)),
+                    onPressed: () => context.push(
+                      customer360Path(
+                        customerId,
+                        query: _customer360Query(customerId),
+                      ),
+                    ),
                   ),
           ),
         );

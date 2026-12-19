@@ -2,6 +2,7 @@ import 'package:built_collection/built_collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
+import 'package:mbe_api_client/mbe_api_client.dart' show DateTimeToDate;
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
@@ -34,11 +35,13 @@ class ReceivablesRepositoryImpl implements ReceivablesRepository {
     int? partyId,
     int? salesAgentId,
     int? facilityId,
+    DateTime? asOf,
     required int skip,
     required int limit,
   }) async {
     try {
       final result = (await _api.listAccountsReceivableApiV1AccountsReceivableGet(
+        asOf: asOf?.toDate(),
         party: partyId,
         // Off is omitted, not sent: the server's default is "every customer".
         overdue: overdueOnly ? true : null,

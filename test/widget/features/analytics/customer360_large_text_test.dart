@@ -61,9 +61,11 @@ void main() {
                   'FC250282014TDC1 CONCRETO PREMEZCLADO F\'C 250 KG/CM2 '
                   'REVENIMIENTO 14 CM TAMAÑO MÁXIMO 20 MM',
               netSales: '45678901.23',
+              units: '1234567.8900',
             ),
           ],
           others: '9876543.21',
+          othersUnits: '98765.4321',
         ),
       )
       ..detailResult = DetailPage(

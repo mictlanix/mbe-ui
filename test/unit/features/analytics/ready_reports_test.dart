@@ -457,11 +457,12 @@ void main() {
       expect(t.template.showOthers, isTrue);
     });
 
-    test('Ventas a crédito y cobranza: the last 12 complete months, as '
-        'totals while mbe-api#386 is open', () {
+    test('Ventas a crédito y cobranza: the last 12 complete months, by '
+        'month', () {
       final t = _byId('credit_collection_by_month').target as ExploreTarget;
       expect(t.template.measures, collection.toList());
-      expect(t.template.dimensions, isEmpty);
+      expect(t.template.dimensions, [api.DimensionKey.date]);
+      expect(t.template.grain, api.Grain.month);
       // The previous 12 months would fall before the receivables history.
       expect(t.template.comparison, ExploreComparison.none);
       final d = t.definition(DateTime(2026, 12, 18, 15));

@@ -30,7 +30,6 @@ void main() {
   late InventoryHarness h;
   late AppLocalizations l10n;
   late List<KardexSelection> pageCalls;
-  late List<KardexSelection> totalsCalls;
 
   setUpAll(() async {
     l10n = await AppLocalizations.delegate.load(const Locale('es'));
@@ -40,23 +39,14 @@ void main() {
   setUp(() {
     h = InventoryHarness();
     pageCalls = [];
-    totalsCalls = [];
   });
 
-  /// Answers every page from [page] and the totals from [totals], recording
-  /// each request.
-  void serve({
-    KardexPage Function(KardexSelection s)? page,
-    KardexTotals? totals,
-  }) {
+  /// Answers every page from [page], recording each request.
+  void serve({KardexPage Function(KardexSelection s)? page}) {
     when(() => h.kardex.page(any())).thenAnswer((i) async {
       final s = i.positionalArguments.single as KardexSelection;
       pageCalls.add(s);
       return page?.call(s) ?? aKardexPage();
-    });
-    when(() => h.kardex.totals(any())).thenAnswer((i) async {
-      totalsCalls.add(i.positionalArguments.single as KardexSelection);
-      return totals ?? aKardexTotals();
     });
   }
 
@@ -79,7 +69,6 @@ void main() {
   /// Fails every page with [error].
   void failWith(AppError error) {
     when(() => h.kardex.page(any())).thenAnswer((_) async => throw error);
-    when(() => h.kardex.totals(any())).thenAnswer((_) async => aKardexTotals());
   }
 
   const ready =
@@ -145,7 +134,6 @@ void main() {
 
       expect(find.text(l10n.inventoryKardexIncompletePrompt), findsOneWidget);
       expect(pageCalls, isEmpty);
-      expect(totalsCalls, isEmpty);
       expect(key('kardex_table'), findsNothing);
 
       await tester.tap(key('list_state_empty_create_button'));
@@ -168,7 +156,6 @@ void main() {
 
       expect(find.text(l10n.inventoryKardexRangeReversed), findsOneWidget);
       expect(pageCalls, isEmpty);
-      expect(totalsCalls, isEmpty);
       expect(key('kardex_summary'), findsNothing);
     });
 
@@ -187,7 +174,6 @@ void main() {
       );
       expect(key('kardex_before_history'), findsOneWidget);
       expect(pageCalls, isEmpty);
-      expect(totalsCalls, isEmpty);
     });
 
     testWidgets('a two-year range is accepted: no length message, and the '
@@ -391,11 +377,15 @@ void main() {
   });
 
   group('cards', () {
-    testWidgets('opening and closing from the page, in and out from the '
-        'totals', (tester) async {
+    testWidgets('opening, in, out and closing, all from the page '
+        '(mbe-api#387)', (tester) async {
       serve(
-        page: (_) => aKardexPage(opening: '80', closing: '-7'),
-        totals: aKardexTotals(unitsIn: '60', unitsOut: '147'),
+        page: (_) => aKardexPage(
+          opening: '80',
+          closing: '-7',
+          unitsIn: '60',
+          unitsOut: '147',
+        ),
       );
       await h.pumpKardex(tester, location: ready);
 
@@ -411,7 +401,8 @@ void main() {
       ]) {
         expect(inStrip('kardex_summary', label), findsOneWidget);
       }
-      expect(totalsCalls.single, pageCalls.single);
+      // One request: the kardex carries its own totals.
+      expect(pageCalls, hasLength(1));
     });
 
     testWidgets('without cost: four cards and no Saldo valor', (tester) async {
@@ -424,22 +415,27 @@ void main() {
         findsNothing,
       );
       expect(inTable(l10n.inventoryKardexColumnBalanceValue), findsNothing);
+      expect(inTable(l10n.inventoryKardexColumnMovementValue), findsNothing);
       expect(inTable(currency('138.00')), findsNothing);
+      expect(key('kardex_opening_value'), findsNothing);
+      expect(key('kardex_closing_value'), findsNothing);
     });
 
-    testWidgets('with cost: the unit cost card and Saldo valor', (
-      tester,
-    ) async {
+    testWidgets('with cost: the value cards, the unit cost card, Saldo valor '
+        'and Valor del movimiento', (tester) async {
       serve(
         page: (_) => aKardexPage(
           unitCost: '9.20',
+          openingValue: '92.00',
+          closingValue: '184.00',
           rows: [
-            aKardexEntry(balanceValue: '138.00'),
+            aKardexEntry(balanceValue: '138.00', movementValue: '46.00'),
             aKardexEntry(
               documentId: 58,
               reference: 58,
               balance: '20.0000',
               balanceValue: null,
+              movementValue: null,
             ),
           ],
         ),
@@ -453,6 +449,15 @@ void main() {
       expect(cardValue('kardex_summary', currency('9.20')), findsOneWidget);
       expect(inTable(l10n.inventoryKardexColumnBalanceValue), findsOneWidget);
       expect(inTable(currency('138.00')), findsOneWidget);
+      // The value cards page after the unit cost, in one card.
+      await tester.tap(key('kardex_cost_next'));
+      await tester.pumpAndSettle();
+      expect(cardValue('kardex_summary', currency('92.00')), findsOneWidget);
+      await tester.tap(key('kardex_cost_next'));
+      await tester.pumpAndSettle();
+      expect(cardValue('kardex_summary', currency('184.00')), findsOneWidget);
+      expect(inTable(l10n.inventoryKardexColumnMovementValue), findsOneWidget);
+      expect(inTable(currency('46.00')), findsOneWidget);
       // An uncosted row's value is empty, never zero.
       expect(inTable(currency('0')), findsNothing);
     });
@@ -463,21 +468,30 @@ void main() {
       serve(
         page: (_) => aKardexPage(
           unitCost: null,
-          rows: [aKardexEntry(balanceValue: null)],
+          openingValue: null,
+          closingValue: null,
+          rows: [aKardexEntry(balanceValue: null, movementValue: null)],
         ),
       );
       await h.pumpKardex(tester, who: costReader(), location: ready);
 
-      expect(
-        cardValue('kardex_summary', l10n.inventoryStockNoCost),
-        findsOneWidget,
-      );
+      // The unit cost, then each value, page by page.
+      for (var i = 0; i < 3; i++) {
+        expect(
+          cardValue('kardex_summary', l10n.inventoryStockNoCost),
+          findsOneWidget,
+        );
+        if (i < 2) {
+          await tester.tap(key('kardex_cost_next'));
+          await tester.pumpAndSettle();
+        }
+      }
       expect(find.text(currency('0')), findsNothing);
     });
 
     testWidgets('a phone wraps the cards two by two, the table below them '
         '(T029)', (tester) async {
-      serve(totals: aKardexTotals(unitsOut: '95'));
+      serve(page: (_) => aKardexPage(unitsOut: '95'));
       await h.pumpKardex(
         tester,
         location: ready,
@@ -626,8 +640,6 @@ void main() {
         ),
         findsNothing,
       );
-      // The totals belong to the range, not the page.
-      expect(totalsCalls, hasLength(1));
     });
   });
 

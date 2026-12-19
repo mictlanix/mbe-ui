@@ -6,7 +6,6 @@ import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
-import 'package:mbe_ui/features/catalog/data/warehouse_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/data/stock_analytics_repository_impl.dart';
 import 'package:mbe_ui/features/inventory/domain/entities/stock_analytics.dart';
 
@@ -48,11 +47,13 @@ StockAnalyticsQuery? stockAnalyticsQuery(Ref ref, ListQuery query) {
   final all = result.warehouseId == null && !result.allWarehouses
       ? result.copyWith(allWarehouses: true)
       : result;
-  // Sin costo is a cost view: without the privilege its address shows Todo.
-  return all.view == StockView.uncosted &&
-          !holdsCost(ref.watch(accessControlProvider))
-      ? all.copyWith(view: StockView.all)
-      : all;
+  // Sin costo and the value sorts are cost views: without the privilege
+  // their address shows Todo, by code.
+  if (holdsCost(ref.watch(accessControlProvider))) return all;
+  return all.copyWith(
+    view: all.view == StockView.uncosted ? StockView.all : all.view,
+    sort: all.sort.needsCost ? StockSort.codeAsc : all.sort,
+  );
 }
 
 /// What the KPIs depend on: the warehouse and the day (data-model.md
@@ -65,13 +66,15 @@ extension StockQueryKeys on StockAnalyticsQuery {
     asOf: asOf,
   );
 
-  /// What the view counts depend on: the warehouse, the day and the product
-  /// (data-model.md StockViewCounts). Pass it to [stockViewCountsProvider].
+  /// What the view counts depend on: the warehouse, the day, the product
+  /// and the search (data-model.md StockViewCounts). Pass it to
+  /// [stockViewCountsProvider].
   StockAnalyticsQuery get countKey => StockAnalyticsQuery(
     warehouseId: warehouseId,
     allWarehouses: allWarehouses,
     asOf: asOf,
     productId: productId,
+    search: search,
   );
 }
 
@@ -92,27 +95,13 @@ Future<StockPage> stockPage(Ref ref, StockAnalyticsQuery query) => ref
 
 /// The KPI row (FR-005), keyed on [StockQueryKeys.kpiKey]. `null`, with no
 /// request, without the cost privilege (37/38/39 read, or administrator).
-///
-/// For one warehouse, Rotación is its branch's: the warehouse's facility
-/// comes from the cached warehouse lookup, and without it (no Warehouses read,
-/// a failed lookup) turnover is left out.
-// simplified: turnover per branch, since the server cannot split it by warehouse; show the warehouse's own when mbe-api#387 adds it.
+/// For one warehouse, every figure, Rotación included, is that warehouse's.
 @riverpod
 Future<StockKpis?> stockKpis(Ref ref, StockAnalyticsQuery key) async {
   if (!holdsCost(ref.watch(accessControlProvider))) return null;
-  final warehouseId = key.warehouseId;
-  final facility = warehouseId == null
-      ? null
-      : (await ref.watch(
-          warehouseByIdProvider(warehouseId).future,
-        ))?.facilityId;
   return ref
       .watch(stockAnalyticsRepositoryProvider)
-      .kpis(
-        key,
-        ref.watch(analyticsTodayProvider),
-        facilityForTurnover: facility,
-      );
+      .kpis(key, ref.watch(analyticsTodayProvider));
 }
 
 /// One view's server count (its list's `total`), keyed on

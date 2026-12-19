@@ -142,9 +142,16 @@ void main() {
         (_) async => aKardexPage(
           opening: '-12345.6780',
           closing: '-11111.1110',
+          unitsIn: '99999.9990',
+          unitsOut: '98765.4320',
           unitCost: '123456.78',
+          openingValue: '-1524234.56',
+          closingValue: '-1371741.90',
           rows: [
-            aKardexEntry(balanceValue: '-1524234.56'),
+            aKardexEntry(
+              balanceValue: '-1524234.56',
+              movementValue: '-1524234.56',
+            ),
             aKardexEntry(
               documentId: 58,
               reference: 58,
@@ -156,10 +163,6 @@ void main() {
             aKardexEntry(movementType: 10, documentId: null, reference: 4321),
           ],
         ),
-      );
-      when(() => h.kardex.totals(any())).thenAnswer(
-        (_) async =>
-            aKardexTotals(unitsIn: '99999.9990', unitsOut: '98765.4320'),
       );
       await h.pumpKardex(
         tester,

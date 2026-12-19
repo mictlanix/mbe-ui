@@ -182,6 +182,12 @@ class Customer360KpiRow extends ConsumerWidget {
             label: l10n.customer360KpiOrdersPerMonth,
             value: d.quantity(data.ordersPerMonth),
           ),
+          KpiTile(
+            key: const Key('customer360_kpi_days_between_orders'),
+            icon: Icons.date_range_outlined,
+            label: l10n.customer360KpiDaysBetweenOrders,
+            value: d.quantity(data.daysBetweenOrders),
+          ),
         ],
       ),
     );
@@ -230,11 +236,12 @@ String _agingLabel(AppLocalizations l10n, AgingBucket bucket) =>
       AgingBucket.b90Plus => l10n.receivablesRangeOver90,
     };
 
-/// Antigüedad del saldo (hoy) `customer360_aging`: today's balance and the
-/// ranges the server sent, in fixed order (a range it left out is absent,
-/// never zero), each with the server's share where sent. With SalesOrders
-/// (7) and a receivables right (18 or 46), each range opens its orders
-/// (spec 088 research R3).
+/// Antigüedad del saldo `customer360_aging`: the balance at the server's day
+/// ("(hoy)" and "Saldo a hoy" for today, "Saldo al" a past month-end,
+/// mbe-api#388) and the ranges the server sent, in fixed order (a range it
+/// left out is absent, never zero), each with the server's share where sent.
+/// With SalesOrders (7) and a receivables right (18 or 46), each range opens
+/// its orders at that day (spec 088 research R3).
 class Customer360AgingCard extends ConsumerWidget {
   const Customer360AgingCard({
     super.key,
@@ -253,6 +260,9 @@ class Customer360AgingCard extends ConsumerWidget {
     final d = ref.watch(formattersProvider).display;
     final aging = data.aging!;
     final today = ref.watch(analyticsTodayProvider);
+    final past = aging.day.isBefore(
+      DateTime(today.year, today.month, today.day),
+    );
     final linked = canOpenDetail(
       ref.watch(accessControlProvider),
       api.DetailKind.receivables,
@@ -296,7 +306,7 @@ class Customer360AgingCard extends ConsumerWidget {
         key: Key('customer360_aging_${bucket.wire}'),
         onTap: () => context.push(
           receivablesDetailLocation(
-            asOf: today,
+            asOf: past ? aging.day : today,
             customerId: data.customerId,
             range: bucket,
             facilityId: facilityId,
@@ -308,12 +318,14 @@ class Customer360AgingCard extends ConsumerWidget {
 
     return Customer360Card(
       key: const Key('customer360_aging'),
-      title: l10n.customer360Aging,
+      title: past ? l10n.customer360AgingPast : l10n.customer360Aging,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CompactField(
-            label: l10n.customer360BalanceToday,
+            label: past
+                ? l10n.customer360BalanceAt(d.date(aging.day))
+                : l10n.customer360BalanceToday,
             child: Text(
               d.currency(aging.receivable),
               key: const Key('customer360_aging_balance'),
@@ -329,7 +341,7 @@ class Customer360AgingCard extends ConsumerWidget {
 }
 
 /// Productos más comprados `customer360_top_products`: the server's top
-/// products with their net sales, and Otros. The response labels each
+/// products with their net units and net sales, and Otros. The response labels each
 /// product with its code and name together and sends no separate code, so
 /// one Producto column holds the label (no Código column).
 class Customer360TopProductsCard extends ConsumerWidget {
@@ -351,6 +363,7 @@ class Customer360TopProductsCard extends ConsumerWidget {
           code: null,
           name: l10n.analyticsOthers,
           netSales: others,
+          units: top.othersUnits,
         ),
     ];
 
@@ -372,6 +385,12 @@ class Customer360TopProductsCard extends ConsumerWidget {
                   label: l10n.analyticsColProduct,
                   size: ColumnSize.L,
                   text: (p) => p.name,
+                ),
+                DataTableColumn<CustomerTopProduct>.fitted(
+                  label: l10n.analyticsMeasureUnits,
+                  numeric: true,
+                  fitText: (p) => d.quantity(p.units),
+                  cellBuilder: (context, p) => Text(d.quantity(p.units)),
                 ),
                 DataTableColumn<CustomerTopProduct>.fitted(
                   label: l10n.analyticsMeasureNetSales,
@@ -491,8 +510,9 @@ class _Customer360RefundsCardState
   }
 }
 
-/// Crédito `customer360_credit`: today's balance, the credit limit and its
-/// use (company-wide, research R1), and what is overdue. "Ver cartera del
+/// Crédito `customer360_credit`: the balance at the aging card's day, the
+/// credit limit, its use and the company-wide balance it reads (research R1,
+/// mbe-api#388), and what is overdue. "Ver cartera del
 /// cliente" opens 083's account with Accounts receivable (18) read; a
 /// branch-scoped user is told the limit and use cover the whole company.
 class Customer360CreditCard extends ConsumerWidget {
@@ -538,6 +558,11 @@ class Customer360CreditCard extends ConsumerWidget {
             'utilization',
             l10n.analyticsMeasureCreditUtilization,
             d.percent(data.creditUtilization),
+          ),
+          fact(
+            'owed_company',
+            l10n.customer360OwedCompany,
+            d.currency(data.owedCompany),
           ),
           fact(
             'overdue',

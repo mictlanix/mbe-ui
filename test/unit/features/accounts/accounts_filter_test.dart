@@ -141,6 +141,24 @@ void main() {
       expect(_parse('/x?cobranza=mes'), const AccountsFilter());
     });
 
+    test('al (mbe-api#388): a past day round-trips; today, later or without '
+        'today (payables) is null', () {
+      final filter = AccountsFilter(
+        facilityId: 51,
+        asOf: DateTime(2026, 11, 30),
+      );
+      final uri = filter.toQuery().toUri('/x').toString();
+      expect(uri, '/x?facility=51&al=2026-11-30');
+      expect(parse(uri), filter);
+      expect(filter.activeFilterCount, 2);
+      expect(filter.isNarrowed, isTrue); // the facility, not the day
+      expect(parse('/x?al=2026-12-18').asOf, isNull);
+      expect(parse('/x?al=2027-01-31').asOf, isNull);
+      expect(parse('/x?al=nope').asOf, isNull);
+      expect(_parse('/x?al=2026-11-30').asOf, isNull);
+      expect(AccountsFilter(asOf: DateTime(2026, 11, 30)).isNarrowed, isFalse);
+    });
+
     test('it counts toward the badge but does not narrow the list', () {
       const filter = AccountsFilter(
         collectionPeriod: CollectionPeriod.thisMonth(),

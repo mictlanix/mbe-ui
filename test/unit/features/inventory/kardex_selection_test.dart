@@ -197,23 +197,6 @@ void main() {
       expect(r.skip, 100);
       expect(r.limit, 50);
     });
-
-    test('the movements request is one row over the same product, '
-        'warehouse and range', () {
-      final r = s.copyWith(pageIndex: 2).toMovementsRequest();
-      expect(r.kind, api.DetailKind.movements);
-      expect(r.start, api.Date(2026, 1, 5));
-      expect(r.end, api.Date(2026, 2, 9));
-      expect(r.skip, 0);
-      expect(r.limit, 1);
-      expect(
-        {for (final f in r.filters!) f.dimension: f.values.toList()},
-        {
-          api.DimensionKey.product: ['1'],
-          api.DimensionKey.warehouse: ['2'],
-        },
-      );
-    });
   });
 
   group('equality', () {

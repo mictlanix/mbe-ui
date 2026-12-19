@@ -55,6 +55,7 @@ AccountsPage mapPage(api.AccountsSummaryResponse r) => AccountsPage(
     buckets: mapBuckets(r.totals.buckets),
   ),
   cutoff: r.cutoff,
+  asOf: r.asOf?.toDateTime(),
 );
 
 /// `CurrencyCode` is generated with members named after their wire numbers.

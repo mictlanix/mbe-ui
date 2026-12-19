@@ -41,9 +41,11 @@ void main() {
         (dimension: api.DimensionKey.paymentMethod, value: 'cash:x'),
       ],
       sort: DetailSort.amountAsc,
+      search: 'tornillo',
       pageIndex: 3,
     );
     final uri = q.toUri('/analytics/detail');
+    expect(uri.queryParametersAll['search'], ['tornillo']);
     expect(uri.queryParametersAll['kind'], ['credit_notes']);
     expect(uri.queryParametersAll['flag'], ['below_cost']);
     expect(uri.queryParametersAll['f'], [
@@ -146,7 +148,17 @@ void main() {
       'amount',
       '-document',
       'document',
+      '-value',
+      'value',
+      'cover',
+      '-cover',
+      '-suggested',
+      'suggested',
+      'name',
+      '-name',
     ]);
+    // The drill-down sheet offers date, amount and document only.
+    expect(DetailSort.general, DetailSort.values.take(6));
     for (final s in DetailSort.values) {
       expect(DetailSort.fromWire(s.wire), s);
     }
@@ -174,6 +186,11 @@ void main() {
     expect(r.end, api.Date(2026, 12, 16));
     expect(r.filters!.single.dimension, api.DimensionKey.customer);
     expect(r.filters!.single.values.toList(), ['5']);
+    expect(r.search, isNull);
+    expect(
+      _minimal().copyWith(search: 'cemento').toRequest().search,
+      'cemento',
+    );
   });
 
   test('DetailPage shows cost and margin only when sums carry them', () {

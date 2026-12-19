@@ -14,6 +14,7 @@ class ListCall {
     required this.partyId,
     required this.salesAgentId,
     required this.facilityId,
+    this.asOf,
     required this.skip,
     required this.limit,
   });
@@ -23,6 +24,7 @@ class ListCall {
   final int? partyId;
   final int? salesAgentId;
   final int? facilityId;
+  final DateTime? asOf;
   final int skip;
   final int limit;
 }
@@ -63,6 +65,7 @@ class FakeReceivablesRepository implements ReceivablesRepository {
     int? partyId,
     int? salesAgentId,
     int? facilityId,
+    DateTime? asOf,
     required int skip,
     required int limit,
   }) async {
@@ -72,6 +75,7 @@ class FakeReceivablesRepository implements ReceivablesRepository {
       partyId: partyId,
       salesAgentId: salesAgentId,
       facilityId: facilityId,
+      asOf: asOf,
       skip: skip,
       limit: limit,
     );

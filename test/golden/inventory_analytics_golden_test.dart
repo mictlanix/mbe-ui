@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/app/router/shell_safe_router.dart';
@@ -66,6 +67,7 @@ void main() {
             available: '-1.0000',
             cover: '0.0000',
             value: '0.00',
+            flags: {api.DetailFlag.stockOut},
           ),
           aStockPair(
             productId: 10,
@@ -76,6 +78,7 @@ void main() {
             suggested: '12.0000',
             cover: '2.0000',
             value: '45.00',
+            flags: {api.DetailFlag.belowReorder},
           ),
         ],
         sums: const {
@@ -96,6 +99,10 @@ void main() {
       ..pageResult = aKardexPage(
         opening: '10.0000',
         closing: '12.0000',
+        unitsIn: '5.0000',
+        unitsOut: '3.0000',
+        openingValue: '92.00',
+        closingValue: '110.40',
         rows: [
           aKardexEntry(),
           aKardexEntry(
@@ -106,10 +113,10 @@ void main() {
             quantity: '-3.0000',
             balance: '12.0000',
             balanceValue: '110.40',
+            movementValue: '-27.60',
           ),
         ],
-      )
-      ..totalsResult = aKardexTotals(unitsIn: '5.0000', unitsOut: '3.0000');
+      );
   });
 
   Future<void> matrix(

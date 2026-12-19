@@ -17,7 +17,9 @@ mixin _$StockAnalyticsQuery {
 
  int? get warehouseId;/// "Todos los almacenes": no warehouse filter, chosen on purpose.
  bool get allWarehouses;/// The day to read the stock at; null means today.
- DateTime? get asOf; int? get productId; StockView get view; StockSort get sort; int get pageIndex;
+ DateTime? get asOf; int? get productId;/// The server's products search (mbe-api#387): code, name, model, SKU or
+/// brand containing it, or the exact barcode. Empty is no search.
+ String get search; StockView get view; StockSort get sort; int get pageIndex;
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $StockAnalyticsQueryCopyWith<StockAnalyticsQuery> get copyWith => _$StockAnalyti
 @override
 bool operator ==(Object other) {
   final _this = this as StockAnalyticsQuery;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockAnalyticsQuery&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.allWarehouses, _this.allWarehouses) || other.allWarehouses == _this.allWarehouses)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockAnalyticsQuery&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.allWarehouses, _this.allWarehouses) || other.allWarehouses == _this.allWarehouses)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.search, _this.search) || other.search == _this.search)&&(identical(other.view, _this.view) || other.view == _this.view)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StockAnalyticsQuery;
-  return Object.hash(runtimeType,_this.warehouseId,_this.allWarehouses,_this.asOf,_this.productId,_this.view,_this.sort,_this.pageIndex);
+  return Object.hash(runtimeType,_this.warehouseId,_this.allWarehouses,_this.asOf,_this.productId,_this.search,_this.view,_this.sort,_this.pageIndex);
 }
 
 @override
 String toString() {
   final _this = this as StockAnalyticsQuery;
-  return 'StockAnalyticsQuery(warehouseId: ${_this.warehouseId}, allWarehouses: ${_this.allWarehouses}, asOf: ${_this.asOf}, productId: ${_this.productId}, view: ${_this.view}, sort: ${_this.sort}, pageIndex: ${_this.pageIndex})';
+  return 'StockAnalyticsQuery(warehouseId: ${_this.warehouseId}, allWarehouses: ${_this.allWarehouses}, asOf: ${_this.asOf}, productId: ${_this.productId}, search: ${_this.search}, view: ${_this.view}, sort: ${_this.sort}, pageIndex: ${_this.pageIndex})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $StockAnalyticsQueryCopyWith<$Res>  {
   factory $StockAnalyticsQueryCopyWith(StockAnalyticsQuery value, $Res Function(StockAnalyticsQuery) _then) = _$StockAnalyticsQueryCopyWithImpl;
 @useResult
 $Res call({
- int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, StockView view, StockSort sort, int pageIndex
+ int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, String search, StockView view, StockSort sort, int pageIndex
 });
 
 
@@ -70,13 +72,14 @@ class _$StockAnalyticsQueryCopyWithImpl<$Res>
 
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? search = null,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
   return _then(StockAnalyticsQuery(
 warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int?,allWarehouses: null == allWarehouses ? _self.allWarehouses : allWarehouses // ignore: cast_nullable_to_non_nullable
 as bool,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int?,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as StockView,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as StockSort,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery() when $default != null:
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)  $default,) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery():
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  StockView view,  StockSort sort,  int pageIndex)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? warehouseId,  bool allWarehouses,  DateTime? asOf,  int? productId,  String search,  StockView view,  StockSort sort,  int pageIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _StockAnalyticsQuery() when $default != null:
-return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.view,_that.sort,_that.pageIndex);case _:
+return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId,_that.search,_that.view,_that.sort,_that.pageIndex);case _:
   return null;
 
 }
@@ -220,7 +223,7 @@ return $default(_that.warehouseId,_that.allWarehouses,_that.asOf,_that.productId
 
 
 class _StockAnalyticsQuery extends StockAnalyticsQuery {
-  const _StockAnalyticsQuery({this.warehouseId, this.allWarehouses = false, this.asOf, this.productId, this.view = StockView.all, this.sort = StockSort.codeAsc, this.pageIndex = 0}): super._();
+  const _StockAnalyticsQuery({this.warehouseId, this.allWarehouses = false, this.asOf, this.productId, this.search = '', this.view = StockView.all, this.sort = StockSort.codeAsc, this.pageIndex = 0}): super._();
   
 
 @override final  int? warehouseId;
@@ -229,6 +232,9 @@ class _StockAnalyticsQuery extends StockAnalyticsQuery {
 /// The day to read the stock at; null means today.
 @override final  DateTime? asOf;
 @override final  int? productId;
+/// The server's products search (mbe-api#387): code, name, model, SKU or
+/// brand containing it, or the exact barcode. Empty is no search.
+@override@JsonKey() final  String search;
 @override@JsonKey() final  StockView view;
 @override@JsonKey() final  StockSort sort;
 @override@JsonKey() final  int pageIndex;
@@ -243,18 +249,18 @@ _$StockAnalyticsQueryCopyWith<_StockAnalyticsQuery> get copyWith => __$StockAnal
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockAnalyticsQuery&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.allWarehouses, allWarehouses) || other.allWarehouses == allWarehouses)&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.view, view) || other.view == view)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockAnalyticsQuery&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.allWarehouses, allWarehouses) || other.allWarehouses == allWarehouses)&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.search, search) || other.search == search)&&(identical(other.view, view) || other.view == view)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,warehouseId,allWarehouses,asOf,productId,view,sort,pageIndex);
+    return Object.hash(runtimeType,warehouseId,allWarehouses,asOf,productId,search,view,sort,pageIndex);
 }
 
 @override
 String toString() {
-    return 'StockAnalyticsQuery(warehouseId: $warehouseId, allWarehouses: $allWarehouses, asOf: $asOf, productId: $productId, view: $view, sort: $sort, pageIndex: $pageIndex)';
+    return 'StockAnalyticsQuery(warehouseId: $warehouseId, allWarehouses: $allWarehouses, asOf: $asOf, productId: $productId, search: $search, view: $view, sort: $sort, pageIndex: $pageIndex)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$StockAnalyticsQueryCopyWith<$Res> implements $StockAnalyt
   factory _$StockAnalyticsQueryCopyWith(_StockAnalyticsQuery value, $Res Function(_StockAnalyticsQuery) _then) = __$StockAnalyticsQueryCopyWithImpl;
 @override @useResult
 $Res call({
- int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, StockView view, StockSort sort, int pageIndex
+ int? warehouseId, bool allWarehouses, DateTime? asOf, int? productId, String search, StockView view, StockSort sort, int pageIndex
 });
 
 
@@ -282,13 +288,14 @@ class __$StockAnalyticsQueryCopyWithImpl<$Res>
 
 /// Create a copy of StockAnalyticsQuery
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? warehouseId = freezed,Object? allWarehouses = null,Object? asOf = freezed,Object? productId = freezed,Object? search = null,Object? view = null,Object? sort = null,Object? pageIndex = null,}) {
   return _then(_StockAnalyticsQuery(
 warehouseId: freezed == warehouseId ? _self.warehouseId : warehouseId // ignore: cast_nullable_to_non_nullable
 as int?,allWarehouses: null == allWarehouses ? _self.allWarehouses : allWarehouses // ignore: cast_nullable_to_non_nullable
 as bool,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int?,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as StockView,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as StockSort,pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
 as int,
@@ -303,7 +310,9 @@ mixin _$StockPair {
 
  int get productId;/// Empty when the server sends none.
  String get productCode; String get productName; int get warehouseId; int? get facilityId; String? get onHand; String? get reserved; String? get available; String? get inTransit; String? get velocity;/// In days.
- String? get cover; String? get reorderPoint; String? get suggested; DateTime? get lastMovement; bool get costVisible; String? get value; String? get unitCost;
+ String? get cover; String? get reorderPoint; String? get suggested; DateTime? get lastMovement; bool get costVisible; String? get value; String? get unitCost;/// The flags the server says select the pair, at the default stock
+/// options (mbe-api#387).
+ Set<api.DetailFlag> get flags;
 /// Create a copy of StockPair
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,20 +324,20 @@ $StockPairCopyWith<StockPair> get copyWith => _$StockPairCopyWithImpl<StockPair>
 @override
 bool operator ==(Object other) {
   final _this = this as StockPair;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockPair&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.onHand, _this.onHand) || other.onHand == _this.onHand)&&(identical(other.reserved, _this.reserved) || other.reserved == _this.reserved)&&(identical(other.available, _this.available) || other.available == _this.available)&&(identical(other.inTransit, _this.inTransit) || other.inTransit == _this.inTransit)&&(identical(other.velocity, _this.velocity) || other.velocity == _this.velocity)&&(identical(other.cover, _this.cover) || other.cover == _this.cover)&&(identical(other.reorderPoint, _this.reorderPoint) || other.reorderPoint == _this.reorderPoint)&&(identical(other.suggested, _this.suggested) || other.suggested == _this.suggested)&&(identical(other.lastMovement, _this.lastMovement) || other.lastMovement == _this.lastMovement)&&(identical(other.costVisible, _this.costVisible) || other.costVisible == _this.costVisible)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.unitCost, _this.unitCost) || other.unitCost == _this.unitCost));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockPair&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productCode, _this.productCode) || other.productCode == _this.productCode)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.warehouseId, _this.warehouseId) || other.warehouseId == _this.warehouseId)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.onHand, _this.onHand) || other.onHand == _this.onHand)&&(identical(other.reserved, _this.reserved) || other.reserved == _this.reserved)&&(identical(other.available, _this.available) || other.available == _this.available)&&(identical(other.inTransit, _this.inTransit) || other.inTransit == _this.inTransit)&&(identical(other.velocity, _this.velocity) || other.velocity == _this.velocity)&&(identical(other.cover, _this.cover) || other.cover == _this.cover)&&(identical(other.reorderPoint, _this.reorderPoint) || other.reorderPoint == _this.reorderPoint)&&(identical(other.suggested, _this.suggested) || other.suggested == _this.suggested)&&(identical(other.lastMovement, _this.lastMovement) || other.lastMovement == _this.lastMovement)&&(identical(other.costVisible, _this.costVisible) || other.costVisible == _this.costVisible)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.unitCost, _this.unitCost) || other.unitCost == _this.unitCost)&&const DeepCollectionEquality().equals(other.flags, _this.flags));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StockPair;
-  return Object.hash(runtimeType,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.facilityId,_this.onHand,_this.reserved,_this.available,_this.inTransit,_this.velocity,_this.cover,_this.reorderPoint,_this.suggested,_this.lastMovement,_this.costVisible,_this.value,_this.unitCost);
+  return Object.hash(runtimeType,_this.productId,_this.productCode,_this.productName,_this.warehouseId,_this.facilityId,_this.onHand,_this.reserved,_this.available,_this.inTransit,_this.velocity,_this.cover,_this.reorderPoint,_this.suggested,_this.lastMovement,_this.costVisible,_this.value,_this.unitCost,const DeepCollectionEquality().hash(_this.flags));
 }
 
 @override
 String toString() {
   final _this = this as StockPair;
-  return 'StockPair(productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, onHand: ${_this.onHand}, reserved: ${_this.reserved}, available: ${_this.available}, inTransit: ${_this.inTransit}, velocity: ${_this.velocity}, cover: ${_this.cover}, reorderPoint: ${_this.reorderPoint}, suggested: ${_this.suggested}, lastMovement: ${_this.lastMovement}, costVisible: ${_this.costVisible}, value: ${_this.value}, unitCost: ${_this.unitCost})';
+  return 'StockPair(productId: ${_this.productId}, productCode: ${_this.productCode}, productName: ${_this.productName}, warehouseId: ${_this.warehouseId}, facilityId: ${_this.facilityId}, onHand: ${_this.onHand}, reserved: ${_this.reserved}, available: ${_this.available}, inTransit: ${_this.inTransit}, velocity: ${_this.velocity}, cover: ${_this.cover}, reorderPoint: ${_this.reorderPoint}, suggested: ${_this.suggested}, lastMovement: ${_this.lastMovement}, costVisible: ${_this.costVisible}, value: ${_this.value}, unitCost: ${_this.unitCost}, flags: ${_this.flags})';
 }
 
 
@@ -339,7 +348,7 @@ abstract mixin class $StockPairCopyWith<$Res>  {
   factory $StockPairCopyWith(StockPair value, $Res Function(StockPair) _then) = _$StockPairCopyWithImpl;
 @useResult
 $Res call({
- int productId, String productCode, String productName, int warehouseId, int? facilityId, String? onHand, String? reserved, String? available, String? inTransit, String? velocity, String? cover, String? reorderPoint, String? suggested, DateTime? lastMovement, bool costVisible, String? value, String? unitCost
+ int productId, String productCode, String productName, int warehouseId, int? facilityId, String? onHand, String? reserved, String? available, String? inTransit, String? velocity, String? cover, String? reorderPoint, String? suggested, DateTime? lastMovement, bool costVisible, String? value, String? unitCost, Set<api.DetailFlag> flags
 });
 
 
@@ -356,7 +365,7 @@ class _$StockPairCopyWithImpl<$Res>
 
 /// Create a copy of StockPair
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? facilityId = freezed,Object? onHand = freezed,Object? reserved = freezed,Object? available = freezed,Object? inTransit = freezed,Object? velocity = freezed,Object? cover = freezed,Object? reorderPoint = freezed,Object? suggested = freezed,Object? lastMovement = freezed,Object? costVisible = null,Object? value = freezed,Object? unitCost = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? facilityId = freezed,Object? onHand = freezed,Object? reserved = freezed,Object? available = freezed,Object? inTransit = freezed,Object? velocity = freezed,Object? cover = freezed,Object? reorderPoint = freezed,Object? suggested = freezed,Object? lastMovement = freezed,Object? costVisible = null,Object? value = freezed,Object? unitCost = freezed,Object? flags = null,}) {
   return _then(StockPair(
 productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as int,productCode: null == productCode ? _self.productCode : productCode // ignore: cast_nullable_to_non_nullable
@@ -375,7 +384,8 @@ as String?,lastMovement: freezed == lastMovement ? _self.lastMovement : lastMove
 as DateTime?,costVisible: null == costVisible ? _self.costVisible : costVisible // ignore: cast_nullable_to_non_nullable
 as bool,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,unitCost: freezed == unitCost ? _self.unitCost : unitCost // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,flags: null == flags ? _self.flags : flags // ignore: cast_nullable_to_non_nullable
+as Set<api.DetailFlag>,
   ));
 }
 
@@ -460,10 +470,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost,  Set<api.DetailFlag> flags)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StockPair() when $default != null:
-return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost);case _:
+return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost,_that.flags);case _:
   return orElse();
 
 }
@@ -481,10 +491,10 @@ return $default(_that.productId,_that.productCode,_that.productName,_that.wareho
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost,  Set<api.DetailFlag> flags)  $default,) {final _that = this;
 switch (_that) {
 case _StockPair():
-return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost);case _:
+return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost,_that.flags);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -501,10 +511,10 @@ return $default(_that.productId,_that.productCode,_that.productName,_that.wareho
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int productId,  String productCode,  String productName,  int warehouseId,  int? facilityId,  String? onHand,  String? reserved,  String? available,  String? inTransit,  String? velocity,  String? cover,  String? reorderPoint,  String? suggested,  DateTime? lastMovement,  bool costVisible,  String? value,  String? unitCost,  Set<api.DetailFlag> flags)?  $default,) {final _that = this;
 switch (_that) {
 case _StockPair() when $default != null:
-return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost);case _:
+return $default(_that.productId,_that.productCode,_that.productName,_that.warehouseId,_that.facilityId,_that.onHand,_that.reserved,_that.available,_that.inTransit,_that.velocity,_that.cover,_that.reorderPoint,_that.suggested,_that.lastMovement,_that.costVisible,_that.value,_that.unitCost,_that.flags);case _:
   return null;
 
 }
@@ -516,7 +526,7 @@ return $default(_that.productId,_that.productCode,_that.productName,_that.wareho
 
 
 class _StockPair implements StockPair {
-  const _StockPair({required this.productId, required this.productCode, required this.productName, required this.warehouseId, this.facilityId, this.onHand, this.reserved, this.available, this.inTransit, this.velocity, this.cover, this.reorderPoint, this.suggested, this.lastMovement, this.costVisible = false, this.value, this.unitCost});
+  const _StockPair({required this.productId, required this.productCode, required this.productName, required this.warehouseId, this.facilityId, this.onHand, this.reserved, this.available, this.inTransit, this.velocity, this.cover, this.reorderPoint, this.suggested, this.lastMovement, this.costVisible = false, this.value, this.unitCost,  Set<api.DetailFlag> flags = const <api.DetailFlag>{}}): _flags = flags;
   
 
 @override final  int productId;
@@ -538,6 +548,17 @@ class _StockPair implements StockPair {
 @override@JsonKey() final  bool costVisible;
 @override final  String? value;
 @override final  String? unitCost;
+/// The flags the server says select the pair, at the default stock
+/// options (mbe-api#387).
+ final  Set<api.DetailFlag> _flags;
+/// The flags the server says select the pair, at the default stock
+/// options (mbe-api#387).
+@override@JsonKey() Set<api.DetailFlag> get flags {
+  if (_flags is EqualUnmodifiableSetView) return _flags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_flags);
+}
+
 
 /// Create a copy of StockPair
 /// with the given fields replaced by the non-null parameter values.
@@ -549,18 +570,18 @@ _$StockPairCopyWith<_StockPair> get copyWith => __$StockPairCopyWithImpl<_StockP
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockPair&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.onHand, onHand) || other.onHand == onHand)&&(identical(other.reserved, reserved) || other.reserved == reserved)&&(identical(other.available, available) || other.available == available)&&(identical(other.inTransit, inTransit) || other.inTransit == inTransit)&&(identical(other.velocity, velocity) || other.velocity == velocity)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.reorderPoint, reorderPoint) || other.reorderPoint == reorderPoint)&&(identical(other.suggested, suggested) || other.suggested == suggested)&&(identical(other.lastMovement, lastMovement) || other.lastMovement == lastMovement)&&(identical(other.costVisible, costVisible) || other.costVisible == costVisible)&&(identical(other.value, value) || other.value == value)&&(identical(other.unitCost, unitCost) || other.unitCost == unitCost));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockPair&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productCode, productCode) || other.productCode == productCode)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.warehouseId, warehouseId) || other.warehouseId == warehouseId)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.onHand, onHand) || other.onHand == onHand)&&(identical(other.reserved, reserved) || other.reserved == reserved)&&(identical(other.available, available) || other.available == available)&&(identical(other.inTransit, inTransit) || other.inTransit == inTransit)&&(identical(other.velocity, velocity) || other.velocity == velocity)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.reorderPoint, reorderPoint) || other.reorderPoint == reorderPoint)&&(identical(other.suggested, suggested) || other.suggested == suggested)&&(identical(other.lastMovement, lastMovement) || other.lastMovement == lastMovement)&&(identical(other.costVisible, costVisible) || other.costVisible == costVisible)&&(identical(other.value, value) || other.value == value)&&(identical(other.unitCost, unitCost) || other.unitCost == unitCost)&&const DeepCollectionEquality().equals(other.flags, _flags));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,productId,productCode,productName,warehouseId,facilityId,onHand,reserved,available,inTransit,velocity,cover,reorderPoint,suggested,lastMovement,costVisible,value,unitCost);
+    return Object.hash(runtimeType,productId,productCode,productName,warehouseId,facilityId,onHand,reserved,available,inTransit,velocity,cover,reorderPoint,suggested,lastMovement,costVisible,value,unitCost,const DeepCollectionEquality().hash(_flags));
 }
 
 @override
 String toString() {
-    return 'StockPair(productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, facilityId: $facilityId, onHand: $onHand, reserved: $reserved, available: $available, inTransit: $inTransit, velocity: $velocity, cover: $cover, reorderPoint: $reorderPoint, suggested: $suggested, lastMovement: $lastMovement, costVisible: $costVisible, value: $value, unitCost: $unitCost)';
+    return 'StockPair(productId: $productId, productCode: $productCode, productName: $productName, warehouseId: $warehouseId, facilityId: $facilityId, onHand: $onHand, reserved: $reserved, available: $available, inTransit: $inTransit, velocity: $velocity, cover: $cover, reorderPoint: $reorderPoint, suggested: $suggested, lastMovement: $lastMovement, costVisible: $costVisible, value: $value, unitCost: $unitCost, flags: $flags)';
 }
 
 
@@ -571,7 +592,7 @@ abstract mixin class _$StockPairCopyWith<$Res> implements $StockPairCopyWith<$Re
   factory _$StockPairCopyWith(_StockPair value, $Res Function(_StockPair) _then) = __$StockPairCopyWithImpl;
 @override @useResult
 $Res call({
- int productId, String productCode, String productName, int warehouseId, int? facilityId, String? onHand, String? reserved, String? available, String? inTransit, String? velocity, String? cover, String? reorderPoint, String? suggested, DateTime? lastMovement, bool costVisible, String? value, String? unitCost
+ int productId, String productCode, String productName, int warehouseId, int? facilityId, String? onHand, String? reserved, String? available, String? inTransit, String? velocity, String? cover, String? reorderPoint, String? suggested, DateTime? lastMovement, bool costVisible, String? value, String? unitCost, Set<api.DetailFlag> flags
 });
 
 
@@ -588,7 +609,7 @@ class __$StockPairCopyWithImpl<$Res>
 
 /// Create a copy of StockPair
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? facilityId = freezed,Object? onHand = freezed,Object? reserved = freezed,Object? available = freezed,Object? inTransit = freezed,Object? velocity = freezed,Object? cover = freezed,Object? reorderPoint = freezed,Object? suggested = freezed,Object? lastMovement = freezed,Object? costVisible = null,Object? value = freezed,Object? unitCost = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? productId = null,Object? productCode = null,Object? productName = null,Object? warehouseId = null,Object? facilityId = freezed,Object? onHand = freezed,Object? reserved = freezed,Object? available = freezed,Object? inTransit = freezed,Object? velocity = freezed,Object? cover = freezed,Object? reorderPoint = freezed,Object? suggested = freezed,Object? lastMovement = freezed,Object? costVisible = null,Object? value = freezed,Object? unitCost = freezed,Object? flags = null,}) {
   return _then(_StockPair(
 productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as int,productCode: null == productCode ? _self.productCode : productCode // ignore: cast_nullable_to_non_nullable
@@ -607,7 +628,8 @@ as String?,lastMovement: freezed == lastMovement ? _self.lastMovement : lastMove
 as DateTime?,costVisible: null == costVisible ? _self.costVisible : costVisible // ignore: cast_nullable_to_non_nullable
 as bool,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,unitCost: freezed == unitCost ? _self.unitCost : unitCost // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,flags: null == flags ? _self._flags : flags // ignore: cast_nullable_to_non_nullable
+as Set<api.DetailFlag>,
   ));
 }
 
@@ -914,8 +936,8 @@ as Map<String, String>,
 mixin _$StockKpis {
 
  String? get stockValue;/// A ratio.
- String? get costCoverage; String? get onHand; String? get suggestedQuantity;/// Over the 365 days ending on the day; of the warehouse's branch when a
-/// warehouse is chosen.
+ String? get costCoverage; String? get onHand; String? get suggestedQuantity;/// Over the 365 days ending on the day; the warehouse's own when one is
+/// chosen.
  String? get turnover;
 /// Create a copy of StockKpis
 /// with the given fields replaced by the non-null parameter values.
@@ -1125,8 +1147,8 @@ class _StockKpis implements StockKpis {
 @override final  String? costCoverage;
 @override final  String? onHand;
 @override final  String? suggestedQuantity;
-/// Over the 365 days ending on the day; of the warehouse's branch when a
-/// warehouse is chosen.
+/// Over the 365 days ending on the day; the warehouse's own when one is
+/// chosen.
 @override final  String? turnover;
 
 /// Create a copy of StockKpis

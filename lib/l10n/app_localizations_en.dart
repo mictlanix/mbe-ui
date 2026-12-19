@@ -14387,11 +14387,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryStockKpiTurnover => 'Turnover (annual)';
 
   @override
-  String inventoryStockKpiTurnoverFacility(String facility) {
-    return 'Turnover (annual) · $facility';
-  }
-
-  @override
   String inventoryStockScope(String date) {
     return 'As of $date · values at current cost';
   }
@@ -14886,4 +14881,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsReportCommissionsLastSix =>
       'Commissions of the last 6 months';
+
+  @override
+  String get inventoryKardexSummaryOpeningValue => 'Opening value';
+
+  @override
+  String get inventoryKardexSummaryClosingValue => 'Closing value';
+
+  @override
+  String get inventoryKardexColumnMovementValue => 'Movement value';
+
+  @override
+  String get customer360AgingPast => 'Balance aging';
+
+  @override
+  String customer360BalanceAt(String date) {
+    return 'Balance at $date';
+  }
+
+  @override
+  String get customer360KpiDaysBetweenOrders => 'Days between orders';
+
+  @override
+  String get customer360OwedCompany => 'Balance across the company';
+
+  @override
+  String receivablesOwedCompanyTooltip(String amount) {
+    return 'Balance across the company $amount';
+  }
+
+  @override
+  String customer360ScopeLinePast(String desde, String hasta, String day) {
+    return '$desde – $hasta · balance as of $day';
+  }
+
+  @override
+  String get receivablesFilterAsOf => 'Balance as of';
+
+  @override
+  String receivablesAsOfLine(String date) {
+    return 'Balances as of $date';
+  }
 }

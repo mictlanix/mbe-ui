@@ -117,6 +117,10 @@ abstract class AccountsPage with _$AccountsPage {
     /// after it count. Always null on receivables. Null on payables means
     /// balances start at go-live, so there is nothing to list yet.
     DateTime? cutoff,
+
+    /// Receivables only: the day the balances are at, today or the stored
+    /// month-end an as-of day read (mbe-api#388). Null on payables.
+    DateTime? asOf,
   }) = _AccountsPage;
 }
 

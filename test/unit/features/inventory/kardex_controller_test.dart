@@ -53,9 +53,7 @@ void main() {
         final c = container();
 
         expect(await c.read(kardexPageProvider(selection).future), isNull);
-        expect(await c.read(kardexTotalsProvider(selection).future), isNull);
         expect(repository.pageCalls, isEmpty);
-        expect(repository.totalsCalls, isEmpty);
       });
     }
   });
@@ -91,35 +89,6 @@ void main() {
     await container().read(kardexPageProvider(long).future);
 
     expect(repository.pageCalls, [long]);
-  });
-
-  test('totals are asked once per range, whatever the page', () async {
-    final c = container();
-    // As the screen keys it: each page's selection without its page.
-    final subs = [
-      for (final index in [0, 1, 2])
-        c.listen(
-          kardexTotalsProvider(
-            ready.copyWith(pageIndex: index).copyWith(pageIndex: 0),
-          ),
-          (_, _) {},
-        ),
-    ];
-    addTearDown(() {
-      for (final s in subs) {
-        s.close();
-      }
-    });
-
-    final totals = await c.read(kardexTotalsProvider(ready).future);
-
-    expect(totals, aKardexTotals());
-    expect(repository.totalsCalls, [ready]);
-
-    // Another range asks again.
-    final other = ready.copyWith(to: DateTime(2026, 11, 30));
-    await c.read(kardexTotalsProvider(other).future);
-    expect(repository.totalsCalls, [ready, other]);
   });
 
   test('an error is kept as an AppError', () async {
