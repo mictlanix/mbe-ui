@@ -91,14 +91,16 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
 
 **Purpose**: a known-good baseline and the data to check against.
 
-- [ ] T001 Establish the baseline. Run `flutter analyze` and these tests:
+- [X] T001 Establish the baseline. Run `flutter analyze` and these tests:
   - `test/unit/features/analytics/`, `test/widget/features/analytics/`;
   - `test/unit/features/auth/`, `test/unit/core/navigation/`;
   - `test/unit/app/router/app_router_test.dart`, `test/unit/core/errors/catalog_coverage_test.dart`;
   - `test/unit/core/formatting_guard_test.dart`, `test/unit/core/l10n_parity_test.dart`.
 
   Record any failure that predates this feature, so it isn't blamed on the new code. Write the result (date, counts) as a **Result** line under this task.
-- [ ] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password. Record as a **Result** line:
+
+  **Result (2026-12-19):** `flutter analyze` clean. 1,454 tests pass, 0 fail.
+- [X] T002 Quickstart step 0, as admin (`MBE_POS_*`), with a `python3 -I` probe from the repo root that reuses `tool/seed_test_accounts.py`'s `Api`/`read_env`. Never print a password. Record as a **Result** line:
   - the figures of quickstart "The server's figures to compare" (November 2026), re-run to confirm the dev data hasn't moved;
   - that `qa091fiscal` (48, facility 51) and `qa091purch` (75, facility 51) log in, from `.env` (`MBE_QA091FISCAL_*`, `MBE_QA091PURCH_*`); re-create them as research R15 says if a DB reset removed them;
   - that `qa091fdocs` (23, facility 51, `MBE_QA091FDOCS_*`) logs in and gets the `invoices` detail (research R15);
@@ -106,32 +108,46 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
   - whether the `invoices` detail with `document_status: ["pending"]` alone still returns 500 (research R5, R14 point 6); if fixed, drop the Pendientes guard from T011 and T015 and say so here;
   - **the mbe-api request is filed as mictlanix/mbe-api#399** (research R14, FR-019), with the user's OK; nothing to file here.
 
+  **Result (2026-12-19):** November 2026 as admin matches quickstart: invoiced 469.03, invoices 17, output VAT 74.97, uninvoiced 172.43, coverage 0.4898, lag 1.0; Factura stamped 17 / cancelled 19 / pending 10; supplier 86 with 1,050.60 and 10 orders; `uninvoiced_lines` 5 / 172.43. `qa091fiscal`, `qa091purch` and `qa091fdocs` log in; `qa091fdocs` gets the `invoices` detail (17). The pending-only detail still returns 500. **Note:** the type × status query lists only combinations that exist (no credit-note stamped or receipt stamped rows), so an absent Factura row reads zero while the other types' counts come from the detail totals.
+
 ---
 
 ## Phase 2: Foundational (blocks all user stories)
 
 **Purpose**: strings, the shared period chips, the query and entity types, the repository and the empty page.
 
-- [ ] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `analytics*` and `customer360*` keys where the text matches (the period chips, `analyticsExploreExport`, `analyticsExploreGroupBy`, `analyticsPeriod*`). Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
+- [X] T003 [P] Add every string of [contracts/ui-contract.md](contracts/ui-contract.md) to `lib/l10n/app_es.arb` and `lib/l10n/app_en.arb`, reusing existing `analytics*` and `customer360*` keys where the text matches (the period chips, `analyticsExploreExport`, `analyticsExploreGroupBy`, `analyticsPeriod*`). Run `flutter gen-l10n` and keep `test/unit/core/l10n_parity_test.dart` green. Check for existing keys before adding, to avoid duplicates.
   - **Page and sections:** the page title, Facturación, Compras por proveedor, the scope line, "Solo tu sucursal".
   - **KPIs and table:** the six tile titles, the type table's columns and rows, the credit-note tooltip, the issuer caption.
   - **Compras:** the grouping segments, the column titles, the supplier caption, the note.
   - **Drill-downs:** the three titles, their column titles and sum labels.
   - **Descargas and Reportes:** the Facturas card, the group title and the six entries' titles and subtitles, the supplier picker label.
-- [ ] T004 [P] Move the period chips: `lib/features/analytics/presentation/customer360/customer360_period_chips.dart` becomes `lib/features/analytics/presentation/analytics_period_chips.dart` (`AnalyticsPeriodChips`, taking the default choice and the key prefix as parameters). Cliente 360 passes its own default (12 months) and prefix so its keys and golden stay unchanged. Tests: Cliente 360's existing tests pass untouched; a new `test/widget/features/analytics/analytics_period_chips_test.dart` covers another default (Mes pasado) and prefix.
-- [ ] T005 [P] The query type, following [data-model.md](data-model.md), in `lib/features/analytics/domain/fiscal_suppliers_query.dart` (freezed): `PurchasesGroupBy` (`fromWire`), `FiscalSuppliersQuery` with `fromQuery(ListQuery, today)`, `toQuery(today)` and the request builders (`invoicingKpiRequest` dropping the three sales-side measures when `issuer` is set, `documentTypeRequest`, `documentCountQuery(type, status)`, `purchasesRequest({required bool cost})`), plus the drill-down targets as `DetailQuery` values. Run build_runner. Tests in `test/unit/features/analytics/fiscal_suppliers_query_test.dart`:
+
+  **Result:** the page, section, KPI, type table, Compras, caption, note and error keys (`fiscal*`) and the Facturas card (`analyticsDownloadsInvoices*`) added in the compact one-line style, es + en, reusing `analyticsMeasure*`, `analyticsDimension*` and `retryButton`. The drill-down column and title keys, the Reportes group and entries and the supplier-picker label are added by the tasks that use them (T014, T028, T023), the same way, so no key sits unused.
+
+- [X] T004 [P] Move the period chips: `lib/features/analytics/presentation/customer360/customer360_period_chips.dart` becomes `lib/features/analytics/presentation/analytics_period_chips.dart` (`AnalyticsPeriodChips`, taking the default choice and the key prefix as parameters). Cliente 360 passes its own default (12 months) and prefix so its keys and golden stay unchanged. Tests: Cliente 360's existing tests pass untouched; a new `test/widget/features/analytics/analytics_period_chips_test.dart` covers another default (Mes pasado) and prefix.
+
+  **Result:** `AnalyticsPeriodChips` already exists (Tablero's, in `dashboard/`), so the shared widget is `RangePeriodChips` (`lib/features/analytics/presentation/range_period_chips.dart`, taking `keyPrefix` and a list of presets); `Customer360PeriodChips` is now a thin wrapper keeping its keys. `range_period_chips_test.dart` covers another prefix and presets; Cliente 360's tests pass unchanged. Later tasks say `RangePeriodChips` where they say `AnalyticsPeriodChips`.
+- [X] T005 [P] The query type, following [data-model.md](data-model.md), in `lib/features/analytics/domain/fiscal_suppliers_query.dart` (freezed): `PurchasesGroupBy` (`fromWire`), `FiscalSuppliersQuery` with `fromQuery(ListQuery, today)`, `toQuery(today)` and the request builders (`invoicingKpiRequest` dropping the three sales-side measures when `issuer` is set, `documentTypeRequest`, `documentCountQuery(type, status)`, `purchasesRequest({required bool cost})`), plus the drill-down targets as `DetailQuery` values. Run build_runner. Tests in `test/unit/features/analytics/fiscal_suppliers_query_test.dart`:
   - the default period (last complete month) is left out of the address, other values round trip in the canonical order;
   - unreadable values fall back, an end before the start takes the default for both;
   - the issuer drops the three sales-side measures;
   - the purchases measures by grouping and cost: no sale price and no spread by supplier; the spread only with cost.
-- [ ] T006 [P] The entities, in `lib/features/analytics/domain/entities/fiscal_suppliers.dart` (freezed): `InvoicingSummary` (with `issuerScoped`), `FiscalDocumentType` and `FiscalDocumentStatus` (wire values), `DocumentTypeRow`, `PurchasesRow`, `PurchasesTable`. Run build_runner. Tests in `test/unit/features/analytics/fiscal_suppliers_entities_test.dart`: the wire values, an unknown status keeps the server's label, equality.
-- [ ] T007 The repository, following [contracts/repository.md](contracts/repository.md), after T005 and T006:
+- [X] T006 [P] The entities, in `lib/features/analytics/domain/entities/fiscal_suppliers.dart` (freezed): `InvoicingSummary` (with `issuerScoped`), `FiscalDocumentType` and `FiscalDocumentStatus` (wire values), `DocumentTypeRow`, `PurchasesRow`, `PurchasesTable`. Run build_runner. Tests in `test/unit/features/analytics/fiscal_suppliers_entities_test.dart`: the wire values, an unknown status keeps the server's label, equality.
+- [X] T007 The repository, following [contracts/repository.md](contracts/repository.md), after T005 and T006:
   - `lib/features/analytics/domain/repositories/fiscal_suppliers_repository.dart` with `invoicingSummary`, `documentTypes`, `documentCount`, `issuers` and `purchases`;
   - `lib/features/analytics/data/fiscal_suppliers_repository_impl.dart`, building `POST /analytics/query` and `POST /analytics/detail` (`limit` 1) as the contract says and mapping `totals.values`, rows in the server's order, each row's `drill`, and the served `definition.facility`; counts and amounts stay strings or ints as sent; errors through the shared mapping to `AppError`;
   - `FakeFiscalSuppliersRepository` and `fiscal_suppliers_fixtures.dart` under `test/unit/features/analytics/` (research R1's November shapes: the KPI row, Factura by status, the issuers, purchases by supplier with the `"86"` label, by product with a sold-not-bought row, by month, an error);
   - `fiscal_suppliers_repository_impl_test.dart`: the requests sent, the mapping, a missing measure kept absent (not zero), the detail total, an error mapped.
-- [ ] T008 The page route (research R2): `NavBranch.analyticsFiscal = 51` and the Análisis entry after Descargas CSV in `lib/core/navigation/nav_destinations.dart`, gated by `AnyPrivilegeGate` over 23, 48, 20, 75 at read; `analyticsFiscalPath` in `lib/features/analytics/presentation/analytics_paths.dart`; the `StatefulShellRoute` branch and the redirect in `lib/app/router/app_router.dart` rendering a placeholder `FiscalSuppliersScreen` (`lib/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart`, a title only). Tests: `nav_destinations_test.dart` (visible with any one of the four, absent with none) and `app_router_test.dart` (allowed with one, `qanoaccess` sent home; the entry's order).
-- [ ] T009 [P] Errors (research R13): confirm `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `analytics.dimension_not_applicable` are localized in `lib/core/errors/localize_problem.dart` and listed in `specs/058-localized-api-errors/contracts/code-scope.tsv` for the analytics query, detail and export routes. Add nothing unless a check fails; keep `test/unit/core/errors/catalog_coverage_test.dart` green. Write the finding as a **Result** line.
+
+  **Result:** repository, `FiscalSuppliersRepositoryImpl`, fake and fixtures (November shapes) and `fiscal_suppliers_repository_impl_test.dart` (9 pass). `documentCount` takes the `DetailQuery` and asks one row. The type × status query lists only existing combinations, so a missing one is none (`DocumentTypeFigures.invoiceCounts`, `receiptTotal`).
+- [X] T008 The page route (research R2): `NavBranch.analyticsFiscal = 51` and the Análisis entry after Descargas CSV in `lib/core/navigation/nav_destinations.dart`, gated by `AnyPrivilegeGate` over 23, 48, 20, 75 at read; `analyticsFiscalPath` in `lib/features/analytics/presentation/analytics_paths.dart`; the `StatefulShellRoute` branch and the redirect in `lib/app/router/app_router.dart` rendering a placeholder `FiscalSuppliersScreen` (`lib/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart`, a title only). Tests: `nav_destinations_test.dart` (visible with any one of the four, absent with none) and `app_router_test.dart` (allowed with one, `qanoaccess` sent home; the entry's order).
+
+  **Result:** `NavBranch.analyticsFiscal = 51`, the Análisis entry `analytics-fiscal` after Descargas CSV, `analyticsFiscalPath`, `kFiscalSuppliersReadPairs` (with `holdsFiscalFamily` and `holdsPurchasesFamily`), the shell branch and the route gate (before the `analyticsPath` prefix clause), and a placeholder `FiscalSuppliersScreen`. The router and navigation tests that count 51 branches now count 52; new groups cover each single right and the refusals.
+
+- [X] T009 [P] Errors (research R13): confirm `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `analytics.dimension_not_applicable` are localized in `lib/core/errors/localize_problem.dart` and listed in `specs/058-localized-api-errors/contracts/code-scope.tsv` for the analytics query, detail and export routes. Add nothing unless a check fails; keep `test/unit/core/errors/catalog_coverage_test.dart` green. Write the finding as a **Result** line.
+
+  **Result:** `auth.forbidden`, `facility.other_facility`, `analytics.period_invalid` and `analytics.dimension_not_applicable` are in `code-scope.tsv` for the analytics query, detail and export routes; localization goes through the generated `ErrorCode` catalog, and `catalog_coverage_test` passes. Nothing added.
 
 **Checkpoint**: strings, the chips, the types, the repository and an empty page behind its gate are done. The stories can start.
 

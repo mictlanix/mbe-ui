@@ -125,6 +125,16 @@ const List<(SystemObject, AccessRight)> kMeasureFamilyReadPairs = [
   (SystemObject.productsBySupplierReport, AccessRight.read), // 75
 ];
 
+/// What opens Fiscal y proveedores (spec 091 research R2): the fiscal family
+/// (23, 48) or the purchases family (20, 75), any one at READ. Written out
+/// for the `const` navigation tree; a unit test keeps it equal to the maps.
+const List<(SystemObject, AccessRight)> kFiscalSuppliersReadPairs = [
+  (SystemObject.fiscalDocuments, AccessRight.read), // 23
+  (SystemObject.fiscalDocumentsReport, AccessRight.read), // 48
+  (SystemObject.purchasesOrders, AccessRight.read), // 20
+  (SystemObject.productsBySupplierReport, AccessRight.read), // 75
+];
+
 /// The tile families the user holds, in section order. Administrators hold
 /// every family.
 List<AnalyticsFamily> heldFamilies(AccessControlService access) => [
@@ -133,6 +143,19 @@ List<AnalyticsFamily> heldFamilies(AccessControlService access) => [
         kFamilyObjects[f]!.any((o) => access.can(o, AccessRight.read)))
       f,
 ];
+
+/// Whether the user holds the purchases family (20 or 75), which opens
+/// Compras por proveedor. Administrators hold it.
+bool holdsPurchasesFamily(AccessControlService access) =>
+    access.isAdministrator ||
+    kExploreOnlyFamilyObjects[api.Family.purchases]!.any(
+      (o) => access.can(o, AccessRight.read),
+    );
+
+/// Whether the user holds the fiscal family (23 or 48), which opens
+/// Facturación.
+bool holdsFiscalFamily(AccessControlService access) =>
+    heldFamilies(access).contains(AnalyticsFamily.fiscal);
 
 /// Whether the user holds the cost family.
 bool holdsCost(AccessControlService access) =>

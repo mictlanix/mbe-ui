@@ -97,4 +97,15 @@ void main() {
     expect(AnalyticsFamily.fiscal.apiFamily, api.Family.fiscal);
     expect(AnalyticsFamily.values.map((f) => f.apiFamily).toSet().length, 6);
   });
+
+  test('the Fiscal y proveedores pairs are the fiscal and purchases '
+      'objects, at read', () {
+    expect(kFiscalSuppliersReadPairs, [
+      for (final o in [
+        ...kFamilyObjects[AnalyticsFamily.fiscal]!,
+        ...kExploreOnlyFamilyObjects[api.Family.purchases]!,
+      ])
+        (o, AccessRight.read),
+    ]);
+  });
 }

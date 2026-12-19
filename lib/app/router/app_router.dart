@@ -66,6 +66,7 @@ import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashb
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
@@ -757,6 +758,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           // as `payments` above. Gated on the own-commissions flag
           // (`CommissionAgentGate`), see `_routeGate`.
           StatefulShellBranch(routes: [myCommissionsRoute()]),
+          // 091-fiscal-supplier-analytics: appended last (index 51), same
+          // rationale as `payments` above. Gated on the fiscal or purchases
+          // family, see `_routeGate`.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsFiscalPath,
+                builder: (context, state) =>
+                    FiscalSuppliersScreen(query: ListQuery.fromUri(state.uri)),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -1524,6 +1537,13 @@ NavGate? _routeGate(String location) {
         for (final object in kFamilyObjects[family]!)
           (object, AccessRight.read),
     ]);
+  }
+  // 091-fiscal-supplier-analytics: the fiscal or purchases family (23, 48,
+  // 20, 75), the same gate as the menu entry (research R2). It must precede
+  // the `analyticsPath` prefix clause below, which would shut out a holder of
+  // the purchases family alone.
+  if (location.startsWith(analyticsFiscalPath)) {
+    return const AnyPrivilegeGate(kFiscalSuppliersReadPairs);
   }
   // 089-payments-csv-downloads: CSV downloads (113) read (FR-008), the same
   // gate as the menu entry. It must precede the `analyticsPath` prefix

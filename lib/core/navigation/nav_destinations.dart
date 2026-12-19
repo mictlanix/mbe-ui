@@ -203,6 +203,10 @@ class NavBranch {
   // `commissions` above — the destination sits after Comisiones in Finanzas
   // in `kNavigationTree`.
   static const int myCommissions = 50;
+
+  // 091-fiscal-supplier-analytics: appended last, same rationale as above —
+  // the destination follows Descargas CSV in the Análisis group.
+  static const int analyticsFiscal = 51;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -782,6 +786,17 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.analyticsDownloads,
         gate: PrivilegeGate(SystemObject.downloadCSVFiles, AccessRight.read),
       ),
+      // Fiscal y proveedores (spec 091 research R2): the fiscal family
+      // (23/48) or the purchases family (20/75).
+      NavDestination(
+        id: 'analytics-fiscal',
+        label: _analyticsFiscalLabel,
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+        route: '/analytics/fiscal',
+        branchIndex: NavBranch.analyticsFiscal,
+        gate: AnyPrivilegeGate(kFiscalSuppliersReadPairs),
+      ),
     ],
   ),
   // Sistema: administration of people and places.
@@ -849,6 +864,8 @@ String _analyticsExploreLabel(AppLocalizations l10n) =>
     l10n.analyticsExploreTitle;
 String _analyticsDownloadsLabel(AppLocalizations l10n) =>
     l10n.analyticsDownloadsMenu;
+String _analyticsFiscalLabel(AppLocalizations l10n) =>
+    l10n.fiscalSuppliersTitle;
 String _inventoryLabel(AppLocalizations l10n) => l10n.navInventoryGroup;
 String _inventoryReceiptsLabel(AppLocalizations l10n) =>
     l10n.navInventoryReceipts;
