@@ -4,7 +4,6 @@
 
 // ignore_for_file: unused_element
 import 'package:mbe_api_client/src/model/measure_key.dart';
-import 'package:mbe_api_client/src/model/comparison.dart';
 import 'package:mbe_api_client/src/model/stock_options.dart';
 import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
@@ -27,7 +26,7 @@ part 'analytics_query_request.g.dart';
 /// * [end] - Inclusive; at most five years after start.
 /// * [facility] - One facility. Omitted: the caller's own, or every facility for callers who may see them all (administrators and holders of 101).
 /// * [filters]
-/// * [comparison]
+/// * [comparison] - \"none\" is the same as omitting it: no comparison (#394).
 /// * [vat]
 /// * [sort] - A requested measure or dimension key; \"-\" prefix = descending.
 /// * [top]
@@ -60,9 +59,10 @@ abstract class AnalyticsQueryRequest
   @BuiltValueField(wireName: r'filters')
   BuiltList<AnalyticsFilter>? get filters;
 
+  /// \"none\" is the same as omitting it: no comparison (#394).
   @BuiltValueField(wireName: r'comparison')
-  Comparison? get comparison;
-  // enum comparisonEnum {  previous_period,  same_period_last_year,  };
+  AnalyticsQueryRequestComparisonEnum? get comparison;
+  // enum comparisonEnum {  previous_period,  same_period_last_year,  none,  };
 
   @BuiltValueField(wireName: r'vat')
   VatTreatment? get vat;
@@ -160,7 +160,9 @@ class _$AnalyticsQueryRequestSerializer
       yield r'comparison';
       yield serializers.serialize(
         object.comparison,
-        specifiedType: const FullType.nullable(Comparison),
+        specifiedType: const FullType.nullable(
+          AnalyticsQueryRequestComparisonEnum,
+        ),
       );
     }
     if (object.vat != null) {
@@ -295,9 +297,11 @@ class _$AnalyticsQueryRequestSerializer
           final valueDes =
               serializers.deserialize(
                     value,
-                    specifiedType: const FullType.nullable(Comparison),
+                    specifiedType: const FullType.nullable(
+                      AnalyticsQueryRequestComparisonEnum,
+                    ),
                   )
-                  as Comparison?;
+                  as AnalyticsQueryRequestComparisonEnum?;
           if (valueDes == null) continue;
           result.comparison = valueDes;
           break;
@@ -368,4 +372,27 @@ class _$AnalyticsQueryRequestSerializer
     );
     return result.build();
   }
+}
+
+/// \"none\" is the same as omitting it: no comparison (#394).
+class AnalyticsQueryRequestComparisonEnum extends EnumClass {
+  @BuiltValueEnumConst(wireName: r'previous_period')
+  static const AnalyticsQueryRequestComparisonEnum previousPeriod =
+      _$analyticsQueryRequestComparisonEnum_previousPeriod;
+  @BuiltValueEnumConst(wireName: r'same_period_last_year')
+  static const AnalyticsQueryRequestComparisonEnum samePeriodLastYear =
+      _$analyticsQueryRequestComparisonEnum_samePeriodLastYear;
+  @BuiltValueEnumConst(wireName: r'none')
+  static const AnalyticsQueryRequestComparisonEnum none =
+      _$analyticsQueryRequestComparisonEnum_none;
+
+  static Serializer<AnalyticsQueryRequestComparisonEnum> get serializer =>
+      _$analyticsQueryRequestComparisonEnumSerializer;
+
+  const AnalyticsQueryRequestComparisonEnum._(String name) : super(name);
+
+  static BuiltSet<AnalyticsQueryRequestComparisonEnum> get values =>
+      _$analyticsQueryRequestComparisonEnumValues;
+  static AnalyticsQueryRequestComparisonEnum valueOf(String name) =>
+      _$analyticsQueryRequestComparisonEnumValueOf(name);
 }

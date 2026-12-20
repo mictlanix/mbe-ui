@@ -336,6 +336,7 @@ class CustomerPaymentsApi {
   /// * [dateTo]
   /// * [method]
   /// * [verified]
+  /// * [salesperson] - An employee id: payments taken in that cashier's cash sessions, the analytics `salesperson` of a payment. A payment without a cash session never matches.
   /// * [skip]
   /// * [limit]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -357,6 +358,7 @@ class CustomerPaymentsApi {
     DateTime? dateTo,
     int? method,
     bool? verified,
+    int? salesperson,
     int? skip = 0,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -427,6 +429,12 @@ class CustomerPaymentsApi {
           _serializers,
           verified,
           const FullType(bool),
+        ),
+      if (salesperson != null)
+        r'salesperson': encodeQueryParameter(
+          _serializers,
+          salesperson,
+          const FullType(int),
         ),
       if (skip != null)
         r'skip': encodeQueryParameter(_serializers, skip, const FullType(int)),

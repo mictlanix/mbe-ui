@@ -85,6 +85,7 @@ Class | Method | HTTP request | Description
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**deleteScheduleApiV1AnalyticsSchedulesAnalyticsScheduleIdDelete**](doc/AnalyticsApi.md#deletescheduleapiv1analyticsschedulesanalyticsscheduleiddelete) | **DELETE** /api/v1/analytics/schedules/{analytics_schedule_id} | Delete Schedule
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**deleteViewApiV1AnalyticsViewsAnalyticsViewIdDelete**](doc/AnalyticsApi.md#deleteviewapiv1analyticsviewsanalyticsviewiddelete) | **DELETE** /api/v1/analytics/views/{analytics_view_id} | Delete View
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**downloadExportApiV1AnalyticsExportsAnalyticsExportIdFileGet**](doc/AnalyticsApi.md#downloadexportapiv1analyticsexportsanalyticsexportidfileget) | **GET** /api/v1/analytics/exports/{analytics_export_id}/file | Download Export
+[*AnalyticsApi*](doc/AnalyticsApi.md) | [**listExportsApiV1AnalyticsExportsGet**](doc/AnalyticsApi.md#listexportsapiv1analyticsexportsget) | **GET** /api/v1/analytics/exports | List Exports
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listSchedulesApiV1AnalyticsSchedulesGet**](doc/AnalyticsApi.md#listschedulesapiv1analyticsschedulesget) | **GET** /api/v1/analytics/schedules | List Schedules
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listSendsApiV1AnalyticsSchedulesAnalyticsScheduleIdSendsGet**](doc/AnalyticsApi.md#listsendsapiv1analyticsschedulesanalyticsscheduleidsendsget) | **GET** /api/v1/analytics/schedules/{analytics_schedule_id}/sends | List Sends
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listViewsApiV1AnalyticsViewsGet**](doc/AnalyticsApi.md#listviewsapiv1analyticsviewsget) | **GET** /api/v1/analytics/views | List Views
@@ -758,6 +759,7 @@ Class | Method | HTTP request | Description
  - [LineUpdate](doc/LineUpdate.md)
  - [LinkedDocument](doc/LinkedDocument.md)
  - [ListResponseAddressResponse](doc/ListResponseAddressResponse.md)
+ - [ListResponseAnalyticsExportResponse](doc/ListResponseAnalyticsExportResponse.md)
  - [ListResponseAnalyticsSendResponse](doc/ListResponseAnalyticsSendResponse.md)
  - [ListResponseBankAccountResponse](doc/ListResponseBankAccountResponse.md)
  - [ListResponseCashDrawerResponse](doc/ListResponseCashDrawerResponse.md)

@@ -28,6 +28,8 @@ part 'customer_payment_response.g.dart';
 /// * [facilityName]
 /// * [serial]
 /// * [cashSession]
+/// * [salesperson]
+/// * [salespersonName]
 /// * [paymentType]
 /// * [verifier]
 /// * [unapplied]
@@ -77,6 +79,12 @@ abstract class CustomerPaymentResponse
 
   @BuiltValueField(wireName: r'cash_session')
   int? get cashSession;
+
+  @BuiltValueField(wireName: r'salesperson')
+  int? get salesperson;
+
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
 
   @BuiltValueField(wireName: r'payment_type')
   PaymentType get paymentType;
@@ -196,6 +204,20 @@ class _$CustomerPaymentResponseSerializer
             object.cashSession,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.salesperson != null) {
+      yield r'salesperson';
+      yield serializers.serialize(
+        object.salesperson,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'payment_type';
     yield serializers.serialize(
       object.paymentType,
@@ -356,6 +378,26 @@ class _$CustomerPaymentResponseSerializer
                   as int?;
           if (valueDes == null) continue;
           result.cashSession = valueDes;
+          break;
+        case r'salesperson':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(int),
+                  )
+                  as int?;
+          if (valueDes == null) continue;
+          result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'payment_type':
           final valueDes =

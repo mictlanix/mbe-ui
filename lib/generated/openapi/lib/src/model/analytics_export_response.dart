@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:mbe_api_client/src/model/detail_kind.dart';
 import 'package:mbe_api_client/src/model/export_format.dart';
 import 'package:mbe_api_client/src/model/export_source.dart';
 import 'package:mbe_api_client/src/model/export_status.dart';
@@ -16,6 +17,7 @@ part 'analytics_export_response.g.dart';
 /// Properties:
 /// * [analyticsExportId]
 /// * [source_]
+/// * [detailKind]
 /// * [format]
 /// * [status]
 /// * [rowCount]
@@ -32,6 +34,10 @@ abstract class AnalyticsExportResponse
   @BuiltValueField(wireName: r'source')
   ExportSource get source_;
   // enum source_Enum {  query,  dashboard,  detail,  kardex,  customer,  };
+
+  @BuiltValueField(wireName: r'detail_kind')
+  DetailKind? get detailKind;
+  // enum detailKindEnum {  orders,  lines,  refunds,  credit_notes,  payments,  stock,  movements,  receivables,  invoices,  uninvoiced_lines,  purchases,  commission_lines,  };
 
   @BuiltValueField(wireName: r'format')
   ExportFormat get format;
@@ -99,6 +105,13 @@ class _$AnalyticsExportResponseSerializer
       object.source_,
       specifiedType: const FullType(ExportSource),
     );
+    if (object.detailKind != null) {
+      yield r'detail_kind';
+      yield serializers.serialize(
+        object.detailKind,
+        specifiedType: const FullType.nullable(DetailKind),
+      );
+    }
     yield r'format';
     yield serializers.serialize(
       object.format,
@@ -183,6 +196,16 @@ class _$AnalyticsExportResponseSerializer
                   )
                   as ExportSource;
           result.source_ = valueDes;
+          break;
+        case r'detail_kind':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(DetailKind),
+                  )
+                  as DetailKind?;
+          if (valueDes == null) continue;
+          result.detailKind = valueDes;
           break;
         case r'format':
           final valueDes =

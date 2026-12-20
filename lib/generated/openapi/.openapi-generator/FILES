@@ -274,6 +274,7 @@ doc/LineAdd.md
 doc/LineUpdate.md
 doc/LinkedDocument.md
 doc/ListResponseAddressResponse.md
+doc/ListResponseAnalyticsExportResponse.md
 doc/ListResponseAnalyticsSendResponse.md
 doc/ListResponseBankAccountResponse.md
 doc/ListResponseCashDrawerResponse.md
@@ -840,6 +841,7 @@ lib/src/model/line_add.dart
 lib/src/model/line_update.dart
 lib/src/model/linked_document.dart
 lib/src/model/list_response_address_response.dart
+lib/src/model/list_response_analytics_export_response.dart
 lib/src/model/list_response_analytics_send_response.dart
 lib/src/model/list_response_bank_account_response.dart
 lib/src/model/list_response_cash_drawer_response.dart

@@ -22,6 +22,7 @@ part 'analytics_detail_item.g.dart';
 /// * [customer]
 /// * [customerName]
 /// * [salesperson]
+/// * [salespersonName] - The salesperson's first and last name, whoever reads them (#394, #395); null when `salesperson` is, or if the employee row is gone.
 /// * [product]
 /// * [productCode]
 /// * [productName]
@@ -31,7 +32,7 @@ part 'analytics_detail_item.g.dart';
 /// * [margin] - Cost privilege only, absent otherwise.
 /// * [paymentMethod]
 /// * [warehouse] - Stock, movements and purchases.
-/// * [figures] - Spec 038 kinds: the kind's own columns.
+/// * [figures] - Spec 038 kinds, payments and lines: the kind's own columns.
 @BuiltValue()
 abstract class AnalyticsDetailItem
     implements Built<AnalyticsDetailItem, AnalyticsDetailItemBuilder> {
@@ -66,6 +67,10 @@ abstract class AnalyticsDetailItem
   @BuiltValueField(wireName: r'salesperson')
   int? get salesperson;
 
+  /// The salesperson's first and last name, whoever reads them (#394, #395); null when `salesperson` is, or if the employee row is gone.
+  @BuiltValueField(wireName: r'salesperson_name')
+  String? get salespersonName;
+
   @BuiltValueField(wireName: r'product')
   int? get product;
 
@@ -97,7 +102,7 @@ abstract class AnalyticsDetailItem
   @BuiltValueField(wireName: r'warehouse')
   int? get warehouse;
 
-  /// Spec 038 kinds: the kind's own columns.
+  /// Spec 038 kinds, payments and lines: the kind's own columns.
   @BuiltValueField(wireName: r'figures')
   AnalyticsDetailFigures? get figures;
 
@@ -186,6 +191,13 @@ class _$AnalyticsDetailItemSerializer
             object.salesperson,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.salespersonName != null) {
+      yield r'salesperson_name';
+      yield serializers.serialize(
+        object.salespersonName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'product';
     yield object.product == null
         ? null
@@ -367,6 +379,16 @@ class _$AnalyticsDetailItemSerializer
                   as int?;
           if (valueDes == null) continue;
           result.salesperson = valueDes;
+          break;
+        case r'salesperson_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.salespersonName = valueDes;
           break;
         case r'product':
           final valueDes =
