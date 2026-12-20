@@ -150,11 +150,12 @@ The drill-down and Cliente 360 presets map the same way. A custom range defaults
 
 - **Data:** one `GET /analytics/views`. The server returns the whole list by name, unpaged.
 - **Columns:** Nombre (link that opens the view), Tipo (Reporte, Tablero, Detalle, Cliente), Periodo (the period's name, or for Fechas fijas the two dates, mono), Propietario ("Yo", or the owner's user id), and a Compartida chip on views of others.
-- **Filters:** Todas, Mías and Compartidas conmigo (a `SegmentedButton`), applied to the received list by `owner == session.userId`. This only filters what the server sent; it computes nothing.
-- **Search:** none. The server has no search and lists are short.
-- **Row actions:**
-  - owner: Abrir, Programar, Editar, Guardar una copia, Eliminar;
-  - shared user: Abrir and Guardar una copia.
+- **Filter row:** `CatalogFilterBar` with no search control (the server has none) and the badged filters icon. Its sheet holds one facet, **Propietario**: Todas, Mías, Compartidas conmigo (address `?propietario=mias|compartidas`), applied to the received list by `owner == session.userId`. This only filters what the server sent; it computes nothing.
+- **Pagination:** the server sends the whole list, but a user can save any number of views, so the list is not provably bounded (§VI). `CatalogPagination` pages the loaded, filtered list at 20 (`?pagina=`). Paging is presentation only.
+- **Row actions** (R16), built with `buildCatalogRowActions`:
+  - owner: the shared Edit icon (opens Editar) and one overflow menu with Programar envío, Guardar una copia and Eliminar;
+  - shared user: one overflow menu with Guardar una copia;
+  - clicking the row or its name opens the view (R5).
 
 ## R7. Edit, copy, share, delete
 
@@ -177,14 +178,16 @@ The drill-down and Cliente 360 presets map the same way. A custom range defaults
   - Formato;
   - Destinatarios: the count, with the names in a tooltip;
   - Próximo envío: `next_run_time` as a timestamp, mono;
-  - Activo: a switch for the owner, a chip otherwise;
+  - Activo: a switch for the owner, a chip otherwise (an explicit control in its cell, never the row click);
   - Propietario: administrators only.
+- **Filter row and pagination:** `CatalogFilterBar` with no search and one facet, **Activo**, tri-state (Todos, Activos, Pausados; address `?activo=si|no`), and `CatalogPagination` over the loaded, filtered list at 20, for the same reason as R6.
+- **Row actions** (R16): clicking the row opens the history page; the shared Edit icon on own schedules opens the editor; there is no overflow menu. Delete is on the history page.
 - **Owner (G2):**
   - a schedule whose view is the caller's own reads "Yo";
   - any other reads "Otro usuario" until the server sends the owner;
   - administrators get edit, switch and delete only on schedules whose view is their own, as the server allows (R1).
 - **Last send (G2):** the canvas's "Último envío" column is absent until the server sends it. The history (R10) has it. Fetching one send per schedule was rejected: one call per row.
-- **Empty state:** "Aún no hay envíos programados", pointing to Programar in Vistas guardadas.
+- **Empty state:** "Aún no hay envíos programados", pointing to Programar envío in Vistas guardadas.
 
 ## R9. The schedule editor
 
@@ -231,11 +234,11 @@ Absent, never disabled (§IV).
 ## R12. Phone
 
 - Both lists are `DataTableView`s with a frozen first column (Nombre, Vista) and fitted columns, in one vertical scroll.
-- Row actions are a trailing overflow menu at every width.
+- Row actions are the Edit icon and at most one overflow menu at every width (R16).
 - The editors use `showResponsiveDialog`, a sheet on compact.
 - The history table scrolls sideways inside itself.
 
-The largest text size wraps names; nothing is cut (FR-016, per #458 and constitution §VI).
+At the largest text size the shared table grows its rows and keeps each cell on one line; names wrap only outside tables. Nothing is cut (FR-016, per #458 and constitution §VI).
 
 ## R13. Errors
 
@@ -278,3 +281,15 @@ Filed as **mictlanix/mbe-api#400** on 2026-12-20 (T002). Its numbered points are
 Live tests create and delete their own views and schedules, with names starting `qa092 `.
 
 Sends can't be triggered from the client, so the send history is tested with fakes, plus a live check of an empty history (total 0).
+
+## R16. Record kind and row actions (after `/speckit-analyze`)
+
+The constitution's record rules name two kinds: *form records* (catalog entities, edited by switching a surface from View to Edit) and *documents* (workflow state). Saved views and schedules are neither:
+- a **saved view** is a bookmark of a report. Its surface is the report it opens (R5), not a form; showing a read-only form on row click, as catalog rows do, would hide the one thing a view is for;
+- a **schedule** is a recurring send. Its surface is its history page, a full screen with its own address (`/analytics/schedules/:id`).
+
+What still binds them, as rules that name neither kind:
+- **Row icons:** at most two, through `buildCatalogRowActions`: the shared Edit icon, shown only to the owner, and at most one overflow menu. A view row: Edit plus an overflow menu (Programar envío, Guardar una copia, Eliminar). A shared view's row: the overflow menu with Guardar una copia. A schedule row: Edit only.
+- **A row click never commits a change.** It opens the view, or the schedule's history. The Activo switch is an explicit control in its cell.
+- **Delete on the record's surface where it has one:** a schedule's Eliminar sits on its history page, in the error style at the leading edge of the page's action row. A view's surface is the report, where deleting a bookmark doesn't belong, so its Eliminar stays in the row's overflow menu, and the opener's refusal state also offers it (FR-006).
+- **Destructive means confirmed:** both deletes ask for confirmation, and the confirm dialog's primary action is marked destructive (filled in the error colour).

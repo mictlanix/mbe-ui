@@ -61,10 +61,11 @@ flutter test integration_test/saved_views_quickstart_test.dart -d macos \
    - Add `qanoaccess` as a recipient: the editor names them with the missing family, and nothing is saved.
    - Mensual day 31 shows the shorter-month caption.
    - On a Tablero view, only PDF is offered.
-   - Pause and resume with the switch, then delete.
+   - Pause and resume with the switch; filter by Activo; then open the schedule's history and delete it there (the confirmation's Eliminar is in the error colour).
 5. **History (US5):** open a schedule's history. A new schedule reads "Este envío aún no se ha ejecutado". If the tenant has a sent or failed send, check the outcome chip, counts and the localized reason.
 6. **Administrators (US6):**
    - As `qa085salesdetail`, schedule an own view without recipients.
-   - As admin, the list shows it with Propietario "Otro usuario" and "Vista n.º <id>", and offers only Ver historial.
+   - As admin, the list shows it with Propietario "Otro usuario" and "Vista n.º <id>", with no Edit icon; its row opens the history, which has no Eliminar or Editar.
 7. **Phone (US7):** at 360 wide and the largest text, repeat 1, 2 and 4. Dialogs are sheets, nothing is cut, and only the tables scroll sideways.
-8. **No access:** as `qanoaccess`, neither entry is in Análisis.
+8. **Timed checks (SC-001, SC-003):** with a stopwatch, saving the report on screen takes under 30 seconds and reopening it from Vistas guardadas takes two taps (open the list, tap the view); scheduling a view weekly takes under 1 minute and its next run shows at once.
+9. **No access:** as `qanoaccess`, neither entry is in Análisis.

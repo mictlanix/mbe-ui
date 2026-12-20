@@ -8,7 +8,7 @@ description: "Task list for 092-saved-views-schedules"
 
 **Prerequisites**:
 - plan.md and spec.md (with its Clarifications);
-- research.md (R1–R15) and data-model.md;
+- research.md (R1–R16) and data-model.md;
 - contracts/ui-contract.md and contracts/repository.md;
 - quickstart.md.
 
@@ -34,6 +34,7 @@ Do these sequentially, not in parallel:
 - **`lib/features/analytics/presentation/views/save_view_dialog.dart`:** T014 (US1) builds the create mode, T023 (US3) adds edit, copy and Compartir con.
 - **`lib/features/analytics/presentation/views/saved_views_screen.dart`:** T020 (US2) builds it, T023–T024 (US3) add the edit, copy and delete actions, T027 (US4) adds Programar envío, T031 (US7) the compact tier.
 - **`lib/features/analytics/presentation/schedules/schedules_screen.dart`:** T025 (US4) builds it, T027 adds the actions, T029 (US5) the history link, T030 (US6) the owner rules, T031 (US7) the compact tier.
+- **`lib/features/analytics/presentation/schedules/schedule_history_screen.dart`:** T028 (US5) builds it, then T027 (US4) adds Editar and Eliminar to its action row, so T027 waits for T028.
 - **`lib/features/analytics/domain/explore_definition.dart`:** T007 only (`fromRequest`).
 - **`lib/core/navigation/nav_destinations.dart` and `lib/app/router/app_router.dart`:** T011 only. Later tasks replace the placeholder screens in place and don't touch the router.
 - **`lib/core/errors/localize_problem.dart`:** T009 only.
@@ -177,8 +178,8 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 
 **Independent test**: with one own view and one shared view, open the list, filter by Mías and Compartidas conmigo, and open each; each lands on its screen with its saved choices and the server's resolved dates.
 
-- [ ] T020 [US2] The list in `lib/features/analytics/presentation/views/saved_views_screen.dart` (replacing the placeholder), after T012: the `views_filter` `SegmentedButton` (address `?ver=mias|compartidas`), the `DataTableView` of ui-contract (Nombre link, Tipo, Periodo, Propietario, the Compartida chip, `view_actions_<id>` menu with Abrir for now), `ListStateViews` for loading, empty, filtered-empty and error. Test in `test/widget/features/analytics/saved_views_screen_test.dart`: the columns, "Yo" for own, the filter both ways and its address, the empty text, the error with retry, a shared view's menu offers only Abrir.
-- [ ] T021 [US2] The opener in `lib/features/analytics/presentation/views/view_opener_screen.dart`, after T012: a loading state "Abriendo «<name>»…", then `context.go` the target address with replace; a refusal shows an `ErrorBanner` with Volver (and Editar and Eliminar for the owner, wired in T023–T024); a 404 reads "La vista ya no existe" with Volver only. Test in `test/widget/features/analytics/view_opener_test.dart`: each kind lands on its screen's address with the run's dates (the detail with resolved ones), a 403 and an `analytics.view_invalid` show the localized message, a 404, and the address reopens the view.
+- [ ] T020 [US2] The list in `lib/features/analytics/presentation/views/saved_views_screen.dart` (replacing the placeholder), after T012: a `CatalogFilterBar` with no search control and the badged filters icon (`views_filters`), whose sheet holds the Propietario facet (`views_owner_facet`: Todas, Mías, Compartidas conmigo; address `?propietario=mias|compartidas`); the `DataTableView` of ui-contract (Nombre, Tipo, Periodo, Propietario, the Compartida chip; the row click opens the view; row actions through `buildCatalogRowActions`, filled in by T023–T024); `CatalogPagination` at 20 over the loaded, filtered list (`?pagina=`); `ListStateViews` for loading, empty, filtered-empty and error. Test in `test/widget/features/analytics/saved_views_screen_test.dart`: the columns, "Yo" for own, the facet both ways with its badge and address, paging past 20 views, the empty text, the error with retry, a row click opens `/analytics/views/<id>`.
+- [ ] T021 [US2] The opener in `lib/features/analytics/presentation/views/view_opener_screen.dart`, after T012: a loading state "Abriendo «<name>»…", then `Router.neglect(context, () => context.go(target))` so the target replaces the opener's browser-history entry; a refusal shows an `ErrorBanner` with Volver (and Editar and Eliminar for the owner, wired in T023–T024); a 404 reads "La vista ya no existe" with Volver only. Test in `test/widget/features/analytics/view_opener_test.dart`: each kind lands on its screen's address with the run's dates (the detail with resolved ones), a 403 and an `analytics.view_invalid` show the localized message, a 404, the address reopens the view, and Back from the target returns to the list, not to the opener. Also a view with a cost measure run by a user without the cost privilege: the server's answer is shown (its refusal localized), never a zero.
 
 **Checkpoint**: US1 and US2 together are the MVP: save, find, open.
 
@@ -191,8 +192,8 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 **Independent test**: rename a view, change its period and sharing, copy a shared view, and delete another; the list reflects each, and a non-administrator never sees a sharing control.
 
 - [ ] T022 [P] [US3] The user picker in `lib/features/analytics/presentation/views/user_chips_field.dart`, administrators only (`isAdministrator`), built on `CatalogEntityPicker` over `userRepositoryProvider.list(search:, status: active)`, chosen users as chips, excluding the signed-in user. It returns nothing at all (not a disabled field) for a non-administrator. Comment `// simplified: administrators only, mbe-api#400 point 3`. Test in `test/widget/features/analytics/user_chips_field_test.dart`: present for an administrator, absent otherwise, search and select, a chip removes.
-- [ ] T023 [US3] Edit and copy in `save_view_dialog.dart` and `saved_views_screen.dart`, after T022 and T020: edit mode (name, period, and Compartir con for administrators; one PATCH with only the changed fields), copy mode (name "<name> (copia)", same kind, definition and period, no sharing), and the row-menu entries Editar (owner only) and Guardar una copia (everyone). The opener's refusal also offers Editar. Tests in `save_view_dialog_test.dart` and `saved_views_screen_test.dart` (extend): a PATCH carries only what changed, a shared user sees Abrir and Guardar una copia only, copying creates an own view, 409 on a copy's name.
-- [ ] T024 [US3] Delete in `saved_views_screen.dart`, after T023: Eliminar (owner only) with the `delete_view_dialog` confirmation naming the view and saying its schedules are deleted too, with their count when the schedule list is loaded; the opener's refusal offers Eliminar. Test (extend): the text with and without a known count, confirming deletes and refreshes the list, a 404 on delete reads "La vista ya no existe" and refreshes.
+- [ ] T023 [US3] Edit and copy in `save_view_dialog.dart` and `saved_views_screen.dart`, after T022 and T020: edit mode (name, period, and Compartir con for administrators; one PATCH with only the changed fields), copy mode (name "<name> (copia)", same kind, definition and period, no sharing), and the row actions (R16) through `buildCatalogRowActions`: the shared Edit icon (`view_edit_<id>`, owner only, opens edit mode) and one overflow menu (`view_actions_<id>`) with Guardar una copia (everyone); T024 and T027 add the menu's other entries. The opener's refusal also offers Editar. Tests in `save_view_dialog_test.dart` and `saved_views_screen_test.dart` (extend): a PATCH carries only what changed, a shared user's row has no Edit icon and its menu offers only Guardar una copia, a row never shows more than two icons, copying creates an own view, 409 on a copy's name.
+- [ ] T024 [US3] Delete in `saved_views_screen.dart`, after T023: Eliminar in the owner's overflow menu (R16: a view's surface is the report, so its delete stays on the list) with the `delete_view_dialog` confirmation naming the view and saying its schedules are deleted too, with their count when the schedule list is loaded, and its primary action marked destructive; the opener's refusal offers Eliminar. Test (extend): the text with and without a known count, the destructive primary action, confirming deletes and refreshes the list, a 404 on delete reads "La vista ya no existe" and refreshes.
 
 **Checkpoint**: US3 works; views can be managed end to end.
 
@@ -204,9 +205,9 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 
 **Independent test**: create a weekly schedule on an own view, see its next run, pause and resume it, edit its time, then delete it; an ineligible recipient is refused by name.
 
-- [ ] T025 [US4] The list in `lib/features/analytics/presentation/schedules/schedules_screen.dart` (replacing the placeholder), after T012: the `DataTableView` of ui-contract (Vista, Cuándo built from cadence, weekdays, month day and the time's hours and minutes; Formato; Destinatarios with a tooltip; Próximo envío as `TimestampText`; the `schedule_enabled_<id>` switch), `ListStateViews` (empty text pointing to Vistas guardadas). A view not in the loaded list reads "Vista n.º <id>" with `// simplified: mbe-api#400 point 2`. Test in `test/widget/features/analytics/schedules_screen_test.dart`: each "Cuándo" form ("Lun y jue · 08:00", "Diario · 07:30", "Mensual · día 31 · 07:30"), the count and tooltip, the empty and error states, the switch calls the update with `enabled` only.
+- [ ] T025 [US4] The list in `lib/features/analytics/presentation/schedules/schedules_screen.dart` (replacing the placeholder), after T012: the `DataTableView` of ui-contract (Vista, Cuándo built from cadence, weekdays, month day and the time's hours and minutes; Formato; Destinatarios with a tooltip; Próximo envío as `TimestampText`; the `schedule_enabled_<id>` switch), a `CatalogFilterBar` with no search and the badged filters icon (`schedules_filters`) whose sheet holds the tri-state Activo facet (`schedules_enabled_facet`: Todos, Activos, Pausados; `?activo=si|no`), `CatalogPagination` at 20 over the loaded, filtered list (`?pagina=`), `ListStateViews` (empty text pointing to Vistas guardadas, and filtered empty). A view not in the loaded list reads "Vista n.º <id>" with `// simplified: mbe-api#400 point 2`. Test in `test/widget/features/analytics/schedules_screen_test.dart`: each "Cuándo" form ("Lun y jue · 08:00", "Diario · 07:30", "Mensual · día 31 · 07:30"), the count and tooltip, the facet's three states and its address, paging past 20, the empty and error states, the switch calls the update with `enabled` only.
 - [ ] T026 [US4] The editor in `lib/features/analytics/presentation/schedules/schedule_dialog.dart` through `showResponsiveDialog`, after T006 and T022: Frecuencia, Días (weekly), Día del mes (monthly, with the shorter-month caption from day 29), Hora (`showTimePicker`), Formato (PDF alone for a Tablero view), Asunto (defaults to the view's name), Destinatarios (`user_chips_field`, administrators only; otherwise the caption "Sin destinatarios"), Activo. `analytics.recipient_ineligible` marks that user's chip and shows "<user> no tiene acceso a <family>"; any other refusal is a `FormErrorBanner`. Create sends every field; edit sends only the changed ones. Test in `test/widget/features/analytics/schedule_dialog_test.dart`: each cadence's fields, the caption at 29–31, PDF only for a dashboard, the ineligible recipient (dialog stays open), the empty caption, edit carries only changes.
-- [ ] T027 [US4] Wire the actions, after T025, T026 and T024: Programar envío in the view row menu (owner only; opens the editor on that view), and in the schedule row menu Editar and Eliminar (own schedules only) with the `delete_schedule_dialog` confirmation ("También se borra su historial"). Tests in both screens' widget tests (extend): Programar creates and the new schedule appears with its next run, the switch pauses and resumes, delete confirms and refreshes, a 404 reads "El envío programado ya no existe".
+- [ ] T027 [US4] Wire the actions, after T024, T025, T026 and T028 (R16): Programar envío in the view's overflow menu (owner only; opens the editor on that view); the shared Edit icon (`schedule_edit_<id>`) on own schedule rows, opening the editor (the schedule row has no overflow menu); and on the history page's action row (own schedules only) Eliminar (`schedule_delete`, leading edge, error style) with the `delete_schedule_dialog` confirmation ("También se borra su historial", primary action marked destructive) and Editar (`schedule_history_edit`, trailing edge). Deleting returns to the list. Tests in `saved_views_screen_test.dart`, `schedules_screen_test.dart` and `schedule_history_test.dart` (extend): Programar creates and the new schedule appears with its next run, the Edit icon opens the editor, the switch pauses and resumes, delete confirms with a destructive primary action, returns to the list and refreshes it, a 404 reads "El envío programado ya no existe".
 
 **Checkpoint**: US4 works; schedules can be managed end to end.
 
@@ -219,7 +220,7 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 **Independent test**: open a schedule's history; each send shows its date, outcome, recipients reached and dropped, size and rows, and the localized reason for a failure or skip.
 
 - [ ] T028 [US5] The history in `lib/features/analytics/presentation/schedules/schedule_history_screen.dart` at `/analytics/schedules/:scheduleId`, after T012: a `FactStripRow` header (view, Cuándo, Formato, Próximo envío, Activo), a `RecordBackButton`, and the paged `DataTableView` of ui-contract (`CatalogPagination` at 20; `?pagina=`). A code goes through `localizeProblem` as a problem built from the code alone. Outcome chips: Enviado, Falló, Omitido, En curso. Size through `formatFileSize`. Test in `test/widget/features/analytics/schedule_history_test.dart`: each outcome with its columns, the localized reasons (`analytics.attachment_too_large`, `email.no_recipients`), "—" for no dropped, paging, the empty and error states, a running send reads En curso and one the server reports failed reads Falló.
-- [ ] T029 [US5] Link it: Ver historial in the schedule row menu and the Vista cell opening the history in `schedules_screen.dart`, after T028. Test (extend `schedules_screen_test.dart`): both reach the route.
+- [ ] T029 [US5] Link it: the schedule row click (outside the Edit icon and the switch) opens the history in `schedules_screen.dart`, after T028. Test (extend `schedules_screen_test.dart`): the row click reaches the route, and tapping the switch or the Edit icon doesn't.
 
 **Checkpoint**: US5 works.
 
@@ -231,7 +232,7 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 
 **Independent test**: as an administrator, list schedules of two users and open one's history; editing another user's schedule is not offered.
 
-- [ ] T030 [US6] Owner rules in `schedules_screen.dart`, after T027 and T029: a Propietario column for administrators ("Yo", or "Otro usuario" with `// simplified: mbe-api#400 point 2`); Editar, Eliminar and the switch only on schedules whose view is the caller's own (the switch is a `StatusChip` otherwise); Ver historial everywhere. A non-administrator gets no Propietario column. Test (extend `schedules_screen_test.dart`): an administrator with an own and another's schedule, a non-administrator, and the action sets of each.
+- [ ] T030 [US6] Owner rules in `schedules_screen.dart`, after T027 and T029: a Propietario column for administrators ("Yo", or "Otro usuario" with `// simplified: mbe-api#400 point 2`); the Edit icon and the switch only on schedules whose view is the caller's own (the switch is a `StatusChip` otherwise), and the history page's Eliminar and Editar likewise; the row click opens the history everywhere. A non-administrator gets no Propietario column. Test (extend `schedules_screen_test.dart`): an administrator with an own and another's schedule, a non-administrator, and the action sets of each.
 
 **Checkpoint**: US6 works.
 
@@ -243,7 +244,7 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 
 **Independent test**: at 360 wide and the largest text, save a view, open the list, edit a schedule and read the history, with nothing cut and no sideways scroll outside a table.
 
-- [ ] T031 [US7] Compact tier across `saved_views_screen.dart`, `schedules_screen.dart`, `schedule_history_screen.dart` and the dialogs: frozen first column and fitted columns, row actions in the menu, one vertical scroll, dialogs as sheets, names wrapping. Fix what the widget tests below find. Tests in `test/widget/features/analytics/saved_views_phone_test.dart`: each screen and dialog at 360 × 740 and text scale 2.0 with no overflow exception and no clipped label, the dialogs as sheets, and one vertical scroll.
+- [ ] T031 [US7] Compact tier across `saved_views_screen.dart`, `schedules_screen.dart`, `schedule_history_screen.dart` and the dialogs: frozen first column and fitted columns, at most the Edit icon and one overflow menu per row, one vertical scroll, dialogs as sheets, table rows growing with the text (each cell on one line; names wrap only outside tables). Fix what the widget tests below find. Tests in `test/widget/features/analytics/saved_views_phone_test.dart`: each screen and dialog at 360 × 740 and text scale 2.0 with no overflow exception and no clipped label, the dialogs as sheets, and one vertical scroll.
 
 **Checkpoint**: every story works at every width.
 
@@ -269,9 +270,10 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
   - the unit, widget and golden suites without the `.env` defines;
   - greps over the changed `lib/` files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` and spacing literals;
   - every `// simplified:` comment cites mbe-api#400;
+  - `SaveViewButton` is used only in the four host screens (FR-002: absent elsewhere);
   - the failure folders are clean.
 - [ ] T036 Update `docs/reports-roadmap.md` row 8 to this spec's status (PR number once known, manual-checks issue, closes mbe-ui#238), note what stays open in mbe-api (#400), and add the Known gaps from plan.md that the implementation confirmed.
-- [ ] T037 Manual walkthrough (quickstart steps 1–8) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T037 Manual walkthrough (quickstart steps 1–9, including the timed checks of step 8) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
@@ -282,8 +284,8 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
 - **US1 (T013–T019)** needs T007, T012 and T004; T013 is independent of the others; T016–T019 need T015.
 - **US2 (T020–T021)** needs T012; independent of US1 except that saved views must exist to see them (use the fake).
 - **US3 (T022–T024)** needs US1's dialog (T014) and US2's list (T020); T022 can start after T004.
-- **US4 (T025–T027)** T025 needs T012; T026 needs T006 and T022; T027 needs T024, T025 and T026.
-- **US5 (T028–T029)** T028 needs T012 and can run beside US4; T029 needs T025.
+- **US4 (T025–T027)** T025 needs T012; T026 needs T006 and T022; T027 needs T024, T025, T026 and T028 (US5's history page holds a schedule's Delete, R16).
+- **US5 (T028–T029)** T028 needs T012 and runs before T027; T029 needs T025.
 - **US6 (T030)** needs T027 and T029.
 - **US7 (T031)** comes after US1–US6.
 - **Polish (T032–T037)** comes last.

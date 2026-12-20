@@ -111,9 +111,9 @@ From `AnalyticsSendResponse`.
 
 | Route | Branch | State in the address |
 |---|---|---|
-| `/analytics/views` | 52 | `?ver=mias` or `?ver=compartidas` (the filter); none means Todas. |
+| `/analytics/views` | 52 | `?propietario=mias|compartidas` (the facet; none means Todas) and `?pagina=n`. |
 | `/analytics/views/:viewId` | 52 | None. It runs the view and replaces itself with the target address. |
-| `/analytics/schedules` | 53 | None. |
+| `/analytics/schedules` | 53 | `?activo=si|no` (the tri-state facet; none means Todos) and `?pagina=n`. |
 | `/analytics/schedules/:scheduleId` | 53 | `?pagina=n` (the history page). |
 
 ## Shared additions (additive)

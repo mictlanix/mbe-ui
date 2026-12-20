@@ -83,10 +83,10 @@ Two new Análisis entries over mbe-api's existing views and schedules routes, pl
 | **III. Contract-driven API** | Pass | Only the generated client. Responses are mapped to freezed entities. Errors come from codes, with new mappings in R13. Server gaps go in one mbe-api issue (R14). |
 | **IV. Deny-by-default RBAC** | Pass | **Entries:** `kMeasureFamilyReadPairs`. **Owner actions:** `owner == userId`. **Pickers:** `isAdministrator` until G3. **Schedule actions:** own view only. Absent, never disabled. |
 | **V. Material 3 / formatting** | Pass | **Components:** `DataTableView`, `SegmentedButton`, `StatusChip`, `ListStateViews`, `FormErrorBanner`, `ErrorBanner`, `FactStripRow`, `CatalogPagination`, `CatalogEntityPicker`, `showResponsiveDialog`, `TimestampText`. **Formatting:** times through the formatters, ids and dates mono, file size through `formatFileSize`. |
-| **VI. List and record surface** | Pass | No app-bar actions. The filter is in the strip; row actions are in a row menu. One vertical scroll at every width, and tables scroll inside themselves. The history is a record page with a back button. |
+| **VI. List and record surface** | Pass | **Lists:** both are a filter row (`CatalogFilterBar`, no search since the server has none; facets in the shared filter sheet: Propietario for views, Activo tri-state for schedules), a `DataTableView` and `CatalogPagination` over the loaded list (R6, R8). **Record kind:** saved views and schedules are neither catalog form records nor documents (R16): a view's surface is the report it opens, a schedule's is its history page (a full screen with its own address). Rows keep the cap of two icons, built with `buildCatalogRowActions`: the shared Edit icon (owner only) and one overflow menu. A schedule's Delete is on its history page; a view's Delete is in the overflow menu because its surface (the report) is not the place to delete a bookmark (R16). **Destructive means confirmed:** both deletes confirm with the primary action marked destructive. One vertical scroll at every width; table rows grow with the text size. |
 | **VII. Online-only** | Pass | Nothing cached. A view's screen settings are not kept on the device (R3). |
 
-**Post-design re-check (after Phase 1):** Pass.
+**Post-design re-check (after Phase 1):** Pass, after `/speckit-analyze` (2026-12-20) moved both lists to the shared filter row and pagination, recorded the record-kind decision (R16), and marked the deletes destructive.
 - **Additive changes to shared types:** `NavBranch` gains 52 and 53; `analytics_paths` gains four paths; `localize_problem` gains seven codes and two resource labels; `analytics_value_format` gains `formatFileSize`.
 - **Every switch site is updated:** the nav tree and `StatefulShellRoute` branches, the route gate in `app_router`'s location clauses, the `ErrorCode` switch and the resource label maps.
 - **The one deviation from "every date comes from the server":** detail-view period resolution (R5). It is recorded as a known gap and removed when G1 ships; it uses the same business date and rules as the existing period chips.
@@ -99,7 +99,7 @@ Two new Análisis entries over mbe-api's existing views and schedules routes, pl
 specs/092-saved-views-schedules/
 ├── spec.md
 ├── plan.md              # this file
-├── research.md          # R1–R15 (probe, decisions, mbe-api request)
+├── research.md          # R1–R16 (probe, decisions, mbe-api request, record kind)
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
@@ -127,7 +127,7 @@ lib/features/analytics/
     ├── analytics_paths.dart                               # four paths
     ├── analytics_value_format.dart                        # formatFileSize
     ├── views/saved_views_providers.dart
-    ├── views/saved_views_screen.dart                      # list, filter, row menu
+    ├── views/saved_views_screen.dart                      # filter row, pagination, row actions
     ├── views/view_opener_screen.dart                      # run → replace
     ├── views/save_view_dialog.dart                        # save, edit, copy
     ├── views/view_period_field.dart                       # twelve keys, N days, range
@@ -155,7 +155,7 @@ integration_test/saved_views_quickstart_test.dart
 - [research.md](research.md):
   - R1 the probe; R2 placement; R3 what a view stores; R4 the period; R5 opening a view;
   - R6 the list; R7 edit, copy, share and delete; R8 schedules; R9 the editor; R10 history;
-  - R11 rights; R12 phone; R13 errors; R14 the mbe-api request; R15 accounts.
+  - R11 rights; R12 phone; R13 errors; R14 the mbe-api request; R15 accounts; R16 record kind and row actions.
 - [data-model.md](data-model.md): the entities, `SavedViewTarget`, drafts, routes and the shared additions.
 - [contracts/ui-contract.md](contracts/ui-contract.md): Guardar vista, both lists, the opener, the editor, history, phone and navigation.
 - [contracts/repository.md](contracts/repository.md): the repository, providers and fakes.

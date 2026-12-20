@@ -32,7 +32,7 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 
 ## Vistas guardadas (`/analytics/views`; FR-005–FR-008)
 
-**Strip:** a `SegmentedButton` (`views_filter`) with Todas, Mías and Compartidas conmigo. There is no search.
+**Filter row:** `CatalogFilterBar` with no search control (the server has none) and the badged filters icon (`views_filters`). Its sheet holds one facet, Propietario (`views_owner_facet`): Todas, Mías, Compartidas conmigo. **Pagination:** `CatalogPagination` at 20 over the loaded, filtered list.
 
 **Table** (`DataTableView`, frozen first column):
 
@@ -43,11 +43,11 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 | Periodo | The period's name, or two mono dates for Fechas fijas. |
 | Propietario | "Yo", or the user id in mono. |
 | *(chip)* | Compartida, on views of others. |
-| ⋮ | `view_actions_<id>`. |
+| *(actions)* | `buildCatalogRowActions`: the shared Edit icon (`view_edit_<id>`, owner only) and one overflow menu (`view_actions_<id>`). |
 
-**Row menu:**
-- **owner:** Abrir, Programar envío, Editar, Guardar una copia, Eliminar;
-- **shared user:** Abrir, Guardar una copia.
+**Row click** (or the name) opens the view. **Overflow menu:**
+- **owner:** Programar envío, Guardar una copia, Eliminar;
+- **shared user:** Guardar una copia.
 
 **States** (`ListStateViews`):
 - loading;
@@ -58,12 +58,12 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 **Dialogs:**
 - **Editar** (`edit_view_dialog`): the save dialog with the current values. Compartir con stays administrator-only.
 - **Guardar una copia** (`copy_view_dialog`): the save dialog with the name "<name> (copia)" and the same period; no sharing.
-- **Eliminar** (`delete_view_dialog`): "¿Eliminar «<name>»? Sus envíos programados también se eliminarán." The text gives the count when it is known.
+- **Eliminar** (`delete_view_dialog`): "¿Eliminar «<name>»? Sus envíos programados también se eliminarán." The text gives the count when it is known. The primary action, Eliminar, is marked destructive.
 
 ## Opening a view (`/analytics/views/:viewId`; FR-006)
 
 - **Loading:** a centred progress indicator with "Abriendo «<name>»…". Before the list has loaded, it reads "Abriendo vista…".
-- **Success:** `context.go(target, replace)` to the screen (R5). The browser's Back returns to the list.
+- **Success:** `Router.neglect(context, () => context.go(target))`, so the target replaces the opener's browser-history entry (R5). Back from the target returns to the list, never to the opener (which would run the view again).
 - **Refusal:** an `ErrorBanner` with the localized message.
   - Buttons: Volver a Vistas guardadas, plus Editar and Eliminar when the caller owns the view.
   - A 404 reads "La vista ya no existe" and offers only Volver.
@@ -81,9 +81,11 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 | Próximo envío | `TimestampText`. |
 | Activo | A `Switch` (`schedule_enabled_<id>`) on own schedules, a `StatusChip` otherwise. |
 | Propietario | Administrators only: "Yo" or "Otro usuario" (G2). |
-| ⋮ | Own schedules only: Editar, Ver historial, Eliminar. Others: Ver historial. |
+| *(actions)* | `buildCatalogRowActions`: the shared Edit icon (`schedule_edit_<id>`) on own schedules only; no overflow menu. The row click opens the history. |
 
-**States:** empty ("Aún no hay envíos programados. Programa uno desde Vistas guardadas."), loading, error.
+**Filter row:** `CatalogFilterBar`, no search, the badged filters icon (`schedules_filters`) with one tri-state facet, Activo (`schedules_enabled_facet`): Todos, Activos, Pausados. **Pagination:** `CatalogPagination` at 20 over the loaded, filtered list.
+
+**States:** empty ("Aún no hay envíos programados. Programa uno desde Vistas guardadas."), filtered empty, loading, error.
 
 **Editor** (`schedule_dialog`):
 - **Frecuencia** (`schedule_cadence`): Diario, Semanal or Mensual.
@@ -97,11 +99,11 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 - Cancelar / **Guardar**.
 - An ineligible recipient's chip is marked, and the field error is "<user> no tiene acceso a <family>".
 
-**Eliminar** (`delete_schedule_dialog`): "¿Eliminar el envío de «<view>»? También se borra su historial."
+**Eliminar** (`delete_schedule_dialog`), from the history page: "¿Eliminar el envío de «<view>»? También se borra su historial." The primary action is marked destructive.
 
 ## Send history (`/analytics/schedules/:scheduleId`; FR-012)
 
-**Header:** the view's name, Cuándo, Formato, Próximo envío and the Activo state, using `FactStripRow`. A `RecordBackButton` returns to the list.
+**Header:** the view's name, Cuándo, Formato, Próximo envío and the Activo state, using `FactStripRow`. A `RecordBackButton` returns to the list. **Actions** (own schedules only): Eliminar (`schedule_delete`) at the leading edge in the error style, and Editar (`schedule_history_edit`) at the trailing edge. On a deleted schedule the page returns to the list.
 
 **Table** (`DataTableView`, `CatalogPagination` at 20):
 
@@ -121,8 +123,8 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 
 - Every screen is one vertical scroll at 360 wide, and tables scroll sideways inside themselves.
 - Dialogs are sheets.
-- The row menu is the only place for row actions at every width.
-- At the largest text size names wrap, and nothing is cut.
+- Row actions are the Edit icon and at most one overflow menu at every width (R16).
+- At the largest text size the tables grow their rows and keep each cell on one line; names wrap only outside tables. Nothing is cut.
 
 ## Navigation (FR-001)
 

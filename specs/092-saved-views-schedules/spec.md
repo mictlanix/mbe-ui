@@ -168,7 +168,7 @@ A manager on a phone opens a shared view, checks a schedule's last send and paus
 **Acceptance Scenarios**:
 
 1. **Given** a phone, **Then** the lists, the editors and the history work in one vertical scroll, the editors open as sheets, and every action is reachable.
-2. **Given** the largest text, **Then** nothing is cut; names may wrap.
+2. **Given** the largest text, **Then** nothing is cut; table rows grow with the text, and names wrap only outside tables (dialogs, headers).
 
 ### Edge Cases
 
@@ -199,7 +199,7 @@ A manager on a phone opens a shared view, checks a schedule's last send and paus
 
 **Vistas guardadas**
 
-- **FR-005**: The list MUST show the user's views and those shared with them, by name, with kind (Reporte, Tablero, Detalle, Cliente), period, owner ("Yo" for their own) and a shared marker, with filters Todas, Mías and Compartidas conmigo.
+- **FR-005**: The list MUST show the user's views and those shared with them, by name, with kind (Reporte, Tablero, Detalle, Cliente), period, owner ("Yo" for their own) and a shared marker, paged, with a Propietario filter (Todas, Mías, Compartidas conmigo) in the shared filter panel.
 - **FR-006**: Every view MUST have its own address, which runs it and lands on its screen with its saved choices and the period the server resolved for today. Bookmarking that address reopens the view with the period of the day it is opened. A refusal MUST show the localized reason; for the owner, Editar and Eliminar stay available.
 - **FR-007**: The owner MUST be able to rename a view, change its period and change who it is shared with, and delete it after a confirmation that says its schedules are deleted too. A shared user MUST be offered only Abrir and Guardar una copia.
 - **FR-008**: Sharing a view and choosing schedule recipients MUST pick from active users through a picker. The server lists users to administrators only, so a lookup of active users eligible for a view MUST be requested from mbe-api (in the one issue of FR-017). Until it ships, the share and recipient pickers MUST be offered to administrators only; a non-administrator can still save, open, copy and edit their views and schedule sends without recipients, and the sharing and recipient controls MUST be absent for them, not disabled.
@@ -208,16 +208,16 @@ A manager on a phone opens a shared view, checks a schedule's last send and paus
 
 - **FR-009**: Programar MUST be offered on the user's own views only. The editor MUST offer frequency (Diario; Semanal with one or more weekdays; Mensual with a day 1–31, noting that past a month's end it runs on the last day), time of day, format (PDF, XLSX, CSV; PDF only for a Tablero view, the only format the server exports it to), subject and recipients, and an on/off switch.
 - **FR-010**: A recipient the server refuses MUST be named in the editor with the localized reason (including the family they lack), and the schedule MUST NOT be saved until it is fixed.
-- **FR-011**: The list MUST show each schedule's view, when it runs (for example "Lun y jue · 08:00", "Mensual · día 1"), format, recipient count, next run time and on/off state. Administrators MUST see every schedule; others see their own. A schedule on the user's own view reads "Yo"; until the server sends owners and view names (FR-013), another user's schedule reads "Otro usuario" and names its view by number. Edit, switch and delete MUST be offered only on the user's own schedules; deleting asks for confirmation.
+- **FR-011**: The list MUST show each schedule's view, when it runs (for example "Lun y jue · 08:00", "Mensual · día 1"), format, recipient count, next run time and on/off state. Administrators MUST see every schedule; others see their own. A schedule on the user's own view reads "Yo"; until the server sends owners and view names (FR-013), another user's schedule reads "Otro usuario" and names its view by number. The list MUST be paged and filterable by Activo (Todos, Activos, Pausados). Edit, switch and delete MUST be offered only on the user's own schedules; deleting is done from the schedule's history page and asks for confirmation.
 - **FR-012**: Each schedule MUST offer its send history, newest first and paged: date, outcome (Enviado, Falló, Omitido, En curso), recipients reached, recipients dropped, and for sent ones the file size and rows; a failure or skip MUST show the localized message for its code.
-- **FR-013**: The schedule list's last-send outcome (drawn by the canvas), and the owner and view name for schedules on views the administrator cannot see, MUST come from the server; until the server sends them, the list MUST show what it has, and the gaps MUST be filed as one mbe-api issue.
+- **FR-013**: The schedule list's last-send outcome (drawn by the canvas), and the owner and view name for schedules on views the administrator cannot see, MUST come from the server; until the server sends them, the list MUST show what it has, and the gaps are filed in mictlanix/mbe-api#400.
 
 **Across the feature**
 
 - **FR-014**: Every date, time and figure MUST be shown as the server sends it, in business time, through the app's formatters. The one exception until the server provides it: running a drill-down view returns no dates, so the app resolves that view's period itself, the same way its period chips do, and the gap is in the FR-017 issue.
 - **FR-015**: Every server refusal MUST show the localized message for its code, never the server's text.
-- **FR-016**: Every screen and editor MUST work at phone width and the largest text size, in one vertical scroll, with editors as sheets on phones.
-- **FR-017**: Where the server lacks something the canvas draws, the spec MUST record the difference and file it in one mbe-api issue; the app MUST NOT compute or guess it.
+- **FR-016**: Every screen and editor MUST work at phone width and the largest text size, in one vertical scroll, with editors as sheets on phones. Table rows grow with the text size; no cell is cut.
+- **FR-017**: Where the server lacks something the canvas draws, the spec MUST record the difference and file it in one mbe-api issue (filed as mictlanix/mbe-api#400); the app MUST NOT compute or guess it.
 
 ### Key Entities
 
