@@ -3,7 +3,7 @@
   "specName": "Saved views and scheduled sends (Vistas guardadas and Envíos programados)",
   "branch": "092-saved-views-schedules",
   "currentStep": "tasks",
-  "status": "tasking",
+  "status": "ready-to-implement",
   "history": [
     {
       "step": "specify",
@@ -39,6 +39,13 @@
       "kind": "start",
       "by": "extension",
       "at": "2026-12-20T12:36:40.276Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T12:39:15.919Z"
     }
   ],
   "telemetryInstanceId": "fd6368f8-cd5f-4556-905e-09f84f4a0cfc"

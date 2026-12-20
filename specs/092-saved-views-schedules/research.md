@@ -267,7 +267,7 @@ The fixed-range 422 is never reached: the dialog validates it first (R4).
 | **G6** *(optional)* | Keep a free-form `presentation` map on a view, so screen-only settings survive. | Screen defaults on open (R3). |
 | **Also** | The reversed fixed range answers FastAPI's validation shape instead of a coded `analytics.period_invalid`. | The dialog validates first (R4). |
 
-The request is drafted in the task list and filed only with the user's OK.
+Filed as **mictlanix/mbe-api#400** on 2026-12-20 (T002). Its numbered points are G1–G5 and, in point 6, G6 and the reversed fixed range.
 
 ## R15. Accounts and data
 

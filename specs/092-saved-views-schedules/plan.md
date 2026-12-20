@@ -26,7 +26,7 @@ Two new Análisis entries over mbe-api's existing views and schedules routes, pl
 - an editor with frequency, days, time, format (PDF only for the Tablero), subject and, for administrators, recipients;
 - each schedule's paged send history at `/analytics/schedules/:id`, with outcome chips, counts, size, rows and the localized reason.
 
-**The probe changed the plan in eight places** (see Spec changes). What the server lacks is one mbe-api request (R14):
+**The probe changed the plan in eight places** (see Spec changes). What the server lacks is one mbe-api request, filed as mictlanix/mbe-api#400 (R14):
 - G1: resolved dates on detail runs;
 - G2: owner, view name and last send on schedules;
 - G3: an eligible-users lookup;
