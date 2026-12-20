@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Saved views and scheduled sends (Vistas guardadas and Envíos programados)",
   "branch": "092-saved-views-schedules",
-  "currentStep": "specify",
-  "status": "specified",
+  "currentStep": "tasks",
+  "status": "tasking",
   "history": [
     {
       "step": "specify",
@@ -18,6 +18,27 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-20T00:45:32.425Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T12:26:29.527Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T12:34:28.172Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T12:36:40.276Z"
     }
   ],
   "telemetryInstanceId": "fd6368f8-cd5f-4556-905e-09f84f4a0cfc"

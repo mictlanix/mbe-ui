@@ -68,7 +68,7 @@ A sales manager builds an Explorar report of net sales and margin by branch for 
 1. **Given** an Explorar report on screen, **When** the user taps Guardar vista, enters a name and a relative period and saves, **Then** the view is stored with the report's measures, dimensions, filters, sorting and options, and the period chosen.
 2. **Given** the Tablero, a drill-down or Cliente 360 on screen, **When** the user saves it, **Then** it is stored as a view of that kind, with that screen's choices.
 3. **Given** a name the user already used, **When** they save, **Then** they see that the name is taken and can change it; nothing is overwritten.
-4. **Given** a screen showing a custom date range, **When** they save, **Then** the period offered defaults to the closest relative period, and "Fechas fijas" keeps the exact range.
+4. **Given** a screen on a preset period (Hoy, Esta semana, Este mes, Mes pasado, Este año), **When** they save, **Then** the period offered is that preset; on a custom range it is "Fechas fijas" with the exact range. Any other period can be chosen.
 
 ---
 
@@ -152,7 +152,7 @@ An administrator opens Envíos programados and sees every user's schedules, with
 
 **Acceptance Scenarios**:
 
-1. **Given** an administrator, **When** they open Envíos programados, **Then** they see every schedule with its owner, and each user sees only their own.
+1. **Given** an administrator, **When** they open Envíos programados, **Then** they see every schedule, their own marked "Yo" and the rest "Otro usuario" until the server names owners (FR-011), and each other user sees only their own.
 2. **Given** another user's schedule, **Then** the administrator can open its history but is not offered edit, pause or delete, as the server allows only the owner.
 
 ---
@@ -194,27 +194,27 @@ A manager on a phone opens a shared view, checks a schedule's last send and paus
 
 **Saving**
 
-- **FR-003**: Saving MUST store the screen's own choices (for Explorar: measures, dimensions, filters, grain, comparison, sorting, top and options; for the Tablero: its branch and comparison; for the drill-down: its kind, flag and filters; for Cliente 360: the customer) with a name and a relative period chosen by the user, defaulting to the screen's current period. The dates themselves are never stored; "Fechas fijas" stores the exact range.
+- **FR-003**: Saving MUST store the screen's own choices (for Explorar: measures, dimensions, filters, grain, comparison, sorting, top and options; for the Tablero: its branch and comparison; for the drill-down: its kind, flag and filters; for Cliente 360: the customer) with a name and a relative period chosen by the user, defaulting to the screen's current period. The dates themselves are never stored; "Fechas fijas" stores the exact range. The server keeps only what the screen sends it, so Explorar's screen-only settings (chart or table, the hidden Otros row) are not saved, and a view opens with the screen's defaults for them.
 - **FR-004**: A name already used by the same user MUST be refused with the localized message and keep the dialog open; nothing is overwritten.
 
 **Vistas guardadas**
 
 - **FR-005**: The list MUST show the user's views and those shared with them, by name, with kind (Reporte, Tablero, Detalle, Cliente), period, owner ("Yo" for their own) and a shared marker, with filters Todas, Mías and Compartidas conmigo.
-- **FR-006**: Opening a view MUST land on its screen with its saved choices and the period resolved for today, with an address that reopens it. A refusal MUST show the localized reason; for the owner, Editar and Eliminar stay available.
+- **FR-006**: Every view MUST have its own address, which runs it and lands on its screen with its saved choices and the period the server resolved for today. Bookmarking that address reopens the view with the period of the day it is opened. A refusal MUST show the localized reason; for the owner, Editar and Eliminar stay available.
 - **FR-007**: The owner MUST be able to rename a view, change its period and change who it is shared with, and delete it after a confirmation that says its schedules are deleted too. A shared user MUST be offered only Abrir and Guardar una copia.
 - **FR-008**: Sharing a view and choosing schedule recipients MUST pick from active users through a picker. The server lists users to administrators only, so a lookup of active users eligible for a view MUST be requested from mbe-api (in the one issue of FR-017). Until it ships, the share and recipient pickers MUST be offered to administrators only; a non-administrator can still save, open, copy and edit their views and schedule sends without recipients, and the sharing and recipient controls MUST be absent for them, not disabled.
 
 **Envíos programados**
 
-- **FR-009**: Programar MUST be offered on the user's own views only. The editor MUST offer frequency (Diario; Semanal with one or more weekdays; Mensual with a day 1–31, noting that past a month's end it runs on the last day), time of day, format (PDF, XLSX, CSV), subject and recipients, and an on/off switch.
+- **FR-009**: Programar MUST be offered on the user's own views only. The editor MUST offer frequency (Diario; Semanal with one or more weekdays; Mensual with a day 1–31, noting that past a month's end it runs on the last day), time of day, format (PDF, XLSX, CSV; PDF only for a Tablero view, the only format the server exports it to), subject and recipients, and an on/off switch.
 - **FR-010**: A recipient the server refuses MUST be named in the editor with the localized reason (including the family they lack), and the schedule MUST NOT be saved until it is fixed.
-- **FR-011**: The list MUST show each schedule's view, when it runs (for example "Lun y jue · 08:00", "Mensual · día 1"), format, recipient count, next run time and on/off state. Administrators MUST see every schedule with its owner; others see their own. Edit, switch and delete MUST be offered only on the user's own schedules; deleting asks for confirmation.
+- **FR-011**: The list MUST show each schedule's view, when it runs (for example "Lun y jue · 08:00", "Mensual · día 1"), format, recipient count, next run time and on/off state. Administrators MUST see every schedule; others see their own. A schedule on the user's own view reads "Yo"; until the server sends owners and view names (FR-013), another user's schedule reads "Otro usuario" and names its view by number. Edit, switch and delete MUST be offered only on the user's own schedules; deleting asks for confirmation.
 - **FR-012**: Each schedule MUST offer its send history, newest first and paged: date, outcome (Enviado, Falló, Omitido, En curso), recipients reached, recipients dropped, and for sent ones the file size and rows; a failure or skip MUST show the localized message for its code.
-- **FR-013**: The schedule list's last-send outcome (drawn by the canvas) and view name for schedules on views the administrator cannot see MUST come from the server; until the server sends them, the list MUST show what it has, and the gaps MUST be filed as one mbe-api issue.
+- **FR-013**: The schedule list's last-send outcome (drawn by the canvas), and the owner and view name for schedules on views the administrator cannot see, MUST come from the server; until the server sends them, the list MUST show what it has, and the gaps MUST be filed as one mbe-api issue.
 
 **Across the feature**
 
-- **FR-014**: Every date, time and figure MUST be shown as the server sends it, in business time, through the app's formatters.
+- **FR-014**: Every date, time and figure MUST be shown as the server sends it, in business time, through the app's formatters. The one exception until the server provides it: running a drill-down view returns no dates, so the app resolves that view's period itself, the same way its period chips do, and the gap is in the FR-017 issue.
 - **FR-015**: Every server refusal MUST show the localized message for its code, never the server's text.
 - **FR-016**: Every screen and editor MUST work at phone width and the largest text size, in one vertical scroll, with editors as sheets on phones.
 - **FR-017**: Where the server lacks something the canvas draws, the spec MUST record the difference and file it in one mbe-api issue; the app MUST NOT compute or guess it.
@@ -242,7 +242,7 @@ A manager on a phone opens a shared view, checks a schedule's last send and paus
 - **Navigation:** Vistas guardadas and Envíos programados are Análisis entries, as the canvas notes decide; Reportes is unchanged.
 - **Kinds:** the four server kinds map to Explorar, Tablero, drill-down and Cliente 360; other pages save through Explorar.
 - **Copy of a shared view:** "Guardar una copia" creates a new own view from the shared definition; the server needs nothing new for it.
-- **Formats:** the server accepts PDF, XLSX and CSV for schedules; the canvas draws two, and the app offers all three.
-- **A schedule with no recipients:** the server accepts it; research confirms whether it then mails the owner, and the editor says so.
+- **Formats:** the server accepts PDF, XLSX and CSV for schedules, except PDF only for a Tablero view; the canvas draws two, and the app offers what the server accepts.
+- **A schedule with no recipients:** the server accepts it, and the editor marks it "Sin destinatarios". Whether the server skips such a send or mails the owner is asked in the FR-017 issue; the history shows what happened.
 - **Email delivery** is configured on the server; the app does not set it up or test it.
 - **Rights:** views need any analytics family; schedules need the owner's own view; administrators list every schedule. No new privilege is involved.
