@@ -15199,4 +15199,472 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get analyticsReportPurchasePriceHistory =>
       'Historial de precio de compra';
+
+  @override
+  String get savedViewsTitle => 'Vistas guardadas';
+
+  @override
+  String get schedulesTitle => 'Envíos programados';
+
+  @override
+  String get savedViewSaveButton => 'Guardar vista';
+
+  @override
+  String get savedViewEditTitle => 'Editar vista';
+
+  @override
+  String get savedViewCopyTitle => 'Guardar una copia';
+
+  @override
+  String savedViewCopyName(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get savedViewNameTaken => 'Ya tienes una vista con ese nombre';
+
+  @override
+  String get savedViewNameRequired => 'Escribe un nombre.';
+
+  @override
+  String get savedViewPeriodLabel => 'Periodo';
+
+  @override
+  String get savedViewDaysLabel => 'Días';
+
+  @override
+  String savedViewDaysInvalid(String max) {
+    return 'Escribe de 1 a $max días.';
+  }
+
+  @override
+  String get savedViewRangeLabel => 'Fechas';
+
+  @override
+  String get savedViewRangeRequired => 'Elige las fechas.';
+
+  @override
+  String get savedViewShareLabel => 'Compartir con';
+
+  @override
+  String get savedViewShareHint => 'Busca un usuario';
+
+  @override
+  String get savedViewSaved => 'Vista guardada';
+
+  @override
+  String get savedViewUpdated => 'Vista actualizada';
+
+  @override
+  String get savedViewDeleted => 'Vista eliminada';
+
+  @override
+  String get savedViewSeeAction => 'Ver';
+
+  @override
+  String get savedViewPeriodYesterday => 'Ayer';
+
+  @override
+  String get savedViewPeriodThisQuarter => 'Este trimestre';
+
+  @override
+  String get savedViewPeriodLastWeek => 'Semana pasada';
+
+  @override
+  String get savedViewPeriodLastQuarter => 'Trimestre pasado';
+
+  @override
+  String get savedViewPeriodLastYear => 'Año pasado';
+
+  @override
+  String get savedViewPeriodLastNDays => 'Últimos N días';
+
+  @override
+  String savedViewPeriodLastNDaysValue(String days) {
+    return 'Últimos $days días';
+  }
+
+  @override
+  String get savedViewPeriodFixed => 'Fechas fijas';
+
+  @override
+  String savedViewPeriodFixedValue(String start, String end) {
+    return '$start a $end';
+  }
+
+  @override
+  String get savedViewKindReport => 'Reporte';
+
+  @override
+  String get savedViewKindDashboard => 'Tablero';
+
+  @override
+  String get savedViewKindDetail => 'Detalle';
+
+  @override
+  String get savedViewKindCustomer => 'Cliente';
+
+  @override
+  String get savedViewsColumnPeriod => 'Periodo';
+
+  @override
+  String get savedViewsColumnOwner => 'Propietario';
+
+  @override
+  String get savedViewsOwnerMe => 'Yo';
+
+  @override
+  String get savedViewsSharedChip => 'Compartida';
+
+  @override
+  String get savedViewsOwnerFacet => 'Propietario';
+
+  @override
+  String get savedViewsOwnerAll => 'Todas';
+
+  @override
+  String get savedViewsOwnerMine => 'Mías';
+
+  @override
+  String get savedViewsOwnerShared => 'Compartidas conmigo';
+
+  @override
+  String get savedViewsEmpty =>
+      'Aún no tienes vistas guardadas. Usa Guardar vista en Explorar, el Tablero, el detalle o Cliente 360.';
+
+  @override
+  String get savedViewsFilteredEmpty => 'Ninguna vista coincide con el filtro.';
+
+  @override
+  String get savedViewActionSchedule => 'Programar envío';
+
+  @override
+  String get savedViewActionCopy => 'Guardar una copia';
+
+  @override
+  String get savedViewDeleteTitle => 'Eliminar vista';
+
+  @override
+  String savedViewDeleteBody(String name) {
+    return '¿Eliminar «$name»? Sus envíos programados también se eliminarán.';
+  }
+
+  @override
+  String savedViewDeleteBodyCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'eliminarán sus $count envíos programados',
+      one: 'eliminará su envío programado',
+    );
+    return '¿Eliminar «$name»? También se $_temp0.';
+  }
+
+  @override
+  String savedViewOpening(String name) {
+    return 'Abriendo «$name»…';
+  }
+
+  @override
+  String get savedViewOpeningGeneric => 'Abriendo vista…';
+
+  @override
+  String get savedViewBackToList => 'Volver a Vistas guardadas';
+
+  @override
+  String get savedViewGone => 'La vista ya no existe';
+
+  @override
+  String get schedulesColumnView => 'Vista';
+
+  @override
+  String get schedulesColumnWhen => 'Cuándo';
+
+  @override
+  String get schedulesColumnFormat => 'Formato';
+
+  @override
+  String get schedulesColumnRecipients => 'Destinatarios';
+
+  @override
+  String get schedulesColumnNextRun => 'Próximo envío';
+
+  @override
+  String get schedulesColumnActive => 'Activo';
+
+  @override
+  String get schedulesOwnerOther => 'Otro usuario';
+
+  @override
+  String schedulesViewFallback(String id) {
+    return 'Vista n.º $id';
+  }
+
+  @override
+  String schedulesWhenDaily(String time) {
+    return 'Diario · $time';
+  }
+
+  @override
+  String schedulesWhenWeekly(String days, String time) {
+    return '$days · $time';
+  }
+
+  @override
+  String schedulesWhenMonthly(String day, String time) {
+    return 'Mensual · día $day · $time';
+  }
+
+  @override
+  String schedulesListAnd(String front, String last) {
+    return '$front y $last';
+  }
+
+  @override
+  String get schedulesWeekdayMon => 'Lun';
+
+  @override
+  String get schedulesWeekdayTue => 'Mar';
+
+  @override
+  String get schedulesWeekdayWed => 'Mié';
+
+  @override
+  String get schedulesWeekdayThu => 'Jue';
+
+  @override
+  String get schedulesWeekdayFri => 'Vie';
+
+  @override
+  String get schedulesWeekdaySat => 'Sáb';
+
+  @override
+  String get schedulesWeekdaySun => 'Dom';
+
+  @override
+  String get schedulesActiveFacet => 'Activo';
+
+  @override
+  String get schedulesActiveAll => 'Todos';
+
+  @override
+  String get schedulesActiveOn => 'Activos';
+
+  @override
+  String get schedulesActiveOff => 'Pausados';
+
+  @override
+  String get schedulesEmpty =>
+      'Aún no hay envíos programados. Programa uno desde Vistas guardadas.';
+
+  @override
+  String get schedulesFilteredEmpty => 'Ningún envío coincide con el filtro.';
+
+  @override
+  String get scheduleCreateTitle => 'Programar envío';
+
+  @override
+  String get scheduleEditTitle => 'Editar envío';
+
+  @override
+  String get scheduleCadenceLabel => 'Frecuencia';
+
+  @override
+  String get scheduleCadenceDaily => 'Diario';
+
+  @override
+  String get scheduleCadenceWeekly => 'Semanal';
+
+  @override
+  String get scheduleCadenceMonthly => 'Mensual';
+
+  @override
+  String get scheduleWeekdaysLabel => 'Días';
+
+  @override
+  String get scheduleWeekdayRequired => 'Elige al menos un día.';
+
+  @override
+  String get scheduleMonthDayLabel => 'Día del mes';
+
+  @override
+  String get scheduleMonthDayInvalid => 'Elige un día del 1 al 31.';
+
+  @override
+  String get scheduleMonthDayCaption =>
+      'Si el mes es más corto, se envía el último día';
+
+  @override
+  String get scheduleTimeLabel => 'Hora';
+
+  @override
+  String get scheduleFormatLabel => 'Formato';
+
+  @override
+  String get scheduleSubjectLabel => 'Asunto';
+
+  @override
+  String get scheduleSubjectRequired => 'Escribe un asunto.';
+
+  @override
+  String get scheduleRecipientsLabel => 'Destinatarios';
+
+  @override
+  String get scheduleRecipientsNone => 'Sin destinatarios';
+
+  @override
+  String get scheduleEnabledLabel => 'Activo';
+
+  @override
+  String get scheduleCreated => 'Envío programado';
+
+  @override
+  String get scheduleUpdated => 'Envío actualizado';
+
+  @override
+  String get scheduleDeleted => 'Envío eliminado';
+
+  @override
+  String get scheduleGone => 'El envío programado ya no existe';
+
+  @override
+  String get scheduleDeleteTitle => 'Eliminar envío';
+
+  @override
+  String scheduleDeleteBody(String view) {
+    return '¿Eliminar el envío de «$view»? También se borra su historial.';
+  }
+
+  @override
+  String get scheduleHistoryColumnDate => 'Fecha';
+
+  @override
+  String get scheduleHistoryColumnOutcome => 'Resultado';
+
+  @override
+  String get scheduleHistoryColumnSentTo => 'Enviado a';
+
+  @override
+  String get scheduleHistoryColumnDropped => 'Omitidos';
+
+  @override
+  String get scheduleHistoryColumnSize => 'Tamaño';
+
+  @override
+  String get scheduleHistoryColumnRows => 'Filas';
+
+  @override
+  String get scheduleHistoryColumnReason => 'Motivo';
+
+  @override
+  String get scheduleOutcomeSent => 'Enviado';
+
+  @override
+  String get scheduleOutcomeFailed => 'Falló';
+
+  @override
+  String get scheduleOutcomeSkipped => 'Omitido';
+
+  @override
+  String get scheduleOutcomeRunning => 'En curso';
+
+  @override
+  String get scheduleHistoryEmpty => 'Este envío aún no se ha ejecutado';
+
+  @override
+  String get scheduleReasonNoRecipients => 'No había destinatarios.';
+
+  @override
+  String get scheduleReasonTooManyRecipients => 'Demasiados destinatarios.';
+
+  @override
+  String get scheduleReasonUnknown => 'No se pudo enviar.';
+
+  @override
+  String fileSizeKb(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String fileSizeMb(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String apiErrorAnalyticsViewInvalid(String field) {
+    return 'La vista ya no es válida: $field.';
+  }
+
+  @override
+  String get analyticsViewFieldGeneric => 'su definición';
+
+  @override
+  String get analyticsViewFieldMeasures => 'medidas';
+
+  @override
+  String get analyticsViewFieldDimensions => 'dimensiones';
+
+  @override
+  String get analyticsViewFieldFilters => 'filtros';
+
+  @override
+  String get analyticsViewFieldComparison => 'comparación';
+
+  @override
+  String get analyticsViewFieldCustomer => 'cliente';
+
+  @override
+  String get analyticsViewFieldKind => 'tipo';
+
+  @override
+  String apiErrorAnalyticsRecipientIneligible(String user, String family) {
+    return '$user no tiene acceso a $family.';
+  }
+
+  @override
+  String get apiErrorAnalyticsAttachmentTooLarge =>
+      'El archivo pasó el límite para enviarse por correo.';
+
+  @override
+  String apiResourceAnalyticsView(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vistas',
+      one: 'vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderAnalyticsView => 'feminine';
+
+  @override
+  String apiResourceAnalyticsSchedule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'envíos programados',
+      one: 'envío programado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderAnalyticsSchedule => 'masculine';
+
+  @override
+  String get savedViewSaveFailed => 'No se pudo guardar la vista.';
+
+  @override
+  String get savedViewDeleteFailed => 'No se pudo eliminar la vista.';
+
+  @override
+  String get scheduleSaveFailed => 'No se pudo guardar el envío.';
+
+  @override
+  String get scheduleDeleteFailed => 'No se pudo eliminar el envío.';
+
+  @override
+  String get savedViewOpenFailed => 'No se pudo abrir la vista.';
 }

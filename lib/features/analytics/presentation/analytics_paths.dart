@@ -32,3 +32,16 @@ const analyticsDownloadsPath = '/analytics/downloads';
 
 /// Fiscal y proveedores (spec 091).
 const analyticsFiscalPath = '/analytics/fiscal';
+
+/// Vistas guardadas (spec 092), shell branch 52. `/analytics/views/:viewId`
+/// runs a view and replaces itself with the screen's own address.
+const analyticsViewsPath = '/analytics/views';
+
+String analyticsViewPath(int viewId) => '$analyticsViewsPath/$viewId';
+
+/// Envíos programados (spec 092), shell branch 53. `/analytics/schedules/
+/// :scheduleId` is a schedule's send history.
+const analyticsSchedulesPath = '/analytics/schedules';
+
+String analyticsSchedulePath(int scheduleId) =>
+    '$analyticsSchedulesPath/$scheduleId';

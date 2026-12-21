@@ -773,4 +773,12 @@ void main() {
       expect(find.text('Comisión'), findsWidgets);
     });
   });
+
+  testWidgets('Guardar vista opens the dialog', (tester) async {
+    await pump(tester, _url(_overdue));
+    expect(key('detail_save_view'), findsOneWidget);
+    await tester.tap(key('detail_save_view'));
+    await tester.pumpAndSettle();
+    expect(key('save_view_dialog'), findsOneWidget);
+  });
 }

@@ -29,6 +29,7 @@ void main() {
     'analytics.dimension_not_applicable',
     'analytics.export_expired',
     'analytics.pdf_too_large',
+    'analytics.recipient_ineligible',
     'analytics.period_invalid',
     'analytics.sort_invalid',
     'analytics.too_many_dimensions',

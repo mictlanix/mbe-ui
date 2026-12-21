@@ -31,6 +31,12 @@ final Map<api.ErrorCode, Map<String, Object?>> problemFixtures = {
     'end': '2026-12-10',
   },
   api.ErrorCode.analyticsPeriodSortInvalid: {'sort': '-net_sales'},
+  api.ErrorCode.analyticsPeriodAttachmentTooLarge: {},
+  api.ErrorCode.analyticsPeriodRecipientIneligible: {
+    'user': 'qanoaccess',
+    'family': 'sales',
+  },
+  api.ErrorCode.analyticsPeriodViewInvalid: {'key': 'measures.0'},
   api.ErrorCode.analyticsPeriodStockOptionsInvalid: {
     'option': 'dead_days',
     'value': 100,

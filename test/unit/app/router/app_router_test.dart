@@ -26,6 +26,10 @@ import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_scree
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_history_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/schedules/schedules_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/saved_views_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/view_opener_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/accounts/data/receivables_repository_impl.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
@@ -3316,7 +3320,7 @@ void main() {
       expect(NavBranch.purchaseOrders, 41);
       expect(shell.navigationShell.currentIndex, NavBranch.purchaseOrders);
       // Positional: Tickets de gasto (42, spec 081) follows it.
-      expect(shell.navigationShell.route.branches.length, 52);
+      expect(shell.navigationShell.route.branches.length, 54);
     });
 
     testWidgets('a user without it is redirected home from Órdenes de '
@@ -3440,7 +3444,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.expenseVouchers, 42);
       expect(shell.navigationShell.currentIndex, NavBranch.expenseVouchers);
-      expect(shell.navigationShell.route.branches.length, 52);
+      expect(shell.navigationShell.route.branches.length, 54);
     });
 
     testWidgets('a user without it is redirected home from the list', (
@@ -3713,7 +3717,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsReports, 47);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsReports);
-      expect(shell.navigationShell.route.branches.length, 52);
+      expect(shell.navigationShell.route.branches.length, 54);
     });
 
     testWidgets('a CommissionsBySalesPerson (112) reader reaches Explorar, on '
@@ -3810,7 +3814,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsDownloads, 49);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsDownloads);
-      expect(shell.navigationShell.route.branches.length, 52);
+      expect(shell.navigationShell.route.branches.length, 54);
     }
 
     testWidgets('an administrator reaches Descargas CSV, on shell branch '
@@ -3887,7 +3891,7 @@ void main() {
       final shell = tester.widget<AppShell>(find.byType(AppShell));
       expect(NavBranch.analyticsFiscal, 51);
       expect(shell.navigationShell.currentIndex, NavBranch.analyticsFiscal);
-      expect(shell.navigationShell.route.branches.length, 52);
+      expect(shell.navigationShell.route.branches.length, 54);
     }
 
     testWidgets('an administrator reaches it, on shell branch '
@@ -3921,6 +3925,64 @@ void main() {
         expect(find.byType(FiscalSuppliersScreen), findsNothing);
       });
     }
+  });
+
+  group('092-saved-views-schedules — the views and schedules routes gate on '
+      'any measure family read', () {
+    User reader(String id, SystemObject object) => User(
+      userId: id,
+      email: '$id@example.com',
+      administrator: false,
+      status: EntityStatus.active,
+      sessionVersion: 1,
+      settings: const UserSettings(facilityId: 51),
+      privileges: [Privilege(systemObject: object, rawValue: 2)],
+    );
+
+    final routes = <(String, Type, int)>[
+      ('/analytics/views', SavedViewsScreen, NavBranch.analyticsViews),
+      ('/analytics/views/7', ViewOpenerScreen, NavBranch.analyticsViews),
+      ('/analytics/schedules', SchedulesScreen, NavBranch.analyticsSchedules),
+      (
+        '/analytics/schedules/3',
+        ScheduleHistoryScreen,
+        NavBranch.analyticsSchedules,
+      ),
+    ];
+
+    for (final (path, screen, branch) in routes) {
+      testWidgets('$path reaches its screen on shell branch $branch for a '
+          'reader of one family', (tester) async {
+        final handle = await pumpAt(
+          tester,
+          reader('fiscal-only', SystemObject.fiscalDocuments),
+          path,
+        );
+        await tester.pump();
+        expect(handle.router.state.uri.path, path);
+        expect(find.byType(screen), findsOneWidget);
+        final shell = tester.widget<AppShell>(find.byType(AppShell));
+        expect(shell.navigationShell.currentIndex, branch);
+      });
+
+      testWidgets('$path sends a user with no right home', (tester) async {
+        final handle = await pumpAt(tester, _noAccessUser, path);
+        expect(handle.router.state.uri.path, '/');
+        expect(find.byType(screen), findsNothing);
+      });
+    }
+
+    testWidgets('a bad id still opens the opener, which will not find it', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        reader('fiscal-only', SystemObject.fiscalDocuments),
+        '/analytics/views/abc',
+      );
+      await tester.pump();
+      expect(find.byType(ViewOpenerScreen), findsOneWidget);
+    });
   });
 
   group('088-receivables-customer-360 — /analytics/customers/:customerId '

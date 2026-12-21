@@ -184,7 +184,7 @@ void main() {
         ..dimensions.add(api.DimensionKey.salesperson)
         ..start = api.Date(2026, 12, 1)
         ..end = api.Date(2026, 12, 16)
-        ..comparison = api.Comparison.previousPeriod
+        ..comparison = api.AnalyticsQueryRequestComparisonEnum.previousPeriod
         ..top = 2,
     );
 

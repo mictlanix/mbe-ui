@@ -25244,6 +25244,822 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchase price history'**
   String get analyticsReportPurchasePriceHistory;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Saved views'**
+  String get savedViewsTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled sends'**
+  String get schedulesTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Save view'**
+  String get savedViewSaveButton;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Edit view'**
+  String get savedViewEditTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get savedViewCopyTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String savedViewCopyName(String name);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a view with that name'**
+  String get savedViewNameTaken;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get savedViewNameRequired;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get savedViewPeriodLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get savedViewDaysLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to {max} days.'**
+  String savedViewDaysInvalid(String max);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get savedViewRangeLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the dates.'**
+  String get savedViewRangeRequired;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Share with'**
+  String get savedViewShareLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a user'**
+  String get savedViewShareHint;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'View saved'**
+  String get savedViewSaved;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'View updated'**
+  String get savedViewUpdated;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'View deleted'**
+  String get savedViewDeleted;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get savedViewSeeAction;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get savedViewPeriodYesterday;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'This quarter'**
+  String get savedViewPeriodThisQuarter;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get savedViewPeriodLastWeek;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Last quarter'**
+  String get savedViewPeriodLastQuarter;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get savedViewPeriodLastYear;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Last N days'**
+  String get savedViewPeriodLastNDays;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String savedViewPeriodLastNDaysValue(String days);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed dates'**
+  String get savedViewPeriodFixed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String savedViewPeriodFixedValue(String start, String end);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get savedViewKindReport;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get savedViewKindDashboard;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get savedViewKindDetail;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get savedViewKindCustomer;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get savedViewsColumnPeriod;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get savedViewsColumnOwner;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get savedViewsOwnerMe;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get savedViewsSharedChip;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get savedViewsOwnerFacet;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get savedViewsOwnerAll;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get savedViewsOwnerMine;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with me'**
+  String get savedViewsOwnerShared;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'You have no saved views yet. Use Save view in Explore, the Dashboard, the detail or Customer 360.'**
+  String get savedViewsEmpty;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'No view matches the filter.'**
+  String get savedViewsFilteredEmpty;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a send'**
+  String get savedViewActionSchedule;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get savedViewActionCopy;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Delete view'**
+  String get savedViewDeleteTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? Its scheduled sends will be deleted too.'**
+  String savedViewDeleteBody(String name);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? {count, plural, one{Its scheduled send} other{Its {count} scheduled sends}} will be deleted too.'**
+  String savedViewDeleteBodyCount(String name, int count);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Opening “{name}”…'**
+  String savedViewOpening(String name);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Opening view…'**
+  String get savedViewOpeningGeneric;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Saved views'**
+  String get savedViewBackToList;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The view no longer exists'**
+  String get savedViewGone;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get schedulesColumnView;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get schedulesColumnWhen;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get schedulesColumnFormat;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get schedulesColumnRecipients;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Next send'**
+  String get schedulesColumnNextRun;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get schedulesColumnActive;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Another user'**
+  String get schedulesOwnerOther;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'View no. {id}'**
+  String schedulesViewFallback(String id);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Daily · {time}'**
+  String schedulesWhenDaily(String time);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{days} · {time}'**
+  String schedulesWhenWeekly(String days, String time);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly · day {day} · {time}'**
+  String schedulesWhenMonthly(String day, String time);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{front} and {last}'**
+  String schedulesListAnd(String front, String last);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get schedulesWeekdayMon;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get schedulesWeekdayTue;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get schedulesWeekdayWed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get schedulesWeekdayThu;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get schedulesWeekdayFri;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get schedulesWeekdaySat;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get schedulesWeekdaySun;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get schedulesActiveFacet;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get schedulesActiveAll;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get schedulesActiveOn;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get schedulesActiveOff;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'There are no scheduled sends yet. Schedule one from Saved views.'**
+  String get schedulesEmpty;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'No send matches the filter.'**
+  String get schedulesFilteredEmpty;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a send'**
+  String get scheduleCreateTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Edit send'**
+  String get scheduleEditTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get scheduleCadenceLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get scheduleCadenceDaily;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get scheduleCadenceWeekly;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get scheduleCadenceMonthly;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get scheduleWeekdaysLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day.'**
+  String get scheduleWeekdayRequired;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get scheduleMonthDayLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day from 1 to 31.'**
+  String get scheduleMonthDayInvalid;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'If the month is shorter, it is sent on the last day'**
+  String get scheduleMonthDayCaption;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get scheduleTimeLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get scheduleFormatLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get scheduleSubjectLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a subject.'**
+  String get scheduleSubjectRequired;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get scheduleRecipientsLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'No recipients'**
+  String get scheduleRecipientsNone;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get scheduleEnabledLabel;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Send scheduled'**
+  String get scheduleCreated;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Send updated'**
+  String get scheduleUpdated;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Send deleted'**
+  String get scheduleDeleted;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The scheduled send no longer exists'**
+  String get scheduleGone;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Delete send'**
+  String get scheduleDeleteTitle;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the send of “{view}”? Its history is deleted too.'**
+  String scheduleDeleteBody(String view);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get scheduleHistoryColumnDate;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get scheduleHistoryColumnOutcome;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to'**
+  String get scheduleHistoryColumnSentTo;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get scheduleHistoryColumnDropped;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get scheduleHistoryColumnSize;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get scheduleHistoryColumnRows;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get scheduleHistoryColumnReason;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get scheduleOutcomeSent;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get scheduleOutcomeFailed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get scheduleOutcomeSkipped;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get scheduleOutcomeRunning;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'This send has not run yet'**
+  String get scheduleHistoryEmpty;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'There were no recipients.'**
+  String get scheduleReasonNoRecipients;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'Too many recipients.'**
+  String get scheduleReasonTooManyRecipients;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The send failed.'**
+  String get scheduleReasonUnknown;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String fileSizeKb(String value);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{value} MB'**
+  String fileSizeMb(String value);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The view is no longer valid: {field}.'**
+  String apiErrorAnalyticsViewInvalid(String field);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'its definition'**
+  String get analyticsViewFieldGeneric;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'measures'**
+  String get analyticsViewFieldMeasures;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'dimensions'**
+  String get analyticsViewFieldDimensions;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'filters'**
+  String get analyticsViewFieldFilters;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'comparison'**
+  String get analyticsViewFieldComparison;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'customer'**
+  String get analyticsViewFieldCustomer;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'kind'**
+  String get analyticsViewFieldKind;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{user} has no access to {family}.'**
+  String apiErrorAnalyticsRecipientIneligible(String user, String family);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The file is over the limit for sending by email.'**
+  String get apiErrorAnalyticsAttachmentTooLarge;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{view} other{views}}'**
+  String apiResourceAnalyticsView(int count);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'feminine'**
+  String get apiResourceGenderAnalyticsView;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{scheduled send} other{scheduled sends}}'**
+  String apiResourceAnalyticsSchedule(int count);
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'masculine'**
+  String get apiResourceGenderAnalyticsSchedule;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The view could not be saved.'**
+  String get savedViewSaveFailed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The view could not be deleted.'**
+  String get savedViewDeleteFailed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The send could not be saved.'**
+  String get scheduleSaveFailed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The send could not be deleted.'**
+  String get scheduleDeleteFailed;
+
+  /// spec 092: saved views and scheduled sends
+  ///
+  /// In en, this message translates to:
+  /// **'The view could not be opened.'**
+  String get savedViewOpenFailed;
 }
 
 class _AppLocalizationsDelegate

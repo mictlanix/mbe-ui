@@ -67,6 +67,10 @@ import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_s
 import 'package:mbe_ui/features/analytics/presentation/downloads/downloads_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_history_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/schedules/schedules_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/saved_views_screen.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/view_opener_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payment_detail_screen.dart';
 import 'package:mbe_ui/features/purchases/presentation/supplier_payments/supplier_payments_list_screen.dart';
@@ -767,6 +771,47 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 path: analyticsFiscalPath,
                 builder: (context, state) =>
                     FiscalSuppliersScreen(query: ListQuery.fromUri(state.uri)),
+              ),
+            ],
+          ),
+          // 092-saved-views-schedules: appended last (indexes 52 and 53),
+          // same rationale as `payments` above. Gated on any measure
+          // family's read right, see `_routeGate`.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsViewsPath,
+                builder: (context, state) =>
+                    SavedViewsScreen(query: ListQuery.fromUri(state.uri)),
+                routes: [
+                  GoRoute(
+                    path: ':viewId',
+                    builder: (context, state) => ViewOpenerScreen(
+                      viewId:
+                          int.tryParse(state.pathParameters['viewId']!) ?? 0,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: analyticsSchedulesPath,
+                builder: (context, state) =>
+                    SchedulesScreen(query: ListQuery.fromUri(state.uri)),
+                routes: [
+                  GoRoute(
+                    path: ':scheduleId',
+                    builder: (context, state) => ScheduleHistoryScreen(
+                      scheduleId:
+                          int.tryParse(state.pathParameters['scheduleId']!) ??
+                          0,
+                      query: ListQuery.fromUri(state.uri),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1566,8 +1611,12 @@ NavGate? _routeGate(String location) {
   // the same gate as the menu entries: the tile families plus Commissions 112
   // and Purchases 20/75. These clauses must precede the `analyticsPath`
   // prefix clause below, which would otherwise match them.
+  // 092-saved-views-schedules: Vistas guardadas and Envíos programados take
+  // the same gate (research R11).
   if (location.startsWith(analyticsReportsPath) ||
-      location.startsWith(analyticsExplorePath)) {
+      location.startsWith(analyticsExplorePath) ||
+      location.startsWith(analyticsViewsPath) ||
+      location.startsWith(analyticsSchedulesPath)) {
     return const AnyPrivilegeGate(kMeasureFamilyReadPairs);
   }
   // 085-analytics-foundation: any tile family's read right (research R3),
