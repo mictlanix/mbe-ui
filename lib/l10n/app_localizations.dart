@@ -25665,6 +25665,18 @@ abstract class AppLocalizations {
   /// **'Sun'**
   String get schedulesWeekdaySun;
 
+  /// spec 092: one schedule's state
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get scheduleStateOn;
+
+  /// spec 092: one schedule's state
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get scheduleStateOff;
+
   /// spec 092: saved views and scheduled sends
   ///
   /// In en, this message translates to:

@@ -196,4 +196,82 @@ void main() {
     expect(fake.created.single.$2['comparison'], 'same_period_last_year');
     expect(aSavedView().kind, SavedViewKind.report);
   });
+
+  group('edit and copy (T023)', () {
+    Future<void> openFor(
+      WidgetTester tester,
+      SaveViewMode mode,
+      SavedView view, {
+      bool admin = true,
+    }) async {
+      await harness.pumpChild(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            key: const Key('open'),
+            onPressed: () async {
+              result = await showSaveViewDialog(
+                context,
+                mode: mode,
+                view: view,
+              );
+              closed = true;
+            },
+            child: const Text('open'),
+          ),
+        ),
+        who: admin
+            ? AnalyticsHarness.user(
+                rights: AnalyticsHarness.none,
+                administrator: true,
+                userId: 'admin',
+              )
+            : null,
+        extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+      );
+      await tester.tap(key('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an edit with nothing changed sends nothing but the id', (
+      tester,
+    ) async {
+      fake.views.add(aSavedView(sharedWith: const ['ana']));
+      await openFor(tester, SaveViewMode.edit, fake.views.single);
+      expect(key('save_view_share_ana'), findsOneWidget);
+      await tester.tap(key('save_view_submit'));
+      await tester.pumpAndSettle();
+      expect(fake.viewUpdates.single, (1, null, null, null));
+    });
+
+    testWidgets('removing a shared user sends only the new list', (
+      tester,
+    ) async {
+      fake.views.add(aSavedView(sharedWith: const ['ana', 'beto']));
+      await openFor(tester, SaveViewMode.edit, fake.views.single);
+      tester.widget<InputChip>(key('save_view_share_ana')).onDeleted!();
+      await tester.pumpAndSettle();
+      await tester.tap(key('save_view_submit'));
+      await tester.pumpAndSettle();
+      final (id, name, period, shared) = fake.viewUpdates.single;
+      expect((id, name, period), (1, null, null));
+      expect(shared, ['beto']);
+    });
+
+    testWidgets('sharing is absent for a non-administrator', (tester) async {
+      fake.views.add(aSavedView(owner: 'analyst'));
+      await openFor(tester, SaveViewMode.edit, fake.views.single, admin: false);
+      expect(find.text('Compartir con'), findsNothing);
+    });
+
+    testWidgets('a copy offers no sharing and starts as "<name> (copia)"', (
+      tester,
+    ) async {
+      fake.views.add(aSavedView(sharedWith: const ['ana']));
+      await openFor(tester, SaveViewMode.copy, fake.views.single);
+      expect(key('copy_view_dialog'), findsOneWidget);
+      expect(find.text('Compartir con'), findsNothing);
+      expect(find.text('Ventas del mes (copia)'), findsOneWidget);
+    });
+  });
 }

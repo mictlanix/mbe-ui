@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/accounts/data/payables_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/data/fiscal_suppliers_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
@@ -147,6 +148,7 @@ import '../../features/inventory/stock_fixtures.dart';
 
 import '../../features/accounts/fake_payables_repository.dart';
 import '../../features/analytics/fake_analytics_repository.dart';
+import '../../features/analytics/fake_saved_views_repository.dart';
 import '../../features/analytics/fake_fiscal_suppliers_repository.dart';
 import '../../features/commissions/fake_commission_analytics_repository.dart';
 import '../../features/accounts/fake_receivables_repository.dart';
@@ -3939,6 +3941,12 @@ void main() {
       privileges: [Privilege(systemObject: object, rawValue: 2)],
     );
 
+    List<Override> overrides() => [
+      savedViewsRepositoryProvider.overrideWithValue(
+        FakeSavedViewsRepository(),
+      ),
+    ];
+
     final routes = <(String, Type, int)>[
       ('/analytics/views', SavedViewsScreen, NavBranch.analyticsViews),
       ('/analytics/views/7', ViewOpenerScreen, NavBranch.analyticsViews),
@@ -3957,6 +3965,7 @@ void main() {
           tester,
           reader('fiscal-only', SystemObject.fiscalDocuments),
           path,
+          extraOverrides: overrides(),
         );
         await tester.pump();
         expect(handle.router.state.uri.path, path);
@@ -3979,6 +3988,7 @@ void main() {
         tester,
         reader('fiscal-only', SystemObject.fiscalDocuments),
         '/analytics/views/abc',
+        extraOverrides: overrides(),
       );
       await tester.pump();
       expect(find.byType(ViewOpenerScreen), findsOneWidget);

@@ -1358,13 +1358,11 @@ void main() {
   });
 
   group('Vistas guardadas and Envíos programados (spec 092)', () {
-    NavDestination entry(String id) =>
-        kNavigationTree
-                .whereType<NavGroup>()
-                .firstWhere((g) => g.id == 'analytics')
-                .children
-                .firstWhere((d) => d.id == id)
-            as NavDestination;
+    NavDestination entry(String id) => kNavigationTree
+        .whereType<NavGroup>()
+        .firstWhere((g) => g.id == 'analytics')
+        .children
+        .firstWhere((d) => d.id == id);
 
     test('are on branches 52 and 53, gated on every measure family', () {
       expect(entry('analytics-views').route, '/analytics/views');

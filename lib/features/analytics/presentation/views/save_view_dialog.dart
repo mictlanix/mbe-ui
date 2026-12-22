@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/saved_views_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/user_chips_field.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/view_period_field.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -56,6 +58,7 @@ class SaveViewDialog extends ConsumerStatefulWidget {
 class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
   late final TextEditingController _name;
   late ViewPeriod _period;
+  late List<String> _shared;
   bool _busy = false;
   String? _nameError;
   AppError? _error;
@@ -67,6 +70,8 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
     _period = widget.mode == SaveViewMode.create
         ? widget.target!.period
         : view!.period;
+    // A copy starts unshared; an edit starts from who has it now.
+    _shared = widget.mode == SaveViewMode.edit ? [...view!.sharedWith] : [];
     _name = TextEditingController(
       text: widget.mode == SaveViewMode.create ? '' : view!.name,
     );
@@ -112,7 +117,7 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
           saved = await views.create(
             t.kind,
             t.definition,
-            SavedViewDraft(name: name, period: _period),
+            SavedViewDraft(name: name, period: _period, sharedWith: _shared),
           );
         case SaveViewMode.copy:
           final v = widget.view!;
@@ -127,6 +132,7 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
             v.id,
             name: name == v.name ? null : name,
             period: _period == v.period ? null : _period,
+            sharedWith: listEquals(_shared, v.sharedWith) ? null : _shared,
           );
       }
       if (mounted) navigator.pop(saved);
@@ -198,6 +204,15 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
             value: _period,
             onChanged: (p) => setState(() => _period = p),
           ),
+          if (widget.mode != SaveViewMode.copy) ...[
+            SizedBox(height: spacing.md),
+            UserChipsField(
+              label: l10n.savedViewShareLabel,
+              value: _shared,
+              keyPrefix: 'save_view_share',
+              onChanged: (v) => setState(() => _shared = v),
+            ),
+          ],
         ],
       ),
     );

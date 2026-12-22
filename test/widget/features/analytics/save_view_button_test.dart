@@ -91,4 +91,17 @@ void main() {
     expect(fake.created, isEmpty);
     expect(find.text('Vista guardada'), findsNothing);
   });
+
+  testWidgets('the snackbar leaves on its own, Ver or not', (tester) async {
+    await pump(tester, target());
+    await tester.tap(key('the_button'));
+    await tester.pumpAndSettle();
+    await tester.enterText(key('save_view_name'), 'qa092 se va');
+    await tester.tap(key('save_view_submit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vista guardada'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Vista guardada'), findsNothing);
+  });
 }

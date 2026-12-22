@@ -15442,6 +15442,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get schedulesWeekdaySun => 'Dom';
 
   @override
+  String get scheduleStateOn => 'Activo';
+
+  @override
+  String get scheduleStateOff => 'Pausado';
+
+  @override
   String get schedulesActiveFacet => 'Activo';
 
   @override

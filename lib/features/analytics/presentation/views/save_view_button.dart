@@ -36,6 +36,9 @@ class SaveViewButton extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.savedViewSaved),
+        // A SnackBar with an action otherwise stays until dismissed, and
+        // every later message waits behind it.
+        persist: false,
         action: SnackBarAction(
           label: l10n.savedViewSeeAction,
           onPressed: () => router?.go(analyticsViewsPath),

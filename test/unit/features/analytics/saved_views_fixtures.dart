@@ -163,12 +163,16 @@ List<ScheduleSend> someSends() => [
   aSend(id: 1, dropped: const ['qanoaccess']),
 ];
 
-/// A refusal as the server sends it, for the fake's failure handlers.
+/// A coded refusal, typed as the real client types it, for the fake's
+/// failure handlers.
 AppError aRefusal(
   int status,
   String code, [
   Map<String, Object?> params = const {},
-]) => AppError.server(
-  statusCode: status,
-  problem: ApiProblem.fromBody({'code': code, 'params': params}),
-);
+]) {
+  final problem = ApiProblem.fromBody({'code': code, 'params': params});
+  // As the client's interceptor maps them.
+  return status == 404
+      ? AppError.notFound(null, problem)
+      : AppError.server(statusCode: status, problem: problem);
+}
