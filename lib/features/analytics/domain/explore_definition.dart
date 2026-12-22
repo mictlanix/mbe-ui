@@ -459,6 +459,46 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     return fromQuery(ListQuery(facets: facets), catalog, today).$1;
   }
 
+  /// A saved report's request read back (spec 092): measures, dimensions,
+  /// grain, filters, comparison, VAT, sort, top, stock options and facility,
+  /// with the request's dates as a custom period. Screen-only settings (view,
+  /// "Otros", needs) take their defaults, because the server does not keep
+  /// them. The hidden cost-coverage measure is whatever the request held.
+  static ExploreDefinition fromRequest(api.AnalyticsQueryRequest r) {
+    final stock = r.stockOptions;
+    return ExploreDefinition(
+      period: CustomPeriod(r.start.toDateTime(), r.end.toDateTime()),
+      facility: r.facility,
+      comparison: switch (r.comparison) {
+        null ||
+        api.AnalyticsQueryRequestComparisonEnum.none => ExploreComparison.none,
+        api.AnalyticsQueryRequestComparisonEnum.samePeriodLastYear =>
+          ExploreComparison.lastYear,
+        _ => ExploreComparison.previous,
+      },
+      measures: r.measures.toList(),
+      dimensions: r.dimensions?.toList() ?? const [],
+      grain: r.grain ?? api.Grain.month,
+      filters: [
+        for (final f in r.filters ?? const <api.AnalyticsFilter>[])
+          for (final v in f.values)
+            ExploreFilter(dimension: f.dimension, value: v),
+      ],
+      top: r.top,
+      vatIncluded: r.vat == api.VatTreatment.included,
+      sort: ExploreSort.fromWire(r.sort),
+      stock: stock == null
+          ? const StockOptionsChoice()
+          : StockOptionsChoice(
+              velocityDays: stock.velocityDays,
+              deadDays: stock.deadDays,
+              slowCoverDays: stock.slowCoverDays,
+              leadDays: stock.leadDays,
+              coverDays: stock.coverDays,
+            ),
+    ).normalized();
+  }
+
   /// The server request; null for a scoped user with no facility, where
   /// there is nothing to scope it to (as Tablero, research R6). A wide user's
   /// request carries the chosen facility, a scoped user's always their own.
@@ -499,8 +539,10 @@ abstract class ExploreDefinition with _$ExploreDefinition {
             ),
         ])
         ..comparison = switch (comparison) {
-          ExploreComparison.previous => api.Comparison.previousPeriod,
-          ExploreComparison.lastYear => api.Comparison.samePeriodLastYear,
+          ExploreComparison.previous =>
+            api.AnalyticsQueryRequestComparisonEnum.previousPeriod,
+          ExploreComparison.lastYear =>
+            api.AnalyticsQueryRequestComparisonEnum.samePeriodLastYear,
           ExploreComparison.none => null,
         }
         ..vat = vatIncluded

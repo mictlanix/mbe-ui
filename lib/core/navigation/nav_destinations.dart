@@ -207,6 +207,11 @@ class NavBranch {
   // 091-fiscal-supplier-analytics: appended last, same rationale as above —
   // the destination follows Descargas CSV in the Análisis group.
   static const int analyticsFiscal = 51;
+
+  // 092-saved-views-schedules: appended last, same rationale as above — the
+  // destinations follow Fiscal y proveedores in the Análisis group.
+  static const int analyticsViews = 52;
+  static const int analyticsSchedules = 53;
 }
 
 /// The full navigation tree for the app, before access filtering. New
@@ -797,6 +802,26 @@ const List<NavItem> kNavigationTree = [
         branchIndex: NavBranch.analyticsFiscal,
         gate: AnyPrivilegeGate(kFiscalSuppliersReadPairs),
       ),
+      // Vistas guardadas and Envíos programados (spec 092 research R2, R11):
+      // any measure family's read right, the same gate as Reportes.
+      NavDestination(
+        id: 'analytics-views',
+        label: _analyticsViewsLabel,
+        icon: Icons.bookmarks_outlined,
+        selectedIcon: Icons.bookmarks,
+        route: '/analytics/views',
+        branchIndex: NavBranch.analyticsViews,
+        gate: AnyPrivilegeGate(kMeasureFamilyReadPairs),
+      ),
+      NavDestination(
+        id: 'analytics-schedules',
+        label: _analyticsSchedulesLabel,
+        icon: Icons.schedule_send_outlined,
+        selectedIcon: Icons.schedule_send,
+        route: '/analytics/schedules',
+        branchIndex: NavBranch.analyticsSchedules,
+        gate: AnyPrivilegeGate(kMeasureFamilyReadPairs),
+      ),
     ],
   ),
   // Sistema: administration of people and places.
@@ -866,6 +891,8 @@ String _analyticsDownloadsLabel(AppLocalizations l10n) =>
     l10n.analyticsDownloadsMenu;
 String _analyticsFiscalLabel(AppLocalizations l10n) =>
     l10n.fiscalSuppliersTitle;
+String _analyticsViewsLabel(AppLocalizations l10n) => l10n.savedViewsTitle;
+String _analyticsSchedulesLabel(AppLocalizations l10n) => l10n.schedulesTitle;
 String _inventoryLabel(AppLocalizations l10n) => l10n.navInventoryGroup;
 String _inventoryReceiptsLabel(AppLocalizations l10n) =>
     l10n.navInventoryReceipts;

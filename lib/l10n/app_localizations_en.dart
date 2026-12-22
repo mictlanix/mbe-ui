@@ -15121,4 +15121,478 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsReportPurchasePriceHistory => 'Purchase price history';
+
+  @override
+  String get savedViewsTitle => 'Saved views';
+
+  @override
+  String get schedulesTitle => 'Scheduled sends';
+
+  @override
+  String get savedViewSaveButton => 'Save view';
+
+  @override
+  String get savedViewEditTitle => 'Edit view';
+
+  @override
+  String get savedViewCopyTitle => 'Save a copy';
+
+  @override
+  String savedViewCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get savedViewNameTaken => 'You already have a view with that name';
+
+  @override
+  String get savedViewNameRequired => 'Enter a name.';
+
+  @override
+  String get savedViewPeriodLabel => 'Period';
+
+  @override
+  String get savedViewDaysLabel => 'Days';
+
+  @override
+  String savedViewDaysInvalid(String max) {
+    return 'Enter 1 to $max days.';
+  }
+
+  @override
+  String get savedViewRangeLabel => 'Dates';
+
+  @override
+  String get savedViewRangeRequired => 'Choose the dates.';
+
+  @override
+  String get savedViewShareLabel => 'Share with';
+
+  @override
+  String get savedViewShareHint => 'Search for a user';
+
+  @override
+  String get savedViewSaved => 'View saved';
+
+  @override
+  String get savedViewUpdated => 'View updated';
+
+  @override
+  String get savedViewDeleted => 'View deleted';
+
+  @override
+  String get savedViewSeeAction => 'See';
+
+  @override
+  String get savedViewPeriodYesterday => 'Yesterday';
+
+  @override
+  String get savedViewPeriodThisQuarter => 'This quarter';
+
+  @override
+  String get savedViewPeriodLastWeek => 'Last week';
+
+  @override
+  String get savedViewPeriodLastQuarter => 'Last quarter';
+
+  @override
+  String get savedViewPeriodLastYear => 'Last year';
+
+  @override
+  String get savedViewPeriodLastNDays => 'Last N days';
+
+  @override
+  String savedViewPeriodLastNDaysValue(String days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get savedViewPeriodFixed => 'Fixed dates';
+
+  @override
+  String savedViewPeriodFixedValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get savedViewKindReport => 'Report';
+
+  @override
+  String get savedViewKindDashboard => 'Dashboard';
+
+  @override
+  String get savedViewKindDetail => 'Detail';
+
+  @override
+  String get savedViewKindCustomer => 'Customer';
+
+  @override
+  String get savedViewsColumnPeriod => 'Period';
+
+  @override
+  String get savedViewsColumnOwner => 'Owner';
+
+  @override
+  String get savedViewsOwnerMe => 'Me';
+
+  @override
+  String get savedViewsSharedChip => 'Shared';
+
+  @override
+  String get savedViewsOwnerFacet => 'Owner';
+
+  @override
+  String get savedViewsOwnerAll => 'All';
+
+  @override
+  String get savedViewsOwnerMine => 'Mine';
+
+  @override
+  String get savedViewsOwnerShared => 'Shared with me';
+
+  @override
+  String get savedViewsEmpty =>
+      'You have no saved views yet. Use Save view in Explore, the Dashboard, the detail or Customer 360.';
+
+  @override
+  String get savedViewsFilteredEmpty => 'No view matches the filter.';
+
+  @override
+  String get savedViewActionSchedule => 'Schedule a send';
+
+  @override
+  String get savedViewActionCopy => 'Save a copy';
+
+  @override
+  String get savedViewDeleteTitle => 'Delete view';
+
+  @override
+  String savedViewDeleteBody(String name) {
+    return 'Delete “$name”? Its scheduled sends will be deleted too.';
+  }
+
+  @override
+  String savedViewDeleteBodyCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count scheduled sends',
+      one: 'Its scheduled send',
+    );
+    return 'Delete “$name”? $_temp0 will be deleted too.';
+  }
+
+  @override
+  String savedViewOpening(String name) {
+    return 'Opening “$name”…';
+  }
+
+  @override
+  String get savedViewOpeningGeneric => 'Opening view…';
+
+  @override
+  String get savedViewBackToList => 'Back to Saved views';
+
+  @override
+  String get savedViewGone => 'The view no longer exists';
+
+  @override
+  String get schedulesColumnView => 'View';
+
+  @override
+  String get schedulesColumnWhen => 'When';
+
+  @override
+  String get schedulesColumnFormat => 'Format';
+
+  @override
+  String get schedulesColumnRecipients => 'Recipients';
+
+  @override
+  String get schedulesColumnNextRun => 'Next send';
+
+  @override
+  String get schedulesColumnActive => 'Active';
+
+  @override
+  String get schedulesOwnerOther => 'Another user';
+
+  @override
+  String schedulesViewFallback(String id) {
+    return 'View no. $id';
+  }
+
+  @override
+  String schedulesWhenDaily(String time) {
+    return 'Daily · $time';
+  }
+
+  @override
+  String schedulesWhenWeekly(String days, String time) {
+    return '$days · $time';
+  }
+
+  @override
+  String schedulesWhenMonthly(String day, String time) {
+    return 'Monthly · day $day · $time';
+  }
+
+  @override
+  String schedulesListAnd(String front, String last) {
+    return '$front and $last';
+  }
+
+  @override
+  String get schedulesWeekdayMon => 'Mon';
+
+  @override
+  String get schedulesWeekdayTue => 'Tue';
+
+  @override
+  String get schedulesWeekdayWed => 'Wed';
+
+  @override
+  String get schedulesWeekdayThu => 'Thu';
+
+  @override
+  String get schedulesWeekdayFri => 'Fri';
+
+  @override
+  String get schedulesWeekdaySat => 'Sat';
+
+  @override
+  String get schedulesWeekdaySun => 'Sun';
+
+  @override
+  String get scheduleStateOn => 'Active';
+
+  @override
+  String get scheduleStateOff => 'Paused';
+
+  @override
+  String get schedulesActiveFacet => 'Active';
+
+  @override
+  String get schedulesActiveAll => 'All';
+
+  @override
+  String get schedulesActiveOn => 'Active';
+
+  @override
+  String get schedulesActiveOff => 'Paused';
+
+  @override
+  String get schedulesEmpty =>
+      'There are no scheduled sends yet. Schedule one from Saved views.';
+
+  @override
+  String get schedulesFilteredEmpty => 'No send matches the filter.';
+
+  @override
+  String get scheduleCreateTitle => 'Schedule a send';
+
+  @override
+  String get scheduleEditTitle => 'Edit send';
+
+  @override
+  String get scheduleCadenceLabel => 'Frequency';
+
+  @override
+  String get scheduleCadenceDaily => 'Daily';
+
+  @override
+  String get scheduleCadenceWeekly => 'Weekly';
+
+  @override
+  String get scheduleCadenceMonthly => 'Monthly';
+
+  @override
+  String get scheduleWeekdaysLabel => 'Days';
+
+  @override
+  String get scheduleWeekdayRequired => 'Choose at least one day.';
+
+  @override
+  String get scheduleMonthDayLabel => 'Day of the month';
+
+  @override
+  String get scheduleMonthDayInvalid => 'Choose a day from 1 to 31.';
+
+  @override
+  String get scheduleMonthDayCaption =>
+      'If the month is shorter, it is sent on the last day';
+
+  @override
+  String get scheduleTimeLabel => 'Time';
+
+  @override
+  String get scheduleFormatLabel => 'Format';
+
+  @override
+  String get scheduleSubjectLabel => 'Subject';
+
+  @override
+  String get scheduleSubjectRequired => 'Enter a subject.';
+
+  @override
+  String get scheduleRecipientsLabel => 'Recipients';
+
+  @override
+  String get scheduleRecipientsNone => 'No recipients';
+
+  @override
+  String get scheduleEnabledLabel => 'Active';
+
+  @override
+  String get scheduleCreated => 'Send scheduled';
+
+  @override
+  String get scheduleUpdated => 'Send updated';
+
+  @override
+  String get scheduleDeleted => 'Send deleted';
+
+  @override
+  String get scheduleGone => 'The scheduled send no longer exists';
+
+  @override
+  String get scheduleDeleteTitle => 'Delete send';
+
+  @override
+  String scheduleDeleteBody(String view) {
+    return 'Delete the send of “$view”? Its history is deleted too.';
+  }
+
+  @override
+  String get scheduleHistoryColumnDate => 'Date';
+
+  @override
+  String get scheduleHistoryColumnOutcome => 'Outcome';
+
+  @override
+  String get scheduleHistoryColumnSentTo => 'Sent to';
+
+  @override
+  String get scheduleHistoryColumnDropped => 'Skipped';
+
+  @override
+  String get scheduleHistoryColumnSize => 'Size';
+
+  @override
+  String get scheduleHistoryColumnRows => 'Rows';
+
+  @override
+  String get scheduleHistoryColumnReason => 'Reason';
+
+  @override
+  String get scheduleOutcomeSent => 'Sent';
+
+  @override
+  String get scheduleOutcomeFailed => 'Failed';
+
+  @override
+  String get scheduleOutcomeSkipped => 'Skipped';
+
+  @override
+  String get scheduleOutcomeRunning => 'Running';
+
+  @override
+  String get scheduleHistoryEmpty => 'This send has not run yet';
+
+  @override
+  String get scheduleReasonNoRecipients => 'There were no recipients.';
+
+  @override
+  String get scheduleReasonTooManyRecipients => 'Too many recipients.';
+
+  @override
+  String get scheduleReasonUnknown => 'The send failed.';
+
+  @override
+  String fileSizeKb(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String fileSizeMb(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String apiErrorAnalyticsViewInvalid(String field) {
+    return 'The view is no longer valid: $field.';
+  }
+
+  @override
+  String get analyticsViewFieldGeneric => 'its definition';
+
+  @override
+  String get analyticsViewFieldMeasures => 'measures';
+
+  @override
+  String get analyticsViewFieldDimensions => 'dimensions';
+
+  @override
+  String get analyticsViewFieldFilters => 'filters';
+
+  @override
+  String get analyticsViewFieldComparison => 'comparison';
+
+  @override
+  String get analyticsViewFieldCustomer => 'customer';
+
+  @override
+  String get analyticsViewFieldKind => 'kind';
+
+  @override
+  String apiErrorAnalyticsRecipientIneligible(String user, String family) {
+    return '$user has no access to $family.';
+  }
+
+  @override
+  String get apiErrorAnalyticsAttachmentTooLarge =>
+      'The file is over the limit for sending by email.';
+
+  @override
+  String apiResourceAnalyticsView(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'views',
+      one: 'view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderAnalyticsView => 'feminine';
+
+  @override
+  String apiResourceAnalyticsSchedule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'scheduled sends',
+      one: 'scheduled send',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apiResourceGenderAnalyticsSchedule => 'masculine';
+
+  @override
+  String get savedViewSaveFailed => 'The view could not be saved.';
+
+  @override
+  String get savedViewDeleteFailed => 'The view could not be deleted.';
+
+  @override
+  String get scheduleSaveFailed => 'The send could not be saved.';
+
+  @override
+  String get scheduleDeleteFailed => 'The send could not be deleted.';
+
+  @override
+  String get savedViewOpenFailed => 'The view could not be opened.';
 }

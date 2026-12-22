@@ -477,7 +477,10 @@ void main() {
       expect(r.facility, 3);
       expect(r.top, 7);
       expect(r.sort, '-net_sales');
-      expect(r.comparison, api.Comparison.previousPeriod);
+      expect(
+        r.comparison,
+        api.AnalyticsQueryRequestComparisonEnum.previousPeriod,
+      );
       expect(r.stockOptions!.deadDays, 90);
       expect(r.start.toDateTime(), DateTime(2026, 12, 1));
       expect(r.end.toDateTime(), _today);

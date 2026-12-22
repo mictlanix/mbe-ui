@@ -747,4 +747,13 @@ void main() {
       expect(find.textContaining('Sucursal 99'), findsNothing);
     });
   });
+
+  testWidgets('Guardar vista sits beside Exportar and opens the dialog', (
+    tester,
+  ) async {
+    await pump(tester, '$analyticsExplorePath?m=net_sales');
+    expect(key('explore_save_view'), findsOne);
+    await tap(tester, 'explore_save_view');
+    expect(key('save_view_dialog'), findsOne);
+  });
 }

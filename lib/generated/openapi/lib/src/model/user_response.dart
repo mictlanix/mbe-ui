@@ -26,6 +26,7 @@ part 'user_response.g.dart';
 /// * [profileName]
 /// * [settings]
 /// * [privileges]
+/// * [readsOwnCommissionsOnly]
 @BuiltValue()
 abstract class UserResponse
     implements Built<UserResponse, UserResponseBuilder> {
@@ -63,12 +64,17 @@ abstract class UserResponse
   @BuiltValueField(wireName: r'privileges')
   BuiltList<PrivilegeResponse> get privileges;
 
+  @BuiltValueField(wireName: r'reads_own_commissions_only')
+  bool? get readsOwnCommissionsOnly;
+
   UserResponse._();
 
   factory UserResponse([void updates(UserResponseBuilder b)]) = _$UserResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(UserResponseBuilder b) => b..mustChangePassword = false;
+  static void _defaults(UserResponseBuilder b) => b
+    ..mustChangePassword = false
+    ..readsOwnCommissionsOnly = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<UserResponse> get serializer => _$UserResponseSerializer();
@@ -149,6 +155,13 @@ class _$UserResponseSerializer implements PrimitiveSerializer<UserResponse> {
       object.privileges,
       specifiedType: const FullType(BuiltList, [FullType(PrivilegeResponse)]),
     );
+    if (object.readsOwnCommissionsOnly != null) {
+      yield r'reads_own_commissions_only';
+      yield serializers.serialize(
+        object.readsOwnCommissionsOnly,
+        specifiedType: const FullType(bool),
+      );
+    }
   }
 
   @override
@@ -276,6 +289,16 @@ class _$UserResponseSerializer implements PrimitiveSerializer<UserResponse> {
                   )
                   as BuiltList<PrivilegeResponse>;
           result.privileges.replace(valueDes);
+          break;
+        case r'reads_own_commissions_only':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(bool),
+                  )
+                  as bool?;
+          if (valueDes == null) continue;
+          result.readsOwnCommissionsOnly = valueDes;
           break;
         default:
           unhandled.add(key);

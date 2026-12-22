@@ -43,7 +43,7 @@ class ReceivablesAnalyticsRepositoryImpl
         ..start = range.start.toDate()
         ..end = range.end.toDate()
         ..facility = facilityId
-        ..comparison = api.Comparison.previousPeriod
+        ..comparison = api.AnalyticsQueryRequestComparisonEnum.previousPeriod
         ..filters.replace([
           if (salesAgentId != null)
             api.AnalyticsFilter(

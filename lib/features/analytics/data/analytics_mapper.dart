@@ -56,7 +56,8 @@ ExploreDefinition? mapKpiDrill(api.AnalyticsQueryRequest d) {
     facility: d.facility,
     comparison: switch (d.comparison) {
       null => ExploreComparison.none,
-      api.Comparison.samePeriodLastYear => ExploreComparison.lastYear,
+      api.AnalyticsQueryRequestComparisonEnum.samePeriodLastYear =>
+        ExploreComparison.lastYear,
       _ => ExploreComparison.previous,
     },
     measures: [measure],

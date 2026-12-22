@@ -21,13 +21,16 @@ import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_filter_sheet.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -76,6 +79,14 @@ class AnalyticsDetailScreen extends ConsumerWidget {
           key: const Key('analytics_detail_title'),
         ),
         actions: [
+          SaveViewButton(
+            key: const Key('detail_save_view'),
+            target: DetailTarget.from(
+              q,
+              scope: ref.watch(accountsScopeProvider),
+              today: ref.watch(analyticsTodayProvider),
+            ),
+          ),
           _ExportAction(
             onPressed: switch (detail.value) {
               final DetailPage page

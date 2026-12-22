@@ -586,4 +586,13 @@ void main() {
     final aging = tester.getTopLeft(key('customer360_aging')).dy;
     expect(credit, lessThan(aging));
   });
+
+  testWidgets('Guardar vista opens the dialog', (tester) async {
+    harness.repository.customerResult = aCustomer360();
+    await pump(tester);
+    expect(key('customer360_save_view'), findsOneWidget);
+    await tester.tap(key('customer360_save_view'));
+    await tester.pumpAndSettle();
+    expect(key('save_view_dialog'), findsOneWidget);
+  });
 }

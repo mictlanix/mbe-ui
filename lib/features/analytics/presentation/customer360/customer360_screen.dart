@@ -24,11 +24,13 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_sections.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -100,6 +102,15 @@ class Customer360Screen extends ConsumerWidget {
           );
     final bar = CatalogFilterBar(
       actions: [
+        SaveViewButton(
+          key: const Key('customer360_save_view'),
+          iconOnly: true,
+          target: CustomerTarget.from(
+            q,
+            scope: ref.watch(accountsScopeProvider),
+            today: ref.watch(analyticsTodayProvider),
+          ),
+        ),
         _ExportAction(
           onPressed: data == null || state.isLoading
               ? null

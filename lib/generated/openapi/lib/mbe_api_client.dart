@@ -304,6 +304,7 @@ export 'package:mbe_api_client/src/model/line_add.dart';
 export 'package:mbe_api_client/src/model/line_update.dart';
 export 'package:mbe_api_client/src/model/linked_document.dart';
 export 'package:mbe_api_client/src/model/list_response_address_response.dart';
+export 'package:mbe_api_client/src/model/list_response_analytics_export_response.dart';
 export 'package:mbe_api_client/src/model/list_response_analytics_send_response.dart';
 export 'package:mbe_api_client/src/model/list_response_bank_account_response.dart';
 export 'package:mbe_api_client/src/model/list_response_cash_drawer_response.dart';

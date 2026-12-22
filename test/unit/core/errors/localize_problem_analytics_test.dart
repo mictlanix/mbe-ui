@@ -180,4 +180,77 @@ void main() {
     );
     expect(es(api.ErrorCode.analyticsPeriodSortInvalid), isNull);
   });
+
+  group('spec 092: views and schedules', () {
+    test('an invalid view names the field by its first path segment', () {
+      expect(
+        es(api.ErrorCode.analyticsPeriodViewInvalid, {'key': 'measures.0'}),
+        'La vista ya no es válida: medidas.',
+      );
+      expect(
+        es(api.ErrorCode.analyticsPeriodViewInvalid, {
+          'key': 'comparison.str-enum[Comparison]',
+        }),
+        contains('comparación'),
+      );
+      expect(
+        en(api.ErrorCode.analyticsPeriodViewInvalid, {'key': 'customer'}),
+        'The view is no longer valid: customer.',
+      );
+    });
+
+    test(
+      'an unknown field reads its definition and the reason is never shown',
+      () {
+        final text = es(api.ErrorCode.analyticsPeriodViewInvalid, {
+          'key': 'zzz',
+          'reason': 'Field required',
+        });
+        expect(text, 'La vista ya no es válida: su definición.');
+        expect(text, isNot(contains('required')));
+        expect(
+          es(api.ErrorCode.analyticsPeriodViewInvalid),
+          contains('su definición'),
+        );
+      },
+    );
+
+    test('an ineligible recipient is named with the family', () {
+      const params = {'user': 'qanoaccess', 'family': 'sales'};
+      expect(
+        es(api.ErrorCode.analyticsPeriodRecipientIneligible, params),
+        'qanoaccess no tiene acceso a Ventas.',
+      );
+      expect(
+        en(api.ErrorCode.analyticsPeriodRecipientIneligible, params),
+        'qanoaccess has no access to Sales.',
+      );
+      expect(
+        es(api.ErrorCode.analyticsPeriodRecipientIneligible, {
+          ...params,
+          'family': 'mystery',
+        }),
+        contains('mystery'),
+      );
+    });
+
+    test('an ineligible recipient without its params has no message', () {
+      expect(es(api.ErrorCode.analyticsPeriodRecipientIneligible), isNull);
+    });
+
+    test('an attachment over the limit', () {
+      expect(
+        es(api.ErrorCode.analyticsPeriodAttachmentTooLarge),
+        'El archivo pasó el límite para enviarse por correo.',
+      );
+    });
+
+    test('a view and a schedule are nouns a not-found can name', () {
+      expect(resourceNoun('analytics_view', env.es), 'vista');
+      expect(resourceNoun('analytics_view', env.es, count: 2), 'vistas');
+      expect(resourceGender('analytics_view', env.es), 'feminine');
+      expect(resourceNoun('analytics_schedule', env.es), 'envío programado');
+      expect(resourceGender('analytics_schedule', env.es), 'masculine');
+    });
+  });
 }

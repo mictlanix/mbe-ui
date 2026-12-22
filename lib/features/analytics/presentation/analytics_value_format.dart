@@ -82,3 +82,13 @@ KpiChange? kpiChange(
     },
   );
 }
+
+/// A file's size in KB, or in MB from a megabyte up (spec 092). Whole units
+/// through the formatters; a file under 1 KB reads "1 KB".
+String formatFileSize(AppLocalizations l10n, AppFormatters fmt, int bytes) {
+  const kb = 1024;
+  const mb = 1024 * 1024;
+  if (bytes >= mb) return l10n.fileSizeMb(fmt.display.count(bytes ~/ mb));
+  final kilobytes = bytes <= kb ? 1 : (bytes + kb ~/ 2) ~/ kb;
+  return l10n.fileSizeKb(fmt.display.count(kilobytes));
+}

@@ -176,4 +176,20 @@ void main() {
       expect(unitForKpi('new_kpi', const {}), MeasureUnit.unknown);
     });
   });
+
+  group('formatFileSize', () {
+    String size(int bytes) => formatFileSize(l10n, fmt, bytes);
+
+    test('under a megabyte reads in KB, at least 1', () {
+      expect(size(0), '1 KB');
+      expect(size(700), '1 KB');
+      expect(size(45213), '44 KB');
+      expect(size(1024 * 1024 - 1), '1,024 KB');
+    });
+
+    test('a megabyte or more reads in MB, groups included', () {
+      expect(size(1024 * 1024), '1 MB');
+      expect(size(5 * 1024 * 1024 + 400000), '5 MB');
+    });
+  });
 }

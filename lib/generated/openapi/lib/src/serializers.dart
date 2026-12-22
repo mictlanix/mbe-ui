@@ -257,6 +257,7 @@ import 'package:mbe_api_client/src/model/line_add.dart';
 import 'package:mbe_api_client/src/model/line_update.dart';
 import 'package:mbe_api_client/src/model/linked_document.dart';
 import 'package:mbe_api_client/src/model/list_response_address_response.dart';
+import 'package:mbe_api_client/src/model/list_response_analytics_export_response.dart';
 import 'package:mbe_api_client/src/model/list_response_analytics_send_response.dart';
 import 'package:mbe_api_client/src/model/list_response_bank_account_response.dart';
 import 'package:mbe_api_client/src/model/list_response_cash_drawer_response.dart';
@@ -746,6 +747,7 @@ part 'serializers.g.dart';
   LineUpdate,
   LinkedDocument,
   ListResponseAddressResponse,
+  ListResponseAnalyticsExportResponse,
   ListResponseAnalyticsSendResponse,
   ListResponseBankAccountResponse,
   ListResponseCashDrawerResponse,
@@ -1534,6 +1536,10 @@ Serializers serializers =
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(TaxpayerCertificateResponse)]),
             () => ListBuilder<TaxpayerCertificateResponse>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(AnalyticsExportResponse)]),
+            () => ListBuilder<AnalyticsExportResponse>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(NegativeAvailable)]),

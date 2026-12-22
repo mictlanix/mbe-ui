@@ -1166,8 +1166,9 @@ void main() {
       );
     });
 
-    test('the group lists Tablero, Reportes, Explorar, Descargas CSV and '
-        'Fiscal y proveedores, in that order', () {
+    test('the group lists Tablero, Reportes, Explorar, Descargas CSV, '
+        'Fiscal y proveedores, Vistas guardadas and Envíos programados, in '
+        'that order', () {
       final group = kNavigationTree.whereType<NavGroup>().firstWhere(
         (g) => g.id == 'analytics',
       );
@@ -1179,6 +1180,8 @@ void main() {
           'analytics-explore',
           'analytics-downloads',
           'analytics-fiscal',
+          'analytics-views',
+          'analytics-schedules',
         ],
       );
     });
@@ -1351,6 +1354,52 @@ void main() {
         ),
         isNot(contains('analytics-fiscal')),
       );
+    });
+  });
+
+  group('Vistas guardadas and Envíos programados (spec 092)', () {
+    NavDestination entry(String id) => kNavigationTree
+        .whereType<NavGroup>()
+        .firstWhere((g) => g.id == 'analytics')
+        .children
+        .firstWhere((d) => d.id == id);
+
+    test('are on branches 52 and 53, gated on every measure family', () {
+      expect(entry('analytics-views').route, '/analytics/views');
+      expect(NavBranch.analyticsViews, 52);
+      expect(entry('analytics-views').branchIndex, NavBranch.analyticsViews);
+      expect(
+        (entry('analytics-views').gate as AnyPrivilegeGate).pairs,
+        kMeasureFamilyReadPairs,
+      );
+      expect(entry('analytics-schedules').route, '/analytics/schedules');
+      expect(NavBranch.analyticsSchedules, 53);
+      expect(
+        entry('analytics-schedules').branchIndex,
+        NavBranch.analyticsSchedules,
+      );
+      expect(
+        (entry('analytics-schedules').gate as AnyPrivilegeGate).pairs,
+        kMeasureFamilyReadPairs,
+      );
+    });
+
+    test('one family read shows both, no privilege shows neither', () {
+      final shown = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: [
+          Privilege(systemObject: SystemObject.fiscalDocuments, rawValue: 2),
+        ],
+      );
+      expect(shown, containsAll(['analytics-views', 'analytics-schedules']));
+      final none = visibleIds(
+        multiCurrency: false,
+        administrator: false,
+        privileges: const [],
+      );
+      expect(none, isNot(contains('analytics-views')));
+      expect(none, isNot(contains('analytics-schedules')));
     });
   });
 
@@ -1887,6 +1936,8 @@ void main() {
           'analytics-explore',
           'analytics-downloads',
           'analytics-fiscal',
+          'analytics-views',
+          'analytics-schedules',
         ],
         'system': ['users', 'user-profiles', 'employees', 'facilities'],
       },
@@ -1902,11 +1953,11 @@ void main() {
           NavGroup() => item.children.map((d) => d.id),
         },
     ];
-    expect(all.length, 52);
-    expect(all.toSet().length, 52);
+    expect(all.length, 54);
+    expect(all.toSet().length, 54);
   });
 
-  test('the branch indices are 0..51 with no gap and no repeat: a shell '
+  test('the branch indices are 0..53 with no gap and no repeat: a shell '
       'branch is positional, so a destination appended out of order would '
       'open the wrong screen', () {
     final indices = [
@@ -1916,6 +1967,6 @@ void main() {
           NavGroup() => item.children.map((d) => d.branchIndex),
         },
     ]..sort();
-    expect(indices, List.generate(52, (i) => i));
+    expect(indices, List.generate(54, (i) => i));
   });
 }

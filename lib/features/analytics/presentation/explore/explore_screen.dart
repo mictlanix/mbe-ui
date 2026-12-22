@@ -19,6 +19,7 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_definition_panel.dart';
@@ -26,6 +27,7 @@ import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_result_view.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_text.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -137,6 +139,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         : null;
     final actions = <Widget>[
       ?summary,
+      if (catalog.hasValue && shown != null && shown.definition.isRunnable)
+        Padding(
+          padding: EdgeInsets.only(right: Theme.of(context).spacing.xs),
+          child: SaveViewButton(
+            key: const Key('explore_save_view'),
+            target: ReportTarget.from(
+              shown.definition,
+              today: ref.watch(analyticsTodayProvider),
+              scope: ref.watch(accountsScopeProvider),
+            ),
+          ),
+        ),
       _ExportAction(
         onPressed: catalog.hasValue && shown != null
             ? _exportAction(l10n, shown.definition, catalog.requireValue)

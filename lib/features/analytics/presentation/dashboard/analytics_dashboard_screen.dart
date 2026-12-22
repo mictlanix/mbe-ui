@@ -15,12 +15,14 @@ import 'package:mbe_ui/features/analytics/data/dashboard_choice_store.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/alerts_area.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_filter_sheet.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/dashboard_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/family_section.dart';
+import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -195,6 +197,18 @@ class _AnalyticsDashboardScreenState
                 ),
                 sliver: SliverList.list(
                   children: [
+                    // Its own row: the toolbar above is full once the text
+                    // is large (spec 092 FR-002).
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: SaveViewButton(
+                        key: const Key('dashboard_save_view'),
+                        target: DashboardTarget.from(
+                          choice,
+                          scope: ref.watch(accountsScopeProvider),
+                        ),
+                      ),
+                    ),
                     if (answered.isNotEmpty)
                       _ScopeLine(
                         dashboard: answered.first,

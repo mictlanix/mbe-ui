@@ -26,6 +26,10 @@ const Set<api.ErrorCode> localizedErrorCodes = {
   api.ErrorCode.analyticsPeriodSortInvalid,
   api.ErrorCode.analyticsPeriodStockOptionsInvalid,
   api.ErrorCode.analyticsPeriodTooManyDimensions,
+  // Spec 092: saved views and scheduled sends.
+  api.ErrorCode.analyticsPeriodAttachmentTooLarge,
+  api.ErrorCode.analyticsPeriodRecipientIneligible,
+  api.ErrorCode.analyticsPeriodViewInvalid,
   api.ErrorCode.authPeriodAdministratorRequired,
   api.ErrorCode.authPeriodForbidden,
   api.ErrorCode.authPeriodIncorrectCurrentPassword,
@@ -355,6 +359,21 @@ String? localizeProblem(
       l10n.apiErrorAnalyticsPeriodNotMonthEnd,
     api.ErrorCode.analyticsPeriodStockOptionsInvalid =>
       l10n.apiErrorAnalyticsStockOptionsInvalid,
+    // The server's `reason` is English and never shown (spec 092 R13).
+    api.ErrorCode.analyticsPeriodViewInvalid =>
+      l10n.apiErrorAnalyticsViewInvalid(
+        _viewField(problem.stringParam('key'), l10n),
+      ),
+    api.ErrorCode.analyticsPeriodRecipientIneligible => _ap2(
+      problem.stringParam('user'),
+      problem.stringParam('family'),
+      (user, family) => l10n.apiErrorAnalyticsRecipientIneligible(
+        user,
+        _ineligibleFamily(family, l10n),
+      ),
+    ),
+    api.ErrorCode.analyticsPeriodAttachmentTooLarge =>
+      l10n.apiErrorAnalyticsAttachmentTooLarge,
     api.ErrorCode.authPeriodAdministratorRequired =>
       l10n.apiErrorAuthAdministratorRequired,
     api.ErrorCode.authPeriodForbidden => l10n.apiErrorAuthForbidden,
@@ -1104,6 +1123,8 @@ String resourceNoun(
   int count = 1,
 }) => switch (resource) {
   'analytics_export' => l10n.apiResourceAnalyticsExport(count),
+  'analytics_schedule' => l10n.apiResourceAnalyticsSchedule(count),
+  'analytics_view' => l10n.apiResourceAnalyticsView(count),
   'cash_drawer' => l10n.apiResourceCashDrawer(count),
   'cash_session' => l10n.apiResourceCashSession(count),
   'commission' => l10n.apiResourceCommission(count),
@@ -1177,6 +1198,8 @@ String resourceGender(
   AppLocalizations l10n,
 ) => switch (resource) {
   'analytics_export' => l10n.apiResourceGenderAnalyticsExport,
+  'analytics_schedule' => l10n.apiResourceGenderAnalyticsSchedule,
+  'analytics_view' => l10n.apiResourceGenderAnalyticsView,
   'cash_drawer' => l10n.apiResourceGenderCashDrawer,
   'cash_session' => l10n.apiResourceGenderCashSession,
   'commission' => l10n.apiResourceGenderCommission,
@@ -1358,6 +1381,29 @@ String? _analyticsHistory(String? history, AppLocalizations l10n) {
   };
   if (label == null || label.isEmpty) return null;
   return label[0].toLowerCase() + label.substring(1);
+}
+
+/// `analytics.view_invalid`'s `key` (spec 092): a dotted path such as
+/// `measures.0` or `comparison`, named by its first segment. A field the app
+/// has no name for reads "its definition".
+String _viewField(String? key, AppLocalizations l10n) =>
+    switch (key?.split('.').first) {
+      'measures' => l10n.analyticsViewFieldMeasures,
+      'dimensions' => l10n.analyticsViewFieldDimensions,
+      'filters' => l10n.analyticsViewFieldFilters,
+      'comparison' => l10n.analyticsViewFieldComparison,
+      'customer' => l10n.analyticsViewFieldCustomer,
+      'kind' => l10n.analyticsViewFieldKind,
+      _ => l10n.analyticsViewFieldGeneric,
+    };
+
+/// `analytics.recipient_ineligible`'s `family`: the family's name, or the
+/// server's word when the app has none.
+String _ineligibleFamily(String family, AppLocalizations l10n) {
+  for (final f in api.Family.values) {
+    if (f.name == family) return catalogFamilyLabel(l10n, f);
+  }
+  return family;
 }
 
 /// `analytics.sort_invalid`'s `sort` (spec 086): a requested measure or
