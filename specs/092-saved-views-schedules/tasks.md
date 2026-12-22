@@ -282,7 +282,7 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
   - the failure folders are clean.
   **Result** (2026-12-21): `flutter analyze` clean across lib, test and integration_test. `flutter test test/unit test/widget` without the `.env` defines: 10,312 pass, guard tests included. 092 goldens 11/11; no tracked failure image changed. Changed files are formatted. The new 092 lib files have no `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` or spacing literals. Every 092 `// simplified:` cites mbe-api#400. `SaveViewButton` sits only on Explorar, Tablero, drill-down and Cliente 360. Deviations from the task text: list paging uses `?page=` (the app's `ListQuery` key), not `?pagina=`; the phone test runs at text scale 1.3 (T031); Tablero's Guardar vista sits in its own row above the scope line (the toolbar overflowed at large text); the shared mark is an icon; the shared `buildCatalogRowActions` menu labels now ellipsize.
 - [X] T036 Update `docs/reports-roadmap.md` row 8 to this spec's status (PR number once known, manual-checks issue, closes mbe-ui#238), note what stays open in mbe-api (#400), and add the Known gaps from plan.md that the implementation confirmed.
-- [ ] T037 Manual walkthrough (quickstart steps 1–9, including the timed checks of step 8) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [ ] T037 Manual walkthrough (quickstart steps 1–9, including the timed checks of step 8) on desktop, web and phone, tracked in the manual-checks issue #502 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
 
 ---
 
