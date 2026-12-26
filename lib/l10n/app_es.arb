@@ -5146,6 +5146,8 @@
   "analyticsMeasureUninvoicedSales": "Ventas sin facturar",
   "analyticsMeasureInvoiceCoverage": "Cobertura de facturación",
   "analyticsMeasureInvoicingLag": "Retraso de facturación",
+  "analyticsMeasureFiscalDocuments": "Documentos fiscales",
+  "analyticsMeasureCredited": "Acreditado",
   "analyticsMeasurePurchases": "Compras",
   "analyticsMeasurePurchaseQuantity": "Cantidad comprada",
   "analyticsMeasureReceivedQuantity": "Cantidad recibida",

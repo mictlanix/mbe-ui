@@ -29,19 +29,19 @@ part 'response_run_view_api_v1_analytics_views_analytics_view_id_run_post.g.dart
 /// * [rows]
 /// * [others]
 /// * [totals]
-/// * [overlapping] - True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
 /// * [comparisonStart]
 /// * [comparisonEnd]
+/// * [overlapping] - True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
 /// * [kpis]
 /// * [series]
 /// * [alerts]
 /// * [items]
 /// * [total]
 /// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
-/// * [customer]
-/// * [customerName]
 /// * [start]
 /// * [end]
+/// * [customer]
+/// * [customerName]
 /// * [sales] - Net sales, refunds, collected (payments family) and margin (cost) for the period, with the previous period. Null without the sales family.
 /// * [receivable] - Receivable, current and overdue at end, by aging bucket: now when end is today or later, else the stored month-end on or before end, which the definition shows. Null without the receivables family or when end is before 2025-01-31.
 /// * [topProducts] - The ten products with the most net sales in the period, with their units. Null without the sales family.

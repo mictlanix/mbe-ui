@@ -16,7 +16,7 @@ part 'analytics_period.g.dart';
 /// * [key]
 /// * [days] - last_n_days only: 1-3,650.
 /// * [start] - fixed only.
-/// * [end] - fixed only; not before start.
+/// * [end] - fixed only; not before start (`analytics.period_invalid` otherwise).
 @BuiltValue()
 abstract class AnalyticsPeriod
     implements Built<AnalyticsPeriod, AnalyticsPeriodBuilder> {
@@ -32,7 +32,7 @@ abstract class AnalyticsPeriod
   @BuiltValueField(wireName: r'start')
   Date? get start;
 
-  /// fixed only; not before start.
+  /// fixed only; not before start (`analytics.period_invalid` otherwise).
   @BuiltValueField(wireName: r'end')
   Date? get end;
 

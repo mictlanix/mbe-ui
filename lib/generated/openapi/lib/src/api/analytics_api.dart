@@ -31,6 +31,7 @@ import 'package:mbe_api_client/src/model/comparison.dart';
 import 'package:mbe_api_client/src/model/date.dart';
 import 'package:mbe_api_client/src/model/family.dart';
 import 'package:mbe_api_client/src/model/list_response_analytics_export_response.dart';
+import 'package:mbe_api_client/src/model/list_response_analytics_recipient.dart';
 import 'package:mbe_api_client/src/model/list_response_analytics_send_response.dart';
 import 'package:mbe_api_client/src/model/problem.dart';
 import 'package:mbe_api_client/src/model/response_run_view_api_v1_analytics_views_analytics_view_id_run_post.dart';
@@ -612,6 +613,110 @@ class AnalyticsApi {
     }
 
     return Response<ListResponseAnalyticsExportResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// List Recipients
+  /// Active users, id and name only, by user id, for choosing whom to share a view with or send it to (#400). Open to any holder of an analytics family.
+  ///
+  /// Parameters:
+  /// * [search] - Part of the user id or employee name.
+  /// * [view] - A view the caller can open: only the users who may receive it, as `analytics.recipient_ineligible` decides (its families, and cost for a sensitive measure).
+  /// * [skip]
+  /// * [limit]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ListResponseAnalyticsRecipient] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ListResponseAnalyticsRecipient>>
+  listRecipientsApiV1AnalyticsRecipientsGet({
+    String? search,
+    int? view,
+    int? skip = 0,
+    int? limit = 20,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/api/v1/analytics/recipients';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'oauth2', 'name': 'OAuth2PasswordBearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (search != null)
+        r'search': encodeQueryParameter(
+          _serializers,
+          search,
+          const FullType(String),
+        ),
+      if (view != null)
+        r'view': encodeQueryParameter(_serializers, view, const FullType(int)),
+      if (skip != null)
+        r'skip': encodeQueryParameter(_serializers, skip, const FullType(int)),
+      if (limit != null)
+        r'limit': encodeQueryParameter(
+          _serializers,
+          limit,
+          const FullType(int),
+        ),
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ListResponseAnalyticsRecipient? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+                  rawResponse,
+                  specifiedType: const FullType(ListResponseAnalyticsRecipient),
+                )
+                as ListResponseAnalyticsRecipient;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ListResponseAnalyticsRecipient>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

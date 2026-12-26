@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_query_request.dart';
 import 'package:mbe_api_client/src/model/analytics_row.dart';
@@ -19,6 +20,8 @@ part 'analytics_query_response.g.dart';
 /// * [rows]
 /// * [others]
 /// * [totals]
+/// * [comparisonStart] - The comparison period read; null without a comparison (#401).
+/// * [comparisonEnd]
 /// * [overlapping] - True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
 @BuiltValue()
 abstract class AnalyticsQueryResponse
@@ -38,6 +41,13 @@ abstract class AnalyticsQueryResponse
 
   @BuiltValueField(wireName: r'totals')
   AnalyticsRow get totals;
+
+  /// The comparison period read; null without a comparison (#401).
+  @BuiltValueField(wireName: r'comparison_start')
+  Date? get comparisonStart;
+
+  @BuiltValueField(wireName: r'comparison_end')
+  Date? get comparisonEnd;
 
   /// True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
   @BuiltValueField(wireName: r'overlapping')
@@ -100,6 +110,20 @@ class _$AnalyticsQueryResponseSerializer
       object.totals,
       specifiedType: const FullType(AnalyticsRow),
     );
+    if (object.comparisonStart != null) {
+      yield r'comparison_start';
+      yield serializers.serialize(
+        object.comparisonStart,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.comparisonEnd != null) {
+      yield r'comparison_end';
+      yield serializers.serialize(
+        object.comparisonEnd,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
     yield r'overlapping';
     yield serializers.serialize(
       object.overlapping,
@@ -179,6 +203,26 @@ class _$AnalyticsQueryResponseSerializer
                   )
                   as AnalyticsRow;
           result.totals.replace(valueDes);
+          break;
+        case r'comparison_start':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(Date),
+                  )
+                  as Date?;
+          if (valueDes == null) continue;
+          result.comparisonStart = valueDes;
+          break;
+        case r'comparison_end':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(Date),
+                  )
+                  as Date?;
+          if (valueDes == null) continue;
+          result.comparisonEnd = valueDes;
           break;
         case r'overlapping':
           final valueDes =

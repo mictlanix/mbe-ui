@@ -13916,6 +13916,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsMeasureInvoicingLag => 'Retraso de facturación';
 
   @override
+  String get analyticsMeasureFiscalDocuments => 'Documentos fiscales';
+
+  @override
+  String get analyticsMeasureCredited => 'Acreditado';
+
+  @override
   String get analyticsMeasurePurchases => 'Compras';
 
   @override

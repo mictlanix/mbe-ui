@@ -20,6 +20,7 @@ part 'analytics_view_create.g.dart';
 /// * [definition] - The kind's request (query, dashboard, detail or customer 360) without `start` and `end`; the period gives them.
 /// * [period]
 /// * [sharedWith] - Active user ids.
+/// * [presentation] - The client's own display settings (chart or table, and so on): stored and returned as given, never read by the server.
 @BuiltValue()
 abstract class AnalyticsViewCreate
     implements Built<AnalyticsViewCreate, AnalyticsViewCreateBuilder> {
@@ -41,6 +42,10 @@ abstract class AnalyticsViewCreate
   /// Active user ids.
   @BuiltValueField(wireName: r'shared_with')
   BuiltList<String?>? get sharedWith;
+
+  /// The client's own display settings (chart or table, and so on): stored and returned as given, never read by the server.
+  @BuiltValueField(wireName: r'presentation')
+  BuiltMap<String, JsonObject?>? get presentation;
 
   AnalyticsViewCreate._();
 
@@ -100,6 +105,16 @@ class _$AnalyticsViewCreateSerializer
       yield serializers.serialize(
         object.sharedWith,
         specifiedType: const FullType(BuiltList, [FullType.nullable(String)]),
+      );
+    }
+    if (object.presentation != null) {
+      yield r'presentation';
+      yield serializers.serialize(
+        object.presentation,
+        specifiedType: const FullType.nullable(BuiltMap, [
+          FullType(String),
+          FullType.nullable(JsonObject),
+        ]),
       );
     }
   }
@@ -179,6 +194,19 @@ class _$AnalyticsViewCreateSerializer
                   as BuiltList<String?>?;
           if (valueDes == null) continue;
           result.sharedWith.replace(valueDes);
+          break;
+        case r'presentation':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltMap, [
+                      FullType(String),
+                      FullType.nullable(JsonObject),
+                    ]),
+                  )
+                  as BuiltMap<String, JsonObject?>?;
+          if (valueDes == null) continue;
+          result.presentation.replace(valueDes);
           break;
         default:
           unhandled.add(key);

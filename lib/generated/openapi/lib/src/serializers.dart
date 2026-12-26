@@ -50,11 +50,13 @@ import 'package:mbe_api_client/src/model/analytics_kardex_response.dart';
 import 'package:mbe_api_client/src/model/analytics_kardex_row.dart';
 import 'package:mbe_api_client/src/model/analytics_key.dart';
 import 'package:mbe_api_client/src/model/analytics_kpi.dart';
+import 'package:mbe_api_client/src/model/analytics_last_send.dart';
 import 'package:mbe_api_client/src/model/analytics_measure.dart';
 import 'package:mbe_api_client/src/model/analytics_period.dart';
 import 'package:mbe_api_client/src/model/analytics_point.dart';
 import 'package:mbe_api_client/src/model/analytics_query_request.dart';
 import 'package:mbe_api_client/src/model/analytics_query_response.dart';
+import 'package:mbe_api_client/src/model/analytics_recipient.dart';
 import 'package:mbe_api_client/src/model/analytics_row.dart';
 import 'package:mbe_api_client/src/model/analytics_schedule_create.dart';
 import 'package:mbe_api_client/src/model/analytics_schedule_response.dart';
@@ -258,6 +260,7 @@ import 'package:mbe_api_client/src/model/line_update.dart';
 import 'package:mbe_api_client/src/model/linked_document.dart';
 import 'package:mbe_api_client/src/model/list_response_address_response.dart';
 import 'package:mbe_api_client/src/model/list_response_analytics_export_response.dart';
+import 'package:mbe_api_client/src/model/list_response_analytics_recipient.dart';
 import 'package:mbe_api_client/src/model/list_response_analytics_send_response.dart';
 import 'package:mbe_api_client/src/model/list_response_bank_account_response.dart';
 import 'package:mbe_api_client/src/model/list_response_cash_drawer_response.dart';
@@ -540,11 +543,13 @@ part 'serializers.g.dart';
   AnalyticsKardexRow,
   AnalyticsKey,
   AnalyticsKpi,
+  AnalyticsLastSend,
   AnalyticsMeasure,
   AnalyticsPeriod,
   AnalyticsPoint,
   AnalyticsQueryRequest,
   AnalyticsQueryResponse,
+  AnalyticsRecipient,
   AnalyticsRow,
   AnalyticsScheduleCreate,
   AnalyticsScheduleResponse,
@@ -748,6 +753,7 @@ part 'serializers.g.dart';
   LinkedDocument,
   ListResponseAddressResponse,
   ListResponseAnalyticsExportResponse,
+  ListResponseAnalyticsRecipient,
   ListResponseAnalyticsSendResponse,
   ListResponseBankAccountResponse,
   ListResponseCashDrawerResponse,
@@ -1456,6 +1462,10 @@ Serializers serializers =
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(DeliveryOrderLineRequest)]),
             () => ListBuilder<DeliveryOrderLineRequest>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(AnalyticsRecipient)]),
+            () => ListBuilder<AnalyticsRecipient>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(DeliveryOrderSummary)]),

@@ -31,6 +31,7 @@ part 'analytics_query_request.g.dart';
 /// * [sort] - A requested measure or dimension key; \"-\" prefix = descending.
 /// * [top]
 /// * [stockOptions] - Inventory measures only; omitted gives the defaults.
+/// * [fillDates] - With a date dimension, a row for every bucket of the period, an empty one with zeros (null ratios) and its comparison (#402).
 @BuiltValue()
 abstract class AnalyticsQueryRequest
     implements Built<AnalyticsQueryRequest, AnalyticsQueryRequestBuilder> {
@@ -79,6 +80,10 @@ abstract class AnalyticsQueryRequest
   @BuiltValueField(wireName: r'stock_options')
   StockOptions? get stockOptions;
 
+  /// With a date dimension, a row for every bucket of the period, an empty one with zeros (null ratios) and its comparison (#402).
+  @BuiltValueField(wireName: r'fill_dates')
+  bool? get fillDates;
+
   AnalyticsQueryRequest._();
 
   factory AnalyticsQueryRequest([
@@ -90,7 +95,8 @@ abstract class AnalyticsQueryRequest
     ..dimensions = ListBuilder()
     ..grain = Grain.day
     ..filters = ListBuilder()
-    ..vat = VatTreatment.excluded;
+    ..vat = VatTreatment.excluded
+    ..fillDates = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AnalyticsQueryRequest> get serializer =>
@@ -191,6 +197,13 @@ class _$AnalyticsQueryRequestSerializer
       yield serializers.serialize(
         object.stockOptions,
         specifiedType: const FullType.nullable(StockOptions),
+      );
+    }
+    if (object.fillDates != null) {
+      yield r'fill_dates';
+      yield serializers.serialize(
+        object.fillDates,
+        specifiedType: const FullType(bool),
       );
     }
   }
@@ -344,6 +357,16 @@ class _$AnalyticsQueryRequestSerializer
                   as StockOptions?;
           if (valueDes == null) continue;
           result.stockOptions.replace(valueDes);
+          break;
+        case r'fill_dates':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(bool),
+                  )
+                  as bool?;
+          if (valueDes == null) continue;
+          result.fillDates = valueDes;
           break;
         default:
           unhandled.add(key);

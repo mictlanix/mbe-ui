@@ -42,11 +42,13 @@ doc/AnalyticsKardexResponse.md
 doc/AnalyticsKardexRow.md
 doc/AnalyticsKey.md
 doc/AnalyticsKpi.md
+doc/AnalyticsLastSend.md
 doc/AnalyticsMeasure.md
 doc/AnalyticsPeriod.md
 doc/AnalyticsPoint.md
 doc/AnalyticsQueryRequest.md
 doc/AnalyticsQueryResponse.md
+doc/AnalyticsRecipient.md
 doc/AnalyticsRow.md
 doc/AnalyticsScheduleCreate.md
 doc/AnalyticsScheduleResponse.md
@@ -275,6 +277,7 @@ doc/LineUpdate.md
 doc/LinkedDocument.md
 doc/ListResponseAddressResponse.md
 doc/ListResponseAnalyticsExportResponse.md
+doc/ListResponseAnalyticsRecipient.md
 doc/ListResponseAnalyticsSendResponse.md
 doc/ListResponseBankAccountResponse.md
 doc/ListResponseCashDrawerResponse.md
@@ -633,11 +636,13 @@ lib/src/model/analytics_kardex_response.dart
 lib/src/model/analytics_kardex_row.dart
 lib/src/model/analytics_key.dart
 lib/src/model/analytics_kpi.dart
+lib/src/model/analytics_last_send.dart
 lib/src/model/analytics_measure.dart
 lib/src/model/analytics_period.dart
 lib/src/model/analytics_point.dart
 lib/src/model/analytics_query_request.dart
 lib/src/model/analytics_query_response.dart
+lib/src/model/analytics_recipient.dart
 lib/src/model/analytics_row.dart
 lib/src/model/analytics_schedule_create.dart
 lib/src/model/analytics_schedule_response.dart
@@ -842,6 +847,7 @@ lib/src/model/line_update.dart
 lib/src/model/linked_document.dart
 lib/src/model/list_response_address_response.dart
 lib/src/model/list_response_analytics_export_response.dart
+lib/src/model/list_response_analytics_recipient.dart
 lib/src/model/list_response_analytics_send_response.dart
 lib/src/model/list_response_bank_account_response.dart
 lib/src/model/list_response_cash_drawer_response.dart
