@@ -121,6 +121,9 @@ abstract class AccountsPage with _$AccountsPage {
     /// Receivables only: the day the balances are at, today or the stored
     /// month-end an as-of day read (mbe-api#388). Null on payables.
     DateTime? asOf,
+
+    /// Receivable month-ends never recorded: the list is then empty (#556).
+    @Default(<DateTime>[]) List<DateTime> missingMonthEnds,
   }) = _AccountsPage;
 }
 

@@ -48,8 +48,8 @@ void main() {
         aDocumentTypeFigures(),
       );
       expect(await container.read(fiscalIssuersProvider(q.periodKey).future), [
-        'DRA2110148A1',
-        'CAG190523ES5',
+        (rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS'),
+        (rfc: 'CAG190523ES5', name: 'CAG190523ES5'),
       ]);
     },
   );

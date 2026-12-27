@@ -33,6 +33,7 @@ import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart
 import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart';
+import 'package:mbe_ui/features/analytics/presentation/history_missing_note.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Cliente 360 (spec 088 US3, contracts/ui-contract.md "Cliente 360"): one
@@ -357,6 +358,11 @@ class _Body extends ConsumerWidget {
             },
             key: const Key('customer360_scope'),
           ),
+          if (data.missingMonthEnds.isNotEmpty)
+            HistoryMissingNote(
+              key: const Key('customer360_history_missing'),
+              monthEnds: data.missingMonthEnds,
+            ),
           if (data.sales != null)
             Customer360KpiRow(data: data, facilityId: facilityId),
           sections,

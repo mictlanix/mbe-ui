@@ -132,5 +132,8 @@ abstract class CollectionPerformance with _$CollectionPerformance {
     /// The range the server used.
     required DateTime start,
     required DateTime end,
+
+    /// Receivable month-ends never recorded: figures read there are null (#556).
+    @Default(<DateTime>[]) List<DateTime> missingMonthEnds,
   }) = _CollectionPerformance;
 }

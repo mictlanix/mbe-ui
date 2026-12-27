@@ -5507,6 +5507,8 @@
   "@analyticsReportReceivablesMonthEnd": {"description": "spec 088: receivables analytics and Cliente 360"},
   "analyticsReportCreditCollectionByMonth": "Ventas a crédito y cobranza por mes",
   "@analyticsReportCreditCollectionByMonth": {"description": "spec 088: receivables analytics and Cliente 360"},
+  "analyticsHistoryMissing": "Sin saldos registrados al cierre de {dates}. Lo que depende de esos saldos aparece vacío porque faltan datos, no porque no haya adeudos.",
+  "@analyticsHistoryMissing": {"description": "mbe-api#414: receivable month-ends never recorded", "placeholders": {"dates": {"type": "String"}}},
   "analyticsExploreReceivables2025Note": "Los cierres de 2025 pueden subestimar el saldo",
   "@analyticsExploreReceivables2025Note": {"description": "spec 088: receivables analytics and Cliente 360"},
   "paymentsSummaryBy": "Resumen por",

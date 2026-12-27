@@ -184,7 +184,7 @@ void main() {
           'request never sends it', () async {
         final issuers = await admin.fiscal.issuers(november);
         if (issuers.isEmpty) throw _Skip('no issuer');
-        final withIssuer = november.copyWith(issuer: issuers.first);
+        final withIssuer = november.copyWith(issuer: issuers.first.rfc);
         expect(
           withIssuer.invoicingKpiRequest().measures.toList(),
           isNot(contains(api.MeasureKey.uninvoicedSales)),
@@ -198,7 +198,7 @@ void main() {
               api.AnalyticsFilter(
                 (f) => f
                   ..dimension = api.DimensionKey.issuer
-                  ..values.replace([issuers.first]),
+                  ..values.replace([issuers.first.rfc]),
               ),
             ]),
         );

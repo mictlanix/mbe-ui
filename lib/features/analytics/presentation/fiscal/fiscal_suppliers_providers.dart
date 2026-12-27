@@ -24,7 +24,7 @@ Future<DocumentTypeFigures> documentTypes(
 
 /// The issuers present in the period. Pass `query.periodKey`.
 @riverpod
-Future<List<String>> fiscalIssuers(Ref ref, FiscalSuppliersQuery query) =>
+Future<List<FiscalIssuer>> fiscalIssuers(Ref ref, FiscalSuppliersQuery query) =>
     ref.watch(fiscalSuppliersRepositoryProvider).issuers(query);
 
 /// Compras por proveedor's table (spec 091 US3). Pass `query.purchasesKey`,

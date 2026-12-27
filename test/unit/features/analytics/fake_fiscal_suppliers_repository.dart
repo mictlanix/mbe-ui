@@ -9,12 +9,15 @@ import 'fiscal_suppliers_fixtures.dart';
 class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
   InvoicingSummary? summaryResult;
   DocumentTypeFigures typesResult = aDocumentTypeFigures();
-  List<String> issuersResult = const ['DRA2110148A1', 'CAG190523ES5'];
+  List<FiscalIssuer> issuersResult = const [
+    (rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS'),
+    (rfc: 'CAG190523ES5', name: 'CAG190523ES5'),
+  ];
   PurchasesTable? purchasesResult;
 
   Future<InvoicingSummary> Function(FiscalSuppliersQuery q)? summaryHandler;
   Future<DocumentTypeFigures> Function(FiscalSuppliersQuery q)? typesHandler;
-  Future<List<String>> Function(FiscalSuppliersQuery q)? issuersHandler;
+  Future<List<FiscalIssuer>> Function(FiscalSuppliersQuery q)? issuersHandler;
   Future<PurchasesTable> Function(FiscalSuppliersQuery q, bool cost)?
   purchasesHandler;
 
@@ -40,7 +43,7 @@ class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
   }
 
   @override
-  Future<List<String>> issuers(FiscalSuppliersQuery query) async {
+  Future<List<FiscalIssuer>> issuers(FiscalSuppliersQuery query) async {
     issuersCalls.add(query);
     final h = issuersHandler;
     return h != null ? h(query) : issuersResult;

@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/network/auth_interceptor.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/collection_performance.dart';
 import 'package:mbe_ui/features/accounts/domain/repositories/receivables_analytics_repository.dart';
+import 'package:mbe_ui/features/analytics/data/history_missing.dart';
 
 final receivablesAnalyticsRepositoryProvider =
     Provider<ReceivablesAnalyticsRepository>(
@@ -79,4 +80,5 @@ CollectionPerformance mapCollectionPerformance(api.AnalyticsQueryResponse r) =>
       creditSales: r.totals.values['credit_sales'],
       start: r.definition.start.toDateTime(),
       end: r.definition.end.toDateTime(),
+      missingMonthEnds: missingMonthEnds(r.warnings),
     );

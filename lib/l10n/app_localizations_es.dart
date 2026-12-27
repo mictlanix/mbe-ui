@@ -14839,6 +14839,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ventas a crédito y cobranza por mes';
 
   @override
+  String analyticsHistoryMissing(String dates) {
+    return 'Sin saldos registrados al cierre de $dates. Lo que depende de esos saldos aparece vacío porque faltan datos, no porque no haya adeudos.';
+  }
+
+  @override
   String get analyticsExploreReceivables2025Note =>
       'Los cierres de 2025 pueden subestimar el saldo';
 

@@ -4,6 +4,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/domain/currency.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/accounts/domain/entities/party_account.dart';
+import 'package:mbe_ui/features/analytics/data/history_missing.dart';
 
 // Generated → domain for the shared party-account schemas (spec 083
 // research R1). Accounts payable (#80) reuses them, so nothing here is
@@ -56,6 +57,7 @@ AccountsPage mapPage(api.AccountsSummaryResponse r) => AccountsPage(
   ),
   cutoff: r.cutoff,
   asOf: r.asOf?.toDateTime(),
+  missingMonthEnds: missingMonthEnds(r.warnings),
 );
 
 /// `CurrencyCode` is generated with members named after their wire numbers.

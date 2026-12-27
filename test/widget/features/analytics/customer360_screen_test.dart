@@ -125,6 +125,24 @@ void main() {
     ],
   );
 
+  testWidgets('a month-end never recorded is named over the cards (#556)', (
+    tester,
+  ) async {
+    harness.repository.customerResult = aCustomer360().copyWith(
+      missingMonthEnds: [DateTime(2026, 11, 30)],
+    );
+    await pump(tester);
+
+    expect(
+      find.descendant(
+        of: key('customer360_history_missing'),
+        matching: find.textContaining('2026-11-30'),
+      ),
+      findsOneWidget,
+    );
+    expect(key('customer360_aging'), findsOneWidget);
+  });
+
   testWidgets('every section from the full response', (tester) async {
     harness.repository.customerResult = aCustomer360(
       lastPurchase: DateTime(2026, 12, 10),

@@ -1190,7 +1190,8 @@ mixin _$AccountsPage {
 /// balances start at go-live, so there is nothing to list yet.
  DateTime? get cutoff;/// Receivables only: the day the balances are at, today or the stored
 /// month-end an as-of day read (mbe-api#388). Null on payables.
- DateTime? get asOf;
+ DateTime? get asOf;/// Receivable month-ends never recorded: the list is then empty (#556).
+ List<DateTime> get missingMonthEnds;
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1202,20 +1203,20 @@ $AccountsPageCopyWith<AccountsPage> get copyWith => _$AccountsPageCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as AccountsPage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountsPage&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&(identical(other.cutoff, _this.cutoff) || other.cutoff == _this.cutoff)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountsPage&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&(identical(other.cutoff, _this.cutoff) || other.cutoff == _this.cutoff)&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _this.missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AccountsPage;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.total,_this.scope,_this.totals,_this.cutoff,_this.asOf);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.total,_this.scope,_this.totals,_this.cutoff,_this.asOf,const DeepCollectionEquality().hash(_this.missingMonthEnds));
 }
 
 @override
 String toString() {
   final _this = this as AccountsPage;
-  return 'AccountsPage(items: ${_this.items}, total: ${_this.total}, scope: ${_this.scope}, totals: ${_this.totals}, cutoff: ${_this.cutoff}, asOf: ${_this.asOf})';
+  return 'AccountsPage(items: ${_this.items}, total: ${_this.total}, scope: ${_this.scope}, totals: ${_this.totals}, cutoff: ${_this.cutoff}, asOf: ${_this.asOf}, missingMonthEnds: ${_this.missingMonthEnds})';
 }
 
 
@@ -1226,7 +1227,7 @@ abstract mixin class $AccountsPageCopyWith<$Res>  {
   factory $AccountsPageCopyWith(AccountsPage value, $Res Function(AccountsPage) _then) = _$AccountsPageCopyWithImpl;
 @useResult
 $Res call({
- List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf
+ List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
 });
 
 
@@ -1243,7 +1244,7 @@ class _$AccountsPageCopyWithImpl<$Res>
 
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
   return _then(AccountsPage(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<PartyAccountSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
@@ -1251,7 +1252,8 @@ as int,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_no
 as AccountScope,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as AccountTotals,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
 as DateTime?,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,missingMonthEnds: null == missingMonthEnds ? _self.missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 /// Create a copy of AccountsPage
@@ -1354,10 +1356,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountsPage() when $default != null:
-return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf);case _:
+return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
   return orElse();
 
 }
@@ -1375,10 +1377,10 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)  $default,) {final _that = this;
 switch (_that) {
 case _AccountsPage():
-return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf);case _:
+return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1395,10 +1397,10 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountsPage() when $default != null:
-return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf);case _:
+return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
   return null;
 
 }
@@ -1410,7 +1412,7 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 
 
 class _AccountsPage implements AccountsPage {
-  const _AccountsPage({required  List<PartyAccountSummary> items, required this.total, required this.scope, required this.totals, this.cutoff, this.asOf}): _items = items;
+  const _AccountsPage({required  List<PartyAccountSummary> items, required this.total, required this.scope, required this.totals, this.cutoff, this.asOf,  List<DateTime> missingMonthEnds = const <DateTime>[]}): _items = items,_missingMonthEnds = missingMonthEnds;
   
 
  final  List<PartyAccountSummary> _items;
@@ -1431,6 +1433,15 @@ class _AccountsPage implements AccountsPage {
 /// Receivables only: the day the balances are at, today or the stored
 /// month-end an as-of day read (mbe-api#388). Null on payables.
 @override final  DateTime? asOf;
+/// Receivable month-ends never recorded: the list is then empty (#556).
+ final  List<DateTime> _missingMonthEnds;
+/// Receivable month-ends never recorded: the list is then empty (#556).
+@override@JsonKey() List<DateTime> get missingMonthEnds {
+  if (_missingMonthEnds is EqualUnmodifiableListView) return _missingMonthEnds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_missingMonthEnds);
+}
+
 
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
@@ -1442,18 +1453,18 @@ _$AccountsPageCopyWith<_AccountsPage> get copyWith => __$AccountsPageCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountsPage&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.total, total) || other.total == total)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.cutoff, cutoff) || other.cutoff == cutoff)&&(identical(other.asOf, asOf) || other.asOf == asOf));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountsPage&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.total, total) || other.total == total)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.cutoff, cutoff) || other.cutoff == cutoff)&&(identical(other.asOf, asOf) || other.asOf == asOf)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),total,scope,totals,cutoff,asOf);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),total,scope,totals,cutoff,asOf,const DeepCollectionEquality().hash(_missingMonthEnds));
 }
 
 @override
 String toString() {
-    return 'AccountsPage(items: $items, total: $total, scope: $scope, totals: $totals, cutoff: $cutoff, asOf: $asOf)';
+    return 'AccountsPage(items: $items, total: $total, scope: $scope, totals: $totals, cutoff: $cutoff, asOf: $asOf, missingMonthEnds: $missingMonthEnds)';
 }
 
 
@@ -1464,7 +1475,7 @@ abstract mixin class _$AccountsPageCopyWith<$Res> implements $AccountsPageCopyWi
   factory _$AccountsPageCopyWith(_AccountsPage value, $Res Function(_AccountsPage) _then) = __$AccountsPageCopyWithImpl;
 @override @useResult
 $Res call({
- List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf
+ List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
 });
 
 
@@ -1481,7 +1492,7 @@ class __$AccountsPageCopyWithImpl<$Res>
 
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
   return _then(_AccountsPage(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<PartyAccountSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
@@ -1489,7 +1500,8 @@ as int,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_no
 as AccountScope,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as AccountTotals,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
 as DateTime?,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,missingMonthEnds: null == missingMonthEnds ? _self._missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 

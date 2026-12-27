@@ -352,7 +352,11 @@ class _FiltersPanel extends ConsumerWidget {
     final issuers =
         ref.watch(fiscalIssuersProvider(query.periodKey)).value ?? const [];
     // A chosen issuer stays listed even when the period no longer has it.
-    final options = {...issuers, ?query.issuer}.toList();
+    final options = [
+      ...issuers,
+      if (query.issuer case final rfc?)
+        if (!issuers.any((i) => i.rfc == rfc)) (rfc: rfc, name: rfc),
+    ];
 
     return FilterFieldGrid(
       children: [
@@ -421,8 +425,14 @@ class _FiltersPanel extends ConsumerWidget {
                     value: null,
                     child: Text(l10n.fiscalFilterAllIssuers),
                   ),
-                  for (final rfc in options)
-                    DropdownMenuItem(value: rfc, child: Text(rfc)),
+                  for (final (:rfc, :name) in options)
+                    DropdownMenuItem(
+                      value: rfc,
+                      child: Text(
+                        name == rfc ? rfc : '$rfc — $name',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                 ],
                 onChanged: (rfc) => onChanged(query.copyWith(issuer: rfc)),
               ),

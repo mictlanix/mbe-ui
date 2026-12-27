@@ -21,6 +21,7 @@ class ReceivablesView {
     required this.scope,
     required this.totals,
     this.asOf,
+    this.missingMonthEnds = const [],
     this.facilityRefused = false,
   });
 
@@ -30,6 +31,9 @@ class ReceivablesView {
 
   /// The day the balances are at, as the server answered (mbe-api#388).
   final DateTime? asOf;
+
+  /// Receivable month-ends never recorded: the list is then empty (#556).
+  final List<DateTime> missingMonthEnds;
 
   /// The server refused the facility named in the address (403
   /// `facility.other_facility`), so this page was loaded without it. The
@@ -108,6 +112,7 @@ class ReceivablesSummaryController extends _$ReceivablesSummaryController {
       scope: last!.scope,
       totals: last!.totals,
       asOf: last!.asOf,
+      missingMonthEnds: last!.missingMonthEnds,
       facilityRefused: facilityRefused,
     );
   }

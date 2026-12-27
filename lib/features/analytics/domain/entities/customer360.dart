@@ -201,5 +201,8 @@ abstract class Customer360 with _$Customer360 {
     /// What the customer owes across every branch, the balance
     /// [creditUtilization] reads; a branch's balance can be less.
     required String? owedCompany,
+
+    /// Receivable month-ends never recorded: figures read there are null (#556).
+    @Default(<DateTime>[]) List<DateTime> missingMonthEnds,
   }) = _Customer360;
 }

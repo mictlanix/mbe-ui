@@ -28,6 +28,7 @@ import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dar
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_text.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
+import 'package:mbe_ui/features/analytics/presentation/history_missing_note.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart';
@@ -198,7 +199,10 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     children.addAll(notes);
     children.addAll(_resultNotes(l10n, shownDefinition, result));
     if (_isEmpty(shownDefinition, result)) {
-      children.add(_empty(l10n, shownDefinition));
+      // The note already says why there is nothing (#556).
+      if (result.missingMonthEnds.isEmpty) {
+        children.add(_empty(l10n, shownDefinition));
+      }
       return _column(spacing, children);
     }
     final view = _effectiveView(definition);
@@ -421,6 +425,11 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
           measure.family == api.Family.receivables;
     });
     return [
+      if (result.missingMonthEnds.isNotEmpty)
+        HistoryMissingNote(
+          key: const Key('explore_history_missing'),
+          monthEnds: result.missingMonthEnds,
+        ),
       if (result.overlapping)
         InfoBanner(
           key: const Key('explore_note_overlap'),

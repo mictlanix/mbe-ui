@@ -245,6 +245,7 @@ class FamilyDashboard {
     this.kpis = const [],
     this.series = const [],
     this.alerts = const [],
+    this.missingMonthEnds = const [],
   });
 
   final AnalyticsFamily family;
@@ -256,6 +257,9 @@ class FamilyDashboard {
   final List<KpiFigure> kpis;
   final List<SeriesFigure> series;
   final List<AlertFigure> alerts;
+
+  /// Receivable month-ends never recorded: figures read there are null (#556).
+  final List<DateTime> missingMonthEnds;
 
   /// False means no section: alerts still go to the alerts area (FR-009).
   bool get hasSection => kpis.isNotEmpty || series.isNotEmpty;

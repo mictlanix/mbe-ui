@@ -1,5 +1,6 @@
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/features/analytics/data/history_missing.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 
 /// Pure mapper from `AnalyticsCustomerResponse` to [Customer360] (spec 088).
@@ -39,6 +40,7 @@ Customer360 mapCustomer360(api.AnalyticsCustomerResponse r) => Customer360(
   creditLimit: r.creditLimit,
   creditUtilization: r.creditUtilization,
   owedCompany: r.owedCompany,
+  missingMonthEnds: missingMonthEnds(r.warnings),
 );
 
 /// The ranges come in the server's order; they are placed in [AgingBucket]

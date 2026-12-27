@@ -33,6 +33,7 @@ import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart
 import 'package:mbe_ui/features/analytics/presentation/filter_value_name.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/presentation/history_missing_note.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// An alert's drill-down (spec 085 US3, contracts/ui-contract.md
@@ -72,6 +73,11 @@ class AnalyticsDetailScreen extends ConsumerWidget {
     final detail = ref.watch(detailPageProvider(q));
     final branch = _branchName(l10n, ref, q.facilityId);
     final scope = _scopeLine(l10n, fmt, ref, q, branch, detail.value?.asOf);
+
+    // The list is empty because its month-end was never recorded (#556).
+    final missing = !detail.isLoading && !detail.hasError
+        ? detail.value?.missingMonthEnds ?? const <DateTime>[]
+        : const <DateTime>[];
 
     final asOfList = q.asOfDate(ref.watch(analyticsTodayProvider)) != null;
 
@@ -128,20 +134,29 @@ class AnalyticsDetailScreen extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
             child: Text(scope, key: const Key('analytics_detail_scope')),
           ),
-          Expanded(
-            child: CatalogListStateView<api.AnalyticsDetailItem>(
-              state: detail.whenData((d) => d.page),
-              isFiltered: false,
-              emptyMessage: asOfList
-                  ? l10n.analyticsDetailEmptyAsOf
-                  : l10n.analyticsDetailEmpty,
-              clearFiltersLabel: l10n.clearAllFilters,
-              onClearFilters: () {},
-              retryLabel: l10n.retryButton,
-              onRetry: () => ref.invalidate(detailPageProvider(q)),
-              onData: (_) => _DetailBody(query: q, page: detail.value!),
+          if (missing.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
+              child: HistoryMissingNote(
+                key: const Key('analytics_detail_history_missing'),
+                monthEnds: missing,
+              ),
+            )
+          else
+            Expanded(
+              child: CatalogListStateView<api.AnalyticsDetailItem>(
+                state: detail.whenData((d) => d.page),
+                isFiltered: false,
+                emptyMessage: asOfList
+                    ? l10n.analyticsDetailEmptyAsOf
+                    : l10n.analyticsDetailEmpty,
+                clearFiltersLabel: l10n.clearAllFilters,
+                onClearFilters: () {},
+                retryLabel: l10n.retryButton,
+                onRetry: () => ref.invalidate(detailPageProvider(q)),
+                onData: (_) => _DetailBody(query: q, page: detail.value!),
+              ),
             ),
-          ),
         ],
       ),
     );

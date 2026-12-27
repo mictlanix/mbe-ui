@@ -116,19 +116,20 @@ Map<String, Object?> documentTypesResponseJson() {
 }
 
 /// The issuers query's answer.
-Map<String, Object?> issuersResponseJson(List<String> rfcs) => _response(
-  definition: _definition(measures: ['invoiced'], dimensions: ['issuer']),
-  rows: [
-    for (final rfc in rfcs)
-      {
-        'keys': [_key('issuer', rfc, rfc)],
-        'values': {'invoiced': '1.00'},
-        'share': <String, String?>{},
-        'drill': <Object>[],
-      },
-  ],
-  totals: {'invoiced': '1.00'},
-);
+Map<String, Object?> issuersResponseJson(List<(String, String)> issuers) =>
+    _response(
+      definition: _definition(measures: ['invoiced'], dimensions: ['issuer']),
+      rows: [
+        for (final (rfc, name) in issuers)
+          {
+            'keys': [_key('issuer', rfc, name)],
+            'values': {'invoiced': '1.00'},
+            'share': <String, String?>{},
+            'drill': <Object>[],
+          },
+      ],
+      totals: {'invoiced': '1.00'},
+    );
 
 /// Compras por proveedor's answer by supplier, product or month.
 Map<String, Object?> purchasesResponseJson({
