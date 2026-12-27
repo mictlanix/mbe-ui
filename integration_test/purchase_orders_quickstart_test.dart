@@ -774,11 +774,11 @@ void main() {
           w1Row.facilityName,
           (t) => t == w1Row.facilityName,
         );
+        await tapKey('filter_sheet_apply_button');
         await pumpUntilTrue(
           () => params()['facility'] == '$f1',
           'facility in the URL',
         );
-        await tapKey('filter_sheet_apply_button');
         await waitForToPurchase();
         final filtered = await _allToPurchase(orders, facilityId: f1);
         expect(filtered.every((g) => g.facilityId == f1), isTrue);
@@ -1428,8 +1428,8 @@ void main() {
         await waitForList();
         await openDrawer();
         await tapKey('purchase_orders_scope_all');
-        await pumpUntilTrue(() => params()['all'] == 'true', 'all in URL');
         await applyDrawer();
+        await pumpUntilTrue(() => params()['all'] == 'true', 'all in URL');
         expect(badge('purchase_orders_filter_button'), '1');
         await expectRows(
           await orders.list(all: true, skip: 0, limit: 20),
@@ -1442,11 +1442,11 @@ void main() {
         await waitForList();
         await openDrawer();
         await tapKey('purchase_orders_status_cancelled');
+        await applyDrawer();
         await pumpUntilTrue(
           () => params()['status'] == 'cancelled',
           'status in URL',
         );
-        await applyDrawer();
         final expected = await orders.list(
           status: InventoryDocumentStatus.cancelled,
           skip: 0,
@@ -1467,11 +1467,11 @@ void main() {
           supplier.name.split(',').first,
           (t) => t == label,
         );
+        await applyDrawer();
         await pumpUntilTrue(
           () => params()['supplier'] == '$supplierId',
           'supplier in URL',
         );
-        await applyDrawer();
         expect(badge('purchase_orders_filter_button'), '2');
         final expected = await orders.list(
           all: true,

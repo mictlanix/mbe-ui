@@ -360,13 +360,12 @@ void main() {
       }
       final total = opening[period]!.total;
       await tester.tap(optionFor(period, total).last);
+      await pumpFor(const Duration(milliseconds: 800));
+      await tapFinder(find.text(l10n.applyFilters));
       await pumpUntilTrue(
         () => fullUri().contains('period=${period.key}'),
         'the period in the URL (at ${fullUri()})',
       );
-      await pumpFor(const Duration(milliseconds: 800));
-      // Dismiss the panel.
-      await tapFinder(find.text(l10n.applyFilters));
       await waitForQueue();
       final first = opening[period]!.items.first;
       expect(

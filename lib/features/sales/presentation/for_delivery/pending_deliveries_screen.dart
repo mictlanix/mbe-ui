@@ -77,15 +77,18 @@ class PendingDeliveriesScreen extends ConsumerWidget {
                 key: const Key('for_delivery_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _PendingDeliveriesFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter.cleared().toQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(forDeliveryPath).toString()),
+                  builder: (draft, onChanged) => _PendingDeliveriesFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -204,9 +207,13 @@ String _periodLabel(AppLocalizations l10n, PendingDeliveryPeriod period) =>
 /// visible while a newly picked period loads; until the first load succeeds
 /// the options carry their labels only.
 class _PendingDeliveriesFiltersPanel extends ConsumerWidget {
-  const _PendingDeliveriesFiltersPanel({required this.query});
+  const _PendingDeliveriesFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -258,11 +265,7 @@ class _PendingDeliveriesFiltersPanel extends ConsumerWidget {
             onChanged: (period) {
               if (period == null) return;
               // A new period always starts on page 1 (FR-007).
-              context.go(
-                PendingDeliveriesFilter(
-                  period: period,
-                ).toQuery().toUri(forDeliveryPath).toString(),
-              );
+              onChanged(PendingDeliveriesFilter(period: period).toQuery());
             },
           ),
         ),

@@ -301,6 +301,8 @@ void main() {
         await tester.tap(find.byKey(const Key('products_filter_stockable')));
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(
           router.routeInformationProvider.value.uri.toString(),
           '/products?stockable=true',

@@ -49,9 +49,6 @@ class SalesQuotesListScreen extends ConsumerWidget {
     final canUpdate = access.can(SystemObject.salesQuotes, AccessRight.update);
     final fmt = ref.watch(formattersProvider);
 
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_quotesPath).toString());
-
     Future<void> openQuote(int quoteId) async {
       await context.push('$_quotesPath/$quoteId');
       if (!context.mounted) return;
@@ -93,20 +90,20 @@ class SalesQuotesListScreen extends ConsumerWidget {
                 key: const Key('sales_quotes_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => goTo(
-                    query
-                        .withFacet('status', null)
-                        .withFacet('customer', null)
-                        .copyWith(pageIndex: 0),
-                  ),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, currentQuery) =>
-                        _SalesQuotesFiltersPanel(query: currentQuery),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: query
+                      .withFacet('status', null)
+                      .withFacet('customer', null),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_quotesPath).toString()),
+                  builder: (draft, onChanged) => _SalesQuotesFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -221,17 +218,18 @@ class SalesQuotesListScreen extends ConsumerWidget {
 /// range, no administrator-only facets, unlike `SalesOrdersListScreen`'s own
 /// panel.
 class _SalesQuotesFiltersPanel extends ConsumerWidget {
-  const _SalesQuotesFiltersPanel({required this.query});
+  const _SalesQuotesFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = SalesQuotesFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_quotesPath).toString());
 
     return FilterFieldGrid(
       children: [
@@ -251,7 +249,7 @@ class _SalesQuotesFiltersPanel extends ConsumerWidget {
                   key: const Key('sales_quotes_filter_status_all'),
                   label: Text(l10n.posSalesStatusFilterAll),
                   selected: filter.status == null,
-                  onSelected: (_) => goTo(
+                  onSelected: (_) => onChanged(
                     query.withFacet('status', null).copyWith(pageIndex: 0),
                   ),
                 ),
@@ -260,7 +258,7 @@ class _SalesQuotesFiltersPanel extends ConsumerWidget {
                     key: Key('sales_quotes_filter_status_${status.name}'),
                     label: Text(salesQuoteStatusLabel(l10n, status)),
                     selected: filter.status == status,
-                    onSelected: (_) => goTo(
+                    onSelected: (_) => onChanged(
                       query
                           .withFacet('status', status.name)
                           .copyWith(pageIndex: 0),
@@ -281,7 +279,7 @@ class _SalesQuotesFiltersPanel extends ConsumerWidget {
                   .list(search: search.isEmpty ? null : search, limit: 10);
               return result.items;
             },
-            onSelected: (c) => goTo(
+            onSelected: (c) => onChanged(
               query
                   .withFacet('customer', '${c.customerId}')
                   .copyWith(pageIndex: 0),

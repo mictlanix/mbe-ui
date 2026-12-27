@@ -104,23 +104,20 @@ class SavedViewsScreen extends ConsumerWidget {
                 key: const Key('views_filters'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => setOwner(null),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, current) => _OwnerFacet(
-                      value: SavedViewsOwner.fromQuery(current),
-                      onChanged: (o) => context.go(
-                        current
-                            .withFacet(_ownerKey, o?.wire)
-                            .copyWith(pageIndex: 0)
-                            .toUri(analyticsViewsPath)
-                            .toString(),
-                      ),
-                    ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: query
+                      .withFacet(_ownerKey, null)
+                      .copyWith(pageIndex: 0),
+                  onApply: go,
+                  builder: (draft, onChanged) => _OwnerFacet(
+                    value: SavedViewsOwner.fromQuery(draft),
+                    onChanged: (o) =>
+                        onChanged(draft.withFacet(_ownerKey, o?.wire)),
                   ),
                 ),
               ),

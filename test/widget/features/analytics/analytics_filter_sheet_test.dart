@@ -105,10 +105,14 @@ void main() {
     await tester.tap(key('analytics_compare_last_year'));
     await tester.pumpAndSettle();
 
-    expect(changes.single.comparison, DashboardComparison.samePeriodLastYear);
-    // The open panel follows the address.
+    // The open panel follows the choice; nothing is reported until Aplicar.
+    expect(changes, isEmpty);
     expect(chip('analytics_compare_last_year').selected, isTrue);
     expect(chip('analytics_compare_previous').selected, isFalse);
+
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
+    expect(changes.single.comparison, DashboardComparison.samePeriodLastYear);
   });
 
   testWidgets('a wide user gets the facility picker, "Todas" by default', (
@@ -144,6 +148,8 @@ void main() {
     await tester.tap(key('analytics_filter_facility_all'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(changes.single.facilityId, isNull);
   });
 
@@ -166,6 +172,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(changes.single.facilityId, isNull);
   });
 
@@ -199,6 +207,8 @@ void main() {
     await tester.tap(key('filter_sheet_clear_all_button'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(
       changes.single,
       const DashboardChoice(period: PresetPeriod(PeriodPreset.lastMonth)),

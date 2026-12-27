@@ -328,6 +328,8 @@ void main() {
       await tester.tap(key('receivables_overdue_only'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(path(router), '/sales/receivables?overdue=1');
       expect(harness.repository.listCalls.last.overdueOnly, isTrue);
       expect(harness.repository.listCalls.last.skip, 0);
@@ -360,6 +362,8 @@ void main() {
       await tester.tap(key('filter_sheet_clear_all_button'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(path(router), '/sales/receivables');
     });
   });

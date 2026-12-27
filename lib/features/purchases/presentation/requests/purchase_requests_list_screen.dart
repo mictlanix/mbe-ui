@@ -68,13 +68,6 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
     final clearedPath = const ListQuery()
         .toUri(purchaseRequestsPath)
         .toString();
-    // "Limpiar todo" in the drawer empties the facets and keeps the folio.
-    final facetsClearedPath = filter
-        .cleared()
-        .copyWith(serial: filter.serial)
-        .toQuery()
-        .toUri(purchaseRequestsPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,15 +103,22 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
                 key: const Key('purchase_requests_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _PurchaseRequestsFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter
+                      .cleared()
+                      .copyWith(serial: filter.serial)
+                      .toQuery(),
+                  onApply: (applied) => context.go(
+                    applied.toUri(purchaseRequestsPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _PurchaseRequestsFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -237,9 +237,13 @@ class PurchaseRequestsListScreen extends ConsumerWidget {
 /// read on its catalog, and the date range. Each change writes the URL and
 /// returns to the first page.
 class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
-  const _PurchaseRequestsFiltersPanel({required this.query});
+  const _PurchaseRequestsFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -275,10 +279,6 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(employeeDisplayNameProvider(creatorId)).value;
 
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(purchaseRequestsPath).toString(),
-    );
-
     Widget facet(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.sm,
@@ -301,13 +301,13 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                 key: const Key('purchase_requests_scope_mine'),
                 label: Text(l10n.purchaseRequestScopeMine),
                 selected: !filter.all,
-                onSelected: (_) => goTo(query.withFacet('all', null)),
+                onSelected: (_) => onChanged(query.withFacet('all', null)),
               ),
               ChoiceChip(
                 key: const Key('purchase_requests_scope_all'),
                 label: Text(l10n.purchaseRequestScopeAll),
                 selected: filter.all,
-                onSelected: (_) => goTo(query.withFacet('all', 'true')),
+                onSelected: (_) => onChanged(query.withFacet('all', 'true')),
               ),
             ],
           ),
@@ -325,7 +325,7 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                   label: Text(purchaseRequestStatusLabel(l10n, status)),
                   selected: filter.status == status,
                   // Tapping the selected chip again clears the facet.
-                  onSelected: (selected) => goTo(
+                  onSelected: (selected) => onChanged(
                     query.withFacet('status', selected ? status.name : null),
                   ),
                 ),
@@ -345,7 +345,7 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (f) =>
-                  goTo(query.withFacet('facility', '${f.facilityId}')),
+                  onChanged(query.withFacet('facility', '${f.facilityId}')),
               initialDisplayText:
                   facilityName ??
                   (facilityId == null
@@ -366,7 +366,7 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                 search,
               ),
               onSelected: (w) =>
-                  goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+                  onChanged(query.withFacet('warehouse', '${w.warehouseId}')),
               initialDisplayText:
                   warehouseName ??
                   (warehouseId == null
@@ -387,7 +387,7 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (e) =>
-                  goTo(query.withFacet('creator', '${e.employeeId}')),
+                  onChanged(query.withFacet('creator', '${e.employeeId}')),
               initialDisplayText:
                   creatorName ??
                   (creatorId == null
@@ -402,13 +402,13 @@ class _PurchaseRequestsFiltersPanel extends ConsumerWidget {
             from: filter.from,
             to: filter.to,
             isToday: false,
-            onChanged: (range) => goTo(
+            onChanged: (range) => onChanged(
               query
                   .withFacet('from', encodePaymentsDateFacet(range.start))
                   .withFacet('to', encodePaymentsDateFacet(range.end)),
             ),
             onClear: () =>
-                goTo(query.withFacet('from', null).withFacet('to', null)),
+                onChanged(query.withFacet('from', null).withFacet('to', null)),
           ),
         ),
       ],

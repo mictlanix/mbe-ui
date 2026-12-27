@@ -283,12 +283,15 @@ void main() {
             tester,
             Builder(
               builder: (context) => ElevatedButton(
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<int>(
                   context,
                   title: 'Filters',
                   clearAllLabel: 'Clear all',
                   applyLabel: 'Apply',
-                  builder: (context) => const Padding(
+                  initial: 0,
+                  cleared: 0,
+                  onApply: (_) {},
+                  builder: (_, _) => const Padding(
                     padding: EdgeInsets.all(16),
                     child: Text('Status: Active'),
                   ),

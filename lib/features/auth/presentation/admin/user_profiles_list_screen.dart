@@ -78,15 +78,18 @@ class UserProfilesListScreen extends ConsumerWidget {
                 key: const Key('user_profiles_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_userProfilesPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _UserProfileFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_userProfilesPath).toString()),
+                  builder: (draft, onChanged) => _UserProfileFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -156,9 +159,13 @@ class UserProfilesListScreen extends ConsumerWidget {
 /// The profile catalog's status facet, rendered inside the filter sheet
 /// opened from the Filters button, mirroring `_UserFiltersPanel`.
 class _UserProfileFiltersPanel extends ConsumerWidget {
-  const _UserProfileFiltersPanel({required this.query});
+  const _UserProfileFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,11 +184,8 @@ class _UserProfileFiltersPanel extends ConsumerWidget {
         EntityStatusFilterChips(
           filterKey: 'user_profiles_filter_status',
           value: filter.status,
-          onChanged: (status) => context.go(
-            encodeStatusFacet(
-              query,
-              status,
-            ).copyWith(pageIndex: 0).toUri(_userProfilesPath).toString(),
+          onChanged: (status) => onChanged(
+            encodeStatusFacet(query, status).copyWith(pageIndex: 0),
           ),
         ),
       ],

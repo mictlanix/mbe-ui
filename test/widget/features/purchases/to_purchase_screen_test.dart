@@ -650,6 +650,8 @@ void main() {
       await tester.tap(key('to_purchase_filter_no_supplier'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(calls.last[#noSupplier], isTrue);
     });
 

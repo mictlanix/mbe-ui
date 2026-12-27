@@ -190,17 +190,31 @@ class PaymentsListScreen extends ConsumerWidget {
             key: const Key('payments_filter_button'),
             icon: const Icon(Icons.tune),
             tooltip: l10n.filtersTooltip,
-            onPressed: () => showCatalogFilterSheet(
+            onPressed: () => showCatalogFilterSheet<ListQuery>(
               context,
               title: l10n.filtersButton,
               clearAllLabel: l10n.clearAllFilters,
               applyLabel: l10n.applyFilters,
-              onClearAll: () => context.go(clearedPath),
-              builder: (_) => CurrentListQueryBuilder(
-                builder: (context, query) => _PaymentsFiltersPanel(
-                  query: query,
-                  canSearchAllFacilities: canSearchAll,
-                ),
+              initial: query.copyWith(pageIndex: 0),
+              cleared: paymentsQueryForScope(
+                const ListQuery(),
+                filter.scope,
+              ).copyWith(search: query.search),
+              onApply: (applied) {
+                // "Resumen por" doesn't change the list, so choosing only
+                // that keeps the page.
+                final sameList =
+                    applied.withFacet('summary', null) ==
+                    query.withFacet('summary', null).copyWith(pageIndex: 0);
+                final next = sameList
+                    ? applied.copyWith(pageIndex: query.pageIndex)
+                    : applied;
+                context.go(next.toUri(paymentsPath).toString());
+              },
+              builder: (draft, onChanged) => _PaymentsFiltersPanel(
+                query: draft,
+                canSearchAllFacilities: canSearchAll,
+                onChanged: onChanged,
               ),
             ),
           ),
@@ -502,18 +516,19 @@ class _FacilityNameCell extends ConsumerWidget {
   }
 }
 
-/// The drawer's facets (FR-006, FR-007, FR-006a). Each change writes the URL
-/// and returns to the first page; "Limpiar todo" in the sheet clears them.
+/// The drawer's facets (FR-006, FR-007, FR-006a).
 ///
 /// In the all-facilities scope only the customer and the date range are
 /// offered — the endpoint has no other filters (FR-012).
 class _PaymentsFiltersPanel extends ConsumerWidget {
   const _PaymentsFiltersPanel({
     required this.query,
+    required this.onChanged,
     required this.canSearchAllFacilities,
   });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
   final bool canSearchAllFacilities;
 
   @override
@@ -527,9 +542,6 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
     final access = ref.watch(accessControlProvider);
     final spacing = Theme.of(context).spacing;
     final titleStyle = Theme.of(context).textTheme.titleSmall;
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(paymentsPath).toString());
 
     final customerName = filter.customerId == null
         ? null
@@ -556,7 +568,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                   .list(search: search.isEmpty ? null : search, limit: 10);
               return result.items;
             },
-            onSelected: (c) => goTo(
+            onSelected: (c) => onChanged(
               query
                   .withFacet('customer', '${c.customerId}')
                   .copyWith(pageIndex: 0),
@@ -573,7 +585,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
               from: filter.dateFrom,
               to: filter.dateTo,
               isToday: false,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet(
                       'date-from',
@@ -582,7 +594,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                     .withFacet('date-to', encodePaymentsDateFacet(range.end))
                     .copyWith(pageIndex: 0),
               ),
-              onClear: () => goTo(
+              onClear: () => onChanged(
                 query
                     .withFacet('date-from', null)
                     .withFacet('date-to', null)
@@ -608,8 +620,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                 child: Text(l10n.paymentsSummaryByFacility),
               ),
             ],
-            // The list doesn't change, so the page is kept.
-            onChanged: (by) => goTo(
+            onChanged: (by) => onChanged(
               query.withFacet(
                 'summary',
                 by == null || by == SummaryBy.method ? null : by.wire,
@@ -634,7 +645,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                   child: Text(paymentMethodLabel(l10n, method.code)),
                 ),
             ],
-            onChanged: (code) => goTo(
+            onChanged: (code) => onChanged(
               query
                   .withFacet('method', code == null ? null : '$code')
                   .copyWith(pageIndex: 0),
@@ -659,7 +670,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                       key: Key('payments_filter_verified_$key'),
                       label: Text(label),
                       selected: filter.verified == value,
-                      onSelected: (_) => goTo(
+                      onSelected: (_) => onChanged(
                         query
                             .withFacet(
                               'verified',
@@ -687,7 +698,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
                 facilityId: ref.read(userFacilityIdProvider),
                 query: search,
               ),
-              onSelected: (s) => goTo(
+              onSelected: (s) => onChanged(
                 query
                     .withFacet('cash-session', '${s.cashSessionId}')
                     .copyWith(pageIndex: 0),

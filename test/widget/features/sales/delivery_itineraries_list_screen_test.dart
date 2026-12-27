@@ -307,6 +307,8 @@ void main() {
       await tester.tap(key('delivery_itineraries_status_closed'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], '2');
       expect(requests.last.status, ItineraryStatus.closed);
     });
@@ -322,6 +324,8 @@ void main() {
       await tester.tap(key('delivery_itineraries_status_all'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters.containsKey('status'), isFalse);
       expect(requests.last.status, isNull);
     });
@@ -368,6 +372,8 @@ void main() {
       await tester.tap(key('delivery_itineraries_vehicle_clear'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters.containsKey('vehicle'), isFalse);
       expect(requests.last.vehicleId, isNull);
       expect(badge(tester).isLabelVisible, isFalse);

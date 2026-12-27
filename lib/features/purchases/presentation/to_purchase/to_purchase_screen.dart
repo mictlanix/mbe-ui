@@ -174,10 +174,6 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
     ).canCreateFromGroup;
     final filter = _filter;
     final pageAsync = ref.watch(toPurchaseControllerProvider(filter));
-    // "Limpiar todo" in the drawer empties the facets and keeps the search.
-    final facetsClearedPath = ListQuery(
-      search: filter.search,
-    ).toUri(toPurchasePath).toString();
     final pageGroups = pageAsync.value?.items ?? const <ToPurchaseGroup>[];
     final chosen = ref.watch(toPurchaseSelectionProvider(filter));
     // With one group on the page, it starts selected (research R5).
@@ -215,15 +211,18 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
                 key: const Key('to_purchase_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _ToPurchaseFiltersPanel(query: query),
+                  initial: widget.query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: filter.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(toPurchasePath).toString()),
+                  builder: (draft, onChanged) => _ToPurchaseFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -593,12 +592,12 @@ class _PaginationFooter extends ConsumerWidget {
 }
 
 /// The drawer's facets: Sucursal (with Facilities read), then Proveedor: a
-/// "Sin proveedor" chip and, with Suppliers read, a supplier picker. Each
-/// change writes the address and returns to the first page.
+/// "Sin proveedor" chip and, with Suppliers read, a supplier picker.
 class _ToPurchaseFiltersPanel extends ConsumerWidget {
-  const _ToPurchaseFiltersPanel({required this.query});
+  const _ToPurchaseFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -624,10 +623,6 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(supplierDisplayNameProvider(supplierId)).value;
 
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(toPurchasePath).toString(),
-    );
-
     return FilterFieldGrid(
       children: [
         if (canReadFacilities)
@@ -643,7 +638,7 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (f) =>
-                  goTo(query.withFacet('facility', '${f.facilityId}')),
+                  onChanged(query.withFacet('facility', '${f.facilityId}')),
               initialDisplayText: facilityId == null
                   ? null
                   : (facilityName ?? '$facilityId'),
@@ -663,7 +658,7 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
                 label: Text(l10n.toPurchaseNoSupplier),
                 selected: filter.noSupplier,
                 // Tapping it again clears the facet.
-                onSelected: (selected) => goTo(
+                onSelected: (selected) => onChanged(
                   query.withFacet(
                     'supplier',
                     selected ? toPurchaseNoSupplierFacet : null,
@@ -684,7 +679,7 @@ class _ToPurchaseFiltersPanel extends ConsumerWidget {
                     return result.items;
                   },
                   onSelected: (s) =>
-                      goTo(query.withFacet('supplier', '${s.supplierId}')),
+                      onChanged(query.withFacet('supplier', '${s.supplierId}')),
                   initialDisplayText:
                       supplierName ??
                       (supplierId == null

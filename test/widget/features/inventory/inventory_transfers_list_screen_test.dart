@@ -188,6 +188,8 @@ void main() {
       await tester.tap(key('inventory_transfers_status_inTransit'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'in_transit');
       expect(router.state.uri.queryParameters.containsKey('page'), isFalse);
       expect(h.transferRequests.last.status, InventoryTransferStatus.inTransit);
@@ -221,6 +223,8 @@ void main() {
       await tester.tap(find.text('Almacén 4').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['warehouse'], '4');
       expect(h.transferRequests.last.warehouseId, 4);
       // A non-administrator of facility 2, yet no facility is sent.

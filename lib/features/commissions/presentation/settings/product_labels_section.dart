@@ -45,19 +45,27 @@ class _CommissionProductLabelsSectionState
 
   void _openSheet() {
     final l10n = AppLocalizations.of(context)!;
-    showCatalogFilterSheet(
+    final controller = ref.read(productLabelsControllerProvider.notifier);
+    showCatalogFilterSheet<_LabelFilters>(
       context,
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () {
-        setState(() => _productName = null);
-        ref.read(productLabelsControllerProvider.notifier).clearFilters();
-      },
-      builder: (_) => _FiltersPanel(
+      initial: (
+        labelId: controller.labelId,
+        productId: controller.productId,
         productName: _productName,
-        onProductName: (name) => _productName = name,
       ),
+      cleared: (labelId: null, productId: null, productName: null),
+      onApply: (applied) {
+        setState(() => _productName = applied.productName);
+        controller.setFilters(
+          labelId: applied.labelId,
+          productId: applied.productId,
+        );
+      },
+      builder: (draft, onChanged) =>
+          _FiltersPanel(filters: draft, onChanged: onChanged),
     );
   }
 
@@ -161,21 +169,20 @@ class _CommissionProductLabelsSectionState
   }
 }
 
-/// The drawer's Etiqueta and Producto facets. Reads the filters from the
-/// controller, so it follows every change.
-class _FiltersPanel extends ConsumerWidget {
-  const _FiltersPanel({required this.productName, required this.onProductName});
+/// What the drawer edits. The product's name is kept only to show it.
+typedef _LabelFilters = ({int? labelId, int? productId, String? productName});
 
-  final String? productName;
-  final ValueChanged<String?> onProductName;
+/// The drawer's Etiqueta and Producto facets.
+class _FiltersPanel extends ConsumerWidget {
+  const _FiltersPanel({required this.filters, required this.onChanged});
+
+  final _LabelFilters filters;
+  final ValueChanged<_LabelFilters> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    // Watched for the rebuild; the filters are the controller's.
-    ref.watch(productLabelsControllerProvider);
-    final controller = ref.read(productLabelsControllerProvider.notifier);
     return Padding(
       padding: EdgeInsets.all(spacing.cardPadding),
       child: FilterFieldGrid(
@@ -183,17 +190,21 @@ class _FiltersPanel extends ConsumerWidget {
           CommissionLabelDropdown(
             key: const Key('commission_products_label_filter'),
             label: l10n.commissionLabelFilterLabel,
-            value: controller.labelId,
+            value: filters.labelId,
             allowClear: true,
-            onChanged: controller.setLabel,
+            onChanged: (labelId) => onChanged((
+              labelId: labelId,
+              productId: filters.productId,
+              productName: filters.productName,
+            )),
           ),
           WideFilterField(
             child: CatalogEntityPicker<ProductListItem>(
               key: const Key('commission_products_product_filter'),
               label: l10n.commissionProductFilterLabel,
-              initialDisplayText: controller.productId == null
+              initialDisplayText: filters.productId == null
                   ? null
-                  : productName,
+                  : filters.productName,
               displayStringForOption: (p) => p.name,
               optionsBuilder: (query) async {
                 final trimmed = query.trim();
@@ -207,10 +218,11 @@ class _FiltersPanel extends ConsumerWidget {
                     );
                 return result.items;
               },
-              onSelected: (p) {
-                onProductName(p.name);
-                controller.setProduct(p.productId);
-              },
+              onSelected: (p) => onChanged((
+                labelId: filters.labelId,
+                productId: p.productId,
+                productName: p.name,
+              )),
               optionImageUrl: (p) => p.photo,
               optionSubtitle: (p) => p.code,
             ),

@@ -26,8 +26,8 @@ AccountsFilter payablesFilterFrom(ListQuery query) => AccountsFilter.fromQuery(
 ).copyWith(salesAgentId: null, facilityId: null);
 
 /// The badged filters button of the payables summary (constitution §VI): it
-/// opens the shared filter drawer, and every control inside it writes the
-/// address, so Back returns to the same view.
+/// opens the shared filter drawer, and what it applies goes into the address,
+/// so Back returns to the same view.
 class PayablesFiltersButton extends StatelessWidget {
   const PayablesFiltersButton({super.key, required this.filter});
 
@@ -37,10 +37,6 @@ class PayablesFiltersButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    void goTo(AccountsFilter updated) => context.go(
-      updated.onFirstPage().toQuery().toUri(payablesPath).toString(),
-    );
-
     return Badge.count(
       count: filter.activeFilterCount,
       isLabelVisible: filter.activeFilterCount > 0,
@@ -48,18 +44,17 @@ class PayablesFiltersButton extends StatelessWidget {
         key: const Key('payables_filters_button'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<AccountsFilter>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () => goTo(const AccountsFilter()),
-          builder: (_) => CurrentListQueryBuilder(
-            builder: (context, currentQuery) => PayablesFiltersPanel(
-              filter: payablesFilterFrom(currentQuery),
-              onChanged: goTo,
-            ),
-          ),
+          initial: filter.onFirstPage(),
+          cleared: const AccountsFilter(),
+          onApply: (applied) =>
+              context.go(applied.toQuery().toUri(payablesPath).toString()),
+          builder: (draft, onChanged) =>
+              PayablesFiltersPanel(filter: draft, onChanged: onChanged),
         ),
       ),
     );

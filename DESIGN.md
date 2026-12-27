@@ -801,7 +801,12 @@ show. Where a screen's endpoint has no free-text search, the shared filter row
 omits the search control rather than each screen passing an empty placeholder.
 The panel is a centred dialog, at most 640 px wide, from 600 px up, with its
 fields in two columns (`FilterFieldGrid`, long-name pickers across both), and a
-bottom sheet on phones (mbe-ui#406). It was a 360 px right-hand side sheet,
+bottom sheet on phones (mbe-ui#406). The panel edits a draft:
+the list, the address and the badge change only on **Aplicar**, all together,
+and closing it any other way discards the changes (mbe-ui#571). "Limpiar
+filtros" clears the panel's own fields, never the search text or a control
+outside the panel. The phone's sheet has the same title and X as the wide
+panels and starts below the status bar (mbe-ui#568). It was a 360 px right-hand side sheet,
 which wrapped a product picker's names onto five lines on a wide screen.
 
 **Alignment and symmetry** (specs/027-app-user-settings): within a row or

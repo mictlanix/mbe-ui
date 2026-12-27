@@ -53,18 +53,20 @@ class _CommissionRatesSectionState
 
   void _openSheet(List<CommissionAgent> agents) {
     final l10n = AppLocalizations.of(context)!;
-    showCatalogFilterSheet(
+    showCatalogFilterSheet<int?>(
       context,
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () => setState(() => _agentId = null),
-      builder: (_) => Padding(
+      initial: _agentId,
+      cleared: null,
+      onApply: (agentId) => setState(() => _agentId = agentId),
+      builder: (draft, onChanged) => Padding(
         padding: EdgeInsets.all(Theme.of(context).spacing.cardPadding),
         child: CatalogEntityPicker<CommissionAgent>(
           key: const Key('commission_rates_agent_picker'),
           label: l10n.commissionAgentFilterLabel,
-          initialDisplayText: _currentName(agents),
+          initialDisplayText: _nameOf(agents, draft),
           displayStringForOption: (a) => a.name,
           optionsBuilder: (query) async {
             final needle = query.trim().toLowerCase();
@@ -72,14 +74,13 @@ class _CommissionRatesSectionState
               (a) => needle.isEmpty || a.name.toLowerCase().contains(needle),
             );
           },
-          onSelected: (a) => setState(() => _agentId = a.employeeId),
+          onSelected: (a) => onChanged(a.employeeId),
         ),
       ),
     );
   }
 
-  String? _currentName(List<CommissionAgent> agents) {
-    final id = _agentId;
+  String? _nameOf(List<CommissionAgent> agents, int? id) {
     if (id == null) return null;
     for (final a in agents) {
       if (a.employeeId == id) return a.name;

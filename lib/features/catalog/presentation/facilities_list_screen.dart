@@ -197,15 +197,18 @@ class _FacilitiesListScreenState extends ConsumerState<FacilitiesListScreen> {
                   key: const Key('facilities_filter_button'),
                   icon: const Icon(Icons.tune),
                   tooltip: l10n.filtersTooltip,
-                  onPressed: () => showCatalogFilterSheet(
+                  onPressed: () => showCatalogFilterSheet<ListQuery>(
                     context,
                     title: l10n.filtersButton,
                     clearAllLabel: l10n.clearAllFilters,
                     applyLabel: l10n.applyFilters,
-                    onClearAll: () => context.go(_facilitiesPath),
-                    builder: (_) => CurrentListQueryBuilder(
-                      builder: (context, query) =>
-                          _FacilityFiltersPanel(query: query),
+                    initial: widget.query.copyWith(pageIndex: 0),
+                    cleared: ListQuery(search: widget.query.search),
+                    onApply: (applied) =>
+                        context.go(applied.toUri(_facilitiesPath).toString()),
+                    builder: (draft, onChanged) => _FacilityFiltersPanel(
+                      query: draft,
+                      onChanged: onChanged,
                     ),
                   ),
                 ),
@@ -486,9 +489,10 @@ class _PaginationFooter extends StatelessWidget {
 /// this feature). Each change navigates immediately via `context.go` — the
 /// panel itself holds no state.
 class _FacilityFiltersPanel extends ConsumerWidget {
-  const _FacilityFiltersPanel({required this.query});
+  const _FacilityFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -507,11 +511,8 @@ class _FacilityFiltersPanel extends ConsumerWidget {
         EntityStatusFilterChips(
           filterKey: 'facilities_filter_status',
           value: filter.status,
-          onChanged: (status) => context.go(
-            encodeStatusFacet(
-              query,
-              status,
-            ).copyWith(pageIndex: 0).toUri(_facilitiesPath).toString(),
+          onChanged: (status) => onChanged(
+            encodeStatusFacet(query, status).copyWith(pageIndex: 0),
           ),
         ),
       ],

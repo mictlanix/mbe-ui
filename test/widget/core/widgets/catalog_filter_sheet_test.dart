@@ -16,13 +16,15 @@ void main() {
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => showCatalogFilterSheet(
+              onPressed: () => showCatalogFilterSheet<int>(
                 context,
                 title: 'Filtros',
                 clearAllLabel: 'Limpiar filtros',
                 applyLabel: 'Aplicar',
-                onClearAll: () {},
-                builder: (_) => const FilterFieldGrid(
+                initial: 0,
+                cleared: 0,
+                onApply: (_) {},
+                builder: (_, _) => const FilterFieldGrid(
                   children: [
                     WideFilterField(
                       child: TextField(

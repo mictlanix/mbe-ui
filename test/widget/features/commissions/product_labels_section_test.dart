@@ -151,9 +151,9 @@ void main() {
     await tester.tap(key('commission_products_filter_button'));
     await tester.pumpAndSettle();
     await pickLabel(tester, key('commission_products_label_filter'), 'Premium');
-    verifyList(label: 3, skip: 0);
-
     await pickProduct(tester, key('commission_products_product_filter'));
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     verifyList(label: 3, product: 7, skip: 0);
   });
 

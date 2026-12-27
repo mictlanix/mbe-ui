@@ -111,6 +111,8 @@ void main() {
       await tester.tap(find.text('C-12 — Ferretería Sol'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['customer'], '12');
       expect(params(router).containsKey('page'), isFalse);
     });
@@ -146,6 +148,8 @@ void main() {
           '${now.year.toString().padLeft(4, '0')}-'
           '${now.month.toString().padLeft(2, '0')}-'
           '${day.toString().padLeft(2, '0')}';
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['date-from'], ymd(1));
       expect(params(router)['date-to'], ymd(endDay));
       expect(params(router).containsKey('page'), isFalse);
@@ -168,6 +172,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router).containsKey('date-from'), isFalse);
       expect(params(router).containsKey('date-to'), isFalse);
       expect(params(router).containsKey('page'), isFalse);
@@ -191,6 +197,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['method'], '${PaymentMethod.creditCard.code}');
       expect(params(router).containsKey('page'), isFalse);
     });
@@ -201,10 +209,15 @@ void main() {
 
       await tester.tap(find.byKey(const Key('payments_filter_verified_yes')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['verified'], 'true');
       expect(params(router).containsKey('page'), isFalse);
 
+      await openSheet(tester);
       await tester.tap(find.byKey(const Key('payments_filter_verified_no')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
       expect(params(router)['verified'], 'false');
     });
@@ -233,6 +246,8 @@ void main() {
       await tester.tap(find.textContaining('#77 · Ana López'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['cash-session'], '77');
       expect(params(router).containsKey('page'), isFalse);
       verify(
@@ -281,7 +296,10 @@ void main() {
       await tester.tap(find.byKey(const Key('payments_filter_verified_any')));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router).containsKey('verified'), isFalse);
+      await openSheet(tester);
       expect(selected(tester, 'any'), isTrue);
     });
 
@@ -380,6 +398,8 @@ void main() {
       await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router), isEmpty);
       expect(router.state.uri.path, '/sales/payments');
       expect(badge(tester).isLabelVisible, isFalse);
@@ -470,11 +490,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters, {'scope': 'all'});
     });
 
-    testWidgets('clear-all keeps scope=all, drops customer, dates and the '
-        'search', (tester) async {
+    testWidgets('clear-all keeps scope=all and the search, drops the customer '
+        'and dates', (tester) async {
       final router = await pumpAll(
         tester,
         extra: '&search=REF&customer=7&date-from=2026-08-01&date-to=2026-08-05',
@@ -484,7 +506,12 @@ void main() {
       await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
       await tester.pumpAndSettle();
 
-      expect(router.state.uri.queryParameters, {'scope': 'all'});
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.queryParameters, {
+        'search': 'REF',
+        'scope': 'all',
+      });
     });
 
     testWidgets('the badge counts customer and dates but not the search', (

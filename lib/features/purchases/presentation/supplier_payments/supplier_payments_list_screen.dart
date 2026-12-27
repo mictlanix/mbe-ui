@@ -77,15 +77,19 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
                 key: const Key('supplier_payments_filters'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _SupplierPaymentsFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: const ListQuery(),
+                  onApply: (applied) => context.go(
+                    applied.toUri(supplierPaymentsPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _SupplierPaymentsFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -216,9 +220,13 @@ class SupplierPaymentsListScreen extends ConsumerWidget {
 /// The drawer's facets (research R5): Proveedor, Método, Estado, Sucursal and
 /// the date range. Each change writes the URL and returns to the first page.
 class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
-  const _SupplierPaymentsFiltersPanel({required this.query});
+  const _SupplierPaymentsFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -245,10 +253,6 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(facilityDisplayNameProvider(facilityId)).value;
 
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(supplierPaymentsPath).toString(),
-    );
-
     Widget facet(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.sm,
@@ -274,7 +278,7 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (s) =>
-                  goTo(query.withFacet('supplier', '${s.supplierId}')),
+                  onChanged(query.withFacet('supplier', '${s.supplierId}')),
               initialDisplayText:
                   supplierName ??
                   (supplierId == null
@@ -301,8 +305,9 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
                 child: Text(paymentMethodLabel(l10n, method.code)),
               ),
           ],
-          onChanged: (code) =>
-              goTo(query.withFacet('method', code == null ? null : '$code')),
+          onChanged: (code) => onChanged(
+            query.withFacet('method', code == null ? null : '$code'),
+          ),
         ),
         facet(
           l10n.supplierPaymentFacetStatus,
@@ -315,7 +320,7 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
                 key: const Key('supplier_payments_status_all'),
                 label: Text(l10n.supplierPaymentFilterAll),
                 selected: filter.status == null,
-                onSelected: (_) => goTo(query.withFacet('status', null)),
+                onSelected: (_) => onChanged(query.withFacet('status', null)),
               ),
               for (final status in SupplierPaymentStatus.values)
                 ChoiceChip(
@@ -323,7 +328,7 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
                   label: Text(supplierPaymentStatusLabel(l10n, status)),
                   selected: filter.status == status,
                   onSelected: (_) =>
-                      goTo(query.withFacet('status', status.name)),
+                      onChanged(query.withFacet('status', status.name)),
                 ),
             ],
           ),
@@ -342,7 +347,7 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (f) =>
-                  goTo(query.withFacet('facility', '${f.facilityId}')),
+                  onChanged(query.withFacet('facility', '${f.facilityId}')),
               initialDisplayText:
                   facilityName ??
                   (facilityId == null
@@ -357,13 +362,13 @@ class _SupplierPaymentsFiltersPanel extends ConsumerWidget {
             from: filter.from,
             to: filter.to,
             isToday: false,
-            onChanged: (range) => goTo(
+            onChanged: (range) => onChanged(
               query
                   .withFacet('from', encodePaymentsDateFacet(range.start))
                   .withFacet('to', encodePaymentsDateFacet(range.end)),
             ),
             onClear: () =>
-                goTo(query.withFacet('from', null).withFacet('to', null)),
+                onChanged(query.withFacet('from', null).withFacet('to', null)),
           ),
         ),
       ],

@@ -98,16 +98,17 @@ class ProductsListScreen extends ConsumerWidget {
                 key: const Key('products_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_productsPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _ProductFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_productsPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _ProductFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -262,9 +263,10 @@ class ProductsListScreen extends ConsumerWidget {
 /// navigator route — is open. Each change navigates immediately via
 /// `context.go`; the panel itself holds no state.
 class _ProductFiltersPanel extends ConsumerWidget {
-  const _ProductFiltersPanel({required this.query});
+  const _ProductFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -280,9 +282,6 @@ class _ProductFiltersPanel extends ConsumerWidget {
               '${filter.supplier}'
         : '';
 
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_productsPath).toString());
-
     return FilterFieldGrid(
       children: [
         Column(
@@ -296,8 +295,9 @@ class _ProductFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'products_filter_status',
               value: filter.status,
-              onChanged: (status) =>
-                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
+              ),
             ),
           ],
         ),
@@ -318,7 +318,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_stockable'),
                     label: l10n.productsStockableFilter,
                     value: filter.stockable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('stockable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -328,7 +328,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_salable'),
                     label: l10n.productsSalableFilter,
                     value: filter.salable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('salable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -338,7 +338,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_purchasable'),
                     label: l10n.productsPurchasableFilter,
                     value: filter.purchasable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('purchasable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -348,7 +348,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_perishable'),
                     label: l10n.productsPerishableFilter,
                     value: filter.perishable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('perishable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -358,7 +358,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_seriable'),
                     label: l10n.productsSeriableFilter,
                     value: filter.seriable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('seriable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -368,7 +368,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                     chipKey: const Key('products_filter_invoiceable'),
                     label: l10n.productsInvoiceableFilter,
                     value: filter.invoiceable,
-                    onChanged: (value) => goTo(
+                    onChanged: (value) => onChanged(
                       query
                           .withFacet('invoiceable', value?.toString())
                           .copyWith(pageIndex: 0),
@@ -400,7 +400,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                   );
                   return result.items;
                 },
-                onSelected: (s) => goTo(
+                onSelected: (s) => onChanged(
                   query
                       .withFacet('supplier', '${s.supplierId}')
                       .copyWith(pageIndex: 0),
@@ -425,7 +425,7 @@ class _ProductFiltersPanel extends ConsumerWidget {
                   labels: allLabels,
                   selectedIds: filter.labels,
                   labelCounts: labelCounts,
-                  onChanged: (labelIds) => goTo(
+                  onChanged: (labelIds) => onChanged(
                     query
                         .withFacetValues(
                           'label',

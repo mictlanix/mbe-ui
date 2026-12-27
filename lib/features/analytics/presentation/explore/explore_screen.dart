@@ -237,35 +237,26 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
-  /// Opens the definition panel in a sheet (Compact, research R18). The
-  /// panel edits a draft; Limpiar resets the draft to the default
-  /// definition, and Aplicar applies the draft, all at once. Closing the
-  /// sheet any other way discards it (#535).
-  Future<void> _openSheet(
+  /// Opens the definition panel in a sheet (Compact, research R18). Limpiar
+  /// sets the default definition.
+  void _openSheet(
     AppLocalizations l10n,
     ExploreDefinition definition,
     ExploreCatalog catalog,
-  ) async {
-    final draft = ValueNotifier(definition);
-    final applied = await showCatalogFilterSheet(
-      context,
-      title: l10n.analyticsExploreSummary,
-      clearAllLabel: l10n.analyticsExploreClear,
-      applyLabel: l10n.analyticsExploreApply,
-      onClearAll: () => draft.value = defaultExploreDefinition(catalog),
-      builder: (_) => ValueListenableBuilder(
-        valueListenable: draft,
-        builder: (_, value, _) => ExploreDefinitionPanel(
-          definition: value,
-          catalog: catalog,
-          onChanged: (next) => draft.value = next,
-        ),
-      ),
-    );
-    final next = draft.value;
-    draft.dispose();
-    if (mounted && applied && next != definition) _apply(next);
-  }
+  ) => showCatalogFilterSheet<ExploreDefinition>(
+    context,
+    title: l10n.analyticsExploreSummary,
+    clearAllLabel: l10n.analyticsExploreClear,
+    applyLabel: l10n.analyticsExploreApply,
+    initial: definition,
+    cleared: defaultExploreDefinition(catalog),
+    onApply: _apply,
+    builder: (draft, onChanged) => ExploreDefinitionPanel(
+      definition: draft,
+      catalog: catalog,
+      onChanged: onChanged,
+    ),
+  );
 
   /// Opens the export dialog for the result on screen (FR-022, research R15),
   /// or null while there is no result to export: no request, waiting, loading

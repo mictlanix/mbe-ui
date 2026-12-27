@@ -76,15 +76,18 @@ class CreditNotesListScreen extends ConsumerWidget {
                 key: const Key('credit_notes_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _CreditNotesFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: const ListQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(creditNotesPath).toString()),
+                  builder: (draft, onChanged) => _CreditNotesFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -295,18 +298,18 @@ class _OriginCell extends ConsumerWidget {
 /// The drawer's facets (FR-011): a customer and the balance switch. Each
 /// change writes the URL and returns to the first page.
 class _CreditNotesFiltersPanel extends ConsumerWidget {
-  const _CreditNotesFiltersPanel({required this.query});
+  const _CreditNotesFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = CreditNotesFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(creditNotesPath).toString(),
-    );
 
     final customerName = filter.customerId == null
         ? null
@@ -326,7 +329,7 @@ class _CreditNotesFiltersPanel extends ConsumerWidget {
               return result.items;
             },
             onSelected: (c) =>
-                goTo(query.withFacet('customer', '${c.customerId}')),
+                onChanged(query.withFacet('customer', '${c.customerId}')),
             initialDisplayText: customerName ?? filter.customerId?.toString(),
           ),
         ),
@@ -337,7 +340,8 @@ class _CreditNotesFiltersPanel extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.creditNotesOpenOnlyFilter),
           value: filter.openOnly,
-          onChanged: (on) => goTo(query.withFacet('open', on ? '1' : null)),
+          onChanged: (on) =>
+              onChanged(query.withFacet('open', on ? '1' : null)),
         ),
       ],
     );

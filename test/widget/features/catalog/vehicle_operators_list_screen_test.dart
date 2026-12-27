@@ -493,6 +493,8 @@ void main() {
         await tester.tap(find.text('Jane Doe').last);
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(
           router.routerDelegate.currentConfiguration.uri.toString(),
           '/vehicle-operators?driver=7',

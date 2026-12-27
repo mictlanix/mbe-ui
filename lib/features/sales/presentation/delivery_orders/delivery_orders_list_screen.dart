@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
-import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
@@ -94,11 +91,6 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
     final clearedPath = const ListQuery().toUri(deliveryOrdersPath).toString();
-    final facetsClearedPath = filter
-        .cleared()
-        .toQuery()
-        .toUri(deliveryOrdersPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,15 +123,18 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
                 key: const Key('delivery_orders_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _DeliveryOrdersFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter.cleared().toQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(deliveryOrdersPath).toString()),
+                  builder: (draft, onChanged) => _DeliveryOrdersFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -267,9 +262,13 @@ class DeliveryOrdersListScreen extends ConsumerWidget {
 /// customer (with Customers read), sales order and facility (administrators
 /// only). Each change writes the URL and returns to the first page.
 class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
-  const _DeliveryOrdersFiltersPanel({required this.query});
+  const _DeliveryOrdersFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -291,10 +290,6 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final titleStyle = theme.textTheme.titleSmall;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(deliveryOrdersPath).toString(),
-    );
 
     final customerName = filter.customerId == null || !canReadCustomers
         ? null
@@ -336,7 +331,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
                   child: Text(deliveryOrderStatusLabel(l10n, status)),
                 ),
             ],
-            onChanged: (value) => goTo(query.withFacet('status', value)),
+            onChanged: (value) => onChanged(query.withFacet('status', value)),
           ),
         ),
         KeyedSubtree(
@@ -361,7 +356,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
                 ),
             ],
             onChanged: (type) =>
-                goTo(query.withFacet('type', type?.value.toString())),
+                onChanged(query.withFacet('type', type?.value.toString())),
           ),
         ),
         Column(
@@ -374,13 +369,14 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
               from: filter.dateFrom,
               to: filter.dateTo,
               isToday: false,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet('from', encodePaymentsDateFacet(range.start))
                     .withFacet('to', encodePaymentsDateFacet(range.end)),
               ),
-              onClear: () =>
-                  goTo(query.withFacet('from', null).withFacet('to', null)),
+              onClear: () => onChanged(
+                query.withFacet('from', null).withFacet('to', null),
+              ),
             ),
           ],
         ),
@@ -397,7 +393,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (c) =>
-                  goTo(query.withFacet('customer', '${c.customerId}')),
+                  onChanged(query.withFacet('customer', '${c.customerId}')),
               initialDisplayText: customerName ?? filter.customerId?.toString(),
             ),
           ),
@@ -408,7 +404,7 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
           onApply: (value) {
             final order = int.tryParse(value);
             if (value.isEmpty || order != null) {
-              goTo(query.withFacet('order', order?.toString()));
+              onChanged(query.withFacet('order', order?.toString()));
             }
           },
         ),
@@ -428,8 +424,9 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
                           .list(search: search.isEmpty ? null : search);
                       return result.items;
                     },
-                    onSelected: (f) =>
-                        goTo(query.withFacet('facility', '${f.facilityId}')),
+                    onSelected: (f) => onChanged(
+                      query.withFacet('facility', '${f.facilityId}'),
+                    ),
                     // Unset is the server's default, the caller's own facility.
                     initialDisplayText: filter.facilityId == null
                         ? l10n.deliveryOrderFilterMyFacility
@@ -439,7 +436,8 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
                 if (filter.facilityId != null)
                   TextButton(
                     key: const Key('delivery_orders_facility_mine'),
-                    onPressed: () => goTo(query.withFacet('facility', null)),
+                    onPressed: () =>
+                        onChanged(query.withFacet('facility', null)),
                     child: Text(l10n.deliveryOrderFilterMyFacility),
                   ),
               ],
@@ -450,9 +448,8 @@ class _DeliveryOrdersFiltersPanel extends ConsumerWidget {
   }
 }
 
-/// The sales-order filter: applies after the typing pause
-/// (`inputDebounceProvider`) and on submit, never once per digit.
-class _SalesOrderFilterField extends ConsumerStatefulWidget {
+/// The sales-order filter.
+class _SalesOrderFilterField extends StatelessWidget {
   const _SalesOrderFilterField({
     required this.initialValue,
     required this.label,
@@ -466,41 +463,14 @@ class _SalesOrderFilterField extends ConsumerStatefulWidget {
   final ValueChanged<String> onApply;
 
   @override
-  ConsumerState<_SalesOrderFilterField> createState() =>
-      _SalesOrderFilterFieldState();
-}
-
-class _SalesOrderFilterFieldState
-    extends ConsumerState<_SalesOrderFilterField> {
-  Timer? _debounce;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    super.dispose();
-  }
-
-  void _apply(String value) {
-    _debounce?.cancel();
-    widget.onApply(value);
-  }
-
-  @override
   Widget build(BuildContext context) {
     return TextFormField(
       key: const Key('delivery_orders_sales_order_filter'),
-      initialValue: widget.initialValue,
+      initialValue: initialValue,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hint,
-      ),
-      onChanged: (value) {
-        _debounce?.cancel();
-        _debounce = Timer(ref.read(inputDebounceProvider), () => _apply(value));
-      },
-      onFieldSubmitted: _apply,
+      decoration: InputDecoration(labelText: label, hintText: hint),
+      onChanged: onApply,
     );
   }
 }

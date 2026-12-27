@@ -78,7 +78,7 @@ void main() {
     ).called(1);
     expect(view().pageIndex, 2);
 
-    await n.setLabel(3);
+    await n.setFilters(labelId: 3);
     verify(
       () => repo.listProductLabels(
         labelId: 3,
@@ -89,7 +89,7 @@ void main() {
     ).called(1);
     expect(view().pageIndex, 0);
 
-    await n.setProduct(9);
+    await n.setFilters(labelId: 3, productId: 9);
     verify(
       () =>
           repo.listProductLabels(labelId: 3, productId: 9, skip: 0, limit: 20),

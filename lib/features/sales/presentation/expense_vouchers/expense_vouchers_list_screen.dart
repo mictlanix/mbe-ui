@@ -123,15 +123,18 @@ class _ExpenseVouchersListScreenState
                 key: const Key('expense_vouchers_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _ExpenseVouchersFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: const ListQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(expenseVouchersPath).toString()),
+                  builder: (draft, onChanged) => _ExpenseVouchersFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -264,9 +267,13 @@ class _ExpenseVouchersListScreenState
 /// returns to the first page. "Mis tickets" and a picked creator exclude each
 /// other ([ExpenseVouchersFilter.withMine], [ExpenseVouchersFilter.withCreator]).
 class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
-  const _ExpenseVouchersFiltersPanel({required this.query});
+  const _ExpenseVouchersFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -291,8 +298,7 @@ class _ExpenseVouchersFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(facilityDisplayNameProvider(facilityId)).value;
 
-    void goTo(ExpenseVouchersFilter updated) =>
-        context.go(updated.toQuery().toUri(expenseVouchersPath).toString());
+    void goTo(ExpenseVouchersFilter updated) => onChanged(updated.toQuery());
 
     Widget facet(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,

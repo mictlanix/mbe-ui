@@ -65,13 +65,6 @@ class PurchaseOrdersListScreen extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
     final clearedPath = const ListQuery().toUri(purchaseOrdersPath).toString();
-    // "Limpiar todo" in the drawer empties the facets and keeps the number.
-    final facetsClearedPath = filter
-        .cleared()
-        .copyWith(search: filter.search)
-        .toQuery()
-        .toUri(purchaseOrdersPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,15 +99,21 @@ class PurchaseOrdersListScreen extends ConsumerWidget {
                 key: const Key('purchase_orders_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _PurchaseOrdersFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter
+                      .cleared()
+                      .copyWith(search: filter.search)
+                      .toQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(purchaseOrdersPath).toString()),
+                  builder: (draft, onChanged) => _PurchaseOrdersFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -237,9 +236,13 @@ class PurchaseOrdersListScreen extends ConsumerWidget {
 /// and Creó, each with read on its catalog, and the date range. Each change
 /// writes the URL and returns to the first page.
 class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
-  const _PurchaseOrdersFiltersPanel({required this.query});
+  const _PurchaseOrdersFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -266,10 +269,6 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(employeeDisplayNameProvider(creatorId)).value;
 
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(purchaseOrdersPath).toString(),
-    );
-
     Widget facet(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing.sm,
@@ -292,13 +291,13 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
                 key: const Key('purchase_orders_scope_mine'),
                 label: Text(l10n.purchaseOrderScopeMine),
                 selected: !filter.all,
-                onSelected: (_) => goTo(query.withFacet('all', null)),
+                onSelected: (_) => onChanged(query.withFacet('all', null)),
               ),
               ChoiceChip(
                 key: const Key('purchase_orders_scope_all'),
                 label: Text(l10n.purchaseOrderScopeAll),
                 selected: filter.all,
-                onSelected: (_) => goTo(query.withFacet('all', 'true')),
+                onSelected: (_) => onChanged(query.withFacet('all', 'true')),
               ),
             ],
           ),
@@ -316,7 +315,7 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
                   label: Text(inventoryDocumentStatusLabel(l10n, status)),
                   selected: filter.status == status,
                   // Tapping the selected chip again clears the facet.
-                  onSelected: (selected) => goTo(
+                  onSelected: (selected) => onChanged(
                     query.withFacet('status', selected ? status.name : null),
                   ),
                 ),
@@ -337,7 +336,7 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (s) =>
-                  goTo(query.withFacet('supplier', '${s.supplierId}')),
+                  onChanged(query.withFacet('supplier', '${s.supplierId}')),
               initialDisplayText:
                   supplierName ??
                   (supplierId == null
@@ -358,7 +357,7 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (e) =>
-                  goTo(query.withFacet('creator', '${e.employeeId}')),
+                  onChanged(query.withFacet('creator', '${e.employeeId}')),
               initialDisplayText:
                   creatorName ??
                   (creatorId == null
@@ -373,13 +372,13 @@ class _PurchaseOrdersFiltersPanel extends ConsumerWidget {
             from: filter.from,
             to: filter.to,
             isToday: false,
-            onChanged: (range) => goTo(
+            onChanged: (range) => onChanged(
               query
                   .withFacet('from', encodePaymentsDateFacet(range.start))
                   .withFacet('to', encodePaymentsDateFacet(range.end)),
             ),
             onClear: () =>
-                goTo(query.withFacet('from', null).withFacet('to', null)),
+                onChanged(query.withFacet('from', null).withFacet('to', null)),
           ),
         ),
       ],

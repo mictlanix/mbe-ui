@@ -367,6 +367,8 @@ void main() {
       await tester.tap(key('detail_period_lastMonth'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       final uri = currentRouteUri(router);
       expect(uri.queryParameters['from'], '2026-11-01');
       expect(uri.queryParameters['to'], '2026-11-30');

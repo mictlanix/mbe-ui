@@ -396,22 +396,16 @@ class _BranchButton extends ConsumerWidget {
         key: const Key('customer360_filters'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<Customer360Query>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () => onChanged(query.copyWith(facilityId: null)),
-          builder: (_) => CurrentListQueryBuilder(
-            builder: (context, current) => _BranchPanel(
-              query: Customer360Query.fromQuery(
-                current,
-                query.customerId,
-                ref.read(analyticsTodayProvider),
-              ),
-              onChanged: onChanged,
-            ),
-          ),
+          initial: query,
+          cleared: query.copyWith(facilityId: null),
+          onApply: onChanged,
+          builder: (draft, onDraft) =>
+              _BranchPanel(query: draft, onChanged: onDraft),
         ),
       ),
     );

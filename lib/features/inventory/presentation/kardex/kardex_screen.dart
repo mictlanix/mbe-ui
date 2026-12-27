@@ -10,7 +10,6 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
-import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
@@ -65,14 +64,16 @@ class KardexScreen extends ConsumerStatefulWidget {
 class _KardexScreenState extends ConsumerState<KardexScreen> {
   void _openSheet() {
     final l10n = AppLocalizations.of(context)!;
-    showCatalogFilterSheet(
+    showCatalogFilterSheet<KardexSelection>(
       context,
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () =>
-          _goTo(context, KardexSelection.initial(), pushed: widget.pushed),
-      builder: (_) => _KardexFiltersPanel(pushed: widget.pushed),
+      initial: widget.selection.copyWith(pageIndex: 0),
+      cleared: KardexSelection.initial(),
+      onApply: (applied) => _goTo(context, applied, pushed: widget.pushed),
+      builder: (draft, onChanged) =>
+          _KardexFiltersPanel(selection: draft, onChanged: onChanged),
     );
   }
 
@@ -302,26 +303,16 @@ class _RangeMessage extends StatelessWidget {
 }
 
 /// The sheet's facets (spec 071 ui-contract): Producto with Products read,
-/// Almacén with Warehouses (4) read, and Rango. Each change writes the URL.
+/// Almacén with Warehouses (4) read, and Rango.
 class _KardexFiltersPanel extends ConsumerWidget {
-  const _KardexFiltersPanel({required this.pushed});
+  const _KardexFiltersPanel({required this.selection, required this.onChanged});
 
-  final bool pushed;
+  final KardexSelection selection;
+  final ValueChanged<KardexSelection> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = GoRouter.of(context);
-    return ListenableBuilder(
-      listenable: router.routerDelegate,
-      builder: (context, _) => _panel(
-        context,
-        ref,
-        KardexSelection.fromUri(currentRouteUri(router)),
-      ),
-    );
-  }
-
-  Widget _panel(BuildContext context, WidgetRef ref, KardexSelection s) {
+    final s = selection;
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
@@ -339,10 +330,6 @@ class _KardexFiltersPanel extends ConsumerWidget {
         ? null
         : ref.watch(warehouseDisplayNameProvider(warehouseId)).value;
 
-    // Another product, warehouse or range starts at page 1.
-    void goTo(KardexSelection updated) =>
-        _goTo(context, updated.copyWith(pageIndex: 0), pushed: pushed);
-
     return FilterFieldGrid(
       children: [
         if (canReadProducts)
@@ -350,7 +337,8 @@ class _KardexFiltersPanel extends ConsumerWidget {
             child: InventoryProductPicker(
               key: const Key('kardex_product_filter'),
               label: l10n.inventoryKardexFilterProduct,
-              onSelected: (p) => goTo(s.copyWith(productId: () => p.productId)),
+              onSelected: (p) =>
+                  onChanged(s.copyWith(productId: () => p.productId)),
               initialDisplayText: productId == null
                   ? null
                   : _productLabel(l10n, ref, productId),
@@ -368,7 +356,7 @@ class _KardexFiltersPanel extends ConsumerWidget {
                 search,
               ),
               onSelected: (w) =>
-                  goTo(s.copyWith(warehouseId: () => w.warehouseId)),
+                  onChanged(s.copyWith(warehouseId: () => w.warehouseId)),
               initialDisplayText:
                   warehouseName ??
                   (warehouseId == null
@@ -391,7 +379,7 @@ class _KardexFiltersPanel extends ConsumerWidget {
               to: s.to,
               isToday: false,
               firstDate: kStockHistoryStart,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 s.copyWith(
                   from: DateUtils.dateOnly(range.start),
                   to: DateUtils.dateOnly(range.end),
@@ -399,7 +387,7 @@ class _KardexFiltersPanel extends ConsumerWidget {
               ),
               onClear: () {
                 final defaults = KardexSelection.initial();
-                goTo(s.copyWith(from: defaults.from, to: defaults.to));
+                onChanged(s.copyWith(from: defaults.from, to: defaults.to));
               },
             ),
           ],

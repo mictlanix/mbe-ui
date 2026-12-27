@@ -576,6 +576,8 @@ void main() {
       await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       verify(
         () => userRepository.list(
           search: any(named: 'search'),

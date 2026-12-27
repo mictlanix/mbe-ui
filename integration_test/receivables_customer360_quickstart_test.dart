@@ -353,10 +353,6 @@ void main() {
       await tapKey('receivables_collection_period');
       final option = l10n.receivablesCollectionLastN(3);
       await tapFinder(find.text(option).last);
-      await pumpUntilTrue(
-        () => query().facet('collection') == picked.toUrl(),
-        'collection=${picked.toUrl()} (now ${uri()})',
-      );
       if (byKey('filter_sheet_apply_button').evaluate().isNotEmpty) {
         await tapKey('filter_sheet_apply_button');
         await pumpUntilTrue(
@@ -364,6 +360,10 @@ void main() {
           'the filter panel to close',
         );
       }
+      await pumpUntilTrue(
+        () => query().facet('collection') == picked.toUrl(),
+        'collection=${picked.toUrl()} (now ${uri()})',
+      );
 
       final label = l10n.receivablesKpiDso(
         collectionPeriodLabel(picked, today, fmt, l10n),

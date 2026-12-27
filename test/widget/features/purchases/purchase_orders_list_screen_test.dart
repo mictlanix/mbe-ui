@@ -314,11 +314,11 @@ void main() {
       await tester.tap(key('purchase_orders_scope_all'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['all'], 'true');
       expect(h.orderListCalls.last.all, isTrue);
 
-      await tester.tap(key('filter_sheet_apply_button'));
-      await tester.pumpAndSettle();
       expect(tester.widget<Badge>(filterBadge()).isLabelVisible, isTrue);
       expect(
         find.descendant(of: filterBadge(), matching: find.text('1')),
@@ -341,6 +341,8 @@ void main() {
       await tester.tap(key('purchase_orders_status_cancelled'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'cancelled');
       verify(
         () => h.orders.list(
@@ -428,6 +430,8 @@ void main() {
       await tester.tap(find.text(l10n.clearAllFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters, {'search': '55'});
     });
 

@@ -339,18 +339,18 @@ void main() {
       await waitForSummary();
       await tapKey('payables_filters_button');
       await tapKey('payables_overdue_only');
+      await tapKey('filter_sheet_apply_button');
       await pumpUntilTrue(
         () => params()['overdue'] == '1',
         'overdue=1 in the address',
       );
+      await tapKey('payables_filters_button');
       // No agent or facility control, ever.
       expect(byKey('payables_filter_agent'), findsNothing);
       expect(byKey('payables_filter_facility'), findsNothing);
       await tapKey('filter_sheet_clear_all_button');
-      await pumpUntilTrue(() => params().isEmpty, 'a bare address');
-      // The drawer is a side sheet, not a Dialog: close it with its own
-      // button so it doesn't cover the next step.
       await tapKey('filter_sheet_apply_button');
+      await pumpUntilTrue(() => params().isEmpty, 'a bare address');
       await waitForSummary();
     });
 

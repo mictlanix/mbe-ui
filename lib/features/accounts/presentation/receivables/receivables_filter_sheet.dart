@@ -31,7 +31,7 @@ import 'package:mbe_ui/features/catalog/domain/entities/facility_list_item.dart'
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The badged filters button of the receivables summary (constitution §VI):
-/// it opens the shared filter drawer, and every control inside it writes the
+/// it opens the shared filter drawer, and what it applies goes into the
 /// address, so Back returns to the same view. A changed filter returns to
 /// the first page, except the collection period, which leaves the list as it
 /// was.
@@ -44,10 +44,6 @@ class ReceivablesFiltersButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
 
-    void goTo(AccountsFilter updated, AccountsFilter previous) => context.go(
-      updated.after(previous).toQuery().toUri(receivablesPath).toString(),
-    );
-
     return Badge.count(
       count: filter.activeFilterCount,
       isLabelVisible: filter.activeFilterCount > 0,
@@ -55,24 +51,18 @@ class ReceivablesFiltersButton extends ConsumerWidget {
         key: const Key('receivables_filters_button'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<AccountsFilter>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () => goTo(const AccountsFilter(), filter),
-          builder: (_) => CurrentListQueryBuilder(
-            builder: (context, currentQuery) {
-              final current = AccountsFilter.fromQuery(
-                currentQuery,
-                today: ref.read(analyticsTodayProvider),
-              );
-              return ReceivablesFiltersPanel(
-                filter: current,
-                onChanged: (updated) => goTo(updated, current),
-              );
-            },
+          initial: filter,
+          cleared: AccountsFilter(pageIndex: filter.pageIndex),
+          onApply: (applied) => context.go(
+            applied.after(filter).toQuery().toUri(receivablesPath).toString(),
           ),
+          builder: (draft, onChanged) =>
+              ReceivablesFiltersPanel(filter: draft, onChanged: onChanged),
         ),
       ),
     );

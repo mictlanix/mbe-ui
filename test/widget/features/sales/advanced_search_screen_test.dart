@@ -504,6 +504,8 @@ void main() {
           [isSelected(0), isSelected(1), isSelected(2)],
           [true, true, true],
         );
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         final uri = router.routerDelegate.currentConfiguration.uri;
         expect(currentRouteUri(router).queryParametersAll['label'], [
           '1',
@@ -536,12 +538,15 @@ void main() {
           true,
         ]);
 
+        await openFilterSheet(tester);
         await tester.tap(chips.at(1));
         await tester.pumpAndSettle();
         expect(
           [isSelected(0), isSelected(1), isSelected(2)],
           [true, false, true],
         );
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(currentRouteUri(router).queryParametersAll['label'], ['1', '3']);
         expect(currentRouteUri(router).queryParameters['stockable'], 'true');
       },

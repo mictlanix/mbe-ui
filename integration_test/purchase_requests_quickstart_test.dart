@@ -906,8 +906,8 @@ void main() {
         await waitForList();
         await openDrawer();
         await tapKey('purchase_requests_scope_all');
-        await pumpUntilTrue(() => params()['all'] == 'true', 'all in the URL');
         await applyDrawer();
+        await pumpUntilTrue(() => params()['all'] == 'true', 'all in the URL');
         expect(badge('purchase_requests_filter_button'), '1');
         final expected = await requests.list(all: true, skip: 0, limit: 20);
         await pumpUntilTrue(
@@ -924,11 +924,11 @@ void main() {
         await waitForList();
         await openDrawer();
         await tapKey('purchase_requests_status_cancelled');
+        await applyDrawer();
         await pumpUntilTrue(
           () => params()['status'] == 'cancelled',
           'status in the URL',
         );
-        await applyDrawer();
         expect(params().containsKey('all'), isFalse);
         expect(badge('purchase_requests_filter_button'), '1');
         final expected = await requests.list(

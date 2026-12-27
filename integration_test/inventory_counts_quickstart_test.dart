@@ -495,16 +495,16 @@ void main() {
         findsOneWidget,
       );
       await tapKey('inventory_counts_status_completed');
+      await pick('inventory_counts_warehouse_filter', w1Row.name, w1Row.name);
+      await tapKey('filter_sheet_apply_button');
       await pumpUntilTrue(
         () => router().state.uri.queryParameters['status'] == 'completed',
         'status in the URL',
       );
-      await pick('inventory_counts_warehouse_filter', w1Row.name, w1Row.name);
       await pumpUntilTrue(
         () => router().state.uri.queryParameters['warehouse'] == '$w1',
         'warehouse in the URL',
       );
-      await tapKey('filter_sheet_apply_button');
       await waitForList();
       final badge = tester.widget<Badge>(
         find.ancestor(
