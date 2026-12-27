@@ -1383,7 +1383,7 @@ class AnalyticsApi {
   }
 
   /// Read Detail
-  /// The documents behind an aggregate, paged and sorted, with sums over every page that equal it (FR-040–FR-042). Needs the family and read on the document kind. Without the cost privilege, &#x60;cost&#x60; and &#x60;margin&#x60; are absent from every item and from &#x60;sums&#x60;.
+  /// The documents behind an aggregate, paged and sorted, with sums over every page that equal it (FR-040–FR-042). Needs the family and read on the document kind. Without the cost privilege, &#x60;cost&#x60; and &#x60;margin&#x60; are absent from every item and from &#x60;sums&#x60;, and so are &#x60;amount_with_cost&#x60; and &#x60;cost_coverage&#x60; (#413).
   ///
   /// Parameters:
   /// * [analyticsDetailRequest]

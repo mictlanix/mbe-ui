@@ -28,6 +28,9 @@ class ErrorCode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'analytics.export_source_invalid')
   static const ErrorCode analyticsPeriodExportSourceInvalid =
       _$analyticsPeriodExportSourceInvalid;
+  @BuiltValueEnumConst(wireName: r'analytics.history_missing')
+  static const ErrorCode analyticsPeriodHistoryMissing =
+      _$analyticsPeriodHistoryMissing;
   @BuiltValueEnumConst(wireName: r'analytics.pdf_too_large')
   static const ErrorCode analyticsPeriodPdfTooLarge =
       _$analyticsPeriodPdfTooLarge;

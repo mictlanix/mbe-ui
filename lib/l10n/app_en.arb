@@ -8231,6 +8231,8 @@
   "@analyticsExploreNoteClamped": {"description": "spec 086: Explorar and Reportes"},
   "analyticsExploreNoteOverlap": "One document counts in several rows, so the rows can add up to more than the total.",
   "@analyticsExploreNoteOverlap": {"description": "spec 086: Explorar and Reportes"},
+  "analyticsDetailCostCoverage": "Cost and margin cover {coverage} of the amount: the rest has no recorded cost.",
+  "@analyticsDetailCostCoverage": {"description": "Drill-down note (mbe-ui#543)", "placeholders": {"coverage": {"type": "String"}}},
   "analyticsExploreNoteCoverage": "Cost coverage: {coverage}.",
   "@analyticsExploreNoteCoverage": {"description": "spec 086: Explorar and Reportes", "placeholders": {"coverage": {"type": "String"}}},
   "analyticsExploreNoteCoverageLink": "View lines without cost",

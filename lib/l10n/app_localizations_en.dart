@@ -14231,6 +14231,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'One document counts in several rows, so the rows can add up to more than the total.';
 
   @override
+  String analyticsDetailCostCoverage(String coverage) {
+    return 'Cost and margin cover $coverage of the amount: the rest has no recorded cost.';
+  }
+
+  @override
   String analyticsExploreNoteCoverage(String coverage) {
     return 'Cost coverage: $coverage.';
   }

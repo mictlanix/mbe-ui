@@ -8,6 +8,7 @@ import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/account_scope.dart';
 import 'package:mbe_api_client/src/model/party_summary.dart';
 import 'package:mbe_api_client/src/model/account_totals.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -22,6 +23,7 @@ part 'accounts_summary_response.g.dart';
 /// * [totals]
 /// * [cutoff] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [asOf] - Customers only: the day the balances are at, today or the stored month-end the `as_of` parameter read (#388). Null on accounts payable.
+/// * [warnings] - `analytics.history_missing` when the month-end `as_of` read was never written: the list is then empty, not a sign that nobody owed anything (#414).
 @BuiltValue()
 abstract class AccountsSummaryResponse
     implements Built<AccountsSummaryResponse, AccountsSummaryResponseBuilder> {
@@ -45,6 +47,10 @@ abstract class AccountsSummaryResponse
   @BuiltValueField(wireName: r'as_of')
   Date? get asOf;
 
+  /// `analytics.history_missing` when the month-end `as_of` read was never written: the list is then empty, not a sign that nobody owed anything (#414).
+  @BuiltValueField(wireName: r'warnings')
+  BuiltList<WarningPart>? get warnings;
+
   AccountsSummaryResponse._();
 
   factory AccountsSummaryResponse([
@@ -52,7 +58,8 @@ abstract class AccountsSummaryResponse
   ]) = _$AccountsSummaryResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AccountsSummaryResponseBuilder b) => b;
+  static void _defaults(AccountsSummaryResponseBuilder b) =>
+      b..warnings = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AccountsSummaryResponse> get serializer =>
@@ -107,6 +114,13 @@ class _$AccountsSummaryResponseSerializer
       yield serializers.serialize(
         object.asOf,
         specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.warnings != null) {
+      yield r'warnings';
+      yield serializers.serialize(
+        object.warnings,
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
       );
     }
   }
@@ -190,6 +204,18 @@ class _$AccountsSummaryResponseSerializer
                   as Date?;
           if (valueDes == null) continue;
           result.asOf = valueDes;
+          break;
+        case r'warnings':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(WarningPart),
+                    ]),
+                  )
+                  as BuiltList<WarningPart>?;
+          if (valueDes == null) continue;
+          result.warnings.replace(valueDes);
           break;
         default:
           unhandled.add(key);

@@ -5,6 +5,8 @@
 // ignore_for_file: unused_element
 import 'package:mbe_api_client/src/model/date.dart';
 import 'package:mbe_api_client/src/model/analytics_query_response.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -27,6 +29,7 @@ part 'analytics_customer_response.g.dart';
 /// * [creditLimit] - Spec 033's: the customer's one limit, company-wide, not per facility. Receivables family.
 /// * [creditUtilization] - Spec 033's: owed_company ÷ the limit, company-wide whatever the facility scope; null without a limit. At the receivable section's moment. Receivables family.
 /// * [owedCompany] - Spec 033's: what the customer owes across every facility at the receivable section's moment, the balance credit_utilization reads. A facility-scoped receivable can be less. Receivables family.
+/// * [warnings] - The receivable section's: `analytics.history_missing` when its month-end was never written; credit_utilization and owed_company are then null (#414).
 @BuiltValue()
 abstract class AnalyticsCustomerResponse
     implements
@@ -83,6 +86,10 @@ abstract class AnalyticsCustomerResponse
   @BuiltValueField(wireName: r'owed_company')
   String? get owedCompany;
 
+  /// The receivable section's: `analytics.history_missing` when its month-end was never written; credit_utilization and owed_company are then null (#414).
+  @BuiltValueField(wireName: r'warnings')
+  BuiltList<WarningPart>? get warnings;
+
   AnalyticsCustomerResponse._();
 
   factory AnalyticsCustomerResponse([
@@ -90,7 +97,8 @@ abstract class AnalyticsCustomerResponse
   ]) = _$AnalyticsCustomerResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AnalyticsCustomerResponseBuilder b) => b;
+  static void _defaults(AnalyticsCustomerResponseBuilder b) =>
+      b..warnings = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AnalyticsCustomerResponse> get serializer =>
@@ -201,6 +209,13 @@ class _$AnalyticsCustomerResponseSerializer
             object.owedCompany,
             specifiedType: const FullType.nullable(String),
           );
+    if (object.warnings != null) {
+      yield r'warnings';
+      yield serializers.serialize(
+        object.warnings,
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
+      );
+    }
   }
 
   @override
@@ -365,6 +380,18 @@ class _$AnalyticsCustomerResponseSerializer
                   as String?;
           if (valueDes == null) continue;
           result.owedCompany = valueDes;
+          break;
+        case r'warnings':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(WarningPart),
+                    ]),
+                  )
+                  as BuiltList<WarningPart>?;
+          if (valueDes == null) continue;
+          result.warnings.replace(valueDes);
           break;
         default:
           unhandled.add(key);

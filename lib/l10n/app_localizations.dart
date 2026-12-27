@@ -23652,6 +23652,12 @@ abstract class AppLocalizations {
   /// **'One document counts in several rows, so the rows can add up to more than the total.'**
   String get analyticsExploreNoteOverlap;
 
+  /// Drill-down note (mbe-ui#543)
+  ///
+  /// In en, this message translates to:
+  /// **'Cost and margin cover {coverage} of the amount: the rest has no recorded cost.'**
+  String analyticsDetailCostCoverage(String coverage);
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:

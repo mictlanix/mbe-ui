@@ -370,6 +370,20 @@ void main() {
       expect(page.page.items.first.cost, isNull);
     });
 
+    test('an empty list has no cost coverage, and is still read (#543)', () {
+      final json = detailResponseJson(cost: true)
+        ..['items'] = <Object?>[]
+        ..['total'] = 0
+        ..['sums'] = {'amount': '0.00', 'cost': '0.00', 'cost_coverage': null};
+      final page = mapDetailPage(
+        _wire<api.AnalyticsDetailResponse>(json),
+        pageIndex: 0,
+      );
+      expect(page.page.total, 0);
+      expect(page.sums, {'amount': '0.00', 'cost': '0.00'});
+      expect(page.partialCostCoverage, isNull);
+    });
+
     test('with cost the sums carry cost and margin', () {
       final page = mapDetailPage(
         _wire<api.AnalyticsDetailResponse>(detailResponseJson(cost: true)),

@@ -228,7 +228,8 @@ ExploreRow _mapExploreRow(api.AnalyticsRow row) => ExploreRow(
   drill: row.drill.toList(),
 );
 
-/// [sums] are copied as received: `cost` and `margin` are present only when
+/// [sums] are copied as received, but for a null one (`cost_coverage` of a list
+/// whose amount is 0), which is left out: `cost` and `margin` are present only when
 /// the server sent them (FR-014).
 DetailPage mapDetailPage(
   api.AnalyticsDetailResponse r, {
@@ -241,7 +242,7 @@ DetailPage mapDetailPage(
     pageIndex: pageIndex,
     pageSize: kDetailPageSize,
   ),
-  sums: r.sums.toMap(),
+  sums: {for (final e in r.sums.entries) e.key: ?e.value},
 );
 
 /// A `receivables` drill-down item (spec 088 data-model

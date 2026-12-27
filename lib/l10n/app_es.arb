@@ -5272,6 +5272,7 @@
   "analyticsExploreNoteDropped": "Se quitó de la definición lo que no puedes ver o ya no existe: {items}.",
   "analyticsExploreNoteClamped": "El periodo se ajustó al rango permitido.",
   "analyticsExploreNoteOverlap": "Un mismo documento cuenta en varios renglones, así que los renglones pueden sumar más que el total.",
+  "analyticsDetailCostCoverage": "Costo y margen cubren {coverage} del importe: el resto no tiene costo registrado.",
   "analyticsExploreNoteCoverage": "Cobertura de costo: {coverage}.",
   "analyticsExploreNoteCoverageLink": "Ver partidas sin costo",
   "analyticsExploreNoteGrain": "Las comisiones se calculan por mes; se muestra la respuesta mensual.",

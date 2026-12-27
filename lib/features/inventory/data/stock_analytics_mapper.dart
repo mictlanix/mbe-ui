@@ -15,7 +15,7 @@ StockPage mapStockPage(
   items: [for (final item in r.items) mapStockPair(item)],
   total: r.total,
   pageIndex: pageIndex,
-  sums: r.sums.toMap(),
+  sums: {for (final e in r.sums.entries) e.key: ?e.value},
 );
 
 StockPair mapStockPair(api.AnalyticsDetailItem item) {
