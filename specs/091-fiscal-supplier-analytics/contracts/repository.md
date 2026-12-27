@@ -9,8 +9,7 @@ Over the generated `AnalyticsApi`. Every call maps `DioException` to `AppError` 
 | Method | Request | Returns |
 |---|---|---|
 | `invoicingSummary(FiscalSuppliersQuery q)` | `POST /analytics/query` with `q.invoicingKpiRequest()` | `InvoicingSummary` plus the served `facility` |
-| `documentTypes(FiscalSuppliersQuery q)` | `POST /analytics/query` with `q.documentTypeRequest()` | the Factura counts per status, plus the Factura and Recibo stamped amounts |
-| `documentCount(FiscalSuppliersQuery q, FiscalDocumentType t, FiscalDocumentStatus s)` | `POST /analytics/detail` with kind `invoices`, `limit` 1 | `int` (the response `total`) |
+| `documentTypes(FiscalSuppliersQuery q)` | `POST /analytics/query` with `q.documentTypeRequest()` | the counts per type and status, plus each type's stamped amount |
 | `issuers(FiscalSuppliersQuery q)` | `POST /analytics/query` with `invoiced` by `issuer`, no issuer filter | `List<String>` (RFCs, the server's order) |
 | `purchases(FiscalSuppliersQuery q, {required bool cost})` | `POST /analytics/query` with `q.purchasesRequest(cost: cost)` | `PurchasesTable` |
 
@@ -21,7 +20,6 @@ Drill-downs and exports go through 085's existing `AnalyticsRepository.detail` a
 All are autoDispose:
 - `invoicingSummaryProvider(FiscalKey)`;
 - `documentTypesProvider(FiscalKey)`;
-- `documentCountProvider((FiscalKey, type, status))`;
 - `issuersProvider(PeriodKey)`;
 - `purchasesTableProvider(PurchasesKey)`.
 

@@ -15,7 +15,7 @@
 ## The server's figures to compare (2026-11, admin, R1)
 
 - **KPI row:** Facturado $469.03, Facturas 17, IVA $74.97, sin facturar $172.43, cobertura 48.98 %, retraso 1.0 días.
-- **Factura:** 17 stamped, 19 cancelled, 10 pending; Total $469.03. Nota de crédito and Recibo de pago Pendientes read "—" (R5).
+- **Factura:** 17 stamped, 19 cancelled, 10 pending; Total $469.03. Every type shows its counts and stamped total (mbe-ui#539, after mbe-api#399).
 - **Issuers:** one in November (DRA2110148A1), so no issuer filter; five in 2026 to date.
 - **Compras by supplier:** one supplier, DEACERO, S.A. DE C.V. (id 86), with $1,050.60, 10 orders, ordered 24.938 and received 3.
 
@@ -38,7 +38,7 @@ flutter test integration_test/fiscal_suppliers_quickstart_test.dart -d macos \
 - Ventas sin facturar's drill-down sums to it;
 - a supplier row's purchases equal its drill-down sum;
 - the 48-only and 75-only refusals and the 23-only access (R1, R15);
-- the `invoices` export's row count equals the detail total under the same explicit status filter (stamped and cancelled: any filter naming pending answers 500, mictlanix/mbe-api#399, so pending documents are not exported yet).
+- the `invoices` export's row count equals the detail total under the same explicit status filter (stamped, cancelled and pending, mbe-ui#539, after mbe-api#399).
 
 ## Manual walkthrough
 

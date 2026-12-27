@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/features/analytics/data/fiscal_suppliers_repository_impl.dart';
-import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 
@@ -54,25 +53,6 @@ void main() {
       ]);
     },
   );
-
-  test('a count asks for its cell', () async {
-    fake.counts = {'credit_note/cancelled': 3};
-    final q = _query().invoicingKey;
-    expect(
-      await container.read(
-        documentCountProvider(
-          q,
-          FiscalDocumentType.creditNote,
-          FiscalDocumentStatus.cancelled,
-        ).future,
-      ),
-      3,
-    );
-    expect(fake.countCalls.single.filters.map((f) => f.value), [
-      'credit_note',
-      'cancelled',
-    ]);
-  });
 
   test('a Compras change does not reload Facturación', () async {
     final a = _query();

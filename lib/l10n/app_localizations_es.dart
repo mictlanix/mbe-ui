@@ -15073,17 +15073,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fiscalTypePaymentReceipt => 'Recibo de pago';
 
   @override
-  String get fiscalCreditNoteTotalTooltip =>
-      'El servidor aún no envía el importe de las notas de crédito';
-
-  @override
-  String get fiscalPendingTooltip =>
-      'El servidor aún no permite listar solo los pendientes';
-
-  @override
-  String get fiscalCountFailed => 'No se pudo cargar';
-
-  @override
   String get fiscalGroupMonth => 'Mes';
 
   @override
@@ -15109,10 +15098,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fiscalPurchasesTotal => 'Total';
-
-  @override
-  String get fiscalSupplierCaption =>
-      'El precio de venta y la diferencia no se calculan al agrupar ni filtrar por proveedor.';
 
   @override
   String get fiscalPurchasesNote =>

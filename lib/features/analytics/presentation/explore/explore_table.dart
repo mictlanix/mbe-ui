@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +10,6 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
-import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -330,25 +327,6 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     // cut; any other dimension is a name, cut with a tooltip.
     final date = dimension == api.DimensionKey.date;
     final mono = theme.typeRoles.timestamp;
-    // On Compact the first column is frozen while the table scrolls
-    // sideways. Flexible, it would take every leftover pixel of the table's
-    // scrolling width and overflow the screen, so it gets its names' width,
-    // at most 40% of the screen (FR-024, research R18).
-    double? compactWidth() {
-      if (position != 0 || !LayoutBreakpoints.isCompact(context)) return null;
-      final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
-      final cap = MediaQuery.sizeOf(context).width * 0.4 / math.max(scale, 1);
-      return math.min(
-        cap,
-        textColumnWidth(
-          context,
-          [for (final r in shown) text(r)],
-          style:
-              (theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium)
-                  ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-      );
-    }
 
     return DataTableColumn<ExploreTableRow>(
       label: dimension == null
@@ -363,7 +341,9 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           ? textColumnWidth(context, [
               for (final r in shown) text(r),
             ], style: mono.copyWith(fontWeight: FontWeight.bold))
-          : compactWidth(),
+          : position == 0
+          ? compactFrozenColumnWidth(context, [for (final r in shown) text(r)])
+          : null,
       cellBuilder: (context, r) {
         final value = text(r);
         final customerId = customerLinks && !r.isSummary

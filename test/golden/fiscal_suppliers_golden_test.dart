@@ -110,7 +110,6 @@ void main() {
   );
 
   testWidgets('both sections, by supplier', (tester) async {
-    fake.counts = {'invoice/stamped': 17, 'invoice/cancelled': 19};
     await matrix(tester, 'fiscal_suppliers_default', analyticsFiscalPath);
   });
 
@@ -167,8 +166,7 @@ void main() {
       uninvoicedSales: '0',
     );
     fake.typesResult = const DocumentTypeFigures(
-      invoiceCounts: {},
-      invoiceTotal: '0',
+      totals: {FiscalDocumentType.invoice: '0'},
     );
     fake.purchasesResult = const PurchasesTable(
       rows: [],

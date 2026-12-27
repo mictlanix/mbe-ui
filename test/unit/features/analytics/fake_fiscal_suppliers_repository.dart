@@ -1,6 +1,3 @@
-import 'package:mbe_api_client/mbe_api_client.dart' as api;
-
-import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/domain/repositories/fiscal_suppliers_repository.dart';
@@ -15,25 +12,16 @@ class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
   List<String> issuersResult = const ['DRA2110148A1', 'CAG190523ES5'];
   PurchasesTable? purchasesResult;
 
-  /// The count each [documentCount] asks for, by `type/status`; others 0.
-  Map<String, int> counts = {};
-
   Future<InvoicingSummary> Function(FiscalSuppliersQuery q)? summaryHandler;
   Future<DocumentTypeFigures> Function(FiscalSuppliersQuery q)? typesHandler;
-  Future<int> Function(DetailQuery q)? countHandler;
   Future<List<String>> Function(FiscalSuppliersQuery q)? issuersHandler;
   Future<PurchasesTable> Function(FiscalSuppliersQuery q, bool cost)?
   purchasesHandler;
 
   final summaryCalls = <FiscalSuppliersQuery>[];
   final typesCalls = <FiscalSuppliersQuery>[];
-  final countCalls = <DetailQuery>[];
   final issuersCalls = <FiscalSuppliersQuery>[];
   final purchasesCalls = <(FiscalSuppliersQuery, bool)>[];
-
-  /// The key of a count: `credit_note/stamped`.
-  static String countKey(FiscalDocumentType t, FiscalDocumentStatus s) =>
-      '${t.wire}/${s.wire}';
 
   @override
   Future<InvoicingSummary> invoicingSummary(FiscalSuppliersQuery query) async {
@@ -52,23 +40,6 @@ class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
   }
 
   @override
-  Future<int> documentCount(DetailQuery detail) async {
-    countCalls.add(detail);
-    final h = countHandler;
-    if (h != null) return h(detail);
-    String? v(api.DimensionKey d) => [
-      for (final f in detail.filters)
-        if (f.dimension == d) f.value,
-    ].firstOrNull;
-    final type = FiscalDocumentType.fromWire(v(api.DimensionKey.documentType));
-    final status = FiscalDocumentStatus.fromWire(
-      v(api.DimensionKey.documentStatus),
-    );
-    if (type == null || status == null) return 0;
-    return counts[countKey(type, status)] ?? 0;
-  }
-
-  @override
   Future<List<String>> issuers(FiscalSuppliersQuery query) async {
     issuersCalls.add(query);
     final h = issuersHandler;
@@ -83,8 +54,6 @@ class FakeFiscalSuppliersRepository implements FiscalSuppliersRepository {
     purchasesCalls.add((query, cost));
     final h = purchasesHandler;
     if (h != null) return h(query, cost);
-    final sale = query.canAskSalePrice;
-    return purchasesResult ??
-        aPurchasesTable(salePrice: sale, spread: sale && cost);
+    return purchasesResult ?? aPurchasesTable(salePrice: true, spread: cost);
   }
 }

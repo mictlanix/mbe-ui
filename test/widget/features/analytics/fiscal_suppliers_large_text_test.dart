@@ -11,6 +11,7 @@ import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_s
 
 import '../../../golden/golden_harness.dart' show loadGoldenFonts;
 import '../../../unit/features/analytics/fake_fiscal_suppliers_repository.dart';
+import '../../../unit/features/analytics/fiscal_suppliers_fixtures.dart';
 import 'analytics_harness.dart';
 
 /// Spec 091 T031 (constitution §V, mbe-ui#458): Fiscal y proveedores at the
@@ -99,6 +100,33 @@ void main() {
       );
     });
   }
+
+  testWidgets('phone, largest text: a long supplier name does not push the '
+      'figures off the screen', (tester) async {
+    fake.purchasesResult = aPurchasesTable(
+      salePrice: true,
+      spread: true,
+      rows: [
+        aPurchasesRow(
+          label: 'DISTRIBUIDORA DE MATERIALES PARA CONSTRUCCIÓN DEL CENTRO',
+          salePrice: true,
+          spread: true,
+        ),
+      ],
+    );
+    await pump(tester, small);
+    await tester.scrollUntilVisible(
+      key('fiscal_purchases_table'),
+      300,
+      scrollable: scrollable(),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(key('fiscal_purchases_row_86')).width,
+      lessThan(small.width * 0.4),
+    );
+  });
 
   testWidgets('phone, largest text: the filters sheet opens', (tester) async {
     await pump(tester, small);

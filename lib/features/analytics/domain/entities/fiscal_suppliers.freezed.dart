@@ -308,10 +308,10 @@ as int?,
 /// @nodoc
 mixin _$DocumentTypeFigures {
 
-/// Factura counts by status, from `invoices`.
- Map<FiscalDocumentStatus, int> get invoiceCounts;/// Factura's stamped total, from `invoiced`.
- String? get invoiceTotal;/// Recibo de pago's stamped total, from `payment_receipts`.
- String? get receiptTotal;
+/// How many documents of each type and status, from `fiscal_documents`.
+ Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> get counts;/// Each type's stamped total: `invoiced`, `credited` or
+/// `payment_receipts`.
+ Map<FiscalDocumentType, String?> get totals;
 /// Create a copy of DocumentTypeFigures
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -323,20 +323,20 @@ $DocumentTypeFiguresCopyWith<DocumentTypeFigures> get copyWith => _$DocumentType
 @override
 bool operator ==(Object other) {
   final _this = this as DocumentTypeFigures;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentTypeFigures&&const DeepCollectionEquality().equals(other.invoiceCounts, _this.invoiceCounts)&&(identical(other.invoiceTotal, _this.invoiceTotal) || other.invoiceTotal == _this.invoiceTotal)&&(identical(other.receiptTotal, _this.receiptTotal) || other.receiptTotal == _this.receiptTotal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentTypeFigures&&const DeepCollectionEquality().equals(other.counts, _this.counts)&&const DeepCollectionEquality().equals(other.totals, _this.totals));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DocumentTypeFigures;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.invoiceCounts),_this.invoiceTotal,_this.receiptTotal);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.counts),const DeepCollectionEquality().hash(_this.totals));
 }
 
 @override
 String toString() {
   final _this = this as DocumentTypeFigures;
-  return 'DocumentTypeFigures(invoiceCounts: ${_this.invoiceCounts}, invoiceTotal: ${_this.invoiceTotal}, receiptTotal: ${_this.receiptTotal})';
+  return 'DocumentTypeFigures(counts: ${_this.counts}, totals: ${_this.totals})';
 }
 
 
@@ -347,7 +347,7 @@ abstract mixin class $DocumentTypeFiguresCopyWith<$Res>  {
   factory $DocumentTypeFiguresCopyWith(DocumentTypeFigures value, $Res Function(DocumentTypeFigures) _then) = _$DocumentTypeFiguresCopyWithImpl;
 @useResult
 $Res call({
- Map<FiscalDocumentStatus, int> invoiceCounts, String? invoiceTotal, String? receiptTotal
+ Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts, Map<FiscalDocumentType, String?> totals
 });
 
 
@@ -364,12 +364,11 @@ class _$DocumentTypeFiguresCopyWithImpl<$Res>
 
 /// Create a copy of DocumentTypeFigures
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? invoiceCounts = null,Object? invoiceTotal = freezed,Object? receiptTotal = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? counts = null,Object? totals = null,}) {
   return _then(DocumentTypeFigures(
-invoiceCounts: null == invoiceCounts ? _self.invoiceCounts : invoiceCounts // ignore: cast_nullable_to_non_nullable
-as Map<FiscalDocumentStatus, int>,invoiceTotal: freezed == invoiceTotal ? _self.invoiceTotal : invoiceTotal // ignore: cast_nullable_to_non_nullable
-as String?,receiptTotal: freezed == receiptTotal ? _self.receiptTotal : receiptTotal // ignore: cast_nullable_to_non_nullable
-as String?,
+counts: null == counts ? _self.counts : counts // ignore: cast_nullable_to_non_nullable
+as Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
+as Map<FiscalDocumentType, String?>,
   ));
 }
 
@@ -454,10 +453,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<FiscalDocumentStatus, int> invoiceCounts,  String? invoiceTotal,  String? receiptTotal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts,  Map<FiscalDocumentType, String?> totals)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DocumentTypeFigures() when $default != null:
-return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case _:
+return $default(_that.counts,_that.totals);case _:
   return orElse();
 
 }
@@ -475,10 +474,10 @@ return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<FiscalDocumentStatus, int> invoiceCounts,  String? invoiceTotal,  String? receiptTotal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts,  Map<FiscalDocumentType, String?> totals)  $default,) {final _that = this;
 switch (_that) {
 case _DocumentTypeFigures():
-return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case _:
+return $default(_that.counts,_that.totals);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -495,10 +494,10 @@ return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<FiscalDocumentStatus, int> invoiceCounts,  String? invoiceTotal,  String? receiptTotal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts,  Map<FiscalDocumentType, String?> totals)?  $default,) {final _that = this;
 switch (_that) {
 case _DocumentTypeFigures() when $default != null:
-return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case _:
+return $default(_that.counts,_that.totals);case _:
   return null;
 
 }
@@ -509,23 +508,30 @@ return $default(_that.invoiceCounts,_that.invoiceTotal,_that.receiptTotal);case 
 /// @nodoc
 
 
-class _DocumentTypeFigures implements DocumentTypeFigures {
-  const _DocumentTypeFigures({ Map<FiscalDocumentStatus, int> invoiceCounts = const {}, this.invoiceTotal, this.receiptTotal}): _invoiceCounts = invoiceCounts;
+class _DocumentTypeFigures extends DocumentTypeFigures {
+  const _DocumentTypeFigures({ Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts = const {},  Map<FiscalDocumentType, String?> totals = const {}}): _counts = counts,_totals = totals,super._();
   
 
-/// Factura counts by status, from `invoices`.
- final  Map<FiscalDocumentStatus, int> _invoiceCounts;
-/// Factura counts by status, from `invoices`.
-@override@JsonKey() Map<FiscalDocumentStatus, int> get invoiceCounts {
-  if (_invoiceCounts is EqualUnmodifiableMapView) return _invoiceCounts;
+/// How many documents of each type and status, from `fiscal_documents`.
+ final  Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> _counts;
+/// How many documents of each type and status, from `fiscal_documents`.
+@override@JsonKey() Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> get counts {
+  if (_counts is EqualUnmodifiableMapView) return _counts;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_invoiceCounts);
+  return EqualUnmodifiableMapView(_counts);
 }
 
-/// Factura's stamped total, from `invoiced`.
-@override final  String? invoiceTotal;
-/// Recibo de pago's stamped total, from `payment_receipts`.
-@override final  String? receiptTotal;
+/// Each type's stamped total: `invoiced`, `credited` or
+/// `payment_receipts`.
+ final  Map<FiscalDocumentType, String?> _totals;
+/// Each type's stamped total: `invoiced`, `credited` or
+/// `payment_receipts`.
+@override@JsonKey() Map<FiscalDocumentType, String?> get totals {
+  if (_totals is EqualUnmodifiableMapView) return _totals;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_totals);
+}
+
 
 /// Create a copy of DocumentTypeFigures
 /// with the given fields replaced by the non-null parameter values.
@@ -537,18 +543,18 @@ _$DocumentTypeFiguresCopyWith<_DocumentTypeFigures> get copyWith => __$DocumentT
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DocumentTypeFigures&&const DeepCollectionEquality().equals(other.invoiceCounts, _invoiceCounts)&&(identical(other.invoiceTotal, invoiceTotal) || other.invoiceTotal == invoiceTotal)&&(identical(other.receiptTotal, receiptTotal) || other.receiptTotal == receiptTotal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DocumentTypeFigures&&const DeepCollectionEquality().equals(other.counts, _counts)&&const DeepCollectionEquality().equals(other.totals, _totals));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_invoiceCounts),invoiceTotal,receiptTotal);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_counts),const DeepCollectionEquality().hash(_totals));
 }
 
 @override
 String toString() {
-    return 'DocumentTypeFigures(invoiceCounts: $invoiceCounts, invoiceTotal: $invoiceTotal, receiptTotal: $receiptTotal)';
+    return 'DocumentTypeFigures(counts: $counts, totals: $totals)';
 }
 
 
@@ -559,7 +565,7 @@ abstract mixin class _$DocumentTypeFiguresCopyWith<$Res> implements $DocumentTyp
   factory _$DocumentTypeFiguresCopyWith(_DocumentTypeFigures value, $Res Function(_DocumentTypeFigures) _then) = __$DocumentTypeFiguresCopyWithImpl;
 @override @useResult
 $Res call({
- Map<FiscalDocumentStatus, int> invoiceCounts, String? invoiceTotal, String? receiptTotal
+ Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts, Map<FiscalDocumentType, String?> totals
 });
 
 
@@ -576,12 +582,11 @@ class __$DocumentTypeFiguresCopyWithImpl<$Res>
 
 /// Create a copy of DocumentTypeFigures
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? invoiceCounts = null,Object? invoiceTotal = freezed,Object? receiptTotal = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? counts = null,Object? totals = null,}) {
   return _then(_DocumentTypeFigures(
-invoiceCounts: null == invoiceCounts ? _self._invoiceCounts : invoiceCounts // ignore: cast_nullable_to_non_nullable
-as Map<FiscalDocumentStatus, int>,invoiceTotal: freezed == invoiceTotal ? _self.invoiceTotal : invoiceTotal // ignore: cast_nullable_to_non_nullable
-as String?,receiptTotal: freezed == receiptTotal ? _self.receiptTotal : receiptTotal // ignore: cast_nullable_to_non_nullable
-as String?,
+counts: null == counts ? _self._counts : counts // ignore: cast_nullable_to_non_nullable
+as Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>>,totals: null == totals ? _self._totals : totals // ignore: cast_nullable_to_non_nullable
+as Map<FiscalDocumentType, String?>,
   ));
 }
 
@@ -592,8 +597,7 @@ as String?,
 mixin _$PurchasesRow {
 
 /// The key value: a supplier or product id, or the month's first day.
- String? get value;/// The server's label (a supplier's id until the server sends names,
-/// mbe-api#399).
+ String? get value;/// The server's label: the supplier's or product's name.
  String? get label; String? get purchases; int? get orders; String? get ordered; String? get received; String? get avgPurchasePrice; String? get avgSalePrice; String? get spreadPct;/// The server's drill for the row: the filters that open its lines.
  List<({String dimension, String value,})> get drill;
 /// Create a copy of PurchasesRow
@@ -806,8 +810,7 @@ class _PurchasesRow implements PurchasesRow {
 
 /// The key value: a supplier or product id, or the month's first day.
 @override final  String? value;
-/// The server's label (a supplier's id until the server sends names,
-/// mbe-api#399).
+/// The server's label: the supplier's or product's name.
 @override final  String? label;
 @override final  String? purchases;
 @override final  int? orders;

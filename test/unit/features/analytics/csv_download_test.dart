@@ -53,7 +53,7 @@ void main() {
           _filters(source.query),
           file == CsvFile.facturas
               ? {
-                  'document_status': ['stamped', 'cancelled'],
+                  'document_status': ['stamped', 'cancelled', 'pending'],
                 }
               : isEmpty,
           reason: '$file',

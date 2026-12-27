@@ -129,7 +129,7 @@ void main() {
             spreadPct: null,
           ),
         ],
-        _ => [row('86', '86')],
+        _ => [row('86', 'DEACERO')],
       },
       totals: aPurchasesRow(
         value: '',
@@ -142,8 +142,8 @@ void main() {
   }
 
   group('the groupings', () {
-    testWidgets('by supplier: the name from the lookup, no sale price or '
-        'difference, the caption, the note and the total row', (tester) async {
+    testWidgets('by supplier: the server\'s name, the sale price and '
+        'difference, the note and the total row', (tester) async {
       await pump(tester);
 
       expect(key('fiscal_purchases'), findsOneWidget);
@@ -153,11 +153,10 @@ void main() {
       expect(textOf('fiscal_purchases_86_ordered'), '24.938');
       expect(textOf('fiscal_purchases_86_received'), '3');
       expect(textOf('fiscal_purchases_86_avg_purchase'), r'$42.13');
-      expect(key('fiscal_purchases_86_avg_sale'), findsNothing);
-      expect(key('fiscal_purchases_86_spread'), findsNothing);
+      expect(textOf('fiscal_purchases_86_avg_sale'), r'$63.20');
+      expect(textOf('fiscal_purchases_86_spread'), '50.01 %');
       expect(textOf('fiscal_purchases_total'), 'Total');
       expect(textOf('fiscal_purchases_total_amount'), r'$1,050.60');
-      expect(key('fiscal_supplier_caption'), findsOneWidget);
       expect(key('fiscal_purchases_note'), findsOneWidget);
       expect(fake.purchasesCalls.single.$1.start, DateTime(2026, 11));
     });
@@ -172,7 +171,6 @@ void main() {
       expect(textOf('fiscal_purchases_903_spread'), '50.01 %');
       expect(textOf('fiscal_purchases_904_avg_purchase'), '—');
       expect(textOf('fiscal_purchases_904_spread'), '—');
-      expect(key('fiscal_supplier_caption'), findsNothing);
       expect(fake.purchasesCalls.single.$1.groupBy, PurchasesGroupBy.product);
     });
 
@@ -197,11 +195,20 @@ void main() {
       expect(key('fiscal_purchases_86_spread'), findsNothing);
     });
 
-    testWidgets('without Suppliers read a supplier is its number', (
-      tester,
-    ) async {
+    testWidgets('the name shows without Suppliers read; a row without a name '
+        'is its number, and one without a supplier says so', (tester) async {
+      fake.purchasesResult = PurchasesTable(
+        rows: [
+          aPurchasesRow(),
+          aPurchasesRow(value: '87', label: ''),
+          aPurchasesRow().copyWith(value: null, label: '(none)'),
+        ],
+        totals: aPurchasesRow(value: ''),
+      );
       await pump(tester, who: _report75);
-      expect(textOf('fiscal_purchases_row_86'), 'Proveedor #86');
+      expect(textOf('fiscal_purchases_row_86'), 'DEACERO');
+      expect(textOf('fiscal_purchases_row_87'), 'Proveedor #87');
+      expect(textOf('fiscal_purchases_row_'), 'Sin valor');
     });
 
     testWidgets('an empty period says so', (tester) async {
@@ -283,19 +290,15 @@ void main() {
       expect(key('fiscal_purchases_2026-11-01_avg_sale'), findsOneWidget);
     });
 
-    testWidgets('a supplier filter drops the sale price, and says why', (
-      tester,
-    ) async {
-      fake.purchasesHandler = (q, cost) async =>
-          table('product', salePrice: q.canAskSalePrice);
+    testWidgets('a supplier filter keeps the sale price', (tester) async {
+      fake.purchasesResult = table('product');
       await pump(
         tester,
         location: '$analyticsFiscalPath?agrupar=producto&proveedor=86',
       );
 
       expect(fake.purchasesCalls.single.$1.supplierId, 86);
-      expect(key('fiscal_purchases_903_avg_sale'), findsNothing);
-      expect(key('fiscal_supplier_caption'), findsOneWidget);
+      expect(textOf('fiscal_purchases_903_avg_sale'), r'$63.20');
     });
 
     testWidgets('the sheet shows both choices and removes one', (tester) async {

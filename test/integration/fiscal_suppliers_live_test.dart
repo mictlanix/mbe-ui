@@ -130,17 +130,21 @@ void main() {
 
       await step('each type-table count equals its drill-down total', () async {
         final figures = await admin.fiscal.documentTypes(november);
-        var checked = 0;
-        for (final status in FiscalDocumentStatus.values) {
-          final shown = figures.invoiceCounts[status] ?? 0;
-          if (status == FiscalDocumentStatus.pending) continue; // mbe-api#399
-          final total = await admin.fiscal.documentCount(
-            november.documentCountQuery(FiscalDocumentType.invoice, status),
-          );
-          expect(total, shown, reason: status.wire);
-          checked++;
+        var documents = 0;
+        for (final type in FiscalDocumentType.values) {
+          for (final status in FiscalDocumentStatus.values) {
+            final page = await admin.analytics.detail(
+              november.invoicesDetail(type: type, status: status),
+            );
+            expect(
+              page.page.total,
+              figures.count(type, status),
+              reason: '${type.wire} ${status.wire}',
+            );
+            documents += page.page.total;
+          }
         }
-        return '$checked statuses';
+        return '9 cells, $documents documents';
       });
 
       await step('Ventas sin facturar drills down to its sum', () async {
@@ -226,23 +230,24 @@ void main() {
         },
       );
 
-      await step(
-        'a status filter naming pending still answers 500 (mbe-api#399)',
-        () async {
-          final e = await _refused(
-            () => admin.analytics.detail(
-              november.invoicesDetail(status: FiscalDocumentStatus.pending),
-            ),
-          );
-          if (e == null) {
-            fail(
-              'the pending-only invoices detail answers now: mbe-api#399 is '
-              'fixed, so drop the guard on Pendientes',
-            );
-          }
-          return 'still refused';
-        },
-      );
+      await step('by supplier: names, and the sale price and difference '
+          'answer (#540)', () async {
+        final t = await admin.fiscal.purchases(november, cost: true);
+        final named = t.rows.where((r) => r.value != null);
+        if (named.isEmpty) throw _Skip('no purchases in November');
+        expect(t.hasSalePrice && t.hasSpread, isTrue);
+        expect(named.where((r) => r.label == r.value), isEmpty);
+        final filtered = await admin.fiscal.purchases(
+          november.copyWith(
+            groupBy: PurchasesGroupBy.product,
+            supplierId: int.parse(named.first.value!),
+          ),
+          cost: true,
+        );
+        expect(filtered.hasSalePrice && filtered.hasSpread, isTrue);
+        return '${named.length} suppliers, ${named.first.label}: '
+            '${named.first.avgSalePrice} / ${named.first.spreadPct}';
+      });
 
       // ---- Scoped accounts ------------------------------------------------
       if (_fiscalUser == '' || _fiscalPassword == '') {

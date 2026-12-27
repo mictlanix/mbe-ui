@@ -73,54 +73,24 @@ void main() {
 
   group('document types', () {
     test(
-      'maps the Factura counts, totals and receipts; a missing row is none',
+      'maps every type\'s counts and stamped totals; a missing row is none',
       () async {
         final repo = _repo((_) async => okJson(documentTypesResponseJson()));
 
         final f = await repo.documentTypes(_query());
 
-        expect(f.invoiceCounts, {
-          FiscalDocumentStatus.stamped: 17,
-          FiscalDocumentStatus.cancelled: 19,
-          FiscalDocumentStatus.pending: 10,
-        });
-        expect(f.invoiceTotal, '469.03');
-        // No payment_receipt / stamped row exists in November.
-        expect(f.receiptTotal, isNull);
+        expect(f, aDocumentTypeFigures());
+        // No payment_receipt / stamped row exists in the answer.
+        expect(
+          f.count(
+            FiscalDocumentType.paymentReceipt,
+            FiscalDocumentStatus.stamped,
+          ),
+          0,
+        );
+        expect(f.totals[FiscalDocumentType.paymentReceipt], isNull);
       },
     );
-  });
-
-  group('document count', () {
-    test('asks the detail for one row and returns its total', () async {
-      final requests = <RequestOptions>[];
-      final repo = _repo((o) async {
-        requests.add(o);
-        return okJson(detailTotalJson(23));
-      });
-      final q = _query().documentCountQuery(
-        FiscalDocumentType.creditNote,
-        FiscalDocumentStatus.cancelled,
-      );
-
-      expect(await repo.documentCount(q), 23);
-
-      final body = requests.single.data as Map;
-      expect(requests.single.path, '/api/v1/analytics/detail');
-      expect(body['kind'], 'invoices');
-      expect(body['limit'], 1);
-      expect(body['skip'], 0);
-      expect(body['filters'], [
-        {
-          'dimension': 'document_type',
-          'values': ['credit_note'],
-        },
-        {
-          'dimension': 'document_status',
-          'values': ['cancelled'],
-        },
-      ]);
-    });
   });
 
   group('issuers', () {
@@ -134,13 +104,13 @@ void main() {
   });
 
   group('purchases', () {
-    test('by supplier: rows keep the id label, no sale price', () async {
+    test('by supplier: rows keep the server\'s name', () async {
       final repo = _repo((_) async => okJson(purchasesResponseJson()));
 
       final t = await repo.purchases(_query(), cost: true);
 
       expect(t.rows.single.value, '86');
-      expect(t.rows.single.label, '86');
+      expect(t.rows.single.label, 'DEACERO');
       expect(t.rows.single.orders, 10);
       expect(t.rows.single.avgSalePrice, isNull);
       expect(t.hasSalePrice, isFalse);

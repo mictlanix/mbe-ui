@@ -124,7 +124,7 @@ void main() {
     final types = await fiscal.documentTypes(november);
     note(
       'server: ${server.invoiced}, ${server.invoices} facturas, '
-      '${types.invoiceCounts}',
+      '${types.counts}',
     );
 
     // ------------------------------------------------------------------
@@ -312,7 +312,10 @@ void main() {
 
     await step('2 Factura › Cancelados opens the documents, with the count '
         'of the table', () async {
-      final n = types.invoiceCounts[FiscalDocumentStatus.cancelled] ?? 0;
+      final n = types.count(
+        FiscalDocumentType.invoice,
+        FiscalDocumentStatus.cancelled,
+      );
       if (n == 0) throw _Skip('no cancelled invoices');
       await tapKey('fiscal_type_invoice_cancelled');
       await pumpUntilTrue(

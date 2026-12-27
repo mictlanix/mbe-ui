@@ -28,8 +28,7 @@ The page's address (R3).
 **Requests built from it:**
 - `invoicingKpiRequest()`: R4; it drops the three sales-side measures when `issuer` is set;
 - `documentTypeRequest()`: R5;
-- `documentCountQuery(type, status)`: a `DetailQuery`, `limit` 1;
-- `purchasesRequest({required bool cost})`: R7, its measures depending on `groupBy` and `cost`;
+- `purchasesRequest({required bool cost})`: R7, its measures depending on `cost`;
 - the drill-down targets of R6 and R7, as `DetailQuery` values.
 
 ### `PurchasesGroupBy`
@@ -55,8 +54,8 @@ One row of the type table.
 | Field | Type | Source |
 |---|---|---|
 | `type` | `FiscalDocumentType` (`invoice`, `creditNote`, `paymentReceipt`; wire `invoice`, `credit_note`, `payment_receipt`) | fixed rows, in this order |
-| `stamped`, `cancelled`, `pending` | `AsyncValue<int>`, or a sent count | Factura: the query's `invoices` per status; the others: the detail `total` (R5), except pending, which is not fetched (the detail's pending filter returns 500) and reads "—" |
-| `total` | `String?` | Factura: `invoiced` stamped; Recibo: `payment_receipts` stamped; Nota de crédito: null ("—") |
+| `stamped`, `cancelled`, `pending` | `int` | the query's `fiscal_documents` per type and status (mbe-ui#539, after mbe-api#399) |
+| `total` | `String?` | the stamped `invoiced` (Factura), `credited` (Nota de crédito) or `payment_receipts` (Recibo de pago) |
 
 A count that fails to load shows "—" with a retry on the row. The other rows stay.
 

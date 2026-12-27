@@ -25002,24 +25002,6 @@ abstract class AppLocalizations {
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'The server does not send credit-note amounts yet'**
-  String get fiscalCreditNoteTotalTooltip;
-
-  /// spec 091: fiscal and supplier analytics
-  ///
-  /// In en, this message translates to:
-  /// **'The server cannot list pending documents alone yet'**
-  String get fiscalPendingTooltip;
-
-  /// spec 091: fiscal and supplier analytics
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load'**
-  String get fiscalCountFailed;
-
-  /// spec 091: fiscal and supplier analytics
-  ///
-  /// In en, this message translates to:
   /// **'Month'**
   String get fiscalGroupMonth;
 
@@ -25070,12 +25052,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get fiscalPurchasesTotal;
-
-  /// spec 091: fiscal and supplier analytics
-  ///
-  /// In en, this message translates to:
-  /// **'Sale price and difference are not available when grouping or filtering by supplier.'**
-  String get fiscalSupplierCaption;
 
   /// spec 091: fiscal and supplier analytics
   ///
