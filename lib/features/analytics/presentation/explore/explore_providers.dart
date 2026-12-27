@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -92,9 +94,16 @@ Future<ExploreStart> exploreDefinition(Ref ref, ListQuery query) async {
 
 /// The server's answer for one request (research R14). Auto-dispose and keyed
 /// by the request: the screen watches only the current key, so a superseded
-/// request's member is disposed and its late answer is never observed.
+/// request's member is disposed, which cancels it (#560), and its late answer
+/// is never observed.
 @riverpod
 Future<ExploreResult> exploreResult(
   Ref ref,
   api.AnalyticsQueryRequest request,
-) => ref.watch(analyticsRepositoryProvider).query(request);
+) {
+  final cancelled = Completer<void>();
+  ref.onDispose(cancelled.complete);
+  return ref
+      .watch(analyticsRepositoryProvider)
+      .query(request, cancelled: cancelled.future);
+}

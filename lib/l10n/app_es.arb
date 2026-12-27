@@ -5280,7 +5280,6 @@
   "analyticsExploreDroppedDimensions": "{count, plural, =1{1 agrupación} other{{count} agrupaciones}}",
   "analyticsExploreDroppedFilters": "{count, plural, =1{1 filtro} other{{count} filtros}}",
   "analyticsExploreScopeComparison": "vs {period}",
-  "analyticsExploreUpdating": "Actualizando…",
   "analyticsExploreEmptyDefinition": "Elige al menos una medida",
   "analyticsExploreNeedsChoice": "Este reporte necesita {choice}",
   "analyticsExploreNeedCustomer": "un cliente",

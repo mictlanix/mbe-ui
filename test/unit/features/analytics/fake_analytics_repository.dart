@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -57,6 +58,9 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
       <({DashboardRequest request, AnalyticsFamily family})>[];
   int catalogCalls = 0;
   final queryCalls = <api.AnalyticsQueryRequest>[];
+
+  /// The queries whose caller stopped wanting the answer, answered or not.
+  final cancelledQueries = <api.AnalyticsQueryRequest>[];
   final detailCalls = <DetailQuery>[];
   final customerCalls = <Customer360Query>[];
   final createExportCalls = <({ExportSource source, ExportFormat format})>[];
@@ -87,8 +91,12 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
       catalogUnits(await catalog());
 
   @override
-  Future<ExploreResult> query(api.AnalyticsQueryRequest request) async {
+  Future<ExploreResult> query(
+    api.AnalyticsQueryRequest request, {
+    Future<void>? cancelled,
+  }) async {
     queryCalls.add(request);
+    unawaited(cancelled?.then((_) => cancelledQueries.add(request)));
     final handler = queryHandler;
     return handler != null ? handler(request) : queryResult;
   }

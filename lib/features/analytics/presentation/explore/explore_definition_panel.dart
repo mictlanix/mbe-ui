@@ -41,12 +41,17 @@ class ExploreDefinitionPanel extends ConsumerStatefulWidget {
     required this.definition,
     required this.catalog,
     required this.onChanged,
+    this.onTyped,
     this.typingDebounce = kExploreTypingDebounce,
   });
 
   final ExploreDefinition definition;
   final ExploreCatalog catalog;
   final ValueChanged<ExploreDefinition> onChanged;
+
+  /// A typed number's change, which has already waited [typingDebounce] or
+  /// was submitted; [onChanged] takes it when null.
+  final ValueChanged<ExploreDefinition>? onTyped;
   final Duration typingDebounce;
 
   @override
@@ -62,6 +67,9 @@ class _ExploreDefinitionPanelState
   ExploreCatalog get _catalog => widget.catalog;
 
   void _emit(ExploreDefinition d) => widget.onChanged(d);
+
+  void _emitTyped(ExploreDefinition d) =>
+      (widget.onTyped ?? widget.onChanged)(d);
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +163,7 @@ class _ExploreDefinitionPanelState
               min: kMinTop,
               max: kMaxTop,
               debounce: widget.typingDebounce,
-              onChanged: (v) => _emit(_def.copyWith(top: v)),
+              onChanged: (v) => _emitTyped(_def.copyWith(top: v)),
             ),
             SwitchListTile(
               key: const Key('explore_others'),
@@ -519,7 +527,7 @@ class _ExploreDefinitionPanelState
       min: range.min,
       max: range.max,
       debounce: widget.typingDebounce,
-      onChanged: (v) => set(apply(v)),
+      onChanged: (v) => _emitTyped(_def.copyWith(stock: apply(v))),
     );
 
     return ExpansionTile(

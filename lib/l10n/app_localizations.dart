@@ -23703,12 +23703,6 @@ abstract class AppLocalizations {
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
-  /// **'Updating…'**
-  String get analyticsExploreUpdating;
-
-  /// spec 086: Explorar and Reportes
-  ///
-  /// In en, this message translates to:
   /// **'Choose at least one measure'**
   String get analyticsExploreEmptyDefinition;
 

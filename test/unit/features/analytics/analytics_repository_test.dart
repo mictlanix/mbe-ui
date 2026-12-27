@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -251,6 +252,23 @@ void main() {
       expect(body['top'], 2);
       expect(result, exploreResultFixture());
     });
+
+    test(
+      'cancelling ends the request before the server answers (#560)',
+      () async {
+        final sent = Completer<void>();
+        final repo = _repo((_) {
+          sent.complete();
+          return Completer<ResponseBody>().future;
+        });
+        final cancelled = Completer<void>();
+        final result = repo.query(request, cancelled: cancelled.future);
+        final failed = expectLater(result, throwsA(isA<AppError>()));
+        await sent.future;
+        cancelled.complete();
+        await failed;
+      },
+    );
 
     test('a refusal is an AppError carrying its code', () async {
       final repo = _repo(

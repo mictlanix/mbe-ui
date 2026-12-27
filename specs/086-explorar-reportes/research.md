@@ -298,9 +298,10 @@ The lead and cover defaults are tenant settings, so their hints say "predetermin
 
 **Decision**:
 - `exploreResultProvider` is an autoDispose family keyed by the resolved request.
-- The screen keeps showing the previous result with a linear progress bar and an "Actualizando…" label while the new one loads (085's section pattern).
-- A newer definition supersedes older ones: only the provider for the current key is watched, and disposing the old family member drops its result. The server caches answers for a minute (endpoint :126), so a quick revert is cheap.
+- A spinner stands for the result while the new one waits or loads, so old figures never appear under a new definition (mbe-ui#560; it kept the previous result with "Actualizando…" before).
+- A newer definition supersedes older ones: only the provider for the current key is watched, and disposing the old family member cancels its request and drops its result. The server caches answers for a minute (endpoint :126), so a quick revert is cheap.
 - **Debounce**: 400 ms on typed fields (top N, stock days). Chips, checkboxes and selections apply at once.
+- **Request wait** (mbe-ui#560): 600 ms after the panel's last change, so quick clicks send one request. Opening an address, the phone's Aplicar and typed numbers (after their own 400 ms) send at once.
 
 ## R15. Export of a query (FR-022)
 

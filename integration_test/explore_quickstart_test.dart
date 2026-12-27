@@ -278,7 +278,6 @@ void main() {
                 byKey('explore_no_measures').evaluate().isNotEmpty ||
                 byKey('explore_error').evaluate().isNotEmpty) &&
             byKey('explore_loading').evaluate().isEmpty &&
-            byKey('explore_updating').evaluate().isEmpty &&
             byKey('explore_catalog_loading').evaluate().isEmpty,
         'Explorar result (now ${uri()})',
         timeout: const Duration(seconds: 60),

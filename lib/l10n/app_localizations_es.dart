@@ -14362,9 +14362,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get analyticsExploreUpdating => 'Actualizando…';
-
-  @override
   String get analyticsExploreEmptyDefinition => 'Elige al menos una medida';
 
   @override

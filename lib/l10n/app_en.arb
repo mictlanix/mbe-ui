@@ -8247,8 +8247,6 @@
   "@analyticsExploreDroppedFilters": {"description": "Explorar, an item of the dropped note", "placeholders": {"count": {"type": "int"}}},
   "analyticsExploreScopeComparison": "vs {period}",
   "@analyticsExploreScopeComparison": {"description": "spec 086: Explorar and Reportes, the comparison period in the scope line", "placeholders": {"period": {"type": "String"}}},
-  "analyticsExploreUpdating": "Updating…",
-  "@analyticsExploreUpdating": {"description": "spec 086: Explorar and Reportes"},
   "analyticsExploreEmptyDefinition": "Choose at least one measure",
   "@analyticsExploreEmptyDefinition": {"description": "spec 086: Explorar and Reportes"},
   "analyticsExploreNeedsChoice": "This report needs {choice}",

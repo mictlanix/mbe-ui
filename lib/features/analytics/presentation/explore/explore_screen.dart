@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -33,6 +34,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The definition panel's column width on Medium and wider (research R18).
 const kExplorePanelWidth = 320.0;
+
+/// How long the request waits after the panel's last change, so a run of
+/// quick clicks sends one (#560). The panel itself reacts at once.
+const kExploreRequestDebounce = Duration(milliseconds: 600);
 
 /// Explorar (spec 086 US1, contracts/ui-contract.md "ExploreScreen"). Gated
 /// at the route by any measure family's read right.
@@ -77,6 +82,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   /// measure is chosen or an address with one arrives.
   bool _emptiedByUser = false;
 
+  /// Runs while the result waits for the panel's last change (#560); null
+  /// otherwise.
+  Timer? _wait;
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
   @override
   void didUpdateWidget(ExploreScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -84,12 +99,41 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (widget.query.facetValues('m').isNotEmpty) _emptiedByUser = false;
   }
 
-  /// Remembers [next] and puts it in the address.
-  void _apply(ExploreDefinition next) {
+  /// Remembers [next] and puts it in the address. Its request goes out at
+  /// once, or with [wait] after [kExploreRequestDebounce]. A change that asks
+  /// the server for nothing new (the view, Otros) leaves the wait as it is.
+  void _apply(ExploreDefinition next, {bool wait = false}) {
     _emptiedByUser = next.measures.isEmpty;
+    if (_requestOf(next) != _requestOf(_shown?.definition)) {
+      _stopWaiting();
+      if (wait) {
+        _wait = Timer(
+          kExploreRequestDebounce,
+          () => setState(() => _wait = null),
+        );
+      }
+    }
     setState(() => _shown = ExploreStart(definition: next));
     unawaited(ref.read(exploreDefinitionStoreProvider).write(next));
     context.replace(next.toQuery().toUri(analyticsExplorePath).toString());
+  }
+
+  void _stopWaiting() {
+    _wait?.cancel();
+    _wait = null;
+  }
+
+  /// What [definition] asks the server, or null when it asks nothing.
+  api.AnalyticsQueryRequest? _requestOf(ExploreDefinition? definition) {
+    final catalog = ref.read(exploreCatalogProvider).value;
+    if (definition == null || catalog == null || !definition.isRunnable) {
+      return null;
+    }
+    return definition.toRequest(
+      ref.read(analyticsTodayProvider),
+      ref.read(accountsScopeProvider),
+      catalog: catalog,
+    );
   }
 
   @override
@@ -101,6 +145,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       final value = start.requireValue;
       if (!identical(value, _adopted)) {
         _adopted = value;
+        // Another address (a link, a saved view, going back) loads at once.
+        if (_wait != null &&
+            _requestOf(value.definition) != _requestOf(_shown?.definition)) {
+          _stopWaiting();
+        }
         // A remembered definition's note outlives its trip to the address,
         // which no longer has the filter that was dropped.
         final keepNotes =
@@ -219,15 +268,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   /// Opens the export dialog for the result on screen (FR-022, research R15),
-  /// or null while there is no result to export: no request, loading or
-  /// failed, or a scoped user with no branch. The request is built as the result view builds it, so both
+  /// or null while there is no result to export: no request, waiting, loading
+  /// or failed, or a scoped user with no branch. The request is built as the result view builds it, so both
   /// watch the same `exploreResultProvider` member.
   VoidCallback? _exportAction(
     AppLocalizations l10n,
     ExploreDefinition definition,
     ExploreCatalog catalog,
   ) {
-    if (!definition.isRunnable) return null;
+    if (!definition.isRunnable || _wait != null) return null;
     final today = ref.watch(analyticsTodayProvider);
     final request = definition.toRequest(
       today,
@@ -289,12 +338,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final panel = ExploreDefinitionPanel(
       definition: shown.definition,
       catalog: catalog,
-      onChanged: _apply,
+      onChanged: (next) => _apply(next, wait: true),
+      onTyped: _apply,
     );
     final result = ExploreResultView(
       definition: shown.definition,
       catalog: catalog,
       notes: shown.notes,
+      waiting: _wait != null,
       onViewChanged: (v) => _apply(shown.definition.copyWith(view: v)),
       onDefinitionChanged: _apply,
     );

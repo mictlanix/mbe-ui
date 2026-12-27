@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -69,14 +70,19 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
       catalogUnits(await catalog());
 
   @override
-  Future<ExploreResult> query(api.AnalyticsQueryRequest request) =>
-      _guard(() async {
-        final result = (await _api.queryApiV1AnalyticsQueryPost(
-          analyticsQueryRequest: request,
-        )).data;
-        if (result == null) throw const AppError.server();
-        return mapExploreResult(result);
-      });
+  Future<ExploreResult> query(
+    api.AnalyticsQueryRequest request, {
+    Future<void>? cancelled,
+  }) => _guard(() async {
+    final token = CancelToken();
+    unawaited(cancelled?.then((_) => token.cancel()));
+    final result = (await _api.queryApiV1AnalyticsQueryPost(
+      analyticsQueryRequest: request,
+      cancelToken: token,
+    )).data;
+    if (result == null) throw const AppError.server();
+    return mapExploreResult(result);
+  });
 
   @override
   Future<DetailPage> detail(DetailQuery query) => _guard(() async {

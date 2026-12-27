@@ -106,6 +106,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Taps without settling, so the wait for the last change still runs.
+  Future<void> click(WidgetTester tester, String k) async {
+    await tester.ensureVisible(key(k));
+    await tester.tap(key(k));
+    await tester.pump();
+  }
+
+  bool exportEnabled(WidgetTester tester) =>
+      tester.widget<ButtonStyleButton>(key('explore_export')).enabled;
+
   Finder inTable(Finder f) =>
       find.descendant(of: key('explore_table'), matching: f);
 
@@ -491,25 +501,32 @@ void main() {
       expect(inTable(find.text('Ana López')), findsOne);
     });
 
-    testWidgets('updating keeps the previous result with the progress bar', (
-      tester,
-    ) async {
+    testWidgets('a change hides the figures and Exportar while it waits and '
+        'loads (#560)', (tester) async {
       await pump(tester, _bySalesperson);
       final next = Completer<ExploreResult>();
       harness.repository.queryHandler = (_) => next.future;
+      final calls = harness.repository.queryCalls.length;
+      expect(exportEnabled(tester), isTrue);
 
-      await tester.ensureVisible(key('explore_measure_orders'));
-      await tester.tap(key('explore_measure_orders'));
+      await click(tester, 'explore_measure_orders');
+      expect(harness.repository.queryCalls, hasLength(calls));
+      expect(key('explore_loading'), findsOne);
+      expect(find.text('Ana López'), findsNothing);
+      expect(exportEnabled(tester), isFalse);
+
+      await tester.pump(kExploreRequestDebounce);
       await tester.pump();
-      await tester.pump();
-      expect(key('explore_updating'), findsOne);
-      expect(find.text('Actualizando…'), findsOne);
-      expect(inTable(find.text('Ana López')), findsOne);
+      expect(harness.repository.queryCalls, hasLength(calls + 1));
+      expect(key('explore_loading'), findsOne);
+      expect(find.text('Ana López'), findsNothing);
+      expect(exportEnabled(tester), isFalse);
 
       next.complete(_rows(['Beto']));
       await tester.pumpAndSettle();
-      expect(key('explore_updating'), findsNothing);
+      expect(key('explore_loading'), findsNothing);
       expect(inTable(find.text('Beto')), findsOne);
+      expect(exportEnabled(tester), isTrue);
     });
 
     testWidgets('an empty result says so', (tester) async {
@@ -574,9 +591,8 @@ void main() {
       },
     );
 
-    testWidgets('a rapid second change shows only the second result', (
-      tester,
-    ) async {
+    testWidgets('a change while the answer loads cancels that request and '
+        'shows only the second result', (tester) async {
       await pump(tester, _bySalesperson);
       final pending = <api.MeasureKey, Completer<ExploreResult>>{};
       harness.repository.queryHandler = (r) {
@@ -585,24 +601,121 @@ void main() {
         return c.future;
       };
 
-      await tester.ensureVisible(key('explore_measure_orders'));
-      await tester.tap(key('explore_measure_orders'));
+      await click(tester, 'explore_measure_orders');
+      await tester.pump(kExploreRequestDebounce);
       await tester.pump();
+      final first = lastRequest();
+      expect(harness.repository.cancelledQueries, isNot(contains(first)));
+
+      await click(tester, 'explore_measure_units_sold');
       await tester.pump();
-      await tester.ensureVisible(key('explore_measure_units_sold'));
-      await tester.tap(key('explore_measure_units_sold'));
-      await tester.pump();
+      expect(harness.repository.cancelledQueries, contains(first));
+      // What a cancelled request throws reaches nobody.
+      pending[api.MeasureKey.orders]!.completeError(const AppError.network());
+      await tester.pump(kExploreRequestDebounce);
       await tester.pump();
       expect(pending.keys, [api.MeasureKey.orders, api.MeasureKey.unitsSold]);
+      expect(key('explore_error'), findsNothing);
 
       pending[api.MeasureKey.unitsSold]!.complete(_rows(['Segunda']));
-      await tester.pump();
-      pending[api.MeasureKey.orders]!.complete(_rows(['Primera']));
       await tester.pumpAndSettle();
-
       expect(inTable(find.text('Segunda')), findsOne);
-      expect(find.text('Primera'), findsNothing);
-      expect(key('explore_updating'), findsNothing);
+      expect(key('explore_error'), findsNothing);
+    });
+  });
+
+  group('waiting for the last change (#560)', () {
+    testWidgets('quick changes send one request, for the last definition; the '
+        'panel and the address follow at once', (tester) async {
+      final router = await pump(tester, _bySalesperson);
+      final calls = harness.repository.queryCalls.length;
+
+      for (final k in ['orders', 'units_sold', 'gross_margin']) {
+        await click(tester, 'explore_measure_$k');
+        expect(
+          tester.widget<CheckboxListTile>(key('explore_measure_$k')).value,
+          isTrue,
+        );
+        expect(location(router).queryParametersAll['m'], contains(k));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(harness.repository.queryCalls, hasLength(calls));
+
+      await tester.pumpAndSettle();
+      expect(harness.repository.queryCalls, hasLength(calls + 1));
+      expect(lastRequest().measures, [
+        api.MeasureKey.netSales,
+        api.MeasureKey.grossSales,
+        api.MeasureKey.orders,
+        api.MeasureKey.unitsSold,
+        api.MeasureKey.grossMargin,
+        // The margin's own coverage note.
+        api.MeasureKey.costCoverage,
+      ]);
+    });
+
+    testWidgets('opening an address sends its request without a wait', (
+      tester,
+    ) async {
+      await pump(tester, _bySalesperson, settle: false);
+      await tester.pump();
+      await tester.pump();
+      expect(harness.repository.queryCalls, hasLength(1));
+    });
+
+    testWidgets('another address during the wait loads at once and ends it', (
+      tester,
+    ) async {
+      final router = await pump(tester, _bySalesperson);
+      final calls = harness.repository.queryCalls.length;
+      await click(tester, 'explore_measure_orders');
+
+      router.go('$analyticsExplorePath?m=collected');
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(harness.repository.queryCalls, hasLength(calls + 1));
+      expect(lastRequest().measures, [api.MeasureKey.collected]);
+
+      await tester.pumpAndSettle();
+      expect(harness.repository.queryCalls, hasLength(calls + 1));
+    });
+
+    testWidgets('a typed number waits only its own pause', (tester) async {
+      await pump(tester, _bySalesperson);
+      final calls = harness.repository.queryCalls.length;
+
+      await tester.enterText(key('explore_top'), '5');
+      await tester.pump(kExploreTypingDebounce);
+      await tester.pump();
+      expect(harness.repository.queryCalls, hasLength(calls + 1));
+      expect(lastRequest().top, 5);
+    });
+
+    testWidgets('changing the view keeps the figures and asks nothing', (
+      tester,
+    ) async {
+      await pump(tester, _bySalesperson);
+      final calls = harness.repository.queryCalls.length;
+
+      await tester.tap(key('explore_view_table'));
+      await tester.pump();
+      expect(key('explore_loading'), findsNothing);
+      expect(inTable(find.text('Ana López')), findsOne);
+      await tester.pumpAndSettle();
+      expect(harness.repository.queryCalls, hasLength(calls));
+    });
+
+    testWidgets('leaving during the wait sends nothing and throws nothing', (
+      tester,
+    ) async {
+      await pump(tester, _bySalesperson);
+      final calls = harness.repository.queryCalls.length;
+      await click(tester, 'explore_measure_orders');
+      await unmount(tester);
+      await tester.pump(kExploreRequestDebounce);
+      expect(tester.takeException(), isNull);
+      expect(harness.repository.queryCalls, hasLength(calls));
     });
   });
 
