@@ -15,27 +15,12 @@ Future<InvoicingSummary> invoicingSummary(
   FiscalSuppliersQuery query,
 ) => ref.watch(fiscalSuppliersRepositoryProvider).invoicingSummary(query);
 
-/// The type table's Factura counts and totals. Pass `query.invoicingKey`.
+/// The type table's counts and totals. Pass `query.invoicingKey`.
 @riverpod
 Future<DocumentTypeFigures> documentTypes(
   Ref ref,
   FiscalSuppliersQuery query,
 ) => ref.watch(fiscalSuppliersRepositoryProvider).documentTypes(query);
-
-/// How many documents of [type] and [status] the period holds: the
-/// `invoices` drill-down's total, for the types the summary query can't
-/// count (research R5). Pass `query.invoicingKey`.
-// simplified: four small detail calls, until the server has a document-count
-// measure over every type (mbe-api#399); drop them then.
-@riverpod
-Future<int> documentCount(
-  Ref ref,
-  FiscalSuppliersQuery query,
-  FiscalDocumentType type,
-  FiscalDocumentStatus status,
-) => ref
-    .watch(fiscalSuppliersRepositoryProvider)
-    .documentCount(query.documentCountQuery(type, status));
 
 /// The issuers present in the period. Pass `query.periodKey`.
 @riverpod

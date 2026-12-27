@@ -15001,17 +15001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fiscalTypePaymentReceipt => 'Payment receipt';
 
   @override
-  String get fiscalCreditNoteTotalTooltip =>
-      'The server does not send credit-note amounts yet';
-
-  @override
-  String get fiscalPendingTooltip =>
-      'The server cannot list pending documents alone yet';
-
-  @override
-  String get fiscalCountFailed => 'Could not load';
-
-  @override
   String get fiscalGroupMonth => 'Month';
 
   @override
@@ -15037,10 +15026,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiscalPurchasesTotal => 'Total';
-
-  @override
-  String get fiscalSupplierCaption =>
-      'Sale price and difference are not available when grouping or filtering by supplier.';
 
   @override
   String get fiscalPurchasesNote =>

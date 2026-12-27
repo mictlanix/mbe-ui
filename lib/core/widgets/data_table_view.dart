@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 
 import 'catalog_pagination.dart';
 import 'status_chip.dart';
@@ -219,6 +222,27 @@ double textColumnWidth(
     if (width > widest) widest = width;
   }
   return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
+}
+
+/// On Compact, the [DataTableColumn.fixedWidth] of a frozen first column of
+/// names: its widest text, set in bold for the summary rows, but at most 40% of
+/// the screen (spec 086 research R18). Flexible, it would take every leftover
+/// pixel of the table's scrolling width and overflow the screen. Null on wider
+/// screens, where it stays flexible.
+double? compactFrozenColumnWidth(BuildContext context, Iterable<String> texts) {
+  if (!LayoutBreakpoints.isCompact(context)) return null;
+  final theme = Theme.of(context);
+  final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
+  final cap = MediaQuery.sizeOf(context).width * 0.4 / math.max(scale, 1);
+  return math.min(
+    cap,
+    textColumnWidth(
+      context,
+      texts,
+      style: (theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium)
+          ?.copyWith(fontWeight: FontWeight.bold),
+    ),
+  );
 }
 
 /// [text]'s width on one line in [style], at the normal text size.

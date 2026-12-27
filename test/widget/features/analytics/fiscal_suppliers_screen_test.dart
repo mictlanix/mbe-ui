@@ -34,13 +34,7 @@ void main() {
   setUp(() {
     harness = AnalyticsHarness();
     opened = null;
-    fake = FakeFiscalSuppliersRepository()
-      ..counts = {
-        'credit_note/stamped': 2,
-        'credit_note/cancelled': 3,
-        'payment_receipt/stamped': 28,
-        'payment_receipt/cancelled': 4,
-      };
+    fake = FakeFiscalSuppliersRepository();
   });
 
   Future<GoRouter> pump(
@@ -160,7 +154,7 @@ void main() {
   });
 
   group('the type table', () {
-    testWidgets('Factura from the query, the others from the drill-down', (
+    testWidgets('every type\'s counts and total from the one query', (
       tester,
     ) async {
       await pump(tester);
@@ -172,45 +166,15 @@ void main() {
       expect(textOf('fiscal_type_invoice_total'), r'$469.03');
       expect(textOf('fiscal_type_credit_note_stamped'), '2');
       expect(textOf('fiscal_type_credit_note_cancelled'), '3');
-      expect(textOf('fiscal_type_payment_receipt_stamped'), '28');
+      expect(textOf('fiscal_type_credit_note_pending'), '0');
+      expect(textOf('fiscal_type_credit_note_total'), r'$40.50');
+      expect(textOf('fiscal_type_payment_receipt_stamped'), '0');
       expect(textOf('fiscal_type_payment_receipt_cancelled'), '4');
-    });
-
-    testWidgets('credit-note total and the other types\' pending are "—", '
-        'with no call made for pending', (tester) async {
-      await pump(tester);
-
-      expect(textOf('fiscal_type_credit_note_total'), '—');
-      expect(textOf('fiscal_type_credit_note_pending'), '—');
-      expect(textOf('fiscal_type_payment_receipt_pending'), '—');
-      // No table total row.
+      // A type with no stamped document has no total.
+      expect(textOf('fiscal_type_payment_receipt_total'), '—');
+      // No table total row, and no request beyond the query.
       expect(key('fiscal_types_total'), findsNothing);
-      // Four counts: stamped and cancelled for two types; never pending.
-      expect(fake.countCalls, hasLength(4));
-      expect(
-        fake.countCalls.expand((q) => q.filters).map((f) => f.value),
-        isNot(contains('pending')),
-      );
-    });
-
-    testWidgets('a failed count shows "—" and retries on tap', (tester) async {
-      var fail = true;
-      fake.countHandler = (q) async {
-        final wire = q.filters.map((f) => f.value).toList();
-        if (fail && wire.contains('credit_note') && wire.contains('stamped')) {
-          throw const AppError.server();
-        }
-        return 5;
-      };
-      await pump(tester);
-
-      expect(textOf('fiscal_type_credit_note_stamped'), '—');
-      expect(textOf('fiscal_type_credit_note_cancelled'), '5');
-
-      fail = false;
-      await tester.tap(key('fiscal_type_credit_note_stamped_retry'));
-      await tester.pumpAndSettle();
-      expect(textOf('fiscal_type_credit_note_stamped'), '5');
+      expect(fake.typesCalls, hasLength(1));
     });
   });
 
@@ -277,6 +241,28 @@ void main() {
       ]);
     });
 
+    testWidgets('a Pendientes count opens its documents (#539)', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_type_invoice_pending');
+      expect(opened!.queryParametersAll['f'], [
+        'document_type:invoice',
+        'document_status:pending',
+      ]);
+    });
+
+    testWidgets('the credit-note Total opens its stamped documents', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tapKey(tester, 'fiscal_type_credit_note_total');
+      expect(opened!.queryParametersAll['f'], [
+        'document_type:credit_note',
+        'document_status:stamped',
+      ]);
+    });
+
     testWidgets('a Total opens the type\'s stamped documents', (tester) async {
       await pump(tester);
       await tapKey(tester, 'fiscal_type_invoice_total');
@@ -286,19 +272,14 @@ void main() {
       ]);
     });
 
-    testWidgets('coverage, lag, Pendientes, "—" and zero cells are inert', (
-      tester,
-    ) async {
-      fake.countHandler = (q) async =>
-          q.filters.any((f) => f.value == 'cancelled') ? 0 : 5;
+    testWidgets('coverage, lag, "—" and zero cells are inert', (tester) async {
       await pump(tester);
 
       for (final k in [
-        'fiscal_type_invoice_pending',
+        // No total, and zero counts: nothing to list.
+        'fiscal_type_payment_receipt_total',
+        'fiscal_type_payment_receipt_stamped',
         'fiscal_type_credit_note_pending',
-        'fiscal_type_credit_note_total',
-        // A zero count: nothing to list.
-        'fiscal_type_credit_note_cancelled',
       ]) {
         await tester.ensureVisible(key(k));
         await tester.tap(key(k), warnIfMissed: false);

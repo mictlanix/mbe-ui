@@ -113,8 +113,8 @@ A purchasing manager opens Compras por proveedor for the quarter. Each supplier 
 
 **Acceptance Scenarios**:
 
-1. **Given** a period, **When** the manager opens Compras por proveedor, **Then** the table lists each supplier with Compras, Órdenes, Pedido, Recibido and P. compra prom., and a total row with the additive figures; P. venta prom. and Diferencia are absent by supplier, with a caption saying why.
-2. **Given** Agrupar por: Producto, **Then** the table lists each product with the same columns plus P. venta prom. and Diferencia; given Mes, each month, with the same columns.
+1. **Given** a period, **When** the manager opens Compras por proveedor, **Then** the table lists each supplier with Compras, Órdenes, Pedido, Recibido and P. compra prom., and a total row with the additive figures, plus P. venta prom. and Diferencia (mbe-ui#540, after mbe-api#399).
+2. **Given** Agrupar por: Producto, **Then** the table lists each product with the same columns; given Mes, each month, with the same columns.
 3. **Given** a user without the cost privilege, **Then** the Diferencia column is absent, not zero.
 4. **Given** the grouping, **Then** it lives in the address and survives a reload.
 5. **Given** a note under the table, **Then** it says that prices are before tax and that zero-price lines don't count in the price history.
@@ -209,7 +209,7 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 - **No issuer configured, or one only:** the issuer filter is not offered when there is nothing to choose.
 - **Server refusals:** they show the localized message for their code, never the server's text.
 - **Figures without their records' rights:** a holder of 48 or 75 alone sees the figures but cannot open them; the drill-downs need fiscal documents (23), sales orders (7) or purchase orders (20).
-- **Pending documents:** the server's document drill-down fails when a status filter names pending, alone or with others (mbe-api#399), so the invoices exports hold stamped and cancelled documents only; it, so the Pendientes cells it can't count show "—" and no Pendientes cell opens a drill-down until that is fixed.
+- **Pending documents:** counted, opened and exported like the stamped and cancelled ones (mbe-ui#539, after mbe-api#399).
 - **Issuer chosen:** the sales-side figures (Ventas sin facturar, Cobertura, Retraso promedio) do not separate by issuer on the server, so they leave the row while an issuer is chosen.
 
 ## Requirements *(mandatory)*
@@ -223,14 +223,14 @@ A manager checks the month's invoicing or a supplier's purchases from a phone.
 **Facturación**
 
 - **FR-002**: Facturación MUST show one KPI row with Facturado, Facturas, IVA trasladado, Ventas sin facturar, Cobertura de facturación and Retraso promedio for the period, branch and issuer, as the server sends them.
-- **FR-003**: Facturación MUST show a table by document type (Factura, Nota de crédito, Recibo de pago) with stamped, cancelled and pending counts and the stamped total per type, and no total row (the KPI row carries the period's totals). A total the server does not send (credit notes have no amount measure) MUST show "—", never a client sum.
+- **FR-003**: Facturación MUST show a table by document type (Factura, Nota de crédito, Recibo de pago) with stamped, cancelled and pending counts and the stamped total per type, and no total row (the KPI row carries the period's totals). A total the server does not send MUST show "—", never a client sum.
 - **FR-004**: An issuer filter MUST narrow the KPI row and the table where the server allows it (Ventas sin facturar, Cobertura and Retraso promedio do not separate by issuer: with an issuer chosen they MUST be absent, with a caption saying why), MUST live in the address, and MUST be offered only when there is more than one issuer to choose.
 - **FR-005**: Every count and amount of the KPI row and the type table MUST open the drill-down with the documents behind it (`invoices`), and Ventas sin facturar MUST open the uninvoiced sale lines (`uninvoiced_lines`), each totalling its figure; zero figures, ratios and averages MUST NOT open one. A figure MUST open its drill-down only for a user who may open those records: fiscal documents (23), sales orders (7).
 
 **Compras por proveedor**
 
 - **FR-006**: Compras por proveedor MUST show a table grouped by supplier, product or month ("Agrupar por", in the address) with Compras, Órdenes, Pedido, Recibido, P. compra prom., P. venta prom. and Diferencia, and a total row of the additive figures.
-- **FR-007**: The Diferencia column MUST be absent without the cost privilege. P. venta prom. and Diferencia MUST be absent when grouped by supplier (the server has no sale price per supplier), with a caption saying why; they show when grouped by product or month.
+- **FR-007**: The Diferencia column MUST be absent without the cost privilege. With it, P. venta prom. and Diferencia show in every grouping, with or without a supplier filter (mbe-ui#540, after mbe-api#399).
 - **FR-008**: A row's purchases MUST open the drill-down with its purchase lines (`purchases`), totalling the figure, for a user who may open purchase orders (20). A note MUST say that prices are before tax and that zero-price lines don't count in the price history.
 - **FR-009**: Compras por proveedor MUST offer "Abrir en Explorar" with the current measures, grouping and filters.
 

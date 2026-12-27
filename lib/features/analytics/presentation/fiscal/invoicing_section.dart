@@ -189,11 +189,7 @@ class _Kpis extends ConsumerWidget {
 
 /// The table by document type: Factura, Nota de crédito and Recibo de pago
 /// against Timbrados, Cancelados, Pendientes and Total (research R5).
-/// Factura's counts and totals come from the query. The other types' stamped
-/// and cancelled counts are the `invoices` drill-down's totals; their pending
-/// counts are not asked for (the server's pending-only filter fails,
-/// mbe-api#399) and read "—", as does the credit-note total (no measure).
-/// No total row: the KPI row carries the period's totals.
+/// One query gives every count and total. No total row: the KPI row carries the period's totals.
 class _TypeTable extends ConsumerWidget {
   const _TypeTable({required this.query});
 
@@ -229,20 +225,20 @@ class _TypeTable extends ConsumerWidget {
                   FiscalDocumentStatus.pending => l10n.fiscalStatusPending,
                 },
                 numeric: true,
-                fitText: (t) => d.count(value.invoiceCounts[status] ?? 0),
+                fitText: (t) => d.count(value.count(t, status)),
                 cellBuilder: (context, t) => _CountCell(
                   query: key,
                   type: t,
                   status: status,
-                  invoiceCount: value.invoiceCounts[status] ?? 0,
+                  count: value.count(t, status),
                 ),
               ),
             DataTableColumn<FiscalDocumentType>.fitted(
               label: l10n.fiscalTotalColumn,
               numeric: true,
-              fitText: (t) => _totalText(d, value, t),
+              fitText: (t) => d.currency(value.totals[t]),
               cellBuilder: (context, t) =>
-                  _TotalCell(figures: value, type: t, query: key),
+                  _TotalCell(total: value.totals[t], type: t, query: key),
             ),
           ],
         ),
@@ -264,129 +260,58 @@ class _TypeTable extends ConsumerWidget {
   }
 }
 
-/// The text of a row's Total, as the server sent it ("—" when it has none).
-String _totalText(
-  DisplayFormatters d,
-  DocumentTypeFigures figures,
-  FiscalDocumentType type,
-) => switch (type) {
-  FiscalDocumentType.invoice => d.currency(figures.invoiceTotal),
-  FiscalDocumentType.creditNote => emptyValuePlaceholder,
-  FiscalDocumentType.paymentReceipt => d.currency(figures.receiptTotal),
-};
-
+/// A type's Total, of its stamped documents, as the server sent it ("—" when
+/// it has none).
 class _TotalCell extends ConsumerWidget {
   const _TotalCell({
-    required this.figures,
+    required this.total,
     required this.type,
     required this.query,
   });
 
   final FiscalSuppliersQuery query;
-  final DocumentTypeFigures figures;
+  final String? total;
   final FiscalDocumentType type;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final d = ref.watch(formattersProvider).display;
-    if (type == FiscalDocumentType.creditNote) {
-      return Tooltip(
-        message: l10n.fiscalCreditNoteTotalTooltip,
-        child: Text(
-          _totalText(d, figures, type),
-          key: Key('fiscal_type_${type.wire}_total'),
-        ),
-      );
-    }
-    // The total is of the stamped documents of the type.
-    return _TapText(
-      _totalText(d, figures, type),
-      key: Key('fiscal_type_${type.wire}_total'),
-      onTap: _tapTo(
-        context,
-        ref.watch(accessControlProvider),
-        query.invoicesDetail(type: type, status: FiscalDocumentStatus.stamped),
-        hasRows: !_isZero(
-          type == FiscalDocumentType.invoice
-              ? figures.invoiceTotal
-              : figures.receiptTotal,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => _TapText(
+    ref.watch(formattersProvider).display.currency(total),
+    key: Key('fiscal_type_${type.wire}_total'),
+    onTap: _tapTo(
+      context,
+      ref.watch(accessControlProvider),
+      query.invoicesDetail(type: type, status: FiscalDocumentStatus.stamped),
+      hasRows: !_isZero(total),
+    ),
+  );
 }
 
-/// One count cell `fiscal_type_<type>_<status>`. Factura's counts are the
-/// query's. A credit note's or receipt's stamped and cancelled counts are the
-/// drill-down's total for that cell; a failed one shows "—" and retries on
-/// tap. Pendientes of those types is never asked for.
+/// One count cell `fiscal_type_<type>_<status>`: opens the documents it
+/// counts, never a zero.
 class _CountCell extends ConsumerWidget {
   const _CountCell({
     required this.query,
     required this.type,
     required this.status,
-    required this.invoiceCount,
+    required this.count,
   });
 
   final FiscalSuppliersQuery query;
   final FiscalDocumentType type;
   final FiscalDocumentStatus status;
-  final int invoiceCount;
+  final int count;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final d = ref.watch(formattersProvider).display;
-    final cellKey = Key('fiscal_type_${type.wire}_${status.wire}');
-    final access = ref.watch(accessControlProvider);
-    // A count opens the documents it counts; never a zero, never Pendientes.
-    // simplified: the server's drill-down fails for a status filter naming pending (mbe-api#399),
-    // so no Pendientes cell opens it; allow it when that is fixed.
-    VoidCallback? tap(int count) => _tapTo(
+  Widget build(BuildContext context, WidgetRef ref) => _TapText(
+    ref.watch(formattersProvider).display.count(count),
+    key: Key('fiscal_type_${type.wire}_${status.wire}'),
+    onTap: _tapTo(
       context,
-      access,
+      ref.watch(accessControlProvider),
       query.invoicesDetail(type: type, status: status),
-      hasRows: count > 0 && status != FiscalDocumentStatus.pending,
-    );
-
-    if (type == FiscalDocumentType.invoice) {
-      return _TapText(
-        d.count(invoiceCount),
-        key: cellKey,
-        onTap: tap(invoiceCount),
-      );
-    }
-    // simplified: the server's drill-down fails for a status filter naming pending (mbe-api#399),
-    // so Pendientes of these types isn't requested; ask for it when fixed.
-    if (status == FiscalDocumentStatus.pending) {
-      return Tooltip(
-        message: l10n.fiscalPendingTooltip,
-        child: Text(emptyValuePlaceholder, key: cellKey),
-      );
-    }
-    final count = ref.watch(documentCountProvider(query, type, status));
-    return switch (count) {
-      AsyncValue(:final value?) when !count.isLoading => _TapText(
-        d.count(value),
-        key: cellKey,
-        onTap: tap(value),
-      ),
-      AsyncValue(hasError: true) when !count.isLoading => Tooltip(
-        message: l10n.fiscalCountFailed,
-        child: InkWell(
-          key: Key('fiscal_type_${type.wire}_${status.wire}_retry'),
-          onTap: () =>
-              ref.invalidate(documentCountProvider(query, type, status)),
-          child: Text(emptyValuePlaceholder, key: cellKey),
-        ),
-      ),
-      _ => SizedBox.square(
-        dimension: 14,
-        child: CircularProgressIndicator(key: cellKey, strokeWidth: 2),
-      ),
-    };
-  }
+      hasRows: count > 0,
+    ),
+  );
 }
 
 /// A figure's text, a link to its documents when [onTap] is set. The key sits

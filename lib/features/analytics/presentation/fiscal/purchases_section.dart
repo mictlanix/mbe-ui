@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/access/access_control.dart';
-import 'package:mbe_ui/core/access/access_right.dart';
-import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
@@ -22,8 +20,6 @@ import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_s
     show Customer360Card;
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_section_error.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
-import 'package:mbe_ui/features/catalog/data/supplier_repository_impl.dart'
-    show supplierDisplayNameProvider;
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 String purchasesGroupLabel(AppLocalizations l10n, PurchasesGroupBy group) =>
@@ -119,12 +115,6 @@ class PurchasesSection extends ConsumerWidget {
             child: CircularProgressIndicator(),
           ),
         },
-        if (!query.canAskSalePrice)
-          Text(
-            l10n.fiscalSupplierCaption,
-            key: const Key('fiscal_supplier_caption'),
-            style: theme.textTheme.bodySmall,
-          ),
         Text(
           l10n.fiscalPurchasesNote,
           key: const Key('fiscal_purchases_note'),
@@ -277,6 +267,9 @@ class _PurchasesTable extends ConsumerWidget {
           DataTableColumn<_Line>(
             label: purchasesGroupLabel(l10n, group),
             size: ColumnSize.L,
+            fixedWidth: compactFrozenColumnWidth(context, [
+              for (final l in lines) _firstText(l10n, fmt, group, l),
+            ]),
             cellBuilder: (context, line) =>
                 bold(line, _FirstCell(group: group, line: line, fmt: fmt)),
           ),
@@ -325,9 +318,25 @@ class _PurchasesTable extends ConsumerWidget {
   }
 }
 
-/// The first column: the supplier's name, the product's label or the month,
-/// and Otros or Total on a summary row. The cell is keyed by the row.
-class _FirstCell extends ConsumerWidget {
+/// The first column's text: the supplier's name, the product's label or the
+/// month, and Otros or Total on a summary row.
+String _firstText(
+  AppLocalizations l10n,
+  AppFormatters fmt,
+  PurchasesGroupBy group,
+  _Line line,
+) => switch (line.kind) {
+  _LineKind.total => l10n.fiscalPurchasesTotal,
+  _LineKind.others => l10n.analyticsOthers,
+  _LineKind.regular => switch (group) {
+    PurchasesGroupBy.supplier => _supplierName(l10n, line.row),
+    PurchasesGroupBy.product => line.row.label ?? line.row.value ?? '',
+    PurchasesGroupBy.month => _monthName(fmt, line.row),
+  },
+};
+
+/// The first column's cell, keyed by the row.
+class _FirstCell extends StatelessWidget {
   const _FirstCell({
     required this.group,
     required this.line,
@@ -339,22 +348,14 @@ class _FirstCell extends ConsumerWidget {
   final AppFormatters fmt;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final key = Key(
       line.kind == _LineKind.total
           ? 'fiscal_purchases_total'
           : 'fiscal_purchases_row_${line.id}',
     );
-    final text = switch (line.kind) {
-      _LineKind.total => l10n.fiscalPurchasesTotal,
-      _LineKind.others => l10n.analyticsOthers,
-      _LineKind.regular => switch (group) {
-        PurchasesGroupBy.supplier => _supplierName(l10n, ref, line.row),
-        PurchasesGroupBy.product => line.row.label ?? line.row.value ?? '',
-        PurchasesGroupBy.month => _monthName(fmt, line.row),
-      },
-    };
+    final text = _firstText(l10n, fmt, group, line);
     return Tooltip(
       message: text,
       child: Text(text, key: key, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -362,20 +363,15 @@ class _FirstCell extends ConsumerWidget {
   }
 }
 
-/// A supplier row's name. The server labels these rows with the id.
-// simplified: the name comes from the supplier lookup with Suppliers (3)
-// read, else "Proveedor #id"; when the server sends names (mbe-api#399),
-// show its label and drop the lookup.
-String _supplierName(AppLocalizations l10n, WidgetRef ref, PurchasesRow row) {
-  final id = int.tryParse(row.value ?? '');
-  if (id == null) return row.label ?? row.value ?? emptyValuePlaceholder;
-  final canRead = ref
-      .watch(accessControlProvider)
-      .can(SystemObject.suppliers, AccessRight.read);
-  final name = canRead
-      ? ref.watch(supplierDisplayNameProvider(id)).value
-      : null;
-  return name ?? entityRef(l10n, EntityKind.supplier, id);
+/// A supplier row's name, as the server labels it; "Proveedor #id" for one
+/// that arrives without a name.
+String _supplierName(AppLocalizations l10n, PurchasesRow row) {
+  final value = row.value;
+  if (value == null) return l10n.analyticsExploreNoValue;
+  final label = row.label ?? '';
+  final id = int.tryParse(value);
+  if (id == null || (label.isNotEmpty && label != value)) return label;
+  return entityRef(l10n, EntityKind.supplier, id);
 }
 
 /// A month row's name: the server's key is the month's first day.

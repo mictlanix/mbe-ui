@@ -35,9 +35,7 @@ Keys are stable for tests.
 - **Columns:** Tipo, Timbrados, Cancelados, Pendientes, Total.
 - **Rows** `fiscal_type_<wire>`, cells `fiscal_type_<wire>_<status>` and `fiscal_type_<wire>_total`;
 - **No total row** (R5; the KPI row carries the period's totals);
-- **Taps:** a tappable cell opens `invoices` with its type and status (R6); Pendientes cells never open one (the server's pending filter fails, mbe-api#399);
-- **Nota de crédito and Recibo de pago Pendientes:** "—" until the server is fixed;
-- **Nota de crédito Total:** "—" with a tooltip "El servidor aún no envía el importe de las notas de crédito".
+- **Taps:** a tappable cell opens `invoices` with its type and status (R6), Pendientes included (mbe-ui#539, after mbe-api#399);
 
 **Empty period:** zeros in the row; the table shows its zero counts, with no empty state, since the three types always list.
 
@@ -55,13 +53,13 @@ Keys are stable for tests.
 | Pedido | always | quantity |
 | Recibido | always | quantity |
 | P. compra prom. | always | currency |
-| P. venta prom. | product or month grouping | currency |
-| Diferencia | product or month grouping, with cost | percent |
+| P. venta prom. | always | currency |
+| Diferencia | with cost | percent |
 
 **Rows and total:**
 - rows are `fiscal_purchases_row_<value>`; a row's Compras (`fiscal_purchases_<value>_amount`) opens `purchases`;
 - the total row is `fiscal_purchases_total`;
-- under supplier grouping, a caption `fiscal_supplier_caption` says the sale price and the difference only exist by product or month (R7).
+- a supplier's name is the server's label, "Proveedor #id" without one (mbe-ui#540, after mbe-api#399).
 
 **Note** (`fiscal_purchases_note`): "Precios antes de impuestos. Las partidas a precio cero no cuentan en el precio promedio."
 

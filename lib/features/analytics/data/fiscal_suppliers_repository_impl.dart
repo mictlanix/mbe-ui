@@ -53,22 +53,6 @@ class FiscalSuppliersRepositoryImpl implements FiscalSuppliersRepository {
       mapDocumentTypes(await _query(query.documentTypeRequest()));
 
   @override
-  Future<int> documentCount(DetailQuery detail) async {
-    // One row is enough: the response's `total` is the count.
-    final request = detail.toRequest().rebuild(
-      (b) => b
-        ..skip = 0
-        ..limit = 1,
-    );
-    final r = await _guard(
-      () async => (await _api.readDetailApiV1AnalyticsDetailPost(
-        analyticsDetailRequest: request,
-      )).data,
-    );
-    return r.total;
-  }
-
-  @override
   Future<List<String>> issuers(FiscalSuppliersQuery query) async =>
       mapIssuers(await _query(query.issuersRequest()));
 
@@ -109,9 +93,8 @@ String? _keyValue(api.AnalyticsRow row, api.DimensionKey dimension) => row.keys
 /// The type table's figures. The server lists only the type and status
 /// combinations that exist: a missing one is none, not a failure.
 DocumentTypeFigures mapDocumentTypes(api.AnalyticsQueryResponse r) {
-  final counts = <FiscalDocumentStatus, int>{};
-  String? invoiceTotal;
-  String? receiptTotal;
+  final counts = <FiscalDocumentType, Map<FiscalDocumentStatus, int>>{};
+  final totals = <FiscalDocumentType, String?>{};
   for (final row in r.rows) {
     final type = FiscalDocumentType.fromWire(
       _keyValue(row, api.DimensionKey.documentType),
@@ -120,23 +103,18 @@ DocumentTypeFigures mapDocumentTypes(api.AnalyticsQueryResponse r) {
       _keyValue(row, api.DimensionKey.documentStatus),
     );
     if (type == null || status == null) continue;
-    if (type == FiscalDocumentType.invoice) {
-      final n = _count(row.values['invoices']);
-      if (n != null) counts[status] = n;
-      if (status == FiscalDocumentStatus.stamped) {
-        invoiceTotal = row.values['invoiced'];
-      }
-    }
-    if (type == FiscalDocumentType.paymentReceipt &&
-        status == FiscalDocumentStatus.stamped) {
-      receiptTotal = row.values['payment_receipts'];
+    final n = _count(row.values['fiscal_documents']);
+    if (n != null) (counts[type] ??= {})[status] = n;
+    if (status == FiscalDocumentStatus.stamped) {
+      totals[type] =
+          row.values[switch (type) {
+            FiscalDocumentType.invoice => 'invoiced',
+            FiscalDocumentType.creditNote => 'credited',
+            FiscalDocumentType.paymentReceipt => 'payment_receipts',
+          }];
     }
   }
-  return DocumentTypeFigures(
-    invoiceCounts: counts,
-    invoiceTotal: invoiceTotal,
-    receiptTotal: receiptTotal,
-  );
+  return DocumentTypeFigures(counts: counts, totals: totals);
 }
 
 /// The issuers' RFCs, in the server's order.

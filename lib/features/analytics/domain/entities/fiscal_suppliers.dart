@@ -57,21 +57,24 @@ abstract class InvoicingSummary with _$InvoicingSummary {
   }) = _InvoicingSummary;
 }
 
-/// What one `invoices` / `invoiced` / `payment_receipts` query by document
-/// type and status gives the type table (research R5). The server lists only
-/// the combinations that exist, so a missing one is none.
+/// What one query by document type and status gives the type table (research
+/// R5). The server lists only the combinations that exist, so a missing one
+/// is none.
 @freezed
 abstract class DocumentTypeFigures with _$DocumentTypeFigures {
   const factory DocumentTypeFigures({
-    /// Factura counts by status, from `invoices`.
-    @Default({}) Map<FiscalDocumentStatus, int> invoiceCounts,
+    /// How many documents of each type and status, from `fiscal_documents`.
+    @Default({}) Map<FiscalDocumentType, Map<FiscalDocumentStatus, int>> counts,
 
-    /// Factura's stamped total, from `invoiced`.
-    String? invoiceTotal,
-
-    /// Recibo de pago's stamped total, from `payment_receipts`.
-    String? receiptTotal,
+    /// Each type's stamped total: `invoiced`, `credited` or
+    /// `payment_receipts`.
+    @Default({}) Map<FiscalDocumentType, String?> totals,
   }) = _DocumentTypeFigures;
+
+  const DocumentTypeFigures._();
+
+  int count(FiscalDocumentType type, FiscalDocumentStatus status) =>
+      counts[type]?[status] ?? 0;
 }
 
 /// One row of Compras por proveedor: a supplier, a product or a month, as
@@ -83,8 +86,7 @@ abstract class PurchasesRow with _$PurchasesRow {
     /// The key value: a supplier or product id, or the month's first day.
     String? value,
 
-    /// The server's label (a supplier's id until the server sends names,
-    /// mbe-api#399).
+    /// The server's label: the supplier's or product's name.
     String? label,
     String? purchases,
     int? orders,

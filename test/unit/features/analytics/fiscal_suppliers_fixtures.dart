@@ -70,17 +70,19 @@ Map<String, Object?> documentTypesResponseJson() {
   Map<String, Object?> row(
     String type,
     String status,
-    String invoices,
-    String invoiced,
-    String receipts,
-  ) => {
+    String documents, {
+    String invoiced = '0.00',
+    String credited = '0.00',
+    String receipts = '0.00',
+  }) => {
     'keys': [
       _key('document_type', type, type),
       _key('document_status', status, status),
     ],
     'values': {
-      'invoices': invoices,
+      'fiscal_documents': documents,
       'invoiced': invoiced,
+      'credited': credited,
       'payment_receipts': receipts,
     },
     'share': <String, String?>{},
@@ -88,19 +90,26 @@ Map<String, Object?> documentTypesResponseJson() {
   };
   return _response(
     definition: _definition(
-      measures: ['invoices', 'invoiced', 'payment_receipts'],
+      measures: [
+        'fiscal_documents',
+        'invoiced',
+        'credited',
+        'payment_receipts',
+      ],
       dimensions: ['document_type', 'document_status'],
     ),
     rows: [
-      row('credit_note', 'cancelled', '0', '0.00', '0.00'),
-      row('invoice', 'cancelled', '19', '524.21', '0.00'),
-      row('invoice', 'pending', '10', '406.06', '0.00'),
-      row('invoice', 'stamped', '17', '469.03', '0.00'),
-      row('payment_receipt', 'cancelled', '0', '0.00', '2.00'),
+      row('credit_note', 'cancelled', '3', credited: '12.00'),
+      row('credit_note', 'stamped', '2', credited: '40.50'),
+      row('invoice', 'cancelled', '19', invoiced: '524.21'),
+      row('invoice', 'pending', '10', invoiced: '406.06'),
+      row('invoice', 'stamped', '17', invoiced: '469.03'),
+      row('payment_receipt', 'cancelled', '4', receipts: '2.00'),
     ],
     totals: {
-      'invoices': '46',
+      'fiscal_documents': '55',
       'invoiced': '1399.30',
+      'credited': '52.50',
       'payment_receipts': '2.00',
     },
   );
@@ -129,7 +138,7 @@ Map<String, Object?> purchasesResponseJson({
   List<(String?, String)>? rows,
   int? facility,
 }) {
-  final keys = rows ?? [('86', '86')];
+  final keys = rows ?? [('86', 'DEACERO')];
   Map<String, Object?> row((String?, String) k) => {
     'keys': [_key(dimension, k.$1, k.$2)],
     'values': {
@@ -176,14 +185,6 @@ Map<String, Object?> purchasesResponseJson({
   );
 }
 
-/// An `invoices` detail answer holding only a total.
-Map<String, Object?> detailTotalJson(int total) => {
-  'as_of': '2026-12-19T10:00:00Z',
-  'items': <Object>[],
-  'total': total,
-  'sums': <String, String>{},
-};
-
 // ---- domain values, for the tests that don't go through the wire ----
 
 InvoicingSummary anInvoicingSummary({bool issuerScoped = false}) =>
@@ -197,18 +198,29 @@ InvoicingSummary anInvoicingSummary({bool issuerScoped = false}) =>
       issuerScoped: issuerScoped,
     );
 
+/// [documentTypesResponseJson] as a domain value.
 DocumentTypeFigures aDocumentTypeFigures() => const DocumentTypeFigures(
-  invoiceCounts: {
-    FiscalDocumentStatus.stamped: 17,
-    FiscalDocumentStatus.cancelled: 19,
-    FiscalDocumentStatus.pending: 10,
+  counts: {
+    FiscalDocumentType.invoice: {
+      FiscalDocumentStatus.stamped: 17,
+      FiscalDocumentStatus.cancelled: 19,
+      FiscalDocumentStatus.pending: 10,
+    },
+    FiscalDocumentType.creditNote: {
+      FiscalDocumentStatus.stamped: 2,
+      FiscalDocumentStatus.cancelled: 3,
+    },
+    FiscalDocumentType.paymentReceipt: {FiscalDocumentStatus.cancelled: 4},
   },
-  invoiceTotal: '469.03',
+  totals: {
+    FiscalDocumentType.invoice: '469.03',
+    FiscalDocumentType.creditNote: '40.50',
+  },
 );
 
 PurchasesRow aPurchasesRow({
   String value = '86',
-  String label = '86',
+  String label = 'DEACERO',
   bool salePrice = false,
   bool spread = false,
 }) => PurchasesRow(

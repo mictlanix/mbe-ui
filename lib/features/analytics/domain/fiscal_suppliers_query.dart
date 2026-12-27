@@ -150,8 +150,9 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   api.AnalyticsQueryRequest documentTypeRequest() => api.AnalyticsQueryRequest(
     (b) => b
       ..measures.replace([
-        api.MeasureKey.invoices,
+        api.MeasureKey.fiscalDocuments,
         api.MeasureKey.invoiced,
+        api.MeasureKey.credited,
         api.MeasureKey.paymentReceipts,
       ])
       ..dimensions.replace([
@@ -177,7 +178,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
 
   /// The `invoices` drill-down, for the period, branch and issuer, narrowed
   /// to a [type] and [status] when given. Without a status the server
-  /// defaults to stamped; the export names stamped and cancelled ([allStatuses]).
+  /// defaults to stamped; the export names every status ([allStatuses]).
   DetailQuery invoicesDetail({
     FiscalDocumentType? type,
     FiscalDocumentStatus? status,
@@ -194,31 +195,21 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
       if (status != null)
         (dimension: api.DimensionKey.documentStatus, value: status.wire),
       if (allStatuses && status == null)
-        // Pending is left out: the server answers 500 to any status filter
-        // that names it (mbe-api#399).
         for (final s in FiscalDocumentStatus.values)
-          if (s != FiscalDocumentStatus.pending)
-            (dimension: api.DimensionKey.documentStatus, value: s.wire),
+          (dimension: api.DimensionKey.documentStatus, value: s.wire),
     ],
   );
 
   /// What Exportar… exports of Facturación: the `invoices` list under the
-  /// period, branch and issuer, stamped and cancelled named. The detail defaults to
-  /// stamped, so the explicit filter is what makes the file hold cancelled
-  /// documents too (research R5, R9); the pending ones wait for mbe-api#399.
+  /// period, branch and issuer, every status named. The detail defaults to
+  /// stamped, so the explicit filter is what makes the file hold the
+  /// cancelled and pending documents too (research R5, R9).
   DetailExportSource invoicesExport() =>
       DetailExportSource(invoicesDetail(allStatuses: true));
 
   /// What Exportar… exports of Compras: the `purchases` lines under the
   /// period, branch and the product and supplier choices.
   DetailExportSource purchasesExport() => DetailExportSource(purchasesDetail());
-
-  /// The count of one type table cell: the same request its tap opens,
-  /// asked for one row (the response's `total` is the count).
-  DetailQuery documentCountQuery(
-    FiscalDocumentType type,
-    FiscalDocumentStatus status,
-  ) => invoicesDetail(type: type, status: status);
 
   /// The unbilled sale lines of the period and branch.
   DetailQuery uninvoicedDetail() => DetailQuery(
@@ -247,25 +238,18 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
     ],
   );
 
-  /// Whether the sale price and the difference can be asked for: the server
-  /// takes no supplier for them, grouped or filtered (research R7; probed:
-  /// `analytics.dimension_not_applicable`).
-  bool get canAskSalePrice =>
-      groupBy != PurchasesGroupBy.supplier && supplierId == null;
-
   /// The measures Compras shows, as its request asks for them.
-  List<api.MeasureKey> purchasesMeasures({required bool cost}) {
-    final sale = canAskSalePrice;
-    return [
-      api.MeasureKey.purchases,
-      api.MeasureKey.purchaseOrders,
-      api.MeasureKey.purchaseQuantity,
-      api.MeasureKey.receivedQuantity,
-      api.MeasureKey.averagePurchasePrice,
-      if (sale) api.MeasureKey.averageSalePrice,
-      if (sale && cost) api.MeasureKey.purchaseSaleSpreadPct,
-    ];
-  }
+  /// The difference needs the cost privilege: without it the server refuses
+  /// the whole query.
+  List<api.MeasureKey> purchasesMeasures({required bool cost}) => [
+    api.MeasureKey.purchases,
+    api.MeasureKey.purchaseOrders,
+    api.MeasureKey.purchaseQuantity,
+    api.MeasureKey.receivedQuantity,
+    api.MeasureKey.averagePurchasePrice,
+    api.MeasureKey.averageSalePrice,
+    if (cost) api.MeasureKey.purchaseSaleSpreadPct,
+  ];
 
   /// Compras opened in Explorar (FR-009): the section's measures and
   /// grouping, the period, the branch and the product and supplier choices,
@@ -294,10 +278,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
     view: ExploreView.table,
   );
 
-  /// Compras por proveedor's query (research R7). The average sale price
-  /// takes no supplier on the server, and the difference needs the cost
-  /// privilege (without it the whole query is refused), so each is asked
-  /// for only where it can answer.
+  /// Compras por proveedor's query (research R7).
   api.AnalyticsQueryRequest purchasesRequest({required bool cost}) {
     return api.AnalyticsQueryRequest(
       (b) => b

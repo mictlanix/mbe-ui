@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 /// Whether the user may open Descargas CSV: CSV downloads (113) read
@@ -70,7 +71,7 @@ enum CsvFile {
   }
 
   /// The export of this file for [range]: CSV, every payment class for
-  /// pagos (no flag), and stamped and cancelled for facturas (the detail defaults to
+  /// pagos (no flag), and every status for facturas (the detail defaults to
   /// stamped, so the file names them, as Exportar… on Fiscal y proveedores).
   DetailExportSource source(DownloadsRange range) => DetailExportSource(
     DetailQuery(
@@ -80,10 +81,8 @@ enum CsvFile {
       facilityId: range.facilityId,
       filters: [
         if (this == facturas)
-          // Pending is left out: the server answers 500 to any status filter
-          // that names it (mbe-api#399).
-          for (final status in const ['stamped', 'cancelled'])
-            (dimension: api.DimensionKey.documentStatus, value: status),
+          for (final status in FiscalDocumentStatus.values)
+            (dimension: api.DimensionKey.documentStatus, value: status.wire),
       ],
     ),
   );
