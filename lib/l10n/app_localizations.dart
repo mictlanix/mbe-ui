@@ -24525,6 +24525,12 @@ abstract class AppLocalizations {
   /// **'Credit sales and collections by month'**
   String get analyticsReportCreditCollectionByMonth;
 
+  /// mbe-api#414: receivable month-ends never recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No balances were recorded at the close of {dates}. What depends on them is empty because data is missing, not because nothing is owed.'**
+  String analyticsHistoryMissing(String dates);
+
   /// spec 088: receivables analytics and Cliente 360
   ///
   /// In en, this message translates to:

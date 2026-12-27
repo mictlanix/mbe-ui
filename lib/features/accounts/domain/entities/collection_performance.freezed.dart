@@ -678,7 +678,8 @@ $CollectionPeriodCopyWith<$Res> get collectionPeriod {
 mixin _$CollectionPerformance {
 
  String? get dso; String? get dsoChange; String? get cei; String? get ceiChange; String? get dueInPeriod; String? get dueCollected; String? get creditSales;/// The range the server used.
- DateTime get start; DateTime get end;
+ DateTime get start; DateTime get end;/// Receivable month-ends never recorded: figures read there are null (#556).
+ List<DateTime> get missingMonthEnds;
 /// Create a copy of CollectionPerformance
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -690,20 +691,20 @@ $CollectionPerformanceCopyWith<CollectionPerformance> get copyWith => _$Collecti
 @override
 bool operator ==(Object other) {
   final _this = this as CollectionPerformance;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionPerformance&&(identical(other.dso, _this.dso) || other.dso == _this.dso)&&(identical(other.dsoChange, _this.dsoChange) || other.dsoChange == _this.dsoChange)&&(identical(other.cei, _this.cei) || other.cei == _this.cei)&&(identical(other.ceiChange, _this.ceiChange) || other.ceiChange == _this.ceiChange)&&(identical(other.dueInPeriod, _this.dueInPeriod) || other.dueInPeriod == _this.dueInPeriod)&&(identical(other.dueCollected, _this.dueCollected) || other.dueCollected == _this.dueCollected)&&(identical(other.creditSales, _this.creditSales) || other.creditSales == _this.creditSales)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionPerformance&&(identical(other.dso, _this.dso) || other.dso == _this.dso)&&(identical(other.dsoChange, _this.dsoChange) || other.dsoChange == _this.dsoChange)&&(identical(other.cei, _this.cei) || other.cei == _this.cei)&&(identical(other.ceiChange, _this.ceiChange) || other.ceiChange == _this.ceiChange)&&(identical(other.dueInPeriod, _this.dueInPeriod) || other.dueInPeriod == _this.dueInPeriod)&&(identical(other.dueCollected, _this.dueCollected) || other.dueCollected == _this.dueCollected)&&(identical(other.creditSales, _this.creditSales) || other.creditSales == _this.creditSales)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _this.missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CollectionPerformance;
-  return Object.hash(runtimeType,_this.dso,_this.dsoChange,_this.cei,_this.ceiChange,_this.dueInPeriod,_this.dueCollected,_this.creditSales,_this.start,_this.end);
+  return Object.hash(runtimeType,_this.dso,_this.dsoChange,_this.cei,_this.ceiChange,_this.dueInPeriod,_this.dueCollected,_this.creditSales,_this.start,_this.end,const DeepCollectionEquality().hash(_this.missingMonthEnds));
 }
 
 @override
 String toString() {
   final _this = this as CollectionPerformance;
-  return 'CollectionPerformance(dso: ${_this.dso}, dsoChange: ${_this.dsoChange}, cei: ${_this.cei}, ceiChange: ${_this.ceiChange}, dueInPeriod: ${_this.dueInPeriod}, dueCollected: ${_this.dueCollected}, creditSales: ${_this.creditSales}, start: ${_this.start}, end: ${_this.end})';
+  return 'CollectionPerformance(dso: ${_this.dso}, dsoChange: ${_this.dsoChange}, cei: ${_this.cei}, ceiChange: ${_this.ceiChange}, dueInPeriod: ${_this.dueInPeriod}, dueCollected: ${_this.dueCollected}, creditSales: ${_this.creditSales}, start: ${_this.start}, end: ${_this.end}, missingMonthEnds: ${_this.missingMonthEnds})';
 }
 
 
@@ -714,7 +715,7 @@ abstract mixin class $CollectionPerformanceCopyWith<$Res>  {
   factory $CollectionPerformanceCopyWith(CollectionPerformance value, $Res Function(CollectionPerformance) _then) = _$CollectionPerformanceCopyWithImpl;
 @useResult
 $Res call({
- String? dso, String? dsoChange, String? cei, String? ceiChange, String? dueInPeriod, String? dueCollected, String? creditSales, DateTime start, DateTime end
+ String? dso, String? dsoChange, String? cei, String? ceiChange, String? dueInPeriod, String? dueCollected, String? creditSales, DateTime start, DateTime end, List<DateTime> missingMonthEnds
 });
 
 
@@ -731,7 +732,7 @@ class _$CollectionPerformanceCopyWithImpl<$Res>
 
 /// Create a copy of CollectionPerformance
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dso = freezed,Object? dsoChange = freezed,Object? cei = freezed,Object? ceiChange = freezed,Object? dueInPeriod = freezed,Object? dueCollected = freezed,Object? creditSales = freezed,Object? start = null,Object? end = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dso = freezed,Object? dsoChange = freezed,Object? cei = freezed,Object? ceiChange = freezed,Object? dueInPeriod = freezed,Object? dueCollected = freezed,Object? creditSales = freezed,Object? start = null,Object? end = null,Object? missingMonthEnds = null,}) {
   return _then(CollectionPerformance(
 dso: freezed == dso ? _self.dso : dso // ignore: cast_nullable_to_non_nullable
 as String?,dsoChange: freezed == dsoChange ? _self.dsoChange : dsoChange // ignore: cast_nullable_to_non_nullable
@@ -742,7 +743,8 @@ as String?,dueCollected: freezed == dueCollected ? _self.dueCollected : dueColle
 as String?,creditSales: freezed == creditSales ? _self.creditSales : creditSales // ignore: cast_nullable_to_non_nullable
 as String?,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,missingMonthEnds: null == missingMonthEnds ? _self.missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 
@@ -827,10 +829,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end,  List<DateTime> missingMonthEnds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollectionPerformance() when $default != null:
-return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end);case _:
+return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end,_that.missingMonthEnds);case _:
   return orElse();
 
 }
@@ -848,10 +850,10 @@ return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInP
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end,  List<DateTime> missingMonthEnds)  $default,) {final _that = this;
 switch (_that) {
 case _CollectionPerformance():
-return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end);case _:
+return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end,_that.missingMonthEnds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -868,10 +870,10 @@ return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInP
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? dso,  String? dsoChange,  String? cei,  String? ceiChange,  String? dueInPeriod,  String? dueCollected,  String? creditSales,  DateTime start,  DateTime end,  List<DateTime> missingMonthEnds)?  $default,) {final _that = this;
 switch (_that) {
 case _CollectionPerformance() when $default != null:
-return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end);case _:
+return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInPeriod,_that.dueCollected,_that.creditSales,_that.start,_that.end,_that.missingMonthEnds);case _:
   return null;
 
 }
@@ -883,7 +885,7 @@ return $default(_that.dso,_that.dsoChange,_that.cei,_that.ceiChange,_that.dueInP
 
 
 class _CollectionPerformance implements CollectionPerformance {
-  const _CollectionPerformance({required this.dso, required this.dsoChange, required this.cei, required this.ceiChange, required this.dueInPeriod, required this.dueCollected, required this.creditSales, required this.start, required this.end});
+  const _CollectionPerformance({required this.dso, required this.dsoChange, required this.cei, required this.ceiChange, required this.dueInPeriod, required this.dueCollected, required this.creditSales, required this.start, required this.end,  List<DateTime> missingMonthEnds = const <DateTime>[]}): _missingMonthEnds = missingMonthEnds;
   
 
 @override final  String? dso;
@@ -896,6 +898,15 @@ class _CollectionPerformance implements CollectionPerformance {
 /// The range the server used.
 @override final  DateTime start;
 @override final  DateTime end;
+/// Receivable month-ends never recorded: figures read there are null (#556).
+ final  List<DateTime> _missingMonthEnds;
+/// Receivable month-ends never recorded: figures read there are null (#556).
+@override@JsonKey() List<DateTime> get missingMonthEnds {
+  if (_missingMonthEnds is EqualUnmodifiableListView) return _missingMonthEnds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_missingMonthEnds);
+}
+
 
 /// Create a copy of CollectionPerformance
 /// with the given fields replaced by the non-null parameter values.
@@ -907,18 +918,18 @@ _$CollectionPerformanceCopyWith<_CollectionPerformance> get copyWith => __$Colle
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionPerformance&&(identical(other.dso, dso) || other.dso == dso)&&(identical(other.dsoChange, dsoChange) || other.dsoChange == dsoChange)&&(identical(other.cei, cei) || other.cei == cei)&&(identical(other.ceiChange, ceiChange) || other.ceiChange == ceiChange)&&(identical(other.dueInPeriod, dueInPeriod) || other.dueInPeriod == dueInPeriod)&&(identical(other.dueCollected, dueCollected) || other.dueCollected == dueCollected)&&(identical(other.creditSales, creditSales) || other.creditSales == creditSales)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionPerformance&&(identical(other.dso, dso) || other.dso == dso)&&(identical(other.dsoChange, dsoChange) || other.dsoChange == dsoChange)&&(identical(other.cei, cei) || other.cei == cei)&&(identical(other.ceiChange, ceiChange) || other.ceiChange == ceiChange)&&(identical(other.dueInPeriod, dueInPeriod) || other.dueInPeriod == dueInPeriod)&&(identical(other.dueCollected, dueCollected) || other.dueCollected == dueCollected)&&(identical(other.creditSales, creditSales) || other.creditSales == creditSales)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,dso,dsoChange,cei,ceiChange,dueInPeriod,dueCollected,creditSales,start,end);
+    return Object.hash(runtimeType,dso,dsoChange,cei,ceiChange,dueInPeriod,dueCollected,creditSales,start,end,const DeepCollectionEquality().hash(_missingMonthEnds));
 }
 
 @override
 String toString() {
-    return 'CollectionPerformance(dso: $dso, dsoChange: $dsoChange, cei: $cei, ceiChange: $ceiChange, dueInPeriod: $dueInPeriod, dueCollected: $dueCollected, creditSales: $creditSales, start: $start, end: $end)';
+    return 'CollectionPerformance(dso: $dso, dsoChange: $dsoChange, cei: $cei, ceiChange: $ceiChange, dueInPeriod: $dueInPeriod, dueCollected: $dueCollected, creditSales: $creditSales, start: $start, end: $end, missingMonthEnds: $missingMonthEnds)';
 }
 
 
@@ -929,7 +940,7 @@ abstract mixin class _$CollectionPerformanceCopyWith<$Res> implements $Collectio
   factory _$CollectionPerformanceCopyWith(_CollectionPerformance value, $Res Function(_CollectionPerformance) _then) = __$CollectionPerformanceCopyWithImpl;
 @override @useResult
 $Res call({
- String? dso, String? dsoChange, String? cei, String? ceiChange, String? dueInPeriod, String? dueCollected, String? creditSales, DateTime start, DateTime end
+ String? dso, String? dsoChange, String? cei, String? ceiChange, String? dueInPeriod, String? dueCollected, String? creditSales, DateTime start, DateTime end, List<DateTime> missingMonthEnds
 });
 
 
@@ -946,7 +957,7 @@ class __$CollectionPerformanceCopyWithImpl<$Res>
 
 /// Create a copy of CollectionPerformance
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dso = freezed,Object? dsoChange = freezed,Object? cei = freezed,Object? ceiChange = freezed,Object? dueInPeriod = freezed,Object? dueCollected = freezed,Object? creditSales = freezed,Object? start = null,Object? end = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dso = freezed,Object? dsoChange = freezed,Object? cei = freezed,Object? ceiChange = freezed,Object? dueInPeriod = freezed,Object? dueCollected = freezed,Object? creditSales = freezed,Object? start = null,Object? end = null,Object? missingMonthEnds = null,}) {
   return _then(_CollectionPerformance(
 dso: freezed == dso ? _self.dso : dso // ignore: cast_nullable_to_non_nullable
 as String?,dsoChange: freezed == dsoChange ? _self.dsoChange : dsoChange // ignore: cast_nullable_to_non_nullable
@@ -957,7 +968,8 @@ as String?,dueCollected: freezed == dueCollected ? _self.dueCollected : dueColle
 as String?,creditSales: freezed == creditSales ? _self.creditSales : creditSales // ignore: cast_nullable_to_non_nullable
 as String?,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,missingMonthEnds: null == missingMonthEnds ? _self._missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 

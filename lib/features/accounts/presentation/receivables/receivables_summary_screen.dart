@@ -39,6 +39,7 @@ import 'package:mbe_ui/features/analytics/domain/receivables_detail_link.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/history_missing_note.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -138,6 +139,13 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
       );
     }
 
+    // Month-ends never recorded: the list's, and those behind the collection
+    // figures while these show (#556).
+    final missing = {
+      ...?view?.missingMonthEnds,
+      if (hasRows) ...?collection?.value.value?.missingMonthEnds,
+    }.toList()..sort();
+
     // SalesOrders (7) read and AccountsReceivable (18) or
     // CustomerDebtReport (46) read: the receivables drill-down and its export.
     final canDrill = canOpenDetail(
@@ -194,6 +202,11 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
                     ),
                     key: const Key('receivables_as_of_line'),
                   ),
+                if (missing.isNotEmpty)
+                  HistoryMissingNote(
+                    key: const Key('receivables_history_missing'),
+                    monthEnds: missing,
+                  ),
                 if (hasRows)
                   ReceivablesTotalsStrip(
                     totals: view.totals,
@@ -234,17 +247,26 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
             .toString(),
       ),
     );
-    final list = CatalogListStateView<PartyAccountSummary>(
-      state: viewAsync.whenData((v) => v.page),
-      isFiltered: filter.isNarrowed,
-      emptyMessage: l10n.receivablesEmpty,
-      clearFiltersLabel: l10n.clearFiltersButton,
-      onClearFilters: () => context.go(clearedPath),
-      retryLabel: l10n.retryButton,
-      onRetry: () =>
-          ref.invalidate(receivablesSummaryControllerProvider(listFilter)),
-      onData: table,
-    );
+    // The note stands for the list: "no open accounts" would be untrue.
+    final unrecorded =
+        !viewAsync.isLoading &&
+        !viewAsync.hasError &&
+        view != null &&
+        view.missingMonthEnds.isNotEmpty;
+    final list = unrecorded
+        ? const SizedBox.shrink()
+        : CatalogListStateView<PartyAccountSummary>(
+            state: viewAsync.whenData((v) => v.page),
+            isFiltered: filter.isNarrowed,
+            emptyMessage: l10n.receivablesEmpty,
+            clearFiltersLabel: l10n.clearFiltersButton,
+            onClearFilters: () => context.go(clearedPath),
+            retryLabel: l10n.retryButton,
+            onRetry: () => ref.invalidate(
+              receivablesSummaryControllerProvider(listFilter),
+            ),
+            onData: table,
+          );
 
     if (!compact) {
       return Column(

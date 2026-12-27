@@ -53,7 +53,7 @@ class FiscalSuppliersRepositoryImpl implements FiscalSuppliersRepository {
       mapDocumentTypes(await _query(query.documentTypeRequest()));
 
   @override
-  Future<List<String>> issuers(FiscalSuppliersQuery query) async =>
+  Future<List<FiscalIssuer>> issuers(FiscalSuppliersQuery query) async =>
       mapIssuers(await _query(query.issuersRequest()));
 
   @override
@@ -117,9 +117,13 @@ DocumentTypeFigures mapDocumentTypes(api.AnalyticsQueryResponse r) {
   return DocumentTypeFigures(counts: counts, totals: totals);
 }
 
-/// The issuers' RFCs, in the server's order.
-List<String> mapIssuers(api.AnalyticsQueryResponse r) => [
-  for (final row in r.rows) ?_keyValue(row, api.DimensionKey.issuer),
+/// The issuers, in the server's order: the label is the name, or the RFC of an
+/// issuer without one (mbe-api#399).
+List<FiscalIssuer> mapIssuers(api.AnalyticsQueryResponse r) => [
+  for (final row in r.rows)
+    for (final k in row.keys)
+      if (k.dimension == api.DimensionKey.issuer)
+        if (k.value case final rfc?) (rfc: rfc, name: k.label),
 ];
 
 PurchasesRow _purchasesRow(api.AnalyticsRow x) => PurchasesRow(

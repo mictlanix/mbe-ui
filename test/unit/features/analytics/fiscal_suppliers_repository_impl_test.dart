@@ -96,10 +96,17 @@ void main() {
   group('issuers', () {
     test('lists the RFCs in the server order', () async {
       final repo = _repo(
-        (_) async =>
-            okJson(issuersResponseJson(['CAG190523ES5', 'DRA2110148A1'])),
+        (_) async => okJson(
+          issuersResponseJson([
+            ('CAG190523ES5', 'CAG190523ES5'),
+            ('DRA2110148A1', 'DISTRIBUIDORA RAMOS'),
+          ]),
+        ),
       );
-      expect(await repo.issuers(_query()), ['CAG190523ES5', 'DRA2110148A1']);
+      expect(await repo.issuers(_query()), [
+        (rfc: 'CAG190523ES5', name: 'CAG190523ES5'),
+        (rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS'),
+      ]);
     });
   });
 

@@ -2,6 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'fiscal_suppliers.freezed.dart';
 
+/// An issuer present in the period. [name] is the RFC when it has none.
+typedef FiscalIssuer = ({String rfc, String name});
+
 /// A fiscal document's type; [wire] is the server's `document_type` value
 /// (spec 091 research R1). Declaration order is the type table's row order.
 enum FiscalDocumentType {

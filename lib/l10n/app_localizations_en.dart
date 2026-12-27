@@ -14764,6 +14764,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Credit sales and collections by month';
 
   @override
+  String analyticsHistoryMissing(String dates) {
+    return 'No balances were recorded at the close of $dates. What depends on them is empty because data is missing, not because nothing is owed.';
+  }
+
+  @override
   String get analyticsExploreReceivables2025Note =>
       '2025 closings may understate the balance';
 

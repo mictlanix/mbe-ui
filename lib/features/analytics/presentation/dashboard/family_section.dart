@@ -22,6 +22,7 @@ import 'package:mbe_ui/features/analytics/presentation/analytics_value_format.da
 import 'package:mbe_ui/features/analytics/presentation/dashboard/dashboard_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/series_chart_card.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
+import 'package:mbe_ui/features/analytics/presentation/history_missing_note.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// One family's section of Tablero (FR-009–FR-014): its heading, its KPI
@@ -176,6 +177,11 @@ class _Figures extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
+        if (dashboard.missingMonthEnds.isNotEmpty)
+          HistoryMissingNote(
+            key: Key('analytics_history_missing_${dashboard.family.name}'),
+            monthEnds: dashboard.missingMonthEnds,
+          ),
         if (dashboard.kpis.isNotEmpty)
           // Two per row at compact width (wireframes "Tablero" compact
           // tier): narrower than a measured tile, the figure scales down.

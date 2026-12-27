@@ -367,7 +367,7 @@ void main() {
 
     testWidgets('the filters button is absent for a scoped user with one '
         'issuer', (tester) async {
-      fake.issuersResult = ['DRA2110148A1'];
+      fake.issuersResult = [(rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS')];
       await pump(tester, who: _fiscalOnly);
       expect(key('fiscal_filters'), findsNothing);
     });
@@ -381,6 +381,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(key('fiscal_issuer'));
       await tester.pumpAndSettle();
+      // A name with its RFC; an issuer without a name is its RFC (#556).
+      expect(
+        find.text('DRA2110148A1 — DISTRIBUIDORA RAMOS').hitTestable(),
+        findsOneWidget,
+      );
       await tester.tap(find.text('CAG190523ES5').last);
       await tester.pumpAndSettle();
 
@@ -392,7 +397,7 @@ void main() {
     testWidgets('a wide-scope user always has the filters button', (
       tester,
     ) async {
-      fake.issuersResult = ['DRA2110148A1'];
+      fake.issuersResult = [(rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS')];
       await pump(tester);
       expect(key('fiscal_filters'), findsOneWidget);
     });

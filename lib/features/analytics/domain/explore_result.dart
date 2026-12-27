@@ -78,6 +78,7 @@ class ExploreResult {
     this.others,
     required this.totals,
     this.overlapping = false,
+    this.missingMonthEnds = const [],
   });
 
   final DateTime asOf;
@@ -111,6 +112,9 @@ class ExploreResult {
   /// Rows may overlap, so they need not add up to the total (FR-013).
   final bool overlapping;
 
+  /// Receivable month-ends never recorded: figures read there are null (#556).
+  final List<DateTime> missingMonthEnds;
+
   /// `cost_coverage` from the totals, whether the user chose it or the
   /// request added it hidden; shown when below 1.
   String? get coverage => totals.values['cost_coverage'];
@@ -126,7 +130,8 @@ class ExploreResult {
       listEquals(other.rows, rows) &&
       other.others == others &&
       other.totals == totals &&
-      other.overlapping == overlapping;
+      other.overlapping == overlapping &&
+      listEquals(other.missingMonthEnds, missingMonthEnds);
 
   @override
   int get hashCode => Object.hash(asOf, effectiveGrain, rows.length, totals);

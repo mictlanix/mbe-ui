@@ -11,8 +11,8 @@ abstract interface class FiscalSuppliersRepository {
   /// The type table's counts and totals by document type and status.
   Future<DocumentTypeFigures> documentTypes(FiscalSuppliersQuery query);
 
-  /// The issuers' RFCs present in the period, in the server's order.
-  Future<List<String>> issuers(FiscalSuppliersQuery query);
+  /// The issuers present in the period, in the server's order.
+  Future<List<FiscalIssuer>> issuers(FiscalSuppliersQuery query);
 
   /// Compras por proveedor's table; [cost] says the user may see the
   /// difference.

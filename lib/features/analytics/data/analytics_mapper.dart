@@ -1,6 +1,7 @@
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
+import 'package:mbe_ui/features/analytics/data/history_missing.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
@@ -28,6 +29,7 @@ FamilyDashboard mapFamilyDashboard(
   kpis: [for (final k in r.kpis) mapKpi(k)],
   series: [for (final s in r.series) mapSeries(s)],
   alerts: [for (final a in r.alerts) mapAlert(a)],
+  missingMonthEnds: missingMonthEnds(r.warnings),
 );
 
 KpiFigure mapKpi(api.AnalyticsKpi k) => KpiFigure(
@@ -161,6 +163,7 @@ ExploreResult mapExploreResult(api.AnalyticsQueryResponse r) => ExploreResult(
   others: r.others == null ? null : _mapExploreRow(r.others!),
   totals: _mapExploreRow(r.totals),
   overlapping: r.overlapping,
+  missingMonthEnds: missingMonthEnds(r.warnings),
 );
 
 /// [rows] with those keyed by `aging_bucket` or `due_bucket` in the ranges'
@@ -243,6 +246,7 @@ DetailPage mapDetailPage(
     pageSize: kDetailPageSize,
   ),
   sums: {for (final e in r.sums.entries) e.key: ?e.value},
+  missingMonthEnds: missingMonthEnds(r.warnings),
 );
 
 /// A `receivables` drill-down item (spec 088 data-model

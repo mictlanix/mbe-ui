@@ -185,11 +185,15 @@ class DetailPage {
     required this.asOf,
     required this.page,
     this.sums = const {},
+    this.missingMonthEnds = const [],
   });
 
   final DateTime asOf;
   final CatalogPage<api.AnalyticsDetailItem> page;
   final Map<String, String> sums;
+
+  /// Receivable month-ends never recorded: the list is then empty (#556).
+  final List<DateTime> missingMonthEnds;
 
   bool get showsCost => sums.containsKey('cost');
   bool get showsMargin => sums.containsKey('margin');

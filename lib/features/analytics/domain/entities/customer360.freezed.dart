@@ -1433,7 +1433,8 @@ mixin _$Customer360 {
  String? get daysBetweenOrders;/// Company-wide, whatever the user's branch scope, at [Customer360Aging.day].
  String? get creditLimit; String? get creditUtilization;/// What the customer owes across every branch, the balance
 /// [creditUtilization] reads; a branch's balance can be less.
- String? get owedCompany;
+ String? get owedCompany;/// Receivable month-ends never recorded: figures read there are null (#556).
+ List<DateTime> get missingMonthEnds;
 /// Create a copy of Customer360
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1445,20 +1446,20 @@ $Customer360CopyWith<Customer360> get copyWith => _$Customer360CopyWithImpl<Cust
 @override
 bool operator ==(Object other) {
   final _this = this as Customer360;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer360&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.sales, _this.sales) || other.sales == _this.sales)&&(identical(other.aging, _this.aging) || other.aging == _this.aging)&&(identical(other.topProducts, _this.topProducts) || other.topProducts == _this.topProducts)&&(identical(other.lastPurchase, _this.lastPurchase) || other.lastPurchase == _this.lastPurchase)&&(identical(other.ordersPerMonth, _this.ordersPerMonth) || other.ordersPerMonth == _this.ordersPerMonth)&&(identical(other.daysBetweenOrders, _this.daysBetweenOrders) || other.daysBetweenOrders == _this.daysBetweenOrders)&&(identical(other.creditLimit, _this.creditLimit) || other.creditLimit == _this.creditLimit)&&(identical(other.creditUtilization, _this.creditUtilization) || other.creditUtilization == _this.creditUtilization)&&(identical(other.owedCompany, _this.owedCompany) || other.owedCompany == _this.owedCompany));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer360&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.sales, _this.sales) || other.sales == _this.sales)&&(identical(other.aging, _this.aging) || other.aging == _this.aging)&&(identical(other.topProducts, _this.topProducts) || other.topProducts == _this.topProducts)&&(identical(other.lastPurchase, _this.lastPurchase) || other.lastPurchase == _this.lastPurchase)&&(identical(other.ordersPerMonth, _this.ordersPerMonth) || other.ordersPerMonth == _this.ordersPerMonth)&&(identical(other.daysBetweenOrders, _this.daysBetweenOrders) || other.daysBetweenOrders == _this.daysBetweenOrders)&&(identical(other.creditLimit, _this.creditLimit) || other.creditLimit == _this.creditLimit)&&(identical(other.creditUtilization, _this.creditUtilization) || other.creditUtilization == _this.creditUtilization)&&(identical(other.owedCompany, _this.owedCompany) || other.owedCompany == _this.owedCompany)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _this.missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Customer360;
-  return Object.hash(runtimeType,_this.asOf,_this.customerId,_this.customerName,_this.start,_this.end,_this.sales,_this.aging,_this.topProducts,_this.lastPurchase,_this.ordersPerMonth,_this.daysBetweenOrders,_this.creditLimit,_this.creditUtilization,_this.owedCompany);
+  return Object.hash(runtimeType,_this.asOf,_this.customerId,_this.customerName,_this.start,_this.end,_this.sales,_this.aging,_this.topProducts,_this.lastPurchase,_this.ordersPerMonth,_this.daysBetweenOrders,_this.creditLimit,_this.creditUtilization,_this.owedCompany,const DeepCollectionEquality().hash(_this.missingMonthEnds));
 }
 
 @override
 String toString() {
   final _this = this as Customer360;
-  return 'Customer360(asOf: ${_this.asOf}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, start: ${_this.start}, end: ${_this.end}, sales: ${_this.sales}, aging: ${_this.aging}, topProducts: ${_this.topProducts}, lastPurchase: ${_this.lastPurchase}, ordersPerMonth: ${_this.ordersPerMonth}, daysBetweenOrders: ${_this.daysBetweenOrders}, creditLimit: ${_this.creditLimit}, creditUtilization: ${_this.creditUtilization}, owedCompany: ${_this.owedCompany})';
+  return 'Customer360(asOf: ${_this.asOf}, customerId: ${_this.customerId}, customerName: ${_this.customerName}, start: ${_this.start}, end: ${_this.end}, sales: ${_this.sales}, aging: ${_this.aging}, topProducts: ${_this.topProducts}, lastPurchase: ${_this.lastPurchase}, ordersPerMonth: ${_this.ordersPerMonth}, daysBetweenOrders: ${_this.daysBetweenOrders}, creditLimit: ${_this.creditLimit}, creditUtilization: ${_this.creditUtilization}, owedCompany: ${_this.owedCompany}, missingMonthEnds: ${_this.missingMonthEnds})';
 }
 
 
@@ -1469,7 +1470,7 @@ abstract mixin class $Customer360CopyWith<$Res>  {
   factory $Customer360CopyWith(Customer360 value, $Res Function(Customer360) _then) = _$Customer360CopyWithImpl;
 @useResult
 $Res call({
- DateTime asOf, int customerId, String customerName, DateTime start, DateTime end, Customer360Sales? sales, Customer360Aging? aging, Customer360TopProducts? topProducts, DateTime? lastPurchase, String? ordersPerMonth, String? daysBetweenOrders, String? creditLimit, String? creditUtilization, String? owedCompany
+ DateTime asOf, int customerId, String customerName, DateTime start, DateTime end, Customer360Sales? sales, Customer360Aging? aging, Customer360TopProducts? topProducts, DateTime? lastPurchase, String? ordersPerMonth, String? daysBetweenOrders, String? creditLimit, String? creditUtilization, String? owedCompany, List<DateTime> missingMonthEnds
 });
 
 
@@ -1486,7 +1487,7 @@ class _$Customer360CopyWithImpl<$Res>
 
 /// Create a copy of Customer360
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? asOf = null,Object? customerId = null,Object? customerName = null,Object? start = null,Object? end = null,Object? sales = freezed,Object? aging = freezed,Object? topProducts = freezed,Object? lastPurchase = freezed,Object? ordersPerMonth = freezed,Object? daysBetweenOrders = freezed,Object? creditLimit = freezed,Object? creditUtilization = freezed,Object? owedCompany = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? asOf = null,Object? customerId = null,Object? customerName = null,Object? start = null,Object? end = null,Object? sales = freezed,Object? aging = freezed,Object? topProducts = freezed,Object? lastPurchase = freezed,Object? ordersPerMonth = freezed,Object? daysBetweenOrders = freezed,Object? creditLimit = freezed,Object? creditUtilization = freezed,Object? owedCompany = freezed,Object? missingMonthEnds = null,}) {
   return _then(Customer360(
 asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
@@ -1502,7 +1503,8 @@ as String?,daysBetweenOrders: freezed == daysBetweenOrders ? _self.daysBetweenOr
 as String?,creditLimit: freezed == creditLimit ? _self.creditLimit : creditLimit // ignore: cast_nullable_to_non_nullable
 as String?,creditUtilization: freezed == creditUtilization ? _self.creditUtilization : creditUtilization // ignore: cast_nullable_to_non_nullable
 as String?,owedCompany: freezed == owedCompany ? _self.owedCompany : owedCompany // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,missingMonthEnds: null == missingMonthEnds ? _self.missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 /// Create a copy of Customer360
@@ -1623,10 +1625,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany,  List<DateTime> missingMonthEnds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Customer360() when $default != null:
-return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany);case _:
+return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany,_that.missingMonthEnds);case _:
   return orElse();
 
 }
@@ -1644,10 +1646,10 @@ return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany,  List<DateTime> missingMonthEnds)  $default,) {final _that = this;
 switch (_that) {
 case _Customer360():
-return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany);case _:
+return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany,_that.missingMonthEnds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1664,10 +1666,10 @@ return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime asOf,  int customerId,  String customerName,  DateTime start,  DateTime end,  Customer360Sales? sales,  Customer360Aging? aging,  Customer360TopProducts? topProducts,  DateTime? lastPurchase,  String? ordersPerMonth,  String? daysBetweenOrders,  String? creditLimit,  String? creditUtilization,  String? owedCompany,  List<DateTime> missingMonthEnds)?  $default,) {final _that = this;
 switch (_that) {
 case _Customer360() when $default != null:
-return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany);case _:
+return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that.end,_that.sales,_that.aging,_that.topProducts,_that.lastPurchase,_that.ordersPerMonth,_that.daysBetweenOrders,_that.creditLimit,_that.creditUtilization,_that.owedCompany,_that.missingMonthEnds);case _:
   return null;
 
 }
@@ -1679,7 +1681,7 @@ return $default(_that.asOf,_that.customerId,_that.customerName,_that.start,_that
 
 
 class _Customer360 implements Customer360 {
-  const _Customer360({required this.asOf, required this.customerId, required this.customerName, required this.start, required this.end, required this.sales, required this.aging, required this.topProducts, required this.lastPurchase, required this.ordersPerMonth, required this.daysBetweenOrders, required this.creditLimit, required this.creditUtilization, required this.owedCompany});
+  const _Customer360({required this.asOf, required this.customerId, required this.customerName, required this.start, required this.end, required this.sales, required this.aging, required this.topProducts, required this.lastPurchase, required this.ordersPerMonth, required this.daysBetweenOrders, required this.creditLimit, required this.creditUtilization, required this.owedCompany,  List<DateTime> missingMonthEnds = const <DateTime>[]}): _missingMonthEnds = missingMonthEnds;
   
 
 @override final  DateTime asOf;
@@ -1700,6 +1702,15 @@ class _Customer360 implements Customer360 {
 /// What the customer owes across every branch, the balance
 /// [creditUtilization] reads; a branch's balance can be less.
 @override final  String? owedCompany;
+/// Receivable month-ends never recorded: figures read there are null (#556).
+ final  List<DateTime> _missingMonthEnds;
+/// Receivable month-ends never recorded: figures read there are null (#556).
+@override@JsonKey() List<DateTime> get missingMonthEnds {
+  if (_missingMonthEnds is EqualUnmodifiableListView) return _missingMonthEnds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_missingMonthEnds);
+}
+
 
 /// Create a copy of Customer360
 /// with the given fields replaced by the non-null parameter values.
@@ -1711,18 +1722,18 @@ _$Customer360CopyWith<_Customer360> get copyWith => __$Customer360CopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer360&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.sales, sales) || other.sales == sales)&&(identical(other.aging, aging) || other.aging == aging)&&(identical(other.topProducts, topProducts) || other.topProducts == topProducts)&&(identical(other.lastPurchase, lastPurchase) || other.lastPurchase == lastPurchase)&&(identical(other.ordersPerMonth, ordersPerMonth) || other.ordersPerMonth == ordersPerMonth)&&(identical(other.daysBetweenOrders, daysBetweenOrders) || other.daysBetweenOrders == daysBetweenOrders)&&(identical(other.creditLimit, creditLimit) || other.creditLimit == creditLimit)&&(identical(other.creditUtilization, creditUtilization) || other.creditUtilization == creditUtilization)&&(identical(other.owedCompany, owedCompany) || other.owedCompany == owedCompany));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer360&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.sales, sales) || other.sales == sales)&&(identical(other.aging, aging) || other.aging == aging)&&(identical(other.topProducts, topProducts) || other.topProducts == topProducts)&&(identical(other.lastPurchase, lastPurchase) || other.lastPurchase == lastPurchase)&&(identical(other.ordersPerMonth, ordersPerMonth) || other.ordersPerMonth == ordersPerMonth)&&(identical(other.daysBetweenOrders, daysBetweenOrders) || other.daysBetweenOrders == daysBetweenOrders)&&(identical(other.creditLimit, creditLimit) || other.creditLimit == creditLimit)&&(identical(other.creditUtilization, creditUtilization) || other.creditUtilization == creditUtilization)&&(identical(other.owedCompany, owedCompany) || other.owedCompany == owedCompany)&&const DeepCollectionEquality().equals(other.missingMonthEnds, _missingMonthEnds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,asOf,customerId,customerName,start,end,sales,aging,topProducts,lastPurchase,ordersPerMonth,daysBetweenOrders,creditLimit,creditUtilization,owedCompany);
+    return Object.hash(runtimeType,asOf,customerId,customerName,start,end,sales,aging,topProducts,lastPurchase,ordersPerMonth,daysBetweenOrders,creditLimit,creditUtilization,owedCompany,const DeepCollectionEquality().hash(_missingMonthEnds));
 }
 
 @override
 String toString() {
-    return 'Customer360(asOf: $asOf, customerId: $customerId, customerName: $customerName, start: $start, end: $end, sales: $sales, aging: $aging, topProducts: $topProducts, lastPurchase: $lastPurchase, ordersPerMonth: $ordersPerMonth, daysBetweenOrders: $daysBetweenOrders, creditLimit: $creditLimit, creditUtilization: $creditUtilization, owedCompany: $owedCompany)';
+    return 'Customer360(asOf: $asOf, customerId: $customerId, customerName: $customerName, start: $start, end: $end, sales: $sales, aging: $aging, topProducts: $topProducts, lastPurchase: $lastPurchase, ordersPerMonth: $ordersPerMonth, daysBetweenOrders: $daysBetweenOrders, creditLimit: $creditLimit, creditUtilization: $creditUtilization, owedCompany: $owedCompany, missingMonthEnds: $missingMonthEnds)';
 }
 
 
@@ -1733,7 +1744,7 @@ abstract mixin class _$Customer360CopyWith<$Res> implements $Customer360CopyWith
   factory _$Customer360CopyWith(_Customer360 value, $Res Function(_Customer360) _then) = __$Customer360CopyWithImpl;
 @override @useResult
 $Res call({
- DateTime asOf, int customerId, String customerName, DateTime start, DateTime end, Customer360Sales? sales, Customer360Aging? aging, Customer360TopProducts? topProducts, DateTime? lastPurchase, String? ordersPerMonth, String? daysBetweenOrders, String? creditLimit, String? creditUtilization, String? owedCompany
+ DateTime asOf, int customerId, String customerName, DateTime start, DateTime end, Customer360Sales? sales, Customer360Aging? aging, Customer360TopProducts? topProducts, DateTime? lastPurchase, String? ordersPerMonth, String? daysBetweenOrders, String? creditLimit, String? creditUtilization, String? owedCompany, List<DateTime> missingMonthEnds
 });
 
 
@@ -1750,7 +1761,7 @@ class __$Customer360CopyWithImpl<$Res>
 
 /// Create a copy of Customer360
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? asOf = null,Object? customerId = null,Object? customerName = null,Object? start = null,Object? end = null,Object? sales = freezed,Object? aging = freezed,Object? topProducts = freezed,Object? lastPurchase = freezed,Object? ordersPerMonth = freezed,Object? daysBetweenOrders = freezed,Object? creditLimit = freezed,Object? creditUtilization = freezed,Object? owedCompany = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? asOf = null,Object? customerId = null,Object? customerName = null,Object? start = null,Object? end = null,Object? sales = freezed,Object? aging = freezed,Object? topProducts = freezed,Object? lastPurchase = freezed,Object? ordersPerMonth = freezed,Object? daysBetweenOrders = freezed,Object? creditLimit = freezed,Object? creditUtilization = freezed,Object? owedCompany = freezed,Object? missingMonthEnds = null,}) {
   return _then(_Customer360(
 asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
@@ -1766,7 +1777,8 @@ as String?,daysBetweenOrders: freezed == daysBetweenOrders ? _self.daysBetweenOr
 as String?,creditLimit: freezed == creditLimit ? _self.creditLimit : creditLimit // ignore: cast_nullable_to_non_nullable
 as String?,creditUtilization: freezed == creditUtilization ? _self.creditUtilization : creditUtilization // ignore: cast_nullable_to_non_nullable
 as String?,owedCompany: freezed == owedCompany ? _self.owedCompany : owedCompany // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,missingMonthEnds: null == missingMonthEnds ? _self._missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 
