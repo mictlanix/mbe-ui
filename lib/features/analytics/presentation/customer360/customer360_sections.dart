@@ -265,7 +265,7 @@ String _agingLabel(AppLocalizations l10n, AgingBucket bucket) =>
     };
 
 /// Antigüedad del saldo `customer360_aging`: the balance at the server's day
-/// ("(hoy)" and "Saldo a hoy" for today, "Saldo al" a past month-end,
+/// ("(hoy)" and "Saldo actual" for today, "Saldo al" a past month-end,
 /// mbe-api#388) and the ranges the server sent, in fixed order (a range it
 /// left out is absent, never zero), each with the server's share where sent.
 /// With SalesOrders (7) and a receivables right (18 or 46), each range opens

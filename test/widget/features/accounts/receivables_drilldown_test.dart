@@ -140,7 +140,10 @@ void main() {
   testWidgets('today reads "a hoy"', (tester) async {
     await pump(tester, location: receivablesPath);
     expect(harness.repository.listCalls.last.asOf, isNull);
-    expect(find.text('Saldos al día de todas las sucursales'), findsOneWidget);
+    expect(
+      find.text('Saldos actuales de todas las sucursales'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Al corriente and Vencido cells are links too', (tester) async {

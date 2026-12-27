@@ -12854,11 +12854,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receivablesScopeTodayAll =>
-      'Saldos al día de todas las sucursales';
+      'Saldos actuales de todas las sucursales';
 
   @override
   String receivablesScopeTodayFacility(String name) {
-    return 'Saldos al día de la sucursal $name';
+    return 'Saldos actuales de la sucursal $name';
   }
 
   @override
@@ -14819,7 +14819,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customer360Credit => 'Crédito';
 
   @override
-  String get customer360BalanceToday => 'Saldo a hoy';
+  String get customer360BalanceToday => 'Saldo actual';
 
   @override
   String get customer360CompanyWide => 'Límite y uso de toda la empresa';
