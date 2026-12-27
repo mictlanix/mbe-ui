@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_result_view.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_screen.dart';
 import 'package:mbe_ui/features/analytics/presentation/reports/reports_screen.dart';
 
@@ -105,12 +107,77 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
+  // The longest definition: 12 measures and several filters (#562).
+  final longest = ExploreDefinition(
+    measures: catalogFixture().measures.map((m) => m.key).take(12).toList(),
+    dimensions: const [
+      api.DimensionKey.salesperson,
+      api.DimensionKey.customer,
+      api.DimensionKey.date,
+    ],
+    filters: const [
+      ExploreFilter(
+        dimension: api.DimensionKey.customer,
+        value: '45',
+        label: 'CONSTRUCTORA E INMOBILIARIA DEL VALLE DE MÉXICO S.A. DE C.V.',
+      ),
+      ExploreFilter(
+        dimension: api.DimensionKey.product,
+        value: '7',
+        label: 'CONCRETO PAVIMENTO 45 KG/CM2 GARANTÍA 28D TMA 40MM',
+      ),
+      ExploreFilter(dimension: api.DimensionKey.brand, value: 'Fortaleza'),
+    ],
+    sort: const ExploreSort(key: 'net_sales', descending: true),
+    top: 20,
+  );
+
+  // The result beside the 320 px panel: the narrowest tablet and a desktop.
+  for (final (screen, width) in const [(600.0, 280.0), (1280.0, 960.0)]) {
+    testWidgets('the longest definition is readable whole on a $screen px '
+        'screen at text scale 2.0 (#562)', (tester) async {
+      largeText(tester);
+      await h.pumpChild(
+        tester,
+        Align(
+          alignment: Alignment.topRight,
+          child: SizedBox(
+            width: width,
+            child: ExploreResultView(
+              definition: longest,
+              catalog: catalogFixture(),
+              onViewChanged: (_) {},
+            ),
+          ),
+        ),
+        who: AnalyticsHarness.admin(),
+        surface: Size(screen, 800),
+        appTheme: true,
+      );
+      await tester.ensureVisible(key('explore_definition'));
+      await tester.tap(key('explore_definition'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final window = tester.getRect(key('explore_definition_window'));
+      expect(window.left, greaterThanOrEqualTo(0));
+      expect(window.right, lessThanOrEqualTo(screen));
+      expect(window.width, greaterThan(440));
+      await tester.ensureVisible(key('explore_definition_top'));
+      await tester.pumpAndSettle();
+      expect(key('explore_definition_top').hitTestable(), findsOne);
+      expectNothingCut(tester);
+    });
+  }
+
   group('Explorar on a phone at text scale 2.0', () {
     testWidgets('the summary line stands for the panel; nothing is cut', (
       tester,
     ) async {
       await pumpExplore(tester, AnalyticsHarness.phone);
 
+      // The summary at the top is the phone's Definición (#562).
+      expect(key('explore_definition'), findsNothing);
       expect(key('explore_summary'), findsOne);
       expect(key('explore_measure_net_sales'), findsNothing);
       expect(key('explore_export'), findsOne);

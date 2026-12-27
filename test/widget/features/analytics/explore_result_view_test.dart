@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -535,6 +536,129 @@ void main() {
           .widget<Text>(find.byKey(const Key('explore_scope')))
           .data!;
       expect(text, isNot(contains('vs ')));
+    });
+  });
+
+  group('the filters and the definition window (#562)', () {
+    const filtered = ExploreDefinition(
+      measures: [api.MeasureKey.netSales, api.MeasureKey.grossSales],
+      dimensions: [api.DimensionKey.salesperson, api.DimensionKey.date],
+      filters: [
+        ExploreFilter(
+          dimension: api.DimensionKey.customer,
+          value: '45',
+          label: 'Ferretería Azteca',
+        ),
+        // Its name can't be read: the default user has no Customers right.
+        ExploreFilter(dimension: api.DimensionKey.customer, value: '46'),
+        ExploreFilter(dimension: api.DimensionKey.brand, value: 'Fortaleza'),
+      ],
+      sort: ExploreSort(key: 'net_sales', descending: true),
+      top: 20,
+    );
+
+    String text(WidgetTester tester, String name) =>
+        tester.widget<Text>(find.byKey(Key('explore_definition_$name'))).data!;
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('explore_definition')));
+      await tester.pumpAndSettle();
+    }
+
+    final window = find.byKey(const Key('explore_definition_window'));
+
+    testWidgets('the line names every filter after the branch', (tester) async {
+      await pump(tester, start: filtered);
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('explore_scope'))).data,
+        contains(
+          'Sucursal 51 · Ferretería Azteca · Cliente #46 · Fortaleza · Sin IVA',
+        ),
+      );
+    });
+
+    testWidgets('the window lists what is applied and a click outside closes '
+        'it', (tester) async {
+      harness.repository.queryResult = _result(
+        rows: [
+          _row('Ana López', {'net_sales': '5.00'}),
+        ],
+        grain: api.Grain.month,
+      );
+      await pump(tester, start: filtered);
+      expect(window, findsNothing);
+      await open(tester);
+
+      expect(text(tester, 'measures'), 'Ventas netas, Ventas brutas');
+      // The server's grain, not the one asked for.
+      expect(text(tester, 'dimensions'), 'Vendedor, Fecha (Mes)');
+      expect(
+        text(tester, 'filters'),
+        'Cliente: Ferretería Azteca, Cliente #46\nMarca: Fortaleza',
+      );
+      expect(text(tester, 'sort'), 'Ventas netas (descendente)');
+      expect(text(tester, 'top'), 'Primeros 20 + Otros');
+
+      await tester.tapAt(const Offset(1500, 3900));
+      await tester.pumpAndSettle();
+      expect(window, findsNothing);
+    });
+
+    testWidgets('what is not set has no row', (tester) async {
+      await pump(
+        tester,
+        start: const ExploreDefinition(measures: [api.MeasureKey.netSales]),
+      );
+      await open(tester);
+
+      expect(text(tester, 'measures'), 'Ventas netas');
+      for (final name in ['dimensions', 'filters', 'sort', 'top']) {
+        expect(find.byKey(Key('explore_definition_$name')), findsNothing);
+      }
+    });
+
+    testWidgets('without Otros the limit stands alone', (tester) async {
+      await pump(
+        tester,
+        start: _bySalesperson.copyWith(top: 5, showOthers: false),
+      );
+      await open(tester);
+      expect(text(tester, 'top'), 'Primeros 5');
+    });
+
+    testWidgets('Enter opens it and Escape closes it', (tester) async {
+      await pump(tester);
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const Key('explore_definition')),
+            matching: find.byType(Icon),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(window, findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(window, findsNothing);
+    });
+
+    testWidgets('it goes away while another request loads', (tester) async {
+      await pump(tester);
+      await open(tester);
+
+      harness.repository.queryHandler = (_) =>
+          Completer<ExploreResult>().future;
+      definition.value = _bySalesperson.copyWith(top: 5);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(const Key('explore_definition')), findsNothing);
+      expect(window, findsNothing);
     });
   });
 

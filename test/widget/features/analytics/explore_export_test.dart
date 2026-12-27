@@ -94,6 +94,19 @@ void main() {
     expect(text, contains('Calculado'));
   });
 
+  testWidgets('the scope names the filters (#562)', (tester) async {
+    await pump(tester, location: '$salesBySalesperson&f=brand:Fortaleza');
+    await openExport(tester);
+
+    expect(
+      find.descendant(
+        of: key('analytics_export_choose'),
+        matching: find.textContaining('Todas las sucursales · Fortaleza · '),
+      ),
+      findsOne,
+    );
+  });
+
   testWidgets('disabled while the result loads', (tester) async {
     final answer = Completer<ExploreResult>();
     harness.repository.queryHandler = (_) => answer.future;

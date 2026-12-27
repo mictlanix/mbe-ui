@@ -14215,6 +14215,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsExploreSummary => 'Definición';
 
   @override
+  String analyticsExploreDefinitionTop(int count) {
+    return 'Primeros $count';
+  }
+
+  @override
+  String analyticsExploreDefinitionTopOthers(int count) {
+    return 'Primeros $count + Otros';
+  }
+
+  @override
   String analyticsExploreSummaryBy(String measures, String dimensions) {
     return '$measures por $dimensions';
   }
