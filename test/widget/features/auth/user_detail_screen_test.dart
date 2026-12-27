@@ -389,6 +389,14 @@ void main() {
       surfaceSize: const Size(1400, 1600),
     );
 
+    // Someone else's password: the admin's manager stays out of it (#569).
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .where((e) => e.obscureText)
+          .map((e) => e.autofillHints),
+      [null, null],
+    );
     await tester.enterText(find.byKey(const Key('password_field')), 'secret1');
     await tester.enterText(
       find.byKey(const Key('new_password_confirm_field')),

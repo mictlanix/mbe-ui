@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,13 +31,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final forced = widget.forced;
-    if (forced) {
-      ref.listen(changePasswordControllerProvider, (previous, next) {
-        if (next.success && !(previous?.success ?? false)) {
-          ref.read(authProvider.notifier).reloadCurrentUser();
-        }
-      });
-    }
+    ref.listen(changePasswordControllerProvider, (previous, next) {
+      if (next.success && !(previous?.success ?? false)) {
+        // Offers to update the saved password (#569).
+        TextInput.finishAutofillContext();
+        if (forced) ref.read(authProvider.notifier).reloadCurrentUser();
+      }
+    });
     final formState = ref.watch(changePasswordControllerProvider);
     final controller = ref.read(changePasswordControllerProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
@@ -68,69 +69,73 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               children: [
                 formState.success && !forced
                     ? _SuccessView(onBack: () => context.pop())
-                    : Form(
-                        key: _formKey,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (forced) ...[
-                              Text(l10n.passwordRequiredExplanation),
-                              const SizedBox(height: 16),
-                            ],
-                            if (bannerError != null) ...[
-                              ErrorBanner(error: bannerError),
-                              const SizedBox(height: 16),
-                            ],
-                            TextFormField(
-                              key: const Key('current_password_field'),
-                              decoration: InputDecoration(
-                                labelText: l10n.currentPasswordLabel,
+                    : AutofillGroup(
+                        onDisposeAction: AutofillContextAction.cancel,
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (forced) ...[
+                                Text(l10n.passwordRequiredExplanation),
+                                const SizedBox(height: 16),
+                              ],
+                              if (bannerError != null) ...[
+                                ErrorBanner(error: bannerError),
+                                const SizedBox(height: 16),
+                              ],
+                              TextFormField(
+                                key: const Key('current_password_field'),
+                                decoration: InputDecoration(
+                                  labelText: l10n.currentPasswordLabel,
+                                ),
+                                obscureText: true,
+                                autofillHints: const [AutofillHints.password],
+                                textInputAction: TextInputAction.next,
+                                enabled: !formState.submitting,
+                                onChanged: controller.oldPasswordChanged,
+                                validator: (v) => (v == null || v.isEmpty)
+                                    ? l10n.fieldRequired
+                                    : null,
                               ),
-                              obscureText: true,
-                              textInputAction: TextInputAction.next,
-                              enabled: !formState.submitting,
-                              onChanged: controller.oldPasswordChanged,
-                              validator: (v) => (v == null || v.isEmpty)
-                                  ? l10n.fieldRequired
-                                  : null,
-                            ),
-                            const SizedBox(height: 12),
-                            NewPasswordFields(
-                              newLabel: l10n.newPasswordLabel,
-                              confirmLabel: l10n.confirmNewPasswordLabel,
-                              policy: passwordPolicy,
-                              enabled: !formState.submitting,
-                              onNewChanged: controller.newPasswordChanged,
-                              onConfirmChanged:
-                                  controller.confirmPasswordChanged,
-                              onSubmitted: () => _submit(controller),
-                            ),
-                            const SizedBox(height: 24),
-                            FilledButton(
-                              onPressed: formState.submitting
-                                  ? null
-                                  : () => _submit(controller),
-                              child: formState.submitting
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(l10n.changePasswordButton),
-                            ),
-                            if (forced) ...[
-                              const SizedBox(height: 8),
-                              TextButton(
-                                key: const Key('forced_change_logout'),
-                                onPressed: () =>
-                                    ref.read(authProvider.notifier).signOut(),
-                                child: Text(l10n.userMenuLogout),
+                              const SizedBox(height: 12),
+                              NewPasswordFields(
+                                newLabel: l10n.newPasswordLabel,
+                                confirmLabel: l10n.confirmNewPasswordLabel,
+                                policy: passwordPolicy,
+                                enabled: !formState.submitting,
+                                onNewChanged: controller.newPasswordChanged,
+                                onConfirmChanged:
+                                    controller.confirmPasswordChanged,
+                                onSubmitted: () => _submit(controller),
                               ),
+                              const SizedBox(height: 24),
+                              FilledButton(
+                                onPressed: formState.submitting
+                                    ? null
+                                    : () => _submit(controller),
+                                child: formState.submitting
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(l10n.changePasswordButton),
+                              ),
+                              if (forced) ...[
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  key: const Key('forced_change_logout'),
+                                  onPressed: () =>
+                                      ref.read(authProvider.notifier).signOut(),
+                                  child: Text(l10n.userMenuLogout),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
               ],

@@ -382,4 +382,72 @@ void main() {
       );
     });
   });
+
+  group('password managers (#569)', () {
+    List<Object?> autofillFinishes(WidgetTester tester) => [
+      for (final call in tester.testTextInput.log)
+        if (call.method == 'TextInput.finishAutofillContext') call.arguments,
+    ];
+
+    Future<void> change(WidgetTester tester) async {
+      await tester.enterText(
+        find.byKey(const Key('current_password_field')),
+        'Old12345',
+      );
+      await tester.enterText(
+        find.byKey(const Key('new_password_field')),
+        'New12345',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('new_password_confirm_field')),
+          matching: find.byType(TextFormField),
+        ),
+        'New12345',
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('a successful change offers to update the saved password', (
+      tester,
+    ) async {
+      when(
+        () => authRepository.changePassword(
+          oldPassword: any(named: 'oldPassword'),
+          newPassword: any(named: 'newPassword'),
+        ),
+      ).thenAnswer((_) async {});
+      await pumpScreen(tester);
+
+      final hints = tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .map((e) => e.autofillHints);
+      expect(hints, [
+        [AutofillHints.password],
+        [AutofillHints.newPassword],
+        [AutofillHints.newPassword],
+      ]);
+
+      await change(tester);
+
+      expect(autofillFinishes(tester).first, isTrue);
+      expect(autofillFinishes(tester).where((save) => save == true).length, 1);
+    });
+
+    testWidgets('a rejected change does not', (tester) async {
+      when(
+        () => authRepository.changePassword(
+          oldPassword: any(named: 'oldPassword'),
+          newPassword: any(named: 'newPassword'),
+        ),
+      ).thenThrow(_policyRejection);
+      await pumpScreen(tester);
+
+      await change(tester);
+
+      expect(autofillFinishes(tester), isEmpty);
+    });
+  });
 }

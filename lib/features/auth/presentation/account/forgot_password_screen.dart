@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/branding/brand_ink.dart';
@@ -25,6 +26,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(recoveryControllerProvider, (previous, next) {
+      if (next.success && !(previous?.success ?? false)) {
+        // Offers to update the saved password (#569).
+        TextInput.finishAutofillContext();
+      }
+    });
     final formState = ref.watch(recoveryControllerProvider);
     final controller = ref.read(recoveryControllerProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
@@ -59,51 +66,54 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           ErrorBanner(error: bannerError),
                           const SizedBox(height: 16),
                         ],
-                        Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              TextFormField(
-                                key: const Key('recovery_token_field'),
-                                decoration: InputDecoration(
-                                  labelText: l10n.recoveryTokenLabel,
+                        AutofillGroup(
+                          onDisposeAction: AutofillContextAction.cancel,
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextFormField(
+                                  key: const Key('recovery_token_field'),
+                                  decoration: InputDecoration(
+                                    labelText: l10n.recoveryTokenLabel,
+                                  ),
+                                  textInputAction: TextInputAction.next,
+                                  enabled: !formState.submitting,
+                                  onChanged: controller.recoveryTokenChanged,
+                                  validator: (v) => (v == null || v.isEmpty)
+                                      ? l10n.fieldRequired
+                                      : null,
                                 ),
-                                textInputAction: TextInputAction.next,
-                                enabled: !formState.submitting,
-                                onChanged: controller.recoveryTokenChanged,
-                                validator: (v) => (v == null || v.isEmpty)
-                                    ? l10n.fieldRequired
-                                    : null,
-                              ),
-                              const SizedBox(height: 12),
-                              NewPasswordFields(
-                                newLabel: l10n.newPasswordLabel,
-                                confirmLabel: l10n.confirmNewPasswordLabel,
-                                policy: passwordPolicy,
-                                enabled: !formState.submitting,
-                                onNewChanged: controller.newPasswordChanged,
-                                onConfirmChanged:
-                                    controller.confirmPasswordChanged,
-                                onSubmitted: () => _submit(controller),
-                              ),
-                              const SizedBox(height: 24),
-                              FilledButton(
-                                onPressed: formState.submitting
-                                    ? null
-                                    : () => _submit(controller),
-                                child: formState.submitting
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Text(l10n.setNewPasswordButton),
-                              ),
-                            ],
+                                const SizedBox(height: 12),
+                                NewPasswordFields(
+                                  newLabel: l10n.newPasswordLabel,
+                                  confirmLabel: l10n.confirmNewPasswordLabel,
+                                  policy: passwordPolicy,
+                                  enabled: !formState.submitting,
+                                  onNewChanged: controller.newPasswordChanged,
+                                  onConfirmChanged:
+                                      controller.confirmPasswordChanged,
+                                  onSubmitted: () => _submit(controller),
+                                ),
+                                const SizedBox(height: 24),
+                                FilledButton(
+                                  onPressed: formState.submitting
+                                      ? null
+                                      : () => _submit(controller),
+                                  child: formState.submitting
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Text(l10n.setNewPasswordButton),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
