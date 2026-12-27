@@ -63,8 +63,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// drill-down at the balances' day), and Exportar… exports that list for the
 /// filter. "Saldo al" (mbe-api#388) reads the list at a past month-end, named
 /// above the totals; a row still opens the customer's account as of today.
-/// With the sales or receivables analytics family, a trailing 360 column
-/// opens the customer's Cliente 360 (spec 088 US3).
+/// With the sales or receivables analytics family, an icon after the name
+/// opens the customer's Cliente 360 (spec 088 US3, #565).
 class ReceivablesSummaryScreen extends ConsumerWidget {
   const ReceivablesSummaryScreen({super.key, required this.query});
 
@@ -194,14 +194,10 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: spacing.fieldGapVertical,
               children: [
-                _ScopeBanner(scope: view.scope),
-                if (filter.asOf != null)
-                  Text(
-                    l10n.receivablesAsOfLine(
-                      ref.watch(formattersProvider).display.date(balanceDay),
-                    ),
-                    key: const Key('receivables_as_of_line'),
-                  ),
+                _ScopeBanner(
+                  scope: view.scope,
+                  asOf: filter.asOf == null ? null : balanceDay,
+                ),
                 if (missing.isNotEmpty)
                   HistoryMissingNote(
                     key: const Key('receivables_history_missing'),
@@ -305,21 +301,32 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
   }
 }
 
-/// "Todas las sucursales", or the one facility the server says it covered
-/// (FR-002). The text comes from the response's `scope`, not from the client's
-/// guess at it.
+/// What the figures cover, in one sentence (#565): the day of the balances
+/// and every branch, or the one facility the server says it covered (FR-002).
+/// The branch comes from the response's `scope`, not from the client's guess
+/// at it.
 class _ScopeBanner extends ConsumerWidget {
-  const _ScopeBanner({required this.scope});
+  const _ScopeBanner({required this.scope, required this.asOf});
 
   final AccountScope scope;
+
+  /// The past day the balances are at, as the server answered it; null for
+  /// today.
+  final DateTime? asOf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final name = _scopeFacilityName(ref, scope);
-    final message = name == null
-        ? l10n.receivablesScopeAll
-        : l10n.receivablesScopeFacility(name);
+    final day = asOf == null
+        ? null
+        : ref.watch(formattersProvider).display.date(asOf);
+    final message = switch ((day, name)) {
+      (null, null) => l10n.receivablesScopeTodayAll,
+      (null, final name?) => l10n.receivablesScopeTodayFacility(name),
+      (final day?, null) => l10n.receivablesScopeAsOfAll(day),
+      (final day?, final name?) => l10n.receivablesScopeAsOfFacility(day, name),
+    };
     return InfoBanner(key: const Key('receivables_scope'), message: message);
   }
 }
@@ -407,7 +414,7 @@ class _SummaryTable extends ConsumerWidget {
   final CatalogPage<PartyAccountSummary> page;
   final ValueChanged<int> onPageChanged;
 
-  /// Adds the trailing 360 column, which opens the row's Cliente 360.
+  /// Adds the icon after the name, which opens the row's Cliente 360.
   final bool canOpen360;
 
   /// Sizes the table to its rows, for the phone's one scroll.
@@ -472,15 +479,39 @@ class _SummaryTable extends ConsumerWidget {
         DataTableColumn<PartyAccountSummary>(
           label: l10n.receivablesColCustomer,
           size: ColumnSize.L,
-          cellBuilder: (context, s) => Tooltip(
-            message: s.name,
-            child: Text(
-              s.name,
-              key: Key('receivables_row_${s.partyId}'),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
-          ),
+          // Room for the name and the icon beside it.
+          minWidth:
+              nameColumnMinWidth(context, [
+                for (final s in page.items) s.name,
+              ]) +
+              (canOpen360 ? kMinInteractiveDimension - 8 : 0),
+          cellBuilder: (context, s) {
+            final name = Tooltip(
+              message: s.name,
+              child: Text(
+                s.name,
+                key: Key('receivables_row_${s.partyId}'),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            );
+            if (!canOpen360) return name;
+            // The button takes the tap, so it opens Cliente 360 and not the
+            // row's account.
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: name),
+                IconButton(
+                  key: Key('receivables_360_${s.partyId}'),
+                  tooltip: l10n.customer360Title,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.insights_outlined),
+                  onPressed: () => context.push(customer360Path(s.partyId)),
+                ),
+              ],
+            );
+          },
         ),
         money(l10n.receivablesColOwed, 'owed', (s) => s.owed),
         money(
@@ -537,22 +568,6 @@ class _SummaryTable extends ConsumerWidget {
             label: l10n.receivablesColAgent,
             size: ColumnSize.M,
             text: (s) => s.salesAgentName ?? emptyValuePlaceholder,
-          ),
-        // Last at every tier (contracts/ui-contract.md). Its button takes the
-        // tap, so it opens Cliente 360 and not the row's account.
-        if (canOpen360)
-          DataTableColumn<PartyAccountSummary>(
-            label: l10n.receivablesCol360,
-            // One compact IconButton (40) plus the cell's padding (12 + 24),
-            // as DataTableView sizes its row-actions column.
-            fixedWidth: 76,
-            cellBuilder: (context, s) => IconButton(
-              key: Key('receivables_360_${s.partyId}'),
-              tooltip: l10n.customer360Title,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.insights_outlined),
-              onPressed: () => context.push(customer360Path(s.partyId)),
-            ),
           ),
       ],
       rows: page.items,

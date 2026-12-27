@@ -12853,8 +12853,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receivablesScopeAll => 'Todas las sucursales';
 
   @override
-  String receivablesScopeFacility(String name) {
-    return 'Sucursal $name';
+  String get receivablesScopeTodayAll =>
+      'Saldos actuales de todas las sucursales';
+
+  @override
+  String receivablesScopeTodayFacility(String name) {
+    return 'Saldos actuales de la sucursal $name';
+  }
+
+  @override
+  String receivablesScopeAsOfAll(String date) {
+    return 'Saldos al $date de todas las sucursales';
+  }
+
+  @override
+  String receivablesScopeAsOfFacility(String date, String name) {
+    return 'Saldos al $date de la sucursal $name';
   }
 
   @override
@@ -14715,9 +14729,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get receivablesCol360 => '360';
-
-  @override
   String get receivablesBalance => 'Saldo';
 
   @override
@@ -14777,7 +14788,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String customer360ScopeLine(String desde, String hasta) {
-    return '$desde – $hasta · saldo a hoy';
+    return '$desde – $hasta';
   }
 
   @override
@@ -14808,7 +14819,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customer360Credit => 'Crédito';
 
   @override
-  String get customer360BalanceToday => 'Saldo a hoy';
+  String get customer360BalanceToday => 'Saldo actual';
 
   @override
   String get customer360CompanyWide => 'Límite y uso de toda la empresa';
@@ -15102,17 +15113,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String customer360ScopeLinePast(String desde, String hasta, String day) {
-    return '$desde – $hasta · saldo al $day';
-  }
-
-  @override
   String get receivablesFilterAsOf => 'Saldo al';
-
-  @override
-  String receivablesAsOfLine(String date) {
-    return 'Saldos al $date';
-  }
 
   @override
   String get fiscalSuppliersTitle => 'Fiscal y proveedores';

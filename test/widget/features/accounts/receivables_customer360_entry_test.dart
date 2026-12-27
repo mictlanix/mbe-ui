@@ -18,8 +18,7 @@ void main() {
   late ReceivablesHarness harness;
   setUp(() => harness = ReceivablesHarness());
 
-  // Wide enough for every column in the test font, so the trailing 360
-  // column is on screen without scrolling the table.
+  // Wide enough for every column in the test font.
   const wide = Size(2400, 1000);
 
   // AccountsReceivable (18) read: the receivables family opens Cliente 360.
@@ -49,6 +48,7 @@ void main() {
     WidgetTester tester, {
     required User who,
     bool account = false,
+    Size surface = wide,
   }) async {
     final router = GoRouter(
       initialLocation: account ? receivableAccountPath(7) : receivablesPath,
@@ -78,18 +78,17 @@ void main() {
         ),
       ],
     );
-    await harness.pumpRouter(tester, router, who: who, surface: wide);
+    await harness.pumpRouter(tester, router, who: who, surface: surface);
     return router;
   }
 
   String uri(GoRouter router) => currentRouteUri(router).toString();
 
-  group('summary 360 column', () {
-    testWidgets('a reader of 18 gets the column; its button opens the '
+  group('summary 360 icon', () {
+    testWidgets('a reader of 18 gets the icon; it opens the '
         'customer\'s Cliente 360, not the account', (tester) async {
       final router = await pump(tester, who: reader);
 
-      expect(find.text('360'), findsOneWidget);
       expect(key('receivables_360_7'), findsOneWidget);
       expect(key('receivables_360_8'), findsOneWidget);
       expect(
@@ -105,6 +104,26 @@ void main() {
       expect(uri(router), customer360Path(8));
     });
 
+    testWidgets('sits right after the name, in view at 1280 px (#565)', (
+      tester,
+    ) async {
+      await pump(tester, who: reader, surface: const Size(1280, 800));
+
+      final name = tester.getRect(key('receivables_row_7'));
+      final icon = tester.getRect(key('receivables_360_7'));
+      final owed = tester.getRect(key('receivables_owed_7'));
+      expect(icon.left, moreOrLessEquals(name.right, epsilon: 1));
+      expect(icon.right, lessThan(owed.left));
+      // The icon doesn't squeeze the name down to a few letters.
+      expect(name.width, greaterThan(150));
+      expect(key('receivables_360_7').hitTestable(), findsOneWidget);
+
+      // The rest of the row still opens the account.
+      await tester.tap(key('receivables_row_7'));
+      await tester.pumpAndSettle();
+      expect(key('account_stand_in'), findsOneWidget);
+    });
+
     testWidgets('absent without the sales or receivables family', (
       tester,
     ) async {
@@ -112,7 +131,6 @@ void main() {
 
       expect(key('receivables_row_7'), findsOneWidget);
       expect(key('receivables_360_7'), findsNothing);
-      expect(find.text('360'), findsNothing);
     });
   });
 

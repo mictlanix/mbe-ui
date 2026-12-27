@@ -441,7 +441,7 @@ void main() {
       await waitForSummary();
     });
 
-    await step('4 open Cliente 360 from the 360 column', () async {
+    await step('4 open Cliente 360 from the icon beside the name', () async {
       final id = customerId;
       if (id == null) throw _Skip('no customer found in step 2');
       if (location() != receivablesPath) router().go(receivablesPath);

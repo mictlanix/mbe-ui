@@ -13,6 +13,7 @@ import 'package:mbe_ui/features/analytics/domain/receivables_detail_link.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
 
+import '../../../unit/features/accounts/fake_receivables_repository.dart';
 import 'receivables_harness.dart';
 
 /// Cuentas por cobrar's drill-down taps and Exportar… (spec 088 US2, T020).
@@ -103,7 +104,10 @@ void main() {
     );
 
     expect(harness.repository.listCalls.last.asOf, DateTime(2026, 12, 5));
-    expect(find.text('Saldos al 2026-11-30'), findsOneWidget);
+    expect(
+      find.text('Saldos al 2026-11-30 de todas las sucursales'),
+      findsOneWidget,
+    );
     await tester.tap(key('receivables_cell_current_7'));
     await tester.pumpAndSettle();
     expect(
@@ -116,10 +120,30 @@ void main() {
     );
   });
 
-  testWidgets('today names no day', (tester) async {
+  testWidgets('a past day and one branch read as one sentence (#565)', (
+    tester,
+  ) async {
+    harness.repository.pageResult = defaultPage(
+      allFacilities: false,
+      facilityId: 51,
+    ).copyWith(asOf: DateTime(2026, 11, 30));
+    await pump(tester, location: '$receivablesPath?as-of=2026-12-05');
+    expect(
+      find.descendant(
+        of: key('receivables_scope'),
+        matching: find.textContaining('Saldos al 2026-11-30 de la sucursal '),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('today reads "a hoy"', (tester) async {
     await pump(tester, location: receivablesPath);
     expect(harness.repository.listCalls.last.asOf, isNull);
-    expect(key('receivables_as_of_line'), findsNothing);
+    expect(
+      find.text('Saldos actuales de todas las sucursales'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Al corriente and Vencido cells are links too', (tester) async {

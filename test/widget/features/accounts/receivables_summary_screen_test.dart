@@ -37,7 +37,10 @@ void main() {
         who: ReceivablesHarness.user(rights: const {}, administrator: true),
       );
 
-      expect(find.text('Todas las sucursales'), findsOneWidget);
+      expect(
+        find.text('Saldos actuales de todas las sucursales'),
+        findsOneWidget,
+      );
       expect(key('receivables_totals'), findsOneWidget);
       expect(
         tester.widget<Text>(key('receivables_totals_owed')).data,
@@ -165,8 +168,8 @@ void main() {
 
       expect(harness.repository.listCalls.single.facilityId, 51);
       // No Facilities read: the banner shows the id, not a name.
-      expect(find.text('Sucursal #51'), findsOneWidget);
-      expect(find.text('Todas las sucursales'), findsNothing);
+      expect(find.text('Saldos actuales de la sucursal #51'), findsOneWidget);
+      expect(find.textContaining('todas las sucursales'), findsNothing);
     });
 
     testWidgets('a scoped user with Facilities read sees the facility named', (
@@ -183,7 +186,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Sucursal Sucursal 51'), findsOneWidget);
+      expect(
+        find.text('Saldos actuales de la sucursal Sucursal 51'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a scoped user with no facility sends nothing', (tester) async {

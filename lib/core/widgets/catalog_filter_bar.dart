@@ -22,6 +22,7 @@ class CatalogFilterBar extends StatelessWidget {
     this.search,
     this.filters = const [],
     this.actions = const [],
+    this.caption,
   });
 
   /// The catalog's search control (typically a [CatalogSearchBar]), or
@@ -39,6 +40,11 @@ class CatalogFilterBar extends StatelessWidget {
   /// instead of in the app bar (spec 010 FR-018/019). The Add action is
   /// passed pre-styled as the primary action by callers.
   final List<Widget> actions;
+
+  /// Text that spells out the filters, such as the dates of a period chip
+  /// (#561): after the last filter while it fits, on its own line when it
+  /// doesn't and at the narrow layout.
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +70,18 @@ class CatalogFilterBar extends StatelessWidget {
               spacing: spacing.xs,
               children: [
                 if (search != null) Expanded(flex: 2, child: search!),
-                ...trailing,
+                if (caption == null)
+                  ...trailing
+                else
+                  Expanded(
+                    flex: 3,
+                    child: Wrap(
+                      spacing: spacing.xs,
+                      runSpacing: spacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [...trailing, caption!],
+                    ),
+                  ),
               ],
             );
           }
@@ -80,6 +97,7 @@ class CatalogFilterBar extends StatelessWidget {
                   runSpacing: spacing.xs,
                   children: trailing,
                 ),
+              if (caption != null) ...[SizedBox(height: spacing.xs), caption!],
             ],
           );
         },

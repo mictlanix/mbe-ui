@@ -21086,11 +21086,29 @@ abstract class AppLocalizations {
   /// **'All facilities'**
   String get receivablesScopeAll;
 
-  /// spec 083: accounts receivable
+  /// #565: what the receivables figures cover
   ///
   /// In en, this message translates to:
-  /// **'Facility {name}'**
-  String receivablesScopeFacility(String name);
+  /// **'Balances as of today for all facilities'**
+  String get receivablesScopeTodayAll;
+
+  /// #565: what the receivables figures cover
+  ///
+  /// In en, this message translates to:
+  /// **'Balances as of today for facility {name}'**
+  String receivablesScopeTodayFacility(String name);
+
+  /// #565: what the receivables figures cover
+  ///
+  /// In en, this message translates to:
+  /// **'Balances as of {date} for all facilities'**
+  String receivablesScopeAsOfAll(String date);
+
+  /// #565: what the receivables figures cover
+  ///
+  /// In en, this message translates to:
+  /// **'Balances as of {date} for facility {name}'**
+  String receivablesScopeAsOfFacility(String date, String name);
 
   /// spec 083: accounts receivable
   ///
@@ -24294,12 +24312,6 @@ abstract class AppLocalizations {
   /// spec 088: receivables analytics and Cliente 360
   ///
   /// In en, this message translates to:
-  /// **'360'**
-  String get receivablesCol360;
-
-  /// spec 088: receivables analytics and Cliente 360
-  ///
-  /// In en, this message translates to:
   /// **'Balance'**
   String get receivablesBalance;
 
@@ -24408,7 +24420,7 @@ abstract class AppLocalizations {
   /// spec 088: receivables analytics and Cliente 360
   ///
   /// In en, this message translates to:
-  /// **'{desde} – {hasta} · balance as of today'**
+  /// **'{desde} – {hasta}'**
   String customer360ScopeLine(String desde, String hasta);
 
   /// spec 088: receivables analytics and Cliente 360
@@ -24996,20 +25008,8 @@ abstract class AppLocalizations {
   /// mbe-api#388: Cliente 360 and receivables
   ///
   /// In en, this message translates to:
-  /// **'{desde} – {hasta} · balance as of {day}'**
-  String customer360ScopeLinePast(String desde, String hasta, String day);
-
-  /// mbe-api#388: Cliente 360 and receivables
-  ///
-  /// In en, this message translates to:
   /// **'Balance as of'**
   String get receivablesFilterAsOf;
-
-  /// mbe-api#388: Cliente 360 and receivables
-  ///
-  /// In en, this message translates to:
-  /// **'Balances as of {date}'**
-  String receivablesAsOfLine(String date);
 
   /// spec 091: fiscal and supplier analytics
   ///

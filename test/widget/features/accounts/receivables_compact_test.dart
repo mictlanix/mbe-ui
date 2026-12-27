@@ -270,20 +270,20 @@ void main() {
     );
   });
 
-  testWidgets('the 360 column stays last', (tester) async {
+  testWidgets('the 360 icon sits beside the name (#565)', (tester) async {
     await pump(tester);
 
     expect(tester.takeException(), isNull);
     final table = key('receivables_table');
-    final use = find.descendant(of: table, matching: key('receivables_use_7'));
+    final owed = find.descendant(
+      of: table,
+      matching: key('receivables_owed_7'),
+    );
     final open360 = find.descendant(
       of: table,
       matching: key('receivables_360_7'),
     );
     expect(open360, findsOneWidget);
-    expect(
-      tester.getTopLeft(open360).dx,
-      greaterThan(tester.getTopLeft(use).dx),
-    );
+    expect(tester.getTopLeft(open360).dx, lessThan(tester.getTopLeft(owed).dx));
   });
 }

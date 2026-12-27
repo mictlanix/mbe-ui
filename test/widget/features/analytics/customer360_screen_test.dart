@@ -156,8 +156,30 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('C-009 · Crédito 30 días'), findsOneWidget);
-    expect(key('customer360_scope'), findsOneWidget);
+    // Under the name, in the app bar (#561).
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('C-009 · Crédito 30 días'),
+      ),
+      findsOneWidget,
+    );
+    // The dates only, in the chips' row; the balance card says its own day.
+    final scope = tester.widget<Text>(key('customer360_scope')).data!;
+    expect(scope, matches(RegExp(r'^\d{4}-\d\d-\d\d – \d{4}-\d\d-\d\d$')));
+    // The tables stand without a card around them (#563).
+    for (final k in ['customer360_top_products', 'customer360_refunds']) {
+      expect(
+        find.ancestor(of: key('${k}_table'), matching: find.byType(Card)),
+        findsNothing,
+        reason: k,
+      );
+      expect(
+        tester.getRect(key('${k}_table')).width,
+        tester.getRect(key('customer360_aging')).width,
+        reason: k,
+      );
+    }
     for (final k in [
       'customer360_kpi_net_sales',
       'customer360_kpi_refunds',
@@ -457,16 +479,8 @@ void main() {
     );
     await pump(tester);
 
-    expect(
-      find.text(
-        _l10n.customer360ScopeLinePast(
-          '2026-01-01',
-          '2026-12-18',
-          '2026-11-30',
-        ),
-      ),
-      findsOneWidget,
-    );
+    // The dates line names the period; the card alone names the balance's day.
+    expect(find.text('2026-01-01 – 2026-12-18'), findsOneWidget);
     expect(find.text(_l10n.customer360AgingPast), findsOneWidget);
     expect(find.text(_l10n.customer360Aging), findsNothing);
     expect(find.text(_l10n.customer360BalanceAt('2026-11-30')), findsOneWidget);

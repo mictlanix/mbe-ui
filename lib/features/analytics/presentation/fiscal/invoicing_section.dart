@@ -15,7 +15,7 @@ import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart'
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_sections.dart'
-    show Customer360Card;
+    show AnalyticsTableSection;
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_section_error.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -252,8 +252,8 @@ class _TypeTable extends ConsumerWidget {
         child: CircularProgressIndicator(),
       ),
     };
-    return Customer360Card(
-      key: const Key('fiscal_types_card'),
+    return AnalyticsTableSection(
+      key: const Key('fiscal_types_section'),
       title: l10n.analyticsDimensionDocumentType,
       child: child,
     );

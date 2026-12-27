@@ -53,6 +53,49 @@ void main() {
     expect(find.byType(Wrap), findsOneWidget);
   });
 
+  testWidgets('a caption follows the last filter while it fits, and takes '
+      'its own line when it does not (#561)', (tester) async {
+    tester.view.physicalSize = const Size(1600, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Future<(Rect, Rect)> rects(double width, double filterWidth) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: width,
+              child: CatalogFilterBar(
+                filters: [
+                  SizedBox(key: const Key('f'), width: filterWidth, height: 40),
+                ],
+                caption: const SizedBox(
+                  key: Key('caption'),
+                  width: 200,
+                  height: 20,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getRect(find.byKey(const Key('f'))),
+        tester.getRect(find.byKey(const Key('caption'))),
+      );
+    }
+
+    final (filter, beside) = await rects(1200, 700);
+    expect(beside.left, greaterThan(filter.right));
+    expect(beside.center.dy, filter.center.dy);
+
+    for (final (width, filterWidth) in [(900.0, 750.0), (500.0, 100.0)]) {
+      final (filter, below) = await rects(width, filterWidth);
+      expect(below.top, greaterThan(filter.bottom), reason: '$width');
+      expect(below.left, filter.left, reason: '$width');
+    }
+  });
+
   testWidgets('with no facet filters, the single-row requirement holds '
       'trivially', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);

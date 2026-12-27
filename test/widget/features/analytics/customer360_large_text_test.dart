@@ -89,19 +89,23 @@ void main() {
       );
   });
 
-  Future<void> pump(WidgetTester tester, Size surface) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Size surface, {
+    String code = 'C-000009',
+  }) async {
     tester.platformDispatcher.textScaleFactorTestValue =
         TextSizeLevel.extraLarge.factor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final customers = _MockCustomerRepository();
     when(() => customers.get(customerId: 9)).thenAnswer(
-      (_) async => const Customer(
+      (_) async => Customer(
         customerId: 9,
-        code: 'C-000009',
+        code: code,
         name: 'Ferretería El Clavo',
         creditLimit: '50000.00',
         creditDays: 30,
-        priceList: PriceListRef(id: 1, name: 'General'),
+        priceList: const PriceListRef(id: 1, name: 'General'),
         status: EntityStatus.active,
       ),
     );
@@ -195,6 +199,25 @@ void main() {
       expect(tester.getRect(find.byType(AppBar)).width, surface.width);
     });
   }
+
+  testWidgets('phone: a long code and the credit days fit under the name, '
+      'inside the bar (#561)', (tester) async {
+    await pump(tester, AnalyticsHarness.phone, code: 'OLCA5580296428');
+
+    final bar = tester.getRect(find.byType(AppBar));
+    final name = tester.getRect(key('customer360_title'));
+    final subline = tester.getRect(key('customer360_subline'));
+    expect(name.top, greaterThanOrEqualTo(bar.top));
+    expect(subline.top, greaterThanOrEqualTo(name.bottom));
+    // Clear of the 3 px brand line.
+    expect(subline.bottom, lessThan(bar.bottom - 3));
+    expectNothingCut(tester);
+    // The dates have a line of their own under the chips.
+    expect(
+      tester.getRect(key('customer360_scope')).top,
+      greaterThanOrEqualTo(tester.getRect(key('customer360_filters')).bottom),
+    );
+  });
 
   testWidgets('phone: one column in order, the KPIs two by two, and the '
       'whole page scrolls as one', (tester) async {

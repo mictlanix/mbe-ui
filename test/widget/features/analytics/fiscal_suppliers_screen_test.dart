@@ -83,7 +83,8 @@ void main() {
     testWidgets('shows the server\'s figures, formatted, and nothing derived', (
       tester,
     ) async {
-      await pump(tester);
+      // Wide enough for the chips' row in the test font.
+      await pump(tester, surface: const Size(2000, 1000));
 
       expect(key('fiscal_invoicing'), findsOneWidget);
       expect(find.text(r'$469.03'), findsWidgets);
@@ -101,6 +102,18 @@ void main() {
       }
       // The last complete month, as the scope line says.
       expect(textOf('fiscal_scope'), '2026-11-01 a 2026-11-30');
+      // In the chips' row (#561), and the table without a card (#563).
+      expect(
+        tester.getCenter(key('fiscal_scope')).dy,
+        moreOrLessEquals(
+          tester.getCenter(key('fiscal_filters')).dy,
+          epsilon: 2,
+        ),
+      );
+      expect(
+        find.ancestor(of: key('fiscal_types'), matching: find.byType(Card)),
+        findsNothing,
+      );
       expect(fake.summaryCalls.single.start, DateTime(2026, 11));
     });
 
