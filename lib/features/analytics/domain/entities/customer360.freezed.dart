@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Customer360Query {
 
- int get customerId; DateTime get start; DateTime get end;/// Null: the server scopes.
+ int get customerId; DateTime get start; DateTime get end;/// The pressed preset, when the dates alone would mean another (#564).
+ RangePeriod? get period;/// Null: the server scopes.
  int? get facilityId;
 /// Create a copy of Customer360Query
 /// with the given fields replaced by the non-null parameter values.
@@ -28,20 +29,20 @@ $Customer360QueryCopyWith<Customer360Query> get copyWith => _$Customer360QueryCo
 @override
 bool operator ==(Object other) {
   final _this = this as Customer360Query;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer360Query&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer360Query&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.period, _this.period) || other.period == _this.period)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Customer360Query;
-  return Object.hash(runtimeType,_this.customerId,_this.start,_this.end,_this.facilityId);
+  return Object.hash(runtimeType,_this.customerId,_this.start,_this.end,_this.period,_this.facilityId);
 }
 
 @override
 String toString() {
   final _this = this as Customer360Query;
-  return 'Customer360Query(customerId: ${_this.customerId}, start: ${_this.start}, end: ${_this.end}, facilityId: ${_this.facilityId})';
+  return 'Customer360Query(customerId: ${_this.customerId}, start: ${_this.start}, end: ${_this.end}, period: ${_this.period}, facilityId: ${_this.facilityId})';
 }
 
 
@@ -52,7 +53,7 @@ abstract mixin class $Customer360QueryCopyWith<$Res>  {
   factory $Customer360QueryCopyWith(Customer360Query value, $Res Function(Customer360Query) _then) = _$Customer360QueryCopyWithImpl;
 @useResult
 $Res call({
- int customerId, DateTime start, DateTime end, int? facilityId
+ int customerId, DateTime start, DateTime end, RangePeriod? period, int? facilityId
 });
 
 
@@ -69,12 +70,13 @@ class _$Customer360QueryCopyWithImpl<$Res>
 
 /// Create a copy of Customer360Query
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? customerId = null,Object? start = null,Object? end = null,Object? facilityId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? customerId = null,Object? start = null,Object? end = null,Object? period = freezed,Object? facilityId = freezed,}) {
   return _then(Customer360Query(
 customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
+as DateTime,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as RangePeriod?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int customerId,  DateTime start,  DateTime end,  int? facilityId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int customerId,  DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Customer360Query() when $default != null:
-return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
+return $default(_that.customerId,_that.start,_that.end,_that.period,_that.facilityId);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int customerId,  DateTime start,  DateTime end,  int? facilityId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int customerId,  DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId)  $default,) {final _that = this;
 switch (_that) {
 case _Customer360Query():
-return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
+return $default(_that.customerId,_that.start,_that.end,_that.period,_that.facilityId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int customerId,  DateTime start,  DateTime end,  int? facilityId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int customerId,  DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId)?  $default,) {final _that = this;
 switch (_that) {
 case _Customer360Query() when $default != null:
-return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
+return $default(_that.customerId,_that.start,_that.end,_that.period,_that.facilityId);case _:
   return null;
 
 }
@@ -216,12 +218,14 @@ return $default(_that.customerId,_that.start,_that.end,_that.facilityId);case _:
 
 
 class _Customer360Query extends Customer360Query {
-  const _Customer360Query({required this.customerId, required this.start, required this.end, this.facilityId}): super._();
+  const _Customer360Query({required this.customerId, required this.start, required this.end, this.period, this.facilityId}): super._();
   
 
 @override final  int customerId;
 @override final  DateTime start;
 @override final  DateTime end;
+/// The pressed preset, when the dates alone would mean another (#564).
+@override final  RangePeriod? period;
 /// Null: the server scopes.
 @override final  int? facilityId;
 
@@ -235,18 +239,18 @@ _$Customer360QueryCopyWith<_Customer360Query> get copyWith => __$Customer360Quer
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer360Query&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer360Query&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.period, period) || other.period == period)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,customerId,start,end,facilityId);
+    return Object.hash(runtimeType,customerId,start,end,period,facilityId);
 }
 
 @override
 String toString() {
-    return 'Customer360Query(customerId: $customerId, start: $start, end: $end, facilityId: $facilityId)';
+    return 'Customer360Query(customerId: $customerId, start: $start, end: $end, period: $period, facilityId: $facilityId)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$Customer360QueryCopyWith<$Res> implements $Customer360Que
   factory _$Customer360QueryCopyWith(_Customer360Query value, $Res Function(_Customer360Query) _then) = __$Customer360QueryCopyWithImpl;
 @override @useResult
 $Res call({
- int customerId, DateTime start, DateTime end, int? facilityId
+ int customerId, DateTime start, DateTime end, RangePeriod? period, int? facilityId
 });
 
 
@@ -274,12 +278,13 @@ class __$Customer360QueryCopyWithImpl<$Res>
 
 /// Create a copy of Customer360Query
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? customerId = null,Object? start = null,Object? end = null,Object? facilityId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? customerId = null,Object? start = null,Object? end = null,Object? period = freezed,Object? facilityId = freezed,}) {
   return _then(_Customer360Query(
 customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
+as DateTime,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as RangePeriod?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }

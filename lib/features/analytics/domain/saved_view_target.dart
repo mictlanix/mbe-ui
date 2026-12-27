@@ -10,6 +10,7 @@ import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/view_run.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 
 /// The bridge between a screen and a saved view (spec 092, data-model.md).
@@ -69,6 +70,13 @@ sealed class SavedViewTarget {
         final id = view.definition['customer'];
         if (id is! int) throw const AppError.server();
         final facility = view.definition['facility'];
+        // In December this year is also the default range, the last 12
+        // months: say which one the view keeps (#564).
+        final fallback = Customer360Query.defaultRange(today);
+        final year =
+            view.period.key == ViewPeriodKey.thisYear &&
+            start == fallback.start &&
+            end == fallback.end;
         return Uri.parse(
           customer360Path(
             id,
@@ -76,6 +84,7 @@ sealed class SavedViewTarget {
               customerId: id,
               start: start,
               end: end,
+              period: year ? RangePeriod.year : null,
               facilityId: facility is int ? facility : null,
             ).toQuery(today),
           ),
@@ -194,7 +203,14 @@ final class CustomerTarget extends SavedViewTarget {
         if (scope is WideAccountsScope && query.facilityId != null)
           'facility': query.facilityId,
       },
-      period: ViewPeriod.fromRange(query.start, query.end, today),
+      // The default range is "Últimos 12 meses", which a view can only keep
+      // as dates; in December it is also this year's (#564).
+      period:
+          query.period == null &&
+              (start: query.start, end: query.end) ==
+                  Customer360Query.defaultRange(today)
+          ? ViewPeriod.fromScreen(CustomPeriod(query.start, query.end))
+          : ViewPeriod.fromRange(query.start, query.end, today),
     );
   }
 }

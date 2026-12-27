@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/presentation/range_period_chips.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -15,14 +16,19 @@ class Customer360PeriodChips extends ConsumerWidget {
     super.key,
     required this.start,
     required this.end,
+    this.chosen,
     required this.onChanged,
   });
 
   final DateTime start;
   final DateTime end;
 
+  /// See [RangePeriodChips.chosen].
+  final RangePeriod? chosen;
+
   /// Gets the new range unvalidated; the screen validates it.
-  final void Function(DateTime start, DateTime end) onChanged;
+  final void Function(DateTime start, DateTime end, RangePeriod? chosen)
+  onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,22 +47,23 @@ class Customer360PeriodChips extends ConsumerWidget {
       keyPrefix: 'customer360_period',
       start: start,
       end: end,
+      chosen: chosen,
       onChanged: onChanged,
       presets: [
         (
-          key: 'last12',
+          key: RangePeriod.last12,
           label: l10n.customer360PeriodLast12,
           start: last12.start,
           end: last12.end,
         ),
         (
-          key: 'year',
+          key: RangePeriod.year,
           label: l10n.analyticsPeriodThisYear,
           start: yearStart,
           end: yearEnd,
         ),
         (
-          key: 'lastMonth',
+          key: RangePeriod.lastMonth,
           label: l10n.analyticsPeriodLastMonth,
           start: monthStart,
           end: monthEnd,

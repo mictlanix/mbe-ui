@@ -615,4 +615,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(key('save_view_dialog'), findsOneWidget);
   });
+
+  group('in December this year is the last 12 months too (#564)', () {
+    bool selected(WidgetTester tester, String k) =>
+        tester.widget<ChoiceChip>(key('customer360_period_$k')).selected;
+
+    testWidgets('the pressed chip is the selected one, and the figures are '
+        'not asked for again', (tester) async {
+      final router = await pump(tester);
+      expect(selected(tester, 'last12'), isTrue);
+      final calls = harness.repository.customerCalls.length;
+
+      await tester.tap(key('customer360_period_year'));
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'year'), isTrue);
+      expect(selected(tester, 'last12'), isFalse);
+      expect(currentRouteUri(router).queryParameters, {
+        'from': '2026-01-01',
+        'to': '2026-12-16',
+        'period': 'this-year',
+      });
+      expect(harness.repository.customerCalls, hasLength(calls));
+
+      await tester.tap(key('customer360_period_last12'));
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'last12'), isTrue);
+      expect(currentRouteUri(router).queryParameters, isEmpty);
+    });
+
+    testWidgets('another period clears it', (tester) async {
+      final router = await pump(
+        tester,
+        location:
+            '/analytics/customers/9?from=2026-01-01&to=2026-12-16'
+            '&period=this-year',
+      );
+      expect(selected(tester, 'year'), isTrue);
+
+      await tester.tap(key('customer360_period_lastMonth'));
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'lastMonth'), isTrue);
+      expect(
+        currentRouteUri(router).queryParameters,
+        isNot(contains('period')),
+      );
+    });
+  });
 }

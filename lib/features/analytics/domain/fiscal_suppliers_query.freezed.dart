@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FiscalSuppliersQuery {
 
- DateTime get start; DateTime get end;/// Null: the server scopes.
+ DateTime get start; DateTime get end;/// The pressed preset, when the dates alone would mean another (#564).
+ RangePeriod? get period;/// Null: the server scopes.
  int? get facilityId;/// An issuer's RFC; null: every issuer.
  String? get issuer; PurchasesGroupBy get groupBy; int? get productId; int? get supplierId;
 /// Create a copy of FiscalSuppliersQuery
@@ -29,20 +30,20 @@ $FiscalSuppliersQueryCopyWith<FiscalSuppliersQuery> get copyWith => _$FiscalSupp
 @override
 bool operator ==(Object other) {
   final _this = this as FiscalSuppliersQuery;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FiscalSuppliersQuery&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.groupBy, _this.groupBy) || other.groupBy == _this.groupBy)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FiscalSuppliersQuery&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.period, _this.period) || other.period == _this.period)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.groupBy, _this.groupBy) || other.groupBy == _this.groupBy)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.supplierId, _this.supplierId) || other.supplierId == _this.supplierId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FiscalSuppliersQuery;
-  return Object.hash(runtimeType,_this.start,_this.end,_this.facilityId,_this.issuer,_this.groupBy,_this.productId,_this.supplierId);
+  return Object.hash(runtimeType,_this.start,_this.end,_this.period,_this.facilityId,_this.issuer,_this.groupBy,_this.productId,_this.supplierId);
 }
 
 @override
 String toString() {
   final _this = this as FiscalSuppliersQuery;
-  return 'FiscalSuppliersQuery(start: ${_this.start}, end: ${_this.end}, facilityId: ${_this.facilityId}, issuer: ${_this.issuer}, groupBy: ${_this.groupBy}, productId: ${_this.productId}, supplierId: ${_this.supplierId})';
+  return 'FiscalSuppliersQuery(start: ${_this.start}, end: ${_this.end}, period: ${_this.period}, facilityId: ${_this.facilityId}, issuer: ${_this.issuer}, groupBy: ${_this.groupBy}, productId: ${_this.productId}, supplierId: ${_this.supplierId})';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $FiscalSuppliersQueryCopyWith<$Res>  {
   factory $FiscalSuppliersQueryCopyWith(FiscalSuppliersQuery value, $Res Function(FiscalSuppliersQuery) _then) = _$FiscalSuppliersQueryCopyWithImpl;
 @useResult
 $Res call({
- DateTime start, DateTime end, int? facilityId, String? issuer, PurchasesGroupBy groupBy, int? productId, int? supplierId
+ DateTime start, DateTime end, RangePeriod? period, int? facilityId, String? issuer, PurchasesGroupBy groupBy, int? productId, int? supplierId
 });
 
 
@@ -70,11 +71,12 @@ class _$FiscalSuppliersQueryCopyWithImpl<$Res>
 
 /// Create a copy of FiscalSuppliersQuery
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? start = null,Object? end = null,Object? facilityId = freezed,Object? issuer = freezed,Object? groupBy = null,Object? productId = freezed,Object? supplierId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? start = null,Object? end = null,Object? period = freezed,Object? facilityId = freezed,Object? issuer = freezed,Object? groupBy = null,Object? productId = freezed,Object? supplierId = freezed,}) {
   return _then(FiscalSuppliersQuery(
 start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
+as DateTime,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as RangePeriod?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as String?,groupBy: null == groupBy ? _self.groupBy : groupBy // ignore: cast_nullable_to_non_nullable
 as PurchasesGroupBy,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
@@ -164,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime start,  DateTime end,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FiscalSuppliersQuery() when $default != null:
-return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
+return $default(_that.start,_that.end,_that.period,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
   return orElse();
 
 }
@@ -185,10 +187,10 @@ return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupB
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime start,  DateTime end,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)  $default,) {final _that = this;
 switch (_that) {
 case _FiscalSuppliersQuery():
-return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
+return $default(_that.start,_that.end,_that.period,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +207,10 @@ return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupB
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime start,  DateTime end,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime start,  DateTime end,  RangePeriod? period,  int? facilityId,  String? issuer,  PurchasesGroupBy groupBy,  int? productId,  int? supplierId)?  $default,) {final _that = this;
 switch (_that) {
 case _FiscalSuppliersQuery() when $default != null:
-return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
+return $default(_that.start,_that.end,_that.period,_that.facilityId,_that.issuer,_that.groupBy,_that.productId,_that.supplierId);case _:
   return null;
 
 }
@@ -220,11 +222,13 @@ return $default(_that.start,_that.end,_that.facilityId,_that.issuer,_that.groupB
 
 
 class _FiscalSuppliersQuery extends FiscalSuppliersQuery {
-  const _FiscalSuppliersQuery({required this.start, required this.end, this.facilityId, this.issuer, this.groupBy = PurchasesGroupBy.supplier, this.productId, this.supplierId}): super._();
+  const _FiscalSuppliersQuery({required this.start, required this.end, this.period, this.facilityId, this.issuer, this.groupBy = PurchasesGroupBy.supplier, this.productId, this.supplierId}): super._();
   
 
 @override final  DateTime start;
 @override final  DateTime end;
+/// The pressed preset, when the dates alone would mean another (#564).
+@override final  RangePeriod? period;
 /// Null: the server scopes.
 @override final  int? facilityId;
 /// An issuer's RFC; null: every issuer.
@@ -243,18 +247,18 @@ _$FiscalSuppliersQueryCopyWith<_FiscalSuppliersQuery> get copyWith => __$FiscalS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FiscalSuppliersQuery&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.groupBy, groupBy) || other.groupBy == groupBy)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FiscalSuppliersQuery&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.period, period) || other.period == period)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.groupBy, groupBy) || other.groupBy == groupBy)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,start,end,facilityId,issuer,groupBy,productId,supplierId);
+    return Object.hash(runtimeType,start,end,period,facilityId,issuer,groupBy,productId,supplierId);
 }
 
 @override
 String toString() {
-    return 'FiscalSuppliersQuery(start: $start, end: $end, facilityId: $facilityId, issuer: $issuer, groupBy: $groupBy, productId: $productId, supplierId: $supplierId)';
+    return 'FiscalSuppliersQuery(start: $start, end: $end, period: $period, facilityId: $facilityId, issuer: $issuer, groupBy: $groupBy, productId: $productId, supplierId: $supplierId)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$FiscalSuppliersQueryCopyWith<$Res> implements $FiscalSupp
   factory _$FiscalSuppliersQueryCopyWith(_FiscalSuppliersQuery value, $Res Function(_FiscalSuppliersQuery) _then) = __$FiscalSuppliersQueryCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime start, DateTime end, int? facilityId, String? issuer, PurchasesGroupBy groupBy, int? productId, int? supplierId
+ DateTime start, DateTime end, RangePeriod? period, int? facilityId, String? issuer, PurchasesGroupBy groupBy, int? productId, int? supplierId
 });
 
 
@@ -282,11 +286,12 @@ class __$FiscalSuppliersQueryCopyWithImpl<$Res>
 
 /// Create a copy of FiscalSuppliersQuery
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? start = null,Object? end = null,Object? facilityId = freezed,Object? issuer = freezed,Object? groupBy = null,Object? productId = freezed,Object? supplierId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? start = null,Object? end = null,Object? period = freezed,Object? facilityId = freezed,Object? issuer = freezed,Object? groupBy = null,Object? productId = freezed,Object? supplierId = freezed,}) {
   return _then(_FiscalSuppliersQuery(
 start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
-as DateTime,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
+as DateTime,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as RangePeriod?,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as String?,groupBy: null == groupBy ? _self.groupBy : groupBy // ignore: cast_nullable_to_non_nullable
 as PurchasesGroupBy,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable

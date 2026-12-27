@@ -365,6 +365,30 @@ void main() {
       expect(fake.summaryCalls.last.start, DateTime(2026));
     });
 
+    testWidgets('in December the last 12 months stay selected, though they '
+        'are this year too (#564)', (tester) async {
+      final router = await pump(tester);
+      bool selected(String k) =>
+          tester.widget<ChoiceChip>(key('fiscal_period_$k')).selected;
+
+      await tester.tap(key('fiscal_period_last12'));
+      await tester.pumpAndSettle();
+      expect(selected('last12'), isTrue);
+      expect(selected('year'), isFalse);
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['period'],
+        'last-12-months',
+      );
+
+      await tester.tap(key('fiscal_period_year'));
+      await tester.pumpAndSettle();
+      expect(selected('year'), isTrue);
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters,
+        isNot(contains('period')),
+      );
+    });
+
     testWidgets('the filters button is absent for a scoped user with one '
         'issuer', (tester) async {
       fake.issuersResult = [(rfc: 'DRA2110148A1', name: 'DISTRIBUIDORA RAMOS')];

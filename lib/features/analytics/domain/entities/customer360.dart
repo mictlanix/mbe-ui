@@ -4,6 +4,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' show DateTimeToDate;
 
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 
 part 'customer360.freezed.dart';
 
@@ -40,8 +41,8 @@ enum DueBucket {
       values.where((b) => b.wire == value).firstOrNull;
 }
 
-/// Cliente 360's addressable state. URL keys: `from`, `to`, `facility`;
-/// the customer is the path. Defaults are left out.
+/// Cliente 360's addressable state. URL keys: `from`, `to`, `period`,
+/// `facility`; the customer is the path. Defaults are left out.
 @freezed
 abstract class Customer360Query with _$Customer360Query {
   const Customer360Query._();
@@ -50,6 +51,9 @@ abstract class Customer360Query with _$Customer360Query {
     required int customerId,
     required DateTime start,
     required DateTime end,
+
+    /// The pressed preset, when the dates alone would mean another (#564).
+    RangePeriod? period,
 
     /// Null: the server scopes.
     int? facilityId,
@@ -79,18 +83,30 @@ abstract class Customer360Query with _$Customer360Query {
       customerId: customerId,
       start: start,
       end: end,
+      period: RangePeriod.fromWire(query.facet('period')),
       facilityId: int.tryParse(query.facet('facility') ?? ''),
     );
   }
 
-  /// The URL query; a range equal to the default for [today] is left out.
+  /// The URL query; a range equal to the default for [today] is left out,
+  /// unless [period] says it is not the default the user chose.
   ListQuery toQuery(DateTime today) {
     final d = defaultRange(today);
     return const ListQuery()
-        .withFacet('from', start == d.start ? null : formatIsoDate(start))
-        .withFacet('to', end == d.end ? null : formatIsoDate(end))
+        .withFacet(
+          'from',
+          start == d.start && period == null ? null : formatIsoDate(start),
+        )
+        .withFacet(
+          'to',
+          end == d.end && period == null ? null : formatIsoDate(end),
+        )
+        .withFacet('period', period?.wire)
         .withFacet('facility', facilityId?.toString());
   }
+
+  /// What the figures read: the pressed preset changes none of them.
+  Customer360Query get requestKey => copyWith(period: null);
 
   /// The request for the read and the export alike.
   api.AnalyticsCustomerRequest toRequest() => api.AnalyticsCustomerRequest(

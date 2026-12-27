@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/presentation/range_period_chips.dart';
 import 'analytics_harness.dart';
 
 void main() {
   final presets = <RangePreset>[
     (
-      key: 'lastMonth',
+      key: RangePeriod.lastMonth,
       label: 'Mes pasado',
       start: DateTime(2026, 11),
       end: DateTime(2026, 11, 30),
     ),
     (
-      key: 'year',
+      key: RangePeriod.year,
       label: 'Este año',
       start: DateTime(2026),
       end: DateTime(2026, 12, 19),
@@ -35,7 +36,7 @@ void main() {
         presets: presets,
         start: start,
         end: end,
-        onChanged: (s, e) => changes.add((s, e)),
+        onChanged: (s, e, _) => changes.add((s, e)),
       ),
     );
     return changes;
@@ -64,7 +65,7 @@ void main() {
             presets: presets,
             start: DateTime(2026, 3),
             end: DateTime(2026, 4, 2),
-            onChanged: (_, _) {},
+            onChanged: (_, _, _) {},
           ),
         ),
       ),
@@ -89,5 +90,23 @@ void main() {
     );
     await tester.tap(key('fiscal_period_year'));
     expect(changes, [(DateTime(2026), DateTime(2026, 12, 19))]);
+  });
+
+  testWidgets('a chosen preset whose dates no longer match is ignored (#564)', (
+    tester,
+  ) async {
+    await h.pumpChild(
+      tester,
+      RangePeriodChips(
+        keyPrefix: 'fiscal_period',
+        presets: presets,
+        start: DateTime(2026, 11),
+        end: DateTime(2026, 11, 30),
+        chosen: RangePeriod.year,
+        onChanged: (_, _, _) {},
+      ),
+    );
+    expect(selected(tester, 'fiscal_period_lastMonth'), isTrue);
+    expect(selected(tester, 'fiscal_period_year'), isFalse);
   });
 }

@@ -10,6 +10,7 @@ import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/view_run.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 
@@ -111,6 +112,7 @@ void main() {
           customerId: 1,
           start: d(2026, 1, 1),
           end: d(2026, 12, 21),
+          period: RangePeriod.year,
           facilityId: 5,
         ),
         scope: wide,
@@ -118,6 +120,41 @@ void main() {
       )!;
       expect(t.definition, {'customer': 1, 'facility': 5});
       expect(t.period.key, ViewPeriodKey.thisYear);
+    });
+
+    test('customer: the last 12 months keep their dates in December, never '
+        'this year (#564)', () {
+      final t = CustomerTarget.from(
+        Customer360Query(
+          customerId: 1,
+          start: d(2026, 1, 1),
+          end: d(2026, 12, 21),
+        ),
+        scope: wide,
+        today: today,
+      )!;
+      expect(t.period.key, ViewPeriodKey.fixed);
+      expect(t.period.start, d(2026, 1, 1));
+      expect(t.period.end, d(2026, 12, 21));
+    });
+
+    test('customer: a this-year view opens on Este año in December (#564)', () {
+      final t = CustomerTarget.from(
+        Customer360Query(
+          customerId: 1,
+          start: d(2026, 1, 1),
+          end: d(2026, 12, 21),
+          period: RangePeriod.year,
+        ),
+        scope: wide,
+        today: today,
+      )!;
+      final uri = SavedViewTarget.openUri(
+        view(t),
+        ViewRun(start: d(2026, 1, 1), end: d(2026, 12, 21)),
+        today,
+      );
+      expect(uri.queryParameters['period'], 'this-year');
     });
   });
 
