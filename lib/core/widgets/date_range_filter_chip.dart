@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/app_date_range_picker.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// A `FilterChip` reporting a selected date range, opening
@@ -85,7 +86,7 @@ class DateRangeFilterChip extends ConsumerWidget {
     final now = DateTime.now();
     final effectiveFirstDate = firstDate ?? DateTime(now.year - 1);
     final effectiveLastDate = DateTime(now.year, now.month, now.day);
-    final range = await showDateRangePicker(
+    final range = await showAppDateRangePicker(
       context: context,
       firstDate: effectiveFirstDate,
       lastDate: effectiveLastDate,

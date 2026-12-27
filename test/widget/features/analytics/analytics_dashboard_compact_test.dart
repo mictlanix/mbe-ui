@@ -20,10 +20,6 @@ import 'analytics_harness.dart';
 
 /// Spec 085 T034 (wireframes "Tablero" compact tier, constitution §V, §VI):
 /// Tablero at 390 × 844 and at 1280 × 800, both at the largest text size.
-///
-/// "Personalizado" is reached but never opened: Flutter's own
-/// `showDateRangePicker` overflows its header at phone width in es-MX, a
-/// framework widget also opened by `DateRangeFilterChip`, out of this spec.
 final _routes = [
   GoRoute(
     path: '/analytics',
@@ -298,6 +294,28 @@ void main() {
       expect(
         h.repository.dashboardCalls.last.request.start,
         DateTime(AnalyticsHarness.today.year),
+      );
+    });
+
+    testWidgets('Personalizado opens the range picker with nothing cut '
+        '(#483)', (tester) async {
+      await pump(tester, surface);
+      await tester.ensureVisible(key('analytics_period_custom'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('analytics_period_custom'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byType(DateRangePickerDialog),
+                matching: find.byType(NavigationToolbar),
+              ),
+            )
+            .height,
+        kToolbarHeight,
       );
     });
 

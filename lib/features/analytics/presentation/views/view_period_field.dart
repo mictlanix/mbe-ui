@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/widgets/app_date_range_picker.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/view_labels.dart';
@@ -56,7 +57,7 @@ class _ViewPeriodFieldState extends ConsumerState<ViewPeriodField> {
   Future<void> _pickRange() async {
     final today = DateUtils.dateOnly(DateTime.now());
     final start = _value.start, end = _value.end;
-    final range = await showDateRangePicker(
+    final range = await showAppDateRangePicker(
       context: context,
       firstDate: kExploreHistoryStart,
       lastDate: today,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/widgets/app_date_range_picker.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/presentation/period_chip_row.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -80,7 +81,7 @@ class RangePeriodChips extends ConsumerWidget {
 
   Future<void> _pickRange(BuildContext context, DateTime today) async {
     final first = DateTime(today.year - _pickerYearsBack);
-    final range = await showDateRangePicker(
+    final range = await showAppDateRangePicker(
       context: context,
       firstDate: first,
       lastDate: today,

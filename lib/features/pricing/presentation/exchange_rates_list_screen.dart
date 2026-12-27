@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/domain/currency.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/app_date_range_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -99,7 +100,7 @@ class ExchangeRatesListScreen extends ConsumerWidget {
                           '${fmt.display.date(filter.dateTo ?? filter.dateFrom!)}',
               ),
               onPressed: () async {
-                final range = await showDateRangePicker(
+                final range = await showAppDateRangePicker(
                   context: context,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
