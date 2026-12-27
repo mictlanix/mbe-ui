@@ -160,6 +160,10 @@ sealed class DefinitionNote with _$DefinitionNote {
   const factory DefinitionNote.clampedPeriod() = ClampedPeriod;
 }
 
+/// The address keys the request does not carry: chart or table, "Otros" and the
+/// report's required choices. A saved view keeps them as they are here.
+const kExploreScreenKeys = ['show', 'others', 'need'];
+
 const _defaultPeriod = PresetPeriod(PeriodPreset.thisMonth);
 
 /// A report definition: what Explorar asks the server and what its address
@@ -505,9 +509,9 @@ abstract class ExploreDefinition with _$ExploreDefinition {
 
   /// A saved report's request read back (spec 092): measures, dimensions,
   /// grain, filters, comparison, VAT, sort, top, stock options and facility,
-  /// with the request's dates as a custom period. Screen-only settings (view,
-  /// "Otros", needs) take their defaults, because the server does not keep
-  /// them. The hidden cost-coverage measure is whatever the request held.
+  /// with the request's dates as a custom period. The screen-only settings
+  /// ([kExploreScreenKeys]) are not in the request and take their defaults;
+  /// a saved view keeps them beside it. The hidden cost-coverage measure is whatever the request held.
   static ExploreDefinition fromRequest(api.AnalyticsQueryRequest r) {
     final stock = r.stockOptions;
     return ExploreDefinition(

@@ -43,3 +43,9 @@ String savedViewKindLabel(AppLocalizations l10n, SavedViewKind kind) =>
       SavedViewKind.detail => l10n.savedViewKindDetail,
       SavedViewKind.customer => l10n.savedViewKindCustomer,
     };
+
+/// Why a view would no longer open, from the refusal's code.
+String viewProblemLabel(AppLocalizations l10n, String code) =>
+    code == 'analytics.period_invalid'
+    ? l10n.savedViewProblemPeriod
+    : l10n.savedViewProblemDefinition;

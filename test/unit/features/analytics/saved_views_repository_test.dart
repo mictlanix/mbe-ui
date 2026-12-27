@@ -115,6 +115,45 @@ void main() {
       expect(views[0].modifiedAt, DateTime(2026, 12, 20, 10, 30));
     });
 
+    test('the screen settings and a broken view\'s reason', () async {
+      final repo = _repo(
+        (o) async => okJson([
+          viewJson()..['presentation'] = {'show': 'table'},
+          viewJson(id: 5)
+            ..['valid'] = false
+            ..['problem'] = 'analytics.period_invalid',
+        ]),
+      );
+      final views = await repo.listViews();
+      expect(views[0].presentation, {'show': 'table'});
+      expect(views[0].problem, isNull);
+      expect(views[1].presentation, isNull);
+      expect(views[1].problem, 'analytics.period_invalid');
+    });
+
+    test('recipients are asked for the view and the text', () async {
+      Map<String, Object?>? query;
+      final repo = _repo((o) async {
+        expect(o.path, '/api/v1/analytics/recipients');
+        query = o.queryParameters;
+        return okJson({
+          'items': [
+            {'user_id': 'ana', 'name': 'Ana Ruiz'},
+            {'user_id': 'beto', 'name': null},
+          ],
+          'total': 2,
+          'skip': 0,
+          'limit': 20,
+        });
+      });
+      expect(await repo.listRecipients(4, search: 'a'), [
+        (id: 'ana', name: 'Ana Ruiz'),
+        (id: 'beto', name: null),
+      ]);
+      expect(query!['view'], 4);
+      expect(query!['search'], 'a');
+    });
+
     test('create posts the kind, definition and period', () async {
       Map<String, Object?>? body;
       final repo = _repo((o) async {
@@ -131,8 +170,8 @@ void main() {
         const SavedViewDraft(
           name: 'qa092 vista',
           period: ViewPeriod(key: ViewPeriodKey.lastNDays, days: 7),
-          sharedWith: ['x'],
         ),
+        presentation: const {'show': 'table', 'others': '0'},
       );
       expect(v.id, 4);
       expect(body!['kind'], 'query');
@@ -142,7 +181,7 @@ void main() {
         'dimensions': <String>[],
       });
       expect(body!['period'], {'key': 'last_n_days', 'days': 7});
-      expect(body!['shared_with'], ['x']);
+      expect(body!['presentation'], {'show': 'table', 'others': '0'});
     });
 
     test('a PATCH carries only the given fields', () async {
@@ -226,18 +265,20 @@ void main() {
       expect(run.end, DateTime(2026, 11, 30));
     });
 
-    test('a detail answer has no dates', () async {
+    test('a detail answer keeps its dates', () async {
       final repo = _repo(
         (o) async => okJson({
           'as_of': '2026-12-21T14:00:00',
           'items': <Object?>[],
           'total': 0,
           'sums': <String, Object?>{},
+          'start': '2026-11-01',
+          'end': '2026-11-30',
         }),
       );
       final run = await repo.runView(5, SavedViewKind.detail);
-      expect(run.start, isNull);
-      expect(run.end, isNull);
+      expect(run.start, DateTime(2026, 11));
+      expect(run.end, DateTime(2026, 11, 30));
     });
 
     test('posts to the run route', () async {
@@ -269,6 +310,31 @@ void main() {
       expect(s.format, ScheduleFormat.xlsx);
       expect(s.nextRunAt, DateTime(2026, 12, 21, 8));
       expect(s.viewId, 4);
+      expect(s.viewName, 'qa092 vista');
+      expect(s.owner, 'admin');
+      expect(s.ownerName, isNull);
+      expect(s.lastSend, isNull);
+    });
+
+    test('list reads the owner\'s name and the last send', () async {
+      final repo = _repo(
+        (o) async => okJson([
+          scheduleJson()
+            ..['owner_name'] = 'Ana Ruiz'
+            ..['last_send'] = {
+              'occurrence': '2026-12-18T08:00:00',
+              'outcome': 'failed',
+              'code': 'analytics.attachment_too_large',
+            },
+        ]),
+      );
+      final s = (await repo.listSchedules()).single;
+      expect(s.ownerName, 'Ana Ruiz');
+      expect(s.lastSend, (
+        occurrence: DateTime(2026, 12, 18, 8),
+        outcome: SendOutcomeKind.failed,
+        code: 'analytics.attachment_too_large',
+      ));
     });
 
     test('create sends every field with the view', () async {

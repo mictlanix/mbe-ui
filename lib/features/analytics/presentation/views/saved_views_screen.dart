@@ -139,10 +139,10 @@ class SavedViewsScreen extends ConsumerWidget {
             onData: (page) => DataTableView<SavedView>(
               key: const Key('views_table'),
               columns: [
-                DataTableColumn.text(
+                DataTableColumn(
                   label: l10n.columnName,
                   size: ColumnSize.L,
-                  text: (v) => v.name,
+                  cellBuilder: (context, v) => _NameCell(view: v),
                 ),
                 DataTableColumn.text(
                   label: l10n.columnType,
@@ -223,6 +223,41 @@ List<Widget> savedViewRowActions(
           ? KeyedSubtree(key: Key('view_actions_${v.id}'), child: w)
           : w,
   ];
+}
+
+/// The name, marked with the reason when the view would no longer open.
+class _NameCell extends StatelessWidget {
+  const _NameCell({required this.view});
+
+  final SavedView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final problem = view.problem;
+    final reason = problem == null
+        ? null
+        : viewProblemLabel(AppLocalizations.of(context)!, problem);
+    return Row(
+      spacing: theme.spacing.sm,
+      children: [
+        if (reason != null)
+          Tooltip(
+            key: Key('view_problem_${view.id}'),
+            message: reason,
+            child: Icon(
+              Icons.error_outline,
+              size: 18,
+              color: theme.colorScheme.error,
+              semanticLabel: reason,
+            ),
+          ),
+        Flexible(
+          child: Text(view.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    );
+  }
 }
 
 /// "Yo" or the owner's user id, and the "Compartida" mark on an own view

@@ -26,10 +26,7 @@ import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
 /// - an issuer query with `uninvoiced_sales` is refused 422, and the UI
 ///   request never sends it (guard);
 /// - the `invoices` export's `row_count` equals the detail total under the
-///   same explicit status filter (stamped and cancelled: any filter naming
-///   pending answers 500);
-/// - a status filter naming pending still answers 500 (mbe-api#399): the step
-///   fails once the server is fixed, so the guard is dropped then.
+///   same explicit status filter (stamped and cancelled).
 ///
 /// The scoped accounts `qa091fiscal` (48), `qa091purch` (75) and
 /// `qa091fdocs` (23), each facility 51, are checked when present.

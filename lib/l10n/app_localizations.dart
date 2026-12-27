@@ -25707,23 +25707,53 @@ abstract class AppLocalizations {
   /// **'Next send'**
   String get schedulesColumnNextRun;
 
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'To share it, save it first, then edit it in Saved views.'**
+  String get savedViewShareLater;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Only users with access to this view\'s data are listed.'**
+  String get savedViewUsersHint;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Users could not be searched.'**
+  String get savedViewUserSearchFailed;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'This view no longer opens: its period is not valid.'**
+  String get savedViewProblemPeriod;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'This view no longer opens: it uses data that changed or no longer exists.'**
+  String get savedViewProblemDefinition;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Last send'**
+  String get schedulesColumnLastSend;
+
+  /// mbe-api#400: saved views and schedules
+  ///
+  /// In en, this message translates to:
+  /// **'No recipients: only the owner ({owner}) receives it.'**
+  String schedulesRecipientsOwner(String owner);
+
   /// spec 092: saved views and scheduled sends
   ///
   /// In en, this message translates to:
   /// **'Active'**
   String get schedulesColumnActive;
-
-  /// spec 092: saved views and scheduled sends
-  ///
-  /// In en, this message translates to:
-  /// **'Another user'**
-  String get schedulesOwnerOther;
-
-  /// spec 092: saved views and scheduled sends
-  ///
-  /// In en, this message translates to:
-  /// **'View no. {id}'**
-  String schedulesViewFallback(String id);
 
   /// spec 092: saved views and scheduled sends
   ///
@@ -25938,7 +25968,7 @@ abstract class AppLocalizations {
   /// spec 092: saved views and scheduled sends
   ///
   /// In en, this message translates to:
-  /// **'No recipients'**
+  /// **'Without recipients, only you receive it.'**
   String get scheduleRecipientsNone;
 
   /// spec 092: saved views and scheduled sends

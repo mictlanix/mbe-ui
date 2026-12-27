@@ -90,14 +90,51 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(tester.widget<Text>(key('schedule_recipients_2')).data, '0');
+    // Without recipients it goes to the owner alone.
+    expect(tester.widget<Text>(key('schedule_recipients_2')).data, '1');
+    expect(
+      find.byTooltip('Sin destinatarios: solo lo recibe el propietario (Yo).'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a view not in the list reads by its number', (tester) async {
-    fake.schedules.add(aSchedule(id: 9, viewId: 99));
+  testWidgets('a view not in the caller\'s list reads by its name', (
+    tester,
+  ) async {
+    fake.schedules.add(
+      aSchedule(id: 9, viewId: 99, viewName: 'Ajena', owner: 'zoe'),
+    );
     await pump(tester);
-    expect(inTable(find.text('Vista n.º 99')), findsOneWidget);
+    expect(inTable(find.text('Ajena')), findsOneWidget);
+    expect(inTable(find.text('zoe')), findsOneWidget); // no employee name
   });
+
+  testWidgets(
+    'the last send: its outcome, with the date and reason in the tooltip',
+    (tester) async {
+      await pump(tester);
+      expect(
+        find.descendant(
+          of: key('schedule_last_3'),
+          matching: find.text('Falló'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: key('schedule_last_3'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Tooltip &&
+                w.message!.startsWith('2026-12-20 07:30\n') &&
+                w.message!.contains('archivo'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(key('schedule_last_1'), findsNothing); // never sent
+    },
+  );
 
   testWidgets('the Activo facet: three states, badge and address', (
     tester,
@@ -192,7 +229,7 @@ void main() {
       await pump(tester);
       expect(inTable(find.text('Propietario')), findsOneWidget);
       expect(inTable(find.text('Yo')), findsNWidgets(2));
-      expect(inTable(find.text('Otro usuario')), findsOneWidget);
+      expect(inTable(find.text('Olga Torres')), findsOneWidget);
       expect(key('schedule_edit_1'), findsOneWidget);
       expect(key('schedule_enabled_1'), findsOneWidget);
       expect(key('schedule_edit_3'), findsNothing);

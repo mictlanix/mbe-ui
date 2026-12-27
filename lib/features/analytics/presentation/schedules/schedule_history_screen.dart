@@ -62,10 +62,7 @@ class ScheduleHistoryScreen extends ConsumerWidget {
     final row = rows.value
         ?.where((r) => r.schedule.id == scheduleId)
         .firstOrNull;
-    final title = row == null
-        ? l10n.schedulesTitle
-        : (row.viewName ??
-              l10n.schedulesViewFallback('${row.schedule.viewId}'));
+    final title = row == null ? l10n.schedulesTitle : row.schedule.viewName;
 
     final Widget body;
     if (rows.hasError) {
@@ -121,12 +118,7 @@ class _Header extends ConsumerWidget {
     final facts = FactStripRow(
       key: const Key('schedule_history_facts'),
       facts: [
-        CompactField(
-          label: l10n.schedulesColumnView,
-          child: Text(
-            row.viewName ?? l10n.schedulesViewFallback('${s.viewId}'),
-          ),
-        ),
+        CompactField(label: l10n.schedulesColumnView, child: Text(s.viewName)),
         CompactField(
           label: l10n.schedulesColumnWhen,
           child: Text(scheduleWhenLabel(l10n, s)),
@@ -171,7 +163,7 @@ class _Header extends ConsumerWidget {
               onPressed: () => showScheduleDialog(
                 context,
                 viewId: s.viewId,
-                viewName: row.viewName ?? '',
+                viewName: s.viewName,
                 viewKind: row.viewKind,
                 schedule: s,
               ),
@@ -203,12 +195,7 @@ class _Header extends ConsumerWidget {
           label: l10n.cancelButton,
           onPressed: () => Navigator.of(dialogContext).pop(false),
         ),
-        body: Text(
-          l10n.scheduleDeleteBody(
-            row.viewName ??
-                l10n.schedulesViewFallback('${row.schedule.viewId}'),
-          ),
-        ),
+        body: Text(l10n.scheduleDeleteBody(row.schedule.viewName)),
       ),
     );
     if (confirmed != true) return;
@@ -268,8 +255,11 @@ class _Sends extends ConsumerWidget {
           ),
           DataTableColumn(
             label: l10n.scheduleHistoryColumnOutcome,
-            size: ColumnSize.S,
-            cellBuilder: (context, s) => SendOutcomeChip(send: s),
+            fixedWidth: sendOutcomeColumnWidth(context),
+            cellBuilder: (context, s) => SendOutcomeChip(
+              key: Key('send_outcome_${s.id}'),
+              outcome: s.outcome,
+            ),
           ),
           DataTableColumn.text(
             label: l10n.scheduleHistoryColumnSentTo,
@@ -316,27 +306,38 @@ class _Sends extends ConsumerWidget {
 /// Enviado, Falló, Omitido, En curso. A send the server left running over
 /// 10 minutes already arrives as failed.
 class SendOutcomeChip extends StatelessWidget {
-  const SendOutcomeChip({super.key, required this.send});
+  const SendOutcomeChip({super.key, required this.outcome});
 
-  final ScheduleSend send;
+  final SendOutcomeKind outcome;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final (label, tone) = switch (send.outcome) {
-      SendOutcomeKind.sent => (l10n.scheduleOutcomeSent, StatusTone.success),
-      SendOutcomeKind.failed => (l10n.scheduleOutcomeFailed, StatusTone.error),
-      SendOutcomeKind.skipped => (
-        l10n.scheduleOutcomeSkipped,
-        StatusTone.neutral,
-      ),
-      SendOutcomeKind.running => (l10n.scheduleOutcomeRunning, StatusTone.info),
-    };
     return StatusChip<SendOutcomeKind>(
-      key: Key('send_outcome_${send.id}'),
-      value: send.outcome,
-      label: label,
-      tone: tone,
+      value: outcome,
+      label: _outcomeLabel(l10n, outcome),
+      tone: switch (outcome) {
+        SendOutcomeKind.sent => StatusTone.success,
+        SendOutcomeKind.failed => StatusTone.error,
+        SendOutcomeKind.skipped => StatusTone.neutral,
+        SendOutcomeKind.running => StatusTone.info,
+      },
     );
   }
+}
+
+String _outcomeLabel(AppLocalizations l10n, SendOutcomeKind outcome) =>
+    switch (outcome) {
+      SendOutcomeKind.sent => l10n.scheduleOutcomeSent,
+      SendOutcomeKind.failed => l10n.scheduleOutcomeFailed,
+      SendOutcomeKind.skipped => l10n.scheduleOutcomeSkipped,
+      SendOutcomeKind.running => l10n.scheduleOutcomeRunning,
+    };
+
+/// The width of a column of [SendOutcomeChip]s: no outcome is ever cut.
+double sendOutcomeColumnWidth(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return statusColumnWidth(context, [
+    for (final outcome in SendOutcomeKind.values) _outcomeLabel(l10n, outcome),
+  ]);
 }

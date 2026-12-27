@@ -15492,15 +15492,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get schedulesColumnNextRun => 'Próximo envío';
 
   @override
-  String get schedulesColumnActive => 'Activo';
+  String get savedViewShareLater =>
+      'Para compartirla, guárdala y luego edítala en Vistas guardadas.';
 
   @override
-  String get schedulesOwnerOther => 'Otro usuario';
+  String get savedViewUsersHint =>
+      'Solo aparecen usuarios con acceso a los datos de esta vista.';
 
   @override
-  String schedulesViewFallback(String id) {
-    return 'Vista n.º $id';
+  String get savedViewUserSearchFailed => 'No se pudo buscar usuarios.';
+
+  @override
+  String get savedViewProblemPeriod =>
+      'La vista ya no se puede abrir: su periodo no es válido.';
+
+  @override
+  String get savedViewProblemDefinition =>
+      'La vista ya no se puede abrir: usa datos que cambiaron o ya no existen.';
+
+  @override
+  String get schedulesColumnLastSend => 'Último envío';
+
+  @override
+  String schedulesRecipientsOwner(String owner) {
+    return 'Sin destinatarios: solo lo recibe el propietario ($owner).';
   }
+
+  @override
+  String get schedulesColumnActive => 'Activo';
 
   @override
   String schedulesWhenDaily(String time) {
@@ -15618,7 +15637,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scheduleRecipientsLabel => 'Destinatarios';
 
   @override
-  String get scheduleRecipientsNone => 'Sin destinatarios';
+  String get scheduleRecipientsNone =>
+      'Sin destinatarios, el envío te llega solo a ti.';
 
   @override
   String get scheduleEnabledLabel => 'Activo';

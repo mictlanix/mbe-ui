@@ -42,6 +42,11 @@ SavedView mapSavedView(api.AnalyticsViewResponse r) => SavedView(
   period: mapViewPeriod(r.period),
   sharedWith: r.sharedWith.toList(),
   modifiedAt: r.modificationTime,
+  presentation: switch (r.presentation) {
+    final p? => {for (final e in p.entries) e.key: _plain(e.value)},
+    null => null,
+  },
+  problem: r.valid ? null : r.problem ?? 'analytics.view_invalid',
 );
 
 BuiltMap<String, JsonObject?> definitionToApi(Map<String, Object?> d) =>
@@ -53,14 +58,17 @@ BuiltMap<String, JsonObject?> definitionToApi(Map<String, Object?> d) =>
 api.AnalyticsViewCreate viewCreateToApi(
   SavedViewKind kind,
   Map<String, Object?> definition,
-  SavedViewDraft draft,
-) => api.AnalyticsViewCreate(
+  SavedViewDraft draft, {
+  Map<String, Object?>? presentation,
+}) => api.AnalyticsViewCreate(
   (b) => b
     ..name = draft.name
     ..kind = api.ViewKind.values.firstWhere((k) => wireOf(k) == kind.wire)
     ..definition.replace(definitionToApi(definition))
     ..period.replace(periodToApi(draft.period))
-    ..sharedWith.replace(draft.sharedWith),
+    ..presentation = presentation == null
+        ? null
+        : definitionToApi(presentation).toBuilder(),
 );
 
 api.AnalyticsViewUpdate viewUpdateToApi({
@@ -77,6 +85,9 @@ api.AnalyticsViewUpdate viewUpdateToApi({
 Schedule mapSchedule(api.AnalyticsScheduleResponse r) => Schedule(
   id: r.analyticsScheduleId,
   viewId: r.analyticsView,
+  viewName: r.viewName,
+  owner: r.owner,
+  ownerName: r.ownerName,
   cadence: ScheduleCadence.fromWire(wireOf(r.cadence)),
   weekdays: r.weekdays.toList(),
   monthDay: r.monthDay,
@@ -86,6 +97,14 @@ Schedule mapSchedule(api.AnalyticsScheduleResponse r) => Schedule(
   recipients: r.recipients.toList(),
   enabled: r.enabled,
   nextRunAt: r.nextRunTime,
+  lastSend: switch (r.lastSend) {
+    final s? => (
+      occurrence: s.occurrence,
+      outcome: SendOutcomeKind.fromWire(wireOf(s.outcome)),
+      code: s.code,
+    ),
+    null => null,
+  },
 );
 
 api.Cadence _cadence(ScheduleCadence c) =>
@@ -143,7 +162,7 @@ SendPage mapSendPage(api.ListResponseAnalyticsSendResponse r) =>
     SendPage(items: [for (final s in r.items) mapSend(s)], total: r.total);
 
 /// Reads `run`'s `anyOf` answer by the view's [kind], not by guessing its
-/// shape (contracts/repository.md). A detail run has no dates.
+/// shape (contracts/repository.md).
 ViewRun mapViewRun(SavedViewKind kind, Iterable<Object?> answers) {
   switch (kind) {
     case SavedViewKind.report:
@@ -168,6 +187,7 @@ ViewRun mapViewRun(SavedViewKind kind, Iterable<Object?> answers) {
       final c = answers.whereType<api.AnalyticsCustomerResponse>().firstOrNull;
       return ViewRun(start: c?.start.toDateTime(), end: c?.end.toDateTime());
     case SavedViewKind.detail:
-      return const ViewRun();
+      final d = answers.whereType<api.AnalyticsDetailResponse>().firstOrNull;
+      return ViewRun(start: d?.start?.toDateTime(), end: d?.end?.toDateTime());
   }
 }

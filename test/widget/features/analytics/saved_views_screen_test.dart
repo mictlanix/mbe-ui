@@ -222,7 +222,30 @@ void main() {
       expect(kind, source.kind);
       expect(definition, source.definition);
       expect(draft.period, source.period);
-      expect(draft.sharedWith, isEmpty);
+      expect(fake.views.last.sharedWith, isEmpty);
+    });
+
+    testWidgets('a view that no longer opens is marked with the reason', (
+      tester,
+    ) async {
+      fake.views
+        ..clear()
+        ..addAll([
+          aSavedView(id: 1),
+          aSavedView(id: 2, name: 'B', problem: 'analytics.view_invalid'),
+          aSavedView(id: 3, name: 'C', problem: 'analytics.period_invalid'),
+        ]);
+      await pump(tester);
+      expect(key('view_problem_1'), findsNothing);
+      expect(
+        tester.widget<Tooltip>(key('view_problem_2')).message,
+        'La vista ya no se puede abrir: usa datos que cambiaron o ya no '
+        'existen.',
+      );
+      expect(
+        tester.widget<Tooltip>(key('view_problem_3')).message,
+        'La vista ya no se puede abrir: su periodo no es válido.',
+      );
     });
 
     testWidgets('a taken name on a copy shows under Nombre', (tester) async {

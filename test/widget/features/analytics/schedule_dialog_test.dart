@@ -1,53 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
-import 'package:mbe_ui/core/access/user.dart';
-import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/schedule.dart';
 import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_dialog.dart';
-import 'package:mbe_ui/features/auth/data/user_repository_impl.dart';
-import 'package:mbe_ui/features/auth/domain/repositories/user_repository.dart';
 
 import '../../../unit/features/analytics/fake_saved_views_repository.dart';
 import '../../../unit/features/analytics/saved_views_fixtures.dart';
 import 'analytics_harness.dart';
 
-class _MockUsers extends Mock implements UserRepository {}
-
 /// Spec 092 T026: the schedule editor.
 void main() {
   late AnalyticsHarness harness;
   late FakeSavedViewsRepository fake;
-  late _MockUsers users;
   Schedule? result;
   var closed = false;
 
   setUp(() {
     harness = AnalyticsHarness();
     fake = FakeSavedViewsRepository(views: someSavedViews());
-    users = _MockUsers();
-    when(
-      () => users.list(
-        search: any(named: 'search'),
-        status: any(named: 'status'),
-      ),
-    ).thenAnswer(
-      (_) async => UserListResult(
-        items: [
-          for (final id in ['ana', 'beto'])
-            UserSummary(
-              userId: id,
-              email: '$id@example.com',
-              administrator: false,
-              status: EntityStatus.active,
-            ),
-        ],
-        total: 2,
-      ),
-    );
     result = null;
     closed = false;
   });
@@ -78,10 +50,7 @@ void main() {
       ),
       surface: const Size(1280, 1400),
       who: admin ? AnalyticsHarness.admin() : AnalyticsHarness.user(),
-      extraOverrides: [
-        savedViewsRepositoryProvider.overrideWithValue(fake),
-        userRepositoryProvider.overrideWithValue(users),
-      ],
+      extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
     );
     await tester.tap(key('open'));
     await tester.pumpAndSettle();
@@ -182,12 +151,23 @@ void main() {
     expect(chip.avatar, isNotNull);
   });
 
-  testWidgets('without recipient rights the field reads "Sin destinatarios"', (
-    tester,
-  ) async {
+  testWidgets('without recipients it says only the owner receives it, for a '
+      'non-administrator too', (tester) async {
     await open(tester, admin: false);
-    expect(key('schedule_recipients_none'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNothing);
+    expect(
+      tester.widget<Text>(key('schedule_recipients_none')).data,
+      'Sin destinatarios, el envío te llega solo a ti.',
+    );
+    await tester.enterText(find.byType(TextFormField), 'be');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('beto'));
+    await tester.pumpAndSettle();
+    expect(key('schedule_recipients_none'), findsNothing);
+    await tester.ensureVisible(key('schedule_submit'));
+    await tester.tap(key('schedule_submit'));
+    await tester.pumpAndSettle();
+    expect(fake.createdSchedules.single.$2.recipients, ['beto']);
   });
 
   testWidgets('an edit sends only what changed', (tester) async {

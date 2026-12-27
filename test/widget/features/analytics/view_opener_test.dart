@@ -93,12 +93,15 @@ void main() {
     expect(landed.toString(), contains('2026-12-01'));
   });
 
-  testWidgets('a detail lands on the drill-down with app-resolved dates', (
+  testWidgets('a detail lands on the drill-down with the run\'s dates', (
     tester,
   ) async {
+    fake.runResult = ViewRun(
+      start: DateTime(2026, 12, 10),
+      end: DateTime(2026, 12, 16),
+    );
     await pump(tester, 3);
     expect(landed?.path, analyticsDetailPath);
-    // Últimos 7 días on 2026-12-16 (the harness's today), today included.
     expect(landed?.queryParameters['from'], '2026-12-10');
     expect(landed?.queryParameters['to'], '2026-12-16');
   });

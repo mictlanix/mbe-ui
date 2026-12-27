@@ -117,7 +117,7 @@ void main() {
       );
       final c = _container(fake);
       final rows = await c.read(scheduleRowsProvider.future);
-      expect(rows.map((r) => r.viewName), [
+      expect(rows.map((r) => r.schedule.viewName), [
         'Ventas del mes',
         'Tablero semanal',
         'Compartida',
@@ -126,13 +126,13 @@ void main() {
     },
   );
 
-  test('a view that is not listed has no name and is not mine', () async {
+  test('a view that is not listed has no kind and is not mine', () async {
     final fake = FakeSavedViewsRepository(
       views: someSavedViews(),
-      schedules: [aSchedule(id: 9, viewId: 777)],
+      schedules: [aSchedule(id: 9, viewId: 777, owner: 'otro')],
     );
     final rows = await _container(fake).read(scheduleRowsProvider.future);
-    expect(rows.single.viewName, isNull);
+    expect(rows.single.viewKind, isNull);
     expect(rows.single.isMine, isFalse);
   });
 
@@ -178,15 +178,7 @@ void main() {
   });
 
   group('the opener', () {
-    test('a detail view opens with the app-resolved dates', () async {
-      final fake = FakeSavedViewsRepository(views: someSavedViews());
-      final uri = await _container(fake).read(viewOpenerProvider(3).future);
-      expect(uri.path, analyticsDetailPath);
-      expect(uri.queryParameters['from'], '2026-12-15');
-      expect(uri.queryParameters['to'], '2026-12-21');
-    });
-
-    test('the others open with the run\'s dates', () async {
+    test('a view opens with the run\'s dates', () async {
       final fake = FakeSavedViewsRepository(views: someSavedViews())
         ..runResult = ViewRun(
           start: DateTime(2026, 12, 14),
@@ -201,6 +193,10 @@ void main() {
         fake,
       ).read(viewOpenerProvider(4).future);
       expect(customer.path, '$analyticsCustomersPath/1');
+      final detail = await _container(fake).read(viewOpenerProvider(3).future);
+      expect(detail.path, analyticsDetailPath);
+      expect(detail.queryParameters['from'], '2026-12-14');
+      expect(detail.queryParameters['to'], '2026-12-20');
     });
 
     test('a view that is not there is not found', () async {

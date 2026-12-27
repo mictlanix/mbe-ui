@@ -215,6 +215,52 @@ void main() {
       expect(q.facet('period'), 'custom');
     });
 
+    test('a report reopens with its screen settings (mbe-api#400)', () {
+      final original = report().copyWith(
+        view: ExploreView.table,
+        showOthers: false,
+        needs: {NeedChoice.customer},
+      );
+      final t = ReportTarget.from(original, today: today, scope: wide)!;
+      expect(t.presentation, {
+        'show': 'table',
+        'others': '0',
+        'need': 'customer',
+      });
+      final run = ViewRun(query: original.toRequest(today, wide));
+      ExploreDefinition open(Map<String, Object?>? presentation) =>
+          ExploreDefinition.fromQuery(
+            ListQuery.fromUri(
+              SavedViewTarget.openUri(
+                view(t).copyWith(presentation: presentation),
+                run,
+                today,
+              ),
+            ),
+            null,
+            today,
+          ).$1;
+      final back = open(t.presentation);
+      expect(back.view, ExploreView.table);
+      expect(back.showOthers, isFalse);
+      expect(back.needs, {NeedChoice.customer});
+
+      // Saved before, or by something else: the defaults.
+      for (final other in [
+        null,
+        {'show': 3, 'x': 'y'},
+        {'show': 'pie'},
+      ]) {
+        expect(open(other).view, ExploreView.chartAndTable);
+        expect(open(other).showOthers, isTrue);
+      }
+      // All defaults: nothing to keep.
+      expect(
+        ReportTarget.from(report(), today: today, scope: wide)!.presentation,
+        isNull,
+      );
+    });
+
     test('a dashboard opens the Tablero on the run\'s dates', () {
       final t = DashboardTarget.from(
         const DashboardChoice(
@@ -240,7 +286,7 @@ void main() {
       expect(choice.facilityId, 5);
     });
 
-    test('a detail view opens with the app-resolved dates, first page', () {
+    test('a detail view opens on the run\'s dates, first page', () {
       final t = DetailTarget.from(
         DetailQuery(
           kind: api.DetailKind.values.first,
@@ -255,7 +301,11 @@ void main() {
       final relative = view(
         t,
       ).copyWith(period: const ViewPeriod(key: ViewPeriodKey.lastMonth));
-      final uri = SavedViewTarget.openUri(relative, const ViewRun(), today);
+      final uri = SavedViewTarget.openUri(
+        relative,
+        ViewRun(start: d(2026, 11, 1), end: d(2026, 11, 30)),
+        today,
+      );
       expect(uri.path, analyticsDetailPath);
       final query = DetailQuery.fromUri(uri)!;
       expect(query.start, d(2026, 11, 1));

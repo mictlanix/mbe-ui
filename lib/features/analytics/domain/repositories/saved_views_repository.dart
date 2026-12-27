@@ -13,8 +13,9 @@ abstract interface class SavedViewsRepository {
   Future<SavedView> createView(
     SavedViewKind kind,
     Map<String, Object?> definition,
-    SavedViewDraft draft,
-  );
+    SavedViewDraft draft, {
+    Map<String, Object?>? presentation,
+  });
 
   /// Sends only the fields given.
   Future<SavedView> updateView(
@@ -29,6 +30,10 @@ abstract interface class SavedViewsRepository {
 
   /// Runs the view for today; [kind] says how to read the answer.
   Future<ViewRun> runView(int id, SavedViewKind kind);
+
+  /// The active users who may receive view [viewId], by id; [search] matches
+  /// part of the user id or name.
+  Future<List<ViewRecipient>> listRecipients(int viewId, {String? search});
 
   Future<List<Schedule>> listSchedules();
 
