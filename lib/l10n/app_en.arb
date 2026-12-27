@@ -20,6 +20,9 @@
   "errorNetworkGeneric": "Could not reach the server. Check your connection and try again.",
   "@errorNetworkGeneric": {"description": "Generic NetworkError message"},
 
+  "errorUnreadableResponse": "The app could not read the server's answer. You may need to update the app.",
+  "@errorUnreadableResponse": {"description": "UnreadableResponseError message: the server answered, but this version of the app could not read it (mbe-ui#537)"},
+
   "errorCreditHoldGeneric": "This customer cannot be placed on credit right now.",
   "@errorCreditHoldGeneric": {"description": "Generic CreditHoldError message shown when the server sent no detail"},
 

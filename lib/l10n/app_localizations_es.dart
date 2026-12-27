@@ -29,6 +29,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.';
 
   @override
+  String get errorUnreadableResponse =>
+      'La aplicación no pudo leer la respuesta del servidor. Es posible que debas actualizarla.';
+
+  @override
   String get errorCreditHoldGeneric =>
       'Este cliente no puede recibir crédito en este momento.';
 

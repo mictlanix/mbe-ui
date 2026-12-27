@@ -47,6 +47,13 @@ void main() {
       },
     );
 
+    test('an unreadable answer has its own text, not the server one', () {
+      expect(
+        const AppError.unreadableResponse().userMessage(l10n, fmt),
+        l10n.errorUnreadableResponse,
+      );
+    });
+
     test('not found and credit hold show their detail too', () {
       expect(
         const AppError.notFound('Missing').userMessage(l10n, fmt),

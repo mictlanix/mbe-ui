@@ -29,6 +29,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection and try again.';
 
   @override
+  String get errorUnreadableResponse =>
+      'The app could not read the server\'s answer. You may need to update the app.';
+
+  @override
   String get errorCreditHoldGeneric =>
       'This customer cannot be placed on credit right now.';
 

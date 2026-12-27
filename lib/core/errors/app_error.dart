@@ -42,6 +42,12 @@ sealed class AppError with _$AppError {
   /// Connection/timeout failure before a response is received.
   const factory AppError.network([String? message]) = NetworkError;
 
+  /// The server answered with success, but this version of the app could not
+  /// read the answer (mbe-ui#537): retrying does not help, updating the app
+  /// may. [message] is the cause, for the log and never for the screen.
+  const factory AppError.unreadableResponse([String? message]) =
+      UnreadableResponseError;
+
   /// A `422` whose `detail` is a plain string naming a credit refusal —
   /// arrears, no credit limit, or over the limit (spec 039 research R8) —
   /// rather than the field-level list `ValidationError` carries or the
@@ -75,7 +81,7 @@ extension AppErrorServerMessage on AppError {
     NotFoundError(:final problem) => problem,
     ServerError(:final problem) => problem,
     CreditHoldError(:final problem) => problem,
-    NetworkError() => null,
+    NetworkError() || UnreadableResponseError() => null,
   };
 
   /// The server-provided detail behind this error (e.g. mbe-api's `detail`
@@ -90,5 +96,6 @@ extension AppErrorServerMessage on AppError {
     NetworkError(message: final m) => m,
     CreditHoldError(message: final m) => m,
     ValidationError(message: final m) => m,
+    UnreadableResponseError() => null,
   };
 }

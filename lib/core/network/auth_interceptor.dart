@@ -83,6 +83,15 @@ AppError mapDioException(DioException error) {
   }
 
   final statusCode = response.statusCode ?? 0;
+  // The generated client reports an answer it could not deserialize as a
+  // DioException carrying the successful response.
+  if (statusCode >= 200 && statusCode < 300) {
+    debugPrint(
+      'api-unreadable $statusCode ${response.requestOptions.path} '
+      '${error.error}',
+    );
+    return AppError.unreadableResponse('${error.error}');
+  }
   final body = _jsonBodyOf(response);
   // The server's own `code` and `params` (mbe-api spec 036), kept beside the
   // English `detail` so the UI can show a message in the user's language

@@ -175,6 +175,50 @@ void main() {
       final repo = _repo((_) async => _problem(403, 'auth.forbidden'));
       await expectLater(repo.catalog(), throwsA(isA<AppError>()));
     });
+
+    // mbe-ui#537: the server adds measures before the app knows them.
+    test('leaves out what this app does not know and keeps the rest', () async {
+      // Decoded, so its lists and maps are the plain ones a response has.
+      final json =
+          jsonDecode(jsonEncode(catalogFixtureJson())) as Map<String, Object?>;
+      final measures = (json['measures']! as List).cast<Map<String, Object?>>();
+      final dimensions = (json['dimensions']! as List)
+          .cast<Map<String, Object?>>();
+      final netSales = measures.firstWhere((m) => m['key'] == 'net_sales');
+      final date = dimensions.firstWhere((d) => d['key'] == 'date');
+      netSales['dimensions'] = [
+        'from_the_future',
+        ...netSales['dimensions']! as List,
+      ];
+      date['grains'] = ['decade', ...date['grains']! as List];
+      measures.insert(0, {...netSales, 'key': 'unheard_of'});
+      dimensions.insert(0, {...date, 'key': 'from_the_future'});
+
+      final c = await _repo((_) async => okJson(json)).catalog();
+
+      final known = catalogFixture();
+      expect(
+        [for (final m in c.measures) m.key],
+        [for (final m in known.measures) m.key],
+      );
+      expect(c.dimensions.keys, known.dimensions.keys);
+      expect(
+        c.measure(api.MeasureKey.netSales)!.dimensions,
+        known.measure(api.MeasureKey.netSales)!.dimensions,
+      );
+      expect(
+        c.dimensions[api.DimensionKey.date]!.grains,
+        known.dimensions[api.DimensionKey.date]!.grains,
+      );
+    });
+
+    test('an answer the app cannot read does not blame the server', () async {
+      final repo = _repo((_) async => okJson({'measures': 3}));
+      await expectLater(
+        repo.catalog(),
+        throwsA(isA<UnreadableResponseError>()),
+      );
+    });
   });
 
   group('query', () {
