@@ -10,6 +10,8 @@ Schedule schedule({
 }) => Schedule(
   id: 7,
   viewId: 3,
+  viewName: 'Ventas',
+  owner: 'admin',
   cadence: cadence,
   weekdays: weekdays,
   monthDay: monthDay,

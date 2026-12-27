@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
@@ -159,7 +158,6 @@ class _ScheduleDialogState extends ConsumerState<ScheduleDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    final admin = ref.watch(accessControlProvider).isAdministrator;
     final problem = _draft.validate(isDashboard: _isDashboard);
     final formats = _isDashboard
         ? const [ScheduleFormat.pdf]
@@ -294,29 +292,27 @@ class _ScheduleDialogState extends ConsumerState<ScheduleDialog> {
             ),
             onChanged: (v) => _set(_draft.copyWith(subject: v)),
           ),
-          if (admin)
-            UserChipsField(
-              label: l10n.scheduleRecipientsLabel,
-              value: _draft.recipients,
-              keyPrefix: 'schedule_recipient',
-              errorText: _recipientError,
-              flagged: _refused,
-              onChanged: (v) => setState(() {
-                _draft = _draft.copyWith(recipients: v);
-                _refused = {
-                  for (final r in _refused)
-                    if (v.contains(r)) r,
-                };
-                if (_refused.isEmpty) _recipientError = null;
-              }),
-            )
-          else
-            _Labelled(
-              label: l10n.scheduleRecipientsLabel,
-              child: Text(
-                l10n.scheduleRecipientsNone,
-                key: const Key('schedule_recipients_none'),
-              ),
+          UserChipsField(
+            viewId: widget.viewId,
+            offerMe: true,
+            label: l10n.scheduleRecipientsLabel,
+            value: _draft.recipients,
+            keyPrefix: 'schedule_recipient',
+            errorText: _recipientError,
+            flagged: _refused,
+            onChanged: (v) => setState(() {
+              _draft = _draft.copyWith(recipients: v);
+              _refused = {
+                for (final r in _refused)
+                  if (v.contains(r)) r,
+              };
+              if (_refused.isEmpty) _recipientError = null;
+            }),
+          ),
+          if (_draft.recipients.isEmpty)
+            Text(
+              l10n.scheduleRecipientsNone,
+              key: const Key('schedule_recipients_none'),
             ),
           SwitchListTile(
             key: const Key('schedule_enabled'),

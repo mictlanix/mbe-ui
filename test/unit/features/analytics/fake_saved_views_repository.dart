@@ -27,9 +27,17 @@ class FakeSavedViewsRepository implements SavedViewsRepository {
   /// What [runView] answers; null gives a run with no dates.
   ViewRun? runResult;
 
+  /// Who may receive any view, before the search text.
+  List<ViewRecipient> recipients = const [
+    (id: 'ana', name: 'Ana Ruiz'),
+    (id: 'analyst', name: null),
+    (id: 'beto', name: 'Beto Díaz'),
+  ];
+
   /// Every call as `method` plus its arguments.
   final calls = <String>[];
   final created = <(SavedViewKind, Map<String, Object?>, SavedViewDraft)>[];
+  final presentations = <Map<String, Object?>?>[];
   final viewUpdates = <(int, String?, ViewPeriod?, List<String>?)>[];
   final scheduleUpdates = <(int, ScheduleChanges)>[];
   final createdSchedules = <(int, ScheduleDraft)>[];
@@ -66,9 +74,11 @@ class FakeSavedViewsRepository implements SavedViewsRepository {
   Future<SavedView> createView(
     SavedViewKind kind,
     Map<String, Object?> definition,
-    SavedViewDraft draft,
-  ) async {
+    SavedViewDraft draft, {
+    Map<String, Object?>? presentation,
+  }) async {
     _enter('createView');
+    presentations.add(presentation);
     created.add((kind, definition, draft));
     final v = SavedView(
       id: _nextId++,
@@ -77,8 +87,8 @@ class FakeSavedViewsRepository implements SavedViewsRepository {
       owner: currentUser,
       definition: definition,
       period: draft.period,
-      sharedWith: draft.sharedWith,
       modifiedAt: fixtureModified,
+      presentation: presentation,
     );
     views.add(v);
     return v;
@@ -123,6 +133,15 @@ class FakeSavedViewsRepository implements SavedViewsRepository {
   }
 
   @override
+  Future<List<ViewRecipient>> listRecipients(
+    int viewId, {
+    String? search,
+  }) async {
+    _enter('listRecipients $viewId ${search ?? ''}');
+    return List.of(recipients);
+  }
+
+  @override
   Future<List<Schedule>> listSchedules() async {
     _enter('listSchedules');
     return List.of(schedules);
@@ -135,6 +154,8 @@ class FakeSavedViewsRepository implements SavedViewsRepository {
     final s = Schedule(
       id: _nextId++,
       viewId: viewId,
+      viewName: views.firstWhere((v) => v.id == viewId).name,
+      owner: currentUser,
       cadence: draft.cadence,
       weekdays: draft.weekdays,
       monthDay: draft.monthDay,

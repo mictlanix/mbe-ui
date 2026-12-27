@@ -117,7 +117,8 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
           saved = await views.create(
             t.kind,
             t.definition,
-            SavedViewDraft(name: name, period: _period, sharedWith: _shared),
+            SavedViewDraft(name: name, period: _period),
+            presentation: t.presentation,
           );
         case SaveViewMode.copy:
           final v = widget.view!;
@@ -125,6 +126,7 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
             v.kind,
             v.definition,
             SavedViewDraft(name: name, period: _period),
+            presentation: v.presentation,
           );
         case SaveViewMode.edit:
           final v = widget.view!;
@@ -204,15 +206,22 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
             value: _period,
             onChanged: (p) => setState(() => _period = p),
           ),
-          if (widget.mode != SaveViewMode.copy) ...[
-            SizedBox(height: spacing.md),
+          SizedBox(height: spacing.md),
+          // A view has to exist before the server can say who may receive it.
+          if (widget.mode != SaveViewMode.edit)
+            Text(
+              l10n.savedViewShareLater,
+              key: const Key('save_view_share_later'),
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
             UserChipsField(
+              viewId: widget.view!.id,
               label: l10n.savedViewShareLabel,
               value: _shared,
               keyPrefix: 'save_view_share',
               onChanged: (v) => setState(() => _shared = v),
             ),
-          ],
         ],
       ),
     );

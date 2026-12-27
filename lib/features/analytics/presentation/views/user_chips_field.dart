@@ -1,34 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mbe_ui/core/access/access_control.dart';
-import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/design/design.dart';
-import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
+import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/saved_views_providers.dart';
-import 'package:mbe_ui/features/auth/data/user_repository_impl.dart';
+import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Users chosen by id, as chips under a search picker (spec 092 FR-008):
-/// "Compartir con" on a view and the recipients of a schedule. Active users
-/// only, never the signed-in one.
-///
-/// Absent, not disabled, for anyone but an administrator.
-// simplified: administrators only, mbe-api#400 point 3
-class UserChipsField extends ConsumerWidget {
+/// "Compartir con" on a view and the recipients of a schedule. It offers only
+/// the active users the server says may receive view [viewId] (mbe-api#400).
+class UserChipsField extends ConsumerStatefulWidget {
   const UserChipsField({
     super.key,
+    required this.viewId,
     required this.label,
     required this.value,
     required this.onChanged,
+    this.offerMe = false,
     this.keyPrefix = 'user_chips',
     this.errorText,
     this.flagged = const {},
   });
 
+  final int viewId;
   final String label;
   final List<String> value;
   final ValueChanged<List<String>> onChanged;
+
+  /// Whether the signed-in user may choose themselves: yes for a send, no for
+  /// sharing.
+  final bool offerMe;
 
   /// The picker is `<prefix>_picker`, a chip `<prefix>_<userId>`.
   final String keyPrefix;
@@ -39,37 +43,57 @@ class UserChipsField extends ConsumerWidget {
   final Set<String> flagged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(accessControlProvider).isAdministrator) {
-      return const SizedBox.shrink();
+  ConsumerState<UserChipsField> createState() => _UserChipsFieldState();
+}
+
+class _UserChipsFieldState extends ConsumerState<UserChipsField> {
+  /// The last search failed: said here, since the picker shows only options.
+  bool _searchFailed = false;
+
+  Future<List<ViewRecipient>> _search(String text) async {
+    final me = widget.offerMe ? null : ref.read(savedViewsUserIdProvider);
+    var failed = false;
+    var found = const <ViewRecipient>[];
+    try {
+      found = await ref
+          .read(savedViewsRepositoryProvider)
+          .listRecipients(widget.viewId, search: text.isEmpty ? null : text);
+    } on AppError {
+      failed = true;
     }
-    final spacing = Theme.of(context).spacing;
-    final me = ref.watch(savedViewsUserIdProvider);
+    if (mounted && failed != _searchFailed) {
+      setState(() => _searchFailed = failed);
+    }
+    return [
+      for (final u in found)
+        if (u.id != me && !widget.value.contains(u.id)) u,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = theme.spacing;
+    final value = widget.value;
+    final flagged = widget.flagged;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.sm,
       children: [
-        CatalogEntityPicker<UserSummary>(
+        CatalogEntityPicker<ViewRecipient>(
           // A fresh picker after each choice, so its text clears.
-          key: ValueKey('${keyPrefix}_picker_${value.length}'),
-          label: label,
-          errorText: errorText,
-          displayStringForOption: (u) => u.userId,
-          optionSubtitle: (u) => u.email,
-          optionsBuilder: (search) async {
-            final result = await ref
-                .read(userRepositoryProvider)
-                .list(
-                  search: search.isEmpty ? null : search,
-                  status: EntityStatus.active,
-                );
-            return [
-              for (final u in result.items)
-                if (u.userId != me && !value.contains(u.userId)) u,
-            ];
-          },
-          onSelected: (u) => onChanged([...value, u.userId]),
+          key: ValueKey('${widget.keyPrefix}_picker_${value.length}'),
+          label: widget.label,
+          errorText:
+              widget.errorText ??
+              (_searchFailed ? l10n.savedViewUserSearchFailed : null),
+          displayStringForOption: (u) => u.id,
+          optionSubtitle: (u) => u.name,
+          optionsBuilder: _search,
+          onSelected: (u) => widget.onChanged([...value, u.id]),
         ),
+        Text(l10n.savedViewUsersHint, style: theme.textTheme.bodySmall),
         if (value.isNotEmpty)
           Wrap(
             spacing: spacing.sm,
@@ -77,18 +101,18 @@ class UserChipsField extends ConsumerWidget {
             children: [
               for (final id in value)
                 InputChip(
-                  key: Key('${keyPrefix}_$id'),
+                  key: Key('${widget.keyPrefix}_$id'),
                   label: Text(id),
                   avatar: flagged.contains(id)
                       ? Icon(
                           Icons.error_outline,
-                          color: Theme.of(context).colorScheme.error,
+                          color: theme.colorScheme.error,
                         )
                       : null,
                   side: flagged.contains(id)
-                      ? BorderSide(color: Theme.of(context).colorScheme.error)
+                      ? BorderSide(color: theme.colorScheme.error)
                       : null,
-                  onDeleted: () => onChanged([
+                  onDeleted: () => widget.onChanged([
                     for (final v in value)
                       if (v != id) v,
                   ]),

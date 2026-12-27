@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_action_icons.dart';
@@ -18,6 +19,8 @@ import 'package:mbe_ui/core/widgets/status_chip.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/schedule.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_history_screen.dart'
+    show SendOutcomeChip, sendOutcomeColumnWidth, sendReasonLabel;
 import 'package:mbe_ui/features/analytics/presentation/schedules/schedule_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/saved_views_providers.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -139,20 +142,14 @@ class SchedulesScreen extends ConsumerWidget {
                 DataTableColumn.text(
                   label: l10n.schedulesColumnView,
                   size: ColumnSize.L,
-                  // simplified: mbe-api#400 point 2
-                  text: (r) =>
-                      r.viewName ??
-                      l10n.schedulesViewFallback('${r.schedule.viewId}'),
+                  text: (r) => r.schedule.viewName,
                 ),
                 // Only an administrator sees others' schedules.
                 if (admin)
                   DataTableColumn.text(
                     label: l10n.savedViewsColumnOwner,
                     size: ColumnSize.S,
-                    // simplified: mbe-api#400 point 2
-                    text: (r) => r.isMine
-                        ? l10n.savedViewsOwnerMe
-                        : l10n.schedulesOwnerOther,
+                    text: (r) => _ownerLabel(l10n, r),
                   ),
                 DataTableColumn.text(
                   label: l10n.schedulesColumnWhen,
@@ -168,25 +165,52 @@ class SchedulesScreen extends ConsumerWidget {
                   size: ColumnSize.S,
                   numeric: true,
                   cellBuilder: (context, r) {
-                    final count = Text(
-                      fmt.display.count(r.schedule.recipients.length),
-                      key: Key('schedule_recipients_${r.schedule.id}'),
+                    final recipients = r.schedule.recipients;
+                    // Without recipients the owner alone receives it.
+                    return Tooltip(
+                      message: recipients.isEmpty
+                          ? l10n.schedulesRecipientsOwner(_ownerLabel(l10n, r))
+                          : recipients.join(', '),
+                      child: Text(
+                        fmt.display.count(
+                          recipients.isEmpty ? 1 : recipients.length,
+                        ),
+                        key: Key('schedule_recipients_${r.schedule.id}'),
+                      ),
                     );
-                    return r.schedule.recipients.isEmpty
-                        ? count
-                        : Tooltip(
-                            message: r.schedule.recipients.join(', '),
-                            child: count,
-                          );
                   },
                 ),
                 DataTableColumn.timestamp(
                   label: l10n.schedulesColumnNextRun,
                   text: (r) => fmt.display.dateTime(r.schedule.nextRunAt),
                 ),
+                // The result of the last send; its date and a failure's reason
+                // are in the tooltip, and the row opens the history.
+                DataTableColumn(
+                  label: l10n.schedulesColumnLastSend,
+                  fixedWidth: sendOutcomeColumnWidth(context),
+                  cellBuilder: (context, r) {
+                    final last = r.schedule.lastSend;
+                    if (last == null) return const Text(emptyValuePlaceholder);
+                    return Tooltip(
+                      message: [
+                        fmt.display.dateTime(last.occurrence),
+                        if (last.code != null)
+                          sendReasonLabel(l10n, fmt, last.code),
+                      ].join('\n'),
+                      child: SendOutcomeChip(
+                        key: Key('schedule_last_${r.schedule.id}'),
+                        outcome: last.outcome,
+                      ),
+                    );
+                  },
+                ),
                 DataTableColumn(
                   label: l10n.schedulesColumnActive,
-                  size: ColumnSize.S,
+                  fixedWidth: statusColumnWidth(context, [
+                    l10n.scheduleStateOn,
+                    l10n.scheduleStateOff,
+                  ]),
                   cellBuilder: (context, r) => r.isMine
                       ? _EnabledSwitch(row: r)
                       : StatusChip<bool>(
@@ -212,7 +236,7 @@ class SchedulesScreen extends ConsumerWidget {
                     ? () => showScheduleDialog(
                         context,
                         viewId: r.schedule.viewId,
-                        viewName: r.viewName ?? '',
+                        viewName: r.schedule.viewName,
                         viewKind: r.viewKind,
                         schedule: r.schedule,
                       )
@@ -227,6 +251,11 @@ class SchedulesScreen extends ConsumerWidget {
     );
   }
 }
+
+/// "Yo", or the owner's name, or their user id without one.
+String _ownerLabel(AppLocalizations l10n, ScheduleRow r) => r.isMine
+    ? l10n.savedViewsOwnerMe
+    : r.schedule.ownerName ?? r.schedule.owner;
 
 /// Pauses or resumes one of the caller's schedules: sends `enabled` alone.
 class _EnabledSwitch extends ConsumerStatefulWidget {

@@ -66,6 +66,14 @@ String scheduleTimeWire(ScheduleTime time) =>
     '${time.hour.toString().padLeft(2, '0')}:'
     '${time.minute.toString().padLeft(2, '0')}';
 
+/// A schedule's latest attempt; [code] is a failure's or skip's, as in
+/// [ScheduleSend].
+typedef LastSend = ({
+  DateTime occurrence,
+  SendOutcomeKind outcome,
+  String? code,
+});
+
 /// A scheduled send of one of the caller's own views.
 @freezed
 abstract class Schedule with _$Schedule {
@@ -74,6 +82,11 @@ abstract class Schedule with _$Schedule {
 
     /// Fixed for the schedule's life.
     required int viewId,
+    required String viewName,
+
+    /// The view's owner: a user id, and their employee name.
+    required String owner,
+    String? ownerName,
     required ScheduleCadence cadence,
 
     /// 1 (Monday) to 7; `weekly` only.
@@ -85,12 +98,15 @@ abstract class Schedule with _$Schedule {
     required ScheduleFormat format,
     required String subject,
 
-    /// User ids.
+    /// User ids. Empty: each send goes to the owner alone.
     @Default(<String>[]) List<String> recipients,
     required bool enabled,
 
     /// Business time, shown as the server sends it.
     required DateTime nextRunAt,
+
+    /// The latest attempt; null before any.
+    LastSend? lastSend,
   }) = _Schedule;
 }
 

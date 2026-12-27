@@ -16,11 +16,13 @@ T _$identity<T>(T value) => value;
 mixin _$Schedule {
 
  int get id;/// Fixed for the schedule's life.
- int get viewId; ScheduleCadence get cadence;/// 1 (Monday) to 7; `weekly` only.
+ int get viewId; String get viewName;/// The view's owner: a user id, and their employee name.
+ String get owner; String? get ownerName; ScheduleCadence get cadence;/// 1 (Monday) to 7; `weekly` only.
  List<int> get weekdays;/// 1 to 31; `monthly` only.
- int? get monthDay; ScheduleTime get time; ScheduleFormat get format; String get subject;/// User ids.
+ int? get monthDay; ScheduleTime get time; ScheduleFormat get format; String get subject;/// User ids. Empty: each send goes to the owner alone.
  List<String> get recipients; bool get enabled;/// Business time, shown as the server sends it.
- DateTime get nextRunAt;
+ DateTime get nextRunAt;/// The latest attempt; null before any.
+ LastSend? get lastSend;
 /// Create a copy of Schedule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +34,20 @@ $ScheduleCopyWith<Schedule> get copyWith => _$ScheduleCopyWithImpl<Schedule>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Schedule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Schedule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.viewId, _this.viewId) || other.viewId == _this.viewId)&&(identical(other.cadence, _this.cadence) || other.cadence == _this.cadence)&&const DeepCollectionEquality().equals(other.weekdays, _this.weekdays)&&(identical(other.monthDay, _this.monthDay) || other.monthDay == _this.monthDay)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.subject, _this.subject) || other.subject == _this.subject)&&const DeepCollectionEquality().equals(other.recipients, _this.recipients)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.nextRunAt, _this.nextRunAt) || other.nextRunAt == _this.nextRunAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Schedule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.viewId, _this.viewId) || other.viewId == _this.viewId)&&(identical(other.viewName, _this.viewName) || other.viewName == _this.viewName)&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&(identical(other.ownerName, _this.ownerName) || other.ownerName == _this.ownerName)&&(identical(other.cadence, _this.cadence) || other.cadence == _this.cadence)&&const DeepCollectionEquality().equals(other.weekdays, _this.weekdays)&&(identical(other.monthDay, _this.monthDay) || other.monthDay == _this.monthDay)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.subject, _this.subject) || other.subject == _this.subject)&&const DeepCollectionEquality().equals(other.recipients, _this.recipients)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.nextRunAt, _this.nextRunAt) || other.nextRunAt == _this.nextRunAt)&&(identical(other.lastSend, _this.lastSend) || other.lastSend == _this.lastSend));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Schedule;
-  return Object.hash(runtimeType,_this.id,_this.viewId,_this.cadence,const DeepCollectionEquality().hash(_this.weekdays),_this.monthDay,_this.time,_this.format,_this.subject,const DeepCollectionEquality().hash(_this.recipients),_this.enabled,_this.nextRunAt);
+  return Object.hash(runtimeType,_this.id,_this.viewId,_this.viewName,_this.owner,_this.ownerName,_this.cadence,const DeepCollectionEquality().hash(_this.weekdays),_this.monthDay,_this.time,_this.format,_this.subject,const DeepCollectionEquality().hash(_this.recipients),_this.enabled,_this.nextRunAt,_this.lastSend);
 }
 
 @override
 String toString() {
   final _this = this as Schedule;
-  return 'Schedule(id: ${_this.id}, viewId: ${_this.viewId}, cadence: ${_this.cadence}, weekdays: ${_this.weekdays}, monthDay: ${_this.monthDay}, time: ${_this.time}, format: ${_this.format}, subject: ${_this.subject}, recipients: ${_this.recipients}, enabled: ${_this.enabled}, nextRunAt: ${_this.nextRunAt})';
+  return 'Schedule(id: ${_this.id}, viewId: ${_this.viewId}, viewName: ${_this.viewName}, owner: ${_this.owner}, ownerName: ${_this.ownerName}, cadence: ${_this.cadence}, weekdays: ${_this.weekdays}, monthDay: ${_this.monthDay}, time: ${_this.time}, format: ${_this.format}, subject: ${_this.subject}, recipients: ${_this.recipients}, enabled: ${_this.enabled}, nextRunAt: ${_this.nextRunAt}, lastSend: ${_this.lastSend})';
 }
 
 
@@ -56,7 +58,7 @@ abstract mixin class $ScheduleCopyWith<$Res>  {
   factory $ScheduleCopyWith(Schedule value, $Res Function(Schedule) _then) = _$ScheduleCopyWithImpl;
 @useResult
 $Res call({
- int id, int viewId, ScheduleCadence cadence, List<int> weekdays, int? monthDay, ScheduleTime time, ScheduleFormat format, String subject, List<String> recipients, bool enabled, DateTime nextRunAt
+ int id, int viewId, String viewName, String owner, String? ownerName, ScheduleCadence cadence, List<int> weekdays, int? monthDay, ScheduleTime time, ScheduleFormat format, String subject, List<String> recipients, bool enabled, DateTime nextRunAt, LastSend? lastSend
 });
 
 
@@ -73,11 +75,14 @@ class _$ScheduleCopyWithImpl<$Res>
 
 /// Create a copy of Schedule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? viewId = null,Object? cadence = null,Object? weekdays = null,Object? monthDay = freezed,Object? time = null,Object? format = null,Object? subject = null,Object? recipients = null,Object? enabled = null,Object? nextRunAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? viewId = null,Object? viewName = null,Object? owner = null,Object? ownerName = freezed,Object? cadence = null,Object? weekdays = null,Object? monthDay = freezed,Object? time = null,Object? format = null,Object? subject = null,Object? recipients = null,Object? enabled = null,Object? nextRunAt = null,Object? lastSend = freezed,}) {
   return _then(Schedule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,viewId: null == viewId ? _self.viewId : viewId // ignore: cast_nullable_to_non_nullable
-as int,cadence: null == cadence ? _self.cadence : cadence // ignore: cast_nullable_to_non_nullable
+as int,viewName: null == viewName ? _self.viewName : viewName // ignore: cast_nullable_to_non_nullable
+as String,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as String,ownerName: freezed == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
+as String?,cadence: null == cadence ? _self.cadence : cadence // ignore: cast_nullable_to_non_nullable
 as ScheduleCadence,weekdays: null == weekdays ? _self.weekdays : weekdays // ignore: cast_nullable_to_non_nullable
 as List<int>,monthDay: freezed == monthDay ? _self.monthDay : monthDay // ignore: cast_nullable_to_non_nullable
 as int?,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
@@ -86,7 +91,8 @@ as ScheduleFormat,subject: null == subject ? _self.subject : subject // ignore: 
 as String,recipients: null == recipients ? _self.recipients : recipients // ignore: cast_nullable_to_non_nullable
 as List<String>,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,nextRunAt: null == nextRunAt ? _self.nextRunAt : nextRunAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,lastSend: freezed == lastSend ? _self.lastSend : lastSend // ignore: cast_nullable_to_non_nullable
+as LastSend?,
   ));
 }
 
@@ -171,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int viewId,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int viewId,  String viewName,  String owner,  String? ownerName,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt,  LastSend? lastSend)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Schedule() when $default != null:
-return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt);case _:
+return $default(_that.id,_that.viewId,_that.viewName,_that.owner,_that.ownerName,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt,_that.lastSend);case _:
   return orElse();
 
 }
@@ -192,10 +198,10 @@ return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int viewId,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int viewId,  String viewName,  String owner,  String? ownerName,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt,  LastSend? lastSend)  $default,) {final _that = this;
 switch (_that) {
 case _Schedule():
-return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt);case _:
+return $default(_that.id,_that.viewId,_that.viewName,_that.owner,_that.ownerName,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt,_that.lastSend);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +218,10 @@ return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int viewId,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int viewId,  String viewName,  String owner,  String? ownerName,  ScheduleCadence cadence,  List<int> weekdays,  int? monthDay,  ScheduleTime time,  ScheduleFormat format,  String subject,  List<String> recipients,  bool enabled,  DateTime nextRunAt,  LastSend? lastSend)?  $default,) {final _that = this;
 switch (_that) {
 case _Schedule() when $default != null:
-return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt);case _:
+return $default(_that.id,_that.viewId,_that.viewName,_that.owner,_that.ownerName,_that.cadence,_that.weekdays,_that.monthDay,_that.time,_that.format,_that.subject,_that.recipients,_that.enabled,_that.nextRunAt,_that.lastSend);case _:
   return null;
 
 }
@@ -227,12 +233,16 @@ return $default(_that.id,_that.viewId,_that.cadence,_that.weekdays,_that.monthDa
 
 
 class _Schedule implements Schedule {
-  const _Schedule({required this.id, required this.viewId, required this.cadence,  List<int> weekdays = const <int>[], this.monthDay, required this.time, required this.format, required this.subject,  List<String> recipients = const <String>[], required this.enabled, required this.nextRunAt}): _weekdays = weekdays,_recipients = recipients;
+  const _Schedule({required this.id, required this.viewId, required this.viewName, required this.owner, this.ownerName, required this.cadence,  List<int> weekdays = const <int>[], this.monthDay, required this.time, required this.format, required this.subject,  List<String> recipients = const <String>[], required this.enabled, required this.nextRunAt, this.lastSend}): _weekdays = weekdays,_recipients = recipients;
   
 
 @override final  int id;
 /// Fixed for the schedule's life.
 @override final  int viewId;
+@override final  String viewName;
+/// The view's owner: a user id, and their employee name.
+@override final  String owner;
+@override final  String? ownerName;
 @override final  ScheduleCadence cadence;
 /// 1 (Monday) to 7; `weekly` only.
  final  List<int> _weekdays;
@@ -248,9 +258,9 @@ class _Schedule implements Schedule {
 @override final  ScheduleTime time;
 @override final  ScheduleFormat format;
 @override final  String subject;
-/// User ids.
+/// User ids. Empty: each send goes to the owner alone.
  final  List<String> _recipients;
-/// User ids.
+/// User ids. Empty: each send goes to the owner alone.
 @override@JsonKey() List<String> get recipients {
   if (_recipients is EqualUnmodifiableListView) return _recipients;
   // ignore: implicit_dynamic_type
@@ -260,6 +270,8 @@ class _Schedule implements Schedule {
 @override final  bool enabled;
 /// Business time, shown as the server sends it.
 @override final  DateTime nextRunAt;
+/// The latest attempt; null before any.
+@override final  LastSend? lastSend;
 
 /// Create a copy of Schedule
 /// with the given fields replaced by the non-null parameter values.
@@ -271,18 +283,18 @@ _$ScheduleCopyWith<_Schedule> get copyWith => __$ScheduleCopyWithImpl<_Schedule>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Schedule&&(identical(other.id, id) || other.id == id)&&(identical(other.viewId, viewId) || other.viewId == viewId)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&const DeepCollectionEquality().equals(other.weekdays, _weekdays)&&(identical(other.monthDay, monthDay) || other.monthDay == monthDay)&&(identical(other.time, time) || other.time == time)&&(identical(other.format, format) || other.format == format)&&(identical(other.subject, subject) || other.subject == subject)&&const DeepCollectionEquality().equals(other.recipients, _recipients)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.nextRunAt, nextRunAt) || other.nextRunAt == nextRunAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Schedule&&(identical(other.id, id) || other.id == id)&&(identical(other.viewId, viewId) || other.viewId == viewId)&&(identical(other.viewName, viewName) || other.viewName == viewName)&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.ownerName, ownerName) || other.ownerName == ownerName)&&(identical(other.cadence, cadence) || other.cadence == cadence)&&const DeepCollectionEquality().equals(other.weekdays, _weekdays)&&(identical(other.monthDay, monthDay) || other.monthDay == monthDay)&&(identical(other.time, time) || other.time == time)&&(identical(other.format, format) || other.format == format)&&(identical(other.subject, subject) || other.subject == subject)&&const DeepCollectionEquality().equals(other.recipients, _recipients)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.nextRunAt, nextRunAt) || other.nextRunAt == nextRunAt)&&(identical(other.lastSend, lastSend) || other.lastSend == lastSend));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,viewId,cadence,const DeepCollectionEquality().hash(_weekdays),monthDay,time,format,subject,const DeepCollectionEquality().hash(_recipients),enabled,nextRunAt);
+    return Object.hash(runtimeType,id,viewId,viewName,owner,ownerName,cadence,const DeepCollectionEquality().hash(_weekdays),monthDay,time,format,subject,const DeepCollectionEquality().hash(_recipients),enabled,nextRunAt,lastSend);
 }
 
 @override
 String toString() {
-    return 'Schedule(id: $id, viewId: $viewId, cadence: $cadence, weekdays: $weekdays, monthDay: $monthDay, time: $time, format: $format, subject: $subject, recipients: $recipients, enabled: $enabled, nextRunAt: $nextRunAt)';
+    return 'Schedule(id: $id, viewId: $viewId, viewName: $viewName, owner: $owner, ownerName: $ownerName, cadence: $cadence, weekdays: $weekdays, monthDay: $monthDay, time: $time, format: $format, subject: $subject, recipients: $recipients, enabled: $enabled, nextRunAt: $nextRunAt, lastSend: $lastSend)';
 }
 
 
@@ -293,7 +305,7 @@ abstract mixin class _$ScheduleCopyWith<$Res> implements $ScheduleCopyWith<$Res>
   factory _$ScheduleCopyWith(_Schedule value, $Res Function(_Schedule) _then) = __$ScheduleCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int viewId, ScheduleCadence cadence, List<int> weekdays, int? monthDay, ScheduleTime time, ScheduleFormat format, String subject, List<String> recipients, bool enabled, DateTime nextRunAt
+ int id, int viewId, String viewName, String owner, String? ownerName, ScheduleCadence cadence, List<int> weekdays, int? monthDay, ScheduleTime time, ScheduleFormat format, String subject, List<String> recipients, bool enabled, DateTime nextRunAt, LastSend? lastSend
 });
 
 
@@ -310,11 +322,14 @@ class __$ScheduleCopyWithImpl<$Res>
 
 /// Create a copy of Schedule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? viewId = null,Object? cadence = null,Object? weekdays = null,Object? monthDay = freezed,Object? time = null,Object? format = null,Object? subject = null,Object? recipients = null,Object? enabled = null,Object? nextRunAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? viewId = null,Object? viewName = null,Object? owner = null,Object? ownerName = freezed,Object? cadence = null,Object? weekdays = null,Object? monthDay = freezed,Object? time = null,Object? format = null,Object? subject = null,Object? recipients = null,Object? enabled = null,Object? nextRunAt = null,Object? lastSend = freezed,}) {
   return _then(_Schedule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,viewId: null == viewId ? _self.viewId : viewId // ignore: cast_nullable_to_non_nullable
-as int,cadence: null == cadence ? _self.cadence : cadence // ignore: cast_nullable_to_non_nullable
+as int,viewName: null == viewName ? _self.viewName : viewName // ignore: cast_nullable_to_non_nullable
+as String,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as String,ownerName: freezed == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
+as String?,cadence: null == cadence ? _self.cadence : cadence // ignore: cast_nullable_to_non_nullable
 as ScheduleCadence,weekdays: null == weekdays ? _self._weekdays : weekdays // ignore: cast_nullable_to_non_nullable
 as List<int>,monthDay: freezed == monthDay ? _self.monthDay : monthDay // ignore: cast_nullable_to_non_nullable
 as int?,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
@@ -323,7 +338,8 @@ as ScheduleFormat,subject: null == subject ? _self.subject : subject // ignore: 
 as String,recipients: null == recipients ? _self._recipients : recipients // ignore: cast_nullable_to_non_nullable
 as List<String>,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,nextRunAt: null == nextRunAt ? _self.nextRunAt : nextRunAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,lastSend: freezed == lastSend ? _self.lastSend : lastSend // ignore: cast_nullable_to_non_nullable
+as LastSend?,
   ));
 }
 

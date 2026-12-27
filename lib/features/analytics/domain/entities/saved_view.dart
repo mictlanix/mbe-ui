@@ -121,53 +121,6 @@ abstract class ViewPeriod with _$ViewPeriod {
         return null;
     }
   }
-
-  /// The dates this period covers on [today], weeks starting on Monday and
-  /// "last N days" counting today. It matches what the server resolves
-  /// (probed 2026-12-21).
-  ///
-  /// simplified: only the detail view needs it, because its `run` answer has
-  /// no dates; remove it when mbe-api#400 point 1 ships.
-  (DateTime start, DateTime end) resolveForDetail(DateTime today) {
-    final day = DateTime(today.year, today.month, today.day);
-    final monday = DateTime(day.year, day.month, day.day - (day.weekday - 1));
-    final quarterStartMonth = ((day.month - 1) ~/ 3) * 3 + 1;
-    return switch (key) {
-      ViewPeriodKey.today => (day, day),
-      ViewPeriodKey.yesterday => () {
-        final y = DateTime(day.year, day.month, day.day - 1);
-        return (y, y);
-      }(),
-      ViewPeriodKey.thisWeek => (monday, day),
-      ViewPeriodKey.lastWeek => (
-        DateTime(monday.year, monday.month, monday.day - 7),
-        DateTime(monday.year, monday.month, monday.day - 1),
-      ),
-      ViewPeriodKey.thisMonth => (DateTime(day.year, day.month, 1), day),
-      ViewPeriodKey.lastMonth => (
-        DateTime(day.year, day.month - 1, 1),
-        DateTime(day.year, day.month, 0),
-      ),
-      ViewPeriodKey.thisQuarter => (
-        DateTime(day.year, quarterStartMonth, 1),
-        day,
-      ),
-      ViewPeriodKey.lastQuarter => (
-        DateTime(day.year, quarterStartMonth - 3, 1),
-        DateTime(day.year, quarterStartMonth, 0),
-      ),
-      ViewPeriodKey.thisYear => (DateTime(day.year, 1, 1), day),
-      ViewPeriodKey.lastYear => (
-        DateTime(day.year - 1, 1, 1),
-        DateTime(day.year - 1, 12, 31),
-      ),
-      ViewPeriodKey.lastNDays => (
-        DateTime(day.year, day.month, day.day - ((days ?? 1) - 1)),
-        day,
-      ),
-      ViewPeriodKey.fixed => (start ?? day, end ?? day),
-    };
-  }
 }
 
 /// A saved view: a screen's choices under a name, with a relative period.
@@ -191,19 +144,27 @@ abstract class SavedView with _$SavedView {
     /// Shown to the owner only; empty for everyone else.
     @Default(<String>[]) List<String> sharedWith,
     required DateTime modifiedAt,
+
+    /// The screen-only settings kept with the view; the server never reads
+    /// them. Null for a view without any.
+    Map<String, Object?>? presentation,
+
+    /// Why the view would no longer run (a refusal's code); null when it would.
+    String? problem,
   }) = _SavedView;
 
   bool isMine(String userId) => owner == userId;
 }
 
-/// What the save and edit dialogs produce.
+/// What the save dialog produces. A new view is never shared: the server needs
+/// its id to say who may receive it.
 @freezed
 abstract class SavedViewDraft with _$SavedViewDraft {
   const factory SavedViewDraft({
     required String name,
     required ViewPeriod period,
-
-    /// Administrators only (FR-008); empty on create for everyone else.
-    @Default(<String>[]) List<String> sharedWith,
   }) = _SavedViewDraft;
 }
+
+/// A user a view may be shared with or sent to; [name] is the employee's.
+typedef ViewRecipient = ({String id, String? name});

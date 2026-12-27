@@ -32,15 +32,16 @@ class SavedViews extends _$SavedViews {
   Future<SavedView> create(
     SavedViewKind kind,
     Map<String, Object?> definition,
-    SavedViewDraft draft,
-  ) async {
+    SavedViewDraft draft, {
+    Map<String, Object?>? presentation,
+  }) async {
     // A write from a screen that does not watch the list (Guardar vista on
     // Explorar) must not lose its notifier while it awaits.
     final link = ref.keepAlive();
     try {
       final view = await ref
           .read(savedViewsRepositoryProvider)
-          .createView(kind, definition, draft);
+          .createView(kind, definition, draft, presentation: presentation);
       ref.invalidateSelf();
       return view;
     } finally {
@@ -132,26 +133,21 @@ class Schedules extends _$Schedules {
 class ScheduleRow {
   const ScheduleRow({
     required this.schedule,
-    required this.viewName,
     required this.isMine,
     required this.viewKind,
   });
 
   final Schedule schedule;
 
-  /// Null when the view is not in the caller's list: another user's
-  /// schedule (mbe-api#400 point 2).
-  final String? viewName;
-
-  /// The schedule's view is in the list and is the caller's own.
+  /// The schedule's view is the caller's own.
   final bool isMine;
+
+  /// Null when the view is not in the caller's list: another user's.
   final SavedViewKind? viewKind;
 }
 
-/// The schedules joined to the loaded views.
-// simplified: the server's schedule list has no owner or view name, so they
-// are read off the caller's own view list; an administrator's view of another
-// user's schedule reads "Otro usuario". Drop it when mbe-api#400 point 2 ships.
+/// The schedules with the kind of their views, which the server's schedule
+/// list does not carry.
 @riverpod
 Future<List<ScheduleRow>> scheduleRows(Ref ref) async {
   final views = await ref.watch(savedViewsProvider.future);
@@ -162,8 +158,7 @@ Future<List<ScheduleRow>> scheduleRows(Ref ref) async {
     for (final s in schedules)
       ScheduleRow(
         schedule: s,
-        viewName: byId[s.viewId]?.name,
-        isMine: userId != null && (byId[s.viewId]?.isMine(userId) ?? false),
+        isMine: s.owner == userId,
         viewKind: byId[s.viewId]?.kind,
       ),
   ];

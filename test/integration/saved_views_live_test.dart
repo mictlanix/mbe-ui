@@ -34,9 +34,10 @@ import 'package:mbe_ui/features/auth/data/user_repository_impl.dart';
 ///   with it, cannot change it, and makes its own view and a schedule with
 ///   no recipients;
 /// - deleting a view deletes its schedules;
-/// - a detail run still carries no dates (mbe-api#400 point 1): the step
-///   fails once the server resolves them, so the app's resolution is
-///   dropped then.
+/// - mbe-api#400: a detail run carries its dates, the screen settings come
+///   back as saved, a schedule names its view and owner, and the recipient
+///   lookup, open to `qa085salesdetail`, leaves out who may not receive the
+///   view.
 ///
 ///   flutter test test/integration/saved_views_live_test.dart \
 ///     --dart-define-from-file=.env.settings --dart-define-from-file=.env
@@ -132,14 +133,13 @@ void main() {
         final v = await who.views.createView(
           t.kind,
           t.definition,
-          SavedViewDraft(
-            name: 'qa092 live $name $stamp',
-            period: t.period,
-            sharedWith: sharedWith,
-          ),
+          SavedViewDraft(name: 'qa092 live $name $stamp', period: t.period),
+          presentation: t.presentation,
         );
         made.add((who, v.id));
-        return v;
+        return sharedWith.isEmpty
+            ? v
+            : who.views.updateView(v.id, sharedWith: sharedWith);
       }
 
       final report = ReportTarget.from(
@@ -242,18 +242,41 @@ void main() {
           },
         );
 
-        await step(
-          'a detail run still carries no dates (mbe-api#400 1)',
-          () async {
-            final run = await admin.views.runView(
-              detailView.id,
-              detailView.kind,
-            );
-            expect(run.start, isNull);
-            expect(run.end, isNull);
-            return 'still unresolved: the app resolves the period';
-          },
-        );
+        await step('a detail run carries its dates (mbe-api#400)', () async {
+          final run = await admin.views.runView(detailView.id, detailView.kind);
+          expect(run.start, today.subtract(const Duration(days: 6)));
+          expect(run.end, today);
+          return '${run.start}..${run.end}';
+        });
+
+        await step('the screen settings come back as saved', () async {
+          final t = ReportTarget.from(
+            const ExploreDefinition(
+              period: PresetPeriod(PeriodPreset.lastMonth),
+              measures: [api.MeasureKey.netSales],
+              dimensions: [api.DimensionKey.facility],
+              view: ExploreView.table,
+              showOthers: false,
+            ),
+            today: today,
+            scope: wide,
+          )!;
+          final v = await save(admin, t, 'settings');
+          final renamed = await admin.views.updateView(
+            v.id,
+            name: 'qa092 live settings 2 $stamp',
+          );
+          expect(renamed.presentation, {'show': 'table', 'others': '0'});
+          expect(renamed.problem, isNull);
+          final uri = SavedViewTarget.openUri(
+            renamed,
+            await admin.views.runView(v.id, v.kind),
+            today,
+          );
+          expect(uri.queryParameters['show'], 'table');
+          expect(uri.queryParameters['others'], '0');
+          return '$uri';
+        });
 
         // ---- Refusals ----------------------------------------------------
         await step('a taken name is refused 409', () async {
@@ -355,6 +378,9 @@ void main() {
             expect(listed[monthly.id]!.enabled, isFalse);
             final sends = await admin.views.listSends(weekly.id);
             expect(sends.total, 0);
+            expect(listed[weekly.id]!.lastSend, isNull);
+            expect(listed[weekly.id]!.viewName, reportView.name);
+            expect(listed[weekly.id]!.owner, admin.userId);
             await admin.views.updateSchedule(
               weekly.id,
               const ScheduleChanges(enabled: false),
@@ -398,6 +424,20 @@ void main() {
           final own = await save(sales, report, 'own');
           final s = await sales.views.createSchedule(own.id, draft());
           expect(s.recipients, isEmpty);
+          final offered = await sales.views.listRecipients(own.id);
+          final ids = {for (final u in offered) u.id};
+          expect(ids, isNotEmpty);
+          final none = await sales.views.listRecipients(
+            own.id,
+            search: _noAccess,
+          );
+          expect(none, isEmpty);
+          // Admin sees whose schedule it is.
+          final seen = (await admin.views.listSchedules()).firstWhere(
+            (x) => x.id == s.id,
+          );
+          expect(seen.owner, sales.userId);
+          expect(seen.viewName, own.name);
           return 'PATCH refused ${_status(patch)}';
         });
       } finally {

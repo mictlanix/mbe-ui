@@ -1,62 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
-import 'package:mbe_ui/core/access/user.dart';
-import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/user_chips_field.dart';
-import 'package:mbe_ui/features/auth/data/user_repository_impl.dart';
-import 'package:mbe_ui/features/auth/domain/repositories/user_repository.dart';
 
+import '../../../unit/features/analytics/fake_saved_views_repository.dart';
 import 'analytics_harness.dart';
 
-class _MockUsers extends Mock implements UserRepository {}
-
-UserSummary _u(String id) => UserSummary(
-  userId: id,
-  email: '$id@example.com',
-  administrator: false,
-  status: EntityStatus.active,
-);
-
-/// Spec 092 T022: the administrators-only user picker.
+/// Spec 092 T022: the user picker, for everyone since mbe-api#400.
 void main() {
   late AnalyticsHarness harness;
-  late _MockUsers users;
+  late FakeSavedViewsRepository fake;
   late List<String> value;
 
   setUp(() {
     harness = AnalyticsHarness();
-    users = _MockUsers();
+    fake = FakeSavedViewsRepository();
     value = const [];
-    when(
-      () => users.list(
-        search: any(named: 'search'),
-        status: any(named: 'status'),
-      ),
-    ).thenAnswer(
-      (_) async => UserListResult(
-        items: [_u('analyst'), _u('ana'), _u('beto')],
-        total: 3,
-      ),
-    );
   });
 
-  Future<void> pump(WidgetTester tester, {required bool admin}) =>
-      harness.pumpChild(
-        tester,
-        StatefulBuilder(
-          builder: (context, setState) => UserChipsField(
-            key: const Key('field'),
-            label: 'Compartir con',
-            value: value,
-            keyPrefix: 'share',
-            onChanged: (v) => setState(() => value = v),
-          ),
-        ),
-        who: admin ? AnalyticsHarness.admin() : AnalyticsHarness.user(),
-        extraOverrides: [userRepositoryProvider.overrideWithValue(users)],
-      );
+  Future<void> pump(
+    WidgetTester tester, {
+    bool admin = false,
+    bool offerMe = false,
+  }) => harness.pumpChild(
+    tester,
+    StatefulBuilder(
+      builder: (context, setState) => UserChipsField(
+        key: const Key('field'),
+        viewId: 7,
+        label: 'Compartir con',
+        value: value,
+        keyPrefix: 'share',
+        offerMe: offerMe,
+        onChanged: (v) => setState(() => value = v),
+      ),
+    ),
+    who: admin ? AnalyticsHarness.admin() : AnalyticsHarness.user(),
+    extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+  );
 
   Future<void> type(WidgetTester tester, String text) async {
     await tester.enterText(find.byType(TextFormField), text);
@@ -64,38 +47,53 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('absent, not disabled, for a non-administrator', (tester) async {
-    await pump(tester, admin: false);
-    expect(find.text('Compartir con'), findsNothing);
-    expect(find.byType(TextFormField), findsNothing);
+  for (final admin in [true, false]) {
+    testWidgets('search and select adds a chip; the signed-in user is not '
+        'offered; the chip removes (administrator: $admin)', (tester) async {
+      await pump(tester, admin: admin);
+      await type(tester, 'a');
+      // The server is asked who may receive this very view.
+      expect(fake.calls.last, 'listRecipients 7 a');
+      expect(find.text('Beto Díaz'), findsOneWidget);
+      expect(find.text('analyst'), findsNothing); // the signed-in user
+      await tester.tap(find.text('ana'));
+      await tester.pumpAndSettle();
+      expect(value, ['ana']);
+
+      // A chosen user is not offered again.
+      await type(tester, 'a');
+      expect(
+        find.descendant(of: find.byType(ListView), matching: find.text('ana')),
+        findsNothing,
+      );
+      await tester.tap(find.text('beto'));
+      await tester.pumpAndSettle();
+      expect(value, ['ana', 'beto']);
+
+      tester.widget<InputChip>(key('share_ana')).onDeleted!();
+      await tester.pumpAndSettle();
+      expect(value, ['beto']);
+      expect(key('share_ana'), findsNothing);
+    });
+  }
+
+  testWidgets('a send may go to the signed-in user too', (tester) async {
+    await pump(tester, offerMe: true);
+    await type(tester, 'a');
+    await tester.tap(find.text('analyst'));
+    await tester.pumpAndSettle();
+    expect(value, ['analyst']);
   });
 
-  testWidgets('search and select adds a chip; the signed-in user is never '
-      'offered; the chip removes', (tester) async {
-    await pump(tester, admin: true);
+  testWidgets('a failed search says so, and the next one clears it', (
+    tester,
+  ) async {
+    fake.alwaysFail['listRecipients'] = const AppError.server();
+    await pump(tester);
     await type(tester, 'a');
-    verify(
-      () => users.list(search: 'a', status: EntityStatus.active),
-    ).called(1);
-    expect(find.text('analyst'), findsNothing); // the signed-in user
-    await tester.tap(find.text('ana'));
-    await tester.pumpAndSettle();
-    expect(value, ['ana']);
-    expect(key('share_ana'), findsOneWidget);
-
-    // A chosen user is not offered again.
-    await type(tester, 'a');
-    expect(
-      find.descendant(of: find.byType(ListView), matching: find.text('ana')),
-      findsNothing,
-    );
-    await tester.tap(find.text('beto'));
-    await tester.pumpAndSettle();
-    expect(value, ['ana', 'beto']);
-
-    tester.widget<InputChip>(key('share_ana')).onDeleted!();
-    await tester.pumpAndSettle();
-    expect(value, ['beto']);
-    expect(key('share_ana'), findsNothing);
+    expect(find.text('No se pudo buscar usuarios.'), findsOneWidget);
+    fake.alwaysFail.clear();
+    await type(tester, 'an');
+    expect(find.text('No se pudo buscar usuarios.'), findsNothing);
   });
 }

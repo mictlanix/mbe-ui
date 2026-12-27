@@ -57,10 +57,16 @@ class SavedViewsRepositoryImpl implements SavedViewsRepository {
   Future<SavedView> createView(
     SavedViewKind kind,
     Map<String, Object?> definition,
-    SavedViewDraft draft,
-  ) => _guard(() async {
+    SavedViewDraft draft, {
+    Map<String, Object?>? presentation,
+  }) => _guard(() async {
     final r = (await _api.createViewApiV1AnalyticsViewsPost(
-      analyticsViewCreate: viewCreateToApi(kind, definition, draft),
+      analyticsViewCreate: viewCreateToApi(
+        kind,
+        definition,
+        draft,
+        presentation: presentation,
+      ),
     )).data;
     return r == null ? null : mapSavedView(r);
   });
@@ -97,6 +103,18 @@ class SavedViewsRepositoryImpl implements SavedViewsRepository {
     )).data;
     return r == null ? null : mapViewRun(kind, r.anyOf.values.values);
   });
+
+  @override
+  Future<List<ViewRecipient>> listRecipients(int viewId, {String? search}) =>
+      _guard(() async {
+        final r = (await _api.listRecipientsApiV1AnalyticsRecipientsGet(
+          view: viewId,
+          search: search,
+        )).data;
+        return r == null
+            ? null
+            : [for (final u in r.items) (id: u.userId, name: u.name)];
+      });
 
   @override
   Future<List<Schedule>> listSchedules() => _guard(

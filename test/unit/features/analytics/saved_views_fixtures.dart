@@ -16,6 +16,8 @@ SavedView aSavedView({
   Map<String, Object?>? definition,
   ViewPeriod period = const ViewPeriod(key: ViewPeriodKey.lastMonth),
   List<String> sharedWith = const [],
+  Map<String, Object?>? presentation,
+  String? problem,
 }) => SavedView(
   id: id,
   name: name,
@@ -35,6 +37,8 @@ SavedView aSavedView({
   period: period,
   sharedWith: sharedWith,
   modifiedAt: fixtureModified,
+  presentation: presentation,
+  problem: problem,
 );
 
 /// One view of each kind, plus one shared by another user.
@@ -68,6 +72,10 @@ List<SavedView> someSavedViews() => [
 Schedule aSchedule({
   int id = 1,
   int viewId = 1,
+  String viewName = 'Ventas del mes',
+  String owner = 'admin',
+  String? ownerName,
+  LastSend? lastSend,
   ScheduleCadence cadence = ScheduleCadence.weekly,
   List<int> weekdays = const [1, 4],
   int? monthDay,
@@ -79,6 +87,10 @@ Schedule aSchedule({
 }) => Schedule(
   id: id,
   viewId: viewId,
+  viewName: viewName,
+  owner: owner,
+  ownerName: ownerName,
+  lastSend: lastSend,
   cadence: cadence,
   weekdays: weekdays,
   monthDay: monthDay,
@@ -97,6 +109,7 @@ List<Schedule> someSchedules() => [
   aSchedule(
     id: 2,
     viewId: 2,
+    viewName: 'Tablero semanal',
     cadence: ScheduleCadence.monthly,
     weekdays: const [],
     monthDay: 31,
@@ -108,6 +121,14 @@ List<Schedule> someSchedules() => [
   aSchedule(
     id: 3,
     viewId: 5,
+    viewName: 'Compartida',
+    owner: 'otro',
+    ownerName: 'Olga Torres',
+    lastSend: (
+      occurrence: DateTime(2026, 12, 20, 7, 30),
+      outcome: SendOutcomeKind.failed,
+      code: 'analytics.attachment_too_large',
+    ),
     cadence: ScheduleCadence.daily,
     weekdays: const [],
     time: (hour: 7, minute: 30),

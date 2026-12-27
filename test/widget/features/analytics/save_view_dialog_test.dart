@@ -116,6 +116,12 @@ void main() {
     expect(key('save_view_dialog'), findsNothing);
   });
 
+  testWidgets('a new view says it is shared after saving', (tester) async {
+    await open(tester, report(const PresetPeriod(PeriodPreset.lastMonth)));
+    expect(key('save_view_share_later'), findsOneWidget);
+    expect(find.text('Compartir con'), findsNothing);
+  });
+
   testWidgets('a taken name shows under Nombre and keeps the dialog open', (
     tester,
   ) async {
@@ -258,10 +264,11 @@ void main() {
       expect(shared, ['beto']);
     });
 
-    testWidgets('sharing is absent for a non-administrator', (tester) async {
+    testWidgets('a non-administrator shares an own view', (tester) async {
       fake.views.add(aSavedView(owner: 'analyst'));
       await openFor(tester, SaveViewMode.edit, fake.views.single, admin: false);
-      expect(find.text('Compartir con'), findsNothing);
+      expect(find.text('Compartir con'), findsOneWidget);
+      expect(key('save_view_share_later'), findsNothing);
     });
 
     testWidgets('a copy offers no sharing and starts as "<name> (copia)"', (
@@ -272,6 +279,14 @@ void main() {
       expect(key('copy_view_dialog'), findsOneWidget);
       expect(find.text('Compartir con'), findsNothing);
       expect(find.text('Ventas del mes (copia)'), findsOneWidget);
+    });
+
+    testWidgets('a copy keeps the screen settings', (tester) async {
+      fake.views.add(aSavedView(presentation: const {'show': 'table'}));
+      await openFor(tester, SaveViewMode.copy, fake.views.single);
+      await tester.tap(key('save_view_submit'));
+      await tester.pumpAndSettle();
+      expect(fake.presentations.single, {'show': 'table'});
     });
   });
 }

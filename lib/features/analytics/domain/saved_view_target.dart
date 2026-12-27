@@ -26,22 +26,30 @@ sealed class SavedViewTarget {
     required this.kind,
     required this.definition,
     required this.period,
+    this.presentation,
   });
 
   final SavedViewKind kind;
   final Map<String, Object?> definition;
   final ViewPeriod period;
 
+  /// The screen-only settings to keep with the view; null without any.
+  final Map<String, Object?>? presentation;
+
   /// The address a saved [view] opens on, from its [run] (research R5). A
-  /// detail view uses [ViewPeriod.resolveForDetail] and its first page.
+  /// detail view opens on its first page, a report with its [presentation].
   static Uri openUri(SavedView view, ViewRun run, DateTime today) {
     switch (view.kind) {
       case SavedViewKind.report:
         final query = run.query;
         if (query == null) throw const AppError.server();
-        return ExploreDefinition.fromRequest(
-          query,
-        ).toQuery().toUri(analyticsExplorePath);
+        var address = ExploreDefinition.fromRequest(query).toQuery();
+        for (final key in kExploreScreenKeys) {
+          if (view.presentation?[key] case final String value) {
+            address = address.withFacet(key, value);
+          }
+        }
+        return address.toUri(analyticsExplorePath);
       case SavedViewKind.dashboard:
         final (start, end) = _dates(run);
         return DashboardChoice(
@@ -50,9 +58,7 @@ sealed class SavedViewTarget {
           facilityId: run.facility,
         ).toQuery().toUri(analyticsPath);
       case SavedViewKind.detail:
-        // simplified: the run has no dates, so the period is resolved in the
-        // app; drop it when mbe-api#400 point 1 ships.
-        final (start, end) = view.period.resolveForDetail(today);
+        final (start, end) = _dates(run);
         return _detailQuery(
           view.definition,
           start,
@@ -86,8 +92,11 @@ sealed class SavedViewTarget {
 
 /// An Explorar report.
 final class ReportTarget extends SavedViewTarget {
-  const ReportTarget._({required super.definition, required super.period})
-    : super(kind: SavedViewKind.report);
+  const ReportTarget._({
+    required super.definition,
+    required super.period,
+    super.presentation,
+  }) : super(kind: SavedViewKind.report);
 
   /// The measures exactly as chosen: the hidden cost-coverage measure is not
   /// saved, so the stored definition reads back unchanged.
@@ -98,7 +107,12 @@ final class ReportTarget extends SavedViewTarget {
   }) {
     final request = definition.toRequest(today, scope);
     if (request == null) return null;
+    final address = definition.toQuery();
+    final screen = {
+      for (final key in kExploreScreenKeys) key: ?address.facet(key),
+    };
     return ReportTarget._(
+      presentation: screen.isEmpty ? null : screen,
       definition: _json(
         api.AnalyticsQueryRequest.serializer,
         request,
