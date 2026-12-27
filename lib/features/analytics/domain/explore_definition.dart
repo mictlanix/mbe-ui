@@ -212,6 +212,12 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     return ChartShape.none;
   }
 
+  /// Whether a heatmap would fit if only one measure were chosen
+  /// (mbe-ui#541).
+  bool get heatmapNeedsOneMeasure =>
+      measures.length > 1 &&
+      copyWith(measures: [measures.first]).chartShape == ChartShape.heatmap;
+
   /// The measures [toRequest] adds on top of [measures] (FR-013): the cost
   /// coverage, when a margin measure is chosen without it, the catalog has it
   /// and fewer than 12 are chosen. The table and chart do not show them and

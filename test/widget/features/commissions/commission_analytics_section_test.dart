@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/charts/analytics_bar_chart.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
@@ -458,13 +459,9 @@ void main() {
     BarChartData chart(WidgetTester tester) =>
         tester.widget<BarChart>(find.byType(BarChart)).data;
 
-    String tooltip(WidgetTester tester, int i) {
-      final data = chart(tester);
-      final group = data.barGroups[i];
-      return data.barTouchData.touchTooltipData
-          .getTooltipItem(group, i, group.barRods.single, 0)!
-          .text;
-    }
+    String tooltip(WidgetTester tester, int i) => tester
+        .widget<AnalyticsBarChart>(find.byType(AnalyticsBarChart))
+        .tooltip(i);
 
     testWidgets('six slots, oldest first, the server\'s figures as the '
         'length', (tester) async {

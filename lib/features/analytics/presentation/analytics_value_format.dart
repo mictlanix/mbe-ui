@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -81,6 +82,39 @@ KpiChange? kpiChange(
       _ => KpiChangeDirection.flat,
     },
   );
+}
+
+/// The measures that are a share of a whole, so a bar chart draws them against
+/// 100 % (mbe-ui#519). A margin or a spread is a ratio too, but 100 % is no
+/// natural end for it.
+const _sharesOfAWhole = {
+  'cost_coverage',
+  'stock_cost_coverage',
+  'invoice_coverage',
+  'cei',
+  'credit_utilization',
+};
+
+/// The value that fills [measure]'s bar chart, or null to fit its largest bar.
+double? barFullScale(String measure) =>
+    _sharesOfAWhole.contains(measure) ? 1 : null;
+
+/// [rows] in date order with each one's place on a line chart's axis, its day
+/// number (mbe-ui#516). When a row has no readable [date] the rows stay as
+/// they are, with no positions.
+(List<T> rows, List<double>? positions) placeByDate<T>(
+  List<T> rows,
+  String? Function(T row) date,
+) {
+  final days = <(double, T)>[];
+  for (final row in rows) {
+    final d = parseIsoDate(date(row));
+    if (d == null) return (rows, null);
+    final utc = DateTime.utc(d.year, d.month, d.day);
+    days.add((utc.millisecondsSinceEpoch / Duration.millisecondsPerDay, row));
+  }
+  days.sort((a, b) => a.$1.compareTo(b.$1));
+  return ([for (final d in days) d.$2], [for (final d in days) d.$1]);
 }
 
 /// A file's size in KB, or in MB from a megabyte up (spec 092). Whole units

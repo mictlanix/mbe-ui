@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/charts/analytics_bar_chart.dart';
@@ -19,6 +20,10 @@ import 'package:mbe_ui/features/analytics/presentation/dashboard/series_chart_ca
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart'
     show exploreShownMeasures;
 import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// The most bars Explorar draws, about a screen of them (mbe-ui#525): enough
+/// for the 24 hours of a day.
+const kMaxExploreBars = 24;
 
 /// The result's chart, picked from the definition's shape (research R6):
 /// a line over dates, a bar ranking for one other dimension, or a weekday ×
@@ -52,7 +57,7 @@ class ExploreChart extends ConsumerWidget {
     );
     final chart = switch (definition.chartShape) {
       ChartShape.line => _line(format, measures),
-      ChartShape.bar => _bar(format, measures.first),
+      ChartShape.bar => _bar(context, format, measures.first),
       ChartShape.heatmap => _heatmap(context, format, measures.first),
       ChartShape.none => null,
     };
@@ -61,7 +66,10 @@ class ExploreChart extends ConsumerWidget {
   }
 
   Widget _line(_Format format, List<api.MeasureKey> measures) {
-    final rows = result.rows;
+    final (rows, positions) = placeByDate(
+      result.rows,
+      (r) => r.keys.firstOrNull?.value,
+    );
     final first = measures.first;
     final unit = format.unit(first);
     // simplified: the line chart draws at most two series, so only the first
@@ -84,6 +92,7 @@ class ExploreChart extends ConsumerWidget {
       comparison: hasComparison
           ? [for (final r in rows) plotValue(r.comparison?[firstWire])]
           : null,
+      positions: positions,
       xLabel: x,
       // A tick is a position on the axis, not a server figure; it is shown
       // in the first measure's unit.
@@ -100,22 +109,73 @@ class ExploreChart extends ConsumerWidget {
     );
   }
 
-  Widget _bar(_Format format, api.MeasureKey measure) {
-    final rows = result.rows;
+  Widget _bar(BuildContext context, _Format format, api.MeasureKey measure) {
+    final l10n = format.l10n;
     final wire = wireOf(measure);
-    final others = definition.showOthers ? result.others : null;
-    String name(int i) => i < rows.length
-        ? format.rowLabel(rows[i])
-        : format.l10n.analyticsOthers;
-    String? raw(int i) =>
-        i < rows.length ? rows[i].values[wire] : others?.values[wire];
-    return AnalyticsBarChart(
+    final all = result.rows;
+    final cut = all.length > kMaxExploreBars;
+    // With a sort or a Top the table's order says which rows matter; without
+    // one it is the server's, so the largest are drawn.
+    final inTableOrder = definition.sort != null || definition.top != null;
+    final rows = !cut
+        ? all
+        : (inTableOrder
+                  ? all
+                  : ([...all]..sort(
+                      (a, b) => (plotValue(b.values[wire]) ?? 0).compareTo(
+                        plotValue(a.values[wire]) ?? 0,
+                      ),
+                    )))
+              .take(kMaxExploreBars)
+              .toList();
+    // "Otros" sums what the Top left out, not what this chart does.
+    final others = definition.showOthers && !cut ? result.others : null;
+    ExploreRow row(int i) => i < rows.length ? rows[i] : others!;
+    String name(int i) =>
+        i < rows.length ? format.rowLabel(rows[i]) : l10n.analyticsOthers;
+    final compared =
+        definition.comparison != ExploreComparison.none &&
+        rows.any((r) => r.comparison != null);
+    final previous = definition.comparison == ExploreComparison.lastYear
+        ? l10n.analyticsExploreBarLastYear
+        : l10n.analyticsExploreBarPrevious;
+    final chart = AnalyticsBarChart(
       // A null figure draws no bar; its tooltip shows no value.
       values: [for (final r in rows) plotValue(r.values[wire]) ?? 0],
       others: others == null ? null : plotValue(others.values[wire]) ?? 0,
+      comparison: compared
+          ? (
+              values: [for (final r in rows) plotValue(r.comparison?[wire])],
+              others: plotValue(others?.comparison?[wire]),
+              currentLabel: l10n.analyticsExploreBarCurrent,
+              comparisonLabel: previous,
+            )
+          : null,
+      fullScale: barFullScale(wire),
       label: name,
-      tooltip: (i) => '${name(i)}: ${format.value(measure, raw(i))}',
-      emptyText: format.l10n.analyticsExploreEmptyResult,
+      tooltip: (i) => [
+        '${name(i)}: ${format.value(measure, row(i).values[wire])}',
+        if (compared)
+          '$previous: ${format.value(measure, row(i).comparison?[wire])}',
+      ].join('\n'),
+      emptyText: l10n.analyticsExploreEmptyResult,
+    );
+    if (!cut) return chart;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: theme.spacing.xs,
+      children: [
+        chart,
+        Text(
+          inTableOrder
+              ? l10n.analyticsExploreBarsFirst(rows.length, all.length)
+              : l10n.analyticsExploreBarsLargest(rows.length, all.length),
+          key: const Key('explore_bars_cut'),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
     );
   }
 

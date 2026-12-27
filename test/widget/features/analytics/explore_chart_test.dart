@@ -221,4 +221,105 @@ void main() {
 
     expect(find.byKey(const Key('explore_chart')), findsNothing);
   });
+
+  group('many bars (#525)', () {
+    ExploreResult labels(int n) => ExploreResult(
+      asOf: DateTime(2026, 12, 16),
+      rows: [
+        for (var i = 0; i < n; i++)
+          ExploreRow(
+            keys: [
+              RowKey(
+                dimension: api.DimensionKey.label,
+                value: '$i',
+                label: 'Etiqueta $i',
+              ),
+            ],
+            // Not in order: 7 steps through every index of a prime length.
+            values: {'net_sales': '${(i * 7) % n}.00'},
+            comparison: {'net_sales': i == 0 ? null : '5.00'},
+          ),
+      ],
+      others: const ExploreRow(values: {'net_sales': '900.00'}),
+      totals: const ExploreRow(),
+    );
+    const byLabel = ExploreDefinition(
+      measures: [api.MeasureKey.netSales],
+      dimensions: [api.DimensionKey.label],
+      comparison: ExploreComparison.none,
+    );
+    AnalyticsBarChart bars(WidgetTester tester) =>
+        tester.widget<AnalyticsBarChart>(find.byType(AnalyticsBarChart));
+    final note = find.byKey(const Key('explore_bars_cut'));
+
+    testWidgets('without a Top the largest are drawn, and it says so', (
+      tester,
+    ) async {
+      await pump(tester, byLabel, labels(31));
+      expect(bars(tester).values, [
+        for (var v = 30; v > 30 - kMaxExploreBars; v--) v.toDouble(),
+      ]);
+      expect(bars(tester).others, isNull);
+      expect(tester.widget<Text>(note).data, contains('más grandes de 31'));
+    });
+
+    testWidgets('with a Top or a sort the first rows are, in the order of the '
+        'table', (tester) async {
+      await pump(tester, byLabel.copyWith(top: 50), labels(31));
+      expect(bars(tester).values.take(3), [0, 7, 14]);
+      expect(bars(tester).values, hasLength(kMaxExploreBars));
+      expect(tester.widget<Text>(note).data, contains('orden de la tabla'));
+    });
+
+    testWidgets('as many as fit are drawn as they come, with Otros', (
+      tester,
+    ) async {
+      await pump(tester, byLabel, labels(kMaxExploreBars - 1));
+      expect(bars(tester).values, hasLength(kMaxExploreBars - 1));
+      expect(bars(tester).others, 900);
+      expect(note, findsNothing);
+    });
+
+    testWidgets('the comparison is drawn and told in the tooltip (#534)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        byLabel.copyWith(comparison: ExploreComparison.lastYear),
+        labels(3),
+      );
+      final chart = bars(tester);
+      expect(chart.comparison!.values, [null, 5, 5]);
+      expect(find.text('Periodo actual'), findsOneWidget);
+      expect(find.text('Mismo periodo del año anterior'), findsOneWidget);
+      expect(
+        chart.tooltip(1),
+        'Etiqueta 1: \$1.00\nMismo periodo del año anterior: \$5.00',
+      );
+
+      await pump(tester, byLabel, labels(3));
+      expect(bars(tester).comparison, isNull);
+    });
+  });
+
+  testWidgets('a line follows its dates whatever the sort (#516)', (
+    tester,
+  ) async {
+    final dated = _dated();
+    await pump(
+      tester,
+      _byDate(const [api.MeasureKey.netSales]),
+      ExploreResult(
+        asOf: dated.asOf,
+        rows: [dated.rows[2], dated.rows[0]],
+        totals: dated.totals,
+      ),
+    );
+    final chart = tester.widget<AnalyticsLineChart>(
+      find.byType(AnalyticsLineChart),
+    );
+    expect(chart.measures.single, [100, 102]);
+    expect(chart.positions![1] - chart.positions![0], 2);
+    expect(chart.xLabel(1), '2026-12-03');
+  });
 }

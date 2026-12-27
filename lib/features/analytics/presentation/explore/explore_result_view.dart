@@ -314,6 +314,9 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
   Widget _tabs(AppLocalizations l10n, Spacing spacing) {
     final shape = widget.definition.chartShape;
     final noChart = shape == ChartShape.none;
+    final noChartText = widget.definition.heatmapNeedsOneMeasure
+        ? l10n.analyticsExploreHeatmapOneMeasure
+        : l10n.analyticsExploreNoChart;
     return Wrap(
       spacing: spacing.sm,
       runSpacing: spacing.xs,
@@ -325,7 +328,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
             ButtonSegment(
               value: ExploreView.chartAndTable,
               enabled: !noChart,
-              tooltip: noChart ? l10n.analyticsExploreNoChart : null,
+              tooltip: noChart ? noChartText : null,
               label: Text(
                 l10n.analyticsExploreViewChartTable,
                 key: const Key('explore_view_chartAndTable'),
@@ -352,7 +355,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
         ),
         if (noChart)
           Text(
-            l10n.analyticsExploreNoChart,
+            noChartText,
             key: const Key('explore_no_chart'),
             style: Theme.of(context).textTheme.bodySmall,
           ),

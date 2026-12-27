@@ -23502,6 +23502,84 @@ abstract class AppLocalizations {
   /// **'No chart fits this combination.'**
   String get analyticsExploreNoChart;
 
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'The heatmap needs a single measure.'**
+  String get analyticsExploreHeatmapOneMeasure;
+
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'Current period'**
+  String get analyticsExploreBarCurrent;
+
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get analyticsExploreBarPrevious;
+
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'Same period last year'**
+  String get analyticsExploreBarLastYear;
+
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the {shown} largest bars of {total}. The table has every row.'**
+  String analyticsExploreBarsLargest(int shown, int total);
+
+  /// Explorar's charts
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} rows of {total}, in the table\'s order.'**
+  String analyticsExploreBarsFirst(int shown, int total);
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get analyticsWeekdayMonday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get analyticsWeekdayTuesday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get analyticsWeekdayWednesday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get analyticsWeekdayThursday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get analyticsWeekdayFriday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get analyticsWeekdaySaturday;
+
+  /// Explorar's Day of week values
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get analyticsWeekdaySunday;
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:

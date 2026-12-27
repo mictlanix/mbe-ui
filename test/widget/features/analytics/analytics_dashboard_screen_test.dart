@@ -432,6 +432,49 @@ void main() {
     expect(chart.tooltip(0), contains('55'));
   });
 
+  testWidgets('chart rows use the app\'s names, and a coverage is drawn '
+      'against 100 % (#506, #519)', (tester) async {
+    SeriesRow row(api.DimensionKey d, String? value, String label) => SeriesRow(
+      keys: [SeriesKey(dimension: d, value: value, label: label)],
+      values: const {'invoice_coverage': '0.4898'},
+      share: const {'collected': '0.5'},
+    );
+    h.repository.dashboards[AnalyticsFamily.sales] = _dashboard(
+      AnalyticsFamily.sales,
+      series: [
+        SeriesFigure(
+          key: 'payment_mix',
+          chart: ChartKind.donut,
+          data: SeriesData(
+            measures: const ['collected'],
+            rows: [
+              row(api.DimensionKey.paymentMethod, '4', 'CREDIT_CARD'),
+              row(api.DimensionKey.paymentMethod, '77', 'NEW_METHOD'),
+            ],
+          ),
+        ),
+        SeriesFigure(
+          key: 'invoice_coverage',
+          chart: ChartKind.bar,
+          data: SeriesData(
+            measures: const ['invoice_coverage'],
+            rows: [row(api.DimensionKey.brand, null, '(none)')],
+          ),
+        ),
+      ],
+    );
+    await pump(tester, who: AnalyticsHarness.user());
+
+    expect(find.textContaining('CREDIT_CARD'), findsNothing);
+    expect(find.textContaining('Tarjeta de crédito'), findsOneWidget);
+    expect(find.textContaining('NEW_METHOD'), findsOneWidget);
+    final chart = tester.widget<AnalyticsBarChart>(
+      find.byType(AnalyticsBarChart),
+    );
+    expect(chart.label(0), 'Sin valor');
+    expect(chart.fullScale, 1);
+  });
+
   testWidgets('a ranking with no rows stays empty, though its total is zero', (
     tester,
   ) async {

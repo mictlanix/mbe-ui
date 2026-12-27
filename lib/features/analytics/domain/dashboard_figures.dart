@@ -123,9 +123,6 @@ class SeriesRow {
   final Map<String, String?>? change;
   final Map<String, String?> share;
 
-  /// The row's keys' labels joined with " / " (the bar label).
-  String get label => keys.map((k) => k.label).join(' / ');
-
   @override
   bool operator ==(Object other) =>
       other is SeriesRow &&

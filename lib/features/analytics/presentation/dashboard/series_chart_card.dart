@@ -14,6 +14,8 @@ import 'package:mbe_ui/core/widgets/charts/heatmap_chart.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_result.dart'
+    show RowKey;
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_value_format.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/dashboard_providers.dart';
@@ -84,7 +86,9 @@ class SeriesChartCard extends ConsumerWidget {
         ],
         label: (i) {
           final row = i < data.rows.length ? data.rows[i] : data.others!;
-          final name = i < data.rows.length ? row.label : l10n.analyticsOthers;
+          final name = i < data.rows.length
+              ? format.rowLabel(row)
+              : l10n.analyticsOthers;
           return '$name · ${format.fmt.display.percent(row.share[measure])}';
         },
         emptyText: l10n.analyticsNoData,
@@ -96,7 +100,10 @@ class SeriesChartCard extends ConsumerWidget {
 
   Widget _line(_SeriesFormat format, String first) {
     final data = series.data;
-    final rows = data.rows;
+    final (rows, positions) = placeByDate(
+      data.rows,
+      (r) => r.keys.firstOrNull?.value,
+    );
     final measures = data.measures.take(2).toList();
     final hasComparison = rows.any((r) => r.comparison != null);
     String x(int i) => i < rows.length ? format.rowDate(rows[i]) : '';
@@ -108,6 +115,7 @@ class SeriesChartCard extends ConsumerWidget {
       comparison: hasComparison
           ? [for (final r in rows) plotValue(r.comparison?[first])]
           : null,
+      positions: positions,
       xLabel: x,
       // A tick is a position on the axis, not a server figure; it is shown
       // in the first measure's unit.
@@ -127,13 +135,15 @@ class SeriesChartCard extends ConsumerWidget {
       return _measureBars(format);
     }
     final others = data.others;
-    String name(int i) =>
-        i < rows.length ? rows[i].label : format.l10n.analyticsOthers;
+    String name(int i) => i < rows.length
+        ? format.rowLabel(rows[i])
+        : format.l10n.analyticsOthers;
     String? raw(int i) =>
         i < rows.length ? rows[i].values[measure] : others?.values[measure];
     return AnalyticsBarChart(
       values: [for (final r in rows) plotValue(r.values[measure]) ?? 0],
       others: others == null ? null : plotValue(others.values[measure]) ?? 0,
+      fullScale: barFullScale(measure),
       label: name,
       tooltip: (i) => '${name(i)}: ${format.value(measure, raw(i))}',
       emptyText: format.l10n.analyticsNoData,
@@ -186,7 +196,7 @@ class SeriesChartCard extends ConsumerWidget {
       tooltip: (weekday, hour, _) {
         final row = cells[(weekday, hour)];
         if (row == null) return '';
-        return '${row.label}: ${format.value(measure, row.values[measure])}';
+        return '${format.rowLabel(row)}: ${format.value(measure, row.values[measure])}';
       },
     );
   }
@@ -207,7 +217,7 @@ class SeriesChartCard extends ConsumerWidget {
             // server's dimension key; add labels when Explorar (#238) does.
             label: d.dimension.name,
             size: ColumnSize.M,
-            text: (r) => i < r.keys.length ? r.keys[i].label : '',
+            text: (r) => i < r.keys.length ? format.keyLabel(r.keys[i]) : '',
           ),
         for (final m in data.measures)
           DataTableColumn<SeriesRow>.fitted(
@@ -237,6 +247,15 @@ class _SeriesFormat {
 
   String value(String measure, String? value) =>
       formatValue(fmt, l10n, units[measure] ?? MeasureUnit.unknown, value);
+
+  /// A row's key as Explorar names it.
+  String keyLabel(SeriesKey k) => rowKeyLabel(
+    l10n,
+    RowKey(dimension: k.dimension, value: k.value, label: k.label),
+  );
+
+  /// The row's keys' names joined with " / ".
+  String rowLabel(SeriesRow row) => row.keys.map(keyLabel).join(' / ');
 
   /// A line's point: its date formatted, or the server's label when the
   /// first key isn't a date.

@@ -14195,6 +14195,50 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay una gráfica para esta combinación.';
 
   @override
+  String get analyticsExploreHeatmapOneMeasure =>
+      'El mapa de calor necesita una sola medida.';
+
+  @override
+  String get analyticsExploreBarCurrent => 'Periodo actual';
+
+  @override
+  String get analyticsExploreBarPrevious => 'Periodo anterior';
+
+  @override
+  String get analyticsExploreBarLastYear => 'Mismo periodo del año anterior';
+
+  @override
+  String analyticsExploreBarsLargest(int shown, int total) {
+    return 'Se muestran las $shown barras más grandes de $total. La tabla tiene todas las filas.';
+  }
+
+  @override
+  String analyticsExploreBarsFirst(int shown, int total) {
+    return 'Se muestran las primeras $shown filas de $total, en el orden de la tabla.';
+  }
+
+  @override
+  String get analyticsWeekdayMonday => 'Lunes';
+
+  @override
+  String get analyticsWeekdayTuesday => 'Martes';
+
+  @override
+  String get analyticsWeekdayWednesday => 'Miércoles';
+
+  @override
+  String get analyticsWeekdayThursday => 'Jueves';
+
+  @override
+  String get analyticsWeekdayFriday => 'Viernes';
+
+  @override
+  String get analyticsWeekdaySaturday => 'Sábado';
+
+  @override
+  String get analyticsWeekdaySunday => 'Domingo';
+
+  @override
   String analyticsExploreScopeComputed(String date) {
     return 'Calculado $date';
   }

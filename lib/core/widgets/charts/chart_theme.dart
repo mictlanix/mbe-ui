@@ -2,11 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:mbe_ui/core/branding/chart_palette.dart';
 import 'package:mbe_ui/core/design/design.dart';
 
 /// The colours, sizes and text styles every analytics chart draws with,
-/// resolved from the active theme: `ColorScheme` for colour, the spacing and
-/// shape tokens for size, the text theme for labels (constitution §V). No
+/// resolved from the active theme: `ColorScheme` and [ChartPalette] for
+/// colour, the spacing and shape tokens for size, the text theme for labels (constitution §V). No
 /// chart picks a colour or a size of its own.
 ///
 /// Charts format no text: every label and tooltip string is the caller's.
@@ -35,15 +36,11 @@ class ChartTheme {
 
   List<Color> get _palette => [
     scheme.primary,
-    scheme.tertiary,
-    scheme.secondary,
-    scheme.primaryContainer,
-    scheme.tertiaryContainer,
-    scheme.secondaryContainer,
-    scheme.outline,
+    ...ChartPalette.of(scheme.brightness),
   ];
 
-  /// The [index]th series' or slice's colour, repeating past the palette.
+  /// The [index]th series' or slice's colour, the brand's primary first,
+  /// repeating past the palette.
   Color seriesColor(int index) => _palette[index % _palette.length];
 
   /// The comparison line: the first series' measure for the previous
@@ -61,6 +58,9 @@ class ChartTheme {
 
   /// A line's stroke width.
   double get lineWidth => spacing.xxs / 2;
+
+  /// The dot of a point no line reaches.
+  double get dotRadius => spacing.xxs;
 
   Color get gridColor => scheme.outlineVariant;
 
