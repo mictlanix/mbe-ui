@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
@@ -165,26 +166,57 @@ class _AnalyticsDashboardScreenState
     final alerts = [for (final d in answered) ...d.alerts];
     final loading = states.values.any((s) => s.isLoading && !s.hasValue);
 
+    final compact = LayoutBreakpoints.isCompact(context);
+    final reloadButton = IconButton(
+      key: const Key('analytics_reload'),
+      icon: const Icon(Icons.refresh),
+      tooltip: l10n.analyticsReload,
+      onPressed: () => families.forEach(reload),
+    );
+    final periodChips = AnalyticsPeriodChips(
+      period: choice.period,
+      onChanged: (period) => _apply(choice.copyWith(period: period)),
+    );
+    final filtersButton = AnalyticsFiltersButton(
+      choice: choice,
+      onChanged: _apply,
+    );
+    final scopeLine = answered.isEmpty
+        ? null
+        : _ScopeLine(dashboard: answered.first, facilityId: request.facilityId);
+    final saveButton = SaveViewButton(
+      key: const Key('dashboard_save_view'),
+      target: DashboardTarget.from(
+        choice,
+        scope: ref.watch(accountsScopeProvider),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatalogFilterBar(
-          actions: [
-            IconButton(
-              key: const Key('analytics_reload'),
-              icon: const Icon(Icons.refresh),
-              tooltip: l10n.analyticsReload,
-              onPressed: () => families.forEach(reload),
+        if (compact)
+          // One row: these controls stay fixed, and on a phone the bar's
+          // wrap took three (#512).
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: spacing.cardPadding,
+              vertical: spacing.xs,
             ),
-          ],
-          filters: [
-            AnalyticsPeriodChips(
-              period: choice.period,
-              onChanged: (period) => _apply(choice.copyWith(period: period)),
+            child: Row(
+              spacing: spacing.xs,
+              children: [
+                Expanded(child: periodChips),
+                filtersButton,
+                reloadButton,
+              ],
             ),
-            AnalyticsFiltersButton(choice: choice, onChanged: _apply),
-          ],
-        ),
+          )
+        else
+          CatalogFilterBar(
+            actions: [reloadButton],
+            filters: [periodChips, filtersButton],
+          ),
         Expanded(
           child: CustomScrollView(
             slivers: [
@@ -197,23 +229,23 @@ class _AnalyticsDashboardScreenState
                 ),
                 sliver: SliverList.list(
                   children: [
-                    // Its own row: the toolbar above is full once the text
+                    // Not in the toolbar above, which is full once the text
                     // is large (spec 092 FR-002).
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: SaveViewButton(
-                        key: const Key('dashboard_save_view'),
-                        target: DashboardTarget.from(
-                          choice,
-                          scope: ref.watch(accountsScopeProvider),
-                        ),
+                    if (compact)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: scopeLine ?? const SizedBox.shrink()),
+                          saveButton,
+                        ],
+                      )
+                    else ...[
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: saveButton,
                       ),
-                    ),
-                    if (answered.isNotEmpty)
-                      _ScopeLine(
-                        dashboard: answered.first,
-                        facilityId: request.facilityId,
-                      ),
+                      ?scopeLine,
+                    ],
                     if (allEmpty)
                       _NoData(request: request, families: families)
                     else ...[

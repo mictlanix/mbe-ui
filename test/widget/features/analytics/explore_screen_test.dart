@@ -662,6 +662,50 @@ void main() {
       expect(inTable(find.text('Ana López')), findsOne);
     });
 
+    testWidgets('a filter that cannot be used shows in the note (#536)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        '$analyticsExplorePath?m=net_sales&d=salesperson&f=bogus%3A1',
+      );
+
+      expect(
+        find.descendant(
+          of: key('explore_note_dropped'),
+          matching: find.textContaining('1 filtro.'),
+        ),
+        findsOne,
+      );
+      expect(lastRequest().filters ?? const [], isEmpty);
+    });
+
+    testWidgets('a remembered definition that lost a filter says so, still '
+        'after it reaches the address', (tester) async {
+      final router = await pump(
+        tester,
+        analyticsExplorePath,
+        initialPrefs: {
+          'analytics.explore.${AnalyticsHarness.admin().userId}':
+              '{"m":["net_sales"],"d":["salesperson"],"f":["bogus:1"]}',
+        },
+      );
+
+      expect(location(router).queryParameters['m'], 'net_sales');
+      expect(location(router).queryParameters['f'], isNull);
+      expect(
+        find.descendant(
+          of: key('explore_note_dropped'),
+          matching: find.textContaining('1 filtro.'),
+        ),
+        findsOne,
+      );
+
+      // Changing the definition by hand is the user's own doing.
+      await tap(tester, 'explore_measure_orders');
+      expect(key('explore_note_dropped'), findsNothing);
+    });
+
     testWidgets('unknown keys and values are ignored silently', (tester) async {
       await pump(
         tester,

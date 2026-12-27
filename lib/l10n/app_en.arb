@@ -8237,6 +8237,8 @@
   "@analyticsExploreDroppedMeasures": {"description": "spec 086: Explorar and Reportes, an item of the dropped note", "placeholders": {"count": {"type": "int"}}},
   "analyticsExploreDroppedDimensions": "{count, plural, =1{1 grouping} other{{count} groupings}}",
   "@analyticsExploreDroppedDimensions": {"description": "spec 086: Explorar and Reportes, an item of the dropped note", "placeholders": {"count": {"type": "int"}}},
+  "analyticsExploreDroppedFilters": "{count, plural, =1{1 filter} other{{count} filters}}",
+  "@analyticsExploreDroppedFilters": {"description": "Explorar, an item of the dropped note", "placeholders": {"count": {"type": "int"}}},
   "analyticsExploreScopeComparison": "vs {period}",
   "@analyticsExploreScopeComparison": {"description": "spec 086: Explorar and Reportes, the comparison period in the scope line", "placeholders": {"period": {"type": "String"}}},
   "analyticsExploreUpdating": "Updating…",

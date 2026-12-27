@@ -27,8 +27,8 @@ Future<FiscalDocumentActionResult?> showInvoiceLineDialog(
   BuildContext context, {
   required FiscalDocument document,
   required InvoiceLine line,
-}) => showDialog<FiscalDocumentActionResult>(
-  context: context,
+}) => showResponsiveDialog<FiscalDocumentActionResult>(
+  context,
   builder: (_) => _InvoiceLineDialog(document: document, line: line),
 );
 

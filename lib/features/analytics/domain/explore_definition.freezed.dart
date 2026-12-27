@@ -869,12 +869,13 @@ extension DefinitionNotePatterns on DefinitionNote {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DroppedMeasures value)?  droppedMeasures,TResult Function( DroppedDimensions value)?  droppedDimensions,TResult Function( ClampedPeriod value)?  clampedPeriod,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DroppedMeasures value)?  droppedMeasures,TResult Function( DroppedDimensions value)?  droppedDimensions,TResult Function( DroppedFilters value)?  droppedFilters,TResult Function( ClampedPeriod value)?  clampedPeriod,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case DroppedMeasures() when droppedMeasures != null:
 return droppedMeasures(_that);case DroppedDimensions() when droppedDimensions != null:
-return droppedDimensions(_that);case ClampedPeriod() when clampedPeriod != null:
+return droppedDimensions(_that);case DroppedFilters() when droppedFilters != null:
+return droppedFilters(_that);case ClampedPeriod() when clampedPeriod != null:
 return clampedPeriod(_that);case _:
   return orElse();
 
@@ -893,12 +894,13 @@ return clampedPeriod(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DroppedMeasures value)  droppedMeasures,required TResult Function( DroppedDimensions value)  droppedDimensions,required TResult Function( ClampedPeriod value)  clampedPeriod,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DroppedMeasures value)  droppedMeasures,required TResult Function( DroppedDimensions value)  droppedDimensions,required TResult Function( DroppedFilters value)  droppedFilters,required TResult Function( ClampedPeriod value)  clampedPeriod,}){
 final _that = this;
 switch (_that) {
 case DroppedMeasures():
 return droppedMeasures(_that);case DroppedDimensions():
-return droppedDimensions(_that);case ClampedPeriod():
+return droppedDimensions(_that);case DroppedFilters():
+return droppedFilters(_that);case ClampedPeriod():
 return clampedPeriod(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -913,12 +915,13 @@ return clampedPeriod(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DroppedMeasures value)?  droppedMeasures,TResult? Function( DroppedDimensions value)?  droppedDimensions,TResult? Function( ClampedPeriod value)?  clampedPeriod,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DroppedMeasures value)?  droppedMeasures,TResult? Function( DroppedDimensions value)?  droppedDimensions,TResult? Function( DroppedFilters value)?  droppedFilters,TResult? Function( ClampedPeriod value)?  clampedPeriod,}){
 final _that = this;
 switch (_that) {
 case DroppedMeasures() when droppedMeasures != null:
 return droppedMeasures(_that);case DroppedDimensions() when droppedDimensions != null:
-return droppedDimensions(_that);case ClampedPeriod() when clampedPeriod != null:
+return droppedDimensions(_that);case DroppedFilters() when droppedFilters != null:
+return droppedFilters(_that);case ClampedPeriod() when clampedPeriod != null:
 return clampedPeriod(_that);case _:
   return null;
 
@@ -936,11 +939,12 @@ return clampedPeriod(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int count)?  droppedMeasures,TResult Function( int count)?  droppedDimensions,TResult Function()?  clampedPeriod,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int count)?  droppedMeasures,TResult Function( int count)?  droppedDimensions,TResult Function( int count)?  droppedFilters,TResult Function()?  clampedPeriod,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DroppedMeasures() when droppedMeasures != null:
 return droppedMeasures(_that.count);case DroppedDimensions() when droppedDimensions != null:
-return droppedDimensions(_that.count);case ClampedPeriod() when clampedPeriod != null:
+return droppedDimensions(_that.count);case DroppedFilters() when droppedFilters != null:
+return droppedFilters(_that.count);case ClampedPeriod() when clampedPeriod != null:
 return clampedPeriod();case _:
   return orElse();
 
@@ -959,11 +963,12 @@ return clampedPeriod();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int count)  droppedMeasures,required TResult Function( int count)  droppedDimensions,required TResult Function()  clampedPeriod,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int count)  droppedMeasures,required TResult Function( int count)  droppedDimensions,required TResult Function( int count)  droppedFilters,required TResult Function()  clampedPeriod,}) {final _that = this;
 switch (_that) {
 case DroppedMeasures():
 return droppedMeasures(_that.count);case DroppedDimensions():
-return droppedDimensions(_that.count);case ClampedPeriod():
+return droppedDimensions(_that.count);case DroppedFilters():
+return droppedFilters(_that.count);case ClampedPeriod():
 return clampedPeriod();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -978,11 +983,12 @@ return clampedPeriod();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int count)?  droppedMeasures,TResult? Function( int count)?  droppedDimensions,TResult? Function()?  clampedPeriod,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int count)?  droppedMeasures,TResult? Function( int count)?  droppedDimensions,TResult? Function( int count)?  droppedFilters,TResult? Function()?  clampedPeriod,}) {final _that = this;
 switch (_that) {
 case DroppedMeasures() when droppedMeasures != null:
 return droppedMeasures(_that.count);case DroppedDimensions() when droppedDimensions != null:
-return droppedDimensions(_that.count);case ClampedPeriod() when clampedPeriod != null:
+return droppedDimensions(_that.count);case DroppedFilters() when droppedFilters != null:
+return droppedFilters(_that.count);case ClampedPeriod() when clampedPeriod != null:
 return clampedPeriod();case _:
   return null;
 
@@ -1119,6 +1125,74 @@ class _$DroppedDimensionsCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? count = null,}) {
   return _then(DroppedDimensions(
+null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class DroppedFilters implements DefinitionNote {
+  const DroppedFilters(this.count);
+  
+
+ final  int count;
+
+/// Create a copy of DefinitionNote
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DroppedFiltersCopyWith<DroppedFilters> get copyWith => _$DroppedFiltersCopyWithImpl<DroppedFilters>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DroppedFilters&&(identical(other.count, count) || other.count == count));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,count);
+}
+
+@override
+String toString() {
+    return 'DefinitionNote.droppedFilters(count: $count)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DroppedFiltersCopyWith<$Res> implements $DefinitionNoteCopyWith<$Res> {
+  factory $DroppedFiltersCopyWith(DroppedFilters value, $Res Function(DroppedFilters) _then) = _$DroppedFiltersCopyWithImpl;
+@useResult
+$Res call({
+ int count
+});
+
+
+
+
+}
+/// @nodoc
+class _$DroppedFiltersCopyWithImpl<$Res>
+    implements $DroppedFiltersCopyWith<$Res> {
+  _$DroppedFiltersCopyWithImpl(this._self, this._then);
+
+  final DroppedFilters _self;
+  final $Res Function(DroppedFilters) _then;
+
+/// Create a copy of DefinitionNote
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? count = null,}) {
+  return _then(DroppedFilters(
 null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
 as int,
   ));

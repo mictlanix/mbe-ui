@@ -85,6 +85,76 @@ void main() {
     }
   });
 
+  group('in a row narrower than the chips (#522)', () {
+    bool inView(WidgetTester tester, String k) {
+      final row = tester.getRect(key('analytics_period_scroll'));
+      final chip = tester.getRect(key(k));
+      return chip.left >= row.left - 0.01 && chip.right <= row.right + 0.01;
+    }
+
+    Future<void> pumpNarrow(WidgetTester tester, PeriodChoice period) async {
+      await h.pumpChild(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 260,
+            child: AnalyticsPeriodChips(period: period, onChanged: changes.add),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final custom = CustomPeriod(DateTime(2026, 3, 1), DateTime(2026, 3, 31));
+
+    testWidgets('the selected chip is in view when first shown', (
+      tester,
+    ) async {
+      await pumpNarrow(tester, custom);
+      expect(inView(tester, 'analytics_period_custom'), isTrue);
+      expect(inView(tester, 'analytics_period_today'), isFalse);
+    });
+
+    testWidgets('it follows the period, and leaves a scroll by hand alone '
+        'while the period stays', (tester) async {
+      final period = ValueNotifier<PeriodChoice>(
+        const PresetPeriod(PeriodPreset.today),
+      );
+      addTearDown(period.dispose);
+      final rebuild = ValueNotifier(0);
+      addTearDown(rebuild.dispose);
+      await h.pumpChild(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 260,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([period, rebuild]),
+              builder: (_, _) => AnalyticsPeriodChips(
+                period: period.value,
+                onChanged: changes.add,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(inView(tester, 'analytics_period_today'), isTrue);
+
+      period.value = custom;
+      await tester.pumpAndSettle();
+      expect(inView(tester, 'analytics_period_custom'), isTrue);
+
+      await tester.drag(key('analytics_period_scroll'), const Offset(2000, 0));
+      await tester.pumpAndSettle();
+      expect(inView(tester, 'analytics_period_today'), isTrue);
+      rebuild.value++;
+      await tester.pumpAndSettle();
+      expect(inView(tester, 'analytics_period_today'), isTrue);
+      expect(inView(tester, 'analytics_period_custom'), isFalse);
+    });
+  });
+
   testWidgets('tapping a preset reports it', (tester) async {
     await pumpChips(tester, const PresetPeriod(PeriodPreset.thisMonth));
 

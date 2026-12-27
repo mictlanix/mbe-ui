@@ -185,6 +185,55 @@ void main() {
       expect(key('explore_measure_net_sales'), findsNothing);
     });
 
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        'swiping it down',
+        (tester) => tester.flingFrom(
+          tester.getTopLeft(find.byType(BottomSheet)) +
+              Offset(AnalyticsHarness.phone.width / 2, 12),
+          const Offset(0, 600),
+          2000,
+        ),
+      ),
+      ('going back', (tester) => tester.binding.handlePopRoute()),
+    ]) {
+      testWidgets('Limpiar and then $how leaves the report as it was (#535)', (
+        tester,
+      ) async {
+        await pumpExplore(tester, AnalyticsHarness.phone);
+        final before = h.repository.queryCalls.length;
+        final summary = tester
+            .widget<Tooltip>(
+              find.ancestor(
+                of: key('explore_summary'),
+                matching: find.byType(Tooltip),
+              ),
+            )
+            .message;
+
+        await tester.tap(key('explore_summary'));
+        await tester.pumpAndSettle();
+        await tester.tap(key('filter_sheet_clear_all_button'));
+        await tester.pumpAndSettle();
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        expect(key('filter_sheet_apply_button'), findsNothing);
+        expect(h.repository.queryCalls.length, before);
+        expect(
+          tester
+              .widget<Tooltip>(
+                find.ancestor(
+                  of: key('explore_summary'),
+                  matching: find.byType(Tooltip),
+                ),
+              )
+              .message,
+          summary,
+        );
+      });
+    }
+
     testWidgets('Limpiar resets the draft to the default definition', (
       tester,
     ) async {

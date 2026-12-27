@@ -22,8 +22,8 @@ Future<bool> showRemoveInvoiceLineDialog(
   required int documentId,
   required InvoiceLine line,
 }) async {
-  final result = await showDialog<FiscalDocumentActionResult>(
-    context: context,
+  final result = await showResponsiveDialog<FiscalDocumentActionResult>(
+    context,
     builder: (_) => _ConfirmActionDialog(
       dialogKey: const Key('invoice_line_remove_dialog'),
       submitKey: const Key('invoice_line_remove_submit'),
@@ -45,8 +45,8 @@ Future<bool> showRemovePaidInvoiceDialog(
   required int documentId,
   required PaidInvoice paid,
 }) async {
-  final result = await showDialog<FiscalDocumentActionResult>(
-    context: context,
+  final result = await showResponsiveDialog<FiscalDocumentActionResult>(
+    context,
     builder: (_) => _ConfirmActionDialog(
       dialogKey: const Key('paid_invoice_remove_dialog'),
       submitKey: const Key('paid_invoice_remove_submit'),
@@ -68,8 +68,8 @@ Future<bool> showRemoveInvoiceRelationDialog(
   required int documentId,
   required InvoiceRelation relation,
 }) async {
-  final result = await showDialog<FiscalDocumentActionResult>(
-    context: context,
+  final result = await showResponsiveDialog<FiscalDocumentActionResult>(
+    context,
     builder: (_) => _ConfirmActionDialog(
       dialogKey: const Key('invoice_relation_remove_dialog'),
       submitKey: const Key('invoice_relation_remove_submit'),
@@ -91,8 +91,8 @@ Future<bool> showRemoveInvoiceRelationDialog(
 Future<FiscalDocumentActionResult?> showConfirmInvoiceDialog(
   BuildContext context, {
   required FiscalDocument document,
-}) => showDialog<FiscalDocumentActionResult>(
-  context: context,
+}) => showResponsiveDialog<FiscalDocumentActionResult>(
+  context,
   builder: (_) => _ConfirmActionDialog(
     dialogKey: const Key('invoice_confirm_dialog'),
     submitKey: const Key('invoice_confirm_submit'),
@@ -110,8 +110,8 @@ Future<FiscalDocumentActionResult?> showConfirmInvoiceDialog(
 Future<FiscalDocumentActionResult?> showReopenInvoiceDialog(
   BuildContext context, {
   required FiscalDocument document,
-}) => showDialog<FiscalDocumentActionResult>(
-  context: context,
+}) => showResponsiveDialog<FiscalDocumentActionResult>(
+  context,
   builder: (_) => _ConfirmActionDialog(
     dialogKey: const Key('invoice_reopen_dialog'),
     submitKey: const Key('invoice_reopen_submit'),
@@ -133,8 +133,8 @@ Future<FiscalDocumentActionResult?> showReopenInvoiceDialog(
 Future<FiscalDocumentActionResult?> showStampFiscalDocumentDialog(
   BuildContext context, {
   required FiscalDocument document,
-}) => showDialog<FiscalDocumentActionResult>(
-  context: context,
+}) => showResponsiveDialog<FiscalDocumentActionResult>(
+  context,
   builder: (_) => _ConfirmActionDialog(
     dialogKey: const Key('fiscal_document_stamp_dialog'),
     submitKey: const Key('fiscal_document_stamp_submit'),
@@ -155,8 +155,8 @@ Future<FiscalDocumentActionResult?> showStampFiscalDocumentDialog(
 Future<int?> showIssueCreditNoteDialog(
   BuildContext context,
   FiscalDocument invoice,
-) => showDialog<int>(
-  context: context,
+) => showResponsiveDialog<int>(
+  context,
   builder: (_) => _IssueCreditNoteDialog(invoice: invoice),
 );
 

@@ -151,6 +151,11 @@ sealed class DefinitionNote with _$DefinitionNote {
   /// Dimensions no remaining measure accepts.
   const factory DefinitionNote.droppedDimensions(int count) = DroppedDimensions;
 
+  /// Filters that can't be used: a dimension this app or the user's catalog
+  /// doesn't have, or that a chosen measure doesn't accept. Without them the
+  /// report covers more than was asked for (#536).
+  const factory DefinitionNote.droppedFilters(int count) = DroppedFilters;
+
   /// The period was outside the history, in the future or too long.
   const factory DefinitionNote.clampedPeriod() = ClampedPeriod;
 }
@@ -283,8 +288,7 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     final ds = dimensions.toSet().take(kMaxExploreDimensions).toList();
     final fs = <ExploreFilter>[];
     for (final f in filters) {
-      final rejected =
-          catalog != null && catalog.disabledReason(f.dimension, ms) != null;
+      final rejected = !_accepts(catalog, f.dimension, ms);
       final dup = fs.any(
         (x) => x.dimension == f.dimension && x.value == f.value,
       );
@@ -305,10 +309,20 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     );
   }
 
-  /// Total: never throws. A wire key the generated enums do not know, a
-  /// stock value out of bounds and a sort naming nothing chosen are ignored
-  /// silently. With a [catalog], measures it does not offer and dimensions no
-  /// remaining measure accepts are dropped and counted in the notes; a custom
+  static bool _accepts(
+    ExploreCatalog? catalog,
+    api.DimensionKey dimension,
+    List<api.MeasureKey> measures,
+  ) =>
+      catalog == null ||
+      (catalog.dimensions.containsKey(dimension) &&
+          catalog.disabledReason(dimension, measures) == null);
+
+  /// Total: never throws. A wire key the generated enums do not know (but for
+  /// a filter's, which is counted), a stock value out of bounds and a sort
+  /// naming nothing chosen are ignored silently. With a [catalog], measures it
+  /// does not offer and dimensions and filters no remaining measure accepts
+  /// are dropped and counted in the notes; a custom
   /// period outside the history, in the future or too long is clamped
   /// against [today] and noted.
   static (ExploreDefinition, List<DefinitionNote>) fromQuery(
@@ -338,9 +352,7 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     if (catalog != null) {
       final kept = [
         for (final d in dimensions)
-          if (catalog.dimensions.containsKey(d) &&
-              catalog.disabledReason(d, measures) == null)
-            d,
+          if (_accepts(catalog, d, measures)) d,
       ];
       final dropped = dimensions.length - kept.length;
       if (dropped > 0) notes.add(DefinitionNote.droppedDimensions(dropped));
@@ -349,15 +361,23 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     dimensions = dimensions.take(kMaxExploreDimensions).toList();
 
     final filters = <ExploreFilter>[];
-    for (final f in query.facetValues('f')) {
+    var droppedFilters = 0;
+    // A repeated filter is one filter: it is never counted twice.
+    for (final f in query.facetValues('f').toSet()) {
       final i = f.indexOf(':');
-      if (i < 0) continue;
-      final dimension = _parse(api.DimensionKey.values, f.substring(0, i));
-      if (dimension != null) {
+      final dimension = i < 0
+          ? null
+          : _parse(api.DimensionKey.values, f.substring(0, i));
+      if (dimension != null && _accepts(catalog, dimension, measures)) {
         filters.add(
           ExploreFilter(dimension: dimension, value: f.substring(i + 1)),
         );
+      } else {
+        droppedFilters++;
       }
+    }
+    if (droppedFilters > 0) {
+      notes.add(DefinitionNote.droppedFilters(droppedFilters));
     }
 
     final vs = query.facet('vs');
@@ -447,13 +467,14 @@ abstract class ExploreDefinition with _$ExploreDefinition {
   Map<String, Object?> toJson() => toQuery().facets;
 
   /// Total, like [fromQuery]; unreadable input gives the default definition.
-  /// The notes are dropped: a remembered definition is restored silently.
-  static ExploreDefinition fromJson(
+  /// A remembered definition is restored silently, but for the filters it
+  /// lost: without them it covers more than the user left there (#536).
+  static (ExploreDefinition, List<DefinitionNote>) fromJson(
     Object? json,
     ExploreCatalog? catalog,
     DateTime today,
   ) {
-    if (json is! Map) return const ExploreDefinition();
+    if (json is! Map) return (const ExploreDefinition(), const []);
     final facets = <String, List<String>>{
       for (final e in json.entries)
         if (e.key is String && e.value is List)
@@ -462,7 +483,12 @@ abstract class ExploreDefinition with _$ExploreDefinition {
               if (v is String) v,
           ],
     };
-    return fromQuery(ListQuery(facets: facets), catalog, today).$1;
+    final (definition, notes) = fromQuery(
+      ListQuery(facets: facets),
+      catalog,
+      today,
+    );
+    return (definition, [...notes.whereType<DroppedFilters>()]);
   }
 
   /// A saved report's request read back (spec 092): measures, dimensions,

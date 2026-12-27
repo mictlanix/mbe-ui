@@ -5275,6 +5275,7 @@
   "analyticsExploreNoteGrain": "Las comisiones se calculan por mes; se muestra la respuesta mensual.",
   "analyticsExploreDroppedMeasures": "{count, plural, =1{1 medida} other{{count} medidas}}",
   "analyticsExploreDroppedDimensions": "{count, plural, =1{1 agrupación} other{{count} agrupaciones}}",
+  "analyticsExploreDroppedFilters": "{count, plural, =1{1 filtro} other{{count} filtros}}",
   "analyticsExploreScopeComparison": "vs {period}",
   "analyticsExploreUpdating": "Actualizando…",
   "analyticsExploreEmptyDefinition": "Elige al menos una medida",

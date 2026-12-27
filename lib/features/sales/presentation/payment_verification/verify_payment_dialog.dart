@@ -23,8 +23,8 @@ Future<bool> showVerifyPaymentDialog(
   BuildContext context,
   CustomerPayment payment,
 ) async =>
-    await showDialog<bool>(
-      context: context,
+    await showResponsiveDialog<bool>(
+      context,
       builder: (context) => _VerifyPaymentDialog(payment: payment),
     ) ??
     false;

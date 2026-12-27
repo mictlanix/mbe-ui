@@ -40,8 +40,8 @@ Future<void> showTaxpayerBatchDialog(
   final mode = existing == null
       ? RecordFormMode.create
       : (startInEdit ? RecordFormMode.edit : RecordFormMode.view);
-  return showDialog<void>(
-    context: context,
+  return showResponsiveDialog<void>(
+    context,
     builder: (_) => _TaxpayerBatchDialog(
       rfc: rfc,
       existing: existing,

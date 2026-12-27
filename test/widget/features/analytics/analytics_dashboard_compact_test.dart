@@ -14,6 +14,7 @@ import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
+import '../../../golden/golden_harness.dart' show loadGoldenFonts;
 import 'analytics_harness.dart';
 
 /// Spec 085 T034 (wireframes "Tablero" compact tier, constitution §V, §VI):
@@ -174,6 +175,9 @@ void expectNothingCut(WidgetTester tester) {
 void main() {
   late AnalyticsHarness h;
 
+  // The test font's square glyphs would make every row twice as tall.
+  setUpAll(loadGoldenFonts);
+
   setUp(() {
     h = AnalyticsHarness();
     h.repository.dashboards[AnalyticsFamily.sales] = _sales();
@@ -236,8 +240,8 @@ void main() {
   group('phone, text size 4', () {
     const surface = AnalyticsHarness.phone;
 
-    testWidgets('the period chips scroll in their own row, every chip '
-        'reachable, and the filters button sits on the next line', (
+    testWidgets('the fixed controls take one row: the chips scroll beside the '
+        'filters and reload buttons, every chip reachable (#512)', (
       tester,
     ) async {
       await pump(tester, surface);
@@ -245,10 +249,22 @@ void main() {
       final scroll = key('analytics_period_scroll');
       expect(scroll, findsOneWidget);
       expectWithin(tester, surface, 'analytics_period_scroll');
-      expect(
-        tester.getTopLeft(key('analytics_filters')).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(scroll).dy),
-      );
+      // Room for a whole chip and part of the next.
+      expect(tester.getSize(scroll).width, greaterThan(150));
+      for (final k in ['analytics_filters', 'analytics_reload']) {
+        expectWithin(tester, surface, k);
+        expect(
+          tester.getCenter(key(k)).dy,
+          moreOrLessEquals(tester.getCenter(scroll).dy, epsilon: 1),
+          reason: k,
+        );
+        expect(
+          tester.getTopLeft(key(k)).dx,
+          greaterThanOrEqualTo(tester.getTopRight(scroll).dx),
+          reason: k,
+        );
+      }
+      expectNothingCut(tester);
 
       final chips = [
         for (final p in PeriodPreset.values) 'analytics_period_${p.name}',
@@ -289,16 +305,16 @@ void main() {
       ];
       await reach(tester, alerts.last);
       final area = tester.getRect(key('analytics_alerts'));
-      Rect alertCard(String k) => tester.getRect(
-        find.ancestor(of: key(k), matching: find.byType(KpiTileCard)),
-      );
+      final rows = tester.getRect(key('analytics_alert_rows'));
+      expect(rows.width, area.width);
+      // Clearly less than the 100 or so a tile per alert took (#512).
+      expect(rows.height / alerts.length, lessThan(80));
       for (var i = 0; i < alerts.length; i++) {
-        final card = alertCard(alerts[i]);
-        expect(card.width, area.width, reason: alerts[i]);
+        expectWithin(tester, surface, alerts[i]);
         if (i > 0) {
           expect(
-            card.top,
-            greaterThan(alertCard(alerts[i - 1]).top),
+            tester.getTopLeft(key(alerts[i])).dy,
+            greaterThan(tester.getBottomLeft(key(alerts[i - 1])).dy),
             reason: alerts[i],
           );
         }

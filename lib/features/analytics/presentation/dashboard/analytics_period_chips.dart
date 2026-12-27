@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/presentation/period_chip_row.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The earliest date "Personalizado" offers: far enough back that a range
@@ -36,7 +36,6 @@ class AnalyticsPeriodChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
     final today = ref.watch(analyticsTodayProvider);
 
     String label(PeriodPreset preset) => switch (preset) {
@@ -47,34 +46,23 @@ class AnalyticsPeriodChips extends ConsumerWidget {
       PeriodPreset.thisYear => l10n.analyticsPeriodThisYear,
     };
 
-    final chips = Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: spacing.xs,
-      children: [
+    return PeriodChipRow(
+      scrollKey: Key('${keyPrefix}_scroll'),
+      chips: [
         for (final preset in PeriodPreset.values)
-          ChoiceChip(
+          (
             key: Key('${keyPrefix}_${preset.name}'),
-            label: Text(label(preset)),
+            label: label(preset),
             selected: period == PresetPeriod(preset),
-            onSelected: (_) => onChanged(PresetPeriod(preset)),
+            onSelected: () => onChanged(PresetPeriod(preset)),
           ),
-        ChoiceChip(
+        (
           key: Key('${keyPrefix}_custom'),
-          label: Text(l10n.analyticsPeriodCustom),
+          label: l10n.analyticsPeriodCustom,
           selected: period is CustomPeriod,
-          onSelected: (_) => _pickRange(context, today),
+          onSelected: () => _pickRange(context, today),
         ),
       ],
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) => constraints.hasBoundedWidth
-          ? SingleChildScrollView(
-              key: Key('${keyPrefix}_scroll'),
-              scrollDirection: Axis.horizontal,
-              child: chips,
-            )
-          : chips,
     );
   }
 

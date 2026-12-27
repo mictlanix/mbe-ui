@@ -35,8 +35,8 @@ Future<T?> showEmailRecipientsDialog<T>(
   required Future<T> Function(List<int> contactIds, List<String> typedAddresses)
   send,
   String? notice,
-}) => showDialog<T>(
-  context: context,
+}) => showResponsiveDialog<T>(
+  context,
   builder: (_) => _RecipientsDialog<T>(
     title: title,
     scope: scope,

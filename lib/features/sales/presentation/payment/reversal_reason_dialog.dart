@@ -39,8 +39,8 @@ Future<String?> showReversalReasonDialog(
   Future<AppError?> Function(String reason)? submit,
   bool Function(AppError error)? closesOn,
 }) {
-  return showDialog<String>(
-    context: context,
+  return showResponsiveDialog<String>(
+    context,
     builder: (context) => _ReversalReasonDialog(
       amount: amount,
       orderId: orderId,

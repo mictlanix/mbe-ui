@@ -13,6 +13,7 @@ import 'package:mbe_ui/core/documents/presentation/document_zoom.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The widest the dialog gets on a desktop or tablet; wider windows leave the
@@ -113,15 +114,17 @@ class _DocumentPreviewDialogState extends ConsumerState<DocumentPreviewDialog> {
       ],
     );
 
-    if (compact) return Dialog.fullscreen(child: body);
+    if (compact) return FullScreenDialog(child: body);
 
     final screen = MediaQuery.sizeOf(context);
-    return Dialog(
-      child: SizedBox(
-        width: math.min(_maxDialogWidth, screen.width - 80),
-        // Dialog's own vertical inset is 24 on each side.
-        height: math.min(screen.height - 48, screen.height * 0.9),
-        child: body,
+    return SafeArea(
+      child: Dialog(
+        child: SizedBox(
+          width: math.min(_maxDialogWidth, screen.width - 80),
+          // Dialog's own vertical inset is 24 on each side.
+          height: math.min(screen.height - 48, screen.height * 0.9),
+          child: body,
+        ),
       ),
     );
   }

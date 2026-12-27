@@ -27,8 +27,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 Future<void> showOrderPaymentsDialog(
   BuildContext context, {
   required int orderId,
-}) => showDialog<void>(
-  context: context,
+}) => showResponsiveDialog<void>(
+  context,
   builder: (context) => _OrderPaymentsDialog(orderId: orderId),
 );
 

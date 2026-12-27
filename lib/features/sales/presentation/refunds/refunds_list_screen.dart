@@ -97,8 +97,8 @@ class RefundsListScreen extends ConsumerWidget {
                 key: const Key('refunds_new_button'),
                 icon: const Icon(Icons.add),
                 label: Text(compact ? l10n.refundsNewShort : l10n.refundsNew),
-                onPressed: () => showDialog<void>(
-                  context: context,
+                onPressed: () => showResponsiveDialog<void>(
+                  context,
                   builder: (_) => const _NewRefundDialog(),
                 ),
               ),

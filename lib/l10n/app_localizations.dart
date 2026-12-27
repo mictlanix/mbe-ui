@@ -23670,6 +23670,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 grouping} other{{count} groupings}}'**
   String analyticsExploreDroppedDimensions(int count);
 
+  /// Explorar, an item of the dropped note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 filter} other{{count} filters}}'**
+  String analyticsExploreDroppedFilters(int count);
+
   /// spec 086: Explorar and Reportes, the comparison period in the scope line
   ///
   /// In en, this message translates to:

@@ -21,9 +21,12 @@ class ExploreDefinitionStore {
 
   static String keyFor(String userId) => 'analytics.explore.$userId';
 
-  /// The remembered definition, decoded against [catalog] and [today]; null
+  /// The remembered definition and what it lost, decoded against [catalog] and [today]; null
   /// when there is none, it can't be read, or no one is signed in.
-  ExploreDefinition? read(ExploreCatalog? catalog, DateTime today) {
+  (ExploreDefinition, List<DefinitionNote>)? read(
+    ExploreCatalog? catalog,
+    DateTime today,
+  ) {
     final userId = _userId;
     if (userId == null) return null;
     final raw = _prefs.getString(keyFor(userId));

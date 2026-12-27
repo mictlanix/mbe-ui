@@ -58,8 +58,8 @@ Future<bool> showInvoiceHeaderDialog(
   BuildContext context,
   FiscalDocument document,
 ) async =>
-    await showDialog<bool>(
-      context: context,
+    await showResponsiveDialog<bool>(
+      context,
       builder: (_) => _HeaderDialog(document: document),
     ) ??
     false;
