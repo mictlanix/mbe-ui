@@ -161,7 +161,7 @@ An owner opens Reportes on their phone, opens a report, changes the period and r
 - **Top N:** it accepts 1 to 100. An empty top N shows every row the server returns.
 - **Empty result:** an empty result for the period shows a message, not an empty table. When the period starts before an inventory or receivables history begins, it says so, as Tablero does.
 - **Server refuses a definition:** a dimension that doesn't apply, a period that's too long or before the history, or a sort it doesn't accept. The localized message shows, the definition stays as it was, and the user can fix it.
-- **Slow query:** a query that takes several seconds keeps the previous result visible and marked as updating.
+- **Slow query:** a query that takes several seconds shows the loading state. The previous result is not kept on screen, so old figures never appear under a new definition (changed by mbe-ui#560).
 - **Rapid changes:** each change cancels the result of the one before. The screen never shows a result that doesn't match the current definition.
 - **Commissions measures:** they are read by month. A day or week grain with a commissions measure shows the server's monthly answer, with a note that the grain was raised to month.
 - **Balance measures** (on hand, receivable, payable): with Fecha as a dimension, each date shows the value at the end of that date bucket, and the total row shows the value at the period's end, as the server sends it.

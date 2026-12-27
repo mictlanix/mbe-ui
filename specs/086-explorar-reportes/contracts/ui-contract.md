@@ -74,8 +74,7 @@ Each entry has its own gate. The group shows when any entry does.
 |---|---|
 | No measure | "Elige al menos una medida" (`explore_empty_definition`); no request |
 | Needs a choice | "Este reporte necesita un cliente / un vendedor", with the picker inline (`explore_need_<dim>`); no request |
-| Loading (first) | `CatalogListStateView.loading` |
-| Updating | the previous result plus `LinearProgressIndicator`, and "Actualizando…" |
+| Waiting or loading | a spinner (`explore_loading`), never the previous figures; Exportar unavailable (mbe-ui#560) |
 | Empty | "Sin datos en el periodo" (or the before-history text) |
 | Error | `ErrorBanner` with the localized code, a Reintentar action, and the definition left unchanged |
 | No catalog measures | "No tienes medidas disponibles" |

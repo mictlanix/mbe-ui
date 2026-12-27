@@ -140,8 +140,8 @@ void main() {
       expect(find.text('Ana López'), findsWidgets);
     });
 
-    testWidgets('a newer definition keeps the previous result with a '
-        'progress bar until its answer arrives', (tester) async {
+    testWidgets('a newer definition shows the spinner, never the previous '
+        'figures, until its answer arrives (#560)', (tester) async {
       await pump(tester);
       expect(find.text('Ana López'), findsWidgets);
 
@@ -150,10 +150,9 @@ void main() {
       definition.value = _bySalesperson.copyWith(top: 5);
       await tester.pump();
 
-      expect(find.byKey(const Key('explore_updating')), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.text('Actualizando…'), findsOneWidget);
-      expect(find.text('Ana López'), findsWidgets);
+      expect(find.byKey(const Key('explore_loading')), findsOneWidget);
+      expect(find.byType(ExploreTable), findsNothing);
+      expect(find.text('Ana López'), findsNothing);
 
       answer.complete(
         _result(
@@ -163,7 +162,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('explore_updating')), findsNothing);
+      expect(find.byKey(const Key('explore_loading')), findsNothing);
       expect(find.text('Ana López'), findsNothing);
       expect(find.text('Beto Ruiz'), findsWidgets);
     });

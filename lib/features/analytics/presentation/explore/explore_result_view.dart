@@ -57,8 +57,9 @@ ExploreView _effectiveView(ExploreDefinition d) {
 /// The request is built here from [definition] (synchronously, through
 /// `ExploreDefinition.toRequest`, so a tab change never drops the cached
 /// answer) and
-/// answered through `exploreResultProvider`. While a newer request loads,
-/// the last answer stays on screen with a progress bar (research R14).
+/// answered through `exploreResultProvider`. While it waits or loads, a
+/// spinner stands for the result: the last answer never shows under a newer
+/// definition (#560).
 class ExploreResultView extends ConsumerStatefulWidget {
   const ExploreResultView({
     super.key,
@@ -66,6 +67,7 @@ class ExploreResultView extends ConsumerStatefulWidget {
     required this.catalog,
     required this.onViewChanged,
     this.notes = const [],
+    this.waiting = false,
     this.onViewUncosted,
     this.onDefinitionChanged,
   });
@@ -75,6 +77,10 @@ class ExploreResultView extends ConsumerStatefulWidget {
 
   /// What the address asked for that was not honoured (research R3).
   final List<DefinitionNote> notes;
+
+  /// More changes may follow: the request is not sent yet, and the result
+  /// shows as loading (#560).
+  final bool waiting;
 
   /// The user picked another tab; the screen writes it into the definition.
   final ValueChanged<ExploreView> onViewChanged;
@@ -93,9 +99,6 @@ class ExploreResultView extends ConsumerStatefulWidget {
 }
 
 class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
-  /// The last answer shown and the definition it answered.
-  (ExploreDefinition, ExploreResult)? _last;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -132,12 +135,9 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
             catalog: widget.catalog,
           )
         : null;
-    final async = request == null
+    final async = request == null || widget.waiting
         ? null
         : ref.watch(exploreResultProvider(request));
-    if (async != null && async.hasValue && !async.isLoading) {
-      _last = (definition, async.requireValue);
-    }
 
     final notes = _definitionNotes(l10n);
     if (state != null) {
@@ -145,10 +145,21 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     }
     // simplified: a scoped user with no facility sends no request and shows
     // nothing yet.
-    if (request == null || async == null) return _column(spacing, notes);
+    if (request == null) return _column(spacing, notes);
 
     children.add(_tabs(l10n, spacing));
-    if (async.hasError && !async.isLoading) {
+    if (async == null || async.isLoading) {
+      children.addAll([
+        ...notes,
+        Padding(
+          key: const Key('explore_loading'),
+          padding: EdgeInsets.all(spacing.lg),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+      ]);
+      return _column(spacing, children);
+    }
+    if (async.hasError) {
       children.addAll([
         ...notes,
         ErrorBanner(
@@ -167,41 +178,16 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
       return _column(spacing, children);
     }
 
-    final last = _last;
-    if (last == null) {
-      children.addAll([
-        ...notes,
-        Padding(
-          key: const Key('explore_loading'),
-          padding: EdgeInsets.all(spacing.lg),
-          child: const Center(child: CircularProgressIndicator()),
-        ),
-      ]);
-      return _column(spacing, children);
-    }
-
-    final (shownDefinition, result) = last;
-    if (async.isLoading) {
-      children.add(
-        Row(
-          key: const Key('explore_updating'),
-          spacing: spacing.sm,
-          children: [
-            const Expanded(child: LinearProgressIndicator()),
-            Text(l10n.analyticsExploreUpdating),
-          ],
-        ),
-      );
-    }
+    final result = async.requireValue;
     children.add(
-      _ScopeLine(definition: shownDefinition, request: request, result: result),
+      _ScopeLine(definition: definition, request: request, result: result),
     );
     children.addAll(notes);
-    children.addAll(_resultNotes(l10n, shownDefinition, result));
-    if (_isEmpty(shownDefinition, result)) {
+    children.addAll(_resultNotes(l10n, definition, result));
+    if (_isEmpty(definition, result)) {
       // The note already says why there is nothing (#556).
       if (result.missingMonthEnds.isEmpty) {
-        children.add(_empty(l10n, shownDefinition));
+        children.add(_empty(l10n, definition));
       }
       return _column(spacing, children);
     }
@@ -209,7 +195,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     if (view != ExploreView.table) {
       children.add(
         ExploreChart(
-          definition: shownDefinition,
+          definition: definition,
           result: result,
           catalog: widget.catalog,
         ),
@@ -218,7 +204,7 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
     if (view != ExploreView.heatmap) {
       children.add(
         ExploreTable(
-          definition: shownDefinition,
+          definition: definition,
           result: result,
           catalog: widget.catalog,
         ),

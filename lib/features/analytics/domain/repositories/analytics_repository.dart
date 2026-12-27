@@ -28,8 +28,12 @@ abstract class AnalyticsRepository {
   /// may refuse the catalog: callers then treat it as empty.
   Future<Map<String, MeasureUnit>> measureUnits();
 
-  /// One Explorar query (086 contracts/repository.md).
-  Future<ExploreResult> query(api.AnalyticsQueryRequest request);
+  /// One Explorar query (086 contracts/repository.md). It is cancelled when
+  /// [cancelled] completes, and then throws an error nobody should show.
+  Future<ExploreResult> query(
+    api.AnalyticsQueryRequest request, {
+    Future<void>? cancelled,
+  });
 
   Future<DetailPage> detail(DetailQuery query);
 
