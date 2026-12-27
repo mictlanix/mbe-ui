@@ -119,7 +119,7 @@ void main() {
     expect(harness.repository.downloadCalls, [42]);
     expect(
       saver.saved.single.filename,
-      'pedidos-a-credito-vencidos_2026-12-01_2026-12-16.csv',
+      'pedidos-a-credito-vencidos_2026-12-16.csv',
     );
     expect(find.text('Archivo guardado.'), findsOne);
     expect(key('analytics_export_choose'), findsNothing);

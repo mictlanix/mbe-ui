@@ -137,6 +137,15 @@ abstract class DetailQuery with _$DetailQuery {
 
   Uri toUri(String path) => toQuery().toUri(path);
 
+  /// The one date an "as of" list is read at, or null for a list of a period:
+  /// receivables are a balance at their end date, and `overdue` ignores the
+  /// period and answers for [today].
+  DateTime? asOfDate(DateTime today) => kind == api.DetailKind.receivables
+      ? end
+      : flag == api.DetailFlag.overdue
+      ? today
+      : null;
+
   /// The request for the current page: `skip` = page x 20, `limit` 20.
   api.AnalyticsDetailRequest toRequest() => api.AnalyticsDetailRequest(
     (b) => b

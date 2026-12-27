@@ -523,6 +523,11 @@ abstract class ExploreDefinition with _$ExploreDefinition {
         ..grain = hasDate ? grain : null
         ..start = start.toDate()
         ..end = end.toDate()
+        // The dates without activity too (mbe-api#402). Only when the date is
+        // the one dimension: with another, every combination would get every
+        // date (a month by day and product: 4,168 rows become 57,030).
+        ..fillDates =
+            dimensions.length == 1 && dimensions.single == api.DimensionKey.date
         ..facility = facilityId
         // One filter per dimension holding all its values: separate
         // single-value filters on one dimension would narrow the rows

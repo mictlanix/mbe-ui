@@ -314,11 +314,19 @@ void main() {
             def,
             admin.access,
             today: today,
+            grain: result.effectiveGrain,
           );
           expect(q, isNotNull, reason: 'row ${row.keys} not tappable');
           for (final m in sumKeys.keys.skip(1)) {
             expect(
-              cellTarget(row, m, def, admin.access, today: today),
+              cellTarget(
+                row,
+                m,
+                def,
+                admin.access,
+                today: today,
+                grain: result.effectiveGrain,
+              ),
               q,
               reason: '$m opens a different list',
             );
@@ -339,6 +347,35 @@ void main() {
         return notes.join('; ');
       });
 
+      final autumn = CustomPeriod(
+        DateTime(2026, 10, 15),
+        DateTime(2026, 11, 20),
+      );
+      await drillCheck(
+        'gross_sales by month: each month opens its own dates',
+        ExploreDefinition(
+          period: autumn,
+          measures: const [api.MeasureKey.grossSales],
+          dimensions: const [api.DimensionKey.date],
+          grain: api.Grain.month,
+          comparison: ExploreComparison.none,
+        ),
+        const {api.MeasureKey.grossSales: 'amount'},
+      );
+      await step('by day: every date has a row, and the comparison dates '
+          'come with the answer (#533)', () async {
+        final (result, _) = await run(
+          ExploreDefinition(
+            period: autumn,
+            measures: const [api.MeasureKey.grossSales],
+            dimensions: const [api.DimensionKey.date],
+            grain: api.Grain.day,
+          ),
+        );
+        expect(result.rows, hasLength(37));
+        expect(result.compared, isNotNull);
+        return '${result.rows.length} rows, compared with ${result.compared}';
+      });
       await drillCheck(
         'gross_sales by customer: lines sums equal the row',
         ExploreDefinition(

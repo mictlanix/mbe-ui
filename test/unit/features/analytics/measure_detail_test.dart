@@ -650,6 +650,78 @@ void main() {
     expect(t.alertKey, isNull);
   });
 
+  group('a date row opens its own dates, with no date filter', () {
+    DetailQuery target(String date, api.Grain grain, CustomPeriod period) =>
+        cellTarget(
+          ExploreRow(
+            keys: [
+              RowKey(
+                dimension: api.DimensionKey.date,
+                value: date,
+                label: date,
+              ),
+            ],
+            drill: [
+              api.AnalyticsFilter(
+                (b) => b
+                  ..dimension = api.DimensionKey.date
+                  ..values.replace([date]),
+              ),
+            ],
+          ),
+          api.MeasureKey.netSales,
+          ExploreDefinition(
+            measures: const [api.MeasureKey.netSales],
+            dimensions: const [api.DimensionKey.date],
+            period: period,
+          ),
+          _admin,
+          today: _today,
+          grain: grain,
+        )!;
+    final period = CustomPeriod(DateTime(2026, 10, 15), DateTime(2026, 11, 20));
+
+    test('each grain, by the server\'s grain', () {
+      for (final (grain, date, start, end) in [
+        (api.Grain.day, '2026-11-03', DateTime(2026, 11, 3), null),
+        (
+          api.Grain.week,
+          '2026-10-26',
+          DateTime(2026, 10, 26),
+          DateTime(2026, 11, 1),
+        ),
+      ]) {
+        final t = target(date, grain, period);
+        expect((t.start, t.end), (start, end ?? start), reason: grain.name);
+        expect(t.filters, isEmpty);
+      }
+    });
+
+    test('a month, quarter or year is cut to the chosen period', () {
+      final october = target('2026-10-01', api.Grain.month, period);
+      expect(
+        (october.start, october.end),
+        (DateTime(2026, 10, 15), DateTime(2026, 10, 31)),
+      );
+      final november = target('2026-11-01', api.Grain.month, period);
+      expect(
+        (november.start, november.end),
+        (DateTime(2026, 11, 1), DateTime(2026, 11, 20)),
+      );
+      final wide = CustomPeriod(DateTime(2025, 1, 1), DateTime(2026, 12, 16));
+      final quarter = target('2026-07-01', api.Grain.quarter, wide);
+      expect(
+        (quarter.start, quarter.end),
+        (DateTime(2026, 7, 1), DateTime(2026, 9, 30)),
+      );
+      final year = target('2025-01-01', api.Grain.year, wide);
+      expect(
+        (year.start, year.end),
+        (DateTime(2025, 1, 1), DateTime(2025, 12, 31)),
+      );
+    });
+  });
+
   test('a custom period is carried as is', () {
     final def = ExploreDefinition(
       measures: const [api.MeasureKey.grossSales],

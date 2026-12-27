@@ -73,6 +73,7 @@ class ExploreResult {
     this.effectiveGrain,
     this.start,
     this.end,
+    this.compared,
     this.rows = const [],
     this.others,
     required this.totals,
@@ -97,6 +98,9 @@ class ExploreResult {
     _ => null,
   };
 
+  /// The comparison period the server read; null without a comparison.
+  final ({DateTime start, DateTime end})? compared;
+
   /// Server order, except aging and due ranges, which come in their order.
   final List<ExploreRow> rows;
   final ExploreRow? others;
@@ -118,6 +122,7 @@ class ExploreResult {
       other.effectiveGrain == effectiveGrain &&
       other.start == start &&
       other.end == end &&
+      other.compared == compared &&
       listEquals(other.rows, rows) &&
       other.others == others &&
       other.totals == totals &&

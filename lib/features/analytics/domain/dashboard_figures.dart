@@ -144,6 +144,7 @@ class SeriesRow {
 class SeriesData {
   const SeriesData({
     this.measures = const [],
+    this.grouped = true,
     this.rows = const [],
     this.others,
     this.totals = const SeriesRow(),
@@ -151,6 +152,10 @@ class SeriesData {
 
   /// The measure keys, first is the one charts draw.
   final List<String> measures;
+
+  /// Whether the series has a dimension. One without it ("Cobrado vs.
+  /// vencido") never has rows: its figures are the [totals].
+  final bool grouped;
   final List<SeriesRow> rows;
 
   /// The "Otros" row, or null.
@@ -161,6 +166,7 @@ class SeriesData {
   bool operator ==(Object other) =>
       other is SeriesData &&
       listEquals(other.measures, measures) &&
+      other.grouped == grouped &&
       listEquals(other.rows, rows) &&
       other.others == others &&
       other.totals == totals;

@@ -478,16 +478,15 @@ void main() {
       expect(
         tester.widget<Text>(find.byKey(const Key('explore_scope'))).data,
         '${fmt.date(DateTime(2026, 12, 1))} – ${fmt.date(DateTime(2026, 12, 16))}'
-        ' · vs ${fmt.date(DateTime(2026, 11, 15))} – '
-        '${fmt.date(DateTime(2026, 11, 30))}'
+        ' · vs ${fmt.date(DateTime(2026, 11, 1))} – '
+        '${fmt.date(DateTime(2026, 11, 16))}'
         ' · Todas las sucursales · Sin IVA'
         ' · Calculado ${fmt.dateTime(DateTime.utc(2026, 12, 16, 10).toLocal())}',
       );
     });
 
-    testWidgets('a scoped user sees their branch; last year, with VAT', (
-      tester,
-    ) async {
+    testWidgets('a scoped user sees their branch; the server\'s comparison '
+        'dates, with VAT', (tester) async {
       await pump(
         tester,
         start: _bySalesperson.copyWith(
@@ -503,8 +502,8 @@ void main() {
       expect(
         text,
         contains(
-          'vs ${fmt.date(DateTime(2025, 12, 1))} – '
-          '${fmt.date(DateTime(2025, 12, 16))}',
+          'vs ${fmt.date(DateTime(2026, 11, 1))} – '
+          '${fmt.date(DateTime(2026, 11, 16))}',
         ),
       );
       expect(text, contains('Sucursal 51'));
@@ -512,6 +511,7 @@ void main() {
     });
 
     testWidgets('no comparison leaves it out', (tester) async {
+      harness.repository.queryResult = exploreResultFixture(comparison: false);
       await pump(
         tester,
         start: _bySalesperson.copyWith(comparison: ExploreComparison.none),

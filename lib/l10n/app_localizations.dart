@@ -22287,8 +22287,14 @@ abstract class AppLocalizations {
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'No documents for this alert.'**
+  /// **'No documents for this period and filters.'**
   String get analyticsDetailEmpty;
+
+  /// #530: an "as of" drill-down list (receivables, overdue) with no rows
+  ///
+  /// In en, this message translates to:
+  /// **'No documents at this date with these filters.'**
+  String get analyticsDetailEmptyAsOf;
 
   /// spec 085: analytics
   ///

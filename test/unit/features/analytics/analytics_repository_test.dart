@@ -326,7 +326,9 @@ void main() {
 
         final job = await repo.createExport(
           DetailExportSource(
-            detailQueryFixture(alertKey: 'Pedidos a crédito vencidos'),
+            detailQueryFixture(
+              alertKey: 'Pedidos a crédito vencidos',
+            ).copyWith(flag: null),
           ),
           ExportFormat.xlsx,
         );

@@ -56,6 +56,13 @@ const kBuiltDetailKinds = {
   api.DetailKind.purchases,
 };
 
+/// What a list's `amount` is: gross sales, before refunds, for orders and
+/// their lines (#530); plain "Importe" for the rest.
+String detailAmountLabel(AppLocalizations l10n, api.DetailKind kind) =>
+    kind == api.DetailKind.orders || kind == api.DetailKind.lines
+    ? l10n.analyticsMeasureGrossSales
+    : l10n.analyticsDetailAmount;
+
 /// The table's columns for [kind] (research R13). Folio and Fecha are mono
 /// and lead; money and quantities are right-aligned and never cut. Costo and
 /// Margen appear only when [page]'s sums carry them, and the stock Valor
@@ -164,7 +171,7 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
 
   final amountLabel = flag == api.DetailFlag.overdue
       ? l10n.analyticsDetailBalance
-      : l10n.analyticsDetailAmount;
+      : detailAmountLabel(l10n, kind);
 
   switch (kind) {
     case api.DetailKind.orders:

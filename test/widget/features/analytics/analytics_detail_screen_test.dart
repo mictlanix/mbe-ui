@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -16,6 +17,7 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
+import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 
@@ -77,6 +79,7 @@ void main() {
     User? who,
     bool settle = true,
     Size surface = AnalyticsHarness.desktop,
+    List<Override> overrides = const [],
   }) => harness.pumpRouter(
     tester,
     location: location,
@@ -87,6 +90,7 @@ void main() {
       orderLinkTargetProvider.overrideWith(
         (ref, id) async => '/sales/orders/$id',
       ),
+      ...overrides,
     ],
     routes: [
       GoRoute(
@@ -126,8 +130,21 @@ void main() {
       harness.repository.detailResult = _page(count: 0, total: 0, sums: {});
       await pump(tester, _url(_overdue));
 
-      expect(find.text('No hay documentos para esta alerta.'), findsOne);
+      expect(
+        find.text('No hay documentos a esta fecha con estos filtros.'),
+        findsOne,
+      );
       expect(key('analytics_detail_table'), findsNothing);
+    });
+
+    testWidgets('empty, for a period', (tester) async {
+      harness.repository.detailResult = _page(count: 0, total: 0, sums: {});
+      await pump(tester, _url(_overdue.copyWith(alertKey: null, flag: null)));
+
+      expect(
+        find.text('No hay documentos para este periodo y estos filtros.'),
+        findsOne,
+      );
     });
 
     testWidgets('error, then retry', (tester) async {
@@ -376,8 +393,9 @@ void main() {
     );
     expect(
       [for (final c in table.columns) c.label],
-      ['Folio', 'Fecha', 'Producto', 'Cantidad', 'Importe'],
+      ['Folio', 'Fecha', 'Producto', 'Cantidad', 'Ventas brutas'],
     );
+    expect(find.text('Importe'), findsNothing);
   });
 
   testWidgets('with cost: the cost and margin sums and columns', (
@@ -409,6 +427,70 @@ void main() {
       expect(
         text(tester, 'analytics_detail_scope'),
         '2026-12-01 – 2026-12-16 · Sucursal 12 · Con IVA',
+      );
+    });
+
+    testWidgets('names every filter, also with no rows (#530)', (tester) async {
+      harness.repository.detailResult = _page(count: 0, total: 0, sums: {});
+      final q = _overdue.copyWith(
+        flag: null,
+        filters: const [
+          (dimension: api.DimensionKey.customer, value: '3218'),
+          (dimension: api.DimensionKey.brand, value: 'cemex'),
+          (dimension: api.DimensionKey.brand, value: ''),
+          (dimension: api.DimensionKey.hour, value: '17'),
+        ],
+      );
+      await pump(
+        tester,
+        _url(q),
+        overrides: [
+          customerDisplayNameProvider.overrideWith(
+            (ref, id) async => 'MUNICIPIO DE TULTEPEC',
+          ),
+        ],
+      );
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        '2026-12-01 – 2026-12-16 · Todas las sucursales · '
+        'MUNICIPIO DE TULTEPEC · cemex · Marca: Sin valor · Hora: 17 · '
+        'Sin IVA',
+      );
+    });
+
+    testWidgets('a branch filter replaces "Todas las sucursales"', (
+      tester,
+    ) async {
+      final q = _overdue.copyWith(
+        flag: null,
+        filters: const [(dimension: api.DimensionKey.facility, value: '12')],
+      );
+      await pump(tester, _url(q));
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        '2026-12-01 – 2026-12-16 · Sucursal 12 · Sin IVA',
+      );
+    });
+
+    testWidgets('a user limited to one branch sees its name (#530)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _url(_overdue.copyWith(flag: null)),
+        who: AnalyticsHarness.user(
+          rights: const {
+            SystemObject.salesByCustomer: 2,
+            SystemObject.salesOrders: 2,
+          },
+        ),
+      );
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        '2026-12-01 – 2026-12-16 · Sucursal 51 · Sin IVA',
       );
     });
 

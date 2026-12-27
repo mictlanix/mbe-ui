@@ -206,12 +206,26 @@ void main() {
 
     test('file names', () {
       expect(
+        DetailExportSource(
+          detailQueryFixture().copyWith(flag: null),
+        ).fileName(title: 'Pedidos', format: ExportFormat.xlsx, today: today),
+        'pedidos_2026-12-01_2026-12-16.xlsx',
+      );
+      // "As of" lists carry their one date (#517): overdue ignores the
+      // period, receivables are a balance at its end.
+      expect(
         DetailExportSource(detailQueryFixture()).fileName(
           title: 'Pedidos a crédito vencidos',
           format: ExportFormat.xlsx,
           today: today,
         ),
-        'pedidos-a-credito-vencidos_2026-12-01_2026-12-16.xlsx',
+        'pedidos-a-credito-vencidos_2026-12-17.xlsx',
+      );
+      expect(
+        DetailExportSource(
+          detailQueryFixture().copyWith(kind: api.DetailKind.receivables),
+        ).fileName(title: 'Cartera', format: ExportFormat.xlsx, today: today),
+        'cartera_2026-12-16.xlsx',
       );
       expect(
         QueryExportSource(
