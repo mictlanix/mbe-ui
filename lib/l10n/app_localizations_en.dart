@@ -12787,8 +12787,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receivablesScopeAll => 'All facilities';
 
   @override
-  String receivablesScopeFacility(String name) {
-    return 'Facility $name';
+  String get receivablesScopeTodayAll =>
+      'Balances as of today for all facilities';
+
+  @override
+  String receivablesScopeTodayFacility(String name) {
+    return 'Balances as of today for facility $name';
+  }
+
+  @override
+  String receivablesScopeAsOfAll(String date) {
+    return 'Balances as of $date for all facilities';
+  }
+
+  @override
+  String receivablesScopeAsOfFacility(String date, String name) {
+    return 'Balances as of $date for facility $name';
   }
 
   @override
@@ -14640,9 +14654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get receivablesCol360 => '360';
-
-  @override
   String get receivablesBalance => 'Balance';
 
   @override
@@ -14702,7 +14713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String customer360ScopeLine(String desde, String hasta) {
-    return '$desde – $hasta · balance as of today';
+    return '$desde – $hasta';
   }
 
   @override
@@ -15025,17 +15036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String customer360ScopeLinePast(String desde, String hasta, String day) {
-    return '$desde – $hasta · balance as of $day';
-  }
-
-  @override
   String get receivablesFilterAsOf => 'Balance as of';
-
-  @override
-  String receivablesAsOfLine(String date) {
-    return 'Balances as of $date';
-  }
 
   @override
   String get fiscalSuppliersTitle => 'Fiscal and suppliers';

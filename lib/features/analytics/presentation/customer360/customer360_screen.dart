@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,15 +78,14 @@ class Customer360Screen extends ConsumerWidget {
       );
     }
 
-    final spacing = Theme.of(context).spacing;
     final today = ref.watch(analyticsTodayProvider);
     final q = Customer360Query.fromQuery(query, id, today);
     final state = ref.watch(customer360Provider(q.requestKey));
     // 2: Customers read. Without it the header isn't requested.
-    final header =
-        ref
-            .watch(accessControlProvider)
-            .can(SystemObject.customers, AccessRight.read)
+    final readsCustomer = ref
+        .watch(accessControlProvider)
+        .can(SystemObject.customers, AccessRight.read);
+    final header = readsCustomer
         ? ref.watch(customer360HeaderProvider(id)).value
         : null;
     final data = state.value;
@@ -93,15 +94,7 @@ class Customer360Screen extends ConsumerWidget {
     void apply(Customer360Query next) =>
         context.replace(customer360Path(id, query: next.toQuery(today)));
 
-    final subline = header == null
-        ? null
-        : Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
-            child: Text(
-              l10n.customer360Subline(header.code, header.creditDays),
-              key: const Key('customer360_subline'),
-            ),
-          );
+    final d = ref.watch(formattersProvider).display;
     final bar = CatalogFilterBar(
       actions: [
         SaveViewButton(
@@ -129,6 +122,13 @@ class Customer360Screen extends ConsumerWidget {
         ),
         _BranchButton(query: q, onChanged: apply),
       ],
+      caption: Text(
+        l10n.customer360ScopeLine(
+          d.date(data?.start ?? q.start),
+          d.date(data?.end ?? q.end),
+        ),
+        key: const Key('customer360_scope'),
+      ),
     );
     // The body, or a message that fills what is left of the page.
     final (Widget content, bool fills) = switch (state) {
@@ -158,23 +158,40 @@ class Customer360Screen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const RecordBackButton(fallback: analyticsPath),
-        title: Text(
-          data?.customerName ?? l10n.customer360Title,
-          key: const Key('customer360_title'),
+        // Tall enough for the second line from the start, so the page doesn't
+        // move when the customer arrives.
+        toolbarHeight: readsCustomer ? _twoLineBarHeight(context) : null,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              data?.customerName ?? l10n.customer360Title,
+              key: const Key('customer360_title'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (header != null)
+              Text(
+                l10n.customer360Subline(header.code, header.creditDays),
+                key: const Key('customer360_subline'),
+                style: _sublineStyle(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
         ),
       ),
       body: notFound
           ? const _NotFound()
-          : _layout(context, subline, bar, content, fills: fills),
+          : _layout(context, bar, content, fills: fills),
     );
   }
 
-  /// Regular tier: the subline and the bar stay put and the body scrolls
-  /// under them. Compact tier: the whole page scrolls as one (§VI, T036), so
+  /// Regular tier: the bar stays put and the body scrolls under it. Compact tier: the whole page scrolls as one (§VI, T036), so
   /// the bar at the largest text never squeezes the sections out.
   Widget _layout(
     BuildContext context,
-    Widget? subline,
     Widget bar,
     Widget content, {
     required bool fills,
@@ -183,12 +200,7 @@ class Customer360Screen extends ConsumerWidget {
       return CustomScrollView(
         key: const Key('customer360_scroll'),
         slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [?subline, bar],
-            ),
-          ),
+          SliverToBoxAdapter(child: bar),
           if (fills)
             SliverFillRemaining(hasScrollBody: false, child: content)
           else
@@ -199,7 +211,6 @@ class Customer360Screen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?subline,
         bar,
         Expanded(
           child: fills
@@ -269,13 +280,42 @@ class Customer360Screen extends ConsumerWidget {
   }
 }
 
+TextStyle? _sublineStyle(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.textTheme.bodySmall?.copyWith(
+    color: theme.colorScheme.onSurfaceVariant,
+  );
+}
+
+/// The app bar's height with the code and credit days under the name (#561),
+/// at the user's text size. [AppBar] caps its title's text at 1.34 times.
+double _twoLineBarHeight(BuildContext context) {
+  final theme = Theme.of(context);
+  final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.34);
+  double line(TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: 'X', style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    );
+    final height = painter.preferredLineHeight;
+    painter.dispose();
+    return height;
+  }
+
+  final lines =
+      line(theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge) +
+      line(_sublineStyle(context));
+  return math.max(kToolbarHeight, lines + 2 * theme.spacing.xs);
+}
+
 /// `resource.not_found`: the customer doesn't exist.
 bool _isNotFound(Object? error) =>
     error is AppError &&
     (error is NotFoundError ||
         error.problem?.code == api.ErrorCode.resourcePeriodNotFound);
 
-/// The scope line, the KPI row and the sections; the screen scrolls them.
+/// The KPI row and the sections; the screen scrolls them.
 /// Regular tier: two columns, Crédito on the right. Compact tier (T036):
 /// one column, Crédito, Antigüedad, Productos, Devoluciones.
 class _Body extends ConsumerWidget {
@@ -286,9 +326,7 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    final d = ref.watch(formattersProvider).display;
     // 22: CustomerRefunds read. The refunds belong to the sales family, so
     // they show beside the sales sections only.
     final showsRefunds =
@@ -306,9 +344,9 @@ class _Body extends ConsumerWidget {
       if (data.aging != null)
         Customer360AgingCard(data: data, facilityId: facilityId),
       if (data.sales != null && top != null)
-        Customer360TopProductsCard(top: top),
+        Customer360TopProductsSection(top: top),
       if (showsRefunds)
-        Customer360RefundsCard(data: data, facilityId: facilityId),
+        Customer360RefundsSection(data: data, facilityId: facilityId),
     ];
 
     Widget column(List<Widget> children) => Column(
@@ -317,8 +355,6 @@ class _Body extends ConsumerWidget {
       children: children,
     );
 
-    final now = ref.watch(analyticsTodayProvider);
-    final today = DateTime(now.year, now.month, now.day);
     final compact = LayoutBreakpoints.isCompact(context);
     final sections = compact
         ? column([?credit, ...left])
@@ -344,23 +380,6 @@ class _Body extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.sectionGap,
         children: [
-          Text(
-            // The balance is a past month-end's when the period ends before
-            // today (mbe-api#388).
-            switch (data.aging?.day) {
-              final day? when day.isBefore(today) =>
-                l10n.customer360ScopeLinePast(
-                  d.date(data.start),
-                  d.date(data.end),
-                  d.date(day),
-                ),
-              _ => l10n.customer360ScopeLine(
-                d.date(data.start),
-                d.date(data.end),
-              ),
-            },
-            key: const Key('customer360_scope'),
-          ),
           if (data.missingMonthEnds.isNotEmpty)
             HistoryMissingNote(
               key: const Key('customer360_history_missing'),

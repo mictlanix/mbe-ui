@@ -77,6 +77,11 @@ class FiscalSuppliersScreen extends ConsumerWidget {
           showPurchases: showPurchases,
         ),
       ],
+      caption: _ScopeLines(
+        query: q,
+        showInvoicing: showInvoicing,
+        showPurchases: showPurchases,
+      ),
     );
 
     return SingleChildScrollView(
@@ -96,11 +101,6 @@ class FiscalSuppliersScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: spacing.sectionGap,
               children: [
-                _ScopeLines(
-                  query: q,
-                  showInvoicing: showInvoicing,
-                  showPurchases: showPurchases,
-                ),
                 if (showInvoicing) InvoicingSection(query: q),
                 if (showPurchases)
                   PurchasesSection(
@@ -223,8 +223,9 @@ class _ScopeLines extends ConsumerWidget {
               .value
               ?.servedFacility
         : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: theme.spacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           l10n.fiscalScopeLine(d.date(query.start), d.date(query.end)),

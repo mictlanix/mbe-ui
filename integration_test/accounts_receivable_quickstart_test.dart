@@ -301,7 +301,7 @@ void main() {
       await step('2 summary: every facility, the totals, a row', () async {
         await go(_list);
         await waitForSummary();
-        expect(find.text(l10n.receivablesScopeAll), findsOneWidget);
+        expect(find.text(l10n.receivablesScopeTodayAll), findsOneWidget);
         expect(byKey('receivables_totals'), findsOneWidget);
         expect(byKey('receivables_row_${first.partyId}'), findsOneWidget);
       });

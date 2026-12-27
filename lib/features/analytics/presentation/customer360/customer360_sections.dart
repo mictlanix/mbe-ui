@@ -229,6 +229,32 @@ class Customer360Card extends StatelessWidget {
   }
 }
 
+/// A table's title, then the table (#563): no card, because the table draws
+/// its own border.
+class AnalyticsTableSection extends StatelessWidget {
+  const AnalyticsTableSection({
+    super.key,
+    required this.title,
+    required this.child,
+  });
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: theme.spacing.fieldGapVertical,
+      children: [
+        Text(title, style: theme.textTheme.titleMedium),
+        child,
+      ],
+    );
+  }
+}
+
 String _agingLabel(AppLocalizations l10n, AgingBucket bucket) =>
     switch (bucket) {
       AgingBucket.current => l10n.receivablesColCurrent,
@@ -346,8 +372,8 @@ class Customer360AgingCard extends ConsumerWidget {
 /// products with their net units and net sales, and Otros. The response labels each
 /// product with its code and name together and sends no separate code, so
 /// one Producto column holds the label (no Código column).
-class Customer360TopProductsCard extends ConsumerWidget {
-  const Customer360TopProductsCard({super.key, required this.top});
+class Customer360TopProductsSection extends ConsumerWidget {
+  const Customer360TopProductsSection({super.key, required this.top});
 
   final Customer360TopProducts top;
 
@@ -369,7 +395,7 @@ class Customer360TopProductsCard extends ConsumerWidget {
         ),
     ];
 
-    return Customer360Card(
+    return AnalyticsTableSection(
       key: const Key('customer360_top_products'),
       title: l10n.customer360TopProducts,
       child: top.items.isEmpty
@@ -412,8 +438,8 @@ class Customer360TopProductsCard extends ConsumerWidget {
 // simplified: pages of the drill-down's fixed 20 (`kDetailPageSize`) rather
 // than the 10 the plan names, because `DetailQuery` has no page size; when
 // it gains one, pass 10 here.
-class Customer360RefundsCard extends ConsumerStatefulWidget {
-  const Customer360RefundsCard({
+class Customer360RefundsSection extends ConsumerStatefulWidget {
+  const Customer360RefundsSection({
     super.key,
     required this.data,
     required this.facilityId,
@@ -423,16 +449,16 @@ class Customer360RefundsCard extends ConsumerStatefulWidget {
   final int? facilityId;
 
   @override
-  ConsumerState<Customer360RefundsCard> createState() =>
-      _Customer360RefundsCardState();
+  ConsumerState<Customer360RefundsSection> createState() =>
+      _Customer360RefundsSectionState();
 }
 
-class _Customer360RefundsCardState
-    extends ConsumerState<Customer360RefundsCard> {
+class _Customer360RefundsSectionState
+    extends ConsumerState<Customer360RefundsSection> {
   int _pageIndex = 0;
 
   @override
-  void didUpdateWidget(Customer360RefundsCard oldWidget) {
+  void didUpdateWidget(Customer360RefundsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     // A new period or branch starts again from the first page.
     if (oldWidget.data.start != widget.data.start ||
@@ -504,7 +530,7 @@ class _Customer360RefundsCardState
       _ => const Center(child: CircularProgressIndicator()),
     };
 
-    return Customer360Card(
+    return AnalyticsTableSection(
       key: const Key('customer360_refunds'),
       title: l10n.analyticsMeasureRefunds,
       child: child,

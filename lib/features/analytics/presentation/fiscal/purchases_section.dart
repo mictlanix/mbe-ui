@@ -16,8 +16,6 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
-import 'package:mbe_ui/features/analytics/presentation/customer360/customer360_sections.dart'
-    show Customer360Card;
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_section_error.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -186,12 +184,9 @@ class _PurchasesTable extends ConsumerWidget {
     final group = query.groupBy;
 
     if (table.rows.isEmpty) {
-      return Customer360Card(
-        title: purchasesGroupLabel(l10n, group),
-        child: Text(
-          l10n.fiscalPurchasesEmpty,
-          key: const Key('fiscal_purchases_empty'),
-        ),
+      return Text(
+        l10n.fiscalPurchasesEmpty,
+        key: const Key('fiscal_purchases_empty'),
       );
     }
 
@@ -256,64 +251,52 @@ class _PurchasesTable extends ConsumerWidget {
       },
     );
 
-    return Customer360Card(
-      title: purchasesGroupLabel(l10n, group),
-      child: DataTableView<_Line>(
-        key: const Key('fiscal_purchases_table'),
-        shrinkWrap: true,
-        margin: EdgeInsets.zero,
-        rows: lines,
-        columns: [
-          DataTableColumn<_Line>(
-            label: purchasesGroupLabel(l10n, group),
-            size: ColumnSize.L,
-            minWidth: nameColumnMinWidth(context, [
-              for (final l in lines) _firstText(l10n, fmt, group, l),
-            ]),
-            cellBuilder: (context, line) =>
-                bold(line, _FirstCell(group: group, line: line, fmt: fmt)),
-          ),
+    return DataTableView<_Line>(
+      key: const Key('fiscal_purchases_table'),
+      shrinkWrap: true,
+      margin: EdgeInsets.zero,
+      rows: lines,
+      columns: [
+        DataTableColumn<_Line>(
+          label: purchasesGroupLabel(l10n, group),
+          size: ColumnSize.L,
+          minWidth: nameColumnMinWidth(context, [
+            for (final l in lines) _firstText(l10n, fmt, group, l),
+          ]),
+          cellBuilder: (context, line) =>
+              bold(line, _FirstCell(group: group, line: line, fmt: fmt)),
+        ),
+        figure(
+          'amount',
+          l10n.fiscalColPurchases,
+          (r) => d.currency(r.purchases),
+          tappable: true,
+        ),
+        figure(
+          'orders',
+          l10n.fiscalColOrders,
+          (r) => r.orders == null ? emptyValuePlaceholder : d.count(r.orders!),
+        ),
+        figure('ordered', l10n.fiscalColOrdered, (r) => d.quantity(r.ordered)),
+        figure(
+          'received',
+          l10n.fiscalColReceived,
+          (r) => d.quantity(r.received),
+        ),
+        figure(
+          'avg_purchase',
+          l10n.fiscalColAvgPurchase,
+          (r) => d.currency(r.avgPurchasePrice),
+        ),
+        if (table.hasSalePrice)
           figure(
-            'amount',
-            l10n.fiscalColPurchases,
-            (r) => d.currency(r.purchases),
-            tappable: true,
+            'avg_sale',
+            l10n.fiscalColAvgSale,
+            (r) => d.currency(r.avgSalePrice),
           ),
-          figure(
-            'orders',
-            l10n.fiscalColOrders,
-            (r) =>
-                r.orders == null ? emptyValuePlaceholder : d.count(r.orders!),
-          ),
-          figure(
-            'ordered',
-            l10n.fiscalColOrdered,
-            (r) => d.quantity(r.ordered),
-          ),
-          figure(
-            'received',
-            l10n.fiscalColReceived,
-            (r) => d.quantity(r.received),
-          ),
-          figure(
-            'avg_purchase',
-            l10n.fiscalColAvgPurchase,
-            (r) => d.currency(r.avgPurchasePrice),
-          ),
-          if (table.hasSalePrice)
-            figure(
-              'avg_sale',
-              l10n.fiscalColAvgSale,
-              (r) => d.currency(r.avgSalePrice),
-            ),
-          if (table.hasSpread)
-            figure(
-              'spread',
-              l10n.fiscalColSpread,
-              (r) => d.percent(r.spreadPct),
-            ),
-        ],
-      ),
+        if (table.hasSpread)
+          figure('spread', l10n.fiscalColSpread, (r) => d.percent(r.spreadPct)),
+      ],
     );
   }
 }
