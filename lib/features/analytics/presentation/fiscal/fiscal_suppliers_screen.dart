@@ -292,31 +292,26 @@ class _FiltersButton extends ConsumerWidget {
         key: const Key('fiscal_filters'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<FiscalSuppliersQuery>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () => onChanged(
-            query.copyWith(
-              facilityId: null,
-              issuer: null,
-              productId: null,
-              supplierId: null,
-            ),
+          initial: query,
+          cleared: query.copyWith(
+            facilityId: null,
+            issuer: null,
+            productId: null,
+            supplierId: null,
           ),
-          builder: (_) => CurrentListQueryBuilder(
-            builder: (context, current) => _FiltersPanel(
-              query: FiscalSuppliersQuery.fromQuery(
-                current,
-                ref.read(analyticsTodayProvider),
-              ),
-              showBranch: wide,
-              showIssuer: offersIssuer,
-              showProduct: offersProduct,
-              showSupplier: offersSupplier,
-              onChanged: onChanged,
-            ),
+          onApply: onChanged,
+          builder: (draft, onDraft) => _FiltersPanel(
+            query: draft,
+            showBranch: wide,
+            showIssuer: offersIssuer,
+            showProduct: offersProduct,
+            showSupplier: offersSupplier,
+            onChanged: onDraft,
           ),
         ),
       ),

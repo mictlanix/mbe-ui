@@ -452,6 +452,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(
           router.routerDelegate.currentConfiguration.uri.toString(),
           '/customers?status=inactive',

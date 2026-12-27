@@ -84,16 +84,17 @@ class CustomersListScreen extends ConsumerWidget {
                 key: const Key('customers_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_customersPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _CustomerFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_customersPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _CustomerFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -174,9 +175,10 @@ class CustomersListScreen extends ConsumerWidget {
 /// change navigates immediately via `context.go`; the panel itself holds no
 /// state.
 class _CustomerFiltersPanel extends ConsumerWidget {
-  const _CustomerFiltersPanel({required this.query});
+  const _CustomerFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -192,9 +194,6 @@ class _CustomerFiltersPanel extends ConsumerWidget {
         ? ref.watch(employeeDisplayNameProvider(filter.salespersonId!)).value ??
               '${filter.salespersonId}'
         : '';
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_customersPath).toString());
 
     return FilterFieldGrid(
       children: [
@@ -212,8 +211,9 @@ class _CustomerFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'customers_filter_status',
               value: filter.status,
-              onChanged: (status) =>
-                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
+              ),
             ),
           ],
         ),
@@ -228,7 +228,7 @@ class _CustomerFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (p) => goTo(
+            onSelected: (p) => onChanged(
               query
                   .withFacet('price-list', '${p.priceListId}')
                   .copyWith(pageIndex: 0),
@@ -247,7 +247,7 @@ class _CustomerFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (e) => goTo(
+            onSelected: (e) => onChanged(
               query
                   .withFacet('salesperson', '${e.employeeId}')
                   .copyWith(pageIndex: 0),

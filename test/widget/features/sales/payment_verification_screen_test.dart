@@ -326,6 +326,8 @@ void main() {
       await tester.tap(find.text(l10n.paymentVerificationMethodAll).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['method'], 'all');
       verify(
         () => mocks.payments.listUnverified(
@@ -350,6 +352,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['rejected'], 'true');
       verify(
         () => mocks.payments.listUnverified(
@@ -401,6 +405,8 @@ void main() {
       await tester.tap(find.text(l10n.clearAllFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.path, '/sales/payment-verification');
       expect(router.state.uri.queryParameters, isEmpty);
     });

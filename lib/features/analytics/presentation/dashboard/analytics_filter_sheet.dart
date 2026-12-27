@@ -6,7 +6,6 @@ import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
-import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/applied_filter_field.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
@@ -26,8 +25,8 @@ int analyticsActiveFilterCount(DashboardChoice choice, AccountsScope scope) =>
 
 /// Tablero's badged filters button (constitution §VI), shaped like 083's
 /// `ReceivablesFiltersButton`: it opens the shared filter panel with the
-/// comparison and the branch. The panel reads the address, so every change
-/// shows at once; [onChanged] gets the whole new choice.
+/// comparison and the branch. [onChanged] gets the whole
+/// new choice when it is applied.
 class AnalyticsFiltersButton extends ConsumerWidget {
   const AnalyticsFiltersButton({
     super.key,
@@ -53,25 +52,21 @@ class AnalyticsFiltersButton extends ConsumerWidget {
         key: const Key('analytics_filters'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<DashboardChoice>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          // The panel's own choices go back to their defaults; the period,
+          initial:
+              choice, // The panel's own choices go back to their defaults; the period,
           // chosen in the row outside it, stays.
-          onClearAll: () => onChanged(
-            choice.copyWith(
-              comparison: DashboardComparison.previousPeriod,
-              facilityId: null,
-            ),
+          cleared: choice.copyWith(
+            comparison: DashboardComparison.previousPeriod,
+            facilityId: null,
           ),
-          builder: (_) => CurrentListQueryBuilder(
-            builder: (context, query) => AnalyticsFiltersPanel(
-              choice: DashboardChoice.fromQuery(query),
-              onChanged: onChanged,
-            ),
-          ),
+          onApply: onChanged,
+          builder: (draft, onDraft) =>
+              AnalyticsFiltersPanel(choice: draft, onChanged: onDraft),
         ),
       ),
     );

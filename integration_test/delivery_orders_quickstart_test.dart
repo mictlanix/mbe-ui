@@ -451,12 +451,12 @@ void main() {
       await pumpFor(const Duration(milliseconds: 600));
       await tester.tap(find.text(label).hitTestable().last);
       await pumpFor(const Duration(milliseconds: 800));
+      await tapKey('filter_sheet_apply_button');
       expect(
         router().state.uri.queryParameters['status'],
         '${status.value}',
         reason: 'the filter is in the URL',
       );
-      await tapKey('filter_sheet_apply_button');
       await waitForList();
 
       final filtered = await admin.list(statuses: [status], limit: 20);

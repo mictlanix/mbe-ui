@@ -472,6 +472,8 @@ void main() {
       await tester.tap(find.text(l10n.deliveryOrderStatusFailed).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], '9');
       expect(requests.last.statuses, [DeliveryOrderStatus.failed]);
     });
@@ -487,6 +489,8 @@ void main() {
       await tester.tap(find.text(l10n.deliveryOrderFilterAllStatuses).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'all');
       expect(requests.last.statuses, isNull);
     });
@@ -528,6 +532,8 @@ void main() {
       await tester.tap(find.text(l10n.deliveryOrderTypePickup).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['type'], '0');
       expect(requests.last.type, FulfillmentType.counterPickup);
     });
@@ -541,6 +547,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['order'], '8841');
       expect(requests.last.salesOrder, 8841);
     });
@@ -577,6 +585,8 @@ void main() {
       await tester.tap(find.text(l10n.clearAllFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters, isEmpty);
       final last = requests.last;
       expect(last.statuses, DeliveryOrderStatus.active);
@@ -634,6 +644,8 @@ void main() {
       await tester.tap(key('delivery_orders_facility_mine'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters.containsKey('facility'), isFalse);
       expect(requests.last.facility, isNull);
     });

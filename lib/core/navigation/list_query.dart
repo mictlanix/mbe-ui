@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:go_router/go_router.dart';
 
@@ -139,38 +138,4 @@ Uri currentRouteUri(GoRouter router) {
   final configuration = router.routerDelegate.currentConfiguration;
   final top = configuration.matches.lastOrNull;
   return top is ImperativeRouteMatch ? top.matches.uri : configuration.uri;
-}
-
-/// Rebuilds [builder] with the [ListQuery] decoded from the **current**
-/// route location, live.
-///
-/// A catalog filter sheet (`showCatalogFilterSheet`) is pushed onto the
-/// *root* Navigator, separate from the routed list screen that opened it
-/// (`core/widgets/catalog_filter_sheet.dart`). If that sheet's content took
-/// its `ListQuery` as a plain constructor parameter, it would be frozen at
-/// whatever the URL was the moment the sheet opened — Flutter has no
-/// mechanism to push a new value into an already-built widget's final
-/// field. A second filter change made without closing the sheet would then
-/// be computed from that stale, pre-first-change value: the list itself
-/// (which *is* part of the routed subtree and does get a fresh `query`)
-/// would end up right, but the sheet's own controls would silently fail to
-/// show the first change and could compute the second change incorrectly.
-///
-/// `GoRouter.of(context)` and [ListenableBuilder] both operate on the
-/// Element tree, not Navigator boundaries, so this works regardless of
-/// which Navigator [builder]'s `context` happens to be hosted by.
-class CurrentListQueryBuilder extends StatelessWidget {
-  const CurrentListQueryBuilder({super.key, required this.builder});
-
-  final Widget Function(BuildContext context, ListQuery query) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final router = GoRouter.of(context);
-    return ListenableBuilder(
-      listenable: router.routerDelegate,
-      builder: (context, _) =>
-          builder(context, ListQuery.fromUri(currentRouteUri(router))),
-    );
-  }
 }

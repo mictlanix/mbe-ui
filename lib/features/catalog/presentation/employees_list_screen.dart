@@ -103,16 +103,17 @@ class EmployeesListScreen extends ConsumerWidget {
                 key: const Key('employees_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_employeesPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _EmployeeFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_employeesPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _EmployeeFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -213,17 +214,15 @@ class EmployeesListScreen extends ConsumerWidget {
 /// change navigates immediately via `context.go`; the panel itself holds no
 /// state.
 class _EmployeeFiltersPanel extends ConsumerWidget {
-  const _EmployeeFiltersPanel({required this.query});
+  const _EmployeeFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = EmployeeFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_employeesPath).toString());
 
     return FilterFieldGrid(
       children: [
@@ -238,8 +237,9 @@ class _EmployeeFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'employees_filter_status',
               value: filter.status,
-              onChanged: (status) =>
-                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
+              ),
             ),
           ],
         ),
@@ -247,7 +247,7 @@ class _EmployeeFiltersPanel extends ConsumerWidget {
           chipKey: const Key('employees_filter_sales_person'),
           label: l10n.employeesSalesPersonFilter,
           value: filter.salesPerson,
-          onChanged: (value) => goTo(
+          onChanged: (value) => onChanged(
             query
                 .withFacet('salesperson', value?.toString())
                 .copyWith(pageIndex: 0),

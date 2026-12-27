@@ -697,7 +697,7 @@ void main() {
       );
       await openFilterSheet();
       await tester.tap(find.text(l10n.refundsFilterOpen).hitTestable());
-      await pumpFor(const Duration(seconds: 1));
+      await closeFilterSheet();
       expect(router().state.uri.queryParameters['status'], 'draft');
       final openApi = await refunds.list(
         status: RefundStatus.draft,
@@ -712,7 +712,6 @@ void main() {
       );
       expect(byKey('refund_status_chip_cancelled'), findsNothing);
       expect(openApi.items.map((r) => r.id), contains(draftId));
-      await closeFilterSheet();
 
       // The discovered customer (the picker is driven by URL here; its UI
       // is covered by the widget test).
@@ -742,7 +741,7 @@ void main() {
         byKey('refunds_order_filter').hitTestable(),
         '${fx.orderId}',
       );
-      await pumpFor(const Duration(seconds: 2));
+      await closeFilterSheet();
       expect(router().state.uri.queryParameters['order'], '${fx.orderId}');
       final byOrder = await refunds.list(
         salesOrderId: fx.orderId,
@@ -752,7 +751,6 @@ void main() {
       await waitForList(byOrder.items.length, 'order ${fx.orderId}');
       expect(find.text('#${fx.orderId}'), findsWidgets);
       expect(byOrder.items.every((r) => r.salesOrderId == fx.orderId), isTrue);
-      await closeFilterSheet();
 
       // The search box, by the same order number: only rows the server says
       // match remain (a number matches refund id, folio or source order id).

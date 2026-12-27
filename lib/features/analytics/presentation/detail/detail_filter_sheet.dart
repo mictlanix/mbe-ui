@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/design/design.dart';
-import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
@@ -34,9 +33,6 @@ class AnalyticsDetailFiltersButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final active = query.sort == DetailSort.dateDesc ? 0 : 1;
 
-    void sortBy(BuildContext context, DetailQuery current, DetailSort sort) =>
-        goToDetail(context, current.copyWith(sort: sort, pageIndex: 0));
-
     return Badge.count(
       count: active,
       isLabelVisible: active > 0,
@@ -44,45 +40,28 @@ class AnalyticsDetailFiltersButton extends StatelessWidget {
         key: const Key('analytics_detail_filters'),
         icon: const Icon(Icons.tune),
         tooltip: l10n.filtersTooltip,
-        onPressed: () => showCatalogFilterSheet(
+        onPressed: () => showCatalogFilterSheet<DetailQuery>(
           context,
           title: l10n.filtersButton,
           clearAllLabel: l10n.clearAllFilters,
           applyLabel: l10n.applyFilters,
-          onClearAll: () => sortBy(context, query, DetailSort.dateDesc),
-          // The sheet reads the address afresh, so a second change made
-          // without closing it starts from the first.
-          builder: (_) {
-            final router = GoRouter.of(context);
-            return ListenableBuilder(
-              listenable: router.routerDelegate,
-              builder: (context, _) {
-                final current =
-                    DetailQuery.fromUri(currentRouteUri(router)) ?? query;
-                return AnalyticsDetailFiltersPanel(
-                  sort: current.sort,
-                  onChanged: (sort) => sortBy(context, current, sort),
-                  start: current.start,
-                  end: current.end,
-                  // An alert defines its period, so it keeps it (085);
-                  // receivables are a balance at one date (spec 088), not
-                  // a period.
-                  onPeriodChanged:
-                      current.alertKey != null ||
-                          current.kind == api.DetailKind.receivables
-                      ? null
-                      : (start, end) => goToDetail(
-                          context,
-                          current.copyWith(
-                            start: start,
-                            end: end,
-                            pageIndex: 0,
-                          ),
-                        ),
-                );
-              },
-            );
-          },
+          initial: query.copyWith(pageIndex: 0),
+          cleared: query.copyWith(sort: DetailSort.dateDesc, pageIndex: 0),
+          onApply: (applied) => goToDetail(context, applied),
+          builder: (draft, onChanged) => AnalyticsDetailFiltersPanel(
+            sort: draft.sort,
+            onChanged: (sort) => onChanged(draft.copyWith(sort: sort)),
+            start: draft.start,
+            end: draft.end,
+            // An alert defines its period, so it keeps it (085); receivables are a
+            // balance at one date (spec 088), not a period.
+            onPeriodChanged:
+                draft.alertKey != null ||
+                    draft.kind == api.DetailKind.receivables
+                ? null
+                : (start, end) =>
+                      onChanged(draft.copyWith(start: start, end: end)),
+          ),
         ),
       ),
     );

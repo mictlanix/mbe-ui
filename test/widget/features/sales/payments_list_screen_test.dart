@@ -1554,6 +1554,8 @@ void main() {
       await tester.tap(find.text(l10n.paymentsSummaryByFacility).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['summary'], 'facility');
       // The list doesn't change, so the page is kept.
       expect(router.state.uri.queryParameters['page'], '2');

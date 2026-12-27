@@ -736,14 +736,15 @@ void main() {
         await tapKey('inventory_transfers_filter_button');
         await pumpUntil(byKey('inventory_transfers_status_inTransit'));
         await tapKey('inventory_transfers_status_inTransit');
-        await pumpUntilTrue(
-          () => router().state.uri.queryParameters['status'] == 'in_transit',
-          'status in the URL',
-        );
         await pick(
           'inventory_transfers_warehouse_filter',
           destW.name,
           destW.name,
+        );
+        await tapKey('filter_sheet_apply_button');
+        await pumpUntilTrue(
+          () => router().state.uri.queryParameters['status'] == 'in_transit',
+          'status in the URL',
         );
         await pumpUntilTrue(
           () =>
@@ -751,7 +752,6 @@ void main() {
               '${destW.warehouseId}',
           'warehouse in the URL',
         );
-        await tapKey('filter_sheet_apply_button');
         await waitForList();
         final badge = tester.widget<Badge>(
           find.ancestor(

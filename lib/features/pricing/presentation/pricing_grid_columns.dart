@@ -17,18 +17,24 @@ class PricingGridShownColumns extends _$PricingGridShownColumns {
   @override
   Set<int>? build() => null;
 
-  /// Toggles [priceListId] on or off. [allIds] is every price list that
-  /// exists, needed to expand the implicit "all" state into an explicit set
-  /// on the first toggle, and to collapse back to `null` when every list
-  /// ends up selected again (so a later-added price list is shown by
-  /// default rather than silently excluded).
-  void toggle(int priceListId, {required List<int> allIds}) {
-    final current = state ?? allIds.toSet();
-    final next = {...current};
-    if (!next.remove(priceListId)) next.add(priceListId);
-    state = next.length == allIds.length ? null : next;
-  }
+  /// Shows the price lists in [ids], or every one when null.
+  void show(Set<int>? ids) => state = ids;
 
   /// Explicitly resets to "show every price list".
   void showAll() => state = null;
+}
+
+/// [shown] with [priceListId] toggled on or off. [allIds] is every price list
+/// that exists, needed to expand the implicit "all" state (null) into an
+/// explicit set on the first toggle, and to collapse back to null when every
+/// list ends up selected again (so a later-added price list is shown by
+/// default rather than silently excluded).
+Set<int>? togglePricingColumn(
+  Set<int>? shown,
+  int priceListId, {
+  required List<int> allIds,
+}) {
+  final next = {...shown ?? allIds};
+  if (!next.remove(priceListId)) next.add(priceListId);
+  return next.length == allIds.length ? null : next;
 }

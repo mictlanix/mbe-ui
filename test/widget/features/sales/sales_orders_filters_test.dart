@@ -76,6 +76,8 @@ void main() {
     await tester.tap(find.byKey(const Key('sales_orders_filter_status_draft')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(router.state.uri.queryParameters['status'], 'draft');
     verify(
       () => salesOrders.listOrders(
@@ -173,6 +175,8 @@ void main() {
     await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(router.state.uri.queryParameters.containsKey('status'), isFalse);
     expect(router.state.uri.queryParameters.containsKey('date-from'), isFalse);
     expect(router.state.uri.queryParameters.containsKey('date-to'), isFalse);

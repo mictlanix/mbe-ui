@@ -90,14 +90,21 @@ class CommissionPeriodsScreen extends ConsumerWidget {
                   key: const Key('commission_periods_filter_button'),
                   icon: const Icon(Icons.tune),
                   tooltip: l10n.filtersTooltip,
-                  onPressed: () => showCatalogFilterSheet(
-                    context,
-                    title: l10n.filtersButton,
-                    clearAllLabel: l10n.clearAllFilters,
-                    applyLabel: l10n.applyFilters,
-                    onClearAll: () => controller.setStatus(null),
-                    builder: (_) => const _CommissionPeriodsFiltersPanel(),
-                  ),
+                  onPressed: () =>
+                      showCatalogFilterSheet<CommissionPeriodStatus?>(
+                        context,
+                        title: l10n.filtersButton,
+                        clearAllLabel: l10n.clearAllFilters,
+                        applyLabel: l10n.applyFilters,
+                        initial: status,
+                        cleared: null,
+                        onApply: controller.setStatus,
+                        builder: (draft, onChanged) =>
+                            _CommissionPeriodsFiltersPanel(
+                              status: draft,
+                              onChanged: onChanged,
+                            ),
+                      ),
                 ),
               ),
           ],
@@ -206,18 +213,20 @@ class CommissionPeriodsScreen extends ConsumerWidget {
 
 /// The drawer's one facet, Estado (client-side). Each change returns to the
 /// first page.
-class _CommissionPeriodsFiltersPanel extends ConsumerWidget {
-  const _CommissionPeriodsFiltersPanel();
+class _CommissionPeriodsFiltersPanel extends StatelessWidget {
+  const _CommissionPeriodsFiltersPanel({
+    required this.status,
+    required this.onChanged,
+  });
+
+  final CommissionPeriodStatus? status;
+  final ValueChanged<CommissionPeriodStatus?> onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
-    final status = ref.watch(
-      commissionPeriodsControllerProvider.select((s) => s.value?.status),
-    );
-    final controller = ref.read(commissionPeriodsControllerProvider.notifier);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -234,7 +243,7 @@ class _CommissionPeriodsFiltersPanel extends ConsumerWidget {
               key: const Key('commission_periods_status_all'),
               label: Text(l10n.statusFilterAll),
               selected: status == null,
-              onSelected: (_) => controller.setStatus(null),
+              onSelected: (_) => onChanged(null),
             ),
             for (final value in CommissionPeriodStatus.values)
               ChoiceChip(
@@ -242,8 +251,7 @@ class _CommissionPeriodsFiltersPanel extends ConsumerWidget {
                 label: Text(commissionPeriodStatusLabel(l10n, value)),
                 selected: status == value,
                 // Tapping the selected chip again clears the facet.
-                onSelected: (selected) =>
-                    controller.setStatus(selected ? value : null),
+                onSelected: (selected) => onChanged(selected ? value : null),
               ),
           ],
         ),

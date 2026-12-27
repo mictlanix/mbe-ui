@@ -100,16 +100,17 @@ class VehiclesListScreen extends ConsumerWidget {
                 key: const Key('vehicles_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_vehiclesPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _VehicleFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_vehiclesPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _VehicleFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -192,9 +193,10 @@ class VehiclesListScreen extends ConsumerWidget {
 /// on its own navigator route — is open. Each change navigates immediately
 /// via `context.go`; the panel itself holds no state.
 class _VehicleFiltersPanel extends ConsumerWidget {
-  const _VehicleFiltersPanel({required this.query});
+  const _VehicleFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -213,11 +215,8 @@ class _VehicleFiltersPanel extends ConsumerWidget {
         EntityStatusFilterChips(
           filterKey: 'vehicles_filter_status',
           value: filter.status,
-          onChanged: (status) => context.go(
-            encodeStatusFacet(
-              query,
-              status,
-            ).copyWith(pageIndex: 0).toUri(_vehiclesPath).toString(),
+          onChanged: (status) => onChanged(
+            encodeStatusFacet(query, status).copyWith(pageIndex: 0),
           ),
         ),
       ],

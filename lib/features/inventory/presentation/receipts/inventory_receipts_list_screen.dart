@@ -63,11 +63,6 @@ class InventoryReceiptsListScreen extends ConsumerWidget {
     final clearedPath = const ListQuery()
         .toUri(inventoryReceiptsPath)
         .toString();
-    final facetsClearedPath = filter
-        .cleared()
-        .toQuery()
-        .toUri(inventoryReceiptsPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,15 +77,19 @@ class InventoryReceiptsListScreen extends ConsumerWidget {
                 key: const Key('inventory_receipts_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _InventoryReceiptsFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter.cleared().toQuery(),
+                  onApply: (applied) => context.go(
+                    applied.toUri(inventoryReceiptsPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _InventoryReceiptsFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -201,9 +200,13 @@ class InventoryReceiptsListScreen extends ConsumerWidget {
 /// The drawer's facets (research R9): Estado, and Almacén with Warehouses
 /// (4) read. Each change writes the URL and returns to the first page.
 class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
-  const _InventoryReceiptsFiltersPanel({required this.query});
+  const _InventoryReceiptsFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -219,10 +222,6 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
     final warehouseName = warehouseId == null || !canReadWarehouses
         ? null
         : ref.watch(warehouseDisplayNameProvider(warehouseId)).value;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(inventoryReceiptsPath).toString(),
-    );
 
     return FilterFieldGrid(
       children: [
@@ -243,7 +242,7 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
                   key: const Key('inventory_receipts_status_all'),
                   label: Text(l10n.inventoryReceiptFacetAll),
                   selected: filter.status == null,
-                  onSelected: (_) => goTo(query.withFacet('status', null)),
+                  onSelected: (_) => onChanged(query.withFacet('status', null)),
                 ),
                 for (final status in InventoryDocumentStatus.values)
                   ChoiceChip(
@@ -251,7 +250,7 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
                     label: Text(inventoryDocumentStatusLabel(l10n, status)),
                     selected: filter.status == status,
                     // Tapping the selected chip again clears the facet.
-                    onSelected: (selected) => goTo(
+                    onSelected: (selected) => onChanged(
                       query.withFacet('status', selected ? status.name : null),
                     ),
                   ),
@@ -271,7 +270,7 @@ class _InventoryReceiptsFiltersPanel extends ConsumerWidget {
                 search,
               ),
               onSelected: (w) =>
-                  goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+                  onChanged(query.withFacet('warehouse', '${w.warehouseId}')),
               initialDisplayText:
                   warehouseName ??
                   (warehouseId == null

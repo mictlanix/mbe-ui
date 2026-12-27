@@ -57,11 +57,6 @@ class FiscalDocumentsListScreen extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
     final clearedPath = const ListQuery().toUri(fiscalDocumentsPath).toString();
-    final facetsClearedPath = filter
-        .cleared()
-        .toQuery()
-        .toUri(fiscalDocumentsPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,15 +86,18 @@ class FiscalDocumentsListScreen extends ConsumerWidget {
                 key: const Key('fiscal_documents_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _FiscalDocumentsFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter.cleared().toQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(fiscalDocumentsPath).toString()),
+                  builder: (draft, onChanged) => _FiscalDocumentsFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -256,9 +254,13 @@ class _Recipient extends StatelessWidget {
 /// read) and issue date. Each change writes the URL and returns to the first
 /// page.
 class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
-  const _FiscalDocumentsFiltersPanel({required this.query});
+  const _FiscalDocumentsFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,10 +275,6 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
     final knownKind =
         filter.kind == null ||
         FiscalDocumentKind.fromCode(filter.kind!) != null;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(fiscalDocumentsPath).toString(),
-    );
 
     return FilterFieldGrid(
       children: [
@@ -303,7 +301,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
                   child: Text(fiscalDocumentStatusLabel(l10n, s)),
                 ),
             ],
-            onChanged: (s) => goTo(query.withFacet('status', s?.wireName)),
+            onChanged: (s) => onChanged(query.withFacet('status', s?.wireName)),
           ),
         ),
         KeyedSubtree(
@@ -334,7 +332,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
                 ),
             ],
             onChanged: (code) =>
-                goTo(query.withFacet('type', code?.toString())),
+                onChanged(query.withFacet('type', code?.toString())),
           ),
         ),
         if (canReadIssuers)
@@ -349,7 +347,7 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
                     .list(search: search.isEmpty ? null : search, limit: 10);
                 return result.items;
               },
-              onSelected: (i) => goTo(query.withFacet('issuer', i.rfc)),
+              onSelected: (i) => onChanged(query.withFacet('issuer', i.rfc)),
               initialDisplayText: filter.issuerRfc,
             ),
           ),
@@ -366,13 +364,14 @@ class _FiscalDocumentsFiltersPanel extends ConsumerWidget {
               from: filter.from,
               to: filter.to,
               isToday: false,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet('from', encodePaymentsDateFacet(range.start))
                     .withFacet('to', encodePaymentsDateFacet(range.end)),
               ),
-              onClear: () =>
-                  goTo(query.withFacet('from', null).withFacet('to', null)),
+              onClear: () => onChanged(
+                query.withFacet('from', null).withFacet('to', null),
+              ),
             ),
             Text(
               l10n.fiscalDocumentDateFacetHelper,

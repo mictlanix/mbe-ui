@@ -488,11 +488,16 @@ void main() {
       await tester.tap(find.text('Mañana · 2026-11-16 (7)').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters, {'period': 'tomorrow'});
 
+      await openFilters(tester);
       await tester.tap(key('for_delivery_period_filter'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hoy · 2026-11-15 (12)').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
 
       expect(router.state.uri.toString(), forDeliveryPath);
@@ -547,6 +552,8 @@ void main() {
       await tester.tap(find.text(l10n.clearAllFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.toString(), forDeliveryPath);
     });
 

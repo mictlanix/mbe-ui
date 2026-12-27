@@ -68,6 +68,7 @@ class PricingGridScreen extends ConsumerWidget {
 
     final loadedState = gridAsync.value;
     final noPriceLists = loadedState != null && loadedState.allLists.isEmpty;
+    final shownColumns = ref.watch(pricingGridShownColumnsProvider);
 
     // Scoped to this screen, not a global handler (research.md §R4).
     return CallbackShortcuts(
@@ -113,15 +114,39 @@ class PricingGridScreen extends ConsumerWidget {
                     key: const Key('pricing_grid_filter_button'),
                     icon: const Icon(Icons.tune),
                     tooltip: l10n.filtersTooltip,
-                    onPressed: () => showCatalogFilterSheet(
+                    onPressed: () => showCatalogFilterSheet<_PricingFilters>(
                       context,
                       title: l10n.filtersButton,
                       clearAllLabel: l10n.clearAllFilters,
                       applyLabel: l10n.applyFilters,
-                      onClearAll: () => context.go(_pricingPath),
-                      builder: (_) => CurrentListQueryBuilder(
-                        builder: (context, query) =>
-                            _PricingGridFiltersPanel(query: query),
+                      initial: (
+                        query: query.copyWith(pageIndex: 0),
+                        columns: shownColumns,
+                      ),
+                      // The shown columns are a view preference and the missing-price
+                      // worklist is chosen outside the panel: both stay.
+                      cleared: (
+                        query: ListQuery(
+                          search: query.search,
+                        ).withFacet('missing', query.facet('missing')),
+                        columns: shownColumns,
+                      ),
+                      onApply: (applied) {
+                        if (applied.columns != shownColumns) {
+                          ref
+                              .read(pricingGridShownColumnsProvider.notifier)
+                              .show(applied.columns);
+                        }
+                        if (applied.query != query.copyWith(pageIndex: 0)) {
+                          context.go(
+                            applied.query.toUri(_pricingPath).toString(),
+                          );
+                        }
+                      },
+                      builder: (draft, onChanged) => _PricingGridFiltersPanel(
+                        filters: draft,
+                        allLists: loadedState?.allLists ?? const [],
+                        onChanged: onChanged,
                       ),
                     ),
                   ),
@@ -740,6 +765,10 @@ class _AdjustByPercentItemState extends State<_AdjustByPercentItem> {
   }
 }
 
+/// What the filter panel edits: the filters, and the price lists shown as
+/// columns (null for all of them).
+typedef _PricingFilters = ({ListQuery query, Set<int>? columns});
+
 /// Mirrors the products list's own filter drawer (FR-021) — same sections,
 /// same order, same widgets — plus a "price lists shown" section (FR-020)
 /// this grid alone needs. A small private duplicate of
@@ -747,18 +776,22 @@ class _AdjustByPercentItemState extends State<_AdjustByPercentItem> {
 /// the two screens' filters are not the same widget tree, only the same
 /// visual convention.
 class _PricingGridFiltersPanel extends ConsumerWidget {
-  const _PricingGridFiltersPanel({required this.query});
+  const _PricingGridFiltersPanel({
+    required this.filters,
+    required this.allLists,
+    required this.onChanged,
+  });
 
-  final ListQuery query;
+  final _PricingFilters filters;
+  final List<PriceList> allLists;
+  final ValueChanged<_PricingFilters> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final query = filters.query;
+    final shownIds = filters.columns;
     final filter = PricingGridFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-    final allLists =
-        ref.watch(pricingGridControllerProvider(filter)).value?.allLists ??
-        const <PriceList>[];
-    final shownIds = ref.watch(pricingGridShownColumnsProvider);
     final allLabels = ref.watch(allLabelsProvider).value ?? <LabelItem>[];
     final supplierRepo = ref.read(supplierRepositoryProvider);
     final supplierDisplayText = filter.supplier != null
@@ -767,7 +800,7 @@ class _PricingGridFiltersPanel extends ConsumerWidget {
         : '';
 
     void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_pricingPath).toString());
+        onChanged((query: updated, columns: shownIds));
 
     return FilterFieldGrid(
       children: [
@@ -792,12 +825,14 @@ class _PricingGridFiltersPanel extends ConsumerWidget {
                       selected:
                           shownIds == null ||
                           shownIds.contains(list.priceListId),
-                      onSelected: (_) => ref
-                          .read(pricingGridShownColumnsProvider.notifier)
-                          .toggle(
-                            list.priceListId,
-                            allIds: allLists.map((l) => l.priceListId).toList(),
-                          ),
+                      onSelected: (_) => onChanged((
+                        query: query,
+                        columns: togglePricingColumn(
+                          shownIds,
+                          list.priceListId,
+                          allIds: allLists.map((l) => l.priceListId).toList(),
+                        ),
+                      )),
                     ),
                 ],
               ),

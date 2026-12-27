@@ -109,15 +109,19 @@ class _StockBody extends ConsumerWidget {
     final page = pageAsync?.value;
     final scope = l10n.inventoryStockScope(fmt.display.date(day));
 
-    void openSheet() => showCatalogFilterSheet(
+    void openSheet() => showCatalogFilterSheet<ListQuery>(
       context,
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () => _goTo(context, const StockAnalyticsQuery()),
-      builder: (_) => CurrentListQueryBuilder(
-        builder: (context, query) => _StockFiltersPanel(query: query),
-      ),
+      initial: query.toQuery().copyWith(pageIndex: 0),
+      cleared: StockAnalyticsQuery(
+        search: query.search,
+        view: query.view,
+      ).toQuery(),
+      onApply: (applied) => context.go(applied.toUri(stockPath).toString()),
+      builder: (draft, onChanged) =>
+          _StockFiltersPanel(query: draft, onChanged: onChanged),
     );
 
     final activeFilters = query
@@ -739,9 +743,10 @@ class _StockTotalStrip extends ConsumerWidget {
 /// almacenes", Al día, Producto, Ordenar por, and with the cost privilege the
 /// Parámetros link. Each change writes the URL and returns to the first page.
 class _StockFiltersPanel extends ConsumerWidget {
-  const _StockFiltersPanel({required this.query});
+  const _StockFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -764,7 +769,7 @@ class _StockFiltersPanel extends ConsumerWidget {
         : ref.watch(warehouseDisplayNameProvider(warehouseId)).value;
     final productId = q.productId;
 
-    void goTo(StockAnalyticsQuery updated) => _goTo(context, updated);
+    void goTo(StockAnalyticsQuery updated) => onChanged(updated.toQuery());
 
     return FilterFieldGrid(
       children: [
@@ -808,7 +813,7 @@ class _StockFiltersPanel extends ConsumerWidget {
             ],
           ),
         ),
-        _AsOfField(query: q),
+        _AsOfField(query: q, onChanged: goTo),
         if (canReadProducts)
           WideFilterField(
             child: Row(
@@ -914,9 +919,10 @@ String _sortLabel(AppLocalizations l10n, StockSort s) {
 /// Al día (US2): a day from the stock history's start to today; "Hoy" clears
 /// it.
 class _AsOfField extends ConsumerWidget {
-  const _AsOfField({required this.query});
+  const _AsOfField({required this.query, required this.onChanged});
 
   final StockAnalyticsQuery query;
+  final ValueChanged<StockAnalyticsQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -936,8 +942,7 @@ class _AsOfField extends ConsumerWidget {
         lastDate: today,
       );
       if (picked == null || !context.mounted) return;
-      _goTo(
-        context,
+      onChanged(
         query.withAsOf(DateUtils.isSameDay(picked, today) ? null : picked),
       );
     }
@@ -952,7 +957,7 @@ class _AsOfField extends ConsumerWidget {
               ? const Icon(Icons.calendar_today_outlined)
               : TextButton(
                   key: const Key('stock_as_of_today'),
-                  onPressed: () => _goTo(context, query.withAsOf(null)),
+                  onPressed: () => onChanged(query.withAsOf(null)),
                   child: Text(l10n.analyticsPeriodToday),
                 ),
         ),

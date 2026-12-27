@@ -218,6 +218,8 @@ void main() {
     await tester.tap(key('supplier_payments_status_cancelled'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(router.state.uri.queryParameters['status'], 'cancelled');
     expect(h.listCalls.last.status, SupplierPaymentStatus.cancelled);
   });

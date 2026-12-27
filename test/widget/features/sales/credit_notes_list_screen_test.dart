@@ -275,6 +275,8 @@ void main() {
     await tester.tap(find.byKey(const Key('credit_notes_open_only_filter')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(router.state.uri.queryParameters['open'], '1');
   });
 

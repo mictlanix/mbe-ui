@@ -88,9 +88,9 @@ void main() {
     expect(key('views_owner_facet'), findsOneWidget);
     await tester.tap(key('views_owner_shared'));
     await tester.pumpAndSettle();
-    expect(location(router).queryParameters['owner'], 'shared');
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
+    expect(location(router).queryParameters['owner'], 'shared');
     expect(inTable(find.text('Yo')), findsNothing);
     expect(inTable(find.text('otro')), findsOneWidget);
     expect(find.text('1'), findsWidgets); // the badge

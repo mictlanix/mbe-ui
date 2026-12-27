@@ -61,11 +61,6 @@ class DeliveryItinerariesListScreen extends ConsumerWidget {
     final clearedPath = const ListQuery()
         .toUri(deliveryItinerariesPath)
         .toString();
-    final facetsClearedPath = filter
-        .cleared()
-        .toQuery()
-        .toUri(deliveryItinerariesPath)
-        .toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,15 +92,19 @@ class DeliveryItinerariesListScreen extends ConsumerWidget {
                 key: const Key('delivery_itineraries_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(facetsClearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _ItinerariesFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: filter.cleared().toQuery(),
+                  onApply: (applied) => context.go(
+                    applied.toUri(deliveryItinerariesPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _ItinerariesFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -257,9 +256,13 @@ List<DataTableColumn<ItinerarySummary>> _compactColumns(
 /// shown only with read on its catalog (§IV). Each change writes the URL and
 /// returns to the first page.
 class _ItinerariesFiltersPanel extends ConsumerWidget {
-  const _ItinerariesFiltersPanel({required this.query});
+  const _ItinerariesFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -270,10 +273,6 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final titleStyle = theme.textTheme.titleSmall;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(deliveryItinerariesPath).toString(),
-    );
 
     final vehicleName =
         filter.vehicleId == null || !canRead(SystemObject.vehicle)
@@ -297,7 +296,7 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
             key: key,
             icon: const Icon(Icons.close),
             tooltip: l10n.clearFiltersButton,
-            onPressed: () => goTo(query.withFacet(facet, null)),
+            onPressed: () => onChanged(query.withFacet(facet, null)),
           ),
       ],
     );
@@ -316,15 +315,16 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                 key: const Key('delivery_itineraries_status_all'),
                 label: Text(l10n.itineraryFilterStatusAll),
                 selected: filter.status == null,
-                onSelected: (_) => goTo(query.withFacet('status', null)),
+                onSelected: (_) => onChanged(query.withFacet('status', null)),
               ),
               for (final status in ItineraryStatus.values)
                 ChoiceChip(
                   key: Key('delivery_itineraries_status_${status.name}'),
                   label: Text(itineraryStatusLabel(l10n, status)),
                   selected: filter.status == status,
-                  onSelected: (_) =>
-                      goTo(query.withFacet('status', status.value.toString())),
+                  onSelected: (_) => onChanged(
+                    query.withFacet('status', status.value.toString()),
+                  ),
                 ),
             ],
           ),
@@ -339,13 +339,14 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
               from: filter.dateFrom,
               to: filter.dateTo,
               isToday: false,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet('from', encodePaymentsDateFacet(range.start))
                     .withFacet('to', encodePaymentsDateFacet(range.end)),
               ),
-              onClear: () =>
-                  goTo(query.withFacet('from', null).withFacet('to', null)),
+              onClear: () => onChanged(
+                query.withFacet('from', null).withFacet('to', null),
+              ),
             ),
           ],
         ),
@@ -367,7 +368,7 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                             filter.vehicleId!,
                           )),
                 onSelected: (v) =>
-                    goTo(query.withFacet('vehicle', '${v.vehicleId}')),
+                    onChanged(query.withFacet('vehicle', '${v.vehicleId}')),
               ),
             ),
           ),
@@ -388,8 +389,9 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                             EntityKind.vehicleOperator,
                             filter.operatorId!,
                           )),
-                onSelected: (o) =>
-                    goTo(query.withFacet('operator', '${o.vehicleOperatorId}')),
+                onSelected: (o) => onChanged(
+                  query.withFacet('operator', '${o.vehicleOperatorId}'),
+                ),
               ),
             ),
           ),
@@ -411,7 +413,7 @@ class _ItinerariesFiltersPanel extends ConsumerWidget {
                             filter.warehouseId!,
                           )),
                 onSelected: (w) =>
-                    goTo(query.withFacet('warehouse', '${w.warehouseId}')),
+                    onChanged(query.withFacet('warehouse', '${w.warehouseId}')),
               ),
             ),
           ),

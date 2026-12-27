@@ -26,7 +26,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 ///
 /// Pushed onto the **root** navigator (`useRootNavigator: true`), not the
 /// nearest one — [builder]'s content can trigger `context.go`/`context.push`
-/// navigation of its own (a live-apply filter facet; the shift sheet's
+/// navigation of its own (the shift sheet's
 /// blocked-by-another-session error, which pushes to that session's detail
 /// screen), and each catalog list lives inside its own `StatefulShellBranch`
 /// with its own nested Navigator. A sheet attached to that nested (branch)
@@ -66,6 +66,8 @@ Future<T?> showAppSideSheet<T>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      // Tall content stops below the status bar (#568).
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) => _AppSideSheet(
         title: title,
@@ -174,21 +176,20 @@ class _AppSideSheet extends StatelessWidget {
       mainAxisSize: isSideSheet ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isSideSheet)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-            child: Row(
-              children: [
-                Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
-                IconButton(
-                  key: const Key('filter_sheet_close_button'),
-                  icon: const Icon(Icons.close),
-                  tooltip: MaterialLocalizations.of(context).closeButtonLabel,
-                  onPressed: () => _dismiss(context),
-                ),
-              ],
-            ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, isSideSheet ? 8 : 0, 8, 0),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
+              IconButton(
+                key: const Key('filter_sheet_close_button'),
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonLabel,
+                onPressed: () => _dismiss(context),
+              ),
+            ],
           ),
+        ),
         if (isSideSheet)
           Expanded(child: scrollable)
         else

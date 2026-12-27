@@ -314,6 +314,8 @@ void main() {
 
       await tester.tap(key('fiscal_product_clear'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       final q = router.routeInformationProvider.value.uri.queryParameters;
       expect(q.containsKey('product'), isFalse);
       expect(q['supplier'], '86');
@@ -347,6 +349,8 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
       expect(
         router.routeInformationProvider.value.uri.queryParameters,

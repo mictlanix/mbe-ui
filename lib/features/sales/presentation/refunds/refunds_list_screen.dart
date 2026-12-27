@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
-import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -111,16 +110,17 @@ class RefundsListScreen extends ConsumerWidget {
                 key: const Key('refunds_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(clearedPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _RefundsFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(refundsPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _RefundsFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -297,21 +297,17 @@ class _OrderCell extends ConsumerWidget {
   }
 }
 
-/// The drawer's facets: status, customer, order number and own refunds. Each change writes
-/// the URL and returns to the first page.
+/// The drawer's facets: status, customer, order number and own refunds.
 class _RefundsFiltersPanel extends ConsumerWidget {
-  const _RefundsFiltersPanel({required this.query});
+  const _RefundsFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = RefundsFilter.fromQuery(query);
     final l10n = AppLocalizations.of(context)!;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(refundsPath).toString(),
-    );
 
     final customerName = filter.customerId == null
         ? null
@@ -346,7 +342,7 @@ class _RefundsFiltersPanel extends ConsumerWidget {
             ],
             selected: {filter.status},
             onSelectionChanged: (selection) =>
-                goTo(query.withFacet('status', selection.first?.wireName)),
+                onChanged(query.withFacet('status', selection.first?.wireName)),
           ),
         ),
         WideFilterField(
@@ -361,7 +357,7 @@ class _RefundsFiltersPanel extends ConsumerWidget {
               return result.items;
             },
             onSelected: (c) =>
-                goTo(query.withFacet('customer', '${c.customerId}')),
+                onChanged(query.withFacet('customer', '${c.customerId}')),
             initialDisplayText: customerName ?? filter.customerId?.toString(),
           ),
         ),
@@ -371,7 +367,7 @@ class _RefundsFiltersPanel extends ConsumerWidget {
           onApply: (value) {
             final order = int.tryParse(value);
             if (value.isEmpty || order != null) {
-              goTo(query.withFacet('order', order?.toString()));
+              onChanged(query.withFacet('order', order?.toString()));
             }
           },
         ),
@@ -380,16 +376,16 @@ class _RefundsFiltersPanel extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.refundsFilterMine),
           value: filter.mine,
-          onChanged: (on) => goTo(query.withFacet('mine', on ? '1' : null)),
+          onChanged: (on) =>
+              onChanged(query.withFacet('mine', on ? '1' : null)),
         ),
       ],
     );
   }
 }
 
-/// The order-number filter: applies after the typing pause
-/// (`inputDebounceProvider`) and on submit, never once per digit.
-class _OrderFilterField extends ConsumerStatefulWidget {
+/// The order-number filter.
+class _OrderFilterField extends StatelessWidget {
   const _OrderFilterField({
     required this.initialValue,
     required this.label,
@@ -401,36 +397,14 @@ class _OrderFilterField extends ConsumerStatefulWidget {
   final ValueChanged<String> onApply;
 
   @override
-  ConsumerState<_OrderFilterField> createState() => _OrderFilterFieldState();
-}
-
-class _OrderFilterFieldState extends ConsumerState<_OrderFilterField> {
-  Timer? _debounce;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    super.dispose();
-  }
-
-  void _apply(String value) {
-    _debounce?.cancel();
-    widget.onApply(value);
-  }
-
-  @override
   Widget build(BuildContext context) {
     return TextFormField(
       key: const Key('refunds_order_filter'),
-      initialValue: widget.initialValue,
+      initialValue: initialValue,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(labelText: widget.label),
-      onChanged: (value) {
-        _debounce?.cancel();
-        _debounce = Timer(ref.read(inputDebounceProvider), () => _apply(value));
-      },
-      onFieldSubmitted: _apply,
+      decoration: InputDecoration(labelText: label),
+      onChanged: onApply,
     );
   }
 }

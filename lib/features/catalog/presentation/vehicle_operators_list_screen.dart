@@ -113,15 +113,19 @@ class VehicleOperatorsListScreen extends ConsumerWidget {
                 key: const Key('vehicle_operators_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_vehicleOperatorsPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _VehicleOperatorFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) => context.go(
+                    applied.toUri(_vehicleOperatorsPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _VehicleOperatorFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -222,9 +226,13 @@ String _expiryLabel(AppLocalizations l10n, int days) {
 /// open. Each change navigates immediately via `context.go`; the panel
 /// itself holds no state.
 class _VehicleOperatorFiltersPanel extends ConsumerWidget {
-  const _VehicleOperatorFiltersPanel({required this.query});
+  const _VehicleOperatorFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -249,11 +257,8 @@ class _VehicleOperatorFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'vehicle_operators_filter_status',
               value: filter.status,
-              onChanged: (status) => context.go(
-                encodeStatusFacet(query, status)
-                    .copyWith(pageIndex: 0)
-                    .toUri(_vehicleOperatorsPath)
-                    .toString(),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
               ),
             ),
           ],
@@ -269,12 +274,10 @@ class _VehicleOperatorFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (e) => context.go(
+            onSelected: (e) => onChanged(
               query
                   .withFacet('driver', '${e.employeeId}')
-                  .copyWith(pageIndex: 0)
-                  .toUri(_vehicleOperatorsPath)
-                  .toString(),
+                  .copyWith(pageIndex: 0),
             ),
             initialDisplayText: driverDisplayText,
           ),

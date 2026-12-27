@@ -399,6 +399,8 @@ void main() {
       await tester.tap(key('refunds_mine_filter'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['mine'], '1');
       expect(router.state.uri.queryParameters.containsKey('page'), isFalse);
       expect(requests.last.mine, isTrue);
@@ -437,6 +439,8 @@ void main() {
       await tester.tap(find.text(l10n.refundsFilterOpen));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'draft');
       expect(router.state.uri.queryParameters['order'], '50');
       expect(router.state.uri.queryParameters.containsKey('page'), isFalse);
@@ -485,40 +489,35 @@ void main() {
       await tester.tap(find.text('C8 — Beta'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['customer'], '8');
       expect(router.state.uri.queryParameters.containsKey('page'), isFalse);
       expect(requests.last.customer, 8);
       expect(find.text('Cliente 8'), findsWidgets);
     });
 
-    testWidgets('the order number applies after the typing pause, not per '
-        'digit, and on submit', (tester) async {
+    testWidgets('the order number applies on Aplicar, not per digit', (
+      tester,
+    ) async {
       serve(data);
       final router = await pumpList(tester);
       await openFilters(tester);
       final before = requests.length;
 
       await tester.enterText(key('refunds_order_filter'), '5');
-      await tester.pump(const Duration(milliseconds: 40));
       await tester.enterText(key('refunds_order_filter'), '50');
-      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pumpAndSettle();
 
       expect(requests.length, before); // nothing sent while typing
       expect(router.state.uri.queryParameters.containsKey('order'), isFalse);
 
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
-
       expect(router.state.uri.queryParameters['order'], '50');
       expect(requests.length, before + 1);
       expect(requests.last.order, 50);
       expect(requests.every((r) => r.order != 5), isTrue);
-
-      await tester.enterText(key('refunds_order_filter'), '60');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-
-      expect(router.state.uri.queryParameters['order'], '60');
     });
 
     testWidgets('clearing the order number removes the facet', (tester) async {
@@ -533,6 +532,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters.containsKey('order'), isFalse);
     });
 

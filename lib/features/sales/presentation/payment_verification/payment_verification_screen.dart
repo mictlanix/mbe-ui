@@ -95,19 +95,20 @@ class PaymentVerificationScreen extends ConsumerWidget {
                 key: const Key('verification_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  // The bare address is the opening state: Transfer, every
-                  // facility, any date (spec 060 R3).
-                  onClearAll: () => context.go(paymentVerificationPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) => _VerificationFiltersPanel(
-                      query: query,
-                      canPickFacility: canPickFacility,
-                    ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: const ListQuery(),
+                  onApply: (applied) => context.go(
+                    applied.toUri(paymentVerificationPath).toString(),
+                  ),
+                  builder: (draft, onChanged) => _VerificationFiltersPanel(
+                    query: draft,
+                    canPickFacility: canPickFacility,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -332,15 +333,16 @@ class _FacilityNameCell extends ConsumerWidget {
 }
 
 /// The drawer's facets: facility (only with Facilities read, R7), date range
-/// and method. Each change writes the address and returns to the first page;
-/// "Limpiar todo" in the sheet goes back to the opening state.
+/// and method. "Limpiar todo" in the sheet goes back to the opening state.
 class _VerificationFiltersPanel extends ConsumerWidget {
   const _VerificationFiltersPanel({
     required this.query,
+    required this.onChanged,
     required this.canPickFacility,
   });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
   final bool canPickFacility;
 
   @override
@@ -349,10 +351,6 @@ class _VerificationFiltersPanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
     final titleStyle = Theme.of(context).textTheme.titleSmall;
-
-    void goTo(ListQuery updated) => context.go(
-      updated.copyWith(pageIndex: 0).toUri(paymentVerificationPath).toString(),
-    );
 
     final facilityName = filter.facilityId == null
         ? null
@@ -373,7 +371,7 @@ class _VerificationFiltersPanel extends ConsumerWidget {
                 return result.items;
               },
               onSelected: (f) =>
-                  goTo(query.withFacet('facility', '${f.facilityId}')),
+                  onChanged(query.withFacet('facility', '${f.facilityId}')),
               // Unset shows "every facility", not a blank field.
               initialDisplayText: filter.facilityId == null
                   ? l10n.paymentVerificationFacilityAll
@@ -389,7 +387,7 @@ class _VerificationFiltersPanel extends ConsumerWidget {
               from: filter.dateFrom,
               to: filter.dateTo,
               isToday: false,
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet(
                       'date-from',
@@ -397,7 +395,7 @@ class _VerificationFiltersPanel extends ConsumerWidget {
                     )
                     .withFacet('date-to', encodePaymentsDateFacet(range.end)),
               ),
-              onClear: () => goTo(
+              onClear: () => onChanged(
                 query.withFacet('date-from', null).withFacet('date-to', null),
               ),
             ),
@@ -424,7 +422,7 @@ class _VerificationFiltersPanel extends ConsumerWidget {
                   child: Text(paymentMethodLabel(l10n, method.code)),
                 ),
             ],
-            onChanged: (code) => goTo(
+            onChanged: (code) => onChanged(
               query.withFacet(
                 'method',
                 methodFacetValue(
@@ -455,8 +453,9 @@ class _VerificationFiltersPanel extends ConsumerWidget {
                     key: Key('verification_filter_rejected_$key'),
                     label: Text(label),
                     selected: filter.rejected == value,
-                    onSelected: (_) =>
-                        goTo(query.withFacet('rejected', value?.toString())),
+                    onSelected: (_) => onChanged(
+                      query.withFacet('rejected', value?.toString()),
+                    ),
                   ),
               ],
             ),

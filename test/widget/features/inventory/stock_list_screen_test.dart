@@ -267,6 +267,8 @@ void main() {
       await openSheet(tester);
       await tester.tap(key('stock_product_clear'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(location(router).queryParameters, isNot(contains('product')));
       expect(h.stockAnalytics.listCalls.last.productId, isNull);
     });
@@ -287,6 +289,8 @@ void main() {
       await tester.tap(key('stock_sort_onHandDesc').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(h.stockAnalytics.listCalls.last.sort, StockSort.onHandDesc);
       expect(location(router).queryParameters['sort'], '-amount');
     });
@@ -306,6 +310,8 @@ void main() {
       await tester.tap(key('stock_sort_valueDesc').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(h.stockAnalytics.listCalls.last.sort, StockSort.valueDesc);
       expect(location(router).queryParameters['sort'], '-value');
     });
@@ -423,6 +429,8 @@ void main() {
       await tester.tap(key('stock_warehouse_all'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(location(router).queryParameters['warehouse'], 'all');
       final sent = h.stockAnalytics.listCalls.last;
       expect(sent.allWarehouses, isTrue);
@@ -533,6 +541,8 @@ void main() {
       );
       await openSheet(tester);
       await tester.tap(key('stock_as_of_today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
       expect(location(router).queryParameters, isNot(contains('as-of')));
       expect(h.stockAnalytics.listCalls.last.asOf, isNull);

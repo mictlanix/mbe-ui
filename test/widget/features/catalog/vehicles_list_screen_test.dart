@@ -307,6 +307,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(
           router.routeInformationProvider.value.uri.toString(),
           '/vehicles?status=inactive',
@@ -340,6 +342,8 @@ void main() {
       await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.toString(), '/vehicles');
     });
   });

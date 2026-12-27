@@ -78,15 +78,10 @@ class ProductLabelsController extends _$ProductLabelsController {
     state = await AsyncValue.guard(_load);
   }
 
-  /// Filters by label (`null` clears); back to the first page.
-  Future<void> setLabel(int? labelId) {
+  /// Filters by label and product (`null` clears each); back to the first
+  /// page.
+  Future<void> setFilters({int? labelId, int? productId}) {
     _labelId = labelId;
-    _pageIndex = 0;
-    return _reload();
-  }
-
-  /// Filters by product (`null` clears); back to the first page.
-  Future<void> setProduct(int? productId) {
     _productId = productId;
     _pageIndex = 0;
     return _reload();

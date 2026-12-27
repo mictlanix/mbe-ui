@@ -461,11 +461,11 @@ void main() {
       await tester.tap(key('expense_vouchers_scope_mine'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['mine'], 'true');
       expect(h.listCalls.last.creator, 5);
 
-      await tester.tap(key('filter_sheet_apply_button'));
-      await tester.pumpAndSettle();
       expect(
         find.descendant(of: filterBadge(), matching: find.text('1')),
         findsOneWidget,
@@ -484,6 +484,8 @@ void main() {
         await tester.tap(key('expense_vouchers_status_$query'));
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(params(router)['status'], query);
         expect(h.listCalls.last.status, status);
       });
@@ -499,15 +501,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(key('expense_vouchers_status_completed'));
       await tester.pumpAndSettle();
-      expect(params(router)['status'], 'completed');
       expect(
         tester
             .widget<ChoiceChip>(key('expense_vouchers_status_draft'))
             .selected,
         isFalse,
       );
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
+      expect(params(router)['status'], 'completed');
 
+      await openDrawer(tester);
       await tester.tap(key('expense_vouchers_status_completed'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
       await tester.pumpAndSettle();
       expect(params(router).containsKey('status'), isFalse);
       expect(h.listCalls.last.status, isNull);
@@ -557,13 +564,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['from'], isNotNull);
       expect(params(router)['to'], isNotNull);
       expect(h.listRanges.last.$1, DateTime(now.year, now.month, 1));
       expect(h.listRanges.last.$2, DateTime(now.year, now.month, endDay));
 
-      await tester.tap(key('filter_sheet_apply_button'));
-      await tester.pumpAndSettle();
       expect(
         find.descendant(of: filterBadge(), matching: find.text('1')),
         findsOneWidget,
@@ -619,13 +626,15 @@ void main() {
       await tester.tap(find.text('Luis Mora').last);
       await tester.pumpAndSettle();
 
-      expect(params(router)['creator'], '9');
-      expect(params(router).containsKey('mine'), isFalse);
-      expect(h.listCalls.last.creator, 9);
       expect(
         tester.widget<ChoiceChip>(key('expense_vouchers_scope_mine')).selected,
         isFalse,
       );
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
+      expect(params(router)['creator'], '9');
+      expect(params(router).containsKey('mine'), isFalse);
+      expect(h.listCalls.last.creator, 9);
     });
 
     testWidgets('turning Mis tickets on clears a picked creator', (
@@ -641,6 +650,8 @@ void main() {
       await tester.tap(key('expense_vouchers_scope_mine'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['mine'], 'true');
       expect(params(router).containsKey('creator'), isFalse);
       expect(h.listCalls.last.creator, 5);
@@ -692,6 +703,8 @@ void main() {
       await tester.tap(find.text('Matriz Norte').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router)['facility'], '3');
       expect(h.listCalls.last.facility, 3);
     });
@@ -749,6 +762,8 @@ void main() {
       await tester.tap(find.text(l10n.clearAllFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(params(router), isEmpty);
       expect(h.listCalls.last.status, isNull);
       expect(h.listCalls.last.creator, isNull);

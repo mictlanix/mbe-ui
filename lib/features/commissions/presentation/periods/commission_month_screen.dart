@@ -15,7 +15,6 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart'
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
-import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
@@ -125,13 +124,16 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
 
   void _openFilters() {
     final l10n = AppLocalizations.of(context)!;
-    showCatalogFilterSheet(
+    showCatalogFilterSheet<int?>(
       context,
       title: l10n.filtersButton,
       clearAllLabel: l10n.clearAllFilters,
       applyLabel: l10n.applyFilters,
-      onClearAll: () => _go(_month, null, keepGrouping: false),
-      builder: (_) => _AgentFilterPanel(month: _month),
+      initial: widget.agentId,
+      cleared: null,
+      onApply: (agentId) => _go(_month, agentId, keepGrouping: false),
+      builder: (draft, onChanged) =>
+          _AgentFilterPanel(agentId: draft, onChanged: onChanged),
     );
   }
 
@@ -781,43 +783,34 @@ class _CommissionMonthScreenState extends ConsumerState<CommissionMonthScreen> {
   }
 }
 
-/// The drawer's one facet, Agente (research R7). A pick writes the URL.
+/// The drawer's one facet, Agente (research R7).
 class _AgentFilterPanel extends ConsumerWidget {
-  const _AgentFilterPanel({required this.month});
+  const _AgentFilterPanel({required this.agentId, required this.onChanged});
 
-  final CommissionMonth month;
+  final int? agentId;
+  final ValueChanged<int?> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = GoRouter.of(context);
-    return ListenableBuilder(
-      listenable: router.routerDelegate,
-      builder: (context, _) {
-        final l10n = AppLocalizations.of(context)!;
-        final agentId = int.tryParse(
-          currentRouteUri(router).queryParameters['agent'] ?? '',
-        );
-        final current = agentId == null
-            ? null
-            : ref.watch(commissionAgentNameProvider(agentId)).value ??
-                  l10n.commissionAgentFallback('$agentId');
-        return CatalogEntityPicker<CommissionAgent>(
-          key: const Key('commission_agent_filter'),
-          label: l10n.commissionAgentFilterLabel,
-          displayStringForOption: (a) => a.name,
-          optionsBuilder: (search) async {
-            final agents = await ref.read(commissionAgentsProvider.future);
-            final needle = search.trim().toLowerCase();
-            return agents.where(
-              (a) => needle.isEmpty || a.name.toLowerCase().contains(needle),
-            );
-          },
-          onSelected: (a) => context.replace(
-            commissionMonthPath(month, agentId: a.employeeId),
-          ),
-          initialDisplayText: current,
+    final l10n = AppLocalizations.of(context)!;
+    final agentId = this.agentId;
+    final current = agentId == null
+        ? null
+        : ref.watch(commissionAgentNameProvider(agentId)).value ??
+              l10n.commissionAgentFallback('$agentId');
+    return CatalogEntityPicker<CommissionAgent>(
+      key: const Key('commission_agent_filter'),
+      label: l10n.commissionAgentFilterLabel,
+      displayStringForOption: (a) => a.name,
+      optionsBuilder: (search) async {
+        final agents = await ref.read(commissionAgentsProvider.future);
+        final needle = search.trim().toLowerCase();
+        return agents.where(
+          (a) => needle.isEmpty || a.name.toLowerCase().contains(needle),
         );
       },
+      onSelected: (a) => onChanged(a.employeeId),
+      initialDisplayText: current,
     );
   }
 }

@@ -170,6 +170,8 @@ void main() {
     await tester.tap(find.text('Ana Ruiz').last);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(uri(router), '$_octPath?agent=7');
   });
 

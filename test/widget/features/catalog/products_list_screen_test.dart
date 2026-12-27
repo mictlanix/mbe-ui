@@ -475,6 +475,8 @@ void main() {
       await openFilterSheet(tester);
       await tester.tap(find.byKey(const Key('products_filter_stockable')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(filterBadge().isLabelVisible, isTrue);
       expect(
         filterBadge().label,
@@ -485,6 +487,7 @@ void main() {
       // is Active, not "no filter" — so the chip avatar on the *stockable*
       // facet clears, but the badge itself still reads "1" for the
       // reapplied status default, not zero.
+      await openFilterSheet(tester);
       await tester.tap(find.byKey(const Key('filter_sheet_clear_all_button')));
       await tester.pumpAndSettle();
       expect(
@@ -495,6 +498,8 @@ void main() {
             .avatar,
         isNull,
       );
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(filterBadge().isLabelVisible, isTrue);
       expect(
         filterBadge().label,
@@ -686,6 +691,8 @@ void main() {
       await tapChip(tester, 'Seasonal');
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       verify(
         () => productRepository.list(
           search: any(named: 'search'),
@@ -1506,6 +1513,8 @@ void main() {
       await tester.tap(find.text('SUP-005 — Acme Supplies').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(
         router.routeInformationProvider.value.uri.toString(),
         '/products?supplier=5',

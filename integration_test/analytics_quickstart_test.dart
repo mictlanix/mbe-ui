@@ -530,7 +530,6 @@ void main() {
         if (branch == null) throw TestFailure('no facility to pick');
         await tapKey('analytics_filters');
         await tapKey('analytics_compare_last_year');
-        await pumpUntilTrue(() => params()['vs'] == 'ly', 'vs=ly');
         await typeInto('analytics_filter_facility', branch.name);
         final option = find.descendant(
           of: find.byType(Tooltip),
@@ -539,11 +538,12 @@ void main() {
         await pumpUntil(option, timeout: const Duration(seconds: 30));
         await tester.tap(option.first);
         await pumpFor(const Duration(milliseconds: 500));
+        await tapKey('filter_sheet_apply_button');
+        await pumpUntilTrue(() => params()['vs'] == 'ly', 'vs=ly');
         await pumpUntilTrue(
           () => params()['facility'] == '${branch.facilityId}',
           'facility=${branch.facilityId}',
         );
-        await tapKey('filter_sheet_apply_button');
         await waitForTablero();
         final line = textOf(byKey('analytics_scope_line'));
         note('scope line: $line');
@@ -646,11 +646,11 @@ void main() {
         final before = sums();
         await tapKey('analytics_detail_filters');
         await tapKey('analytics_detail_sort_amountDesc');
+        await tapKey('filter_sheet_apply_button');
         await pumpUntilTrue(
           () => params()['sort'] == '-amount',
           'sort=-amount',
         );
-        await tapKey('filter_sheet_apply_button');
         await waitForDetail();
         expect(sums(), before, reason: 'after sorting');
         if (openAlert.count > 20) {

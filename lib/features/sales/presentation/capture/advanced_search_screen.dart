@@ -133,18 +133,17 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                   key: const Key('advanced_search_filter_button'),
                   icon: const Icon(Icons.tune),
                   tooltip: l10n.filtersTooltip,
-                  onPressed: () => showCatalogFilterSheet(
+                  onPressed: () => showCatalogFilterSheet<ListQuery>(
                     context,
                     title: l10n.filtersButton,
                     clearAllLabel: l10n.clearAllFilters,
                     applyLabel: l10n.applyFilters,
-                    onClearAll: () => _replaceWith(const ListQuery()),
-                    builder: (_) => CurrentListQueryBuilder(
-                      builder: (context, currentQuery) =>
-                          _AdvancedSearchFiltersPanel(
-                            query: currentQuery,
-                            onChanged: _replaceWith,
-                          ),
+                    initial: query.copyWith(pageIndex: 0),
+                    cleared: ListQuery(search: query.search),
+                    onApply: _replaceWith,
+                    builder: (draft, onChanged) => _AdvancedSearchFiltersPanel(
+                      query: draft,
+                      onChanged: onChanged,
                     ),
                   ),
                 ),

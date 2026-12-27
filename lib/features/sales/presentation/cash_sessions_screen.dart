@@ -419,15 +419,18 @@ class _HistoryListSection extends ConsumerWidget {
                 key: const Key('cash_sessions_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_cashSessionsPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _CashSessionFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: const ListQuery(),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_cashSessionsPath).toString()),
+                  builder: (draft, onChanged) => _CashSessionFiltersPanel(
+                    query: draft,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -512,9 +515,13 @@ class _HistoryListSection extends ConsumerWidget {
 /// cash drawer, cashier, and status. No date-range facet — nothing in this
 /// feature requires one, despite the endpoint supporting it.
 class _CashSessionFiltersPanel extends ConsumerWidget {
-  const _CashSessionFiltersPanel({required this.query});
+  const _CashSessionFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -530,9 +537,6 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
         ? ref.watch(employeeDisplayNameProvider(filter.cashierId!)).value
         : null;
 
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_cashSessionsPath).toString());
-
     return FilterFieldGrid(
       children: [
         WideFilterField(
@@ -546,7 +550,7 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (d) => goTo(
+            onSelected: (d) => onChanged(
               query
                   .withFacet('cash-drawer', '${d.cashDrawerId}')
                   .copyWith(pageIndex: 0),
@@ -566,7 +570,7 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (e) => goTo(
+            onSelected: (e) => onChanged(
               query
                   .withFacet('cashier', '${e.employeeId}')
                   .copyWith(pageIndex: 0),
@@ -591,7 +595,7 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
                   key: const Key('cash_sessions_filter_status_all'),
                   label: Text(l10n.statusFilterAll),
                   selected: filter.status == null,
-                  onSelected: (_) => goTo(
+                  onSelected: (_) => onChanged(
                     query.withFacet('status', null).copyWith(pageIndex: 0),
                   ),
                 ),
@@ -600,7 +604,7 @@ class _CashSessionFiltersPanel extends ConsumerWidget {
                     key: Key('cash_sessions_filter_status_${status.name}'),
                     label: Text(cashSessionStatusLabel(l10n, status)),
                     selected: filter.status == status,
-                    onSelected: (_) => goTo(
+                    onSelected: (_) => onChanged(
                       query
                           .withFacet('status', status.name)
                           .copyWith(pageIndex: 0),

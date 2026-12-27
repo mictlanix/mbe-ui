@@ -389,6 +389,8 @@ void main() {
       await tester.tap(find.text('CAG190523ES5').last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       final uri = router.routeInformationProvider.value.uri;
       expect(uri.queryParameters['issuer'], 'CAG190523ES5');
       expect(fake.summaryCalls.last.issuer, 'CAG190523ES5');

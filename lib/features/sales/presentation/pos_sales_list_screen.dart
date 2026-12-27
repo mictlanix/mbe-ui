@@ -98,9 +98,6 @@ class PosSalesListScreen extends ConsumerWidget {
         SessionState.none;
     final fmt = ref.watch(formattersProvider);
 
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_posPath).toString());
-
     // spec 047 FR-001/FR-002 (contracts C1): the cached state may be hours
     // old, so it is re-read at the tap. Open starts a sale; stale goes to
     // that session's close screen with the reason; none keeps the button's
@@ -173,23 +170,22 @@ class PosSalesListScreen extends ConsumerWidget {
                 key: const Key('pos_sales_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => goTo(
-                    query
-                        .withFacet('date-from', null)
-                        .withFacet('date-to', null)
-                        .withFacet('status', null)
-                        .copyWith(pageIndex: 0),
-                  ),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, currentQuery) => _PosSalesFiltersPanel(
-                      query: currentQuery,
-                      today: today,
-                    ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: query
+                      .withFacet('date-from', null)
+                      .withFacet('date-to', null)
+                      .withFacet('status', null),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_posPath).toString()),
+                  builder: (draft, onChanged) => _PosSalesFiltersPanel(
+                    query: draft,
+                    today: today,
+                    onChanged: onChanged,
                   ),
                 ),
               ),
@@ -363,18 +359,20 @@ class _NewSaleAction extends StatelessWidget {
 /// `_CashSessionFiltersPanel`. `search` has no facet here: it stays in the
 /// filter row's own search box, outside the drawer.
 class _PosSalesFiltersPanel extends StatelessWidget {
-  const _PosSalesFiltersPanel({required this.query, required this.today});
+  const _PosSalesFiltersPanel({
+    required this.query,
+    required this.onChanged,
+    required this.today,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
   final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     final filter = PosSalesFilter.fromQuery(query, today: today);
     final l10n = AppLocalizations.of(context)!;
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_posPath).toString());
 
     return FilterFieldGrid(
       children: [
@@ -390,7 +388,7 @@ class _PosSalesFiltersPanel extends StatelessWidget {
               from: filter.from,
               to: filter.to,
               isToday: filter.isToday(today),
-              onChanged: (range) => goTo(
+              onChanged: (range) => onChanged(
                 query
                     .withFacet(
                       'date-from',
@@ -399,7 +397,7 @@ class _PosSalesFiltersPanel extends StatelessWidget {
                     .withFacet('date-to', encodePosSalesDateFacet(range.end))
                     .copyWith(pageIndex: 0),
               ),
-              onClear: () => goTo(
+              onClear: () => onChanged(
                 query
                     .withFacet('date-from', null)
                     .withFacet('date-to', null)
@@ -424,7 +422,7 @@ class _PosSalesFiltersPanel extends StatelessWidget {
                   key: const Key('pos_sales_filter_status_all'),
                   label: Text(l10n.posSalesStatusFilterAll),
                   selected: filter.status == null,
-                  onSelected: (_) => goTo(
+                  onSelected: (_) => onChanged(
                     query.withFacet('status', null).copyWith(pageIndex: 0),
                   ),
                 ),
@@ -433,7 +431,7 @@ class _PosSalesFiltersPanel extends StatelessWidget {
                     key: Key('pos_sales_filter_status_${status.name}'),
                     label: Text(posSaleStatusLabel(l10n, status)),
                     selected: filter.status == status,
-                    onSelected: (_) => goTo(
+                    onSelected: (_) => onChanged(
                       query
                           .withFacet('status', status.name)
                           .copyWith(pageIndex: 0),

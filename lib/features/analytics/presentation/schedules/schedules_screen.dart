@@ -101,23 +101,20 @@ class SchedulesScreen extends ConsumerWidget {
                 key: const Key('schedules_filters'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => setActive(null),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, current) => _ActiveFacet(
-                      value: schedulesActiveFacet(current),
-                      onChanged: (v) => context.go(
-                        current
-                            .withFacet(_activeKey, _activeWire(v))
-                            .copyWith(pageIndex: 0)
-                            .toUri(analyticsSchedulesPath)
-                            .toString(),
-                      ),
-                    ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: query
+                      .withFacet(_activeKey, null)
+                      .copyWith(pageIndex: 0),
+                  onApply: go,
+                  builder: (draft, onChanged) => _ActiveFacet(
+                    value: schedulesActiveFacet(draft),
+                    onChanged: (v) =>
+                        onChanged(draft.withFacet(_activeKey, _activeWire(v))),
                   ),
                 ),
               ),

@@ -417,15 +417,15 @@ void main() {
             matching: find.text(loc.okButtonLabel),
           ),
         );
-        await pumpUntilTrue(
-          () => query().facet('as-of') == formatIsoDate(pastDay),
-          'as-of=${formatIsoDate(pastDay)} (now ${uri()})',
-        );
         await pumpUntil(byKey('stock_as_of_today'));
         await tapKey('filter_sheet_apply_button');
         await pumpUntilTrue(
           () => byKey('filter_sheet_apply_button').evaluate().isEmpty,
           'the filter panel to close',
+        );
+        await pumpUntilTrue(
+          () => query().facet('as-of') == formatIsoDate(pastDay),
+          'as-of=${formatIsoDate(pastDay)} (now ${uri()})',
         );
         expect(query().facet('show'), StockView.reorder.url);
         await waitForStockRow(reorderPast.items.first.productCode);

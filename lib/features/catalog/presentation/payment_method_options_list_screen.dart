@@ -112,16 +112,21 @@ class PaymentMethodOptionsListScreen extends ConsumerWidget {
                 key: const Key('payment_method_options_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_paymentMethodOptionsPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _PaymentMethodOptionFiltersPanel(query: query),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) => context.go(
+                    applied.toUri(_paymentMethodOptionsPath).toString(),
                   ),
+                  builder: (draft, onChanged) =>
+                      _PaymentMethodOptionFiltersPanel(
+                        query: draft,
+                        onChanged: onChanged,
+                      ),
                 ),
               ),
             ),
@@ -211,9 +216,13 @@ class PaymentMethodOptionsListScreen extends ConsumerWidget {
 /// The Payment Method Options catalog's facet filters (facility picker +
 /// status), rendered inside the filter panel (FR-002).
 class _PaymentMethodOptionFiltersPanel extends ConsumerWidget {
-  const _PaymentMethodOptionFiltersPanel({required this.query});
+  const _PaymentMethodOptionFiltersPanel({
+    required this.query,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -224,9 +233,6 @@ class _PaymentMethodOptionFiltersPanel extends ConsumerWidget {
     final resolvedFacilityName = filter.facilityId != null
         ? ref.watch(facilityDisplayNameProvider(filter.facilityId!)).value
         : null;
-
-    void goTo(ListQuery updated) =>
-        context.go(updated.toUri(_paymentMethodOptionsPath).toString());
 
     return FilterFieldGrid(
       children: [
@@ -241,7 +247,7 @@ class _PaymentMethodOptionFiltersPanel extends ConsumerWidget {
               );
               return result.items;
             },
-            onSelected: (f) => goTo(
+            onSelected: (f) => onChanged(
               query
                   .withFacet('facility', '${f.facilityId}')
                   .copyWith(pageIndex: 0),
@@ -261,8 +267,9 @@ class _PaymentMethodOptionFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'payment_method_options_filter_status',
               value: filter.status,
-              onChanged: (status) =>
-                  goTo(encodeStatusFacet(query, status).copyWith(pageIndex: 0)),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
+              ),
             ),
           ],
         ),

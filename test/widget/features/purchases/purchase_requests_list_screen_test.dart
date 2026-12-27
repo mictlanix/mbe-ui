@@ -175,8 +175,6 @@ void main() {
       await tester.tap(key('purchase_requests_scope_all'));
       await tester.pumpAndSettle();
 
-      expect(router.state.uri.queryParameters['all'], 'true');
-      expect(h.listCalls.last.all, isTrue);
       expect(
         tester.widget<ChoiceChip>(key('purchase_requests_scope_all')).selected,
         isTrue,
@@ -184,6 +182,8 @@ void main() {
 
       await tester.tap(key('filter_sheet_apply_button'));
       await tester.pumpAndSettle();
+      expect(router.state.uri.queryParameters['all'], 'true');
+      expect(h.listCalls.last.all, isTrue);
       final badge = tester.widget<Badge>(filterBadge());
       expect(badge.isLabelVisible, isTrue);
       expect(
@@ -200,6 +200,8 @@ void main() {
       await tester.tap(key('purchase_requests_status_cancelled'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'cancelled');
       verify(
         () => h.requests.list(

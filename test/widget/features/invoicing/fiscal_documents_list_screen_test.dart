@@ -357,6 +357,8 @@ void main() {
       await tester.tap(find.text(l10n.fiscalDocumentStatusSealed).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['status'], 'sealed');
       expect(router.state.uri.queryParameters.containsKey('page'), isFalse);
       expect(requests.last.status, FiscalDocumentStatus.sealed);
@@ -392,6 +394,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(
         router.state.uri.queryParameters['status'],
         'cancellation_pending',
@@ -409,6 +413,8 @@ void main() {
       await tester.tap(find.text(l10n.fiscalDocumentKindCreditNote).last);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+      await tester.pumpAndSettle();
       expect(router.state.uri.queryParameters['type'], '100');
       expect(requests.last.type, 100);
     });

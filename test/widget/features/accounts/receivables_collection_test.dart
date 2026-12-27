@@ -136,6 +136,8 @@ void main() {
     );
     await tester.tap(key('receivables_as_of_today'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(path(router), '/sales/receivables');
     expect(harness.repository.listCalls.last.asOf, isNull);
   });
@@ -164,6 +166,8 @@ void main() {
     await tester.tap(find.text('Últimos 3 meses').last);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(path(router), '/sales/receivables?page=2&collection=3m');
     expect(harness.analytics.collectionCalls, [
       const CollectionKey(),
@@ -172,8 +176,6 @@ void main() {
     // The list did not reload for it.
     expect(harness.repository.listCalls, hasLength(listCalls));
 
-    Navigator.of(tester.element(key('receivables_collection_period'))).pop();
-    await tester.pumpAndSettle();
     expect(find.text('DSO · Últimos 3 meses'), findsOneWidget);
   });
 

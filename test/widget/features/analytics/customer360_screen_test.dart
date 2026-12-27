@@ -414,6 +414,8 @@ void main() {
     await tester.tap(key('customer360_facility_all'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+    await tester.pumpAndSettle();
     expect(harness.repository.customerCalls.last.facilityId, isNull);
   });
 

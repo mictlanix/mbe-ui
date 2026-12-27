@@ -85,16 +85,17 @@ class UsersListScreen extends ConsumerWidget {
                 key: const Key('users_filter_button'),
                 icon: const Icon(Icons.tune),
                 tooltip: l10n.filtersTooltip,
-                onPressed: () => showCatalogFilterSheet(
+                onPressed: () => showCatalogFilterSheet<ListQuery>(
                   context,
                   title: l10n.filtersButton,
                   clearAllLabel: l10n.clearAllFilters,
                   applyLabel: l10n.applyFilters,
-                  onClearAll: () => context.go(_usersPath),
-                  builder: (_) => CurrentListQueryBuilder(
-                    builder: (context, query) =>
-                        _UserFiltersPanel(query: query),
-                  ),
+                  initial: query.copyWith(pageIndex: 0),
+                  cleared: ListQuery(search: query.search),
+                  onApply: (applied) =>
+                      context.go(applied.toUri(_usersPath).toString()),
+                  builder: (draft, onChanged) =>
+                      _UserFiltersPanel(query: draft, onChanged: onChanged),
                 ),
               ),
             ),
@@ -184,9 +185,10 @@ class UsersListScreen extends ConsumerWidget {
 /// on its own navigator route — is open. Each change navigates immediately
 /// via `context.go`; the panel itself holds no state.
 class _UserFiltersPanel extends ConsumerWidget {
-  const _UserFiltersPanel({required this.query});
+  const _UserFiltersPanel({required this.query, required this.onChanged});
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,11 +213,8 @@ class _UserFiltersPanel extends ConsumerWidget {
             EntityStatusFilterChips(
               filterKey: 'users_filter_status',
               value: filter.status,
-              onChanged: (status) => context.go(
-                encodeStatusFacet(
-                  query,
-                  status,
-                ).copyWith(pageIndex: 0).toUri(_usersPath).toString(),
+              onChanged: (status) => onChanged(
+                encodeStatusFacet(query, status).copyWith(pageIndex: 0),
               ),
             ),
           ],
@@ -223,6 +222,7 @@ class _UserFiltersPanel extends ConsumerWidget {
         if (isAdministrator) ...[
           WideFilterField(
             child: _ProfileFilterField(
+              onChanged: onChanged,
               query: query,
               profileId: filter.profileId,
             ),
@@ -239,9 +239,14 @@ class _UserFiltersPanel extends ConsumerWidget {
 /// build (024-user-profiles research.md §8, mirroring
 /// `cash_sessions_screen.dart`'s cashier facet).
 class _ProfileFilterField extends ConsumerWidget {
-  const _ProfileFilterField({required this.query, required this.profileId});
+  const _ProfileFilterField({
+    required this.query,
+    required this.profileId,
+    required this.onChanged,
+  });
 
   final ListQuery query;
+  final ValueChanged<ListQuery> onChanged;
   final int? profileId;
 
   @override
@@ -262,13 +267,8 @@ class _ProfileFilterField extends ConsumerWidget {
         );
         return result.items;
       },
-      onSelected: (p) => context.go(
-        query
-            .withFacet('profile', '${p.userProfileId}')
-            .copyWith(pageIndex: 0)
-            .toUri(_usersPath)
-            .toString(),
-      ),
+      onSelected: (p) =>
+          onChanged(query.withFacet('profile', '${p.userProfileId}')),
       initialDisplayText: resolvedName ?? profileId?.toString() ?? '',
       enabled: true,
     );

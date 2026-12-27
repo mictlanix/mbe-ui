@@ -311,6 +311,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(router.state.uri.queryParameters['status'], 'draft');
         verify(
           () => salesQuotes.listQuotes(
@@ -390,6 +392,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('filter_sheet_apply_button')));
+        await tester.pumpAndSettle();
         expect(router.state.uri.queryParameters.containsKey('status'), isFalse);
         expect(
           router.state.uri.queryParameters.containsKey('customer'),

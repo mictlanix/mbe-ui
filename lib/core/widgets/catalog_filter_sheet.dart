@@ -14,20 +14,39 @@ const double kFilterDialogMaxWidth = 640;
 /// narrow for a product picker's long names). Lay the panel's fields out
 /// with `FilterFieldGrid` so the dialog shows them in two columns.
 ///
-/// Filtering is applied live by [builder]'s controls, so most callers ignore
-/// the result — dismissing the panel simply reveals the already-filtered list.
-/// A caller whose controls edit a draft applies it only when the result is
-/// `true`, the panel was closed with "Apply" (#535).
-/// [onClearAll] is wired to the footer's "Clear all" action; the primary
-/// "Apply" button just dismisses the panel.
-Future<bool> showCatalogFilterSheet(
+/// The panel edits a draft (#571): [builder] shows it and reports each change
+/// through its `onChanged`, and nothing outside the panel moves until
+/// "Apply", which hands the draft to [onApply] in one go. Closing the panel
+/// any other way discards the draft, and an unchanged one is not applied.
+/// "Clear all" sets the draft to [cleared].
+///
+/// For a list, [initial] is its query on the first page, so a new filter
+/// starts there while applying nothing keeps the current page.
+Future<void> showCatalogFilterSheet<T>(
   BuildContext context, {
   required String title,
-  required WidgetBuilder builder,
   required String clearAllLabel,
   required String applyLabel,
-  VoidCallback? onClearAll,
+  required T initial,
+  required T cleared,
+  required ValueChanged<T> onApply,
+  required Widget Function(T draft, ValueChanged<T> onChanged) builder,
 }) async {
+  var draft = initial;
+  // Bumped by "Clear all" so every field starts over: a text field keeps
+  // what was typed when only its initial value changes.
+  var generation = 0;
+  void Function(VoidCallback fn)? rebuild;
+  final body = StatefulBuilder(
+    builder: (context, setState) {
+      rebuild = setState;
+      return KeyedSubtree(
+        key: ValueKey(generation),
+        child: builder(draft, (next) => setState(() => draft = next)),
+      );
+    },
+  );
+
   Widget footer(BuildContext context) => OverflowBar(
     // `OverflowBar`, not `Row` + `Spacer`: at the 336 px this row got
     // inside the old 360 px side sheet (and on a narrow phone still can), a longer translation of either label
@@ -48,7 +67,10 @@ Future<bool> showCatalogFilterSheet(
     children: [
       TextButton(
         key: const Key('filter_sheet_clear_all_button'),
-        onPressed: onClearAll,
+        onPressed: () => rebuild?.call(() {
+          draft = cleared;
+          generation++;
+        }),
         child: Text(clearAllLabel),
       ),
       FilledButton(
@@ -59,27 +81,24 @@ Future<bool> showCatalogFilterSheet(
     ],
   );
 
-  if (MediaQuery.sizeOf(context).width < LayoutBreakpoints.compact) {
-    final applied = await showAppSideSheet<bool>(
-      context,
-      title: title,
-      builder: builder,
-      footerBuilder: footer,
-    );
-    return applied ?? false;
-  }
-  final applied = await showDialog<bool>(
-    context: context,
-    // The root navigator, as `showAppSideSheet` explains: a live-apply
-    // facet's `context.go` would otherwise tear the dialog down.
-    useRootNavigator: true,
-    builder: (context) => _FilterDialog(
-      title: title,
-      body: Builder(builder: builder),
-      footer: Builder(builder: footer),
-    ),
-  );
-  return applied ?? false;
+  final applied = MediaQuery.sizeOf(context).width < LayoutBreakpoints.compact
+      ? await showAppSideSheet<bool>(
+          context,
+          title: title,
+          builder: (_) => body,
+          footerBuilder: footer,
+        )
+      : await showDialog<bool>(
+          context: context,
+          // The root navigator, as `showAppSideSheet` uses.
+          useRootNavigator: true,
+          builder: (context) => _FilterDialog(
+            title: title,
+            body: body,
+            footer: Builder(builder: footer),
+          ),
+        );
+  if (applied == true && draft != initial && context.mounted) onApply(draft);
 }
 
 /// The filter panel as a centred dialog: title and close control, the
