@@ -62,6 +62,144 @@ void main() {
       expect(spots[2], const FlSpot(2, 30));
     });
 
+    bool dotAt(LineChartBarData bar, int i) =>
+        bar.dotData.show && bar.dotData.checkToShowDot(bar.spots[i], bar);
+
+    testWidgets('one date shows its value and its comparison as dots (#532)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          line(
+            measures: const [
+              [355965.4],
+            ],
+            comparison: const [200000],
+          ),
+        ),
+      );
+      var data = dataOf(tester);
+      expect(data.lineBarsData, hasLength(2));
+      expect(data.lineBarsData.every((b) => dotAt(b, 0)), isTrue);
+
+      for (final v in [355965.4, 0.0, -20.0]) {
+        await tester.pumpWidget(
+          host(
+            line(
+              measures: [
+                [v],
+              ],
+            ),
+          ),
+        );
+        data = dataOf(tester);
+        expect(dotAt(data.lineBarsData.single, 0), isTrue);
+        // Inside the plotted range, in the middle.
+        expect(data.minY, lessThanOrEqualTo(v));
+        expect(data.maxY, greaterThanOrEqualTo(v));
+        expect(data.maxY, greaterThan(data.minY));
+        expect((data.minX + data.maxX) / 2, 0);
+        expect(find.text('dia0'), findsOneWidget);
+      }
+    });
+
+    testWidgets('only a point between two gaps gets a dot (#532)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(line()));
+      final bar = dataOf(tester).lineBarsData.single;
+      expect(
+        [
+          for (final i in [0, 2, 3]) dotAt(bar, i),
+        ],
+        [true, false, false],
+      );
+
+      await tester.pumpWidget(
+        host(
+          line(
+            measures: const [
+              [1, 2, 3],
+            ],
+          ),
+        ),
+      );
+      expect(dataOf(tester).lineBarsData.single.dotData.show, isFalse);
+    });
+
+    testWidgets('points sit at their dates, and the tooltip is still theirs '
+        '(#516)', (tester) async {
+      await tester.pumpWidget(
+        host(
+          AnalyticsLineChart(
+            measures: const [
+              [10, 20, 30, 40],
+            ],
+            positions: const [5, 14, 15, 19],
+            xLabel: (i) => 'dia$i',
+            yLabel: (v) => '',
+            tooltip: (i) => 'punto $i',
+            emptyText: '',
+            animate: false,
+          ),
+        ),
+      );
+      final data = dataOf(tester);
+      final spots = data.lineBarsData.single.spots;
+      expect(spots.map((s) => s.x), [5, 14, 15, 19]);
+      expect((data.minX, data.maxX), (5, 19));
+      final items = data.lineTouchData.touchTooltipData.getTooltipItems([
+        LineBarSpot(data.lineBarsData.single, 0, spots[3]),
+      ]);
+      expect(items.single?.text, 'punto 3');
+    });
+
+    for (final (width, scale) in [
+      (320.0, 1.0),
+      (320.0, 1.3),
+      (800.0, 1.0),
+      (800.0, 1.3),
+    ]) {
+      testWidgets('date labels never overlap at $width px, text ×$scale '
+          '(#504)', (tester) async {
+        for (final n in [2, 7, 28, 31, 92]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Center(
+                  child: SizedBox(
+                    width: width,
+                    child: AnalyticsLineChart(
+                      measures: [
+                        [for (var i = 0; i < n; i++) i.toDouble()],
+                      ],
+                      xLabel: (i) => '2025-03-${'$i'.padLeft(2, '0')}',
+                      yLabel: (v) => '\$${v.round()}',
+                      tooltip: (i) => '',
+                      emptyText: '',
+                      animate: false,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final chart = tester.getRect(find.byType(AnalyticsLineChart));
+          final rects = [
+            for (final e in find.textContaining('2025-03-').evaluate())
+              tester.getRect(find.byWidget(e.widget)),
+          ]..sort((a, b) => a.left.compareTo(b.left));
+          expect(rects, isNotEmpty);
+          expect(rects.first.left, greaterThanOrEqualTo(chart.left));
+          expect(rects.last.right, lessThanOrEqualTo(chart.right + 0.5));
+          for (var i = 1; i < rects.length; i++) {
+            expect(rects[i].left, greaterThan(rects[i - 1].right));
+          }
+        }
+      });
+    }
+
     testWidgets('the comparison is a dashed line, present only when given', (
       tester,
     ) async {

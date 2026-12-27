@@ -14119,6 +14119,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExploreNoChart => 'No chart fits this combination.';
 
   @override
+  String get analyticsExploreHeatmapOneMeasure =>
+      'The heatmap needs a single measure.';
+
+  @override
+  String get analyticsExploreBarCurrent => 'Current period';
+
+  @override
+  String get analyticsExploreBarPrevious => 'Previous period';
+
+  @override
+  String get analyticsExploreBarLastYear => 'Same period last year';
+
+  @override
+  String analyticsExploreBarsLargest(int shown, int total) {
+    return 'Showing the $shown largest bars of $total. The table has every row.';
+  }
+
+  @override
+  String analyticsExploreBarsFirst(int shown, int total) {
+    return 'Showing the first $shown rows of $total, in the table\'s order.';
+  }
+
+  @override
+  String get analyticsWeekdayMonday => 'Monday';
+
+  @override
+  String get analyticsWeekdayTuesday => 'Tuesday';
+
+  @override
+  String get analyticsWeekdayWednesday => 'Wednesday';
+
+  @override
+  String get analyticsWeekdayThursday => 'Thursday';
+
+  @override
+  String get analyticsWeekdayFriday => 'Friday';
+
+  @override
+  String get analyticsWeekdaySaturday => 'Saturday';
+
+  @override
+  String get analyticsWeekdaySunday => 'Sunday';
+
+  @override
   String analyticsExploreScopeComputed(String date) {
     return 'Computed $date';
   }

@@ -121,6 +121,38 @@ void main() {
     RowKey k(api.DimensionKey d, String? value, String label) =>
         RowKey(dimension: d, value: value, label: label);
 
+    test('fixed values have a name in both languages (#506, #541)', () {
+      final en = AppLocalizationsEn();
+      for (final (d, value, inEs, inEn) in [
+        (api.DimensionKey.weekday, '1', 'Lunes', 'Monday'),
+        (api.DimensionKey.weekday, '7', 'Domingo', 'Sunday'),
+        (api.DimensionKey.paymentMethod, '1', 'Efectivo', 'Cash'),
+        (api.DimensionKey.paymentTerms, 'credit', 'Crédito', 'Credit'),
+        (api.DimensionKey.paymentTerms, 'immediate', 'Contado', 'Cash'),
+        (api.DimensionKey.customerType, 'credit', 'Crédito', 'Credit'),
+        (api.DimensionKey.customerType, 'cash', 'Contado', 'Cash'),
+        (api.DimensionKey.documentType, 'invoice', 'Factura', 'Invoice'),
+        (api.DimensionKey.documentType, 'credit_note', 'Nota de crédito', null),
+        (
+          api.DimensionKey.documentType,
+          'payment_receipt',
+          'Recibo de pago',
+          null,
+        ),
+        (api.DimensionKey.documentStatus, 'stamped', 'Timbrados', 'Stamped'),
+        (api.DimensionKey.documentStatus, 'cancelled', 'Cancelados', null),
+        (api.DimensionKey.documentStatus, 'pending', 'Pendientes', null),
+        (api.DimensionKey.commissionStatus, 'provisional', 'Provisional', null),
+        (api.DimensionKey.commissionStatus, 'closed', 'Cerrado', 'Closed'),
+      ]) {
+        expect(rowKeyLabel(es, k(d, value, 'raw')), inEs);
+        if (inEn != null) expect(rowKeyLabel(en, k(d, value, 'raw')), inEn);
+        // A value this app doesn't know keeps the server's label.
+        expect(rowKeyLabel(es, k(d, '777', 'raw')), 'raw');
+        expect(rowKeyLabel(es, k(d, null, '(none)')), 'Sin valor');
+      }
+    });
+
     test('a movement type is named by its number, never the server label', () {
       expect(
         rowKeyLabel(es, k(api.DimensionKey.movementType, '12', '12')),

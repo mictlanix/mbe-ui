@@ -74,7 +74,7 @@ void main() {
       expect(donut.data.rows.single.comparison, isNull);
       expect(donut.data.rows.single.share['net_sales'], '0.6000');
       expect(donut.data.others!.share['net_sales'], '0.4000');
-      expect(donut.data.rows.single.label, 'Centro');
+      expect(donut.data.rows.single.keys.single.label, 'Centro');
     });
 
     test('an unknown chart kind maps to unknown', () {

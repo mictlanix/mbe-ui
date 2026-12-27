@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/domain/payment_method.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
@@ -209,7 +210,9 @@ String dimensionLabel(AppLocalizations l10n, String key, [String? fallback]) =>
 /// server's label is an English word, such as `customer_refund`), or the
 /// server's label when the value is not a number; an aging or due range by
 /// the app's name (spec 088 research R6), or the server's label for a range
-/// the app doesn't know; any other dimension by the server's label.
+/// the app doesn't know; a weekday, payment method, type or status by the
+/// app's name for its value (mbe-ui#506, #541); any other dimension by the
+/// server's label.
 String rowKeyLabel(AppLocalizations l10n, RowKey key) {
   final value = key.value;
   if ((value == null || value.isEmpty) &&
@@ -218,6 +221,8 @@ String rowKeyLabel(AppLocalizations l10n, RowKey key) {
     return l10n.analyticsNoAgent;
   }
   if (value == null) return l10n.analyticsExploreNoValue;
+  final known = _knownValueLabel(l10n, key.dimension, value);
+  if (known != null) return known;
   switch (key.dimension) {
     case api.DimensionKey.movementType:
       final type = int.tryParse(value);
@@ -235,6 +240,45 @@ String rowKeyLabel(AppLocalizations l10n, RowKey key) {
   }
   return key.label;
 }
+
+/// The app's name for a value of a dimension with a fixed set of them, or null
+/// for a value or a dimension it has no name for. The server labels these in
+/// English or by number.
+String? _knownValueLabel(
+  AppLocalizations l10n,
+  api.DimensionKey dimension,
+  String value,
+) => switch ((dimension, value)) {
+  (api.DimensionKey.weekday, '1') => l10n.analyticsWeekdayMonday,
+  (api.DimensionKey.weekday, '2') => l10n.analyticsWeekdayTuesday,
+  (api.DimensionKey.weekday, '3') => l10n.analyticsWeekdayWednesday,
+  (api.DimensionKey.weekday, '4') => l10n.analyticsWeekdayThursday,
+  (api.DimensionKey.weekday, '5') => l10n.analyticsWeekdayFriday,
+  (api.DimensionKey.weekday, '6') => l10n.analyticsWeekdaySaturday,
+  (api.DimensionKey.weekday, '7') => l10n.analyticsWeekdaySunday,
+  (api.DimensionKey.paymentMethod, _) => switch (int.tryParse(value)) {
+    final code? when PaymentMethod.fromCode(code) != null => paymentMethodLabel(
+      l10n,
+      code,
+    ),
+    _ => null,
+  },
+  (api.DimensionKey.paymentTerms || api.DimensionKey.customerType, 'credit') =>
+    l10n.posPaymentTermsCredit,
+  (api.DimensionKey.paymentTerms, 'immediate') ||
+  (api.DimensionKey.customerType, 'cash') => l10n.posPaymentTermsImmediate,
+  (api.DimensionKey.documentType, 'invoice') => l10n.fiscalTypeInvoice,
+  (api.DimensionKey.documentType, 'credit_note') => l10n.fiscalTypeCreditNote,
+  (api.DimensionKey.documentType, 'payment_receipt') =>
+    l10n.fiscalTypePaymentReceipt,
+  (api.DimensionKey.documentStatus, 'stamped') => l10n.fiscalStatusStamped,
+  (api.DimensionKey.documentStatus, 'cancelled') => l10n.fiscalStatusCancelled,
+  (api.DimensionKey.documentStatus, 'pending') => l10n.fiscalStatusPending,
+  (api.DimensionKey.commissionStatus, 'provisional') =>
+    l10n.commissionProvisional,
+  (api.DimensionKey.commissionStatus, 'closed') => l10n.commissionStatusClosed,
+  _ => null,
+};
 
 /// An aging range's name: "Al corriente", "1–30 días" … "Más de 90 días".
 String agingBucketLabel(AppLocalizations l10n, AgingBucket bucket) =>

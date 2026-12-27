@@ -261,6 +261,22 @@ void main() {
       expect(find.byType(ExploreTable), findsOneWidget);
     });
 
+    testWidgets('weekday by hour with two measures says the heatmap needs one '
+        '(#541)', (tester) async {
+      harness.repository.queryResult = _result();
+      await pump(
+        tester,
+        start: const ExploreDefinition(
+          measures: [api.MeasureKey.netSales, api.MeasureKey.grossSales],
+          dimensions: [api.DimensionKey.weekday, api.DimensionKey.hour],
+        ),
+      );
+      expect(
+        find.text('El mapa de calor necesita una sola medida.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('no chart fits: Gráfica y tabla is disabled with the reason '
         'and the table opens', (tester) async {
       harness.repository.queryResult = _result();

@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:mbe_ui/core/widgets/charts/chart_legend_entry.dart';
 import 'package:mbe_ui/core/widgets/charts/chart_theme.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 
@@ -61,22 +62,9 @@ class AnalyticsDonutChart extends StatelessWidget {
         for (final (i, _) in shares.indexed)
           Padding(
             padding: EdgeInsets.symmetric(vertical: chart.spacing.xxs),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: chart.spacing.sm,
-                  height: chart.spacing.sm,
-                  decoration: BoxDecoration(
-                    color: chart.seriesColor(i),
-                    borderRadius: BorderRadius.circular(chart.shapes.xs),
-                  ),
-                ),
-                SizedBox(width: chart.spacing.xs),
-                Flexible(
-                  child: Text(label(i), style: chart.textTheme.bodySmall),
-                ),
-              ],
+            child: ChartLegendEntry(
+              color: chart.seriesColor(i),
+              label: label(i),
             ),
           ),
       ],

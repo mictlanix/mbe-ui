@@ -19,6 +19,7 @@ class AnalyticsLineChart extends StatelessWidget {
     super.key,
     required this.measures,
     this.comparison,
+    this.positions,
     required this.xLabel,
     required this.yLabel,
     required this.tooltip,
@@ -36,16 +37,50 @@ class AnalyticsLineChart extends StatelessWidget {
   /// comparison line.
   final List<double?>? comparison;
 
+  /// Where each point sits on the date axis, ascending, in any unit: its day
+  /// number, for one (mbe-ui#516). `null` spaces the points evenly.
+  final List<double>? positions;
+
   final String Function(int index) xLabel;
   final String Function(double value) yLabel;
   final String Function(int index) tooltip;
   final String emptyText;
   final bool animate;
 
-  static List<FlSpot> _spots(List<double?> values) => [
-    for (final (i, v) in values.indexed)
-      v == null ? FlSpot.nullSpot : FlSpot(i.toDouble(), v),
-  ];
+  double _x(int index) => positions?[index] ?? index.toDouble();
+
+  LineChartBarData _line(
+    ChartTheme chart,
+    List<double?> values,
+    Color color, [
+    List<int>? dashArray,
+  ]) {
+    double? at(int i) => i < 0 || i >= values.length ? null : values[i];
+    // A point with no neighbour has no line to show it (mbe-ui#532).
+    final alone = {
+      for (final (i, v) in values.indexed)
+        if (v != null && at(i - 1) == null && at(i + 1) == null) _x(i),
+    };
+    return LineChartBarData(
+      spots: [
+        for (final (i, v) in values.indexed)
+          v == null ? FlSpot.nullSpot : FlSpot(_x(i), v),
+      ],
+      color: color,
+      barWidth: chart.lineWidth,
+      dashArray: dashArray,
+      dotData: alone.isEmpty
+          ? const FlDotData(show: false)
+          : FlDotData(
+              checkToShowDot: (spot, _) => alone.contains(spot.x),
+              getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                radius: chart.dotRadius,
+                color: color,
+                strokeWidth: 0,
+              ),
+            ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,19 +88,13 @@ class AnalyticsLineChart extends StatelessWidget {
     final comparison = this.comparison;
     final lines = [
       for (final (i, values) in measures.indexed)
-        LineChartBarData(
-          spots: _spots(values),
-          color: chart.seriesColor(i),
-          barWidth: chart.lineWidth,
-          dotData: const FlDotData(show: false),
-        ),
+        _line(chart, values, chart.seriesColor(i)),
       if (comparison != null)
-        LineChartBarData(
-          spots: _spots(comparison),
-          color: chart.comparisonColor,
-          barWidth: chart.lineWidth,
-          dashArray: chart.comparisonDashArray,
-          dotData: const FlDotData(show: false),
+        _line(
+          chart,
+          comparison,
+          chart.comparisonColor,
+          chart.comparisonDashArray,
         ),
     ];
     final hasValue = lines.any((l) => l.spots.any((s) => s.isNotNull()));
@@ -82,32 +111,41 @@ class AnalyticsLineChart extends StatelessWidget {
         for (final s in l.spots)
           if (s.isNotNull()) s.y,
     ];
+    var low = plotted.reduce(math.min);
+    var high = plotted.reduce(math.max);
+    if (low == high) {
+      // One value has no range of its own: measure it from zero, with some
+      // room beyond it.
+      low = math.min(0, low * 1.2);
+      high = high == 0 ? 1 : math.max(0, high * 1.2);
+    }
     final valueAxisSize = math.max(
       chart.valueAxisSize,
-      chart.axisLabelWidth(context, [
-            yLabel(plotted.reduce(math.min)),
-            yLabel(plotted.reduce(math.max)),
-          ]) +
+      chart.axisLabelWidth(context, [yLabel(low), yLabel(high)]) +
           chart.spacing.xs,
     );
     final points = [
       ...measures.map((m) => m.length),
       comparison?.length ?? 0,
     ].reduce(math.max);
+    final first = _x(0);
+    final last = _x(points - 1);
+    // A single point sits in the middle.
+    final minX = last > first ? first : first - 1;
+    final maxX = last > first ? last : last + 1;
+    final xLabels = [for (var i = 0; i < points; i++) xLabel(i)];
     return SizedBox(
       height: chart.plotHeight,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // As many date labels as fit side by side, each a whole number of
-          // points apart.
-          final labelWidth = chart.spacing.xxxl + chart.spacing.lg;
-          final fit = math.max(1, (constraints.maxWidth / labelWidth).floor());
-          final every = math.max(1, (points / fit).ceil());
-          return LineChart(
+          final plotWidth = constraints.maxWidth - valueAxisSize;
+          final lineChart = LineChart(
             LineChartData(
               lineBarsData: lines,
-              minX: 0,
-              maxX: points > 1 ? (points - 1).toDouble() : 1,
+              minX: minX,
+              maxX: maxX,
+              minY: low,
+              maxY: high,
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(),
                 rightTitles: const AxisTitles(),
@@ -129,29 +167,12 @@ class AnalyticsLineChart extends StatelessWidget {
                     ),
                   ),
                 ),
+                // The labels are placed below; this only leaves their room.
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: chart.categoryAxisSize,
-                    interval: every.toDouble(),
-                    getTitlesWidget: (value, meta) {
-                      final index = value.round();
-                      if (value != index.toDouble() ||
-                          index < 0 ||
-                          index >= points) {
-                        return const SizedBox.shrink();
-                      }
-                      return SideTitleWidget(
-                        meta: meta,
-                        // The first and last dates stay inside the chart.
-                        fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
-                        child: Text(
-                          xLabel(index),
-                          style: chart.axisLabelStyle,
-                          maxLines: 1,
-                        ),
-                      );
-                    },
+                    getTitlesWidget: (_, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -174,7 +195,7 @@ class AnalyticsLineChart extends StatelessWidget {
                     for (final (i, spot) in spots.indexed)
                       i == 0
                           ? LineTooltipItem(
-                              tooltip(spot.x.round()),
+                              tooltip(spot.spotIndex),
                               chart.tooltipStyle,
                               textAlign: TextAlign.start,
                               textDirection: Directionality.of(context),
@@ -186,8 +207,59 @@ class AnalyticsLineChart extends StatelessWidget {
             ),
             duration: ChartTheme.duration(animate),
           );
+          return Stack(
+            children: [
+              Positioned.fill(child: lineChart),
+              // The dates that fit, from the first one on: fl_chart also drew
+              // the last one over its neighbour (mbe-ui#504).
+              ..._dateLabels(
+                context,
+                chart,
+                xLabels,
+                width: constraints.maxWidth,
+                center: (i) =>
+                    valueAxisSize + (_x(i) - minX) / (maxX - minX) * plotWidth,
+              ),
+            ],
+          );
         },
       ),
     );
+  }
+
+  List<Widget> _dateLabels(
+    BuildContext context,
+    ChartTheme chart,
+    List<String> labels, {
+    required double width,
+    required double Function(int index) center,
+  }) {
+    final placed = <Widget>[];
+    var free = 0.0;
+    for (final (i, label) in labels.indexed) {
+      final x = center(i);
+      if (label.isEmpty || x < free) continue;
+      final size = chart.axisLabelWidth(context, [label]);
+      // The first and last dates stay inside the chart.
+      final left = math.max(0.0, math.min(x - size / 2, width - size));
+      if (left < free) continue;
+      placed.add(
+        Positioned(
+          left: left,
+          bottom: 0,
+          height: chart.categoryAxisSize,
+          child: Center(
+            child: Text(
+              label,
+              style: chart.axisLabelStyle,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
+        ),
+      );
+      free = left + size + chart.spacing.sm;
+    }
+    return placed;
   }
 }
