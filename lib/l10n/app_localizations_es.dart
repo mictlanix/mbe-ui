@@ -14307,6 +14307,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un mismo documento cuenta en varios renglones, así que los renglones pueden sumar más que el total.';
 
   @override
+  String analyticsDetailCostCoverage(String coverage) {
+    return 'Costo y margen cubren $coverage del importe: el resto no tiene costo registrado.';
+  }
+
+  @override
   String analyticsExploreNoteCoverage(String coverage) {
     return 'Cobertura de costo: $coverage.';
   }

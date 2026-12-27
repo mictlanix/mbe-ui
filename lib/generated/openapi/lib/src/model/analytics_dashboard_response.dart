@@ -9,6 +9,7 @@ import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_alert.dart';
 import 'package:mbe_api_client/src/model/analytics_kpi.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -24,6 +25,7 @@ part 'analytics_dashboard_response.g.dart';
 /// * [kpis]
 /// * [series]
 /// * [alerts]
+/// * [warnings] - `analytics.history_missing` naming every receivable month-end a tile reads that was never written; those tiles read null, the others are unaffected (#414).
 @BuiltValue()
 abstract class AnalyticsDashboardResponse
     implements
@@ -50,6 +52,10 @@ abstract class AnalyticsDashboardResponse
   @BuiltValueField(wireName: r'alerts')
   BuiltList<AnalyticsAlert> get alerts;
 
+  /// `analytics.history_missing` naming every receivable month-end a tile reads that was never written; those tiles read null, the others are unaffected (#414).
+  @BuiltValueField(wireName: r'warnings')
+  BuiltList<WarningPart>? get warnings;
+
   AnalyticsDashboardResponse._();
 
   factory AnalyticsDashboardResponse([
@@ -57,7 +63,8 @@ abstract class AnalyticsDashboardResponse
   ]) = _$AnalyticsDashboardResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AnalyticsDashboardResponseBuilder b) => b;
+  static void _defaults(AnalyticsDashboardResponseBuilder b) =>
+      b..warnings = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AnalyticsDashboardResponse> get serializer =>
@@ -115,6 +122,13 @@ class _$AnalyticsDashboardResponseSerializer
       object.alerts,
       specifiedType: const FullType(BuiltList, [FullType(AnalyticsAlert)]),
     );
+    if (object.warnings != null) {
+      yield r'warnings';
+      yield serializers.serialize(
+        object.warnings,
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
+      );
+    }
   }
 
   @override
@@ -210,6 +224,18 @@ class _$AnalyticsDashboardResponseSerializer
                   )
                   as BuiltList<AnalyticsAlert>;
           result.alerts.replace(valueDes);
+          break;
+        case r'warnings':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(WarningPart),
+                    ]),
+                  )
+                  as BuiltList<WarningPart>?;
+          if (valueDes == null) continue;
+          result.warnings.replace(valueDes);
           break;
         default:
           unhandled.add(key);

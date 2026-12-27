@@ -6,6 +6,7 @@
 import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_detail_item.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -17,9 +18,10 @@ part 'analytics_detail_response.g.dart';
 /// * [asOf] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [items]
 /// * [total]
-/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
+/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
 /// * [start] - The period's dates as run: the request's, or those a saved view's period resolved to (#400). Always present in the route and view answers.
 /// * [end]
+/// * [warnings] - Receivables: `analytics.history_missing` when the month-end listed was never written; the list is then empty (#414).
 @BuiltValue()
 abstract class AnalyticsDetailResponse
     implements Built<AnalyticsDetailResponse, AnalyticsDetailResponseBuilder> {
@@ -33,9 +35,9 @@ abstract class AnalyticsDetailResponse
   @BuiltValueField(wireName: r'total')
   int get total;
 
-  /// amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
+  /// amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
   @BuiltValueField(wireName: r'sums')
-  BuiltMap<String, String> get sums;
+  BuiltMap<String, String?> get sums;
 
   /// The period's dates as run: the request's, or those a saved view's period resolved to (#400). Always present in the route and view answers.
   @BuiltValueField(wireName: r'start')
@@ -44,6 +46,10 @@ abstract class AnalyticsDetailResponse
   @BuiltValueField(wireName: r'end')
   Date? get end;
 
+  /// Receivables: `analytics.history_missing` when the month-end listed was never written; the list is then empty (#414).
+  @BuiltValueField(wireName: r'warnings')
+  BuiltList<WarningPart>? get warnings;
+
   AnalyticsDetailResponse._();
 
   factory AnalyticsDetailResponse([
@@ -51,7 +57,8 @@ abstract class AnalyticsDetailResponse
   ]) = _$AnalyticsDetailResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AnalyticsDetailResponseBuilder b) => b;
+  static void _defaults(AnalyticsDetailResponseBuilder b) =>
+      b..warnings = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AnalyticsDetailResponse> get serializer =>
@@ -94,7 +101,7 @@ class _$AnalyticsDetailResponseSerializer
       object.sums,
       specifiedType: const FullType(BuiltMap, [
         FullType(String),
-        FullType(String),
+        FullType.nullable(String),
       ]),
     );
     if (object.start != null) {
@@ -109,6 +116,13 @@ class _$AnalyticsDetailResponseSerializer
       yield serializers.serialize(
         object.end,
         specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.warnings != null) {
+      yield r'warnings';
+      yield serializers.serialize(
+        object.warnings,
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
       );
     }
   }
@@ -170,10 +184,10 @@ class _$AnalyticsDetailResponseSerializer
                     value,
                     specifiedType: const FullType(BuiltMap, [
                       FullType(String),
-                      FullType(String),
+                      FullType.nullable(String),
                     ]),
                   )
-                  as BuiltMap<String, String>;
+                  as BuiltMap<String, String?>;
           result.sums.replace(valueDes);
           break;
         case r'start':
@@ -195,6 +209,18 @@ class _$AnalyticsDetailResponseSerializer
                   as Date?;
           if (valueDes == null) continue;
           result.end = valueDes;
+          break;
+        case r'warnings':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(WarningPart),
+                    ]),
+                  )
+                  as BuiltList<WarningPart>?;
+          if (valueDes == null) continue;
+          result.warnings.replace(valueDes);
           break;
         default:
           unhandled.add(key);

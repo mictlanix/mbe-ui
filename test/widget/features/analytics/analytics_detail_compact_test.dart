@@ -61,6 +61,8 @@ DetailPage _page() => DetailPage(
     'discount': '1234567.89',
     'cost': '98765432.10',
     'margin': '87402354.68',
+    'amount_with_cost': '44452467.45',
+    'cost_coverage': '0.2388',
   },
 );
 

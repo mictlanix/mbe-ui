@@ -4,16 +4,17 @@
 
 // ignore_for_file: unused_element
 import 'package:mbe_api_client/src/model/analytics_dashboard_request.dart';
+import 'package:mbe_api_client/src/model/analytics_query_response.dart';
+import 'package:mbe_api_client/src/model/analytics_kpi.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:mbe_api_client/src/model/analytics_series.dart';
 import 'package:mbe_api_client/src/model/date.dart';
 import 'package:mbe_api_client/src/model/analytics_customer_response.dart';
-import 'package:mbe_api_client/src/model/analytics_query_response.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_detail_item.dart';
 import 'package:mbe_api_client/src/model/analytics_alert.dart';
 import 'package:mbe_api_client/src/model/analytics_detail_response.dart';
 import 'package:mbe_api_client/src/model/analytics_dashboard_response.dart';
-import 'package:mbe_api_client/src/model/analytics_kpi.dart';
 import 'package:mbe_api_client/src/model/analytics_row.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -32,12 +33,13 @@ part 'response_run_view_api_v1_analytics_views_analytics_view_id_run_post.g.dart
 /// * [comparisonStart]
 /// * [comparisonEnd]
 /// * [overlapping] - True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
+/// * [warnings] - The receivable section's: `analytics.history_missing` when its month-end was never written; credit_utilization and owed_company are then null (#414).
 /// * [kpis]
 /// * [series]
 /// * [alerts]
 /// * [items]
 /// * [total]
-/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
+/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
 /// * [start]
 /// * [end]
 /// * [customer]

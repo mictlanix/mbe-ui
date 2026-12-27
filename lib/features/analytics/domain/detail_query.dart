@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:built_value/built_value.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -192,6 +193,15 @@ class DetailPage {
 
   bool get showsCost => sums.containsKey('cost');
   bool get showsMargin => sums.containsKey('margin');
+
+  /// The share of the amount whose lines have a cost, as the server sent it,
+  /// when it is below 1: the cost and margin then cover only part of the list
+  /// (#543). Null with full coverage, or for a list or user without it.
+  String? get partialCostCoverage {
+    final value = sums['cost_coverage'];
+    final parsed = value == null ? null : Decimal.tryParse(value);
+    return parsed != null && parsed < Decimal.one ? value : null;
+  }
 }
 
 /// Whether the user may open a drill-down of [kind] (research R13 "Alert

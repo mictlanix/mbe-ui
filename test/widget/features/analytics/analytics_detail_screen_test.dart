@@ -154,6 +154,40 @@ void main() {
     });
   });
 
+  group('cost coverage (#543)', () {
+    final orders = _overdue.copyWith(alertKey: null, flag: null);
+    const note = 'analytics_detail_cost_coverage';
+    const cost = {'amount': '100.00', 'cost': '20.00', 'margin': '3.88'};
+
+    testWidgets('says how much the cost and margin cover', (tester) async {
+      harness.repository.detailResult = _page(
+        sums: {...cost, 'amount_with_cost': '23.88', 'cost_coverage': '0.2388'},
+      );
+      await pump(tester, _url(orders));
+
+      expect(key(note), findsOneWidget);
+      expect(
+        find.textContaining('Costo y margen cubren 23.88 % del importe'),
+        findsOneWidget,
+      );
+    });
+
+    for (final (name, sums) in <(String, Map<String, String>)>[
+      (
+        'full coverage',
+        {...cost, 'amount_with_cost': '100.00', 'cost_coverage': '1.0000'},
+      ),
+      ('no cost right', const {'amount': '100.00'}),
+    ]) {
+      testWidgets('nothing extra with $name', (tester) async {
+        harness.repository.detailResult = _page(sums: sums);
+        await pump(tester, _url(orders));
+        expect(key('analytics_detail_sums'), findsOneWidget);
+        expect(key(note), findsNothing);
+      });
+    }
+  });
+
   testWidgets('the count is named after what the list holds (#508)', (
     tester,
   ) async {

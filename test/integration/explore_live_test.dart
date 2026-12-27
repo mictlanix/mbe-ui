@@ -424,6 +424,33 @@ void main() {
         }
       }
 
+      await step('a drill-down says its cost coverage, and an empty one is '
+          'read (#543)', () async {
+        final notes = <String>[];
+        for (final kind in [
+          api.DetailKind.orders,
+          api.DetailKind.lines,
+          api.DetailKind.refunds,
+        ]) {
+          // January 1, 2026: no sales.
+          final day = DateTime(2026);
+          final empty = await admin.repo.detail(
+            DetailQuery(kind: kind, start: day, end: day),
+          );
+          expect(empty.page.total, 0, reason: '$kind');
+          final page = await admin.repo.detail(
+            DetailQuery(
+              kind: kind,
+              start: DateTime(2026, 12, 1),
+              end: DateTime(2026, 12, 26),
+            ),
+          );
+          expect(page.sums['cost_coverage'], isNotNull, reason: '$kind');
+          notes.add('${kind.name} ${page.partialCostCoverage}');
+        }
+        return notes.join(', ');
+      });
+
       await step('by day: every date has a row, and the comparison dates '
           'come with the answer (#533)', () async {
         final (result, _) = await run(

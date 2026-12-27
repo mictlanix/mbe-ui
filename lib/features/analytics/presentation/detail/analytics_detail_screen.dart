@@ -422,6 +422,14 @@ class _DetailBody extends ConsumerWidget {
                 )
               : _SumsRow(figures: figures),
         ),
+        if (page.partialCostCoverage case final coverage?)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
+            child: InfoBanner(
+              key: const Key('analytics_detail_cost_coverage'),
+              message: l10n.analyticsDetailCostCoverage(d.percent(coverage)),
+            ),
+          ),
         Expanded(
           child: DataTableView<api.AnalyticsDetailItem>(
             key: const Key('analytics_detail_table'),

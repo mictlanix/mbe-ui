@@ -7,6 +7,7 @@ import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_query_request.dart';
 import 'package:mbe_api_client/src/model/analytics_row.dart';
+import 'package:mbe_api_client/src/model/warning_part.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -23,6 +24,7 @@ part 'analytics_query_response.g.dart';
 /// * [comparisonStart] - The comparison period read; null without a comparison (#401).
 /// * [comparisonEnd]
 /// * [overlapping] - True when one document can count in several rows (grouped by label, or orders by a line dimension), so rows can add up to more than the totals.
+/// * [warnings] - `analytics.history_missing` when a receivable measure reads a past month-end never written: its values (and comparison) are null, not 0 (#414).
 @BuiltValue()
 abstract class AnalyticsQueryResponse
     implements Built<AnalyticsQueryResponse, AnalyticsQueryResponseBuilder> {
@@ -53,6 +55,10 @@ abstract class AnalyticsQueryResponse
   @BuiltValueField(wireName: r'overlapping')
   bool get overlapping;
 
+  /// `analytics.history_missing` when a receivable measure reads a past month-end never written: its values (and comparison) are null, not 0 (#414).
+  @BuiltValueField(wireName: r'warnings')
+  BuiltList<WarningPart>? get warnings;
+
   AnalyticsQueryResponse._();
 
   factory AnalyticsQueryResponse([
@@ -60,7 +66,8 @@ abstract class AnalyticsQueryResponse
   ]) = _$AnalyticsQueryResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AnalyticsQueryResponseBuilder b) => b;
+  static void _defaults(AnalyticsQueryResponseBuilder b) =>
+      b..warnings = ListBuilder();
 
   @BuiltValueSerializer(custom: true)
   static Serializer<AnalyticsQueryResponse> get serializer =>
@@ -129,6 +136,13 @@ class _$AnalyticsQueryResponseSerializer
       object.overlapping,
       specifiedType: const FullType(bool),
     );
+    if (object.warnings != null) {
+      yield r'warnings';
+      yield serializers.serialize(
+        object.warnings,
+        specifiedType: const FullType(BuiltList, [FullType(WarningPart)]),
+      );
+    }
   }
 
   @override
@@ -232,6 +246,18 @@ class _$AnalyticsQueryResponseSerializer
                   )
                   as bool;
           result.overlapping = valueDes;
+          break;
+        case r'warnings':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltList, [
+                      FullType(WarningPart),
+                    ]),
+                  )
+                  as BuiltList<WarningPart>?;
+          if (valueDes == null) continue;
+          result.warnings.replace(valueDes);
           break;
         default:
           unhandled.add(key);
