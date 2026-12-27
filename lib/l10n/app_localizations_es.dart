@@ -12853,11 +12853,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receivablesScopeAll => 'Todas las sucursales';
 
   @override
-  String get receivablesScopeTodayAll => 'Saldos a hoy de todas las sucursales';
+  String get receivablesScopeTodayAll =>
+      'Saldos al día de todas las sucursales';
 
   @override
   String receivablesScopeTodayFacility(String name) {
-    return 'Saldos a hoy de la sucursal $name';
+    return 'Saldos al día de la sucursal $name';
   }
 
   @override
