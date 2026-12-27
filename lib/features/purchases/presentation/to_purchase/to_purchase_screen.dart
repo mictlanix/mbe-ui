@@ -263,7 +263,13 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
           ],
         ),
         if (error != null)
-          ErrorBanner(key: const Key('to_purchase_refusal'), error: error),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: ErrorBanner(
+              key: const Key('to_purchase_refusal'),
+              error: error,
+            ),
+          ),
         Expanded(
           child: CatalogListStateView<ToPurchaseGroup>(
             state: pageAsync,
@@ -280,6 +286,13 @@ class _ToPurchaseScreenState extends ConsumerState<ToPurchaseScreen> {
               },
               child: ListView(
                 key: const Key('to_purchase_groups'),
+                // The search row's side margins (#573).
+                padding: EdgeInsets.fromLTRB(
+                  spacing.cardPadding,
+                  0,
+                  spacing.cardPadding,
+                  spacing.md,
+                ),
                 children: [
                   for (final g in page.items)
                     _GroupCard(
