@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and try again.'**
   String get errorNetworkGeneric;
 
+  /// UnreadableResponseError message: the server answered, but this version of the app could not read it (mbe-ui#537)
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not read the server\'s answer. You may need to update the app.'**
+  String get errorUnreadableResponse;
+
   /// Generic CreditHoldError message shown when the server sent no detail
   ///
   /// In en, this message translates to:

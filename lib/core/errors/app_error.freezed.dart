@@ -92,7 +92,7 @@ extension AppErrorPatterns on AppError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ValidationError value)?  validation,TResult Function( AuthError value)?  auth,TResult Function( NotFoundError value)?  notFound,TResult Function( ServerError value)?  server,TResult Function( NetworkError value)?  network,TResult Function( CreditHoldError value)?  creditHold,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ValidationError value)?  validation,TResult Function( AuthError value)?  auth,TResult Function( NotFoundError value)?  notFound,TResult Function( ServerError value)?  server,TResult Function( NetworkError value)?  network,TResult Function( UnreadableResponseError value)?  unreadableResponse,TResult Function( CreditHoldError value)?  creditHold,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ValidationError() when validation != null:
@@ -100,7 +100,8 @@ return validation(_that);case AuthError() when auth != null:
 return auth(_that);case NotFoundError() when notFound != null:
 return notFound(_that);case ServerError() when server != null:
 return server(_that);case NetworkError() when network != null:
-return network(_that);case CreditHoldError() when creditHold != null:
+return network(_that);case UnreadableResponseError() when unreadableResponse != null:
+return unreadableResponse(_that);case CreditHoldError() when creditHold != null:
 return creditHold(_that);case _:
   return orElse();
 
@@ -119,7 +120,7 @@ return creditHold(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ValidationError value)  validation,required TResult Function( AuthError value)  auth,required TResult Function( NotFoundError value)  notFound,required TResult Function( ServerError value)  server,required TResult Function( NetworkError value)  network,required TResult Function( CreditHoldError value)  creditHold,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ValidationError value)  validation,required TResult Function( AuthError value)  auth,required TResult Function( NotFoundError value)  notFound,required TResult Function( ServerError value)  server,required TResult Function( NetworkError value)  network,required TResult Function( UnreadableResponseError value)  unreadableResponse,required TResult Function( CreditHoldError value)  creditHold,}){
 final _that = this;
 switch (_that) {
 case ValidationError():
@@ -127,7 +128,8 @@ return validation(_that);case AuthError():
 return auth(_that);case NotFoundError():
 return notFound(_that);case ServerError():
 return server(_that);case NetworkError():
-return network(_that);case CreditHoldError():
+return network(_that);case UnreadableResponseError():
+return unreadableResponse(_that);case CreditHoldError():
 return creditHold(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -142,7 +144,7 @@ return creditHold(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ValidationError value)?  validation,TResult? Function( AuthError value)?  auth,TResult? Function( NotFoundError value)?  notFound,TResult? Function( ServerError value)?  server,TResult? Function( NetworkError value)?  network,TResult? Function( CreditHoldError value)?  creditHold,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ValidationError value)?  validation,TResult? Function( AuthError value)?  auth,TResult? Function( NotFoundError value)?  notFound,TResult? Function( ServerError value)?  server,TResult? Function( NetworkError value)?  network,TResult? Function( UnreadableResponseError value)?  unreadableResponse,TResult? Function( CreditHoldError value)?  creditHold,}){
 final _that = this;
 switch (_that) {
 case ValidationError() when validation != null:
@@ -150,7 +152,8 @@ return validation(_that);case AuthError() when auth != null:
 return auth(_that);case NotFoundError() when notFound != null:
 return notFound(_that);case ServerError() when server != null:
 return server(_that);case NetworkError() when network != null:
-return network(_that);case CreditHoldError() when creditHold != null:
+return network(_that);case UnreadableResponseError() when unreadableResponse != null:
+return unreadableResponse(_that);case CreditHoldError() when creditHold != null:
 return creditHold(_that);case _:
   return null;
 
@@ -168,14 +171,15 @@ return creditHold(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<FieldError> errors,  String? message,  ApiProblem? problem)?  validation,TResult Function( String? message,  ApiProblem? problem)?  auth,TResult Function( String? message,  ApiProblem? problem)?  notFound,TResult Function( int? statusCode,  String? message,  ApiProblem? problem)?  server,TResult Function( String? message)?  network,TResult Function( String? message,  ApiProblem? problem)?  creditHold,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<FieldError> errors,  String? message,  ApiProblem? problem)?  validation,TResult Function( String? message,  ApiProblem? problem)?  auth,TResult Function( String? message,  ApiProblem? problem)?  notFound,TResult Function( int? statusCode,  String? message,  ApiProblem? problem)?  server,TResult Function( String? message)?  network,TResult Function( String? message)?  unreadableResponse,TResult Function( String? message,  ApiProblem? problem)?  creditHold,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ValidationError() when validation != null:
 return validation(_that.errors,_that.message,_that.problem);case AuthError() when auth != null:
 return auth(_that.message,_that.problem);case NotFoundError() when notFound != null:
 return notFound(_that.message,_that.problem);case ServerError() when server != null:
 return server(_that.statusCode,_that.message,_that.problem);case NetworkError() when network != null:
-return network(_that.message);case CreditHoldError() when creditHold != null:
+return network(_that.message);case UnreadableResponseError() when unreadableResponse != null:
+return unreadableResponse(_that.message);case CreditHoldError() when creditHold != null:
 return creditHold(_that.message,_that.problem);case _:
   return orElse();
 
@@ -194,14 +198,15 @@ return creditHold(_that.message,_that.problem);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<FieldError> errors,  String? message,  ApiProblem? problem)  validation,required TResult Function( String? message,  ApiProblem? problem)  auth,required TResult Function( String? message,  ApiProblem? problem)  notFound,required TResult Function( int? statusCode,  String? message,  ApiProblem? problem)  server,required TResult Function( String? message)  network,required TResult Function( String? message,  ApiProblem? problem)  creditHold,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<FieldError> errors,  String? message,  ApiProblem? problem)  validation,required TResult Function( String? message,  ApiProblem? problem)  auth,required TResult Function( String? message,  ApiProblem? problem)  notFound,required TResult Function( int? statusCode,  String? message,  ApiProblem? problem)  server,required TResult Function( String? message)  network,required TResult Function( String? message)  unreadableResponse,required TResult Function( String? message,  ApiProblem? problem)  creditHold,}) {final _that = this;
 switch (_that) {
 case ValidationError():
 return validation(_that.errors,_that.message,_that.problem);case AuthError():
 return auth(_that.message,_that.problem);case NotFoundError():
 return notFound(_that.message,_that.problem);case ServerError():
 return server(_that.statusCode,_that.message,_that.problem);case NetworkError():
-return network(_that.message);case CreditHoldError():
+return network(_that.message);case UnreadableResponseError():
+return unreadableResponse(_that.message);case CreditHoldError():
 return creditHold(_that.message,_that.problem);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -216,14 +221,15 @@ return creditHold(_that.message,_that.problem);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<FieldError> errors,  String? message,  ApiProblem? problem)?  validation,TResult? Function( String? message,  ApiProblem? problem)?  auth,TResult? Function( String? message,  ApiProblem? problem)?  notFound,TResult? Function( int? statusCode,  String? message,  ApiProblem? problem)?  server,TResult? Function( String? message)?  network,TResult? Function( String? message,  ApiProblem? problem)?  creditHold,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<FieldError> errors,  String? message,  ApiProblem? problem)?  validation,TResult? Function( String? message,  ApiProblem? problem)?  auth,TResult? Function( String? message,  ApiProblem? problem)?  notFound,TResult? Function( int? statusCode,  String? message,  ApiProblem? problem)?  server,TResult? Function( String? message)?  network,TResult? Function( String? message)?  unreadableResponse,TResult? Function( String? message,  ApiProblem? problem)?  creditHold,}) {final _that = this;
 switch (_that) {
 case ValidationError() when validation != null:
 return validation(_that.errors,_that.message,_that.problem);case AuthError() when auth != null:
 return auth(_that.message,_that.problem);case NotFoundError() when notFound != null:
 return notFound(_that.message,_that.problem);case ServerError() when server != null:
 return server(_that.statusCode,_that.message,_that.problem);case NetworkError() when network != null:
-return network(_that.message);case CreditHoldError() when creditHold != null:
+return network(_that.message);case UnreadableResponseError() when unreadableResponse != null:
+return unreadableResponse(_that.message);case CreditHoldError() when creditHold != null:
 return creditHold(_that.message,_that.problem);case _:
   return null;
 
@@ -630,6 +636,74 @@ class _$NetworkErrorCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
   return _then(NetworkError(
+freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class UnreadableResponseError implements AppError {
+  const UnreadableResponseError([this.message]);
+  
+
+@override final  String? message;
+
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UnreadableResponseErrorCopyWith<UnreadableResponseError> get copyWith => _$UnreadableResponseErrorCopyWithImpl<UnreadableResponseError>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UnreadableResponseError&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
+    return 'AppError.unreadableResponse(message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UnreadableResponseErrorCopyWith<$Res> implements $AppErrorCopyWith<$Res> {
+  factory $UnreadableResponseErrorCopyWith(UnreadableResponseError value, $Res Function(UnreadableResponseError) _then) = _$UnreadableResponseErrorCopyWithImpl;
+@override @useResult
+$Res call({
+ String? message
+});
+
+
+
+
+}
+/// @nodoc
+class _$UnreadableResponseErrorCopyWithImpl<$Res>
+    implements $UnreadableResponseErrorCopyWith<$Res> {
+  _$UnreadableResponseErrorCopyWithImpl(this._self, this._then);
+
+  final UnreadableResponseError _self;
+  final $Res Function(UnreadableResponseError) _then;
+
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+  return _then(UnreadableResponseError(
 freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

@@ -8,6 +8,7 @@
   "errorNotFoundGeneric": "No se encontró el elemento solicitado.",
   "errorServerGeneric": "Ocurrió un error en el servidor. Inténtalo de nuevo más tarde.",
   "errorNetworkGeneric": "No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.",
+  "errorUnreadableResponse": "La aplicación no pudo leer la respuesta del servidor. Es posible que debas actualizarla.",
   "errorCreditHoldGeneric": "Este cliente no puede recibir crédito en este momento.",
 
   "viewActionTooltip": "Ver",

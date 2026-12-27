@@ -2,6 +2,8 @@ import 'package:built_collection/built_collection.dart';
 import 'package:built_value/serializer.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
+import 'package:mbe_ui/core/network/analytics_catalog_serializer.dart';
+
 /// mbe-api (mictlanix/mbe-api#228) declares every `format: date-time` field as
 /// naive local wall-clock time in its business timezone, with no UTC offset,
 /// and converts an inbound offset to that timezone rather than dropping it.
@@ -69,7 +71,8 @@ class WallClockDateTimeSerializer implements PrimitiveSerializer<DateTime> {
 /// layered on top, displacing the generated `Iso8601DateTimeSerializer` for
 /// the `DateTime` type the same way that serializer itself displaces
 /// built_value's own default (a later `add` for the same type/wire name
-/// replaces the earlier one).
+/// replaces the earlier one), and [AnalyticsCatalogSerializer] in place of
+/// the generated one for the analytics catalog.
 ///
 /// Every repository constructs its generated `*Api` with this value instead
 /// of the raw `api.standardSerializers` — enforced by
@@ -77,5 +80,6 @@ class WallClockDateTimeSerializer implements PrimitiveSerializer<DateTime> {
 /// repository copied from an old one cannot silently reintroduce the shift.
 final appSerializers =
     (api.standardSerializers.toBuilder()
-          ..add(const WallClockDateTimeSerializer()))
+          ..add(const WallClockDateTimeSerializer())
+          ..add(const AnalyticsCatalogSerializer()))
         .build();

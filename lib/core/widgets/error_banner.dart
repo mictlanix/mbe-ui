@@ -92,6 +92,7 @@ class ErrorBanner extends ConsumerWidget {
       NotFoundError() => [l10n.errorNotFoundGeneric],
       ServerError() => [l10n.errorServerGeneric],
       NetworkError() => [l10n.errorNetworkGeneric],
+      UnreadableResponseError() => [l10n.errorUnreadableResponse],
       CreditHoldError() => [l10n.errorCreditHoldGeneric],
     };
 
@@ -112,7 +113,7 @@ class ErrorBanner extends ConsumerWidget {
       NotFoundError(message: final m) => m,
       CreditHoldError(message: final m) => m,
       ValidationError(message: final m) => m,
-      AuthError() || NetworkError() => null,
+      AuthError() || NetworkError() || UnreadableResponseError() => null,
     };
     if (detail == null || detail.isEmpty) return generic;
     return [...generic, detail];

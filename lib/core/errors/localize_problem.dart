@@ -1282,6 +1282,7 @@ extension AppErrorText on AppError {
       if (text != null) return text;
     }
     final self = this;
+    if (self is UnreadableResponseError) return l10n.errorUnreadableResponse;
     if (self is ValidationError && self.errors.isNotEmpty) {
       final lines = <String>[];
       for (final entry in self.errors) {
