@@ -22989,6 +22989,18 @@ abstract class AppLocalizations {
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
+  /// **'Fiscal documents'**
+  String get analyticsMeasureFiscalDocuments;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
+  /// **'Credited'**
+  String get analyticsMeasureCredited;
+
+  /// spec 086: Explorar and Reportes
+  ///
+  /// In en, this message translates to:
   /// **'Purchases'**
   String get analyticsMeasurePurchases;
 

@@ -22,6 +22,9 @@ part 'analytics_view_response.g.dart';
 /// * [definition]
 /// * [period]
 /// * [sharedWith] - Shown to the owner only; empty for shared users.
+/// * [presentation]
+/// * [valid] - Whether the stored definition and period still validate today, as a run would check them before querying (#400).
+/// * [problem] - When not valid, the code a run would answer: `analytics.view_invalid` or `analytics.period_invalid`.
 /// * [creationTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [modificationTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 @BuiltValue()
@@ -49,6 +52,17 @@ abstract class AnalyticsViewResponse
   /// Shown to the owner only; empty for shared users.
   @BuiltValueField(wireName: r'shared_with')
   BuiltList<String> get sharedWith;
+
+  @BuiltValueField(wireName: r'presentation')
+  BuiltMap<String, JsonObject?>? get presentation;
+
+  /// Whether the stored definition and period still validate today, as a run would check them before querying (#400).
+  @BuiltValueField(wireName: r'valid')
+  bool get valid;
+
+  /// When not valid, the code a run would answer: `analytics.view_invalid` or `analytics.period_invalid`.
+  @BuiltValueField(wireName: r'problem')
+  String? get problem;
 
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'creation_time')
@@ -126,6 +140,28 @@ class _$AnalyticsViewResponseSerializer
       object.sharedWith,
       specifiedType: const FullType(BuiltList, [FullType(String)]),
     );
+    yield r'presentation';
+    yield object.presentation == null
+        ? null
+        : serializers.serialize(
+            object.presentation,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType.nullable(JsonObject),
+            ]),
+          );
+    yield r'valid';
+    yield serializers.serialize(
+      object.valid,
+      specifiedType: const FullType(bool),
+    );
+    yield r'problem';
+    yield object.problem == null
+        ? null
+        : serializers.serialize(
+            object.problem,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'creation_time';
     yield serializers.serialize(
       object.creationTime,
@@ -227,6 +263,38 @@ class _$AnalyticsViewResponseSerializer
                   )
                   as BuiltList<String>;
           result.sharedWith.replace(valueDes);
+          break;
+        case r'presentation':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltMap, [
+                      FullType(String),
+                      FullType.nullable(JsonObject),
+                    ]),
+                  )
+                  as BuiltMap<String, JsonObject?>?;
+          if (valueDes == null) continue;
+          result.presentation.replace(valueDes);
+          break;
+        case r'valid':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )
+                  as bool;
+          result.valid = valueDes;
+          break;
+        case r'problem':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.problem = valueDes;
           break;
         case r'creation_time':
           final valueDes =

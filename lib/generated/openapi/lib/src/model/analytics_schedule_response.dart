@@ -6,6 +6,7 @@
 import 'package:mbe_api_client/src/model/cadence.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/export_format.dart';
+import 'package:mbe_api_client/src/model/analytics_last_send.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -16,15 +17,19 @@ part 'analytics_schedule_response.g.dart';
 /// Properties:
 /// * [analyticsScheduleId]
 /// * [analyticsView]
+/// * [viewName]
+/// * [owner] - The view's owner, user id.
+/// * [ownerName] - The owner's employee name.
 /// * [cadence]
 /// * [weekdays]
 /// * [monthDay]
 /// * [timeOfDay]
 /// * [format]
 /// * [subject]
-/// * [recipients]
+/// * [recipients] - Empty: the send goes to the owner alone.
 /// * [enabled]
 /// * [nextRunTime] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
+/// * [lastSend] - The latest attempt; null before any.
 @BuiltValue()
 abstract class AnalyticsScheduleResponse
     implements
@@ -34,6 +39,17 @@ abstract class AnalyticsScheduleResponse
 
   @BuiltValueField(wireName: r'analytics_view')
   int get analyticsView;
+
+  @BuiltValueField(wireName: r'view_name')
+  String get viewName;
+
+  /// The view's owner, user id.
+  @BuiltValueField(wireName: r'owner')
+  String get owner;
+
+  /// The owner's employee name.
+  @BuiltValueField(wireName: r'owner_name')
+  String? get ownerName;
 
   @BuiltValueField(wireName: r'cadence')
   Cadence get cadence;
@@ -55,6 +71,7 @@ abstract class AnalyticsScheduleResponse
   @BuiltValueField(wireName: r'subject')
   String get subject;
 
+  /// Empty: the send goes to the owner alone.
   @BuiltValueField(wireName: r'recipients')
   BuiltList<String> get recipients;
 
@@ -64,6 +81,10 @@ abstract class AnalyticsScheduleResponse
   /// Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
   @BuiltValueField(wireName: r'next_run_time')
   DateTime get nextRunTime;
+
+  /// The latest attempt; null before any.
+  @BuiltValueField(wireName: r'last_send')
+  AnalyticsLastSend? get lastSend;
 
   AnalyticsScheduleResponse._();
 
@@ -105,6 +126,23 @@ class _$AnalyticsScheduleResponseSerializer
       object.analyticsView,
       specifiedType: const FullType(int),
     );
+    yield r'view_name';
+    yield serializers.serialize(
+      object.viewName,
+      specifiedType: const FullType(String),
+    );
+    yield r'owner';
+    yield serializers.serialize(
+      object.owner,
+      specifiedType: const FullType(String),
+    );
+    yield r'owner_name';
+    yield object.ownerName == null
+        ? null
+        : serializers.serialize(
+            object.ownerName,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'cadence';
     yield serializers.serialize(
       object.cadence,
@@ -152,6 +190,13 @@ class _$AnalyticsScheduleResponseSerializer
       object.nextRunTime,
       specifiedType: const FullType(DateTime),
     );
+    yield r'last_send';
+    yield object.lastSend == null
+        ? null
+        : serializers.serialize(
+            object.lastSend,
+            specifiedType: const FullType.nullable(AnalyticsLastSend),
+          );
   }
 
   @override
@@ -190,6 +235,34 @@ class _$AnalyticsScheduleResponseSerializer
               serializers.deserialize(value, specifiedType: const FullType(int))
                   as int;
           result.analyticsView = valueDes;
+          break;
+        case r'view_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )
+                  as String;
+          result.viewName = valueDes;
+          break;
+        case r'owner':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )
+                  as String;
+          result.owner = valueDes;
+          break;
+        case r'owner_name':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.ownerName = valueDes;
           break;
         case r'cadence':
           final valueDes =
@@ -274,6 +347,16 @@ class _$AnalyticsScheduleResponseSerializer
                   )
                   as DateTime;
           result.nextRunTime = valueDes;
+          break;
+        case r'last_send':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(AnalyticsLastSend),
+                  )
+                  as AnalyticsLastSend?;
+          if (valueDes == null) continue;
+          result.lastSend.replace(valueDes);
           break;
         default:
           unhandled.add(key);

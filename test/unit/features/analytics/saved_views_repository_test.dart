@@ -31,6 +31,9 @@ Map<String, Object?> viewJson({
       },
   'period': period ?? {'key': 'last_month'},
   'shared_with': sharedWith,
+  'presentation': null,
+  'valid': true,
+  'problem': null,
   'creation_time': '2026-12-20T10:00:00',
   'modification_time': '2026-12-20T10:30:00',
 };
@@ -41,6 +44,9 @@ Map<String, Object?> scheduleJson({
 }) => {
   'analytics_schedule_id': 9,
   'analytics_view': 4,
+  'view_name': 'qa092 vista',
+  'owner': 'admin',
+  'owner_name': null,
   'cadence': cadence,
   'weekdays': [1, 4],
   'month_day': null,
@@ -50,6 +56,7 @@ Map<String, Object?> scheduleJson({
   'recipients': ['a'],
   'enabled': true,
   'next_run_time': '2026-12-21T08:00:00',
+  'last_send': null,
   'creation_time': '2026-12-20T10:00:00',
   'modification_time': '2026-12-20T10:00:00',
 };

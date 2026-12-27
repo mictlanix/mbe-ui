@@ -150,6 +150,10 @@ class MeasureKey extends EnumClass {
   static const MeasureKey invoiceCoverage = _$invoiceCoverage;
   @BuiltValueEnumConst(wireName: r'invoicing_lag')
   static const MeasureKey invoicingLag = _$invoicingLag;
+  @BuiltValueEnumConst(wireName: r'fiscal_documents')
+  static const MeasureKey fiscalDocuments = _$fiscalDocuments;
+  @BuiltValueEnumConst(wireName: r'credited')
+  static const MeasureKey credited = _$credited;
   @BuiltValueEnumConst(wireName: r'purchases')
   static const MeasureKey purchases = _$purchases;
   @BuiltValueEnumConst(wireName: r'purchase_quantity')

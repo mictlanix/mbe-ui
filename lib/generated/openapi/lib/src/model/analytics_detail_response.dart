@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:mbe_api_client/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:mbe_api_client/src/model/analytics_detail_item.dart';
 import 'package:built_value/built_value.dart';
@@ -17,6 +18,8 @@ part 'analytics_detail_response.g.dart';
 /// * [items]
 /// * [total]
 /// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
+/// * [start] - The period's dates as run: the request's, or those a saved view's period resolved to (#400). Always present in the route and view answers.
+/// * [end]
 @BuiltValue()
 abstract class AnalyticsDetailResponse
     implements Built<AnalyticsDetailResponse, AnalyticsDetailResponseBuilder> {
@@ -33,6 +36,13 @@ abstract class AnalyticsDetailResponse
   /// amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate.
   @BuiltValueField(wireName: r'sums')
   BuiltMap<String, String> get sums;
+
+  /// The period's dates as run: the request's, or those a saved view's period resolved to (#400). Always present in the route and view answers.
+  @BuiltValueField(wireName: r'start')
+  Date? get start;
+
+  @BuiltValueField(wireName: r'end')
+  Date? get end;
 
   AnalyticsDetailResponse._();
 
@@ -87,6 +97,20 @@ class _$AnalyticsDetailResponseSerializer
         FullType(String),
       ]),
     );
+    if (object.start != null) {
+      yield r'start';
+      yield serializers.serialize(
+        object.start,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.end != null) {
+      yield r'end';
+      yield serializers.serialize(
+        object.end,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
   }
 
   @override
@@ -151,6 +175,26 @@ class _$AnalyticsDetailResponseSerializer
                   )
                   as BuiltMap<String, String>;
           result.sums.replace(valueDes);
+          break;
+        case r'start':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(Date),
+                  )
+                  as Date?;
+          if (valueDes == null) continue;
+          result.start = valueDes;
+          break;
+        case r'end':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(Date),
+                  )
+                  as Date?;
+          if (valueDes == null) continue;
+          result.end = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -21,7 +21,7 @@ part 'analytics_schedule_create.g.dart';
 /// * [timeOfDay] - Business time.
 /// * [format]
 /// * [subject]
-/// * [recipients] - Active users who hold the view's families (and cost for a sensitive measure).
+/// * [recipients] - Active users who hold the view's families (and cost for a sensitive measure). Empty: each send goes to the owner alone.
 /// * [enabled]
 @BuiltValue()
 abstract class AnalyticsScheduleCreate
@@ -53,7 +53,7 @@ abstract class AnalyticsScheduleCreate
   @BuiltValueField(wireName: r'subject')
   String get subject;
 
-  /// Active users who hold the view's families (and cost for a sensitive measure).
+  /// Active users who hold the view's families (and cost for a sensitive measure). Empty: each send goes to the owner alone.
   @BuiltValueField(wireName: r'recipients')
   BuiltList<String>? get recipients;
 

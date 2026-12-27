@@ -86,6 +86,7 @@ Class | Method | HTTP request | Description
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**deleteViewApiV1AnalyticsViewsAnalyticsViewIdDelete**](doc/AnalyticsApi.md#deleteviewapiv1analyticsviewsanalyticsviewiddelete) | **DELETE** /api/v1/analytics/views/{analytics_view_id} | Delete View
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**downloadExportApiV1AnalyticsExportsAnalyticsExportIdFileGet**](doc/AnalyticsApi.md#downloadexportapiv1analyticsexportsanalyticsexportidfileget) | **GET** /api/v1/analytics/exports/{analytics_export_id}/file | Download Export
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listExportsApiV1AnalyticsExportsGet**](doc/AnalyticsApi.md#listexportsapiv1analyticsexportsget) | **GET** /api/v1/analytics/exports | List Exports
+[*AnalyticsApi*](doc/AnalyticsApi.md) | [**listRecipientsApiV1AnalyticsRecipientsGet**](doc/AnalyticsApi.md#listrecipientsapiv1analyticsrecipientsget) | **GET** /api/v1/analytics/recipients | List Recipients
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listSchedulesApiV1AnalyticsSchedulesGet**](doc/AnalyticsApi.md#listschedulesapiv1analyticsschedulesget) | **GET** /api/v1/analytics/schedules | List Schedules
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listSendsApiV1AnalyticsSchedulesAnalyticsScheduleIdSendsGet**](doc/AnalyticsApi.md#listsendsapiv1analyticsschedulesanalyticsscheduleidsendsget) | **GET** /api/v1/analytics/schedules/{analytics_schedule_id}/sends | List Sends
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**listViewsApiV1AnalyticsViewsGet**](doc/AnalyticsApi.md#listviewsapiv1analyticsviewsget) | **GET** /api/v1/analytics/views | List Views
@@ -552,11 +553,13 @@ Class | Method | HTTP request | Description
  - [AnalyticsKardexRow](doc/AnalyticsKardexRow.md)
  - [AnalyticsKey](doc/AnalyticsKey.md)
  - [AnalyticsKpi](doc/AnalyticsKpi.md)
+ - [AnalyticsLastSend](doc/AnalyticsLastSend.md)
  - [AnalyticsMeasure](doc/AnalyticsMeasure.md)
  - [AnalyticsPeriod](doc/AnalyticsPeriod.md)
  - [AnalyticsPoint](doc/AnalyticsPoint.md)
  - [AnalyticsQueryRequest](doc/AnalyticsQueryRequest.md)
  - [AnalyticsQueryResponse](doc/AnalyticsQueryResponse.md)
+ - [AnalyticsRecipient](doc/AnalyticsRecipient.md)
  - [AnalyticsRow](doc/AnalyticsRow.md)
  - [AnalyticsScheduleCreate](doc/AnalyticsScheduleCreate.md)
  - [AnalyticsScheduleResponse](doc/AnalyticsScheduleResponse.md)
@@ -760,6 +763,7 @@ Class | Method | HTTP request | Description
  - [LinkedDocument](doc/LinkedDocument.md)
  - [ListResponseAddressResponse](doc/ListResponseAddressResponse.md)
  - [ListResponseAnalyticsExportResponse](doc/ListResponseAnalyticsExportResponse.md)
+ - [ListResponseAnalyticsRecipient](doc/ListResponseAnalyticsRecipient.md)
  - [ListResponseAnalyticsSendResponse](doc/ListResponseAnalyticsSendResponse.md)
  - [ListResponseBankAccountResponse](doc/ListResponseBankAccountResponse.md)
  - [ListResponseCashDrawerResponse](doc/ListResponseCashDrawerResponse.md)

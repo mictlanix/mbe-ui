@@ -18,6 +18,7 @@ part 'analytics_view_update.g.dart';
 /// * [definition]
 /// * [period]
 /// * [sharedWith] - Replaces the list.
+/// * [presentation] - Replaces it when given; null clears it.
 @BuiltValue()
 abstract class AnalyticsViewUpdate
     implements Built<AnalyticsViewUpdate, AnalyticsViewUpdateBuilder> {
@@ -33,6 +34,10 @@ abstract class AnalyticsViewUpdate
   /// Replaces the list.
   @BuiltValueField(wireName: r'shared_with')
   BuiltList<String>? get sharedWith;
+
+  /// Replaces it when given; null clears it.
+  @BuiltValueField(wireName: r'presentation')
+  BuiltMap<String, JsonObject?>? get presentation;
 
   AnalyticsViewUpdate._();
 
@@ -92,6 +97,16 @@ class _$AnalyticsViewUpdateSerializer
       yield serializers.serialize(
         object.sharedWith,
         specifiedType: const FullType.nullable(BuiltList, [FullType(String)]),
+      );
+    }
+    if (object.presentation != null) {
+      yield r'presentation';
+      yield serializers.serialize(
+        object.presentation,
+        specifiedType: const FullType.nullable(BuiltMap, [
+          FullType(String),
+          FullType.nullable(JsonObject),
+        ]),
       );
     }
   }
@@ -165,6 +180,19 @@ class _$AnalyticsViewUpdateSerializer
                   as BuiltList<String>?;
           if (valueDes == null) continue;
           result.sharedWith.replace(valueDes);
+          break;
+        case r'presentation':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(BuiltMap, [
+                      FullType(String),
+                      FullType.nullable(JsonObject),
+                    ]),
+                  )
+                  as BuiltMap<String, JsonObject?>?;
+          if (valueDes == null) continue;
+          result.presentation.replace(valueDes);
           break;
         default:
           unhandled.add(key);
