@@ -155,6 +155,14 @@ void main() {
       find.text('Password reset successfully. You can now sign in.'),
       findsOneWidget,
     );
+    // Offers to update the saved password (#569).
+    expect(
+      tester.testTextInput.log
+          .where((c) => c.method == 'TextInput.finishAutofillContext')
+          .first
+          .arguments,
+      isTrue,
+    );
     expect(find.widgetWithText(FilledButton, 'Set new password'), findsNothing);
   });
 

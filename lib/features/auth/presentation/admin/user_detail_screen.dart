@@ -179,6 +179,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                 const SizedBox(height: 12),
                 NewPasswordFields(
                   newFieldKey: const Key('password_field'),
+                  autofill: false,
                   newLabel: l10n.passwordLabel,
                   confirmLabel: l10n.confirmPasswordLabel,
                   policy: passwordPolicy,

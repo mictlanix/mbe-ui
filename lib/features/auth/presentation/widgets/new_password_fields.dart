@@ -17,6 +17,7 @@ class NewPasswordFields extends StatefulWidget {
     required this.confirmLabel,
     required this.policy,
     this.enabled = true,
+    this.autofill = true,
     required this.onNewChanged,
     required this.onConfirmChanged,
     this.onSubmitted,
@@ -27,6 +28,10 @@ class NewPasswordFields extends StatefulWidget {
   final String confirmLabel;
   final AsyncValue<PasswordPolicy> policy;
   final bool enabled;
+
+  /// Offers the fields to the user's password manager (#569). Off when the
+  /// password belongs to someone else.
+  final bool autofill;
   final ValueChanged<String> onNewChanged;
   final ValueChanged<String> onConfirmChanged;
   final VoidCallback? onSubmitted;
@@ -42,6 +47,9 @@ class _NewPasswordFieldsState extends State<NewPasswordFields> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final autofillHints = widget.autofill
+        ? const [AutofillHints.newPassword]
+        : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -51,6 +59,7 @@ class _NewPasswordFieldsState extends State<NewPasswordFields> {
           key: widget.newFieldKey,
           decoration: InputDecoration(labelText: widget.newLabel),
           obscureText: true,
+          autofillHints: autofillHints,
           textInputAction: TextInputAction.next,
           enabled: widget.enabled,
           onChanged: (v) {
@@ -73,6 +82,7 @@ class _NewPasswordFieldsState extends State<NewPasswordFields> {
             key: _confirmKey,
             decoration: InputDecoration(labelText: widget.confirmLabel),
             obscureText: true,
+            autofillHints: autofillHints,
             textInputAction: TextInputAction.done,
             enabled: widget.enabled,
             onChanged: widget.onConfirmChanged,
