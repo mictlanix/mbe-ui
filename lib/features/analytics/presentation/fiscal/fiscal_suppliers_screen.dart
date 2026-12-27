@@ -412,6 +412,7 @@ class _FiltersPanel extends ConsumerWidget {
               key: ValueKey(('issuer', query.issuer)),
               child: DropdownButtonFormField<String?>(
                 key: const Key('fiscal_issuer'),
+                style: Theme.of(context).dropdownValue,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.fiscalFilterIssuer),
                 initialValue: query.issuer,

@@ -91,6 +91,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
               today: ref.watch(analyticsTodayProvider),
             ),
           ),
+          SizedBox(width: spacing.xs),
           _ExportAction(
             onPressed: switch (detail.value) {
               final DetailPage page
@@ -216,6 +217,11 @@ String? _scopeBranch(
   };
 }
 
+/// The overdue credit orders: a list of balances, the same with VAT or without
+/// (#509).
+bool _isOverdueBalance(DetailQuery q) =>
+    q.kind == api.DetailKind.orders && q.flag == api.DetailFlag.overdue;
+
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
 /// `overdue`, whose period the server ignores, and for receivables, a
 /// balance at their date), the branch, the list's filters by name and the VAT
@@ -238,6 +244,9 @@ String _scopeLine(
       : l10n.analyticsVatExcluded;
   final date = q.asOfDate(asOf?.toLocal() ?? ref.watch(analyticsTodayProvider));
   if (date != null) {
+    if (_isOverdueBalance(q)) {
+      return l10n.analyticsDetailAsOfBalance(d.date(date), branchText);
+    }
     return l10n.analyticsDetailAsOf(d.date(date), branchText, vat);
   }
   final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
@@ -257,7 +266,14 @@ class _DetailBody extends ConsumerWidget {
     final spacing = Theme.of(context).spacing;
     final fmt = ref.watch(formattersProvider);
     final d = fmt.display;
-    final sums = page.sums;
+    // The overdue orders are a balance: the server's other sums are zeros that
+    // read as real figures (#509).
+    final sums = _isOverdueBalance(query)
+        ? {
+            for (final MapEntry(:key, :value) in page.sums.entries)
+              if (key == 'amount') key: value,
+          }
+        : page.sums;
     final rowsOpen = detailRowsOpen(
       ref.watch(accessControlProvider),
       query.kind,
@@ -268,7 +284,7 @@ class _DetailBody extends ConsumerWidget {
       (
         'total',
         Icons.receipt_long_outlined,
-        l10n.analyticsDetailDocuments,
+        l10n.analyticsDetailRows(detailRowNoun(query.kind, query.flag)),
         d.count(page.page.total),
       ),
       if (sums.containsKey('amount'))
@@ -364,14 +380,14 @@ class _DetailBody extends ConsumerWidget {
           l10n.analyticsDetailDiscount,
           d.currency(sums['discount']),
         ),
-      if (page.showsCost)
+      if (page.showsCost && sums.containsKey('cost'))
         (
           'cost',
           Icons.price_change_outlined,
           l10n.analyticsDetailCost,
           d.currency(sums['cost']),
         ),
-      if (page.showsMargin)
+      if (page.showsMargin && sums.containsKey('margin'))
         (
           'margin',
           Icons.trending_up,

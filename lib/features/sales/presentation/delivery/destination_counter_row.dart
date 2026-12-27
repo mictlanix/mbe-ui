@@ -135,7 +135,7 @@ class _DestinationCounterRowState extends ConsumerState<DestinationCounterRow> {
                           child: Text(
                             l10n.posDestinationCounts(
                               lines,
-                              fmt.field.quantity(units),
+                              fmt.display.quantity(units),
                             ),
                             style: theme.typeRoles.metricLabel.copyWith(
                               color: theme.colorScheme.primary,

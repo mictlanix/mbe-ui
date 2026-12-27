@@ -465,6 +465,7 @@ class _ExploreDefinitionPanelState
           key: ValueKey(('sort', _def.sort?.wire)),
           child: DropdownButtonFormField<String?>(
             key: const Key('explore_sort'),
+            style: Theme.of(context).dropdownValue,
             isExpanded: true,
             initialValue: _def.sort?.wire,
             items: [
@@ -542,6 +543,7 @@ class _ExploreDefinitionPanelState
               key: ValueKey(('dead', s.deadDays)),
               child: DropdownButtonFormField<int?>(
                 key: const Key('explore_stock_dead'),
+                style: Theme.of(context).dropdownValue,
                 isExpanded: true,
                 initialValue: s.deadDays,
                 decoration: InputDecoration(

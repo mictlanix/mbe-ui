@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_tracker.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -242,8 +243,9 @@ class _AnalyticsExportDialogState extends ConsumerState<AnalyticsExportDialog> {
       spacing: spacing.fieldGapVertical,
       children: [
         Text(switch (widget.source) {
-          DetailExportSource() => l10n.analyticsExportSummary(
+          DetailExportSource(:final query) => l10n.analyticsExportSummary(
             d.count(widget.total),
+            detailRowNoun(query.kind, query.flag),
             widget.scope,
           ),
           QueryExportSource() ||

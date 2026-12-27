@@ -116,22 +116,33 @@ class DisplayFormatters {
     return _dateTime.format(value);
   }
 
-  /// A quantity with trailing zeros dropped, e.g. `"3.0000"` → `"3"`,
-  /// `"2.5000"` → `"2.5"`. `null` or unparseable → [emptyValuePlaceholder].
+  /// A quantity with trailing zeros dropped and the locale's separators, e.g.
+  /// `"3.0000"` → `"3"`, `"12500.5000"` → `"12,500.5"`. `null` or unparseable → [emptyValuePlaceholder].
   ///
   /// [FormattingSettings.quantityDecimalDigits] `0` (the default) means
   /// "natural precision, trailing zeros dropped, never rounded" — today's
   /// exact behavior. A value greater than `0` caps the shown precision at
   /// that many decimals (still with trailing zeros dropped within the cap),
   /// for a deployment whose quantities carry unreasonably long precision.
-  String quantity(String? value) =>
-      _formatQuantity(value, _settings.quantityDecimalDigits);
+  ///
+  /// For reading only: a field to edit takes [FieldFormatters.quantity], whose
+  /// text parses back (#508).
+  String quantity(String? value) {
+    final plain = _formatQuantity(value, _settings.quantityDecimalDigits);
+    if (plain == emptyValuePlaceholder) return plain;
+    final [whole, ...fraction] = plain.split('.');
+    return [
+      whole.replaceAllMapped(_thousands, (_) => _count.symbols.GROUP_SEP),
+      ...fraction,
+    ].join(_count.symbols.DECIMAL_SEP);
+  }
+
+  /// Every position in a run of digits with a multiple of three after it.
+  static final _thousands = RegExp(r'\B(?=(\d{3})+$)');
 
   /// A whole-number count with locale grouping, e.g. `4312` → `"4,312"`
-  /// (en) / `"4.312"` (es-MX). Not [quantity]: that one takes a decimal
-  /// string and drops trailing zeros without grouping, and applies no
-  /// grouping at all — this is the only formatter here for a plain
-  /// integer (specs/034-price-list-retirement-ui research.md R3). A count
+  /// (en, es-MX). Not [quantity], which takes a decimal string — this is the
+  /// only formatter here for a plain integer (specs/034-price-list-retirement-ui research.md R3). A count
   /// is always present or its row isn't rendered, so there is no `null`
   /// case and no [emptyValuePlaceholder].
   String count(int value) => _count.format(value);
@@ -158,8 +169,8 @@ class DisplayFormatters {
     return capitalize ? text[0].toUpperCase() + text.substring(1) : text;
   }
 
-  /// Shared by [quantity] and [FieldFormatters.quantity] — identical
-  /// rendering rule in both groups (data-model.md §2.1/§2.2).
+  /// Shared by [quantity], which then adds the locale's separators, and
+  /// [FieldFormatters.quantity] (data-model.md §2.1/§2.2).
   static String _formatQuantity(String? value, int decimalDigits) {
     if (value == null) return emptyValuePlaceholder;
     final parsed = Decimal.tryParse(value);
@@ -221,9 +232,9 @@ class FieldFormatters {
         .toString();
   }
 
-  /// A quantity with trailing zeros dropped — identical rule to
-  /// [DisplayFormatters.quantity], just without the `—` placeholder since a
-  /// field being edited is never null.
+  /// A quantity with trailing zeros dropped — the digits of
+  /// [DisplayFormatters.quantity] without grouping, so it parses back; no `—`
+  /// placeholder, since a field being edited is never null.
   String quantity(String value) =>
       DisplayFormatters._formatQuantity(value, _settings.quantityDecimalDigits);
 

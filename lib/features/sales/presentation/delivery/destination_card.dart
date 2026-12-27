@@ -333,7 +333,7 @@ class _DestinationCardState extends ConsumerState<DestinationCard> {
           child: Text(
             l10n.posDestinationCounts(
               destination.lineCount,
-              fmt.field.quantity(destination.unitCount),
+              fmt.display.quantity(destination.unitCount),
             ),
             style: theme.typeRoles.metricLabel.copyWith(
               color: theme.colorScheme.primary,
@@ -425,7 +425,7 @@ class _DestinationCardState extends ConsumerState<DestinationCard> {
                       children: [
                         Text(
                           l10n.posDistributionOrdered(
-                            fmt.field.quantity(line.ordered),
+                            fmt.display.quantity(line.ordered),
                           ),
                           style: theme.typeRoles.metricLabel,
                           maxLines: 1,
@@ -435,7 +435,7 @@ class _DestinationCardState extends ConsumerState<DestinationCard> {
                           _chip(
                             context,
                             l10n.posDestinationCounterChip(
-                              fmt.field.quantity(line.atCounter),
+                              fmt.display.quantity(line.atCounter),
                             ),
                           ),
                       ],

@@ -85,7 +85,7 @@ void main() {
     expect(find.text('Exportar «$_title»'), findsOne);
     expect(
       find.text(
-        '41 documentos · Al 2026-12-16 · Todas las sucursales · '
+        '41 pedidos · Al 2026-12-16 · Todas las sucursales · '
         'Sin IVA',
       ),
       findsOne,

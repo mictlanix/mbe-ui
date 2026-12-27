@@ -26,6 +26,33 @@ double _contrastRatio(Color foreground, Color background) {
 }
 
 void main() {
+  // #513: a selected segment and a tonal button draw this text.
+  test('text on secondaryContainer is as prominent as the surface\'s own', () {
+    for (final brand in [
+      const BrandConfig(displayName: 'XBE'),
+      BrandConfig.resolve(
+        brandId: 'xbe.cm',
+        displayName: '',
+        seedColorHex: '',
+        hasSeedColor: false,
+        lockupAsset: '',
+        markAsset: '',
+      ),
+    ]) {
+      final theme = AppTheme.of(brand);
+      for (final scheme in [theme.light.colorScheme, theme.dark.colorScheme]) {
+        expect(scheme.onSecondaryContainer, scheme.onSurface);
+        expect(
+          _contrastRatio(
+            scheme.onSecondaryContainer,
+            scheme.secondaryContainer,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    }
+  });
+
   group('AppTheme.of — default XBE palette (US1)', () {
     // BrandConfig.fromEnvironment() itself reads compile-time --dart-define
     // values that can't vary per test; the default-vs-override behavior is

@@ -196,6 +196,7 @@ class ExploreChart extends ConsumerWidget {
     // MaterialLocalizations' weekdays start on Sunday.
     final narrow = MaterialLocalizations.of(context).narrowWeekdays;
     return HeatmapChart(
+      emptyText: format.l10n.analyticsExploreEmptyResult,
       values: {
         for (final MapEntry(:key, :value) in cells.entries)
           key: ?plotValue(value.values[wire]),

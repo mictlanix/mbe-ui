@@ -113,6 +113,75 @@ void main() {
   String text(WidgetTester tester, String k) =>
       tester.widget<Text>(key(k)).data!;
 
+  group('overdue credit orders are balances (#509)', () {
+    const sums = {
+      'amount': '5900.50',
+      'quantity': '0.0000',
+      'discount': '0.00',
+      'cost': '0.00',
+      'margin': '0.00',
+    };
+    const extra = ['quantity', 'discount', 'cost', 'margin'];
+
+    testWidgets('only the count and Saldo, and no VAT, here or in the export', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page(sums: sums);
+      await pump(tester, _url(_overdue));
+
+      expect(text(tester, 'analytics_detail_sum_total'), '2');
+      expect(text(tester, 'analytics_detail_sum_amount'), r'$5,900.50');
+      for (final k in extra) {
+        expect(key('analytics_detail_sum_$k'), findsNothing, reason: k);
+      }
+      expect(text(tester, 'analytics_detail_scope'), isNot(contains('IVA')));
+
+      await tester.tap(key('analytics_export'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 pedidos · Al '), findsOneWidget);
+      expect(find.textContaining('IVA'), findsNothing);
+    });
+
+    testWidgets('an order list without the flag keeps every sum and the VAT', (
+      tester,
+    ) async {
+      harness.repository.detailResult = _page(sums: sums);
+      await pump(tester, _url(_overdue.copyWith(alertKey: null, flag: null)));
+      await tester.pumpAndSettle();
+
+      expect(text(tester, 'analytics_detail_scope'), contains('Sin IVA'));
+      expect(find.text('Cantidad'), findsWidgets);
+    });
+  });
+
+  testWidgets('the count is named after what the list holds (#508)', (
+    tester,
+  ) async {
+    harness.repository.detailResult = _page(
+      kind: api.DetailKind.stock,
+      sums: const {'quantity': '404869.2403'},
+    );
+    await pump(
+      tester,
+      _url(
+        _overdue.copyWith(
+          alertKey: null,
+          flag: null,
+          kind: api.DetailKind.stock,
+        ),
+      ),
+    );
+
+    expect(find.text('Productos'), findsOneWidget);
+    expect(find.text('Documentos'), findsNothing);
+    expect(text(tester, 'analytics_detail_sum_quantity'), '404,869.2403');
+    // The app bar's two buttons don't touch.
+    expect(
+      tester.getTopLeft(key('analytics_export')).dx,
+      greaterThan(tester.getTopRight(key('detail_save_view')).dx),
+    );
+  });
+
   group('states', () {
     testWidgets('loading', (tester) async {
       final pending = Completer<DetailPage>();
@@ -502,7 +571,7 @@ void main() {
 
       expect(
         text(tester, 'analytics_detail_scope'),
-        'Al 2026-12-15 · Todas las sucursales · Sin IVA',
+        'Al 2026-12-15 · Todas las sucursales',
       );
     });
   });

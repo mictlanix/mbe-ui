@@ -390,7 +390,7 @@ class _DeliveryStepState extends ConsumerState<DeliveryStep> {
                 outstanding
                     .map(
                       (d) =>
-                          '${d.productName} (${fmt.field.quantity(d.atCounter)})',
+                          '${d.productName} (${fmt.display.quantity(d.atCounter)})',
                     )
                     .join(', '),
               )

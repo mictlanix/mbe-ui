@@ -38,7 +38,10 @@ class DestinationLineRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(fmt.field.quantity(quantity), style: theme.typeRoles.tableCell),
+          Text(
+            fmt.display.quantity(quantity),
+            style: theme.typeRoles.tableCell,
+          ),
         ],
       ),
     );

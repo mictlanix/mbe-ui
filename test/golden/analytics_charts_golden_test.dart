@@ -87,6 +87,7 @@ void main() {
           },
           weekdayLabels: const ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
           hourLabels: [for (var h = 0; h < 24; h++) '$h'],
+          emptyText: '',
           tooltip: (weekday, hour, value) => '$weekday $hour: $value',
           animate: false,
         ),
@@ -122,6 +123,7 @@ void main() {
               change: KpiChange(
                 text: '12.5%',
                 direction: KpiChangeDirection.up,
+                trend: KpiTrend.higherIsBetter,
               ),
               sparkline: KpiSparkline(
                 values: [3, 5, 4, 6, 8, 7],

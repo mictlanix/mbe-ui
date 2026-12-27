@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:mbe_ui/core/widgets/charts/chart_theme.dart';
+import 'package:mbe_ui/core/widgets/list_state_views.dart';
 
 /// A value per weekday and hour: 7 rows of 24 cells, each coloured from
 /// `surfaceContainerHighest` (zero) to `primary` (the largest value). A
@@ -20,6 +21,7 @@ class HeatmapChart extends StatefulWidget {
     required this.weekdayLabels,
     required this.hourLabels,
     required this.tooltip,
+    required this.emptyText,
     this.animate = ChartTheme.animateByDefault,
   }) : assert(weekdayLabels.length == HeatmapChart.weekdays),
        assert(hourLabels.length == HeatmapChart.hours);
@@ -35,6 +37,9 @@ class HeatmapChart extends StatefulWidget {
   final List<String> hourLabels;
 
   final String Function(int weekday, int hour, double value) tooltip;
+
+  /// Shown instead of an empty grid when there is no value.
+  final String emptyText;
 
   /// Fades the cells in from the empty tone.
   final bool animate;
@@ -63,6 +68,12 @@ class _HeatmapChartState extends State<HeatmapChart> {
   @override
   Widget build(BuildContext context) {
     final chart = ChartTheme.of(context);
+    if (widget.values.isEmpty) {
+      return SizedBox(
+        height: chart.plotHeight,
+        child: ListEmptyView(message: widget.emptyText),
+      );
+    }
     final direction = Directionality.of(context);
     final cellHeight = chart.spacing.lg;
     final minCellWidth = chart.spacing.lg;

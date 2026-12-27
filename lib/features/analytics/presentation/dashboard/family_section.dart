@@ -91,7 +91,7 @@ class FamilySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
-        Text(title, style: theme.textTheme.titleMedium),
+        Text(title, style: theme.typeRoles.sectionHeading),
         body,
       ],
     );

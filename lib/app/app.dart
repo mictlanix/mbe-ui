@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/notifications/app_messenger.dart';
 import 'package:mbe_ui/core/settings/user_display_preferences_controller.dart';
+import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Root widget: wires the redirect-guarded router (T022), the brand-driven
@@ -27,6 +28,12 @@ class App extends ConsumerWidget {
     final brand = ref.watch(brandConfigProvider);
     final appTheme = ref.watch(appThemeProvider);
     final messengerKey = ref.watch(appMessengerKeyProvider);
+    // The stored session is still being read: no right or facility is known,
+    // and a screen would take that for a user who has none (#503). A sign-in
+    // is not this: it has a value throughout.
+    final restoringSession = ref.watch(
+      authProvider.select((s) => s.isLoading && !s.hasValue),
+    );
 
     return MaterialApp.router(
       title: brand.displayName,
@@ -50,7 +57,12 @@ class App extends ConsumerWidget {
         final tier = LayoutBreakpoints.tierOfContext(context);
         final themed = Theme(
           data: DesignTheme.forTier(Theme.of(context), tier),
-          child: child!,
+          child: restoringSession
+              ? const Scaffold(
+                  key: Key('session_restoring'),
+                  body: Center(child: CircularProgressIndicator()),
+                )
+              : child!,
         );
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(

@@ -131,6 +131,7 @@ void main() {
     Size surface = const Size(1280, 2400),
     ExploreCatalog? catalog,
     CustomerRepository? customers,
+    bool appTheme = false,
   }) {
     if (catalog != null) harness.repository.catalogResult = catalog;
     return harness.pumpRouter(
@@ -138,6 +139,7 @@ void main() {
       location: location,
       who: who ?? AnalyticsHarness.admin(),
       surface: surface,
+      appTheme: appTheme,
       extraOverrides: [
         if (customers != null)
           customerRepositoryProvider.overrideWithValue(customers),
@@ -198,6 +200,28 @@ void main() {
           ...extra,
         },
       );
+
+  testWidgets('a group\'s title and its reports have different styles (#527)', (
+    tester,
+  ) async {
+    await pump(tester, analyticsReportsPath, appTheme: true);
+    TextStyle styleOf(Finder within) => tester
+        .widget<RichText>(
+          find.descendant(of: within, matching: find.byType(RichText)).first,
+        )
+        .text
+        .style!;
+    final group = find
+        .byWidgetPredicate(
+          (w) => w is Card && '${w.key}'.contains('reports_group_'),
+        )
+        .first;
+    final item = find.descendant(of: group, matching: find.byType(ListTile));
+    final title = styleOf(group);
+    final report = styleOf(item.first);
+    expect(title.fontWeight, isNot(report.fontWeight));
+    expect(title.fontSize, greaterThanOrEqualTo(report.fontSize!));
+  });
 
   testWidgets('admin sees the three groups', (tester) async {
     await pump(tester, analyticsReportsPath);

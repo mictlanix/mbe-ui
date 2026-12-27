@@ -47,7 +47,16 @@ class AppTheme {
   /// A deployment that overrides the seed gets a wholly seed-derived scheme
   /// with none of the brand's pins (FR-007 isolation); otherwise the brand's
   /// pinned roles go through `fromSeed`'s own per-role overrides.
+  ///
+  /// The text on `secondaryContainer` is the surface's own: the seed's is
+  /// dimmer than the text around it, so a selected segment or a tonal button
+  /// looked disabled (#513).
   static ColorScheme _scheme(BrandConfig brand, Brightness brightness) {
+    final scheme = _seededScheme(brand, brightness);
+    return scheme.copyWith(onSecondaryContainer: scheme.onSurface);
+  }
+
+  static ColorScheme _seededScheme(BrandConfig brand, Brightness brightness) {
     if (!brand.usesDefaultPalette) {
       return ColorScheme.fromSeed(
         seedColor: brand.seedColor,

@@ -189,7 +189,9 @@ ThemeData applyComponentThemes(
       ),
     ),
     listTileTheme: ListTileThemeData(
-      titleTextStyle: typeRoles.cardTitle,
+      // A row's title, and a radio, checkbox or switch option's text, reads as
+      // a field's value does, not as a heading (#515, #527).
+      titleTextStyle: base.textTheme.bodyLarge,
       subtitleTextStyle: typeRoles.overlayText,
       minVerticalPadding: spacing.sm,
       visualDensity: density.visualDensity,

@@ -182,6 +182,13 @@ void main() {
   });
 
   group('display.quantity', () {
+    test('groups the whole part by the locale, never the decimals (#508)', () {
+      expect(display().quantity('404869.24030'), '404,869.2403');
+      expect(display().quantity('-1234567.0000'), '-1,234,567');
+      expect(display().quantity('999.12345'), '999.12345');
+      expect(display().quantity('1000'), '1,000');
+    });
+
     test('drops trailing zeros at the default (digits=0)', () {
       expect(display().quantity('3.0000'), '3');
       expect(display().quantity('2.5000'), '2.5');

@@ -23,6 +23,7 @@ void main() {
                 values: data,
                 weekdayLabels: weekdays,
                 hourLabels: hours,
+                emptyText: 'Sin datos',
                 tooltip: (d, h, v) => 'dia $d hora $h: ${v.round()}',
                 animate: false,
               ),
@@ -54,6 +55,18 @@ void main() {
     await tester.pump();
     return mouse;
   }
+
+  testWidgets('with no value it says so instead of an empty grid (#507)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(data: const {}));
+    expect(find.text('Sin datos'), findsOneWidget);
+    expect(grid(), findsNothing);
+
+    await tester.pumpWidget(host());
+    expect(find.text('Sin datos'), findsNothing);
+    expect(grid(), findsOneWidget);
+  });
 
   test('cellAt maps a position to its weekday and hour', () {
     const size = Size(240, 70);
