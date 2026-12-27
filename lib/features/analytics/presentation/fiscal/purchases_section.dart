@@ -267,7 +267,7 @@ class _PurchasesTable extends ConsumerWidget {
           DataTableColumn<_Line>(
             label: purchasesGroupLabel(l10n, group),
             size: ColumnSize.L,
-            fixedWidth: compactFrozenColumnWidth(context, [
+            minWidth: nameColumnMinWidth(context, [
               for (final l in lines) _firstText(l10n, fmt, group, l),
             ]),
             cellBuilder: (context, line) =>

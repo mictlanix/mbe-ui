@@ -23520,23 +23520,29 @@ abstract class AppLocalizations {
   /// **'No value'**
   String get analyticsExploreNoValue;
 
-  /// spec 086: Explorar and Reportes, a result table column header
+  /// Explorar's table: a column's full name, e.g. Ventas netas · comparación
   ///
   /// In en, this message translates to:
-  /// **'{measure} · % of total'**
-  String analyticsExploreColumnShare(String measure);
+  /// **'{measure} · {part}'**
+  String analyticsExploreColumnPart(String measure, String part);
 
-  /// spec 086: Explorar and Reportes, a result table column header
+  /// Explorar's table: which of a measure's figures a column is; second line of its heading (#521)
   ///
   /// In en, this message translates to:
-  /// **'{measure} · comparison'**
-  String analyticsExploreColumnComparison(String measure);
+  /// **'% of total'**
+  String get analyticsExploreColumnShare;
 
-  /// spec 086: Explorar and Reportes, a result table column header
+  /// Explorar's table: which of a measure's figures a column is; second line of its heading (#521)
   ///
   /// In en, this message translates to:
-  /// **'{measure} · change'**
-  String analyticsExploreColumnChange(String measure);
+  /// **'comparison'**
+  String get analyticsExploreColumnComparison;
+
+  /// Explorar's table: which of a measure's figures a column is; second line of its heading (#521)
+  ///
+  /// In en, this message translates to:
+  /// **'change'**
+  String get analyticsExploreColumnChange;
 
   /// spec 086: Explorar and Reportes
   ///

@@ -208,8 +208,8 @@ void main() {
       );
 
       final table = tester.widget<DataTable2>(find.byType(DataTable2));
-      // 2 × 24 margin + 3 × (56 for a medium column + 24 spacing).
-      expect(table.minWidth, 288);
+      // 2 × 24 margin + 3 × (56 for a medium column + 24 spacing) + 1.
+      expect(table.minWidth, 289);
     },
   );
 
@@ -672,6 +672,50 @@ void main() {
         tester.widget<DataTable2>(find.byType(DataTable2)).fixedLeftColumns,
         2,
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    List<DataTableColumn<int>> figures(int count, {double? nameMin}) => [
+      DataTableColumn<int>(
+        label: 'Name',
+        minWidth: nameMin,
+        cellBuilder: (_, i) => Text('n$i'),
+      ),
+      for (var c = 0; c < count; c++)
+        DataTableColumn<int>(
+          label: 'F$c',
+          numeric: true,
+          fixedWidth: 100,
+          cellBuilder: (_, i) => Text('$c-$i'),
+        ),
+    ];
+
+    testWidgets('many fixed columns do not widen the frozen one (#523)', (
+      tester,
+    ) async {
+      await pumpAt(tester, columns: figures(40), width: 900);
+      expect(tester.takeException(), isNull);
+      final next = tester.getTopLeft(find.text('F0')).dx;
+      expect(next, lessThan(250));
+
+      await pumpAt(tester, columns: figures(40, nameMin: 200), width: 900);
+      expect(tester.takeException(), isNull);
+      final table = tester.widget<DataTable2>(find.byType(DataTable2));
+      expect((table.columns.first as DataColumn2).fixedWidth, 200);
+    });
+
+    testWidgets('only fixed columns: the naming one takes the space left '
+        '(#524), unless the table scrolls', (tester) async {
+      List<DataTableColumn<int>> fixed() => figures(3).skip(1).toList();
+      await pumpAt(tester, columns: fixed(), width: 900);
+      double? first() =>
+          (tester.widget<DataTable2>(find.byType(DataTable2)).columns.first
+                  as DataColumn2)
+              .fixedWidth;
+      expect(first(), isNull);
+
+      await pumpAt(tester, columns: fixed(), width: 300);
+      expect(first(), 100);
       expect(tester.takeException(), isNull);
     });
 

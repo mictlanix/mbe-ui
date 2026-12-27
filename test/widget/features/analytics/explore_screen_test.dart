@@ -364,11 +364,16 @@ void main() {
 
       final name = l10n.analyticsMeasureNetSales;
       for (final header in [
-        l10n.analyticsExploreColumnShare(name),
-        l10n.analyticsExploreColumnComparison(name),
-        l10n.analyticsExploreColumnChange(name),
+        l10n.analyticsExploreColumnShare,
+        l10n.analyticsExploreColumnComparison,
+        l10n.analyticsExploreColumnChange,
       ]) {
-        expect(inTable(find.text(header)), findsOneWidget);
+        expect(
+          inTable(
+            find.byTooltip(l10n.analyticsExploreColumnPart(name, header)),
+          ),
+          findsOneWidget,
+        );
       }
       expect(inTable(find.text(fmt.display.percent('0.3333'))), findsOne);
       expect(inTable(find.text(money('500000.00'))), findsOne);

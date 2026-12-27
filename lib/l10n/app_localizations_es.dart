@@ -14206,19 +14206,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsExploreNoValue => 'Sin valor';
 
   @override
-  String analyticsExploreColumnShare(String measure) {
-    return '$measure · % del total';
+  String analyticsExploreColumnPart(String measure, String part) {
+    return '$measure · $part';
   }
 
   @override
-  String analyticsExploreColumnComparison(String measure) {
-    return '$measure · comparación';
-  }
+  String get analyticsExploreColumnShare => '% del total';
 
   @override
-  String analyticsExploreColumnChange(String measure) {
-    return '$measure · cambio';
-  }
+  String get analyticsExploreColumnComparison => 'comparación';
+
+  @override
+  String get analyticsExploreColumnChange => 'cambio';
 
   @override
   String analyticsExploreNoteDropped(String items) {
