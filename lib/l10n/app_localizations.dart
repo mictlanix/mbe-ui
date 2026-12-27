@@ -23802,6 +23802,18 @@ abstract class AppLocalizations {
   /// **'Profit by product'**
   String get analyticsReportProfitByProduct;
 
+  /// Reportes: sorted by profit, lowest first
+  ///
+  /// In en, this message translates to:
+  /// **'Customers with the lowest profit'**
+  String get analyticsReportLowestProfitCustomers;
+
+  /// Reportes: sorted by profit, lowest first
+  ///
+  /// In en, this message translates to:
+  /// **'Products with the lowest profit'**
+  String get analyticsReportLowestProfitProducts;
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
