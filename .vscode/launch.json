@@ -68,6 +68,17 @@
             ]
         },
         {
+            "name": "mbe-ui Android Pixel 7",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "-d",
+                "32271FDH20022G",
+                "--dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=false",
+                "--dart-define-from-file=/Users/augusto/development/repos/mictlanix/mbe-ui/.env.settings"
+            ]
+        },
+        {
             "name": "mbe-ui macOS",
             "request": "launch",
             "type": "dart",
