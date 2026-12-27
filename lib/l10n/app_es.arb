@@ -5310,6 +5310,8 @@
   "analyticsReportProfitByCustomer": "Utilidad por cliente",
   "analyticsReportProfitBySalesperson": "Utilidad por vendedor",
   "analyticsReportProfitByProduct": "Utilidad por producto",
+  "analyticsReportLowestProfitCustomers": "Clientes con menor utilidad",
+  "analyticsReportLowestProfitProducts": "Productos con menor utilidad",
   "analyticsReportBestSellersOfCustomer": "Más vendidos de un cliente",
   "analyticsReportBestSellersOfSalesperson": "Más vendidos de un vendedor",
   "analyticsReportsChoiceTitle": "Pedidos de un cliente o vendedor",

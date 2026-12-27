@@ -240,6 +240,8 @@ String readyReportTitle(String id, AppLocalizations l10n) => switch (id) {
   'profit_by_customer' => l10n.analyticsReportProfitByCustomer,
   'profit_by_salesperson' => l10n.analyticsReportProfitBySalesperson,
   'profit_by_product' => l10n.analyticsReportProfitByProduct,
+  'lowest_profit_customers' => l10n.analyticsReportLowestProfitCustomers,
+  'lowest_profit_products' => l10n.analyticsReportLowestProfitProducts,
   'best_sellers_of_customer' => l10n.analyticsReportBestSellersOfCustomer,
   'best_sellers_of_salesperson' => l10n.analyticsReportBestSellersOfSalesperson,
   'stock_valued' => l10n.analyticsReportStockValued,
@@ -285,9 +287,10 @@ const _profit = [
   api.MeasureKey.marginPct,
   api.MeasureKey.costCoverage,
 ];
-// Highest profit first. With a Top the losses fall into Otros; sorting by
-// profit ascending in Explorar brings the worst ones up (#528).
+// Highest profit first. With a Top the losses fall into Otros, so the reports
+// with the lowest profit list them (#528).
 const _profitSort = ExploreSort(key: 'gross_margin', descending: true);
+const _lowestProfitSort = ExploreSort(key: 'gross_margin', descending: false);
 const _bestSellersSort = ExploreSort(key: 'units_sold', descending: true);
 
 /// Warehouse stock report (67) read: Existencias's route gate.
@@ -591,6 +594,30 @@ const kReadyReports = <ReadyReport>[
         dimensions: [api.DimensionKey.product],
         top: 50,
         sort: _profitSort,
+      ),
+    ),
+  ),
+  ReadyReport(
+    id: 'lowest_profit_customers',
+    group: ReportGroup.utilidad,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: _profit,
+        dimensions: [api.DimensionKey.customer],
+        top: 50,
+        sort: _lowestProfitSort,
+      ),
+    ),
+  ),
+  ReadyReport(
+    id: 'lowest_profit_products',
+    group: ReportGroup.utilidad,
+    target: ExploreTarget(
+      ExploreDefinition(
+        measures: _profit,
+        dimensions: [api.DimensionKey.product],
+        top: 50,
+        sort: _lowestProfitSort,
       ),
     ),
   ),

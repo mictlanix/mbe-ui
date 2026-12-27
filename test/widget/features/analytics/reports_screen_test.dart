@@ -237,6 +237,8 @@ void main() {
       'profit_by_customer',
       'profit_by_salesperson',
       'profit_by_product',
+      'lowest_profit_customers',
+      'lowest_profit_products',
       'best_sellers_of_customer',
       'best_sellers_of_salesperson',
     ]);

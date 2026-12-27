@@ -14349,6 +14349,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsReportProfitByProduct => 'Profit by product';
 
   @override
+  String get analyticsReportLowestProfitCustomers =>
+      'Customers with the lowest profit';
+
+  @override
+  String get analyticsReportLowestProfitProducts =>
+      'Products with the lowest profit';
+
+  @override
   String get analyticsReportBestSellersOfCustomer =>
       'Best sellers of a customer';
 

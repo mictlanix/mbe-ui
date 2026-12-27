@@ -66,8 +66,8 @@ Set<String> _listedIds(ExploreCatalog catalog, AccessControlService access) => {
 void main() {
   group('kReadyReports (research R9)', () {
     test('has 47 entries with unique ids and a title in each locale', () {
-      expect(kReadyReports, hasLength(47));
-      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(47));
+      expect(kReadyReports, hasLength(49));
+      expect(kReadyReports.map((r) => r.id).toSet(), hasLength(49));
       for (final r in kReadyReports) {
         expect(r.title(_es), isNot(r.id), reason: r.id);
         expect(r.title(_en), isNot(r.id), reason: r.id);
@@ -119,6 +119,17 @@ void main() {
       }
     });
 
+    test('the lowest-profit reports start with the losses, stop at 50 and '
+        'need the cost measures', () {
+      final withoutCost = _listedIds(_catalog(without: _costMeasures), _admin);
+      for (final id in ['lowest_profit_customers', 'lowest_profit_products']) {
+        final t = (_byId(id).target as ExploreTarget).template;
+        expect(t.sort!.wire, 'gross_margin', reason: id);
+        expect(t.top, 50, reason: id);
+        expect(withoutCost, isNot(contains(id)));
+      }
+    });
+
     test('the best sellers sort by units sold, descending', () {
       final t = _byId('best_sellers_of_customer').target as ExploreTarget;
       expect(t.template.sort!.wire, '-units_sold');
@@ -128,7 +139,7 @@ void main() {
 
   group('listed (FR-019, clarification Q2)', () {
     test('an administrator with the full catalog sees every report', () {
-      expect(_listedIds(_catalog(), _admin), hasLength(47));
+      expect(_listedIds(_catalog(), _admin), hasLength(49));
     });
 
     test('profit reports are absent without the cost measures', () {
