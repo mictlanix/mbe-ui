@@ -879,7 +879,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PricingScreen(
           initialProductId: int.parse(state.pathParameters['productId']!),
           initialProductDisplayText:
-              state.uri.queryParameters['productDisplayText'],
+              state.uri.queryParameters['product-display-text'],
         ),
       ),
       GoRoute(
@@ -1183,7 +1183,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       // 088-receivables-customer-360: Cliente 360, a top-level page pushed
       // from the receivables list, the account, the customer record, Explorar
       // and Reportes (research R7). Period and branch live in the query
-      // (`desde`, `hasta`, `sucursal`); an id that doesn't parse shows the
+      // (`from`, `to`, `facility`); an id that doesn't parse shows the
       // not-found state. Gated by its own `_routeGate` clause.
       GoRoute(
         path: '$analyticsCustomersPath/:customerId',

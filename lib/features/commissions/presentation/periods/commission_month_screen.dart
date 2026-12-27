@@ -42,7 +42,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_periods_screen.dart';
 
-/// `/commissions/:year/:month[?agent=ID][&agrupar=…]`: one month's path, with
+/// `/commissions/:year/:month[?agent=ID][&group=…]`: one month's path, with
 /// the chosen agent and the table's grouping (spec 090 research R6). The
 /// grouping is left out when it is the default: agent, or label once an
 /// agent is chosen. Gated by SystemObject 112 (`commissionsBySalesPerson`)
@@ -58,7 +58,7 @@ String commissionMonthPath(
       : CommissionGroupBy.label;
   final query = [
     if (agentId != null) 'agent=$agentId',
-    if (groupBy != null && groupBy != defaultGroup) 'agrupar=${groupBy.wire}',
+    if (groupBy != null && groupBy != defaultGroup) 'group=${groupBy.wire}',
   ];
   return query.isEmpty ? path : '$path?${query.join('&')}';
 }
@@ -86,7 +86,7 @@ class CommissionMonthScreen extends ConsumerStatefulWidget {
   final CommissionMonth month;
   final int? agentId;
 
-  /// The table's grouping, from `agrupar` (spec 090 US2).
+  /// The table's grouping, from `group` (spec 090 US2).
   final CommissionGroupBy groupBy;
 
   @override

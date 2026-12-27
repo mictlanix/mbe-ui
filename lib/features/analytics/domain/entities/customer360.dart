@@ -40,7 +40,7 @@ enum DueBucket {
       values.where((b) => b.wire == value).firstOrNull;
 }
 
-/// Cliente 360's addressable state. URL keys: `desde`, `hasta`, `sucursal`;
+/// Cliente 360's addressable state. URL keys: `from`, `to`, `facility`;
 /// the customer is the path. Defaults are left out.
 @freezed
 abstract class Customer360Query with _$Customer360Query {
@@ -69,8 +69,8 @@ abstract class Customer360Query with _$Customer360Query {
     DateTime today,
   ) {
     final fallback = defaultRange(today);
-    var start = parseIsoDate(query.facet('desde')) ?? fallback.start;
-    var end = parseIsoDate(query.facet('hasta')) ?? fallback.end;
+    var start = parseIsoDate(query.facet('from')) ?? fallback.start;
+    var end = parseIsoDate(query.facet('to')) ?? fallback.end;
     if (end.isBefore(start)) {
       start = fallback.start;
       end = fallback.end;
@@ -79,7 +79,7 @@ abstract class Customer360Query with _$Customer360Query {
       customerId: customerId,
       start: start,
       end: end,
-      facilityId: int.tryParse(query.facet('sucursal') ?? ''),
+      facilityId: int.tryParse(query.facet('facility') ?? ''),
     );
   }
 
@@ -87,9 +87,9 @@ abstract class Customer360Query with _$Customer360Query {
   ListQuery toQuery(DateTime today) {
     final d = defaultRange(today);
     return const ListQuery()
-        .withFacet('desde', start == d.start ? null : formatIsoDate(start))
-        .withFacet('hasta', end == d.end ? null : formatIsoDate(end))
-        .withFacet('sucursal', facilityId?.toString());
+        .withFacet('from', start == d.start ? null : formatIsoDate(start))
+        .withFacet('to', end == d.end ? null : formatIsoDate(end))
+        .withFacet('facility', facilityId?.toString());
   }
 
   /// The request for the read and the export alike.

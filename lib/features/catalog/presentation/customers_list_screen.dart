@@ -230,7 +230,7 @@ class _CustomerFiltersPanel extends ConsumerWidget {
             },
             onSelected: (p) => goTo(
               query
-                  .withFacet('priceList', '${p.priceListId}')
+                  .withFacet('price-list', '${p.priceListId}')
                   .copyWith(pageIndex: 0),
             ),
             initialDisplayText: priceListDisplayText,

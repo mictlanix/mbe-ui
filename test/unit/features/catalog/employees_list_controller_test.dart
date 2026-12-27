@@ -40,7 +40,7 @@ void main() {
           pageIndex: 2,
           facets: {
             'status': ['active'],
-            'salesPerson': ['false'],
+            'salesperson': ['false'],
           },
         ),
       );

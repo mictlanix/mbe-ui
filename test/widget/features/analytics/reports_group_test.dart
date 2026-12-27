@@ -250,7 +250,7 @@ void main() {
         'receivable_overdue',
       ]);
       expect(uri.queryParametersAll['d'], ['customer', 'aging_bucket']);
-      expect(uri.queryParameters['period'], 'mes-pasado');
+      expect(uri.queryParameters['period'], 'last-month');
       expect(uri.queryParameters['top'], '100');
     });
 

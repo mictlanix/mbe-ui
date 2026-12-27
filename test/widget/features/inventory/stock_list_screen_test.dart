@@ -34,7 +34,7 @@ void main() {
     );
   });
 
-  const atWarehouse = '/inventory/stock?almacen=3';
+  const atWarehouse = '/inventory/stock?warehouse=3';
   final costUser = InventoryHarness.stockUser(cost: true);
 
   /// A costed pair, an uncosted one, a stock-out, one below reorder, a slow
@@ -171,7 +171,7 @@ void main() {
       await h.pumpStock(
         tester,
         who: costUser,
-        location: '/inventory/stock?almacen=todos',
+        location: '/inventory/stock?warehouse=all',
       );
       expect(inTable(l10n.inventoryStockColumnWarehouse), findsOneWidget);
       expect(inTable('Almacén 3'), findsWidgets);
@@ -247,7 +247,7 @@ void main() {
       serve(pairs());
       final router = await h.pumpStock(
         tester,
-        location: '/inventory/stock?almacen=3&producto=9',
+        location: '/inventory/stock?warehouse=3&product=9',
       );
       final sent = h.stockAnalytics.listCalls.last;
       expect(sent.productId, 9);
@@ -267,7 +267,7 @@ void main() {
       await openSheet(tester);
       await tester.tap(key('stock_product_clear'));
       await tester.pumpAndSettle();
-      expect(location(router).queryParameters, isNot(contains('producto')));
+      expect(location(router).queryParameters, isNot(contains('product')));
       expect(h.stockAnalytics.listCalls.last.productId, isNull);
     });
 
@@ -373,7 +373,7 @@ void main() {
       await h.pumpStock(
         tester,
         who: costUser,
-        location: '/inventory/stock?almacen=3&vista=agotados&producto=9',
+        location: '/inventory/stock?warehouse=3&show=stock-out&product=9',
       );
       await tester.tap(key('stock_export'));
       await tester.pumpAndSettle();
@@ -423,7 +423,7 @@ void main() {
       await tester.tap(key('stock_warehouse_all'));
       await tester.pumpAndSettle();
 
-      expect(location(router).queryParameters['almacen'], 'todos');
+      expect(location(router).queryParameters['warehouse'], 'all');
       final sent = h.stockAnalytics.listCalls.last;
       expect(sent.allWarehouses, isTrue);
       expect(
@@ -480,7 +480,7 @@ void main() {
         'dead_stock_quantity',
       ]);
       expect(q.facetValues('d'), ['warehouse']);
-      expect(q.facet('vel'), '90');
+      expect(q.facet('velocity'), '90');
       expect(q.facet('dead'), '180');
       expect(q.facet('slow'), '180');
     });
@@ -494,7 +494,7 @@ void main() {
       await h.pumpStock(
         tester,
         who: costUser,
-        location: '/inventory/stock?almacen=3&al=2025-06-30',
+        location: '/inventory/stock?warehouse=3&as-of=2025-06-30',
       );
       expect(inTable('—'), findsNWidgets(2));
       expect(h.stockAnalytics.listCalls.last.asOf, DateTime(2025, 6, 30));
@@ -510,7 +510,7 @@ void main() {
       await h.pumpStock(
         tester,
         who: costUser,
-        location: '/inventory/stock?almacen=3&al=2025-02-01',
+        location: '/inventory/stock?warehouse=3&as-of=2025-02-01',
       );
       expect(key('stock_before_history'), findsOneWidget);
       expect(
@@ -529,12 +529,12 @@ void main() {
       serve(pairs());
       final router = await h.pumpStock(
         tester,
-        location: '/inventory/stock?almacen=3&al=2026-06-30',
+        location: '/inventory/stock?warehouse=3&as-of=2026-06-30',
       );
       await openSheet(tester);
       await tester.tap(key('stock_as_of_today'));
       await tester.pumpAndSettle();
-      expect(location(router).queryParameters, isNot(contains('al')));
+      expect(location(router).queryParameters, isNot(contains('as-of')));
       expect(h.stockAnalytics.listCalls.last.asOf, isNull);
     });
 
@@ -637,7 +637,7 @@ void main() {
         sent.toDetailRequest(DateTime(2026, 12, 17)).flag,
         api.DetailFlag.belowReorder,
       );
-      expect(location(router).queryParameters['vista'], 'reabastecer');
+      expect(location(router).queryParameters['show'], 'reorder');
       expect(location(router).queryParameters, isNot(contains('page')));
       // Counts and KPIs are not asked again.
       expect(h.stockAnalytics.countCalls, hasLength(counts));
@@ -670,7 +670,7 @@ void main() {
 
     testWidgets('in a chip\'s view the label follows the chip', (tester) async {
       serve([aStockPair(), aStockPair(productId: 8, productCode: 'B-200')]);
-      await h.pumpStock(tester, location: '$atWarehouse&vista=agotados');
+      await h.pumpStock(tester, location: '$atWarehouse&show=stock-out');
       expect(
         tester.widget<Text>(key('stock_cover_7_3')).data,
         l10n.inventoryStockCoverStockOut,
@@ -683,14 +683,14 @@ void main() {
 
     testWidgets('an empty view says so', (tester) async {
       serve(const []);
-      await h.pumpStock(tester, location: '$atWarehouse&vista=lentos');
+      await h.pumpStock(tester, location: '$atWarehouse&show=slow');
       expect(key('stock_view_empty'), findsOneWidget);
       expect(find.text(l10n.inventoryStockViewEmpty), findsOneWidget);
     });
 
     testWidgets('a vista deep link selects its chip', (tester) async {
       serve(pairs());
-      await h.pumpStock(tester, location: '$atWarehouse&vista=agotados');
+      await h.pumpStock(tester, location: '$atWarehouse&show=stock-out');
       expect(
         tester.widget<ChoiceChip>(key('stock_view_stockOut')).selected,
         isTrue,

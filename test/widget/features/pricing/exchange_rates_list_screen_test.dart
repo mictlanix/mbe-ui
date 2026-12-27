@@ -215,8 +215,8 @@ void main() {
         signedInAs: _fullAccessUser,
         query: const ListQuery(
           facets: {
-            'dateFrom': ['2026-01-01'],
-            'dateTo': ['2026-12-31'],
+            'date-from': ['2026-01-01'],
+            'date-to': ['2026-12-31'],
           },
         ),
       );

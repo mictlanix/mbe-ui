@@ -200,7 +200,7 @@ void main() {
       expect(lastRequest().start, api.Date(2026, 11, 1));
       expect(lastRequest().end, api.Date(2026, 11, 30));
       expect(lastRequest().dimensions, [api.DimensionKey.salesperson]);
-      expect(location(router).queryParameters['period'], 'mes-pasado');
+      expect(location(router).queryParameters['period'], 'last-month');
     });
 
     testWidgets('at 12 measures the 13th is disabled; at 3 dimensions the '
@@ -291,7 +291,7 @@ void main() {
       await tap(tester, 'explore_others');
       expect(inTable(find.text(l10n.analyticsOthers)), findsNothing);
       expect(inTable(find.text(l10n.analyticsExploreTotal)), findsOneWidget);
-      expect(location(router).queryParameters['otros'], '0');
+      expect(location(router).queryParameters['others'], '0');
       expect(harness.repository.queryCalls, hasLength(before));
     });
 
@@ -621,9 +621,9 @@ void main() {
       final address = location(router);
       expect(address.queryParametersAll['d'], ['salesperson']);
       expect(address.queryParameters['vs'], 'ly');
-      expect(address.queryParameters['period'], 'mes-pasado');
+      expect(address.queryParameters['period'], 'last-month');
       expect(address.queryParameters['top'], '7');
-      expect(address.queryParameters['otros'], '0');
+      expect(address.queryParameters['others'], '0');
       final request = lastRequest();
 
       await unmount(tester);

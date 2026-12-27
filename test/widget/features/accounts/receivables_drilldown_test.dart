@@ -99,7 +99,7 @@ void main() {
     );
     final router = await pump(
       tester,
-      location: '$receivablesPath?al=2026-12-05',
+      location: '$receivablesPath?as-of=2026-12-05',
     );
 
     expect(harness.repository.listCalls.last.asOf, DateTime(2026, 12, 5));

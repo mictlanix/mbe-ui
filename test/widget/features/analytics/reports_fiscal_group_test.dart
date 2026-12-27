@@ -117,7 +117,7 @@ void main() {
     await tester.tap(key('reports_item_purchases_by_supplier'));
     await tester.pumpAndSettle();
     expect(pushed?.path, analyticsFiscalPath);
-    expect(pushed?.queryParameters['agrupar'], 'proveedor');
+    expect(pushed?.queryParameters['group'], 'supplier');
   });
 
   testWidgets('Documentos fiscales opens the invoices drill-down', (

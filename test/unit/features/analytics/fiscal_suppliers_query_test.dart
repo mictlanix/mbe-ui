@@ -41,14 +41,14 @@ void main() {
       final uri = q.toQuery(today).toUri('/analytics/fiscal');
       expect(
         uri.query,
-        'desde=2026-01-05&hasta=2026-03-09&sucursal=51&emisor=DRA2110148A1'
-        '&agrupar=mes&producto=7&proveedor=86',
+        'from=2026-01-05&to=2026-03-09&facility=51&issuer=DRA2110148A1'
+        '&group=month&product=7&supplier=86',
       );
       expect(FiscalSuppliersQuery.fromQuery(ListQuery.fromUri(uri), today), q);
     });
 
     test('unreadable values fall back to their defaults', () {
-      final q = parse('desde=x&sucursal=a&agrupar=zzz&producto=-&emisor=');
+      final q = parse('from=x&facility=a&group=zzz&product=-&issuer=');
       expect(q.start, lastMonth.start);
       expect(q.facilityId, isNull);
       expect(q.groupBy, PurchasesGroupBy.supplier);
@@ -57,7 +57,7 @@ void main() {
     });
 
     test('an end before the start takes the default for both', () {
-      final q = parse('desde=2026-05-10&hasta=2026-05-01');
+      final q = parse('from=2026-05-10&to=2026-05-01');
       expect(q.start, lastMonth.start);
       expect(q.end, lastMonth.end);
     });

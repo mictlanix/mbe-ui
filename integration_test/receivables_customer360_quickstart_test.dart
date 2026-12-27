@@ -354,8 +354,8 @@ void main() {
       final option = l10n.receivablesCollectionLastN(3);
       await tapFinder(find.text(option).last);
       await pumpUntilTrue(
-        () => query().facet('cobranza') == picked.toUrl(),
-        'cobranza=${picked.toUrl()} (now ${uri()})',
+        () => query().facet('collection') == picked.toUrl(),
+        'collection=${picked.toUrl()} (now ${uri()})',
       );
       if (byKey('filter_sheet_apply_button').evaluate().isNotEmpty) {
         await tapKey('filter_sheet_apply_button');

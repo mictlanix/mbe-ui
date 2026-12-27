@@ -99,7 +99,7 @@ void main() {
         user: summaryUser(editor: true, administrator: true),
         // Exportar… shows beside the scope switch and Registrar pago: with
         // larger text it takes its icon form so the action bar fits.
-        initialLocation: '$period&scope=all&resumen=sucursal',
+        initialLocation: '$period&scope=all&summary=facility',
       );
 
       expect(tester.takeException(), isNull);

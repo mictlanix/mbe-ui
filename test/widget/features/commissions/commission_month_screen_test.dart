@@ -146,8 +146,8 @@ void main() {
     expect(key('commission_agent_chip'), findsOneWidget);
     expect(key('commission_lines_table'), findsOneWidget);
     // One agent's own row says nothing: Agente is not offered.
-    expect(key('commission_group_agente'), findsNothing);
-    expect(key('commission_group_etiqueta'), findsOneWidget);
+    expect(key('commission_group_agent'), findsNothing);
+    expect(key('commission_group_label'), findsOneWidget);
   });
 
   testWidgets('choosing an agent from the drawer writes ?agent=', (
@@ -222,7 +222,7 @@ void main() {
 
     expect(uri(router), _octPath);
     expect(key('commission_groups_table'), findsOneWidget);
-    expect(key('commission_group_agente'), findsOneWidget);
+    expect(key('commission_group_agent'), findsOneWidget);
   });
 
   testWidgets('a negative agent total stays negative', (tester) async {

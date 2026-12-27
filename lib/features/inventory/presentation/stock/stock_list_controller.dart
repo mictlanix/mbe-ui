@@ -31,8 +31,7 @@ Future<int?> stockStartingWarehouse(Ref ref) async {
 @riverpod
 StockAnalyticsQuery? stockAnalyticsQuery(Ref ref, ListQuery query) {
   final today = ref.watch(analyticsTodayProvider);
-  final named =
-      query.facet('almacen') != null || query.facet('warehouse') != null;
+  final named = query.facet('warehouse') != null;
   int? start;
   if (!named) {
     final starting = ref.watch(stockStartingWarehouseProvider);

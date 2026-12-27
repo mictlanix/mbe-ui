@@ -253,9 +253,9 @@ void main() {
 
     test('round-trips through its query keys', () {
       final q = range.toQuery(canPickFacility: true);
-      expect(q.facet('desde'), '2026-11-01');
-      expect(q.facet('hasta'), '2026-11-30');
-      expect(q.facet('sucursal'), '51');
+      expect(q.facet('from'), '2026-11-01');
+      expect(q.facet('to'), '2026-11-30');
+      expect(q.facet('facility'), '51');
       expect(from(q), range);
     });
 
@@ -263,8 +263,8 @@ void main() {
       final r = from(
         const ListQuery(
           facets: {
-            'desde': ['2026-01-10'],
-            'hasta': ['2026-02-20'],
+            'from': ['2026-01-10'],
+            'to': ['2026-02-20'],
           },
         ),
       );
@@ -276,18 +276,18 @@ void main() {
         'default', () {
       for (final facets in [
         {
-          'desde': ['2026-11-20'],
-          'hasta': ['2026-11-10'],
+          'from': ['2026-11-20'],
+          'to': ['2026-11-10'],
         },
         {
-          'desde': ['2026-11-20'],
+          'from': ['2026-11-20'],
         },
         {
-          'hasta': ['2026-11-20'],
+          'to': ['2026-11-20'],
         },
         {
-          'desde': ['nope'],
-          'hasta': ['2026-11-20'],
+          'from': ['nope'],
+          'to': ['2026-11-20'],
         },
       ]) {
         final r = from(ListQuery(facets: facets));
@@ -301,13 +301,13 @@ void main() {
       final r = from(
         const ListQuery(
           facets: {
-            'sucursal': ['99'],
+            'facility': ['99'],
           },
         ),
         canPick: false,
       );
       expect(r.facilityId, 51);
-      expect(r.toQuery(canPickFacility: false).facet('sucursal'), isNull);
+      expect(r.toQuery(canPickFacility: false).facet('facility'), isNull);
     });
 
     test('a user who cannot pick and has no branch downloads every branch '
@@ -328,7 +328,7 @@ void main() {
         from(
           const ListQuery(
             facets: {
-              'sucursal': ['7'],
+              'facility': ['7'],
             },
           ),
         ).facilityId,
@@ -338,7 +338,7 @@ void main() {
         from(
           const ListQuery(
             facets: {
-              'sucursal': ['x'],
+              'facility': ['x'],
             },
           ),
         ).facilityId,

@@ -249,7 +249,7 @@ class _EmployeeFiltersPanel extends ConsumerWidget {
           value: filter.salesPerson,
           onChanged: (value) => goTo(
             query
-                .withFacet('salesPerson', value?.toString())
+                .withFacet('salesperson', value?.toString())
                 .copyWith(pageIndex: 0),
           ),
         ),

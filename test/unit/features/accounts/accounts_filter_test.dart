@@ -105,7 +105,7 @@ void main() {
     });
   });
 
-  group('the collection period (spec 088, cobranza)', () {
+  group('the collection period (spec 088, collection)', () {
     final today = DateTime(2026, 12, 18);
     AccountsFilter parse(String url) => AccountsFilter.fromQuery(
       ListQuery.fromUri(Uri.parse(url)),
@@ -119,26 +119,26 @@ void main() {
 
     test('every other period round-trips, after the facility', () {
       for (final (period, value) in [
-        (const CollectionPeriod.thisMonth(), 'mes'),
+        (const CollectionPeriod.thisMonth(), 'this-month'),
         (const CollectionPeriod.lastMonths(6), '6m'),
         (const CollectionPeriod.month(2026, 3), '2026-03'),
       ]) {
         final filter = AccountsFilter(facilityId: 51, collectionPeriod: period);
         final uri = filter.toQuery().toUri('/x').toString();
-        expect(uri, '/x?facility=51&cobranza=$value');
+        expect(uri, '/x?facility=51&collection=$value');
         expect(parse(uri), filter);
       }
     });
 
     test('a month outside the last 12 falls back to the default', () {
       expect(
-        parse('/x?cobranza=2025-11').collectionPeriod,
+        parse('/x?collection=2025-11').collectionPeriod,
         const CollectionPeriod.lastMonth(),
       );
     });
 
-    test('without today (payables) cobranza is ignored', () {
-      expect(_parse('/x?cobranza=mes'), const AccountsFilter());
+    test('without today (payables) collection is ignored', () {
+      expect(_parse('/x?collection=this-month'), const AccountsFilter());
     });
 
     test('al (mbe-api#388): a past day round-trips; today, later or without '
@@ -148,14 +148,14 @@ void main() {
         asOf: DateTime(2026, 11, 30),
       );
       final uri = filter.toQuery().toUri('/x').toString();
-      expect(uri, '/x?facility=51&al=2026-11-30');
+      expect(uri, '/x?facility=51&as-of=2026-11-30');
       expect(parse(uri), filter);
       expect(filter.activeFilterCount, 2);
       expect(filter.isNarrowed, isTrue); // the facility, not the day
-      expect(parse('/x?al=2026-12-18').asOf, isNull);
-      expect(parse('/x?al=2027-01-31').asOf, isNull);
-      expect(parse('/x?al=nope').asOf, isNull);
-      expect(_parse('/x?al=2026-11-30').asOf, isNull);
+      expect(parse('/x?as-of=2026-12-18').asOf, isNull);
+      expect(parse('/x?as-of=2027-01-31').asOf, isNull);
+      expect(parse('/x?as-of=nope').asOf, isNull);
+      expect(_parse('/x?as-of=2026-11-30').asOf, isNull);
       expect(AccountsFilter(asOf: DateTime(2026, 11, 30)).isNarrowed, isFalse);
     });
 

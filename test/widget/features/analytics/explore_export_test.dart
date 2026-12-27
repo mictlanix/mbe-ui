@@ -28,7 +28,7 @@ void main() {
   });
 
   const salesBySalesperson =
-      '$analyticsExplorePath?m=net_sales&d=salesperson&vista=tabla';
+      '$analyticsExplorePath?m=net_sales&d=salesperson&show=table';
 
   Future<void> pump(
     WidgetTester tester, {

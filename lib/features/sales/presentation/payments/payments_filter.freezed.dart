@@ -25,7 +25,7 @@ mixin _$PaymentsFilter {
 /// search box (spec 055 R3). Carried in `ListQuery.search`, like
 /// [reference]: each scope reads the one the other ignores.
  String? get customerSearch;/// What the summary's breakdown groups by (spec 089 research R3), URL
-/// key `resumen`. Parsed as given: the summary's key reads it as método
+/// key `summary`. Parsed as given: the summary's key reads it as método
 /// where Sucursal isn't offered.
  SummaryBy get summaryBy; int get pageIndex;
 /// Create a copy of PaymentsFilter
@@ -256,7 +256,7 @@ class _PaymentsFilter extends PaymentsFilter {
 /// [reference]: each scope reads the one the other ignores.
 @override final  String? customerSearch;
 /// What the summary's breakdown groups by (spec 089 research R3), URL
-/// key `resumen`. Parsed as given: the summary's key reads it as método
+/// key `summary`. Parsed as given: the summary's key reads it as método
 /// where Sucursal isn't offered.
 @override@JsonKey() final  SummaryBy summaryBy;
 @override@JsonKey() final  int pageIndex;

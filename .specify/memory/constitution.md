@@ -1,7 +1,12 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.23.0
+Version change: 1.0.0 → 1.24.0
 Modified principles:
+  - Technology Stack, Navigation — addresses in English [1.24.0, MINOR].
+    The hard-coded parts of an address are English, lowercase ASCII, joined
+    by hyphens; database, user and mbe-api values keep their spelling
+    (mbe-ui#526, found in the #486 checks). DESIGN.md §2.4 amended first.
+    Templates restate none of this; no change.
   - V — identifiers and dates in mono [1.23.0, MINOR]. An identifier or a
     date that stands alone as a displayed value (table cell, field or fact
     value, header folio) is set in the mono face; one inside a sentence or
@@ -928,6 +933,12 @@ document representation (DESIGN.md §3.5-§3.6).
   inside the navigation shell MUST be reached with `go`, never pushed from
   a page outside the shell (the push would clone the shell); the app's
   router enforces this (`ShellSafeGoRouter`, DESIGN.md §2.4).
+- **Addresses are in English.** Every part of an address that is hard-coded
+  (paths, query keys, constants and enum values) MUST be written in English,
+  in lowercase ASCII, with words joined by hyphens. It doesn't change with
+  the app's language. Values that come from database records, from the user
+  or from mbe-api's own keys (ids, codes, names, search text, `net_sales`)
+  are kept as they are, in any language (DESIGN.md §2.4).
 - **Domain models**: `freezed` (+ `json_serializable` as needed) for
   immutable entities mapped from generated OpenAPI DTOs.
 - **Token storage**: `flutter_secure_storage` for the access token on
@@ -976,4 +987,4 @@ was made and MAY be updated independently for rationale/context.
   MUST be recorded in the plan's Complexity Tracking table with a
   justification and a note on why a simpler alternative was rejected.
 
-**Version**: 1.23.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-16
+**Version**: 1.24.0 | **Ratified**: 2026-06-14 | **Last Amended**: 2026-12-27

@@ -195,7 +195,7 @@ void main() {
         user: summaryUser(editor: true, administrator: true),
         location:
             '/sales/payments?scope=all&date-from=2025-03-01&date-to=2025-03-31'
-            '&resumen=sucursal',
+            '&summary=facility',
       );
       expect(fakes.summary.calls.single.by, SummaryBy.facility);
       await next(tester); // 2: Sucursal 2

@@ -18,16 +18,27 @@ final analyticsTodayProvider = Provider<DateTime>(
 
 /// The period chips. [urlValue] is the `period` query value.
 enum PeriodPreset {
-  today('hoy'),
-  thisWeek('semana'),
-  thisMonth('este-mes'),
-  lastMonth('mes-pasado'),
-  thisYear('año');
+  today('today'),
+  thisWeek('this-week'),
+  thisMonth('this-month'),
+  lastMonth('last-month'),
+  thisYear('this-year');
 
   const PeriodPreset(this.urlValue);
 
   final String urlValue;
 }
+
+/// The preset values written before addresses were in English (#526). Only
+/// remembered choices are read through it, so an update keeps them; an
+/// address with an old value falls back to the default period.
+const kFormerPeriodValues = {
+  'hoy': 'today',
+  'semana': 'this-week',
+  'este-mes': 'this-month',
+  'mes-pasado': 'last-month',
+  'año': 'this-year',
+};
 
 /// Why a custom period is refused (FR-007).
 enum PeriodProblem { endBeforeStart, tooLong }
@@ -183,7 +194,7 @@ abstract class DashboardChoice with _$DashboardChoice {
     if (json is! Map) return const DashboardChoice();
     final facility = json['facility'];
     return _decode(
-      period: json['period'] as Object?,
+      period: kFormerPeriodValues[json['period']] ?? json['period'] as Object?,
       from: json['from'],
       to: json['to'],
       vs: json['vs'],

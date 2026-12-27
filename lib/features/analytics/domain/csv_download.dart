@@ -95,7 +95,7 @@ List<CsvFile> availableCsvFiles(AccessControlService access) => [
 ];
 
 /// Descargas CSV's one range and branch for every file (spec 089 FR-009),
-/// kept in the address as `desde`, `hasta` and `sucursal` so Back returns to
+/// kept in the address as `from`, `to` and `facility` so Back returns to
 /// the same range.
 class DownloadsRange {
   const DownloadsRange({
@@ -106,7 +106,7 @@ class DownloadsRange {
 
   /// [query]'s range, or the last complete month before [today]. An end
   /// before its start, or a half range, falls back to the default. The
-  /// branch: for [canPickFacility] the address's `sucursal` (none: every
+  /// branch: for [canPickFacility] the address's `facility` (none: every
   /// branch); otherwise always [userFacilityId].
   factory DownloadsRange.fromQuery(
     ListQuery query, {
@@ -114,8 +114,8 @@ class DownloadsRange {
     required bool canPickFacility,
     required int? userFacilityId,
   }) {
-    var start = parseIsoDate(query.facet('desde'));
-    var end = parseIsoDate(query.facet('hasta'));
+    var start = parseIsoDate(query.facet('from'));
+    var end = parseIsoDate(query.facet('to'));
     if (start == null || end == null || end.isBefore(start)) {
       (start, end) = const DashboardChoice(
         period: PresetPeriod(PeriodPreset.lastMonth),
@@ -125,7 +125,7 @@ class DownloadsRange {
       start: start,
       end: end,
       facilityId: canPickFacility
-          ? int.tryParse(query.facet('sucursal') ?? '')
+          ? int.tryParse(query.facet('facility') ?? '')
           : userFacilityId,
     );
   }
@@ -139,9 +139,9 @@ class DownloadsRange {
   /// The address's keys. The branch is written only when [canPickFacility]:
   /// a fixed branch is never in the address.
   ListQuery toQuery({required bool canPickFacility}) => const ListQuery()
-      .withFacet('desde', formatIsoDate(start))
-      .withFacet('hasta', formatIsoDate(end))
-      .withFacet('sucursal', canPickFacility ? facilityId?.toString() : null);
+      .withFacet('from', formatIsoDate(start))
+      .withFacet('to', formatIsoDate(end))
+      .withFacet('facility', canPickFacility ? facilityId?.toString() : null);
 
   /// This range on [facilityId] (null: every branch).
   DownloadsRange withFacility(int? facilityId) =>

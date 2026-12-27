@@ -121,7 +121,7 @@ void main() {
     await matrix(
       tester,
       'saved_views_list_shared',
-      '$analyticsViewsPath?propietario=compartidas',
+      '$analyticsViewsPath?owner=shared',
       admin,
     );
   });

@@ -14,7 +14,7 @@ enum AccountsSort { owed, overdue, oldest }
 /// The receivables summary's addressable view state (spec 083 research R4,
 /// data-model). Every field lives in the URL, so Back from an account returns
 /// to the same page and filters. URL keys: `sort`, `overdue`, `party`,
-/// `agent`, `facility`, `cobranza`, `page`. There is no search box: the endpoint has no
+/// `agent`, `facility`, `collection`, `page`. There is no search box: the endpoint has no
 /// free-text parameter.
 ///
 /// Defaults are never written: the default sort (`owed`) and "overdue only"
@@ -37,11 +37,11 @@ abstract class AccountsFilter with _$AccountsFilter {
     /// sent instead (research R6).
     int? facilityId,
 
-    /// The period the collection figures measure (spec 088, URL `cobranza`).
+    /// The period the collection figures measure (spec 088, URL `collection`).
     /// It changes the figures, never the list.
     @Default(CollectionPeriod.lastMonth()) CollectionPeriod collectionPeriod,
 
-    /// Receivables only (mbe-api#388, URL `al`): the balances at the end of
+    /// Receivables only (mbe-api#388, URL `as-of`): the balances at the end of
     /// this day, which the server reads at the stored month-end on or
     /// before it. Null is today.
     DateTime? asOf,
@@ -49,9 +49,9 @@ abstract class AccountsFilter with _$AccountsFilter {
   }) = _AccountsFilter;
 
   /// A non-numeric `party`, `agent` or `facility`, or an unknown `sort`, is
-  /// ignored. `cobranza` and `al` are read only when [today] is given, since
+  /// ignored. `collection` and `as-of` are read only when [today] is given, since
   /// which days are valid depends on it; payables, which have neither, leave
-  /// it out. An `al` of today or later is today (null).
+  /// it out. An `as-of` of today or later is today (null).
   factory AccountsFilter.fromQuery(ListQuery query, {DateTime? today}) {
     final sort = query.facet('sort');
     return AccountsFilter(
@@ -64,8 +64,8 @@ abstract class AccountsFilter with _$AccountsFilter {
       facilityId: int.tryParse(query.facet('facility') ?? ''),
       collectionPeriod: today == null
           ? const CollectionPeriod.lastMonth()
-          : CollectionPeriod.fromUrl(query.facet('cobranza'), today),
-      asOf: switch ((today, parseIsoDate(query.facet('al')))) {
+          : CollectionPeriod.fromUrl(query.facet('collection'), today),
+      asOf: switch ((today, parseIsoDate(query.facet('as-of')))) {
         (final DateTime t, final DateTime day)
             when day.isBefore(DateTime(t.year, t.month, t.day)) =>
           day,
@@ -82,8 +82,8 @@ abstract class AccountsFilter with _$AccountsFilter {
       .withFacet('party', partyId?.toString())
       .withFacet('agent', salesAgentId?.toString())
       .withFacet('facility', facilityId?.toString())
-      .withFacet('cobranza', collectionPeriod.toUrl())
-      .withFacet('al', asOf == null ? null : formatIsoDate(asOf!));
+      .withFacet('collection', collectionPeriod.toUrl())
+      .withFacet('as-of', asOf == null ? null : formatIsoDate(asOf!));
 
   /// What the drawer badge counts: one per control in use, a non-default sort
   /// included (research R5). Not the page.

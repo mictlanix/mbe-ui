@@ -611,7 +611,7 @@ class _PaymentsFiltersPanel extends ConsumerWidget {
             // The list doesn't change, so the page is kept.
             onChanged: (by) => goTo(
               query.withFacet(
-                'resumen',
+                'summary',
                 by == null || by == SummaryBy.method ? null : by.wire,
               ),
             ),

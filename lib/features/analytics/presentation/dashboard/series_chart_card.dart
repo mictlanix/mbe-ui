@@ -7,6 +7,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/charts/analytics_bar_chart.dart';
 import 'package:mbe_ui/core/widgets/charts/analytics_donut_chart.dart';
 import 'package:mbe_ui/core/widgets/charts/analytics_line_chart.dart';
@@ -34,9 +35,12 @@ double? plotValue(String? value) =>
 /// here with `formattersProvider` and passed to them as callbacks
 /// (research R8, R10).
 class SeriesChartCard extends ConsumerWidget {
-  const SeriesChartCard({super.key, required this.series});
+  const SeriesChartCard({super.key, required this.series, this.onOpenExplore});
 
   final SeriesFigure series;
+
+  /// "Abrir en Explorar" (#511); null leaves the action out.
+  final VoidCallback? onOpenExplore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,15 +62,48 @@ class SeriesChartCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           spacing: spacing.sm,
-          children: [
-            Text(
-              seriesLabel(l10n, series.key),
-              style: theme.textTheme.titleSmall,
-            ),
-            _chart(context, format),
-          ],
+          children: [_header(context, l10n), _chart(context, format)],
         ),
       ),
+    );
+  }
+
+  /// The series' name and its action: an icon at compact width, where a text
+  /// button would take a line of its own on every card.
+  Widget _header(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final title = Text(
+      seriesLabel(l10n, series.key),
+      style: theme.textTheme.titleSmall,
+    );
+    final open = onOpenExplore;
+    if (open == null) return title;
+    final key = Key('analytics_series_explore_${series.key}');
+    if (LayoutBreakpoints.isCompact(context)) {
+      return Row(
+        children: [
+          Expanded(child: title),
+          IconButton(
+            key: key,
+            onPressed: open,
+            tooltip: l10n.analyticsOpenInExplore,
+            icon: const Icon(Icons.query_stats),
+          ),
+        ],
+      );
+    }
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: theme.spacing.sm,
+      children: [
+        title,
+        TextButton(
+          key: key,
+          onPressed: open,
+          child: Text(l10n.analyticsOpenInExplore),
+        ),
+      ],
     );
   }
 

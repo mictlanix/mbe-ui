@@ -164,7 +164,7 @@ void main() {
     await matrix(
       tester,
       'inventory_stock',
-      '$stockPath?almacen=3',
+      '$stockPath?warehouse=3',
       (state) => StockListScreen(query: ListQuery.fromUri(state.uri)),
     );
   });

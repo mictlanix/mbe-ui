@@ -32,11 +32,11 @@ const kCoverDaysRange = (min: 1, max: 365);
 /// `DashboardComparison` has no "none".
 enum ExploreComparison { previous, lastYear, none }
 
-/// URL `view` (`tabla`, `calor`); absent means chart and table.
+/// URL `show` (`table`, `heatmap`); absent means chart and table.
 enum ExploreView {
   chartAndTable(null),
-  table('tabla'),
-  heatmap('calor');
+  table('table'),
+  heatmap('heatmap');
 
   const ExploreView(this.urlValue);
 
@@ -395,11 +395,11 @@ abstract class ExploreDefinition with _$ExploreDefinition {
           _parse(api.Grain.values, query.facet('g') ?? '') ?? api.Grain.month,
       filters: filters,
       top: int.tryParse(query.facet('top') ?? ''),
-      showOthers: query.facet('otros') != '0',
+      showOthers: query.facet('others') != '0',
       vatIncluded: query.facet('vat') == '1',
       sort: ExploreSort.fromWire(query.facet('sort')),
       stock: StockOptionsChoice(
-        velocityDays: int.tryParse(query.facet('vel') ?? ''),
+        velocityDays: int.tryParse(query.facet('velocity') ?? ''),
         deadDays: int.tryParse(query.facet('dead') ?? ''),
         slowCoverDays: int.tryParse(query.facet('slow') ?? ''),
         leadDays: int.tryParse(query.facet('lead') ?? ''),
@@ -408,7 +408,7 @@ abstract class ExploreDefinition with _$ExploreDefinition {
       view:
           ExploreView.values
               .where(
-                (v) => v.urlValue != null && v.urlValue == query.facet('vista'),
+                (v) => v.urlValue != null && v.urlValue == query.facet('show'),
               )
               .firstOrNull ??
           ExploreView.chartAndTable,
@@ -443,15 +443,15 @@ abstract class ExploreDefinition with _$ExploreDefinition {
           for (final f in filters) '${wireOf(f.dimension)}:${f.value}',
         ])
         .withFacet('top', top?.toString())
-        .withFacet('otros', showOthers ? null : '0')
+        .withFacet('others', showOthers ? null : '0')
         .withFacet('vat', vatIncluded ? '1' : null)
         .withFacet('sort', sort?.wire)
-        .withFacet('vel', stock.velocityDays?.toString())
+        .withFacet('velocity', stock.velocityDays?.toString())
         .withFacet('dead', stock.deadDays?.toString())
         .withFacet('slow', stock.slowCoverDays?.toString())
         .withFacet('lead', stock.leadDays?.toString())
         .withFacet('cover', stock.coverDays?.toString())
-        .withFacet('vista', view.urlValue)
+        .withFacet('show', view.urlValue)
         .withFacet(
           'need',
           needs.isEmpty
@@ -466,6 +466,18 @@ abstract class ExploreDefinition with _$ExploreDefinition {
   /// The remembered form: the URL keys, each with its list of values.
   Map<String, Object?> toJson() => toQuery().facets;
 
+  /// The keys and values written before addresses were in English (#526),
+  /// still read from a remembered definition.
+  static const _formerKeys = {
+    'otros': 'others',
+    'vel': 'velocity',
+    'vista': 'show',
+  };
+  static const _formerValues = {
+    'period': kFormerPeriodValues,
+    'vista': {'tabla': 'table', 'calor': 'heatmap'},
+  };
+
   /// Total, like [fromQuery]; unreadable input gives the default definition.
   /// A remembered definition is restored silently, but for the filters it
   /// lost: without them it covers more than the user left there (#536).
@@ -478,9 +490,9 @@ abstract class ExploreDefinition with _$ExploreDefinition {
     final facets = <String, List<String>>{
       for (final e in json.entries)
         if (e.key is String && e.value is List)
-          e.key as String: [
+          _formerKeys[e.key] ?? e.key as String: [
             for (final v in e.value as List)
-              if (v is String) v,
+              if (v is String) _formerValues[e.key]?[v] ?? v,
           ],
     };
     final (definition, notes) = fromQuery(

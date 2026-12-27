@@ -45,8 +45,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// read pair of the sales or receivables family (`canOpenCustomer360`, see
 /// `_routeGate`). A record view in one vertical scroll; its period chips sit
 /// inline (the §VI exception it shares with Tablero) and the app bar has no
-/// actions. Period and branch live in the address (`desde`, `hasta`,
-/// `sucursal`); every change replaces it, so back still leaves the page.
+/// actions. Period and branch live in the address (`from`, `to`,
+/// `facility`); every change replaces it, so back still leaves the page.
 ///
 /// [customerId] is null for an address that doesn't parse, which shows the
 /// not-found state.
@@ -250,7 +250,11 @@ class Customer360Screen extends ConsumerWidget {
     final d = ref.read(formattersProvider).display;
     showAnalyticsExportDialog(
       context,
-      source: CustomerExportSource(q.toRequest(), customerCode: code),
+      source: CustomerExportSource(
+        q.toRequest(),
+        noun: l10n.analyticsDimensionCustomer,
+        customerCode: code,
+      ),
       title: data.customerName,
       // The rows the file's sections hold, as far as the screen knows them.
       total:

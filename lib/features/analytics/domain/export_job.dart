@@ -13,8 +13,8 @@ sealed class ExportSource {
   /// The body of `POST /analytics/exports`.
   api.AnalyticsExportRequest toRequest(ExportFormat format);
 
-  /// The file's name. [title] names a drill-down's file; a query's file is
-  /// named by [today], the day it is made.
+  /// The file's name. [title] names a drill-down's file and a query's, which
+  /// also carries [today], the day it is made.
   String fileName({
     required String title,
     required ExportFormat format,
@@ -79,7 +79,7 @@ final class QueryExportSource extends ExportSource {
     required String title,
     required ExportFormat format,
     required DateTime today,
-  }) => queryExportFileName(today: today, format: format);
+  }) => queryExportFileName(title: title, today: today, format: format);
 
   @override
   bool operator ==(Object other) =>
@@ -130,11 +130,16 @@ final class KardexExportSource extends ExportSource {
 
 /// A Cliente 360 (spec 088): one customer's figures over a range. The request
 /// carries the customer's id only, so [customerCode] (or the id, when there is
-/// no code) names the file.
+/// no code) names the file, after [noun], "customer" in the app's language.
 final class CustomerExportSource extends ExportSource {
-  const CustomerExportSource(this.request, {this.customerCode});
+  const CustomerExportSource(
+    this.request, {
+    required this.noun,
+    this.customerCode,
+  });
 
   final api.AnalyticsCustomerRequest request;
+  final String noun;
   final String? customerCode;
 
   @override
@@ -151,6 +156,7 @@ final class CustomerExportSource extends ExportSource {
     required ExportFormat format,
     required DateTime today,
   }) => customerExportFileName(
+    noun: noun,
     customerCode: customerCode,
     customerId: request.customer,
     start: request.start.toDateTime(),
@@ -246,6 +252,11 @@ const _accents = {
 String plainLowercase(String text) =>
     text.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
 
+/// [text] for a file name: lowercase, accent-free, anything else a dash.
+String _slug(String text) => plainLowercase(
+  text,
+).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+
 /// `<title-slug>_<from>_<to>.<ext>`, or `<title-slug>_<date>.<ext>` when both
 /// dates are the same day: the server names files by id, so the app
 /// names them (research R14). Lowercase, accent-free, anything else a dash.
@@ -255,20 +266,19 @@ String exportFileName({
   required DateTime end,
   required ExportFormat format,
 }) {
-  final plain = plainLowercase(title);
-  final slug = plain
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final slug = _slug(title);
   final from = formatIsoDate(start), to = formatIsoDate(end);
   final dates = from == to ? from : '${from}_$to';
   return '${slug}_$dates.${format.name}';
 }
 
-/// `explorar-<fecha>.<ext>`: an Explorar export, named by the day it is made.
+/// `<title-slug>-<date>.<ext>`: an Explorar export, named by the screen's
+/// title and the day it is made.
 String queryExportFileName({
+  required String title,
   required DateTime today,
   required ExportFormat format,
-}) => 'explorar-${formatIsoDate(today)}.${format.name}';
+}) => '${_slug(title)}-${formatIsoDate(today)}.${format.name}';
 
 /// `kardex-<code>-<from>-<to>.<ext>`: the code in lowercase, accent-free,
 /// anything else a dash.
@@ -278,25 +288,22 @@ String kardexExportFileName({
   required DateTime end,
   required ExportFormat format,
 }) {
-  final slug = plainLowercase(
-    productCode,
-  ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  final slug = _slug(productCode);
   return 'kardex-$slug-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
 }
 
-/// `cliente-<code or id>-<from>-<to>.<ext>`: the code in lowercase,
+/// `<noun>-<code or id>-<from>-<to>.<ext>`: the code in lowercase,
 /// accent-free, anything else a dash; the id when the customer has no code.
 String customerExportFileName({
+  required String noun,
   required String? customerCode,
   required int customerId,
   required DateTime start,
   required DateTime end,
   required ExportFormat format,
 }) {
-  final slug = plainLowercase(
-    customerCode ?? '',
-  ).replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
-  return 'cliente-${slug.isEmpty ? customerId : slug}-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
+  final slug = _slug(customerCode ?? '');
+  return '${_slug(noun)}-${slug.isEmpty ? customerId : slug}-${formatIsoDate(start)}-${formatIsoDate(end)}.${format.name}';
 }
 
 /// How Exportaciones recientes shows a job (spec 089 data-model.md).

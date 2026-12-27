@@ -29,28 +29,28 @@ void main() {
   });
 
   test('every key round trips', () {
-    final q = _parse('/x?desde=2026-03-01&hasta=2026-05-31&sucursal=4');
+    final q = _parse('/x?from=2026-03-01&to=2026-05-31&facility=4');
     expect(q.start, DateTime(2026, 3, 1));
     expect(q.end, DateTime(2026, 5, 31));
     expect(q.facilityId, 4);
     final back = q.toQuery(_today);
-    expect(back.facet('desde'), '2026-03-01');
-    expect(back.facet('hasta'), '2026-05-31');
-    expect(back.facet('sucursal'), '4');
+    expect(back.facet('from'), '2026-03-01');
+    expect(back.facet('to'), '2026-05-31');
+    expect(back.facet('facility'), '4');
     expect(Customer360Query.fromQuery(back, 9, _today), q);
   });
 
   test('only the key that differs from the default is written', () {
-    final q = _parse('/x?desde=2026-03-01');
+    final q = _parse('/x?from=2026-03-01');
     final back = q.toQuery(_today);
-    expect(back.facet('desde'), '2026-03-01');
-    expect(back.facet('hasta'), isNull);
+    expect(back.facet('from'), '2026-03-01');
+    expect(back.facet('to'), isNull);
   });
 
   test('invalid dates or an inverted range take the default', () {
-    expect(_parse('/x?desde=2026-02-31').start, DateTime(2026, 1, 1));
-    expect(_parse('/x?sucursal=abc').facilityId, isNull);
-    final inverted = _parse('/x?desde=2026-06-01&hasta=2026-05-01');
+    expect(_parse('/x?from=2026-02-31').start, DateTime(2026, 1, 1));
+    expect(_parse('/x?facility=abc').facilityId, isNull);
+    final inverted = _parse('/x?from=2026-06-01&to=2026-05-01');
     expect(inverted.start, DateTime(2026, 1, 1));
     expect(inverted.end, _today);
   });

@@ -10,6 +10,7 @@ import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/dio_client.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/data/analytics_repository_impl.dart';
+import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
@@ -17,6 +18,8 @@ import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/domain/measure_detail.dart';
 import 'package:mbe_ui/features/analytics/domain/ready_reports.dart';
+import 'package:mbe_ui/features/analytics/presentation/dashboard/family_section.dart'
+    show dashboardExploreDefinition;
 import 'package:mbe_ui/features/auth/data/auth_repository_impl.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 
@@ -362,6 +365,65 @@ void main() {
         ),
         const {api.MeasureKey.grossSales: 'amount'},
       );
+      // ---- #511: a Tablero chart opens Explorar with the same figures ----
+      for (final preset in [PeriodPreset.lastMonth, PeriodPreset.thisYear]) {
+        final choice = DashboardChoice(period: PresetPeriod(preset));
+        for (final family in AnalyticsFamily.values) {
+          await step('charts of ${family.name}, ${preset.urlValue}', () async {
+            final dashboard = await admin.repo.familyDashboard(
+              choice.toRequest(today),
+              family,
+            );
+            if (dashboard.series.isEmpty) throw _Skip('no charts');
+            final diffs = <String>[];
+            for (final s in dashboard.series) {
+              // Through the address, as the button does.
+              final (def, notes) = ExploreDefinition.fromQuery(
+                dashboardExploreDefinition(s.drill!, choice, today).toQuery(),
+                catalog,
+                today,
+              );
+              if (notes.isNotEmpty) diffs.add('${s.key}: notes $notes');
+              final (result, _) = await run(def);
+              String id(Iterable<String?> values) => values.join('|');
+              final got = {
+                for (final r in result.rows)
+                  id(r.keys.map((k) => k.value)): r.values,
+              };
+              for (final row in s.data.rows) {
+                final at = id(row.keys.map((k) => k.value));
+                for (final m in s.data.measures) {
+                  if (got[at]?[m] != row.values[m]) {
+                    diffs.add(
+                      '${s.key} $at $m: chart ${row.values[m]}, '
+                      'Explorar ${got[at]?[m]}',
+                    );
+                  }
+                }
+              }
+              for (final m in s.data.measures) {
+                final chart = (
+                  s.data.others?.values[m],
+                  s.data.totals.values[m],
+                );
+                final explore = (
+                  result.others?.values[m],
+                  result.totals.values[m],
+                );
+                if (chart != explore) {
+                  diffs.add('${s.key} others/totals $m: $chart, $explore');
+                }
+              }
+            }
+            expect(diffs, isEmpty, reason: diffs.take(20).join('\n'));
+            return [
+              for (final s in dashboard.series)
+                '${s.key} ${s.data.rows.length} rows',
+            ].join(', ');
+          });
+        }
+      }
+
       await step('by day: every date has a row, and the comparison dates '
           'come with the answer (#533)', () async {
         final (result, _) = await run(

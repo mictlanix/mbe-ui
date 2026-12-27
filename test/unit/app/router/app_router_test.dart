@@ -4100,13 +4100,13 @@ void main() {
       router.push(
         customer360Path(
           9,
-          query: const ListQuery().withFacet('sucursal', '51'),
+          query: const ListQuery().withFacet('facility', '51'),
         ),
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(Customer360Screen), findsOneWidget);
-      expect(router.state.uri.queryParameters, {'sucursal': '51'});
+      expect(router.state.uri.queryParameters, {'facility': '51'});
 
       await tester.tap(find.byType(BackButton));
       await tester.pump();

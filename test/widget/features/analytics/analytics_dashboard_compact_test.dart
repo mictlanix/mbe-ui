@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_dashboard_screen.dart';
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
@@ -66,6 +67,11 @@ FamilyDashboard _sales() {
   // A bar label gets up to half its chart; the test font's glyphs are
   // wider than any real font's, so the names are short.
   const long = 'Centro';
+  final drill = ExploreDefinition(
+    period: CustomPeriod(base.start, base.end),
+    measures: const [api.MeasureKey.netSales],
+    dimensions: const [api.DimensionKey.date],
+  );
   return FamilyDashboard(
     family: AnalyticsFamily.sales,
     asOf: base.asOf,
@@ -83,6 +89,7 @@ FamilyDashboard _sales() {
       SeriesFigure(
         key: 'sales_over_time',
         chart: ChartKind.line,
+        drill: drill,
         data: SeriesData(
           measures: const ['net_sales'],
           rows: [
@@ -104,6 +111,7 @@ FamilyDashboard _sales() {
       SeriesFigure(
         key: 'sales_by_facility',
         chart: ChartKind.bar,
+        drill: drill,
         data: SeriesData(
           measures: const ['net_sales'],
           rows: [_row(long, '1234567.89'), _row('Norte', '234567.89')],
@@ -113,6 +121,7 @@ FamilyDashboard _sales() {
       SeriesFigure(
         key: 'payment_mix',
         chart: ChartKind.donut,
+        drill: drill,
         data: SeriesData(
           measures: const ['net_sales'],
           rows: [
@@ -124,6 +133,7 @@ FamilyDashboard _sales() {
       SeriesFigure(
         key: 'heatmap',
         chart: ChartKind.heatmap,
+        drill: drill,
         data: SeriesData(
           measures: const ['net_sales'],
           rows: [
@@ -296,6 +306,14 @@ void main() {
       tester,
     ) async {
       await pump(tester, surface);
+
+      // Each chart card has the Explorar action, whole (#511).
+      for (final c in ['sales_over_time', 'heatmap']) {
+        await reach(tester, 'analytics_series_explore_$c');
+        expectWithin(tester, surface, 'analytics_series_explore_$c');
+      }
+      tester.state<ScrollableState>(page).position.jumpTo(0);
+      await tester.pumpAndSettle();
 
       // Alerts: one per row, each the area's width.
       final alerts = [

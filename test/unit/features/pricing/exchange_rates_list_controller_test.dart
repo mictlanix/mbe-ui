@@ -38,8 +38,8 @@ void main() {
         const ListQuery(
           pageIndex: 2,
           facets: {
-            'dateFrom': ['2026-01-01'],
-            'dateTo': ['2026-12-31'],
+            'date-from': ['2026-01-01'],
+            'date-to': ['2026-12-31'],
             'base': ['1'],
             'target': ['0'],
           },
@@ -67,7 +67,7 @@ void main() {
       final filter = ExchangeRateFilter.fromQuery(
         const ListQuery(
           facets: {
-            'dateFrom': ['not-a-date'],
+            'date-from': ['not-a-date'],
           },
         ),
       );

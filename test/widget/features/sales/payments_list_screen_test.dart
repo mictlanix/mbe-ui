@@ -1470,7 +1470,7 @@ void main() {
       );
       await openSheet(tester);
 
-      expect(byKey('payments_filter_summary_by_metodo'), findsOneWidget);
+      expect(byKey('payments_filter_summary_by_method'), findsOneWidget);
       expect(find.text(l10n.paymentsSummaryBy), findsOneWidget);
     });
 
@@ -1489,7 +1489,7 @@ void main() {
       );
       await openSheet(tester);
 
-      expect(byKey('payments_filter_summary_by_metodo'), findsOneWidget);
+      expect(byKey('payments_filter_summary_by_method'), findsOneWidget);
     });
 
     testWidgets('is not offered in the facility scope, even to an '
@@ -1537,7 +1537,7 @@ void main() {
       expect(fakes.summary.calls, isEmpty);
     });
 
-    testWidgets('choosing Sucursal writes resumen=sucursal, asks once more '
+    testWidgets('choosing Sucursal writes summary=facility, asks once more '
         'by branch and badges the filter', (tester) async {
       final (router, _) = await pumpPaymentsSummary(
         tester,
@@ -1549,12 +1549,12 @@ void main() {
       expect(fakes.summary.calls, hasLength(1));
       await openSheet(tester);
 
-      await tester.tap(byKey('payments_filter_summary_by_metodo'));
+      await tester.tap(byKey('payments_filter_summary_by_method'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.paymentsSummaryByFacility).last);
       await tester.pumpAndSettle();
 
-      expect(router.state.uri.queryParameters['resumen'], 'sucursal');
+      expect(router.state.uri.queryParameters['summary'], 'facility');
       // The list doesn't change, so the page is kept.
       expect(router.state.uri.queryParameters['page'], '2');
       expect(fakes.summary.calls, hasLength(2));
@@ -1579,7 +1579,7 @@ void main() {
         fakes,
         initialLocation:
             '/sales/payments?date-from=2025-03-01&date-to=2025-03-31'
-            '&resumen=sucursal',
+            '&summary=facility',
       );
 
       expect(fakes.summary.calls.single.by, SummaryBy.method);

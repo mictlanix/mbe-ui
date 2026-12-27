@@ -14081,6 +14081,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsReportsTitle => 'Reportes';
 
   @override
+  String get analyticsOpenInExplore => 'Abrir en Explorar';
+
+  @override
   String get analyticsExploreTitle => 'Explorar';
 
   @override

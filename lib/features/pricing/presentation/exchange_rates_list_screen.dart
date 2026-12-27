@@ -114,8 +114,8 @@ class ExchangeRatesListScreen extends ConsumerWidget {
                 if (range != null) {
                   goTo(
                     query
-                        .withFacet('dateFrom', toIsoDateFacet(range.start))
-                        .withFacet('dateTo', toIsoDateFacet(range.end))
+                        .withFacet('date-from', toIsoDateFacet(range.start))
+                        .withFacet('date-to', toIsoDateFacet(range.end))
                         .copyWith(pageIndex: 0),
                   );
                 }
@@ -128,8 +128,8 @@ class ExchangeRatesListScreen extends ConsumerWidget {
                 tooltip: l10n.clearDateRangeTooltip,
                 onPressed: () => goTo(
                   query
-                      .withFacet('dateFrom', null)
-                      .withFacet('dateTo', null)
+                      .withFacet('date-from', null)
+                      .withFacet('date-to', null)
                       .copyWith(pageIndex: 0),
                 ),
               ),

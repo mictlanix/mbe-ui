@@ -387,7 +387,7 @@ void main() {
 
   testWidgets('the branch from the address is requested, and "Todas las '
       'sucursales" drops it', (tester) async {
-    await pump(tester, location: '/analytics/customers/9?sucursal=51');
+    await pump(tester, location: '/analytics/customers/9?facility=51');
     expect(harness.repository.customerCalls.single.facilityId, 51);
 
     await tester.tap(key('customer360_filters'));
@@ -546,7 +546,7 @@ void main() {
         );
     await pump(
       tester,
-      location: '/analytics/customers/9?desde=2024-01-01&hasta=2024-12-31',
+      location: '/analytics/customers/9?from=2024-01-01&to=2024-12-31',
     );
 
     expect(harness.repository.customerCalls.single.start, DateTime(2024));

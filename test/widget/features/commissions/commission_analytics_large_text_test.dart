@@ -73,11 +73,7 @@ void main() {
   for (final (surface, scale) in cases) {
     final name = '${surface.width.toInt()}x${surface.height.toInt()} at $scale';
 
-    for (final grouping in [
-      '',
-      '?agrupar=etiqueta',
-      '?agrupar=participacion',
-    ]) {
+    for (final grouping in ['', '?group=label', '?group=participation']) {
       testWidgets('Comisiones del mes$grouping, $name', (tester) async {
         scaleText(tester, scale);
         await h.pump(

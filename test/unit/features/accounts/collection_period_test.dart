@@ -26,7 +26,7 @@ void main() {
         expect(_parse(p.toUrl()), p, reason: '${p.toUrl()}');
       }
       expect(const CollectionPeriod.month(2026, 3).toUrl(), '2026-03');
-      expect(const CollectionPeriod.thisMonth().toUrl(), 'mes');
+      expect(const CollectionPeriod.thisMonth().toUrl(), 'this-month');
       expect(const CollectionPeriod.lastMonths(6).toUrl(), '6m');
     });
 

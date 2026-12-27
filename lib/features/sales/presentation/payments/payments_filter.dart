@@ -44,7 +44,7 @@ abstract class PaymentsFilter with _$PaymentsFilter {
     String? customerSearch,
 
     /// What the summary's breakdown groups by (spec 089 research R3), URL
-    /// key `resumen`. Parsed as given: the summary's key reads it as método
+    /// key `summary`. Parsed as given: the summary's key reads it as método
     /// where Sucursal isn't offered.
     @Default(SummaryBy.method) SummaryBy summaryBy,
     @Default(0) int pageIndex,
@@ -92,7 +92,7 @@ abstract class PaymentsFilter with _$PaymentsFilter {
           : _parseIntFacet(query.facet('cash-session')),
       reference: allFacilities && reference.isNotEmpty ? reference : null,
       customerSearch: !allFacilities && reference.isNotEmpty ? reference : null,
-      summaryBy: SummaryBy.fromWire(query.facet('resumen')),
+      summaryBy: SummaryBy.fromWire(query.facet('summary')),
       pageIndex: query.pageIndex,
     );
   }

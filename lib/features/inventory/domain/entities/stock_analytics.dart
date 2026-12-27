@@ -12,20 +12,20 @@ part 'stock_analytics.freezed.dart';
 /// Existencias holds this many rows per page (spec 087 research R1).
 const kStockPageSize = 50;
 
-/// The chip, and the URL key `vista` (spec 087 data-model.md).
+/// The chip, and the URL key `show` (spec 087 data-model.md).
 enum StockView {
   all(null, null),
-  reorder('reabastecer', api.DetailFlag.belowReorder),
-  stockOut('agotados', api.DetailFlag.stockOut),
-  dead('sin_movimiento', api.DetailFlag.dead),
-  slow('lentos', api.DetailFlag.slow),
+  reorder('reorder', api.DetailFlag.belowReorder),
+  stockOut('stock-out', api.DetailFlag.stockOut),
+  dead('dead', api.DetailFlag.dead),
+  slow('slow', api.DetailFlag.slow),
 
   /// Shown only with the cost privilege.
-  uncosted('sin_costo', api.DetailFlag.uncosted);
+  uncosted('uncosted', api.DetailFlag.uncosted);
 
   const StockView(this.url, this.flag);
 
-  /// The `vista` value; null for [all], which leaves the key out.
+  /// The `show` value; null for [all], which leaves the key out.
   final String? url;
 
   /// The server's flag; null for [all].
@@ -66,7 +66,7 @@ enum StockSort {
 }
 
 /// Existencias's addressable state (replaces 071's `StockQuery`). URL keys:
-/// `search`, `almacen` (an id, or `todos`), `al`, `producto`, `vista`, `sort`,
+/// `search`, `warehouse` (an id, or `all`), `as-of`, `product`, `show`, `sort`,
 /// `page`.
 /// Defaults are left out of the URL.
 @freezed
@@ -91,8 +91,8 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     @Default(0) int pageIndex,
   }) = _StockAnalyticsQuery;
 
-  /// Total. The warehouse is `almacen` (`todos` for all of them), else 071's
-  /// `warehouse`, else [startingWarehouse]. A future day is clamped to today
+  /// Total. The warehouse is `warehouse` (`all` for all of them), else
+  /// [startingWarehouse]. A future day is clamped to today
   /// and today itself is stored as null; a day before
   /// [kStockHistoryStart] is kept, so the screen can show the history message.
   factory StockAnalyticsQuery.fromQuery(
@@ -100,22 +100,20 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     DateTime today, {
     int? startingWarehouse,
   }) {
-    final almacen = query.facet('almacen');
-    final all = almacen == 'todos';
+    final address = query.facet('warehouse');
+    final all = address == 'all';
     final warehouse = all
         ? null
-        : int.tryParse(almacen ?? '') ??
-              int.tryParse(query.facet('warehouse') ?? '') ??
-              startingWarehouse;
-    final day = parseIsoDate(query.facet('al'));
+        : int.tryParse(address ?? '') ?? startingWarehouse;
+    final day = parseIsoDate(query.facet('as-of'));
     final todayOnly = DateTime(today.year, today.month, today.day);
     return StockAnalyticsQuery(
       warehouseId: warehouse,
       allWarehouses: all,
       asOf: day == null || !day.isBefore(todayOnly) ? null : day,
-      productId: int.tryParse(query.facet('producto') ?? ''),
+      productId: int.tryParse(query.facet('product') ?? ''),
       search: query.search.trim(),
-      view: StockView.fromUrl(query.facet('vista')) ?? StockView.all,
+      view: StockView.fromUrl(query.facet('show')) ?? StockView.all,
       sort: StockSort.fromWire(query.facet('sort')) ?? StockSort.codeAsc,
       pageIndex: query.pageIndex,
     );
@@ -123,10 +121,10 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
 
   /// This query as a URL query, facets in their canonical order.
   ListQuery toQuery() => ListQuery(search: search, pageIndex: pageIndex)
-      .withFacet('almacen', allWarehouses ? 'todos' : warehouseId?.toString())
-      .withFacet('al', asOf == null ? null : formatIsoDate(asOf!))
-      .withFacet('producto', productId?.toString())
-      .withFacet('vista', view.url)
+      .withFacet('warehouse', allWarehouses ? 'all' : warehouseId?.toString())
+      .withFacet('as-of', asOf == null ? null : formatIsoDate(asOf!))
+      .withFacet('product', productId?.toString())
+      .withFacet('show', view.url)
       .withFacet('sort', sort == StockSort.codeAsc ? null : sort.wire);
 
   /// Another warehouse, back on page 1. The product survives.

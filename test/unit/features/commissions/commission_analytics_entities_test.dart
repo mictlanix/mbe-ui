@@ -16,22 +16,22 @@ void main() {
         CommissionGroupBy.agent,
       );
       expect(
-        CommissionGroupBy.fromWire('agente', agentChosen: false),
+        CommissionGroupBy.fromWire('agent', agentChosen: false),
         CommissionGroupBy.agent,
       );
       expect(
-        CommissionGroupBy.fromWire('etiqueta', agentChosen: false),
+        CommissionGroupBy.fromWire('label', agentChosen: false),
         CommissionGroupBy.label,
       );
       expect(
-        CommissionGroupBy.fromWire('participacion', agentChosen: false),
+        CommissionGroupBy.fromWire('participation', agentChosen: false),
         CommissionGroupBy.participation,
       );
     });
 
     test('an agent chosen: agente and absent read as label', () {
       expect(
-        CommissionGroupBy.fromWire('agente', agentChosen: true),
+        CommissionGroupBy.fromWire('agent', agentChosen: true),
         CommissionGroupBy.label,
       );
       expect(
@@ -43,7 +43,7 @@ void main() {
         CommissionGroupBy.label,
       );
       expect(
-        CommissionGroupBy.fromWire('participacion', agentChosen: true),
+        CommissionGroupBy.fromWire('participation', agentChosen: true),
         CommissionGroupBy.participation,
       );
     });

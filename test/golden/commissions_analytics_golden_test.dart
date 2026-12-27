@@ -111,7 +111,7 @@ void main() {
     await matrix(
       tester,
       'commissions_month_by_label',
-      '$month?agrupar=etiqueta',
+      '$month?group=label',
       admin,
     );
   });

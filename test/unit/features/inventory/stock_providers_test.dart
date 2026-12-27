@@ -120,7 +120,7 @@ void main() {
     test('the address wins, with no wait for the starting warehouse', () {
       final q = container(startingWarehouse: 7).read(
         stockAnalyticsQueryProvider(
-          const ListQuery().withFacet('almacen', '3'),
+          const ListQuery().withFacet('warehouse', '3'),
         ),
       );
       expect(q!.warehouseId, 3);
@@ -134,8 +134,8 @@ void main() {
 
     test('Sin costo without the cost privilege reads as Todo', () {
       final address = const ListQuery()
-          .withFacet('almacen', '3')
-          .withFacet('vista', 'sin_costo');
+          .withFacet('warehouse', '3')
+          .withFacet('show', 'uncosted');
       expect(
         container(cost: false).read(stockAnalyticsQueryProvider(address))!.view,
         StockView.all,
@@ -148,7 +148,7 @@ void main() {
 
     test('a value sort without the cost privilege reads as by code', () {
       final address = const ListQuery()
-          .withFacet('almacen', '3')
+          .withFacet('warehouse', '3')
           .withFacet('sort', '-value');
       expect(
         container(cost: false).read(stockAnalyticsQueryProvider(address))!.sort,

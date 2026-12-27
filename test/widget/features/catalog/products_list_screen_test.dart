@@ -1292,7 +1292,7 @@ void main() {
           .map((t) => t.data!)
           .firstWhere((d) => d.startsWith('/products/1/pricing?'));
       expect(
-        Uri.parse(destination).queryParameters['productDisplayText'],
+        Uri.parse(destination).queryParameters['product-display-text'],
         'SKU-001 — Widget',
       );
     },

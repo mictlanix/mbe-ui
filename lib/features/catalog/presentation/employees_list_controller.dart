@@ -37,7 +37,7 @@ abstract class EmployeeFilter with _$EmployeeFilter {
     return EmployeeFilter(
       search: query.search,
       status: decodeStatusFacet(query),
-      salesPerson: _parseTriState(query.facet('salesPerson')),
+      salesPerson: _parseTriState(query.facet('salesperson')),
       pageIndex: query.pageIndex,
     );
   }

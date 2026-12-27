@@ -62,6 +62,28 @@ FamilyDashboard _withDrill(AnalyticsFamily family, ExploreDefinition? drill) {
   );
 }
 
+/// [family]'s fixture with its chart given [drill].
+FamilyDashboard _withSeriesDrill(
+  AnalyticsFamily family,
+  ExploreDefinition? drill,
+) {
+  final base = familyDashboardFixture(family);
+  final s = base.series.single;
+  return FamilyDashboard(
+    family: family,
+    asOf: base.asOf,
+    start: base.start,
+    end: base.end,
+    comparisonStart: base.comparisonStart,
+    comparisonEnd: base.comparisonEnd,
+    kpis: base.kpis,
+    series: [
+      SeriesFigure(key: s.key, chart: s.chart, data: s.data, drill: drill),
+    ],
+    alerts: base.alerts,
+  );
+}
+
 KpiTileCard _card(WidgetTester tester, String k) => tester.widget<KpiTileCard>(
   find.ancestor(of: key(k), matching: find.byType(KpiTileCard)),
 );
@@ -107,7 +129,7 @@ final _routes = <RouteBase>[
 void main() {
   final today = AnalyticsHarness.today; // 2026-12-16
 
-  group('kpiExploreDefinition', () {
+  group('dashboardExploreDefinition', () {
     test('the preset is kept, with Tablero comparison and branch, when the '
         'drill dates equal its period', () {
       const choice = DashboardChoice(
@@ -115,7 +137,7 @@ void main() {
         comparison: DashboardComparison.samePeriodLastYear,
         facilityId: 3,
       );
-      final d = kpiExploreDefinition(
+      final d = dashboardExploreDefinition(
         _drill(
           api.MeasureKey.netSales,
           DateTime(2026, 12, 1),
@@ -138,7 +160,7 @@ void main() {
         facility: 5,
         comparison: ExploreComparison.none,
       );
-      final d = kpiExploreDefinition(
+      final d = dashboardExploreDefinition(
         drill,
         const DashboardChoice(
           comparison: DashboardComparison.samePeriodLastYear,
@@ -147,6 +169,114 @@ void main() {
       );
       expect(d, drill);
       expect(d.period, CustomPeriod(today, today));
+    });
+  });
+
+  test('a figure compared with nothing stays so (#511)', () {
+    final d = dashboardExploreDefinition(
+      _drill(
+        api.MeasureKey.orders,
+        DateTime(2026, 12, 1),
+        DateTime(2026, 12, 16),
+        comparison: ExploreComparison.none,
+      ),
+      const DashboardChoice(comparison: DashboardComparison.samePeriodLastYear),
+      today,
+    );
+    expect(d.period, const PresetPeriod(PeriodPreset.thisMonth));
+    expect(d.comparison, ExploreComparison.none);
+  });
+
+  group('chart action (#511)', () {
+    late AnalyticsHarness h;
+
+    setUp(() => h = AnalyticsHarness());
+
+    const action = 'analytics_series_explore_net_sales_by_day';
+    final chartDrill = _drill(
+      api.MeasureKey.netSales,
+      DateTime(2026, 11, 1),
+      DateTime(2026, 11, 30),
+      facility: 3,
+    ).copyWith(dimensions: [api.DimensionKey.date], grain: api.Grain.day);
+
+    Widget section(ExploreDefinition? drill) => FamilySection(
+      family: AnalyticsFamily.sales,
+      choice: const DashboardChoice(),
+      state: AsyncData(
+        FamilyDashboardView(
+          dashboard: _withSeriesDrill(AnalyticsFamily.sales, drill),
+        ),
+      ),
+      onRetry: () {},
+    );
+
+    testWidgets('shown when Explorar can reproduce the chart', (tester) async {
+      await h.pumpChild(tester, section(chartDrill));
+      expect(key(action), findsOneWidget);
+      expect(find.text('Abrir en Explorar'), findsOneWidget);
+    });
+
+    testWidgets('absent without a report, without the right, or when the '
+        'catalog lacks a measure or a dimension', (tester) async {
+      await h.pumpChild(tester, section(null));
+      expect(key(action), findsNothing);
+
+      await h.pumpChild(
+        tester,
+        section(chartDrill),
+        who: AnalyticsHarness.user(rights: AnalyticsHarness.none),
+      );
+      expect(key(action), findsNothing);
+
+      final full = h.repository.catalogResult;
+      for (final catalog in [
+        ExploreCatalog(dimensions: full.dimensions),
+        ExploreCatalog(measures: full.measures),
+      ]) {
+        h.repository.catalogResult = catalog;
+        await h.pumpChild(tester, section(chartDrill));
+        expect(key(action), findsNothing);
+      }
+    });
+
+    testWidgets('opens the chart\'s own report with the preset, branch and '
+        'comparison; back leaves Tablero unchanged', (tester) async {
+      h.repository.dashboards[AnalyticsFamily.sales] = _withSeriesDrill(
+        AnalyticsFamily.sales,
+        chartDrill,
+      );
+      const tablero = '/analytics?period=last-month&vs=ly&facility=3';
+      final router = await h.pumpRouter(
+        tester,
+        routes: _routes,
+        location: tablero,
+        who: AnalyticsHarness.admin(),
+        surface: _tall,
+      );
+      await tester.tap(key(action));
+      await tester.pumpAndSettle();
+
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, analyticsExplorePath);
+      expect(
+        ExploreDefinition.fromQuery(ListQuery.fromUri(uri), null, today).$1,
+        const ExploreDefinition(
+          period: PresetPeriod(PeriodPreset.lastMonth),
+          facility: 3,
+          comparison: ExploreComparison.lastYear,
+          measures: [api.MeasureKey.netSales],
+          dimensions: [api.DimensionKey.date],
+          grain: api.Grain.day,
+        ),
+      );
+
+      await tester.tap(key('shell_back'));
+      await tester.pumpAndSettle();
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        tablero,
+      );
     });
   });
 
@@ -214,7 +344,7 @@ void main() {
     ) async {
       h.repository.dashboards[AnalyticsFamily.sales] = _withDrill(
         AnalyticsFamily.sales,
-        // Last month, as the server echoes it for `mes-pasado`.
+        // Last month, as the server echoes it for `last-month`.
         _drill(
           api.MeasureKey.netSales,
           DateTime(2026, 11, 1),
@@ -222,7 +352,7 @@ void main() {
           facility: 3,
         ),
       );
-      const tablero = '/analytics?period=mes-pasado&vs=ly&facility=3';
+      const tablero = '/analytics?period=last-month&vs=ly&facility=3';
       final router = await h.pumpRouter(
         tester,
         routes: _routes,
@@ -283,7 +413,7 @@ void main() {
       final router = await h.pumpRouter(
         tester,
         routes: _routes,
-        location: '/analytics?period=este-mes',
+        location: '/analytics?period=this-month',
         who: AnalyticsHarness.admin(),
         surface: _tall,
       );

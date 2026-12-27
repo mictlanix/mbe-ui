@@ -24,11 +24,11 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 const kSavedViewsPageSize = 20;
 
 /// The Propietario facet's address key and values.
-const _ownerKey = 'propietario';
+const _ownerKey = 'owner';
 
 enum SavedViewsOwner {
-  mine('mias'),
-  shared('compartidas');
+  mine('mine'),
+  shared('shared');
 
   const SavedViewsOwner(this.wire);
   final String wire;

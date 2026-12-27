@@ -124,7 +124,7 @@ class _StockBody extends ConsumerWidget {
         .toQuery()
         .facets
         .keys
-        .where((k) => k != 'vista')
+        .where((k) => k != 'show')
         .length;
 
     final header = <Widget>[

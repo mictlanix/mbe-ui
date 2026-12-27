@@ -19,15 +19,15 @@ const analyticsDetailPath = '/analytics/detail';
 /// `/analytics/customers/:customerId`.
 const analyticsCustomersPath = '/analytics/customers';
 
-/// Cliente 360's address for [customerId], with [query]'s `desde`, `hasta`
-/// and `sucursal` when given (`Customer360Query.toQuery`).
+/// Cliente 360's address for [customerId], with [query]'s `from`, `to`
+/// and `facility` when given (`Customer360Query.toQuery`).
 String customer360Path(int customerId, {ListQuery? query}) {
   final path = '$analyticsCustomersPath/$customerId';
   return query == null ? path : query.toUri(path).toString();
 }
 
-/// Descargas CSV (spec 089), shell branch 49: keys `desde`, `hasta`,
-/// `sucursal` (`DownloadsRange.toQuery`).
+/// Descargas CSV (spec 089), shell branch 49: keys `from`, `to`,
+/// `facility` (`DownloadsRange.toQuery`).
 const analyticsDownloadsPath = '/analytics/downloads';
 
 /// Fiscal y proveedores (spec 091).

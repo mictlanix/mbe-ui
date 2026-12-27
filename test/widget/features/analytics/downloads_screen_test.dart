@@ -392,7 +392,7 @@ void main() {
       final router = await pump(
         tester,
         location:
-            '$analyticsDownloadsPath?desde=2026-10-05&hasta=2026-10-20&sucursal=51',
+            '$analyticsDownloadsPath?from=2026-10-05&to=2026-10-20&facility=51',
       );
 
       await tap(tester, 'downloads_button_ventas');
@@ -407,9 +407,9 @@ void main() {
       await tap(tester, 'downloads_facility_all');
       final uri = router.routeInformationProvider.value.uri;
       expect(uri.path, analyticsDownloadsPath);
-      expect(uri.queryParameters['desde'], '2026-10-05');
-      expect(uri.queryParameters['hasta'], '2026-10-20');
-      expect(uri.queryParameters.containsKey('sucursal'), isFalse);
+      expect(uri.queryParameters['from'], '2026-10-05');
+      expect(uri.queryParameters['to'], '2026-10-20');
+      expect(uri.queryParameters.containsKey('facility'), isFalse);
       expect(key('downloads_facility_all'), findsNothing);
     });
 
@@ -417,15 +417,15 @@ void main() {
       final router = await pump(
         tester,
         location:
-            '$analyticsDownloadsPath?desde=2026-10-05&hasta=2026-10-20&sucursal=51',
+            '$analyticsDownloadsPath?from=2026-10-05&to=2026-10-20&facility=51',
       );
-      router.push('$analyticsDownloadsPath?desde=2026-09-01&hasta=2026-09-30');
+      router.push('$analyticsDownloadsPath?from=2026-09-01&to=2026-09-30');
       await tester.pumpAndSettle();
       router.pop();
       await tester.pumpAndSettle();
 
       expect(
-        router.routeInformationProvider.value.uri.queryParameters['desde'],
+        router.routeInformationProvider.value.uri.queryParameters['from'],
         '2026-10-05',
       );
       expect(key('downloads_facility_all'), findsOne);
@@ -437,7 +437,7 @@ void main() {
         tester,
         who: AnalyticsHarness.user(rights: _downloadsPayments, facilityId: 51),
         // A branch in the address is ignored.
-        location: '$analyticsDownloadsPath?sucursal=99',
+        location: '$analyticsDownloadsPath?facility=99',
       );
 
       expect(key('downloads_facility_fixed'), findsOne);
@@ -453,7 +453,7 @@ void main() {
       expect(q.facilityId, 51);
       expect(
         router.routeInformationProvider.value.uri.queryParameters,
-        contains('sucursal'),
+        contains('facility'),
         reason: 'the address was not rewritten by a download',
       );
     });
