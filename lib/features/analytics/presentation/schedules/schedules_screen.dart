@@ -30,6 +30,12 @@ const kSchedulesPageSize = 20;
 
 const _activeKey = 'active';
 
+/// Stands for any time when "Cuándo" is measured.
+const _widestTime = '00:00';
+
+/// A Material 3 [Switch] with its padding.
+const _switchWidth = 60.0;
+
 /// The tri-state Activo facet: null is Todos.
 bool? schedulesActiveFacet(ListQuery q) => switch (q.facet(_activeKey)) {
   'yes' => true,
@@ -148,9 +154,15 @@ class SchedulesScreen extends ConsumerWidget {
                     size: ColumnSize.S,
                     text: (r) => _ownerLabel(l10n, r),
                   ),
-                DataTableColumn.text(
+                DataTableColumn(
                   label: l10n.schedulesColumnWhen,
-                  text: (r) => scheduleWhenLabel(l10n, r.schedule),
+                  // Fits any daily or monthly send whole; a weekly one with
+                  // many days cuts its days, never its time (#567).
+                  fixedWidth: textColumnWidth(context, [
+                    l10n.schedulesWhenDaily(_widestTime),
+                    l10n.schedulesWhenMonthly('30', _widestTime),
+                  ]),
+                  cellBuilder: (context, r) => _WhenCell(r.schedule),
                 ),
                 DataTableColumn.text(
                   label: l10n.schedulesColumnFormat,
@@ -159,7 +171,9 @@ class SchedulesScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.schedulesColumnRecipients,
-                  size: ColumnSize.S,
+                  fixedWidth: textColumnWidth(context, [
+                    l10n.schedulesColumnRecipients,
+                  ], style: tableHeadingStyle(context)),
                   numeric: true,
                   cellBuilder: (context, r) {
                     final recipients = r.schedule.recipients;
@@ -204,10 +218,15 @@ class SchedulesScreen extends ConsumerWidget {
                 ),
                 DataTableColumn(
                   label: l10n.schedulesColumnActive,
-                  fixedWidth: statusColumnWidth(context, [
-                    l10n.scheduleStateOn,
-                    l10n.scheduleStateOff,
-                  ]),
+                  // Only an administrator sees others' schedules, whose state
+                  // is a chip; a switch needs less, so the row's Edit icon
+                  // stays in view at 1280 px (#567).
+                  fixedWidth: admin
+                      ? statusColumnWidth(context, [
+                          l10n.scheduleStateOn,
+                          l10n.scheduleStateOff,
+                        ])
+                      : _switchWidth + textColumnWidth(context, const []),
                   cellBuilder: (context, r) => r.isMine
                       ? _EnabledSwitch(row: r)
                       : StatusChip<bool>(
@@ -245,6 +264,33 @@ class SchedulesScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Cuándo" in the row: whole, or with only the days of a weekly send cut.
+class _WhenCell extends StatelessWidget {
+  const _WhenCell(this.schedule);
+
+  final Schedule schedule;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final label = scheduleWhenLabel(l10n, schedule);
+    if (schedule.cadence != ScheduleCadence.weekly) {
+      return Tooltip(message: label, child: Text(label));
+    }
+    final (:days, :time) = scheduleWeeklyParts(l10n, schedule);
+    return Tooltip(
+      message: label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(days)),
+          Text(time),
+        ],
+      ),
     );
   }
 }

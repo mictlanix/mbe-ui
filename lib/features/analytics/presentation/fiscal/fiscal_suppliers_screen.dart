@@ -18,6 +18,7 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/fiscal_suppliers_query.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_export_button.dart';
 import 'package:mbe_ui/features/analytics/presentation/fiscal/fiscal_suppliers_providers.dart';
@@ -142,27 +143,28 @@ class _PeriodChips extends ConsumerWidget {
       keyPrefix: 'fiscal_period',
       start: query.start,
       end: query.end,
+      chosen: query.period,
       presets: [
         (
-          key: 'lastMonth',
+          key: RangePeriod.lastMonth,
           label: l10n.analyticsPeriodLastMonth,
           start: lastMonth.start,
           end: lastMonth.end,
         ),
         (
-          key: 'year',
+          key: RangePeriod.year,
           label: l10n.analyticsPeriodThisYear,
           start: yearStart,
           end: yearEnd,
         ),
         (
-          key: 'last12',
+          key: RangePeriod.last12,
           label: l10n.customer360PeriodLast12,
           start: last12.start,
           end: last12.end,
         ),
       ],
-      onChanged: (start, end) {
+      onChanged: (start, end, chosen) {
         final problem = DashboardChoice(
           period: CustomPeriod(start, end),
         ).validate();
@@ -179,7 +181,7 @@ class _PeriodChips extends ConsumerWidget {
           );
           return;
         }
-        onChanged(query.copyWith(start: start, end: end));
+        onChanged(query.copyWith(start: start, end: end, period: chosen));
       },
     );
   }

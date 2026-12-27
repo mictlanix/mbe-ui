@@ -229,10 +229,13 @@ class _PurchaseRequestApprovalScreenState
           ],
         ),
         if (compact && canDecide)
-          Text(
-            l10n.purchaseRequestQueueHintOpen,
-            key: const Key('purchase_request_queue_hint'),
-            style: Theme.of(context).textTheme.bodySmall,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
+            child: Text(
+              l10n.purchaseRequestQueueHintOpen,
+              key: const Key('purchase_request_queue_hint'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
         Expanded(
           child: CatalogListStateView<PurchaseRequestSummary>(
@@ -459,7 +462,7 @@ class _CompactQueue extends ConsumerWidget {
         onTap: () => onOpen(r),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            spacing.md,
+            spacing.cardPadding,
             spacing.sm,
             spacing.xs,
             spacing.sm,

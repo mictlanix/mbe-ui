@@ -18,6 +18,7 @@ class RecordLink extends StatelessWidget {
     this.mono = false,
     this.color,
     this.labelKey,
+    this.ellipsize = false,
   });
 
   final String label;
@@ -33,24 +34,29 @@ class RecordLink extends StatelessWidget {
   /// A key for the label's [Text], for screens whose tests find it.
   final Key? labelKey;
 
+  /// Cuts a [label] that doesn't fit with "…", for a name (#566); the caller
+  /// shows it whole in a tooltip. A number or folio is never cut.
+  final bool ellipsize;
+
   @override
   Widget build(BuildContext context) {
     final gap = Theme.of(context).spacing.xxs;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final overflow = ellipsize ? TextOverflow.ellipsis : TextOverflow.visible;
     final text = mono
         ? RecordIdText.inherit(
             label,
             key: labelKey,
             color: color,
             maxLines: 1,
-            overflow: TextOverflow.visible,
+            overflow: overflow,
           )
         : Text(
             label,
             key: labelKey,
             style: color == null ? null : TextStyle(color: color),
             softWrap: false,
-            overflow: TextOverflow.visible,
+            overflow: overflow,
           );
     // The padding gives the highlight its even gap; the shift by that gap
     // puts the label back on the leading edge.

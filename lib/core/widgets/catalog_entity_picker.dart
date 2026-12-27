@@ -45,6 +45,7 @@ class CatalogEntityPicker<T extends Object> extends ConsumerStatefulWidget {
     this.bare = false,
     this.optionImageUrl,
     this.optionSubtitle,
+    this.optionIcon,
     this.autofocus = false,
   });
 
@@ -84,6 +85,11 @@ class CatalogEntityPicker<T extends Object> extends ConsumerStatefulWidget {
   /// `null` (the default) keeps the default text-only option rendering
   /// unless [optionImageUrl] is set.
   final String? Function(T)? optionSubtitle;
+
+  /// Leads each suggestion row with this icon instead of a thumbnail, for
+  /// options that are not products (e.g. users). Applies only to the rows
+  /// [optionImageUrl] or [optionSubtitle] turn on.
+  final IconData? optionIcon;
 
   @override
   ConsumerState<CatalogEntityPicker<T>> createState() =>
@@ -253,6 +259,7 @@ class _CatalogEntityPickerState<T extends Object>
               displayStringForOption: widget.displayStringForOption,
               optionImageUrl: widget.optionImageUrl,
               optionSubtitle: widget.optionSubtitle,
+              optionIcon: widget.optionIcon,
             ),
     );
   }
@@ -350,6 +357,7 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
     required this.displayStringForOption,
     required this.optionImageUrl,
     required this.optionSubtitle,
+    required this.optionIcon,
   });
 
   final bool opensUp;
@@ -359,6 +367,7 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
   final String Function(T) displayStringForOption;
   final String? Function(T)? optionImageUrl;
   final String? Function(T)? optionSubtitle;
+  final IconData? optionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -376,10 +385,13 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
             itemBuilder: (context, index) {
               final option = list[index];
               return ListTile(
-                leading: ProductPhoto(
-                  photoUrl: optionImageUrl?.call(option),
-                  size: 40,
-                ),
+                leading: switch (optionIcon) {
+                  final icon? => CircleAvatar(child: Icon(icon)),
+                  null => ProductPhoto(
+                    photoUrl: optionImageUrl?.call(option),
+                    size: 40,
+                  ),
+                },
                 title: _oneLine(displayStringForOption(option)),
                 subtitle: switch (optionSubtitle?.call(option)) {
                   final subtitle? when subtitle.isNotEmpty => _oneLine(

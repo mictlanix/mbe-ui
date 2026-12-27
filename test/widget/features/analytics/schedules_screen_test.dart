@@ -1,4 +1,6 @@
+import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,10 +13,14 @@ import 'package:mbe_ui/features/analytics/presentation/schedules/schedules_scree
 
 import '../../../unit/features/analytics/fake_saved_views_repository.dart';
 import '../../../unit/features/analytics/saved_views_fixtures.dart';
+import '../../../golden/golden_harness.dart' show loadGoldenFonts;
 import 'analytics_harness.dart';
 
 /// Spec 092 T025, T029: Envíos programados.
 void main() {
+  // Real widths: the test font is far wider than the app's.
+  setUpAll(loadGoldenFonts);
+
   late AnalyticsHarness harness;
   late FakeSavedViewsRepository fake;
   Uri? opened;
@@ -69,7 +75,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(inTable(find.text('Lun y jue · 08:00')), findsOneWidget);
+    expect(inTable(find.byTooltip('Lun y jue · 08:00')), findsOneWidget);
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsOneWidget);
     expect(inTable(find.text('Diario · 07:30')), findsOneWidget);
     expect(inTable(find.text('PDF')), findsWidgets);
@@ -153,12 +159,12 @@ void main() {
     await pick('no');
     expect(location(router).queryParameters['active'], 'no');
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsOneWidget);
-    expect(inTable(find.text('Lun y jue · 08:00')), findsNothing);
+    expect(inTable(find.byTooltip('Lun y jue · 08:00')), findsNothing);
 
     await pick('yes');
     expect(location(router).queryParameters['active'], 'yes');
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsNothing);
-    expect(inTable(find.text('Lun y jue · 08:00')), findsOneWidget);
+    expect(inTable(find.byTooltip('Lun y jue · 08:00')), findsOneWidget);
 
     await pick('all');
     expect(location(router).queryParameters.containsKey('active'), isFalse);
@@ -251,5 +257,56 @@ void main() {
       expect(key('schedule_edit_1'), findsOneWidget);
       expect(key('schedule_enabled_2'), findsOneWidget);
     });
+  });
+
+  testWidgets('at 1280 px "Cuándo" and the Destinatarios heading are whole, '
+      'and a long weekly send cuts its days, not its time (#567)', (
+    tester,
+  ) async {
+    fake.schedules.add(aSchedule(id: 4, weekdays: const [1, 2, 3, 4, 5, 6, 7]));
+    await pump(tester);
+
+    bool whole(Finder text) {
+      final box = tester.renderObject<RenderParagraph>(
+        find.descendant(of: text, matching: find.byType(RichText)).first,
+      );
+      return box.size.width + 0.01 >= box.getMaxIntrinsicWidth(double.infinity);
+    }
+
+    for (final t in [
+      'Mensual · día 31 · 07:30',
+      'Diario · 07:30',
+      'Lun y jue',
+      'Destinatarios',
+    ]) {
+      expect(whole(inTable(find.text(t))), isTrue, reason: t);
+    }
+    const all = 'Lun, mar, mié, jue, vie, sáb y dom';
+    expect(whole(inTable(find.text(all))), isFalse);
+    expect(inTable(find.byTooltip('$all · 08:00')), findsOneWidget);
+    for (final e in inTable(find.text(' · 08:00')).evaluate()) {
+      expect(whole(find.byWidget(e.widget)), isTrue);
+    }
+  });
+
+  testWidgets('beside the menu in a 1280 px window a user sees the whole row, '
+      'its Edit icon included (#567)', (tester) async {
+    await harness.pumpChild(
+      tester,
+      const SizedBox(height: 800, child: SchedulesScreen(query: ListQuery())),
+      surface: const Size(1040, 800),
+      appTheme: true,
+      who: AnalyticsHarness.user(
+        rights: AnalyticsHarness.none,
+        userId: 'admin',
+      ),
+      extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+    );
+    final table = tester.widget<PaginatedDataTable2>(
+      find.byWidgetPredicate((w) => w is PaginatedDataTable2),
+    );
+    final card = tester.getRect(find.byWidget(table));
+    expect(table.minWidth, lessThanOrEqualTo(card.width));
+    expect(key('schedule_edit_1').hitTestable(), findsOneWidget);
   });
 }

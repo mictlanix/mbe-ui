@@ -32,6 +32,16 @@ String scheduleWhenLabel(AppLocalizations l10n, Schedule s) {
   };
 }
 
+/// The end of a weekly schedule's [scheduleWhenLabel], " · 08:00", and what
+/// comes before it, its days: the days may be cut, the time never (#567).
+({String days, String time}) scheduleWeeklyParts(
+  AppLocalizations l10n,
+  Schedule s,
+) => (
+  days: _days(l10n, [...s.weekdays]..sort()),
+  time: l10n.schedulesWhenWeekly('', scheduleTimeLabel(s.time)),
+);
+
 /// "Lun", "Lun y jue", "Lun, mar y jue": the first name capitalized, the
 /// rest in lower case, as a phrase.
 String _days(AppLocalizations l10n, List<int> days) {

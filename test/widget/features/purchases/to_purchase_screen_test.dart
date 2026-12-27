@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_order.dart';
@@ -467,6 +468,44 @@ void main() {
       const EdgeInsets.only(bottom: 8),
     );
   });
+
+  for (final surface in const [Size(1400, 1000), Size(390, 844)]) {
+    testWidgets('the cards and the refusal line up with the search bar at '
+        '${surface.width.toInt()} (#573)', (tester) async {
+      serve([norte]);
+      when(
+        () => h.orders.createFromGroup(supplierId: 12, facilityId: 2),
+      ).thenAnswer(
+        (_) async => throw aRefusal(
+          api.ErrorCode.purchaseOrderPeriodNothingPending,
+          'purchase_order.nothing_pending',
+        ),
+      );
+      await pumpScreen(tester, surface: surface);
+      await tester.tap(createButton());
+      await tester.pumpAndSettle();
+
+      final bar = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(CatalogFilterBar),
+              matching: find.byType(LayoutBuilder),
+            )
+            .first,
+      );
+      for (final k in ['to_purchase_group_12_2', 'to_purchase_refusal']) {
+        final rect = tester.getRect(
+          k.contains('group')
+              ? find
+                    .descendant(of: key(k), matching: find.byType(Material))
+                    .first
+              : key(k),
+        );
+        expect(rect.left, bar.left, reason: k);
+        expect(rect.right, bar.right, reason: k);
+      }
+    });
+  }
 
   group('a search that hides some of a group\'s lines (#412)', () {
     // The search shows 1 of the group's 3 lines; Crear orden takes just that

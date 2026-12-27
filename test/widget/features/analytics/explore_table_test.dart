@@ -514,4 +514,100 @@ void main() {
     expect(opened?.queryParameters['flag'], 'dead');
     expect(opened?.queryParametersAll['f'], ['warehouse:3']);
   });
+
+  group('names and headings (#566)', () {
+    const long = 'TLAPALERIA  INSURGENTES (GUSTAVO GONZALEZ GARCIA )';
+
+    Future<void> pumpNames(
+      WidgetTester tester, {
+      required Size surface,
+      double scale = 1,
+      List<api.MeasureKey> measures = const [api.MeasureKey.grossSales],
+    }) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final values = {for (final m in measures) wireOf(m): '1234.00'};
+      final share = {for (final m in measures) wireOf(m): '0.5000'};
+      await harness.pumpChild(
+        tester,
+        ExploreTable(
+          definition: ExploreDefinition(
+            measures: measures,
+            dimensions: const [api.DimensionKey.customer],
+            comparison: ExploreComparison.none,
+          ),
+          result: ExploreResult(
+            asOf: DateTime(2026, 12, 16, 10),
+            rows: [
+              ExploreRow(
+                keys: const [
+                  RowKey(
+                    dimension: api.DimensionKey.customer,
+                    value: '4',
+                    label: long,
+                  ),
+                ],
+                values: values,
+                share: share,
+              ),
+            ],
+            totals: ExploreRow(values: values, share: share),
+          ),
+          catalog: catalogFixture(),
+        ),
+        surface: surface,
+        appTheme: true,
+      );
+      expect(tester.takeException(), isNull);
+    }
+
+    final many = [
+      for (final m in catalogFixture().measures)
+        if (m.unit == MeasureUnit.money) m.key,
+    ].take(8).toList();
+
+    for (final (surface, scale) in [
+      (AnalyticsHarness.desktop, 1.0),
+      (AnalyticsHarness.desktop, 1.3),
+      (AnalyticsHarness.phone, 1.0),
+      (AnalyticsHarness.phone, 1.3),
+    ]) {
+      testWidgets('a long customer name stays in its column at '
+          '${surface.width.toInt()} × $scale', (tester) async {
+        await pumpNames(tester, surface: surface, scale: scale, measures: many);
+        final name = find.text(long);
+        final figure = find.byKey(Key('explore_cell_0_${wireOf(many.first)}'));
+        expect(
+          tester.getRect(name).right,
+          lessThanOrEqualTo(tester.getRect(figure).left),
+        );
+        expect(tester.widget<Text>(name).overflow, TextOverflow.ellipsis);
+        expect(find.byTooltip(long), findsOneWidget);
+        expect(
+          find.byKey(const Key('explore_customer_360_4')).hitTestable(),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets(
+      'with room to spare the share heading shows its measure whole',
+      (tester) async {
+        await pumpNames(tester, surface: AnalyticsHarness.desktop);
+        final headings = find.descendant(
+          of: find.text('Ventas brutas'),
+          matching: find.byType(RichText),
+        );
+        expect(headings, findsNWidgets(2));
+        for (final e in headings.evaluate()) {
+          final box = e.renderObject! as RenderParagraph;
+          expect(box.didExceedMaxLines, isFalse);
+          expect(
+            box.size.width + 0.01,
+            greaterThanOrEqualTo(box.getMaxIntrinsicWidth(double.infinity)),
+          );
+        }
+      },
+    );
+  });
 }

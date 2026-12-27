@@ -8,6 +8,7 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/fiscal_suppliers.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 
 part 'fiscal_suppliers_query.freezed.dart';
 
@@ -30,7 +31,7 @@ enum PurchasesGroupBy {
 const kPurchasesProductTop = 100;
 
 /// Fiscal y proveedores' addressable state (spec 091 data-model.md). URL
-/// keys: `from`, `to`, `facility`, `issuer`, `group`, `product`,
+/// keys: `from`, `to`, `period`, `facility`, `issuer`, `group`, `product`,
 /// `supplier`. Defaults are left out.
 @freezed
 abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
@@ -39,6 +40,9 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   const factory FiscalSuppliersQuery({
     required DateTime start,
     required DateTime end,
+
+    /// The pressed preset, when the dates alone would mean another (#564).
+    RangePeriod? period,
 
     /// Null: the server scopes.
     int? facilityId,
@@ -72,6 +76,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
     return FiscalSuppliersQuery(
       start: start,
       end: end,
+      period: RangePeriod.fromWire(query.facet('period')),
       facilityId: int.tryParse(query.facet('facility') ?? ''),
       issuer: issuer == null || issuer.isEmpty ? null : issuer,
       groupBy: PurchasesGroupBy.fromWire(query.facet('group')),
@@ -86,6 +91,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
     return const ListQuery()
         .withFacet('from', start == d.start ? null : formatIsoDate(start))
         .withFacet('to', end == d.end ? null : formatIsoDate(end))
+        .withFacet('period', period?.wire)
         .withFacet('facility', facilityId?.toString())
         .withFacet('issuer', issuer)
         .withFacet(
@@ -99,6 +105,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   /// The part of the state Facturación reads (period, branch, issuer): the
   /// purchases fields are cleared so a Compras change never reloads it.
   FiscalSuppliersQuery get invoicingKey => copyWith(
+    period: null,
     groupBy: PurchasesGroupBy.supplier,
     productId: null,
     supplierId: null,
@@ -109,7 +116,7 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
 
   /// The part of the state Compras reads: the issuer is cleared so choosing
   /// one never reloads it.
-  FiscalSuppliersQuery get purchasesKey => copyWith(issuer: null);
+  FiscalSuppliersQuery get purchasesKey => copyWith(issuer: null, period: null);
 
   api.AnalyticsFilter _filter(api.DimensionKey d, String value) =>
       api.AnalyticsFilter(

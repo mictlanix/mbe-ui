@@ -22,6 +22,7 @@ import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/domain/range_period.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/customer360.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
@@ -78,7 +79,7 @@ class Customer360Screen extends ConsumerWidget {
     final spacing = Theme.of(context).spacing;
     final today = ref.watch(analyticsTodayProvider);
     final q = Customer360Query.fromQuery(query, id, today);
-    final state = ref.watch(customer360Provider(q));
+    final state = ref.watch(customer360Provider(q.requestKey));
     // 2: Customers read. Without it the header isn't requested.
     final header =
         ref
@@ -122,8 +123,9 @@ class Customer360Screen extends ConsumerWidget {
         Customer360PeriodChips(
           start: q.start,
           end: q.end,
-          onChanged: (start, end) =>
-              _applyPeriod(context, q, start, end, apply),
+          chosen: q.period,
+          onChanged: (start, end, chosen) =>
+              _applyPeriod(context, q, start, end, chosen, apply),
         ),
         _BranchButton(query: q, onChanged: apply),
       ],
@@ -140,7 +142,7 @@ class Customer360Screen extends ConsumerWidget {
           ListFailedView(
             error: error,
             retryLabel: l10n.retryButton,
-            onRetry: () => ref.invalidate(customer360Provider(q)),
+            onRetry: () => ref.invalidate(customer360Provider(q.requestKey)),
           ),
           true,
         ),
@@ -219,6 +221,7 @@ class Customer360Screen extends ConsumerWidget {
     Customer360Query q,
     DateTime start,
     DateTime end,
+    RangePeriod? chosen,
     void Function(Customer360Query) apply,
   ) {
     final problem = DashboardChoice(
@@ -237,7 +240,7 @@ class Customer360Screen extends ConsumerWidget {
       );
       return;
     }
-    apply(q.copyWith(start: start, end: end));
+    apply(q.copyWith(start: start, end: end, period: chosen));
   }
 
   void _export(

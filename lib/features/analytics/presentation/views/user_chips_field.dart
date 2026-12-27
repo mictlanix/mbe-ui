@@ -90,6 +90,7 @@ class _UserChipsFieldState extends ConsumerState<UserChipsField> {
               (_searchFailed ? l10n.savedViewUserSearchFailed : null),
           displayStringForOption: (u) => u.id,
           optionSubtitle: (u) => u.name,
+          optionIcon: Icons.person_outline,
           optionsBuilder: _search,
           onSelected: (u) => widget.onChanged([...value, u.id]),
         ),

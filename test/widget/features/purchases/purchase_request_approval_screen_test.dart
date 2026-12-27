@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
+import 'package:mbe_ui/core/widgets/document_folio.dart';
 import 'package:mbe_ui/core/design/text_scale.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/features/purchases/domain/entities/purchase_request.dart';
@@ -283,6 +285,33 @@ void main() {
 
       expect(key('purchase_request_queue_row_4'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the hint and the rows line up with the bar (#573)', (
+      tester,
+    ) async {
+      h.serveQueue(rows);
+      await pumpQueue(tester, surface: phone);
+
+      final hint = tester.getRect(key('purchase_request_queue_hint'));
+      final folio = tester.getRect(
+        find
+            .descendant(
+              of: key('purchase_request_queue_row_1'),
+              matching: find.byType(DocumentFolio),
+            )
+            .first,
+      );
+      final bar = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(CatalogFilterBar),
+              matching: find.byType(LayoutBuilder),
+            )
+            .first,
+      );
+      expect(hint.left, bar.left);
+      expect(folio.left, bar.left);
     });
 
     testWidgets('96 read only: rows open, no ✓ and no hint', (tester) async {

@@ -95,13 +95,12 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
     super.dispose();
   }
 
+  bool get _canSave =>
+      _name.text.trim().isNotEmpty && _period.validate() == null;
+
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
     final name = _name.text.trim();
-    if (name.isEmpty) {
-      setState(() => _nameError = l10n.savedViewNameRequired);
-      return;
-    }
     final navigator = Navigator.of(context);
     setState(() {
       _busy = true;
@@ -169,7 +168,7 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
         key: const Key('save_view_submit'),
         label: l10n.saveButton,
         busy: _busy,
-        onPressed: _period.validate() == null ? _submit : null,
+        onPressed: _canSave ? _submit : null,
       ),
       secondaryAction: ResponsiveDialogAction(
         key: const Key('save_view_cancel'),
@@ -193,13 +192,12 @@ class _SaveViewDialogState extends ConsumerState<SaveViewDialog> {
             autofocus: true,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: l10n.nameLabel,
+              labelText: '${l10n.nameLabel} *',
               errorText: _nameError,
             ),
-            onChanged: (_) {
-              if (_nameError != null) setState(() => _nameError = null);
-            },
-            onSubmitted: (_) => _period.validate() == null ? _submit() : null,
+            // Guardar follows the name (DESIGN.md §4.2.6 rule 2).
+            onChanged: (_) => setState(() => _nameError = null),
+            onSubmitted: (_) => _canSave ? _submit() : null,
           ),
           SizedBox(height: spacing.md),
           ViewPeriodField(
