@@ -123,6 +123,9 @@ class SeriesChartCard extends ConsumerWidget {
   Widget _bar(_SeriesFormat format, String measure) {
     final data = series.data;
     final rows = data.rows;
+    if (!data.grouped) {
+      return _measureBars(format);
+    }
     final others = data.others;
     String name(int i) =>
         i < rows.length ? rows[i].label : format.l10n.analyticsOthers;
@@ -133,6 +136,24 @@ class SeriesChartCard extends ConsumerWidget {
       others: others == null ? null : plotValue(others.values[measure]) ?? 0,
       label: name,
       tooltip: (i) => '${name(i)}: ${format.value(measure, raw(i))}',
+      emptyText: format.l10n.analyticsNoData,
+    );
+  }
+
+  /// A series without a dimension ("Cobrado vs. vencido") has no rows: its
+  /// figures are the totals, one bar per measure.
+  Widget _measureBars(_SeriesFormat format) {
+    final totals = series.data.totals.values;
+    final measures = [
+      for (final m in series.data.measures)
+        if (plotValue(totals[m]) != null) m,
+    ];
+    String name(int i) => measureLabel(format.l10n, measures[i]);
+    return AnalyticsBarChart(
+      values: [for (final m in measures) plotValue(totals[m])!],
+      label: name,
+      tooltip: (i) =>
+          '${name(i)}: ${format.value(measures[i], totals[measures[i]])}',
       emptyText: format.l10n.analyticsNoData,
     );
   }

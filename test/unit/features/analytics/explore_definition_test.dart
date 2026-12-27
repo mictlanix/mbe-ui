@@ -486,6 +486,21 @@ void main() {
       expect(r.end.toDateTime(), _today);
     });
 
+    test('empty dates are asked for only when the date is the one dimension '
+        '(#533)', () {
+      bool? fill(List<api.DimensionKey> dimensions) => ExploreDefinition(
+        measures: const [api.MeasureKey.netSales],
+        dimensions: dimensions,
+      ).toRequest(_today, const WideAccountsScope())!.fillDates;
+
+      expect(fill(const [api.DimensionKey.date]), isTrue);
+      expect(
+        fill(const [api.DimensionKey.date, api.DimensionKey.product]),
+        isFalse,
+      );
+      expect(fill(const [api.DimensionKey.product]), isFalse);
+    });
+
     test('no comparison and no date leave those fields out', () {
       final r = _def()
           .copyWith(comparison: ExploreComparison.none)

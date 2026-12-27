@@ -42,12 +42,15 @@ final class DetailExportSource extends ExportSource {
     required String title,
     required ExportFormat format,
     required DateTime today,
-  }) => exportFileName(
-    title: title,
-    start: query.start,
-    end: query.end,
-    format: format,
-  );
+  }) {
+    final asOf = query.asOfDate(today);
+    return exportFileName(
+      title: title,
+      start: asOf ?? query.start,
+      end: asOf ?? query.end,
+      format: format,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -243,7 +246,8 @@ const _accents = {
 String plainLowercase(String text) =>
     text.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
 
-/// `<title-slug>_<from>_<to>.<ext>`: the server names files by id, so the app
+/// `<title-slug>_<from>_<to>.<ext>`, or `<title-slug>_<date>.<ext>` when both
+/// dates are the same day: the server names files by id, so the app
 /// names them (research R14). Lowercase, accent-free, anything else a dash.
 String exportFileName({
   required String title,
@@ -255,7 +259,9 @@ String exportFileName({
   final slug = plain
       .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
-  return '${slug}_${formatIsoDate(start)}_${formatIsoDate(end)}.${format.name}';
+  final from = formatIsoDate(start), to = formatIsoDate(end);
+  final dates = from == to ? from : '${from}_$to';
+  return '${slug}_$dates.${format.name}';
 }
 
 /// `explorar-<fecha>.<ext>`: an Explorar export, named by the day it is made.

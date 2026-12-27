@@ -72,6 +72,7 @@ SeriesFigure mapSeries(api.AnalyticsSeries s) {
     chart: ChartKind.fromWire(s.chart),
     data: SeriesData(
       measures: [for (final m in q.definition.measures) wireOf(m)],
+      grouped: q.definition.dimensions?.isNotEmpty ?? false,
       rows: [for (final row in q.rows) _mapRow(row)],
       others: q.others == null ? null : _mapRow(q.others!),
       totals: _mapRow(q.totals),
@@ -146,6 +147,13 @@ ExploreResult mapExploreResult(api.AnalyticsQueryResponse r) => ExploreResult(
   effectiveGrain: r.definition.grain,
   start: r.definition.start.toDateTime(),
   end: r.definition.end.toDateTime(),
+  compared: switch ((r.comparisonStart, r.comparisonEnd)) {
+    (final api.Date s, final api.Date e) => (
+      start: s.toDateTime(),
+      end: e.toDateTime(),
+    ),
+    _ => null,
+  },
   rows: orderRangeRows([for (final row in r.rows) _mapExploreRow(row)]),
   others: r.others == null ? null : _mapExploreRow(r.others!),
   totals: _mapExploreRow(r.totals),

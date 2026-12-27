@@ -8,6 +8,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/core/widgets/charts/analytics_bar_chart.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
@@ -397,6 +398,62 @@ void main() {
       '25.30 %',
     );
     expect(tester.widget<Text>(key('analytics_kpi_net_sales')).data, '—');
+  });
+
+  testWidgets('a bar series without a dimension draws its totals, one bar per '
+      'measure (#518)', (tester) async {
+    h.repository.dashboards[AnalyticsFamily.sales] = _dashboard(
+      AnalyticsFamily.sales,
+      series: const [
+        SeriesFigure(
+          key: 'collected_vs_due',
+          chart: ChartKind.bar,
+          data: SeriesData(
+            measures: ['due_in_period', 'due_collected', 'collected_on_credit'],
+            grouped: false,
+            totals: SeriesRow(
+              values: {
+                'due_in_period': '55006.40',
+                'due_collected': '1.00',
+                'collected_on_credit': null,
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+    await pump(tester, who: AnalyticsHarness.user());
+
+    final chart = tester.widget<AnalyticsBarChart>(
+      find.byType(AnalyticsBarChart),
+    );
+    expect(chart.values, [55006.40, 1.0]);
+    expect(chart.label(0), 'Vence en el periodo');
+    expect(chart.tooltip(0), contains('55'));
+  });
+
+  testWidgets('a ranking with no rows stays empty, though its total is zero', (
+    tester,
+  ) async {
+    h.repository.dashboards[AnalyticsFamily.sales] = _dashboard(
+      AnalyticsFamily.sales,
+      series: const [
+        SeriesFigure(
+          key: 'top_debtors',
+          chart: ChartKind.bar,
+          data: SeriesData(
+            measures: ['receivable'],
+            totals: SeriesRow(values: {'receivable': '0.00'}),
+          ),
+        ),
+      ],
+    );
+    await pump(tester, who: AnalyticsHarness.user());
+
+    final chart = tester.widget<AnalyticsBarChart>(
+      find.byType(AnalyticsBarChart),
+    );
+    expect(chart.values, isEmpty);
   });
 
   testWidgets('an unknown KPI key shows the key', (tester) async {

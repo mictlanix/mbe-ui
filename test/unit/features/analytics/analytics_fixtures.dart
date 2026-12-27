@@ -619,6 +619,8 @@ Map<String, Object?> queryResponseJson({
 
   return {
     'as_of': '2026-12-16T10:00:00Z',
+    if (comparison) 'comparison_start': '2026-11-01',
+    if (comparison) 'comparison_end': '2026-11-16',
     'definition': {
       'measures': ['net_sales', 'gross_sales'],
       'dimensions': ['salesperson'],
@@ -693,6 +695,9 @@ ExploreResult exploreResultFixture({
     effectiveGrain: grain,
     start: DateTime(2026, 12, 1),
     end: DateTime(2026, 12, 16),
+    compared: comparison
+        ? (start: DateTime(2026, 11, 1), end: DateTime(2026, 11, 16))
+        : null,
     rows: [
       ExploreRow(
         keys: const [

@@ -30,6 +30,7 @@ import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dar
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_filter_sheet.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/export/export_dialog.dart';
+import 'package:mbe_ui/features/analytics/presentation/filter_value_name.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/save_view_button.dart';
 import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -70,6 +71,9 @@ class AnalyticsDetailScreen extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final detail = ref.watch(detailPageProvider(q));
     final branch = _branchName(l10n, ref, q.facilityId);
+    final scope = _scopeLine(l10n, fmt, ref, q, branch, detail.value?.asOf);
+
+    final asOfList = q.asOfDate(ref.watch(analyticsTodayProvider)) != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +100,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
                   source: DetailExportSource(q),
                   title: _title(l10n, fmt, q, branch),
                   total: page.page.total,
-                  scope: _scopeLine(l10n, fmt, ref, q, branch, page.asOf),
+                  scope: scope,
                 ),
               _ => null,
             },
@@ -121,16 +125,15 @@ class AnalyticsDetailScreen extends ConsumerWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: spacing.screenMargin),
-            child: Text(
-              _scopeLine(l10n, fmt, ref, q, branch, detail.value?.asOf),
-              key: const Key('analytics_detail_scope'),
-            ),
+            child: Text(scope, key: const Key('analytics_detail_scope')),
           ),
           Expanded(
             child: CatalogListStateView<api.AnalyticsDetailItem>(
               state: detail.whenData((d) => d.page),
               isFiltered: false,
-              emptyMessage: l10n.analyticsDetailEmpty,
+              emptyMessage: asOfList
+                  ? l10n.analyticsDetailEmptyAsOf
+                  : l10n.analyticsDetailEmpty,
               clearFiltersLabel: l10n.clearAllFilters,
               onClearFilters: () {},
               retryLabel: l10n.retryButton,
@@ -191,10 +194,32 @@ String? _branchName(AppLocalizations l10n, WidgetRef ref, int? facilityId) {
   return name ?? entityRef(l10n, EntityKind.facility, facilityId);
 }
 
+/// The branch the scope line names: [branch], the one the address asks for,
+/// else the only one a user limited to a branch gets, else every branch. Null
+/// when a filter already names the branch.
+String? _scopeBranch(
+  AppLocalizations l10n,
+  WidgetRef ref,
+  DetailQuery q,
+  String? branch,
+) {
+  if (branch != null) return branch;
+  if (q.filters.any((f) => f.dimension == api.DimensionKey.facility)) {
+    return null;
+  }
+  // Their own branch: read without Facilities (29), as Explorar does.
+  return switch (ref.watch(accountsScopeProvider)) {
+    ScopedAccountsScope(:final facilityId) =>
+      ref.watch(facilityDisplayNameProvider(facilityId)).value ??
+          entityRef(l10n, EntityKind.facility, facilityId),
+    _ => l10n.analyticsAllBranches,
+  };
+}
+
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
 /// `overdue`, whose period the server ignores, and for receivables, a
-/// balance at their date), the branch and the VAT treatment. The "as of"
-/// date is the response's; until it arrives, today.
+/// balance at their date), the branch, the list's filters by name and the VAT
+/// treatment. The "as of" date is the response's; until it arrives, today.
 String _scopeLine(
   AppLocalizations l10n,
   AppFormatters fmt,
@@ -204,15 +229,15 @@ String _scopeLine(
   DateTime? asOf,
 ) {
   final d = fmt.display;
-  final branchText = branch ?? l10n.analyticsAllBranches;
+  final branchText = [
+    ?_scopeBranch(l10n, ref, q, branch),
+    for (final f in q.filters) filterScopeText(l10n, ref, f.dimension, f.value),
+  ].join(' · ');
   final vat = q.vat == api.VatTreatment.included
       ? l10n.analyticsVatIncluded
       : l10n.analyticsVatExcluded;
-  if (q.kind == api.DetailKind.receivables) {
-    return l10n.analyticsDetailAsOf(d.date(q.end), branchText, vat);
-  }
-  if (q.flag == api.DetailFlag.overdue) {
-    final date = asOf?.toLocal() ?? ref.watch(analyticsTodayProvider);
+  final date = q.asOfDate(asOf?.toLocal() ?? ref.watch(analyticsTodayProvider));
+  if (date != null) {
     return l10n.analyticsDetailAsOf(d.date(date), branchText, vat);
   }
   final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
@@ -255,7 +280,7 @@ class _DetailBody extends ConsumerWidget {
               ? l10n.analyticsDetailBalance
               : query.kind == api.DetailKind.commissionLines
               ? l10n.commissionColumnCommission
-              : l10n.analyticsDetailAmount,
+              : detailAmountLabel(l10n, query.kind),
           d.currency(sums['amount']),
         ),
       // The fiscal documents' sums (spec 091 research R6), each only when the

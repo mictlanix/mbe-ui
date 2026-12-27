@@ -13526,7 +13526,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analyticsVatIncluded => 'Con IVA';
 
   @override
-  String get analyticsDetailEmpty => 'No hay documentos para esta alerta.';
+  String get analyticsDetailEmpty =>
+      'No hay documentos para este periodo y estos filtros.';
+
+  @override
+  String get analyticsDetailEmptyAsOf =>
+      'No hay documentos a esta fecha con estos filtros.';
 
   @override
   String get analyticsSortBy => 'Ordenar por';

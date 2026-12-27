@@ -157,7 +157,7 @@ void main() {
         'Fecha',
         'Producto',
         'Cantidad',
-        'Importe',
+        'Ventas brutas',
         'Costo',
         'Margen',
       ]);

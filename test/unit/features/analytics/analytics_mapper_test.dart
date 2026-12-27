@@ -238,6 +238,14 @@ void main() {
         end: DateTime(2026, 10, 31),
       ));
     });
+
+    test('the comparison dates are the server\'s, null without one (#533)', () {
+      expect(map(queryResponseJson()).compared, (
+        start: DateTime(2026, 11, 1),
+        end: DateTime(2026, 11, 16),
+      ));
+      expect(map(queryResponseJson(comparison: false)).compared, isNull);
+    });
   });
 
   group('range order (spec 088 research R6)', () {

@@ -147,12 +147,13 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     void open(DetailQuery q) =>
         context.push(q.toUri(analyticsDetailPath).toString());
     final customerLinks = canOpenCustomer360(access);
+    final grain = result.effectiveGrain;
     DetailQuery? cellQuery(ExploreTableRow r, api.MeasureKey m) => r.isSummary
         ? null
-        : cellTarget(r.row, m, definition, access, today: today);
+        : cellTarget(r.row, m, definition, access, today: today, grain: grain);
     final rowQueries = [
       for (final r in result.rows)
-        rowTarget(r, definition, access, today: today),
+        rowTarget(r, definition, access, today: today, grain: grain),
     ];
     DetailQuery? rowQuery(ExploreTableRow r) =>
         r.isSummary ? null : rowQueries[r.index!];

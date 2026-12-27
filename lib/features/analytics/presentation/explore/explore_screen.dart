@@ -249,8 +249,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           definition: definition,
           today: today,
           branch: branch,
-          asOf: result.asOf,
-          served: result.served,
+          result: result,
         ),
       );
     };

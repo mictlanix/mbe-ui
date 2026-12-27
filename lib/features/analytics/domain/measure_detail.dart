@@ -237,6 +237,11 @@ const _lineLevel = {
 /// measure is unmapped, the row is Otros or Total (no keys), or the user may
 /// not open that kind (FR-015, FR-016). [today] resolves a preset period.
 ///
+/// A date row opens its own dates ([_bucketDates]) instead of a `date`
+/// filter: the detail has no grain, so it reads a month's `2026-11-01` as that
+/// one day and lists nothing. [grain] is the one the server used, which may
+/// differ from the definition's (R13).
+///
 /// The measure's fixed filter joins the row's drill. Also null when the
 /// drill holds an empty value, apart from the "(none)" sales agent row,
 /// whose `[""]` lists the receivables without an agent (mbe-api#388; the
@@ -249,6 +254,7 @@ DetailQuery? cellTarget(
   ExploreDefinition definition,
   AccessControlService access, {
   required DateTime today,
+  api.Grain? grain,
 }) {
   final detail = kMeasureDetail[measure];
   if (detail == null || row.keys.isEmpty) return null;
@@ -265,9 +271,19 @@ DetailQuery? cellTarget(
   final lineLevel = definition.dimensions.any(_lineLevel.contains);
   final kind = lineLevel ? detail.lineLevelKind ?? detail.kind : detail.kind;
   if (!canOpenDetail(access, kind)) return null;
-  final (start, end) = DashboardChoice(
-    period: definition.period,
-  ).resolve(today);
+  var (start, end) = DashboardChoice(period: definition.period).resolve(today);
+  final bucket = parseIsoDate(
+    row.drill
+        .where((f) => f.dimension == api.DimensionKey.date)
+        .firstOrNull
+        ?.values
+        .singleOrNull,
+  );
+  if (bucket != null) {
+    final (first, last) = _bucketDates(bucket, grain ?? definition.grain);
+    if (first.isAfter(start)) start = first;
+    if (last.isBefore(end)) end = last;
+  }
   return DetailQuery(
     kind: kind,
     flag: detail.flag,
@@ -279,11 +295,24 @@ DetailQuery? cellTarget(
         : api.VatTreatment.excluded,
     filters: [
       for (final f in row.drill)
-        for (final v in f.values) (dimension: f.dimension, value: v),
+        if (bucket == null || f.dimension != api.DimensionKey.date)
+          for (final v in f.values) (dimension: f.dimension, value: v),
       if (fixed != null && drilled == null) fixed,
     ],
   );
 }
+
+/// The first and last day of the [grain] bucket that starts on [start].
+(DateTime, DateTime) _bucketDates(DateTime start, api.Grain grain) => (
+  start,
+  switch (grain) {
+    api.Grain.week => DateTime(start.year, start.month, start.day + 6),
+    api.Grain.month => DateTime(start.year, start.month + 1, 0),
+    api.Grain.quarter => DateTime(start.year, start.month + 3, 0),
+    api.Grain.year => DateTime(start.year, 12, 31),
+    _ => start,
+  },
+);
 
 /// The drill-down a tap on the whole [row] opens: non-null only when at
 /// least one chosen measure is mapped and every mapped measure's target is
@@ -293,11 +322,19 @@ DetailQuery? rowTarget(
   ExploreDefinition definition,
   AccessControlService access, {
   required DateTime today,
+  api.Grain? grain,
 }) {
   DetailQuery? common;
   for (final m in definition.measures) {
     if (!kMeasureDetail.containsKey(m)) continue;
-    final t = cellTarget(row, m, definition, access, today: today);
+    final t = cellTarget(
+      row,
+      m,
+      definition,
+      access,
+      today: today,
+      grain: grain,
+    );
     if (t == null || (common != null && t != common)) return null;
     common = t;
   }
