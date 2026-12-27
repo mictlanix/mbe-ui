@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
+import 'package:mbe_ui/core/widgets/product_photo.dart';
 import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/user_chips_field.dart';
 
@@ -95,5 +96,19 @@ void main() {
     fake.alwaysFail.clear();
     await type(tester, 'an');
     expect(find.text('No se pudo buscar usuarios.'), findsNothing);
+  });
+
+  testWidgets('each user leads with a person, not a product (#567)', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'a');
+    final options = find.byType(ListTile);
+    expect(options, findsWidgets);
+    expect(
+      find.descendant(of: options, matching: find.byIcon(Icons.person_outline)),
+      findsNWidgets(options.evaluate().length),
+    );
+    expect(find.byType(ProductPhoto), findsNothing);
   });
 }

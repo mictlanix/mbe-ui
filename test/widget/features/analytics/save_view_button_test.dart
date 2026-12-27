@@ -60,6 +60,7 @@ void main() {
     await tester.tap(key('the_button'));
     await tester.pumpAndSettle();
     await tester.enterText(key('save_view_name'), 'qa092 botón');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
 
@@ -97,6 +98,7 @@ void main() {
     await tester.tap(key('the_button'));
     await tester.pumpAndSettle();
     await tester.enterText(key('save_view_name'), 'qa092 se va');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
     expect(find.text('Vista guardada'), findsOneWidget);

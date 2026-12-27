@@ -298,6 +298,8 @@ void main() {
       await tapKey('explore_save_view');
       await pumpUntil(byKey('save_view_dialog'));
       await tester.enterText(byKey('save_view_name'), name);
+      // Guardar turns on once there is a name (#567).
+      await tester.pump();
       await tapKey('save_view_submit');
       await pumpUntil(find.text('Vista guardada'));
       viewId = await findViewId();

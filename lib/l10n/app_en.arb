@@ -8815,8 +8815,6 @@
   "@savedViewCopyName": {"description": "spec 092: saved views and scheduled sends", "placeholders": {"name": {"type": "String"}}},
   "savedViewNameTaken": "You already have a view with that name",
   "@savedViewNameTaken": {"description": "spec 092: saved views and scheduled sends"},
-  "savedViewNameRequired": "Enter a name.",
-  "@savedViewNameRequired": {"description": "spec 092: saved views and scheduled sends"},
   "savedViewPeriodLabel": "Period",
   "@savedViewPeriodLabel": {"description": "spec 092: saved views and scheduled sends"},
   "savedViewDaysLabel": "Days",

@@ -91,11 +91,22 @@ void main() {
 
   testWidgets('a name is required', (tester) async {
     await open(tester, report(const PresetPeriod(PeriodPreset.thisMonth)));
-    await tester.tap(key('save_view_submit'));
+    bool canSave() =>
+        tester.widget<FilledButton>(key('save_view_submit')).onPressed != null;
+    String? error() =>
+        tester.widget<TextField>(key('save_view_name')).decoration!.errorText;
+    expect(canSave(), isFalse);
+    expect(error(), isNull);
+
+    await tester.enterText(key('save_view_name'), '   ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.text('Escribe un nombre.'), findsOneWidget);
+    expect(canSave(), isFalse);
     expect(fake.created, isEmpty);
-    expect(key('save_view_dialog'), findsOneWidget);
+
+    await tester.enterText(key('save_view_name'), 'Ventas');
+    await tester.pump();
+    expect(canSave(), isTrue);
   });
 
   testWidgets('saving sends the target\'s definition, name and period', (
@@ -104,6 +115,7 @@ void main() {
     final target = report(const PresetPeriod(PeriodPreset.lastMonth));
     await open(tester, target);
     await tester.enterText(key('save_view_name'), '  qa092 ventas  ');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
     final (kind, definition, draft) = fake.created.single;
@@ -128,6 +140,7 @@ void main() {
     fake.failures['createView'] = aRefusal(409, 'resource.already_exists');
     await open(tester, report(const PresetPeriod(PeriodPreset.thisMonth)));
     await tester.enterText(key('save_view_name'), 'Repetida');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
     expect(find.text('Ya tienes una vista con ese nombre'), findsOneWidget);
@@ -152,6 +165,7 @@ void main() {
     });
     await open(tester, report(const PresetPeriod(PeriodPreset.thisMonth)));
     await tester.enterText(key('save_view_name'), 'x');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
     expect(
@@ -164,6 +178,8 @@ void main() {
 
   testWidgets('Guardar is off while the period is invalid', (tester) async {
     await open(tester, report(const PresetPeriod(PeriodPreset.thisMonth)));
+    await tester.enterText(key('save_view_name'), 'x');
+    await tester.pump();
     await tester.tap(key('save_view_period'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Últimos N días').last);
@@ -196,6 +212,7 @@ void main() {
     )!;
     await open(tester, target);
     await tester.enterText(key('save_view_name'), 'Tablero');
+    await tester.pump();
     await tester.tap(key('save_view_submit'));
     await tester.pumpAndSettle();
     expect(fake.created.single.$1, SavedViewKind.dashboard);

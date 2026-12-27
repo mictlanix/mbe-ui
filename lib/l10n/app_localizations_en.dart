@@ -15245,9 +15245,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedViewNameTaken => 'You already have a view with that name';
 
   @override
-  String get savedViewNameRequired => 'Enter a name.';
-
-  @override
   String get savedViewPeriodLabel => 'Period';
 
   @override

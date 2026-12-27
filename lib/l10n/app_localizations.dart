@@ -25410,12 +25410,6 @@ abstract class AppLocalizations {
   /// spec 092: saved views and scheduled sends
   ///
   /// In en, this message translates to:
-  /// **'Enter a name.'**
-  String get savedViewNameRequired;
-
-  /// spec 092: saved views and scheduled sends
-  ///
-  /// In en, this message translates to:
   /// **'Period'**
   String get savedViewPeriodLabel;
 
