@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:mbe_ui/core/widgets/document_action_bar.dart';
 
@@ -98,11 +99,13 @@ class ResponsiveDialog extends StatelessWidget {
         }
       },
       child: compact
-          ? Dialog.fullscreen(child: _compact(context))
-          : Dialog(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: _wide(context),
+          ? FullScreenDialog(child: _compact(context))
+          : SafeArea(
+              child: Dialog(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: _wide(context),
+                ),
               ),
             ),
     );
@@ -257,7 +260,39 @@ class ResponsiveDialog extends StatelessWidget {
   }
 }
 
-/// Opens a [ResponsiveDialog] built by [builder].
+/// A dialog that covers the whole screen, the areas behind the status and
+/// navigation bars included, with [child] inside the safe area (#520). Its
+/// route must not keep it inside the safe area: open it with
+/// [showResponsiveDialog].
+class FullScreenDialog extends StatelessWidget {
+  const FullScreenDialog({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final onBars = brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
+    return Dialog.fullscreen(
+      // The status bar's icons are over the dialog now, not over the app bar
+      // behind it.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarBrightness: brightness,
+          statusBarIconBrightness: onBars,
+        ),
+        child: SafeArea(child: child),
+      ),
+    );
+  }
+}
+
+/// Opens a [ResponsiveDialog], or another dialog that fills the screen on a
+/// phone with [FullScreenDialog], built by [builder]. The dialog keeps itself
+/// inside the safe area, so its background can cover the whole screen.
 ///
 /// [barrierDismissible] only governs a tap on the barrier while the dialog is
 /// itself dismissible; once a [ResponsiveDialog] sets `dismissible: false` its
@@ -270,6 +305,7 @@ Future<T?> showResponsiveDialog<T>(
   return showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
+    useSafeArea: false,
     builder: builder,
   );
 }

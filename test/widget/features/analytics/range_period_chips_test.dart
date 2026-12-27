@@ -53,6 +53,29 @@ void main() {
     expect(selected(tester, 'fiscal_period_custom'), isFalse);
   });
 
+  testWidgets('a narrow row opens on the selected chip (#522)', (tester) async {
+    await h.pumpChild(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 260,
+          child: RangePeriodChips(
+            keyPrefix: 'fiscal_period',
+            presets: presets,
+            start: DateTime(2026, 3),
+            end: DateTime(2026, 4, 2),
+            onChanged: (_, _) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byType(RangePeriodChips));
+    final chip = tester.getRect(key('fiscal_period_custom'));
+    expect(chip.right, lessThanOrEqualTo(row.right + 0.01));
+    expect(key('fiscal_period_custom').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('another range selects Personalizado', (tester) async {
     await pump(tester, start: DateTime(2026, 3), end: DateTime(2026, 4, 2));
     expect(selected(tester, 'fiscal_period_custom'), isTrue);

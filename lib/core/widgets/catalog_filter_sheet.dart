@@ -14,18 +14,20 @@ const double kFilterDialogMaxWidth = 640;
 /// narrow for a product picker's long names). Lay the panel's fields out
 /// with `FilterFieldGrid` so the dialog shows them in two columns.
 ///
-/// Filtering is applied live by [builder]'s controls, so nothing is
-/// returned — dismissing the panel simply reveals the already-filtered list.
+/// Filtering is applied live by [builder]'s controls, so most callers ignore
+/// the result — dismissing the panel simply reveals the already-filtered list.
+/// A caller whose controls edit a draft applies it only when the result is
+/// `true`, the panel was closed with "Apply" (#535).
 /// [onClearAll] is wired to the footer's "Clear all" action; the primary
 /// "Apply" button just dismisses the panel.
-Future<void> showCatalogFilterSheet(
+Future<bool> showCatalogFilterSheet(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
   required String clearAllLabel,
   required String applyLabel,
   VoidCallback? onClearAll,
-}) {
+}) async {
   Widget footer(BuildContext context) => OverflowBar(
     // `OverflowBar`, not `Row` + `Spacer`: at the 336 px this row got
     // inside the old 360 px side sheet (and on a narrow phone still can), a longer translation of either label
@@ -51,21 +53,22 @@ Future<void> showCatalogFilterSheet(
       ),
       FilledButton(
         key: const Key('filter_sheet_apply_button'),
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () => Navigator.of(context).pop(true),
         child: Text(applyLabel),
       ),
     ],
   );
 
   if (MediaQuery.sizeOf(context).width < LayoutBreakpoints.compact) {
-    return showAppSideSheet(
+    final applied = await showAppSideSheet<bool>(
       context,
       title: title,
       builder: builder,
       footerBuilder: footer,
     );
+    return applied ?? false;
   }
-  return showDialog<void>(
+  final applied = await showDialog<bool>(
     context: context,
     // The root navigator, as `showAppSideSheet` explains: a live-apply
     // facet's `context.go` would otherwise tear the dialog down.
@@ -76,6 +79,7 @@ Future<void> showCatalogFilterSheet(
       footer: Builder(builder: footer),
     ),
   );
+  return applied ?? false;
 }
 
 /// The filter panel as a centred dialog: title and close control, the

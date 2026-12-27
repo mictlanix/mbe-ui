@@ -35,8 +35,8 @@ Future<CreditNoteRedemption?> showCreditNoteTicketDialog(
   BuildContext context, {
   required Sale sale,
   String? enteredAmount,
-}) => showDialog<CreditNoteRedemption>(
-  context: context,
+}) => showResponsiveDialog<CreditNoteRedemption>(
+  context,
   builder: (_) =>
       _CreditNoteTicketDialog(sale: sale, enteredAmount: enteredAmount),
 );

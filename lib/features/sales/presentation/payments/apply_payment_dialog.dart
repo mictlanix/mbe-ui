@@ -52,8 +52,8 @@ ApplyAmountIssue? applyAmountIssue(String text, String ceiling) {
 Future<void> showApplyPaymentDialog(
   BuildContext context,
   CustomerPayment payment,
-) => showDialog<void>(
-  context: context,
+) => showResponsiveDialog<void>(
+  context,
   builder: (context) => _ApplyPaymentDialog(payment: payment),
 );
 

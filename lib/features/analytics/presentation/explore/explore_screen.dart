@@ -99,7 +99,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final start = ref.watch(exploreDefinitionProvider(widget.query));
     if (start.hasValue && !start.isLoading && !_emptiedByUser) {
       final value = start.requireValue;
-      if (!identical(value, _adopted)) _shown = _adopted = value;
+      if (!identical(value, _adopted)) {
+        _adopted = value;
+        // A remembered definition's note outlives its trip to the address,
+        // which no longer has the filter that was dropped.
+        final keepNotes =
+            (_shown?.fromStore ?? false) &&
+            _shown!.definition == value.definition &&
+            value.notes.isEmpty;
+        if (!keepNotes) _shown = value;
+      }
     }
 
     final Widget body;
@@ -181,16 +190,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   /// Opens the definition panel in a sheet (Compact, research R18). The
   /// panel edits a draft; Limpiar resets the draft to the default
-  /// definition, and the draft is applied, all at once, when the sheet
-  /// closes. `showCatalogFilterSheet`'s Aplicar only closes the sheet, so
-  /// closing it any other way applies the draft too.
+  /// definition, and Aplicar applies the draft, all at once. Closing the
+  /// sheet any other way discards it (#535).
   Future<void> _openSheet(
     AppLocalizations l10n,
     ExploreDefinition definition,
     ExploreCatalog catalog,
   ) async {
     final draft = ValueNotifier(definition);
-    await showCatalogFilterSheet(
+    final applied = await showCatalogFilterSheet(
       context,
       title: l10n.analyticsExploreSummary,
       clearAllLabel: l10n.analyticsExploreClear,
@@ -207,7 +215,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
     final next = draft.value;
     draft.dispose();
-    if (mounted && next != definition) _apply(next);
+    if (mounted && applied && next != definition) _apply(next);
   }
 
   /// Opens the export dialog for the result on screen (FR-022, research R15),

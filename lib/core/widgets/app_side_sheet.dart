@@ -18,10 +18,11 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// itself, submitted inline like any other form, not lifted into a second
 /// slot. When supplied, [footerBuilder] is built with the sheet's own
 /// `BuildContext` so it can call `Navigator.of(context).pop()` itself.
-/// Nothing is returned — a caller that needs to react to what happened
+/// The result is what the panel was popped with, null for every other way of
+/// closing it. A caller that needs to react to what happened
 /// inside reads it from whatever state [builder]/[footerBuilder] already
 /// write to (a Riverpod provider, a `ListQuery`/URL change), not from this
-/// function's return value.
+/// function's return value; only a panel that edits a draft needs the result.
 ///
 /// Pushed onto the **root** navigator (`useRootNavigator: true`), not the
 /// nearest one — [builder]'s content can trigger `context.go`/`context.push`
@@ -49,7 +50,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// lose"; the sheet then shows a generic discard-changes confirmation
 /// before actually closing. A `null` value (the default) preserves every
 /// existing caller's behavior — free dismissal, exactly as before.
-Future<void> showAppSideSheet(
+Future<T?> showAppSideSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
@@ -61,7 +62,7 @@ Future<void> showAppSideSheet(
   final footer = footerBuilder == null ? null : Builder(builder: footerBuilder);
 
   if (screenWidth < LayoutBreakpoints.expanded) {
-    return showModalBottomSheet<void>(
+    return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -76,7 +77,7 @@ Future<void> showAppSideSheet(
     );
   }
 
-  return showGeneralDialog<void>(
+  return showGeneralDialog<T>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: true,

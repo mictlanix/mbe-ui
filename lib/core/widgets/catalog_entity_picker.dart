@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/widgets/product_photo.dart';
+
+/// The tallest the options list gets, about six options (#514).
+const _maxOptionsHeight = 320.0;
+
+/// How many options must fit under the field for the list to open there.
+const _roomyOptions = 4;
+
+/// A text-only option: its line at the normal text size, and its padding.
+const _optionTextHeight = 20.0;
+const _optionPadding = 16.0;
 
 /// A generic single-select search-as-you-type picker for form fields backed
 /// by paginated server-side search (data-model.md `CatalogEntityPicker<T>`,
@@ -80,11 +91,63 @@ class CatalogEntityPicker<T extends Object> extends ConsumerStatefulWidget {
 }
 
 class _CatalogEntityPickerState<T extends Object>
-    extends ConsumerState<CatalogEntityPicker<T>> {
+    extends ConsumerState<CatalogEntityPicker<T>>
+    with WidgetsBindingObserver {
   Timer? _debounce;
+
+  /// The options list opens over the field instead of under it (#514).
+  bool _opensUp = false;
+
+  /// The options list's height limit: never more than the room on its side.
+  double _maxHeight = _maxOptionsHeight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// The keyboard opening or closing moves the field and changes the room
+  /// around it.
+  @override
+  void didChangeMetrics() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _chooseDirection();
+  });
+
+  /// Down, unless fewer than [_roomyOptions] options fit under the field and
+  /// there is more room over it. `OptionsViewOpenDirection.mostSpace` would
+  /// also turn a field with plenty of room below it.
+  ///
+  /// The room is measured here because a dialog hides the keyboard from its
+  /// content: `Autocomplete` would let the list run under it.
+  void _chooseDirection() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final view = MediaQueryData.fromView(View.of(context));
+    final top = box.localToGlobal(Offset.zero).dy;
+    final above = top - view.padding.top;
+    final below =
+        view.size.height -
+        math.max(view.viewInsets.bottom, view.padding.bottom) -
+        (top + box.size.height);
+    final option =
+        MediaQuery.textScalerOf(context).scale(_optionTextHeight) +
+        2 * _optionPadding;
+    final up = below < _roomyOptions * option && above > below;
+    final maxHeight = math.max(
+      option,
+      math.min(_maxOptionsHeight, up ? above : below),
+    );
+    if (up == _opensUp && maxHeight == _maxHeight) return;
+    setState(() {
+      _opensUp = up;
+      _maxHeight = maxHeight;
+    });
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     super.dispose();
   }
@@ -140,6 +203,9 @@ class _CatalogEntityPickerState<T extends Object>
       key: ValueKey('rw-${widget.initialDisplayText}'),
       initialValue: TextEditingValue(text: widget.initialDisplayText ?? ''),
       displayStringForOption: widget.displayStringForOption,
+      optionsViewOpenDirection: _opensUp
+          ? OptionsViewOpenDirection.up
+          : OptionsViewOpenDirection.down,
       optionsBuilder: (textEditingValue) {
         // Return a future via a completer so the debounce can cancel it.
         final completer = Completer<Iterable<T>>();
@@ -150,6 +216,7 @@ class _CatalogEntityPickerState<T extends Object>
               final results = await widget.optionsBuilder(
                 textEditingValue.text,
               );
+              if (mounted) _chooseDirection();
               if (!completer.isCompleted) completer.complete(results);
             } catch (_) {
               if (!completer.isCompleted) completer.complete(const []);
@@ -172,11 +239,15 @@ class _CatalogEntityPickerState<T extends Object>
       optionsViewBuilder:
           (widget.optionImageUrl == null && widget.optionSubtitle == null)
           ? (context, onSelected, options) => _PlainOptionsView<T>(
+              opensUp: _opensUp,
+              maxHeight: _maxHeight,
               options: options,
               onSelected: onSelected,
               displayStringForOption: widget.displayStringForOption,
             )
           : (context, onSelected, options) => _RichOptionsView<T>(
+              opensUp: _opensUp,
+              maxHeight: _maxHeight,
               options: options,
               onSelected: onSelected,
               displayStringForOption: widget.displayStringForOption,
@@ -197,15 +268,19 @@ Widget _oneLine(String text, {TextStyle? style}) => Tooltip(
 );
 
 /// The suggestion list without thumbnails or subtitles — Flutter's own
-/// default options view (`_AutocompleteOptions`), size, elevation and
+/// default options view (`_AutocompleteOptions`), elevation and
 /// keyboard highlight included, with each name kept to one line.
 class _PlainOptionsView<T extends Object> extends StatelessWidget {
   const _PlainOptionsView({
+    required this.opensUp,
+    required this.maxHeight,
     required this.options,
     required this.onSelected,
     required this.displayStringForOption,
   });
 
+  final bool opensUp;
+  final double maxHeight;
   final Iterable<T> options;
   final AutocompleteOnSelected<T> onSelected;
   final String Function(T) displayStringForOption;
@@ -215,36 +290,45 @@ class _PlainOptionsView<T extends Object> extends StatelessWidget {
     final list = options.toList(growable: false);
     final highlighted = AutocompleteHighlightedOption.of(context);
     return Align(
-      alignment: AlignmentDirectional.topStart,
+      alignment: opensUp
+          ? AlignmentDirectional.bottomStart
+          : AlignmentDirectional.topStart,
       child: Material(
         elevation: 4,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 200),
+          constraints: BoxConstraints(maxHeight: maxHeight),
           child: ListView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
             itemCount: list.length,
-            itemBuilder: (context, index) {
-              final option = list[index];
-              final selected = index == highlighted;
-              if (selected) {
-                // Keep the highlighted option in view as the arrow keys
-                // move it, as the default view does.
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (context.mounted) {
-                    Scrollable.ensureVisible(context, alignment: 0.5);
-                  }
-                });
-              }
-              return InkWell(
-                onTap: () => onSelected(option),
-                child: Container(
-                  color: selected ? Theme.of(context).focusColor : null,
-                  padding: const EdgeInsets.all(16),
-                  child: _oneLine(displayStringForOption(option)),
-                ),
-              );
-            },
+            // The Builder gives each option its own context: this one is the
+            // whole list's, and centring that hid the first options.
+            itemBuilder: (_, index) => Builder(
+              builder: (context) {
+                final option = list[index];
+                final selected = index == highlighted;
+                if (selected) {
+                  // Keep the highlighted option in view as the arrow keys
+                  // move it, as the default view does. Only this list moves,
+                  // not the page or panel the field is in.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!context.mounted) return;
+                    Scrollable.of(context).position.ensureVisible(
+                      context.findRenderObject()!,
+                      alignment: 0.5,
+                    );
+                  });
+                }
+                return InkWell(
+                  onTap: () => onSelected(option),
+                  child: Container(
+                    color: selected ? Theme.of(context).focusColor : null,
+                    padding: const EdgeInsets.all(_optionPadding),
+                    child: _oneLine(displayStringForOption(option)),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -253,12 +337,14 @@ class _PlainOptionsView<T extends Object> extends StatelessWidget {
 }
 
 /// The suggestion list rendered when [CatalogEntityPicker.optionImageUrl] or
-/// [CatalogEntityPicker.optionSubtitle] is set — mirrors the size/elevation
+/// [CatalogEntityPicker.optionSubtitle] is set — mirrors the elevation
 /// of Flutter's own default `Autocomplete` options view
 /// (`_AutocompleteOptions` in `autocomplete.dart`), swapping each row for a
 /// `ListTile` with a leading thumbnail and a secondary line.
 class _RichOptionsView<T extends Object> extends StatelessWidget {
   const _RichOptionsView({
+    required this.opensUp,
+    required this.maxHeight,
     required this.options,
     required this.onSelected,
     required this.displayStringForOption,
@@ -266,6 +352,8 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
     required this.optionSubtitle,
   });
 
+  final bool opensUp;
+  final double maxHeight;
   final Iterable<T> options;
   final AutocompleteOnSelected<T> onSelected;
   final String Function(T) displayStringForOption;
@@ -276,11 +364,11 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final list = options.toList(growable: false);
     return Align(
-      alignment: Alignment.topLeft,
+      alignment: opensUp ? Alignment.bottomLeft : Alignment.topLeft,
       child: Material(
         elevation: 4,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 200),
+          constraints: BoxConstraints(maxHeight: maxHeight),
           child: ListView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,

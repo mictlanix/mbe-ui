@@ -104,10 +104,10 @@ void main() {
         ),
       );
       final json = def.toJson();
-      expect(ExploreDefinition.fromJson(json, null, _today), def);
+      expect(ExploreDefinition.fromJson(json, null, _today).$1, def);
       expect(json['dead'], ['90']);
       expect(
-        ExploreDefinition.fromJson('nonsense', null, _today),
+        ExploreDefinition.fromJson('nonsense', null, _today).$1,
         const ExploreDefinition(),
       );
     });
@@ -200,7 +200,10 @@ void main() {
         'f': ['customer:7', 'product:3'],
       }, _catalog);
       expect(def.dimensions, [api.DimensionKey.product]);
-      expect(notes, [const DefinitionNote.droppedDimensions(2)]);
+      expect(notes, [
+        const DefinitionNote.droppedDimensions(2),
+        const DefinitionNote.droppedFilters(1),
+      ]);
       expect(def.filters.map((f) => f.dimension), [api.DimensionKey.product]);
     });
 
@@ -326,15 +329,58 @@ void main() {
       expect(notes, [const DefinitionNote.clampedPeriod()]);
     });
 
-    test('malformed and unknown filters are ignored silently', () {
+    test('a filter that cannot be used is dropped with a note (#536)', () {
+      const kept = ExploreFilter(
+        dimension: api.DimensionKey.customer,
+        value: '7',
+      );
+      for (final (reason, f) in [
+        ('no colon', 'nocolon'),
+        ('unknown dimension', 'bogus:1'),
+        ('not in the catalog', 'warehouse:3'),
+      ]) {
+        final (def, notes) = _decode({
+          'm': ['net_sales'],
+          'f': [f, 'customer:7'],
+        }, _catalog);
+        expect(def.filters, [kept], reason: reason);
+        expect(notes, [const DefinitionNote.droppedFilters(1)], reason: reason);
+      }
+    });
+
+    test('a filter a chosen measure rejects is dropped with a note', () {
       final (def, notes) = _decode({
-        'm': ['net_sales'],
-        'f': ['nocolon', 'bogus:1', 'customer:7'],
+        'm': ['net_sales', 'on_hand'],
+        'f': ['customer:7', 'customer:8', 'product:1'],
       }, _catalog);
       expect(def.filters, const [
-        ExploreFilter(dimension: api.DimensionKey.customer, value: '7'),
+        ExploreFilter(dimension: api.DimensionKey.product, value: '1'),
       ]);
+      expect(notes, [const DefinitionNote.droppedFilters(2)]);
+    });
+
+    test('a repeated filter is one filter, without a note', () {
+      final (def, notes) = _decode({
+        'm': ['net_sales'],
+        'f': ['customer:7', 'customer:7'],
+      }, _catalog);
+      expect(def.filters, hasLength(1));
       expect(notes, isEmpty);
+    });
+
+    test('a remembered definition tells only of the filters it lost', () {
+      final (def, notes) = ExploreDefinition.fromJson(
+        const {
+          'm': ['net_sales'],
+          'd': ['warehouse'],
+          'f': ['warehouse:3'],
+        },
+        _catalog,
+        _today,
+      );
+      expect(def.measures, [api.MeasureKey.netSales]);
+      expect(def.dimensions, isEmpty);
+      expect(notes, [const DefinitionNote.droppedFilters(1)]);
     });
   });
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,120 @@ void main() {
     await tester.pump(debounce + const Duration(milliseconds: 50));
     await tester.pump();
   }
+
+  group('where the options open (#514)', () {
+    final branches = [for (var i = 1; i <= 8; i++) _Item(i, 'Sucursal $i')];
+
+    Widget picker() => CatalogEntityPicker<_Item>(
+      label: 'Item',
+      displayStringForOption: (item) => item.name,
+      optionsBuilder: (_) async => branches,
+      onSelected: (_) {},
+    );
+
+    /// A phone with [gap] above the field.
+    Future<void> pumpAt(
+      WidgetTester tester,
+      double gap, {
+      bool inDialog = false,
+      double keyboard = 0,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1
+        ..viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.reset);
+      final body = Column(
+        children: [
+          SizedBox(height: gap),
+          picker(),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              resizeToAvoidBottomInset: false,
+              body: inDialog ? Dialog.fullscreen(child: body) : body,
+            ),
+          ),
+        ),
+      );
+    }
+
+    int wholeOptions(WidgetTester tester, {double bottom = 844}) => [
+      for (final b in branches)
+        if (find.text(b.name).hitTestable().evaluate().isNotEmpty &&
+            tester.getRect(find.text(b.name)).top >= 0 &&
+            tester.getRect(find.text(b.name)).bottom <= bottom)
+          b,
+    ].length;
+
+    testWidgets('under the field when there is room there', (tester) async {
+      await pumpAt(tester, 480);
+      await typeAndWaitForOptions(tester, 'suc');
+      expect(
+        tester.getTopLeft(find.text('Sucursal 1')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TextFormField)).dy - 1),
+      );
+      expect(wholeOptions(tester), greaterThanOrEqualTo(4));
+    });
+
+    testWidgets('the first option shows, and the arrow keys keep the '
+        'highlighted one in view', (tester) async {
+      await pumpAt(tester, 480);
+      await typeAndWaitForOptions(tester, 'suc');
+      await tester.pump();
+      expect(find.text('Sucursal 1').hitTestable(), findsOneWidget);
+
+      for (var i = 0; i < 7; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        await tester.pump();
+      }
+      expect(find.text('Sucursal 8').hitTestable(), findsOneWidget);
+      expect(find.text('Sucursal 1').hitTestable(), findsNothing);
+    });
+
+    testWidgets('over the field near the bottom edge', (tester) async {
+      await pumpAt(tester, 740);
+      await typeAndWaitForOptions(tester, 'suc');
+      final field = tester.getRect(find.byType(TextFormField));
+      final first = tester.getRect(find.text('Sucursal 1'));
+      expect(first.bottom, lessThan(field.top));
+      expect(first.top, greaterThan(field.top - 340));
+      expect(wholeOptions(tester), greaterThanOrEqualTo(4));
+    });
+
+    testWidgets('over the field when the keyboard takes the room below, in a '
+        'dialog too', (tester) async {
+      await pumpAt(tester, 400, inDialog: true, keyboard: 336);
+      await typeAndWaitForOptions(tester, 'suc');
+      expect(
+        tester.getRect(find.text('Sucursal 1')).bottom,
+        lessThan(tester.getRect(find.byType(TextFormField)).top),
+      );
+      expect(wholeOptions(tester), greaterThanOrEqualTo(4));
+    });
+
+    testWidgets('a list under the field ends above the keyboard', (
+      tester,
+    ) async {
+      await pumpAt(tester, 190, inDialog: true, keyboard: 336);
+      await typeAndWaitForOptions(tester, 'suc');
+      final list = tester.getRect(
+        find.ancestor(
+          of: find.text('Sucursal 1'),
+          matching: find.byType(ListView),
+        ),
+      );
+      expect(
+        list.top,
+        greaterThan(tester.getRect(find.byType(TextFormField)).top),
+      );
+      expect(list.bottom, lessThanOrEqualTo(844 - 336));
+    });
+  });
 
   testWidgets('renders text-only options when neither optionImageUrl nor '
       'optionSubtitle is provided (unchanged existing behavior)', (

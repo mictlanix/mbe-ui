@@ -9,6 +9,7 @@ import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
@@ -19,7 +20,8 @@ import 'package:mbe_ui/features/catalog/data/facility_repository_impl.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Alertas: every loaded family's alerts in one row of alert tiles
-/// (FR-016), in the order given (the caller's: family order, then the
+/// (FR-016), or as the rows of one card on a phone, where a tile per alert
+/// pushed the figures off the screen (#512), in the order given (the caller's: family order, then the
 /// server's). Each tile shows the alert's label, with the branch for a
 /// refund alert, and `count · amount` (the amount omitted when null).
 ///
@@ -63,21 +65,18 @@ class AlertsArea extends ConsumerWidget {
 
     final Widget body;
     if (alerts.isNotEmpty) {
-      body = KpiTileRow(
-        tiles: [
-          for (final alert in alerts)
-            _tile(
-              alert,
-              alertLabel(
-                l10n,
-                alert.key,
-                facilityName: branch(alert.facilityId),
-              ),
-              fmt,
-              open(alert),
-            ),
-        ],
-      );
+      final tiles = [
+        for (final alert in alerts)
+          _tile(
+            alert,
+            alertLabel(l10n, alert.key, facilityName: branch(alert.facilityId)),
+            fmt,
+            open(alert),
+          ),
+      ];
+      body = LayoutBreakpoints.isCompact(context)
+          ? _AlertRows(tiles: tiles)
+          : KpiTileRow(tiles: tiles);
     } else if (loading) {
       body = Padding(
         padding: EdgeInsets.all(spacing.sm),
@@ -122,4 +121,83 @@ class AlertsArea extends ConsumerWidget {
     label: label,
     onTap: onTap,
   );
+}
+
+/// The alert [tiles] as the rows of one card: the icon, the label with the
+/// figure beside it (under it when they don't fit), and the chevron of an
+/// alert that opens its list.
+class _AlertRows extends StatelessWidget {
+  const _AlertRows({required this.tiles});
+
+  final List<KpiTile> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final spacing = theme.spacing;
+    return Material(
+      key: const Key('analytics_alert_rows'),
+      color: scheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(theme.shapes.lg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, tile) in tiles.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            _row(theme, scheme, spacing, tile),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    ThemeData theme,
+    ColorScheme scheme,
+    Spacing spacing,
+    KpiTile tile,
+  ) {
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: spacing.sm,
+          vertical: spacing.xs,
+        ),
+        child: Row(
+          spacing: spacing.xs,
+          children: [
+            Icon(tile.icon, color: scheme.error, semanticLabel: tile.alert),
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: spacing.xs,
+                children: [
+                  Text(tile.label, style: theme.textTheme.bodyMedium),
+                  Text(
+                    tile.value,
+                    key: tile.key,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: scheme.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (tile.onTap != null)
+              Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+    return tile.onTap == null
+        ? content
+        : InkWell(onTap: tile.onTap, child: content);
+  }
 }

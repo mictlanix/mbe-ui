@@ -14311,6 +14311,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String analyticsExploreDroppedFilters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filtros',
+      one: '1 filtro',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String analyticsExploreScopeComparison(String period) {
     return 'vs $period';
   }

@@ -70,7 +70,9 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final store = await _store(prefs, _signedIn('u1'));
     await store.write(def);
-    expect(store.read(null, today), def);
+    final (back, notes) = store.read(null, today)!;
+    expect(back, def);
+    expect(notes, isEmpty);
     expect(prefs.getString('analytics.explore.u1'), isNotNull);
   });
 
@@ -109,6 +111,6 @@ void main() {
       await SharedPreferences.getInstance(),
       _signedIn('u1'),
     );
-    expect(store.read(null, today), const ExploreDefinition());
+    expect(store.read(null, today)!.$1, const ExploreDefinition());
   });
 }

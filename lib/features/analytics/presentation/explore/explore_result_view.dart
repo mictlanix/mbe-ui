@@ -370,7 +370,9 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
         if (n is DroppedMeasures)
           l10n.analyticsExploreDroppedMeasures(n.count)
         else if (n is DroppedDimensions)
-          l10n.analyticsExploreDroppedDimensions(n.count),
+          l10n.analyticsExploreDroppedDimensions(n.count)
+        else if (n is DroppedFilters)
+          l10n.analyticsExploreDroppedFilters(n.count),
     ];
     return [
       if (items.isNotEmpty)

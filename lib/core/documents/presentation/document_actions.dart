@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BuildContext, showDialog;
+import 'package:flutter/material.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mbe_ui/core/access/access_control.dart';
@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/documents/data/printing_document_output.dart';
 import 'package:mbe_ui/core/documents/domain/document_ref.dart';
 import 'package:mbe_ui/core/documents/presentation/document_access.dart';
 import 'package:mbe_ui/core/documents/presentation/document_preview_dialog.dart';
+import 'package:mbe_ui/core/widgets/responsive_dialog.dart';
 
 export 'package:mbe_ui/core/documents/presentation/document_access.dart'
     show canOpenDocument;
@@ -43,8 +44,8 @@ class DocumentActions {
   Future<void> preview(BuildContext context, DocumentRef ref) async {
     if (!_previewing.add(ref)) return;
     try {
-      await showDialog<void>(
-        context: context,
+      await showResponsiveDialog<void>(
+        context,
         builder: (_) => DocumentPreviewDialog(document: ref),
       );
     } finally {

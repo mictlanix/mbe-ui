@@ -179,6 +179,31 @@ void main() {
       expect(disabled.onPressed, isNull);
     });
 
+    testWidgets('its background covers the bars, its content stays between '
+        'them, and the keyboard pushes it up (#520)', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+      addTearDown(tester.view.reset);
+      await _open(tester, width: 500, onPrimary: () {});
+
+      final background = find
+          .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+          .first;
+      final ratio = tester.view.devicePixelRatio;
+      expect(tester.getRect(background), const Rect.fromLTWH(0, 0, 500, 900));
+      expect(
+        tester.getTopLeft(find.byKey(_closeKey)).dy,
+        greaterThanOrEqualTo(47 / ratio),
+      );
+
+      tester.view.viewInsets = FakeViewPadding(bottom: 300 * ratio);
+      await _settle(tester);
+      expect(
+        tester.getBottomLeft(find.text('Dialog body')).dy,
+        lessThanOrEqualTo(600),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders full screen with the primary action in the top bar', (
       tester,
     ) async {

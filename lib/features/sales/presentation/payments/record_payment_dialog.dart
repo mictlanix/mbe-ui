@@ -41,10 +41,11 @@ enum RecordPaymentIssue {
 /// Records a credit payment or an advance from the back office (spec 059 C2,
 /// US2). On success it closes and opens the new payment's own view, where it is
 /// applied and its ticket printed.
-Future<void> showRecordPaymentDialog(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (context) => const _RecordPaymentDialog(),
-);
+Future<void> showRecordPaymentDialog(BuildContext context) =>
+    showResponsiveDialog<void>(
+      context,
+      builder: (context) => const _RecordPaymentDialog(),
+    );
 
 /// One thing the payment can be tendered as: a facility's payment-method
 /// option, or a bare method when the facility has no options.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
+import 'package:mbe_ui/features/analytics/presentation/period_chip_row.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// How far back "Personalizado" reaches, as in 085's `AnalyticsPeriodChips`,
@@ -48,7 +48,6 @@ class RangePeriodChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final spacing = Theme.of(context).spacing;
     final today = ref.watch(analyticsTodayProvider);
 
     bool isRange(DateTime s, DateTime e) => start == s && end == e;
@@ -60,35 +59,22 @@ class RangePeriodChips extends ConsumerWidget {
         .firstOrNull;
     final isPreset = selectedKey != null;
 
-    final chips = Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: spacing.xs,
-      children: [
+    return PeriodChipRow(
+      chips: [
         for (final p in presets)
-          ChoiceChip(
+          (
             key: Key('${keyPrefix}_${p.key}'),
-            label: Text(p.label),
+            label: p.label,
             selected: p.key == selectedKey,
-            onSelected: (_) => onChanged(p.start, p.end),
+            onSelected: () => onChanged(p.start, p.end),
           ),
-        ChoiceChip(
+        (
           key: Key('${keyPrefix}_custom'),
-          label: Text(l10n.analyticsPeriodCustom),
+          label: l10n.analyticsPeriodCustom,
           selected: !isPreset,
-          onSelected: (_) => _pickRange(context, today),
+          onSelected: () => _pickRange(context, today),
         ),
       ],
-    );
-
-    // As 085's chips: side by side in the bar's single row, scrolling
-    // sideways in their own row when the bar wraps on a narrower screen.
-    return LayoutBuilder(
-      builder: (context, constraints) => constraints.hasBoundedWidth
-          ? SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: chips,
-            )
-          : chips,
     );
   }
 

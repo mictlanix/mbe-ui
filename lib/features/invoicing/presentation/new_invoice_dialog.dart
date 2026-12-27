@@ -60,8 +60,8 @@ enum _Kind { invoice, receipt, receiptFromPayment }
 Future<int?> showNewFiscalDocumentDialog(
   BuildContext context,
   NewFiscalDocumentMode mode,
-) => showDialog<int>(
-  context: context,
+) => showResponsiveDialog<int>(
+  context,
   builder: (_) => _NewInvoiceDialog(mode: mode),
 );
 

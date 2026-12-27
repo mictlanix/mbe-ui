@@ -57,8 +57,8 @@ Future<ApplyToOrderResult?> showApplyPaymentToOrderDialog(
   required Future<AppError?> Function(int paymentId, Decimal amount) onApply,
   String? orderLabel,
   AccountSide side = AccountSide.customer,
-}) => showDialog<ApplyToOrderResult>(
-  context: context,
+}) => showResponsiveDialog<ApplyToOrderResult>(
+  context,
   builder: (_) => _ApplyDialog(
     order: order,
     payments: paymentsFor(order, payments),

@@ -23,8 +23,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 Future<FiscalDocumentActionResult?> showAddInvoiceProductDialog(
   BuildContext context, {
   required int documentId,
-}) => showDialog<FiscalDocumentActionResult>(
-  context: context,
+}) => showResponsiveDialog<FiscalDocumentActionResult>(
+  context,
   builder: (_) => _AddProductDialog(documentId: documentId),
 );
 

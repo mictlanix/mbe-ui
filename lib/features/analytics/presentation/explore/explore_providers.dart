@@ -39,8 +39,8 @@ class ExploreStart {
 
   final ExploreDefinition definition;
 
-  /// What the address asked for that was not honoured (research R3); empty
-  /// for a remembered or default definition.
+  /// What the address asked for that was not honoured (research R3); for a
+  /// remembered definition, only the filters it lost.
   final List<DefinitionNote> notes;
 
   /// The address carried no measure and the remembered definition was used
@@ -81,8 +81,11 @@ Future<ExploreStart> exploreDefinition(Ref ref, ListQuery query) async {
     return ExploreStart(definition: definition, notes: notes);
   }
   final stored = ref.watch(exploreDefinitionStoreProvider).read(catalog, today);
-  if (stored != null && stored.measures.isNotEmpty) {
-    return ExploreStart(definition: stored, fromStore: true);
+  if (stored case (
+    final definition,
+    final notes,
+  ) when definition.measures.isNotEmpty) {
+    return ExploreStart(definition: definition, notes: notes, fromStore: true);
   }
   return ExploreStart(definition: defaultExploreDefinition(catalog));
 }
