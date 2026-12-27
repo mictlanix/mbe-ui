@@ -197,6 +197,14 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           )
         : child;
 
+    // The columns whose heading's first line is wider than they are, with the
+    // same column at the width that shows it whole (#566).
+    final wider =
+        Map<
+          DataTableColumn<ExploreTableRow>,
+          DataTableColumn<ExploreTableRow>
+        >.identity();
+
     // [measure] alone for its value; with [part] ("% del total"…), a second
     // line says which of the measure's figures this is (#521).
     DataTableColumn<ExploreTableRow> figure(
@@ -205,42 +213,56 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
       String? part,
       Key Function(ExploreTableRow r)? key,
       DetailQuery? Function(ExploreTableRow r)? target,
-    }) => DataTableColumn<ExploreTableRow>(
-      label: part == null
-          ? measure
-          : l10n.analyticsExploreColumnPart(measure, part),
-      header: part == null
-          ? null
-          : _PartHeader(
-              measure: measure,
-              part: part,
-              tooltip: l10n.analyticsExploreColumnPart(measure, part),
-            ),
-      numeric: true,
+    }) {
       // As wide as its widest shown figure, measured bold, and as the line of
       // the heading that tells it apart, so neither is cut.
-      fixedWidth: math.max(
+      final width = math.max(
         textColumnWidth(context, [
           for (final r in shown) text(r),
         ], style: boldCell),
         textColumnWidth(context, [
           part ?? measure,
         ], style: tableHeadingStyle(context)),
-      ),
-      cellBuilder: (context, r) {
-        final cell = Text(
-          text(r),
-          key: key?.call(r),
-          softWrap: false,
-          maxLines: 1,
-        );
-        final query = target?.call(r);
-        return bold(
-          r,
-          query == null ? cell : InkWell(onTap: () => open(query), child: cell),
-        );
-      },
-    );
+      );
+      DataTableColumn<ExploreTableRow> column(double width) =>
+          DataTableColumn<ExploreTableRow>(
+            label: part == null
+                ? measure
+                : l10n.analyticsExploreColumnPart(measure, part),
+            header: part == null
+                ? null
+                : _PartHeader(
+                    measure: measure,
+                    part: part,
+                    tooltip: l10n.analyticsExploreColumnPart(measure, part),
+                  ),
+            numeric: true,
+            fixedWidth: width,
+            cellBuilder: (context, r) {
+              final cell = Text(
+                text(r),
+                key: key?.call(r),
+                softWrap: false,
+                maxLines: 1,
+              );
+              final query = target?.call(r);
+              return bold(
+                r,
+                query == null
+                    ? cell
+                    : InkWell(onTap: () => open(query), child: cell),
+              );
+            },
+          );
+      final result = column(width);
+      if (part != null) {
+        final whole = textColumnWidth(context, [
+          measure,
+        ], style: tableHeadingStyle(context));
+        if (whole > width) wider[result] = column(whole);
+      }
+      return result;
+    }
 
     final columns = <DataTableColumn<ExploreTableRow>>[
       for (final (i, d) in definition.dimensions.indexed)
@@ -306,29 +328,54 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
             .skip(groupings)
             .fold(0.0, (widest, c) => math.max(widest, width(c)));
 
-    Widget table(int frozen) => DataTableView<ExploreTableRow>(
-      key: const Key('explore_table'),
-      frozenColumns: frozen,
-      shrinkWrap: true,
-      margin: EdgeInsets.zero,
-      columns: columns,
-      rows: shown,
-      onRowTap: (r) => open(rowQuery(r)!),
-      rowTappable: (r) => rowQuery(r) != null,
-      pagination: paged
-          ? CatalogPage(
-              items: shown,
-              // Every page carries its Total row.
-              total: stream.length + pageCount,
-              pageIndex: page,
-              pageSize: kExploreTablePageSize + 1,
-            )
-          : null,
-      onPageChanged: paged ? (p) => setState(() => _page = p) : null,
-    );
+    // Widens the headings that are cut, first to last, with the room the table
+    // has to spare at [available]; without it the figures keep priority.
+    List<DataTableColumn<ExploreTableRow>> fitted(double available) {
+      // The table's margins, and the pixel data_table_2 asks for.
+      var spare =
+          available -
+          2 * kTableMargin -
+          1 -
+          columns.fold(0.0, (sum, c) => sum + width(c));
+      return [
+        for (final c in columns)
+          () {
+            final whole = wider[c];
+            if (whole == null) return c;
+            final more = width(whole) - width(c);
+            if (more > spare) return c;
+            spare -= more;
+            return whole;
+          }(),
+      ];
+    }
+
+    Widget table(int frozen, double available) =>
+        DataTableView<ExploreTableRow>(
+          key: const Key('explore_table'),
+          frozenColumns: frozen,
+          shrinkWrap: true,
+          margin: EdgeInsets.zero,
+          columns: fitted(available),
+          rows: shown,
+          onRowTap: (r) => open(rowQuery(r)!),
+          rowTappable: (r) => rowQuery(r) != null,
+          pagination: paged
+              ? CatalogPage(
+                  items: shown,
+                  // Every page carries its Total row.
+                  total: stream.length + pageCount,
+                  pageIndex: page,
+                  pageSize: kExploreTablePageSize + 1,
+                )
+              : null,
+          onPageChanged: paged ? (p) => setState(() => _page = p) : null,
+        );
     return LayoutBuilder(
-      builder: (context, constraints) =>
-          table(needed + kTableMargin <= constraints.maxWidth ? groupings : 1),
+      builder: (context, constraints) => table(
+        needed + kTableMargin <= constraints.maxWidth ? groupings : 1,
+        constraints.maxWidth,
+      ),
     );
   }
 
@@ -412,6 +459,7 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
                 : RecordLink(
                     key: Key('explore_customer_360_$customerId'),
                     label: value,
+                    ellipsize: true,
                     onPressed: () => context.push(
                       customer360Path(
                         customerId,
