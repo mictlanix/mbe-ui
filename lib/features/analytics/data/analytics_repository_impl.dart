@@ -110,9 +110,9 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
         final title = switch (source) {
           DetailExportSource(:final query) =>
             query.alertKey ?? wireOf(query.kind),
-          QueryExportSource() => 'explorar',
+          QueryExportSource() => 'explore',
           KardexExportSource() => 'kardex',
-          CustomerExportSource() => 'cliente-360',
+          CustomerExportSource() => 'customer-360',
         };
         return mapExportJob(
           result,

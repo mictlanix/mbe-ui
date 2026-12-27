@@ -35,7 +35,7 @@ GoRoute commissionMonthRoute() => GoRoute(
       month: _monthOf(state)!,
       agentId: agentId,
       groupBy: CommissionGroupBy.fromWire(
-        state.uri.queryParameters['agrupar'],
+        state.uri.queryParameters['group'],
         agentChosen: agentId != null,
       ),
     );

@@ -43,7 +43,7 @@ void main() {
           pageIndex: 2,
           facets: {
             'status': ['active'],
-            'priceList': ['1'],
+            'price-list': ['1'],
             'salesperson': ['2'],
           },
         ),

@@ -116,7 +116,7 @@ void main() {
       await h.pumpStock(
         tester,
         who: InventoryHarness.stockUser(cost: true),
-        location: '/inventory/stock?almacen=3',
+        location: '/inventory/stock?warehouse=3',
         surface: surface,
       );
 

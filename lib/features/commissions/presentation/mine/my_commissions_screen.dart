@@ -15,7 +15,7 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 const myCommissionsPath = '/my-commissions';
 
-/// `/my-commissions/:year/:month[?agrupar=...]` (spec 090 research R10).
+/// `/my-commissions/:year/:month[?group=...]` (spec 090 research R10).
 String myCommissionsMonthPath(
   CommissionMonth month, {
   CommissionGroupBy? groupBy,
@@ -23,7 +23,7 @@ String myCommissionsMonthPath(
   final base = '$myCommissionsPath/${month.year}/${month.month}';
   return groupBy == null || groupBy == CommissionGroupBy.label
       ? base
-      : '$base?agrupar=${groupBy.wire}';
+      : '$base?group=${groupBy.wire}';
 }
 
 /// The Mis comisiones routes. `/my-commissions` opens the current month; an
@@ -43,7 +43,7 @@ GoRoute myCommissionsRoute() => GoRoute(
       builder: (context, state) => MyCommissionsScreen(
         month: _monthOf(state)!,
         groupBy: CommissionGroupBy.fromWire(
-          state.uri.queryParameters['agrupar'],
+          state.uri.queryParameters['group'],
           // The agent grouping is not offered here: the default is Etiqueta.
           agentChosen: true,
         ),

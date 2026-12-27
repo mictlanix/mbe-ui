@@ -42,8 +42,8 @@ abstract class ExchangeRateFilter with _$ExchangeRateFilter {
     final baseRaw = query.facet('base');
     final targetRaw = query.facet('target');
     return ExchangeRateFilter(
-      dateFrom: _parseIsoDate(query.facet('dateFrom')),
-      dateTo: _parseIsoDate(query.facet('dateTo')),
+      dateFrom: _parseIsoDate(query.facet('date-from')),
+      dateTo: _parseIsoDate(query.facet('date-to')),
       base: baseRaw != null ? int.tryParse(baseRaw) : null,
       target: targetRaw != null ? int.tryParse(targetRaw) : null,
       pageIndex: query.pageIndex,

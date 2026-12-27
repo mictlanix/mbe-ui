@@ -220,9 +220,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(opened.single.queryParameters, {
-        'desde': '2026-11-30',
-        'hasta': '2026-11-30',
-        'sucursal': '8',
+        'from': '2026-11-30',
+        'to': '2026-11-30',
+        'facility': '8',
       });
     });
 

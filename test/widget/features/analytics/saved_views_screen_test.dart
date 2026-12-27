@@ -86,9 +86,9 @@ void main() {
     await tester.tap(key('views_filters'));
     await tester.pumpAndSettle();
     expect(key('views_owner_facet'), findsOneWidget);
-    await tester.tap(key('views_owner_compartidas'));
+    await tester.tap(key('views_owner_shared'));
     await tester.pumpAndSettle();
-    expect(location(router).queryParameters['propietario'], 'compartidas');
+    expect(location(router).queryParameters['owner'], 'shared');
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
     expect(inTable(find.text('Yo')), findsNothing);
@@ -97,11 +97,11 @@ void main() {
 
     await tester.tap(key('views_filters'));
     await tester.pumpAndSettle();
-    await tester.tap(key('views_owner_mias'));
+    await tester.tap(key('views_owner_mine'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
-    expect(location(router).queryParameters['propietario'], 'mias');
+    expect(location(router).queryParameters['owner'], 'mine');
     expect(inTable(find.text('Yo')), findsNWidgets(4));
     expect(inTable(find.text('otro')), findsNothing);
   });
@@ -154,9 +154,7 @@ void main() {
 
   test('the owner facet reads only its two values', () {
     expect(
-      SavedViewsOwner.fromQuery(
-        ListQuery.fromUri(Uri.parse('/x?propietario=otra')),
-      ),
+      SavedViewsOwner.fromQuery(ListQuery.fromUri(Uri.parse('/x?owner=otra'))),
       isNull,
     );
   });

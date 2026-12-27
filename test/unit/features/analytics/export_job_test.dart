@@ -163,6 +163,7 @@ void main() {
     test('toRequest fills customer for a Cliente 360 export', () {
       final source = CustomerExportSource(
         customerRequest(),
+        noun: 'Cliente',
         customerCode: 'C-1',
       );
       final body = source.toRequest(ExportFormat.pdf);
@@ -175,15 +176,33 @@ void main() {
 
     test('a customer source is equal by request and code', () {
       expect(
-        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
-        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
+        CustomerExportSource(
+          customerRequest(),
+          noun: 'Cliente',
+          customerCode: 'C-1',
+        ),
+        CustomerExportSource(
+          customerRequest(),
+          noun: 'Cliente',
+          customerCode: 'C-1',
+        ),
       );
       expect(
-        CustomerExportSource(customerRequest(), customerCode: 'C-1'),
-        isNot(CustomerExportSource(customerRequest(), customerCode: 'C-2')),
+        CustomerExportSource(
+          customerRequest(),
+          noun: 'Cliente',
+          customerCode: 'C-1',
+        ),
+        isNot(
+          CustomerExportSource(
+            customerRequest(),
+            noun: 'Cliente',
+            customerCode: 'C-2',
+          ),
+        ),
       );
       expect(
-        CustomerExportSource(customerRequest()),
+        CustomerExportSource(customerRequest(), noun: 'Cliente'),
         isNot(QueryExportSource(request())),
       );
     });
@@ -192,6 +211,7 @@ void main() {
       expect(
         CustomerExportSource(
           customerRequest(),
+          noun: 'Cliente',
           customerCode: 'Peña/Ñ 1',
         ).fileName(title: 'x', format: ExportFormat.xlsx, today: today),
         'cliente-pena-n-1-2026-12-01-2026-12-16.xlsx',
@@ -199,8 +219,9 @@ void main() {
       expect(
         CustomerExportSource(
           customerRequest(),
+          noun: 'Customer',
         ).fileName(title: 'x', format: ExportFormat.csv, today: today),
-        'cliente-42-2026-12-01-2026-12-16.csv',
+        'customer-42-2026-12-01-2026-12-16.csv',
       );
     });
 
@@ -235,10 +256,11 @@ void main() {
       );
       expect(
         queryExportFileName(
+          title: 'Explore',
           today: DateTime(2027, 1, 2),
           format: ExportFormat.pdf,
         ),
-        'explorar-2027-01-02.pdf',
+        'explore-2027-01-02.pdf',
       );
     });
   });

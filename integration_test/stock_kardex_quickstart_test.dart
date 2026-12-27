@@ -375,8 +375,8 @@ void main() {
       }
       await tapKey('stock_view_reorder');
       await pumpUntilTrue(
-        () => query().facet('vista') == StockView.reorder.url,
-        'vista=reabastecer (now ${uri()})',
+        () => query().facet('show') == StockView.reorder.url,
+        'show=reorder (now ${uri()})',
       );
       await waitForStockRow(reorderToday.items.first.productCode);
       expect(
@@ -418,8 +418,8 @@ void main() {
           ),
         );
         await pumpUntilTrue(
-          () => query().facet('al') == formatIsoDate(pastDay),
-          'al=${formatIsoDate(pastDay)} (now ${uri()})',
+          () => query().facet('as-of') == formatIsoDate(pastDay),
+          'as-of=${formatIsoDate(pastDay)} (now ${uri()})',
         );
         await pumpUntil(byKey('stock_as_of_today'));
         await tapKey('filter_sheet_apply_button');
@@ -427,7 +427,7 @@ void main() {
           () => byKey('filter_sheet_apply_button').evaluate().isEmpty,
           'the filter panel to close',
         );
-        expect(query().facet('vista'), StockView.reorder.url);
+        expect(query().facet('show'), StockView.reorder.url);
         await waitForStockRow(reorderPast.items.first.productCode);
         // Apartado and Disponible are not kept for a past day: "—".
         expect(
@@ -444,7 +444,7 @@ void main() {
       if (r == null) {
         throw _Skip('no Por reabastecer row of $pastDay still stocked in W$w');
       }
-      if (query().facet('al') != formatIsoDate(pastDay)) {
+      if (query().facet('as-of') != formatIsoDate(pastDay)) {
         router().go(
           StockAnalyticsQuery(
             warehouseId: w,

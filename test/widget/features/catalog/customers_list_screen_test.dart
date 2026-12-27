@@ -326,7 +326,7 @@ void main() {
           signedInAs: _fullAccessUser,
           query: const ListQuery(
             facets: {
-              'priceList': ['1'],
+              'price-list': ['1'],
             },
           ),
         );

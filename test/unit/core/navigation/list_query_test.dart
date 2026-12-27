@@ -77,11 +77,11 @@ void main() {
     test('round-trips an ISO date facet', () {
       const query = ListQuery(
         facets: {
-          'dateFrom': ['2026-07-01'],
+          'date-from': ['2026-07-01'],
         },
       );
       final uri = query.toUri('/exchange-rates');
-      expect(uri.toString(), '/exchange-rates?dateFrom=2026-07-01');
+      expect(uri.toString(), '/exchange-rates?date-from=2026-07-01');
       expect(ListQuery.fromUri(uri), query);
     });
 

@@ -361,16 +361,16 @@ String paymentsLastMonthLocation(DateTime today) {
 }
 
 /// Comisiones del mes for the last complete month before [today], with the
-/// grouping [agrupar] (`etiqueta`, `participacion`; none for the default,
+/// grouping [groupBy] (`label`, `participation`; none for the default,
 /// by agent). The month is `/commissions/{year}/{month}`; the domain layer
 /// may not import the commissions screens, so the path is pinned to
 /// `commissionsPath` by ready_reports_test (spec 090 research R11).
-String commissionsLastMonthLocation(DateTime today, {String? agrupar}) {
+String commissionsLastMonthLocation(DateTime today, {String? groupBy}) {
   final (start, _) = const DashboardChoice(
     period: PresetPeriod(PeriodPreset.lastMonth),
   ).resolve(today);
   final path = '$_commissionsPath/${start.year}/${start.month}';
-  return agrupar == null ? path : '$path?agrupar=$agrupar';
+  return groupBy == null ? path : '$path?group=$groupBy';
 }
 
 /// Commissions (112) read: Comisiones's route gate.
@@ -648,7 +648,7 @@ const kReadyReports = <ReadyReport>[
     ),
   ),
   // Inventario (spec 087 research R6, R8). The stock reports open
-  // Existencias on their `vista` (StockView.url), the value and turnover
+  // Existencias on their `show` (StockView.url), the value and turnover
   // reports need cost.
   ReadyReport(
     id: 'stock_valued',
@@ -659,7 +659,7 @@ const kReadyReports = <ReadyReport>[
     id: 'stock_reorder',
     group: ReportGroup.inventario,
     target: ScreenTarget(
-      location: '$_stockPath?vista=reabastecer',
+      location: '$_stockPath?show=reorder',
       gate: _canReadStock,
     ),
   ),
@@ -667,7 +667,7 @@ const kReadyReports = <ReadyReport>[
     id: 'stock_outs',
     group: ReportGroup.inventario,
     target: ScreenTarget(
-      location: '$_stockPath?vista=agotados',
+      location: '$_stockPath?show=stock-out',
       gate: _canReadStock,
     ),
   ),
@@ -675,7 +675,7 @@ const kReadyReports = <ReadyReport>[
     id: 'stock_dead',
     group: ReportGroup.inventario,
     target: ScreenTarget(
-      location: '$_stockPath?vista=sin_movimiento',
+      location: '$_stockPath?show=dead',
       gate: _canReadStock,
     ),
   ),
@@ -683,7 +683,7 @@ const kReadyReports = <ReadyReport>[
     id: 'stock_slow',
     group: ReportGroup.inventario,
     target: ScreenTarget(
-      location: '$_stockPath?vista=lentos',
+      location: '$_stockPath?show=slow',
       gate: _canReadStock,
     ),
   ),
@@ -876,7 +876,7 @@ const kReadyReports = <ReadyReport>[
     id: 'purchases_by_supplier',
     group: ReportGroup.fiscal,
     target: ScreenTarget(
-      location: '$_fiscalPath?agrupar=proveedor',
+      location: '$_fiscalPath?group=supplier',
       gate: holdsPurchasesFamily,
     ),
   ),
@@ -910,7 +910,7 @@ const kReadyReports = <ReadyReport>[
 ];
 
 String _commissionsByLabelLocation(DateTime today) =>
-    commissionsLastMonthLocation(today, agrupar: 'etiqueta');
+    commissionsLastMonthLocation(today, groupBy: 'label');
 
 String _commissionsByParticipationLocation(DateTime today) =>
-    commissionsLastMonthLocation(today, agrupar: 'participacion');
+    commissionsLastMonthLocation(today, groupBy: 'participation');

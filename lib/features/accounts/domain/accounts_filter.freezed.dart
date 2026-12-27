@@ -19,9 +19,9 @@ mixin _$AccountsFilter {
  int? get partyId;/// The customer's sales agent (an employee id).
  int? get salesAgentId;/// Honoured only in the wide scope; a scoped user's own facility is always
 /// sent instead (research R6).
- int? get facilityId;/// The period the collection figures measure (spec 088, URL `cobranza`).
+ int? get facilityId;/// The period the collection figures measure (spec 088, URL `collection`).
 /// It changes the figures, never the list.
- CollectionPeriod get collectionPeriod;/// Receivables only (mbe-api#388, URL `al`): the balances at the end of
+ CollectionPeriod get collectionPeriod;/// Receivables only (mbe-api#388, URL `as-of`): the balances at the end of
 /// this day, which the server reads at the stored month-end on or
 /// before it. Null is today.
  DateTime? get asOf; int get pageIndex;
@@ -249,10 +249,10 @@ class _AccountsFilter extends AccountsFilter {
 /// Honoured only in the wide scope; a scoped user's own facility is always
 /// sent instead (research R6).
 @override final  int? facilityId;
-/// The period the collection figures measure (spec 088, URL `cobranza`).
+/// The period the collection figures measure (spec 088, URL `collection`).
 /// It changes the figures, never the list.
 @override@JsonKey() final  CollectionPeriod collectionPeriod;
-/// Receivables only (mbe-api#388, URL `al`): the balances at the end of
+/// Receivables only (mbe-api#388, URL `as-of`): the balances at the end of
 /// this day, which the server reads at the stored month-end on or
 /// before it. Null is today.
 @override final  DateTime? asOf;

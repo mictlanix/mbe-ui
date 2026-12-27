@@ -25,17 +25,17 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// The schedules list's page size (constitution §VI).
 const kSchedulesPageSize = 20;
 
-const _activeKey = 'activo';
+const _activeKey = 'active';
 
 /// The tri-state Activo facet: null is Todos.
 bool? schedulesActiveFacet(ListQuery q) => switch (q.facet(_activeKey)) {
-  'si' => true,
+  'yes' => true,
   'no' => false,
   _ => null,
 };
 
 String? _activeWire(bool? v) => switch (v) {
-  true => 'si',
+  true => 'yes',
   false => 'no',
   null => null,
 };
@@ -303,7 +303,7 @@ class _ActiveFacet extends StatelessWidget {
           runSpacing: spacing.sm,
           children: [
             chip('all', l10n.schedulesActiveAll, null),
-            chip('si', l10n.schedulesActiveOn, true),
+            chip('yes', l10n.schedulesActiveOn, true),
             chip('no', l10n.schedulesActiveOff, false),
           ],
         ),

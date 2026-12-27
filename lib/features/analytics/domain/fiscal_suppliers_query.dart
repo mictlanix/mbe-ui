@@ -11,11 +11,11 @@ import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 
 part 'fiscal_suppliers_query.freezed.dart';
 
-/// Compras por proveedor's grouping; [wire] is the URL value `agrupar`.
+/// Compras por proveedor's grouping; [wire] is the URL value `group`.
 enum PurchasesGroupBy {
-  supplier('proveedor'),
-  product('producto'),
-  month('mes');
+  supplier('supplier'),
+  product('product'),
+  month('month');
 
   const PurchasesGroupBy(this.wire);
 
@@ -30,8 +30,8 @@ enum PurchasesGroupBy {
 const kPurchasesProductTop = 100;
 
 /// Fiscal y proveedores' addressable state (spec 091 data-model.md). URL
-/// keys: `desde`, `hasta`, `sucursal`, `emisor`, `agrupar`, `producto`,
-/// `proveedor`. Defaults are left out.
+/// keys: `from`, `to`, `facility`, `issuer`, `group`, `product`,
+/// `supplier`. Defaults are left out.
 @freezed
 abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   const FiscalSuppliersQuery._();
@@ -62,21 +62,21 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   /// precedes its start takes the default for both.
   factory FiscalSuppliersQuery.fromQuery(ListQuery query, DateTime today) {
     final fallback = defaultRange(today);
-    var start = parseIsoDate(query.facet('desde')) ?? fallback.start;
-    var end = parseIsoDate(query.facet('hasta')) ?? fallback.end;
+    var start = parseIsoDate(query.facet('from')) ?? fallback.start;
+    var end = parseIsoDate(query.facet('to')) ?? fallback.end;
     if (end.isBefore(start)) {
       start = fallback.start;
       end = fallback.end;
     }
-    final issuer = query.facet('emisor');
+    final issuer = query.facet('issuer');
     return FiscalSuppliersQuery(
       start: start,
       end: end,
-      facilityId: int.tryParse(query.facet('sucursal') ?? ''),
+      facilityId: int.tryParse(query.facet('facility') ?? ''),
       issuer: issuer == null || issuer.isEmpty ? null : issuer,
-      groupBy: PurchasesGroupBy.fromWire(query.facet('agrupar')),
-      productId: int.tryParse(query.facet('producto') ?? ''),
-      supplierId: int.tryParse(query.facet('proveedor') ?? ''),
+      groupBy: PurchasesGroupBy.fromWire(query.facet('group')),
+      productId: int.tryParse(query.facet('product') ?? ''),
+      supplierId: int.tryParse(query.facet('supplier') ?? ''),
     );
   }
 
@@ -84,16 +84,16 @@ abstract class FiscalSuppliersQuery with _$FiscalSuppliersQuery {
   ListQuery toQuery(DateTime today) {
     final d = defaultRange(today);
     return const ListQuery()
-        .withFacet('desde', start == d.start ? null : formatIsoDate(start))
-        .withFacet('hasta', end == d.end ? null : formatIsoDate(end))
-        .withFacet('sucursal', facilityId?.toString())
-        .withFacet('emisor', issuer)
+        .withFacet('from', start == d.start ? null : formatIsoDate(start))
+        .withFacet('to', end == d.end ? null : formatIsoDate(end))
+        .withFacet('facility', facilityId?.toString())
+        .withFacet('issuer', issuer)
         .withFacet(
-          'agrupar',
+          'group',
           groupBy == PurchasesGroupBy.supplier ? null : groupBy.wire,
         )
-        .withFacet('producto', productId?.toString())
-        .withFacet('proveedor', supplierId?.toString());
+        .withFacet('product', productId?.toString())
+        .withFacet('supplier', supplierId?.toString());
   }
 
   /// The part of the state Facturación reads (period, branch, issuer): the

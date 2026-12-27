@@ -124,7 +124,7 @@ void main() {
     await matrix(
       tester,
       'analytics_explore_table',
-      '$_bySalesperson&vista=tabla',
+      '$_bySalesperson&show=table',
       explore,
     );
   });
@@ -134,7 +134,7 @@ void main() {
     await matrix(
       tester,
       'analytics_explore_heatmap',
-      '$analyticsExplorePath?m=net_sales&d=weekday&d=hour&vista=calor',
+      '$analyticsExplorePath?m=net_sales&d=weekday&d=hour&show=heatmap',
       explore,
     );
   });

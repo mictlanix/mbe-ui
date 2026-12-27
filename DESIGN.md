@@ -104,6 +104,17 @@ break the navigator until a reload (#426). `ShellSafeGoRouter` enforces
 this: debug builds and tests throw with the fix in the message, and
 release builds fall back to `go`.
 
+**Addresses are in English** (constitution v1.24.0, #526). Every part of an
+address that is hard-coded (paths, query keys, constants and enum values) is
+in English, lowercase ASCII, with words joined by hyphens, whatever the app's
+language: `/analytics/explore?period=last-month&show=table`. A Spanish or
+accented value reads as part of the interface, and it can't follow the
+language without breaking the link. Values that aren't the app's own words
+keep their spelling: database records and user text (ids, codes, names,
+searches), and mbe-api's keys (`m=net_sales`). A renamed key or value isn't
+read under its old name, since an unknown one falls back to the default; a
+choice the app remembers for the user is, so an update never loses it.
+
 ### 2.5 Dependency injection
 
 Riverpod's provider graph doubles as DI: repositories, API clients, and

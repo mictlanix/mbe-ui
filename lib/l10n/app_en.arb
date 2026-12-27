@@ -8099,6 +8099,8 @@
   "@analyticsGrainYear": {"description": "spec 086: Explorar and Reportes"},
   "analyticsReportsTitle": "Reports",
   "@analyticsReportsTitle": {"description": "spec 086: Explorar and Reportes"},
+  "analyticsOpenInExplore": "Open in Explore",
+  "@analyticsOpenInExplore": {"description": "Dashboard chart card action (mbe-ui#511)"},
   "analyticsExploreTitle": "Explore",
   "@analyticsExploreTitle": {"description": "spec 086: Explorar and Reportes"},
   "analyticsPeriodLabel": "Period",

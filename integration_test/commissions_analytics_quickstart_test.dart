@@ -322,8 +322,8 @@ void main() {
         ),
       );
       await pumpUntilTrue(
-        () => uri().queryParameters['agrupar'] == 'etiqueta',
-        'agrupar=etiqueta (now ${uri()})',
+        () => uri().queryParameters['group'] == 'label',
+        'group=label (now ${uri()})',
       );
       final row = server.rows
           .where((r) => r.value != null && (r.lines ?? 0) > 0)
@@ -401,7 +401,7 @@ void main() {
           () => location().startsWith('/commissions/'),
           'the month (now ${uri()})',
         );
-        expect(uri().queryParameters['agrupar'], 'etiqueta');
+        expect(uri().queryParameters['group'], 'label');
         await pumpUntilTrue(
           () =>
               byKey('commission_groups_table').evaluate().isNotEmpty ||

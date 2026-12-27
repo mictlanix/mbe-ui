@@ -178,21 +178,27 @@ class SeriesFigure {
     required this.key,
     required this.chart,
     required this.data,
+    this.drill,
   });
 
   final String key;
   final ChartKind chart;
   final SeriesData data;
 
+  /// The series' own report as an Explorar definition (#511), its dates as a
+  /// custom period. Null when the server named no measure this app knows.
+  final ExploreDefinition? drill;
+
   @override
   bool operator ==(Object other) =>
       other is SeriesFigure &&
       other.key == key &&
       other.chart == chart &&
-      other.data == data;
+      other.data == data &&
+      other.drill == drill;
 
   @override
-  int get hashCode => Object.hash(key, chart, data);
+  int get hashCode => Object.hash(key, chart, data, drill);
 }
 
 @immutable

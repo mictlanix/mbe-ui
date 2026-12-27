@@ -77,7 +77,7 @@ void main() {
     await tester.tap(key('analytics_period_lastMonth'));
     await tester.pumpAndSettle();
 
-    expect(location(), '/analytics?period=mes-pasado');
+    expect(location(), '/analytics?period=last-month');
     expect({
       for (final c in h.repository.dashboardCalls) c.family,
     }, AnalyticsFamily.values.toSet());
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('a custom range ending before its start is refused with the '
       'message, and the choice is unchanged', (tester) async {
-    await pump(tester, location: '/analytics?period=hoy');
+    await pump(tester, location: '/analytics?period=today');
     h.repository.dashboardCalls.clear();
 
     await choosePeriod(
@@ -122,14 +122,14 @@ void main() {
       find.text('La fecha final es anterior a la inicial.'),
       findsOneWidget,
     );
-    expect(location(), '/analytics?period=hoy');
+    expect(location(), '/analytics?period=today');
     expect(h.repository.dashboardCalls, isEmpty);
     expect(stored(), isNull);
   });
 
   testWidgets('a range over five years is refused with the message, and the '
       'choice is unchanged', (tester) async {
-    await pump(tester, location: '/analytics?period=hoy');
+    await pump(tester, location: '/analytics?period=today');
     h.repository.dashboardCalls.clear();
 
     await choosePeriod(
@@ -141,7 +141,7 @@ void main() {
       find.text('El periodo no puede pasar de cinco años.'),
       findsOneWidget,
     );
-    expect(location(), '/analytics?period=hoy');
+    expect(location(), '/analytics?period=today');
     expect(h.repository.dashboardCalls, isEmpty);
     expect(stored(), isNull);
   });
@@ -181,7 +181,7 @@ void main() {
       },
     );
 
-    expect(location(), '/analytics?period=mes-pasado&vs=ly&facility=12');
+    expect(location(), '/analytics?period=last-month&vs=ly&facility=12');
     expect(h.repository.dashboardCalls, isNotEmpty);
     for (final c in h.repository.dashboardCalls) {
       expect(c.request.start, DateTime(2026, 11, 1));
@@ -223,7 +223,7 @@ void main() {
       },
     );
 
-    expect(location(), '/analytics?period=a%C3%B1o');
+    expect(location(), '/analytics?period=this-year');
     expect(
       stored(),
       const DashboardChoice(period: PresetPeriod(PeriodPreset.thisYear)),
@@ -249,7 +249,7 @@ void main() {
       },
     );
 
-    expect(location(), '/analytics?period=hoy');
+    expect(location(), '/analytics?period=today');
     expect(
       stored(),
       const DashboardChoice(period: PresetPeriod(PeriodPreset.today)),
@@ -291,7 +291,7 @@ void main() {
       who: AnalyticsHarness.user(userId: 'other'),
       initialPrefs: prefs,
     );
-    expect(location(), '/analytics?period=semana');
+    expect(location(), '/analytics?period=this-week');
 
     await tester.tap(key('analytics_period_thisYear'));
     await tester.pumpAndSettle();

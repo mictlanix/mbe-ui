@@ -77,6 +77,9 @@ SeriesFigure mapSeries(api.AnalyticsSeries s) {
       others: q.others == null ? null : _mapRow(q.others!),
       totals: _mapRow(q.totals),
     ),
+    drill: q.definition.measures.isEmpty
+        ? null
+        : ExploreDefinition.fromRequest(q.definition),
   );
 }
 

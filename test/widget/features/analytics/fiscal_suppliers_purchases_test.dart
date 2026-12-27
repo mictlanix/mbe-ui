@@ -164,7 +164,7 @@ void main() {
     testWidgets('by product: sale price and difference (with cost), and a '
         'product sold but never bought reads "—"', (tester) async {
       fake.purchasesResult = table('product', spread: true);
-      await pump(tester, location: '$analyticsFiscalPath?agrupar=producto');
+      await pump(tester, location: '$analyticsFiscalPath?group=product');
 
       expect(textOf('fiscal_purchases_row_903'), 'CLASTDCC4MS CLAVO');
       expect(textOf('fiscal_purchases_903_avg_sale'), r'$63.20');
@@ -176,7 +176,7 @@ void main() {
 
     testWidgets('by month: the month named', (tester) async {
       fake.purchasesResult = table('date', spread: true);
-      await pump(tester, location: '$analyticsFiscalPath?agrupar=mes');
+      await pump(tester, location: '$analyticsFiscalPath?group=month');
 
       expect(textOf('fiscal_purchases_row_2026-11-01'), 'Noviembre de 2026');
     });
@@ -187,7 +187,7 @@ void main() {
       await pump(
         tester,
         who: _report75,
-        location: '$analyticsFiscalPath?agrupar=producto',
+        location: '$analyticsFiscalPath?group=product',
       );
 
       expect(fake.purchasesCalls.single.$2, isFalse);
@@ -234,7 +234,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final uri = router.routeInformationProvider.value.uri;
-      expect(uri.queryParameters['agrupar'], 'producto');
+      expect(uri.queryParameters['group'], 'product');
       expect(fake.purchasesCalls.last.$1.groupBy, PurchasesGroupBy.product);
       expect(fake.summaryCalls, hasLength(summaries));
     });
@@ -246,7 +246,7 @@ void main() {
     ) async {
       await pump(
         tester,
-        location: '$analyticsFiscalPath?agrupar=mes&producto=902',
+        location: '$analyticsFiscalPath?group=month&product=902',
       );
       await tester.tap(key('fiscal_purchases_explore'));
       await tester.pumpAndSettle();
@@ -263,7 +263,7 @@ void main() {
     testWidgets('they reach the request and badge the button', (tester) async {
       await pump(
         tester,
-        location: '$analyticsFiscalPath?agrupar=producto&producto=902',
+        location: '$analyticsFiscalPath?group=product&product=902',
       );
 
       final q = fake.purchasesCalls.single.$1;
@@ -281,7 +281,7 @@ void main() {
       fake.purchasesResult = table('date');
       await pump(
         tester,
-        location: '$analyticsFiscalPath?agrupar=mes&producto=902',
+        location: '$analyticsFiscalPath?group=month&product=902',
       );
 
       expect(fake.purchasesCalls.single.$1.productId, 902);
@@ -294,7 +294,7 @@ void main() {
       fake.purchasesResult = table('product');
       await pump(
         tester,
-        location: '$analyticsFiscalPath?agrupar=producto&proveedor=86',
+        location: '$analyticsFiscalPath?group=product&supplier=86',
       );
 
       expect(fake.purchasesCalls.single.$1.supplierId, 86);
@@ -304,7 +304,7 @@ void main() {
     testWidgets('the sheet shows both choices and removes one', (tester) async {
       final router = await pump(
         tester,
-        location: '$analyticsFiscalPath?producto=902&proveedor=86',
+        location: '$analyticsFiscalPath?product=902&supplier=86',
       );
 
       await tester.tap(key('fiscal_filters'));
@@ -315,8 +315,8 @@ void main() {
       await tester.tap(key('fiscal_product_clear'));
       await tester.pumpAndSettle();
       final q = router.routeInformationProvider.value.uri.queryParameters;
-      expect(q.containsKey('producto'), isFalse);
-      expect(q['proveedor'], '86');
+      expect(q.containsKey('product'), isFalse);
+      expect(q['supplier'], '86');
     });
 
     testWidgets('without the catalogs\' read only an applied choice shows', (
@@ -332,7 +332,7 @@ void main() {
       final router = await pump(
         tester,
         who: _report75,
-        location: '$analyticsFiscalPath?producto=902',
+        location: '$analyticsFiscalPath?product=902',
       );
 
       await tester.tap(key('fiscal_filters'));
@@ -350,7 +350,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         router.routeInformationProvider.value.uri.queryParameters,
-        isNot(contains('producto')),
+        isNot(contains('product')),
       );
     });
   });
@@ -371,7 +371,7 @@ void main() {
 
     testWidgets('a product row opens its lines', (tester) async {
       fake.purchasesResult = table('product');
-      await pump(tester, location: '$analyticsFiscalPath?agrupar=producto');
+      await pump(tester, location: '$analyticsFiscalPath?group=product');
       await tester.tap(key('fiscal_purchases_903_amount'));
       await tester.pumpAndSettle();
 
@@ -385,7 +385,7 @@ void main() {
       await pump(
         tester,
         location:
-            '$analyticsFiscalPath?agrupar=mes&desde=2026-10-15&hasta=2026-11-20',
+            '$analyticsFiscalPath?group=month&from=2026-10-15&to=2026-11-20',
       );
       await tester.tap(key('fiscal_purchases_2026-11-01_amount'));
       await tester.pumpAndSettle();
@@ -397,7 +397,7 @@ void main() {
 
     testWidgets('a zero figure and the total row are inert', (tester) async {
       fake.purchasesResult = table('product');
-      await pump(tester, location: '$analyticsFiscalPath?agrupar=producto');
+      await pump(tester, location: '$analyticsFiscalPath?group=product');
 
       await tester.tap(key('fiscal_purchases_904_amount'));
       await tester.tap(key('fiscal_purchases_total_amount'));

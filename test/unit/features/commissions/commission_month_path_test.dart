@@ -15,7 +15,7 @@ void main() {
     return (
       agentId: agentId,
       groupBy: CommissionGroupBy.fromWire(
-        q['agrupar'],
+        q['group'],
         agentChosen: agentId != null,
       ),
     );
@@ -33,10 +33,10 @@ void main() {
     );
   });
 
-  test('another grouping is written as agrupar', () {
+  test('another grouping is written as group', () {
     expect(
       commissionMonthPath(month, groupBy: CommissionGroupBy.label),
-      '/commissions/2026/8?agrupar=etiqueta',
+      '/commissions/2026/8?group=label',
     );
     expect(
       commissionMonthPath(
@@ -44,7 +44,7 @@ void main() {
         agentId: 17,
         groupBy: CommissionGroupBy.participation,
       ),
-      '/commissions/2026/8?agent=17&agrupar=participacion',
+      '/commissions/2026/8?agent=17&group=participation',
     );
   });
 
@@ -63,7 +63,7 @@ void main() {
   });
 
   test('an agent chosen downgrades agente to etiqueta', () {
-    final read = parse('/commissions/2026/8?agent=17&agrupar=agente');
+    final read = parse('/commissions/2026/8?agent=17&group=agent');
     expect(read.groupBy, CommissionGroupBy.label);
   });
 }

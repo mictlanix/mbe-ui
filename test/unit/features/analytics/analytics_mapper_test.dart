@@ -62,6 +62,12 @@ void main() {
       final line = d.series.first;
       expect(line.chart, ChartKind.line);
       expect(line.data.measures, ['net_sales']);
+      expect(line.drill!.measures, [api.MeasureKey.netSales]);
+      expect(
+        line.drill!.period,
+        isA<CustomPeriod>(),
+        reason: 'Tablero swaps it for its preset',
+      );
       final row = line.data.rows.single;
       expect(row.keys.single.dimension, api.DimensionKey.date);
       expect(row.keys.single.label, '1 dic');

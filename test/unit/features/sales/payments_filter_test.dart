@@ -390,19 +390,19 @@ void main() {
     });
   });
 
-  group('"Resumen por" (spec 089 T008, URL key resumen)', () {
+  group('"Resumen por" (spec 089 T008, URL key summary)', () {
     PaymentsFilter decode(String? value) =>
-        PaymentsFilter.fromQuery(const ListQuery().withFacet('resumen', value));
+        PaymentsFilter.fromQuery(const ListQuery().withFacet('summary', value));
 
     test('absent is por método', () {
       expect(decode(null).summaryBy, SummaryBy.method);
     });
 
     test('sucursal is read as given, without any right', () {
-      expect(decode('sucursal').summaryBy, SummaryBy.facility);
+      expect(decode('facility').summaryBy, SummaryBy.facility);
       expect(
         PaymentsFilter.fromQuery(
-          const ListQuery().withFacet('resumen', 'sucursal'),
+          const ListQuery().withFacet('summary', 'facility'),
           canSearchAllFacilities: false,
         ).summaryBy,
         SummaryBy.facility,
@@ -410,20 +410,20 @@ void main() {
     });
 
     test('metodo and an unknown value read as por método', () {
-      expect(decode('metodo').summaryBy, SummaryBy.method);
-      expect(decode('semana').summaryBy, SummaryBy.method);
+      expect(decode('method').summaryBy, SummaryBy.method);
+      expect(decode('this-week').summaryBy, SummaryBy.method);
     });
 
     test('the default is omitted from the address, the other is written', () {
       final base = const ListQuery().withFacet('date-from', '2026-11-01');
       expect(
-        base.withFacet('resumen', null).toUri('/sales/payments').toString(),
-        isNot(contains('resumen')),
+        base.withFacet('summary', null).toUri('/sales/payments').toString(),
+        isNot(contains('summary')),
       );
       final written = base
-          .withFacet('resumen', SummaryBy.facility.wire)
+          .withFacet('summary', SummaryBy.facility.wire)
           .toUri('/sales/payments');
-      expect(written.queryParameters['resumen'], 'sucursal');
+      expect(written.queryParameters['summary'], 'facility');
       expect(
         PaymentsFilter.fromQuery(ListQuery.fromUri(written)).summaryBy,
         SummaryBy.facility,
@@ -434,7 +434,7 @@ void main() {
       final filter = PaymentsFilter.fromQuery(
         const ListQuery()
             .withFacet('scope', 'all')
-            .withFacet('resumen', 'sucursal'),
+            .withFacet('summary', 'facility'),
         canSearchAllFacilities: true,
       );
       expect(filter.scope, PaymentsScope.allFacilities);
@@ -447,7 +447,7 @@ void main() {
         const PaymentsFilter(summaryBy: SummaryBy.method).activeFilterCount,
         0,
       );
-      final byBranch = decode('sucursal');
+      final byBranch = decode('facility');
       expect(byBranch.activeFilterCount, 1);
       expect(byBranch.hasActiveFilters, isTrue);
       expect(byBranch.isNarrowed, isTrue);
@@ -457,7 +457,7 @@ void main() {
       final filter = PaymentsFilter.fromQuery(
         const ListQuery(
           pageIndex: 2,
-        ).withFacet('customer', '7').withFacet('resumen', 'sucursal'),
+        ).withFacet('customer', '7').withFacet('summary', 'facility'),
       );
       expect(filter.activeFilterCount, 2);
       expect(filter.pageIndex, 2);

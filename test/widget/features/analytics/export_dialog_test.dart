@@ -215,7 +215,10 @@ void main() {
 
     final call = harness.repository.createExportCalls.single;
     expect(call.source, QueryExportSource(request));
-    expect(saver.saved.single.filename, 'explorar-2026-12-16.csv');
+    expect(
+      saver.saved.single.filename,
+      'pedidos-a-credito-vencidos-2026-12-16.csv',
+    );
   });
 
   testWidgets('a running job shows preparing, still after reopening, then '

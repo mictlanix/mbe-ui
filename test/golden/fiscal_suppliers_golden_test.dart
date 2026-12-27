@@ -117,7 +117,7 @@ void main() {
     await matrix(
       tester,
       'fiscal_suppliers_issuer',
-      '$analyticsFiscalPath?emisor=DRA2110148A1',
+      '$analyticsFiscalPath?issuer=DRA2110148A1',
     );
   });
 
@@ -129,7 +129,7 @@ void main() {
     await matrix(
       tester,
       'fiscal_suppliers_by_product',
-      '$analyticsFiscalPath?agrupar=producto',
+      '$analyticsFiscalPath?group=product',
     );
   });
 
@@ -141,7 +141,7 @@ void main() {
     await matrix(
       tester,
       'fiscal_suppliers_by_month',
-      '$analyticsFiscalPath?agrupar=mes',
+      '$analyticsFiscalPath?group=month',
     );
   });
 

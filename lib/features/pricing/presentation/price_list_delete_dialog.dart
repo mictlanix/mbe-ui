@@ -131,7 +131,7 @@ class _PriceListDeleteDialogState extends ConsumerState<PriceListDeleteDialog> {
 
     void onViewCustomers() {
       Navigator.of(context).pop<PriceListDeleteOutcome>(null);
-      context.go('/customers?priceList=${widget.priceList.priceListId}');
+      context.go('/customers?price-list=${widget.priceList.priceListId}');
     }
 
     return PopScope(

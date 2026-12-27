@@ -304,7 +304,7 @@ void main() {
         final uri = Uri.parse((_byId(id).target as ScreenTarget).location);
         expect(uri.path, stockPath, reason: id);
         expect(
-          StockView.fromUrl(uri.queryParameters['vista']) ?? StockView.all,
+          StockView.fromUrl(uri.queryParameters['show']) ?? StockView.all,
           view,
           reason: id,
         );
@@ -724,8 +724,8 @@ void main() {
       final base = '/commissions';
       for (final (id, query) in [
         (ids[0], ''),
-        (ids[1], '?agrupar=etiqueta'),
-        (ids[2], '?agrupar=participacion'),
+        (ids[1], '?group=label'),
+        (ids[2], '?group=participation'),
       ]) {
         final t = _byId(id).target as ScreenTarget;
         expect(t.location, base, reason: id);
@@ -898,7 +898,7 @@ void main() {
       );
       expect(
         (_byId('purchases_by_supplier').target as ScreenTarget).location,
-        '/analytics/fiscal?agrupar=proveedor',
+        '/analytics/fiscal?group=supplier',
       );
       final t = _byId('purchase_price_history').target as ExploreTarget;
       expect(t.template.measures, [api.MeasureKey.averagePurchasePrice]);

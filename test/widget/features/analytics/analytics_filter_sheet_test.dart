@@ -76,7 +76,7 @@ void main() {
     testWidgets('the period is not counted: it has its own chips', (
       tester,
     ) async {
-      await pump(tester, location: '/analytics?period=hoy');
+      await pump(tester, location: '/analytics?period=today');
       expect(badge(tester).isLabelVisible, isFalse);
     });
 
@@ -192,7 +192,7 @@ void main() {
       'keeps the period', (tester) async {
     final router = await pump(
       tester,
-      location: '/analytics?period=mes-pasado&vs=ly&facility=12',
+      location: '/analytics?period=last-month&vs=ly&facility=12',
     );
     await open(tester);
 
@@ -205,7 +205,7 @@ void main() {
     );
     expect(
       router.routeInformationProvider.value.uri.toString(),
-      '/analytics?period=mes-pasado',
+      '/analytics?period=last-month',
     );
     expect(badge(tester).isLabelVisible, isFalse);
   });

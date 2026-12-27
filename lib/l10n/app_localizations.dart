@@ -23256,6 +23256,12 @@ abstract class AppLocalizations {
   /// **'Reports'**
   String get analyticsReportsTitle;
 
+  /// Dashboard chart card action (mbe-ui#511)
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Explore'**
+  String get analyticsOpenInExplore;
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:

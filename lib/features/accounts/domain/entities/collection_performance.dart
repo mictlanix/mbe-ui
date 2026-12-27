@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'collection_performance.freezed.dart';
 
 /// The period Cuentas por cobrar measures collection over: the value of the
-/// `cobranza` URL key (spec 088 data-model.md). Every variant gives a range
+/// `collection` URL key (spec 088 data-model.md). Every variant gives a range
 /// the server accepts: from a 1st to a month-end or to today. [today] is
 /// always passed in, never read from the clock.
 @freezed
@@ -16,7 +16,7 @@ sealed class CollectionPeriod with _$CollectionPeriod {
   /// One of the last 12 complete months (URL `AAAA-MM`).
   const factory CollectionPeriod.month(int year, int month) = MonthPeriod;
 
-  /// The 1st of this month to [today] (URL `mes`).
+  /// The 1st of this month to [today] (URL `this-month`).
   const factory CollectionPeriod.thisMonth() = ThisMonthPeriod;
 
   /// The [months] complete months before this one: 3, 6 or 12 (URL `3m`,
@@ -31,7 +31,7 @@ sealed class CollectionPeriod with _$CollectionPeriod {
   factory CollectionPeriod.fromUrl(String? value, DateTime today) {
     const fallback = CollectionPeriod.lastMonth();
     if (value == null) return fallback;
-    if (value == 'mes') return const CollectionPeriod.thisMonth();
+    if (value == 'this-month') return const CollectionPeriod.thisMonth();
     final months = RegExp(r'^(\d+)m$').firstMatch(value);
     if (months != null) {
       final n = int.parse(months[1]!);
@@ -50,12 +50,12 @@ sealed class CollectionPeriod with _$CollectionPeriod {
     return fallback;
   }
 
-  /// The `cobranza` value; null for [lastMonth], which leaves the key out.
+  /// The `collection` value; null for [lastMonth], which leaves the key out.
   String? toUrl() => switch (this) {
     LastMonthPeriod() => null,
     MonthPeriod(:final year, :final month) =>
       '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}',
-    ThisMonthPeriod() => 'mes',
+    ThisMonthPeriod() => 'this-month',
     LastMonthsPeriod(:final months) => '${months}m',
   };
 

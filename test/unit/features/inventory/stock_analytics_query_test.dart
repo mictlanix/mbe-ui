@@ -31,17 +31,17 @@ void main() {
       final uri = q.toQuery().toUri('/inventory/stock');
       expect(uri.queryParameters, {
         'search': 'tornillo',
-        'almacen': '7',
-        'al': '2026-12-01',
-        'producto': '18829',
-        'vista': 'reabastecer',
+        'warehouse': '7',
+        'as-of': '2026-12-01',
+        'product': '18829',
+        'show': 'reorder',
         'sort': '-amount',
         'page': '3',
       });
       expect(StockAnalyticsQuery.fromQuery(ListQuery.fromUri(uri), today), q);
       expect(
         const StockAnalyticsQuery(warehouseId: 7).toQuery().toUri('/x').query,
-        'almacen=7',
+        'warehouse=7',
       );
       expect(const StockAnalyticsQuery().toQuery().toUri('/x').query, '');
     });
@@ -54,16 +54,15 @@ void main() {
       expect(StockView.all.url, isNull);
     });
 
-    test('almacen=todos is all warehouses, even with a starting one', () {
-      final q = parse('?almacen=todos', startingWarehouse: 7);
+    test('warehouse=all is all warehouses, even with a starting one', () {
+      final q = parse('?warehouse=all', startingWarehouse: 7);
       expect(q.allWarehouses, isTrue);
       expect(q.warehouseId, isNull);
-      expect(q.toQuery().facet('almacen'), 'todos');
+      expect(q.toQuery().facet('warehouse'), 'all');
     });
 
-    test('reads 071\'s warehouse key', () {
-      expect(parse('?warehouse=4').warehouseId, 4);
-      expect(parse('?almacen=5&warehouse=4').warehouseId, 5);
+    test('a warehouse in the address wins over the starting one', () {
+      expect(parse('?warehouse=4', startingWarehouse: 7).warehouseId, 4);
     });
 
     test('no warehouse in the URL starts on the starting one', () {
@@ -73,7 +72,7 @@ void main() {
     });
 
     test('unreadable values fall back to the defaults', () {
-      final q = parse('?almacen=x&al=2026-02-31&producto=y&vista=z&sort=q');
+      final q = parse('?warehouse=x&as-of=2026-02-31&product=y&show=z&sort=q');
       expect(q.warehouseId, isNull);
       expect(q.asOf, isNull);
       expect(q.productId, isNull);
@@ -82,16 +81,16 @@ void main() {
     });
 
     test('a future day is clamped to today, and today is null', () {
-      expect(parse('?al=2027-01-01').asOf, isNull);
-      expect(parse('?al=2026-12-17').asOf, isNull);
-      expect(parse('?al=2026-12-16').asOf, DateTime(2026, 12, 16));
+      expect(parse('?as-of=2027-01-01').asOf, isNull);
+      expect(parse('?as-of=2026-12-17').asOf, isNull);
+      expect(parse('?as-of=2026-12-16').asOf, DateTime(2026, 12, 16));
     });
 
     test('a day before the history is kept', () {
-      final q = parse('?al=2025-01-01');
+      final q = parse('?as-of=2025-01-01');
       expect(q.asOf, DateTime(2025, 1, 1));
       expect(q.isBeforeHistory, isTrue);
-      expect(parse('?al=2025-02-07').isBeforeHistory, isFalse);
+      expect(parse('?as-of=2025-02-07').isBeforeHistory, isFalse);
       expect(const StockAnalyticsQuery().isBeforeHistory, isFalse);
     });
   });

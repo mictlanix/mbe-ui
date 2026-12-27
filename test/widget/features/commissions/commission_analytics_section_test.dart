@@ -210,10 +210,10 @@ void main() {
     ) async {
       final router = await h.pump(tester, location: _octPath);
 
-      await tester.tap(key('commission_group_etiqueta'));
+      await tester.tap(key('commission_group_label'));
       await tester.pumpAndSettle();
 
-      expect(uri(router), '$_octPath?agrupar=etiqueta');
+      expect(uri(router), '$_octPath?group=label');
       expect(find.text('Premium'), findsOneWidget);
       expect(find.text('Sin etiqueta'), findsOneWidget);
       expect(find.text('(none)'), findsNothing);
@@ -224,15 +224,15 @@ void main() {
     testWidgets('Participación shows the participation rows', (tester) async {
       final router = await h.pump(tester, location: _octPath);
 
-      await tester.tap(key('commission_group_participacion'));
+      await tester.tap(key('commission_group_participation'));
       await tester.pumpAndSettle();
 
-      expect(uri(router), '$_octPath?agrupar=participacion');
+      expect(uri(router), '$_octPath?group=participation');
       expect(find.text('VITALICIO'), findsOneWidget);
     });
 
     testWidgets('the address starts on its grouping', (tester) async {
-      await h.pump(tester, location: '$_octPath?agrupar=participacion');
+      await h.pump(tester, location: '$_octPath?group=participation');
 
       expect(find.text('VITALICIO'), findsOneWidget);
       expect(key('commission_groups_table'), findsOneWidget);
@@ -243,19 +243,16 @@ void main() {
       when(
         () => h.repo.getPeriod(_oct, agentId: 7),
       ).thenAnswer((_) async => periodOf(status));
-      await h.pump(tester, location: '$_octPath?agent=7&agrupar=agente');
+      await h.pump(tester, location: '$_octPath?agent=7&group=agent');
 
-      expect(key('commission_group_agente'), findsNothing);
+      expect(key('commission_group_agent'), findsNothing);
       expect(h.analytics.summaryCalls.last.groupBy, CommissionGroupBy.label);
       expect(h.analytics.summaryCalls.last.agentId, 7);
       expect(find.text('Premium'), findsOneWidget);
     });
 
     testWidgets('a month change keeps the grouping', (tester) async {
-      final router = await h.pump(
-        tester,
-        location: '$_octPath?agrupar=etiqueta',
-      );
+      final router = await h.pump(tester, location: '$_octPath?group=label');
       when(() => h.repo.getPeriod(_oct.previous)).thenAnswer(
         (_) async => periodOf(status).copyWith(month: _oct.previous),
       );
@@ -263,7 +260,7 @@ void main() {
       await tester.tap(key('commission_previous_month'));
       await tester.pumpAndSettle();
 
-      expect(uri(router), '/commissions/2026/9?agrupar=etiqueta');
+      expect(uri(router), '/commissions/2026/9?group=label');
     });
 
     testWidgets('clearing the agent returns to the default grouping', (
@@ -284,7 +281,7 @@ void main() {
       tester,
     ) async {
       await h.pump(tester, location: _octPath);
-      for (final g in ['etiqueta', 'participacion']) {
+      for (final g in ['label', 'participation']) {
         await tester.tap(key('commission_group_$g'));
         await tester.pumpAndSettle();
         expect(
@@ -371,7 +368,7 @@ void main() {
     });
 
     testWidgets('a participation row opens its lines', (tester) async {
-      await pumpOct(tester, location: '$_octPath?agrupar=participacion');
+      await pumpOct(tester, location: '$_octPath?group=participation');
 
       await tester.tap(find.text('VITALICIO'));
       await tester.pumpAndSettle();
@@ -407,7 +404,7 @@ void main() {
           ),
         ],
       );
-      await pumpOct(tester, location: '$_octPath?agrupar=etiqueta');
+      await pumpOct(tester, location: '$_octPath?group=label');
 
       await tester.tap(key('commission_kpi_commission'), warnIfMissed: false);
       await tester.tap(find.text('Premium'));
@@ -420,7 +417,7 @@ void main() {
       await pumpOct(
         tester,
         who: CommissionHarness.user(commissions: 0),
-        location: '$_octPath?agrupar=etiqueta',
+        location: '$_octPath?group=label',
       );
 
       await tester.tap(key('commission_kpi_commission'), warnIfMissed: false);

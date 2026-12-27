@@ -107,7 +107,7 @@ void main() {
     testWidgets('an issuer drops the sales-side figures and says why', (
       tester,
     ) async {
-      await pump(tester, location: '$analyticsFiscalPath?emisor=DRA2110148A1');
+      await pump(tester, location: '$analyticsFiscalPath?issuer=DRA2110148A1');
 
       expect(key('fiscal_kpi_invoiced'), findsOneWidget);
       expect(key('fiscal_kpi_uninvoiced'), findsNothing);
@@ -148,7 +148,7 @@ void main() {
 
     testWidgets('no caption when the branch was asked for', (tester) async {
       fake.summaryResult = anInvoicingSummary().copyWith(servedFacility: 51);
-      await pump(tester, location: '$analyticsFiscalPath?sucursal=51');
+      await pump(tester, location: '$analyticsFiscalPath?facility=51');
       expect(key('fiscal_branch_caption'), findsNothing);
     });
   });
@@ -213,7 +213,7 @@ void main() {
     testWidgets('an issuer and a branch travel with the tap', (tester) async {
       await pump(
         tester,
-        location: '$analyticsFiscalPath?emisor=DRA2110148A1&sucursal=51',
+        location: '$analyticsFiscalPath?issuer=DRA2110148A1&facility=51',
       );
       await tapKey(tester, 'fiscal_kpi_invoiced');
 
@@ -360,8 +360,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final uri = router.routeInformationProvider.value.uri;
-      expect(uri.queryParameters['desde'], '2026-01-01');
-      expect(uri.queryParameters['hasta'], '2026-12-16');
+      expect(uri.queryParameters['from'], '2026-01-01');
+      expect(uri.queryParameters['to'], '2026-12-16');
       expect(fake.summaryCalls.last.start, DateTime(2026));
     });
 
@@ -385,7 +385,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final uri = router.routeInformationProvider.value.uri;
-      expect(uri.queryParameters['emisor'], 'CAG190523ES5');
+      expect(uri.queryParameters['issuer'], 'CAG190523ES5');
       expect(fake.summaryCalls.last.issuer, 'CAG190523ES5');
     });
 

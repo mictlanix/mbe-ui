@@ -509,7 +509,7 @@ void main() {
         await tapKey('analytics_period_lastMonth');
         await pumpUntilTrue(
           () => params()['period'] == PeriodPreset.lastMonth.urlValue,
-          'period=mes-pasado',
+          'period=last-month',
         );
         await waitForTablero();
         final want = l10n.dateRangeFilterRange(

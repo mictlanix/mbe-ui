@@ -292,7 +292,7 @@ void main() {
 
     await step('1 Fiscal y proveedores, November 2026: the KPI row matches '
         'the server', () async {
-      router().go('$analyticsFiscalPath?desde=2026-11-01&hasta=2026-11-30');
+      router().go('$analyticsFiscalPath?from=2026-11-01&to=2026-11-30');
       await pumpUntilTrue(
         () => location() == analyticsFiscalPath,
         'the page (now ${uri()})',
@@ -338,15 +338,15 @@ void main() {
     });
 
     await step('3 Compras by product', () async {
-      router().go('$analyticsFiscalPath?desde=2026-11-01&hasta=2026-11-30');
+      router().go('$analyticsFiscalPath?from=2026-11-01&to=2026-11-30');
       await pumpUntilTrue(
         () => location() == analyticsFiscalPath,
         'the page (now ${uri()})',
       );
       await tapKey('fiscal_group_product');
       await pumpUntilTrue(
-        () => query().facet('agrupar') == 'producto',
-        'agrupar=producto (now ${uri()})',
+        () => query().facet('group') == 'product',
+        'group=product (now ${uri()})',
       );
       await pumpUntil(byKey('fiscal_purchases_table'));
       await pumpUntilTrue(() => !spinning(), 'the table to load');

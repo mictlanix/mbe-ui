@@ -96,7 +96,7 @@ void main() {
       const DashboardChoice(period: PresetPeriod(PeriodPreset.thisWeek)),
     );
     final preset = jsonDecode(prefs.getString('analytics.dashboard.ana')!);
-    expect(preset, containsPair('period', 'semana'));
+    expect(preset, containsPair('period', 'this-week'));
     expect(preset, isNot(contains('from')));
     expect(preset, isNot(contains('to')));
     expect(store.read().period, const PresetPeriod(PeriodPreset.thisWeek));

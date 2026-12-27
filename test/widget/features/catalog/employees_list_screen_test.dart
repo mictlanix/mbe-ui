@@ -323,7 +323,7 @@ void main() {
         signedInAs: _fullAccessUser,
         query: const ListQuery(
           facets: {
-            'salesPerson': ['true'],
+            'salesperson': ['true'],
           },
         ),
       );

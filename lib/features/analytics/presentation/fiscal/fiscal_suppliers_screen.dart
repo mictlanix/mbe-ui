@@ -41,8 +41,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// they share with Tablero and Cliente 360).
 ///
 /// The period, branch, issuer and the Compras choices live in the address
-/// (`desde`, `hasta`, `sucursal`, `emisor`, `agrupar`, `producto`,
-/// `proveedor`); every change replaces it.
+/// (`from`, `to`, `facility`, `issuer`, `group`, `product`,
+/// `supplier`); every change replaces it.
 class FiscalSuppliersScreen extends ConsumerWidget {
   const FiscalSuppliersScreen({super.key, required this.query});
 

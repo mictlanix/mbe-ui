@@ -60,7 +60,7 @@ void main() {
       expect(key('commission_live_notice'), findsNothing);
       expect(key('commission_month_filter_button'), findsNothing);
       expect(key('commission_agent_chip'), findsNothing);
-      expect(key('commission_group_agente'), findsNothing);
+      expect(key('commission_group_agent'), findsNothing);
       expect(find.text('Agente'), findsNothing);
       expect(find.text('Esquema'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
@@ -72,12 +72,12 @@ void main() {
     testWidgets('the groupings are Etiqueta and Participación', (tester) async {
       final router = await pump(tester);
 
-      expect(key('commission_group_etiqueta'), findsOneWidget);
-      expect(key('commission_group_participacion'), findsOneWidget);
+      expect(key('commission_group_label'), findsOneWidget);
+      expect(key('commission_group_participation'), findsOneWidget);
 
-      await tester.tap(key('commission_group_participacion'));
+      await tester.tap(key('commission_group_participation'));
       await tester.pumpAndSettle();
-      expect(uri(router), '$_august?agrupar=participacion');
+      expect(uri(router), '$_august?group=participation');
       expect(
         h.analytics.summaryCalls.last.groupBy,
         CommissionGroupBy.participation,

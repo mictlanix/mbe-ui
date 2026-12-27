@@ -144,7 +144,7 @@ void main() {
     test('presets use their URL values', () {
       expect(
         [for (final p in PeriodPreset.values) p.urlValue],
-        ['hoy', 'semana', 'este-mes', 'mes-pasado', 'año'],
+        ['today', 'this-week', 'this-month', 'last-month', 'this-year'],
       );
     });
 
@@ -211,7 +211,9 @@ void main() {
     });
 
     test('a repeated key takes the first', () {
-      final q = ListQuery.fromUri(Uri.parse('/a?period=hoy&period=semana'));
+      final q = ListQuery.fromUri(
+        Uri.parse('/a?period=today&period=this-week'),
+      );
       expect(
         DashboardChoice.fromQuery(q).period,
         const PresetPeriod(PeriodPreset.today),
@@ -243,11 +245,27 @@ void main() {
     });
 
     test('a preset is stored as the preset, a range as dates', () {
-      expect(_preset(PeriodPreset.today).toJson()['period'], 'hoy');
+      expect(_preset(PeriodPreset.today).toJson()['period'], 'today');
       expect(_preset(PeriodPreset.today).toJson().containsKey('from'), isFalse);
       final j = _custom(DateTime(2026, 12, 1), DateTime(2026, 12, 16)).toJson();
       expect(j['from'], '2026-12-01');
       expect(j['to'], '2026-12-16');
+    });
+
+    test('the Spanish period values stored before #526 are still read', () {
+      const former = {
+        'hoy': PeriodPreset.today,
+        'semana': PeriodPreset.thisWeek,
+        'este-mes': PeriodPreset.thisMonth,
+        'mes-pasado': PeriodPreset.lastMonth,
+        'año': PeriodPreset.thisYear,
+      };
+      for (final MapEntry(:key, :value) in former.entries) {
+        expect(
+          DashboardChoice.fromJson({'period': key, 'facility': 7}),
+          DashboardChoice(period: PresetPeriod(value), facilityId: 7),
+        );
+      }
     });
 
     test('garbage gives the default', () {

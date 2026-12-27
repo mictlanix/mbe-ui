@@ -3,10 +3,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'payments_summary.freezed.dart';
 
 /// What Pagos' breakdown is grouped by (spec 089 research R3): the payment
-/// method by default, or the branch. URL key `resumen`.
+/// method by default, or the branch. URL key `summary`.
 enum SummaryBy {
-  method('metodo'),
-  facility('sucursal');
+  method('method'),
+  facility('facility');
 
   const SummaryBy(this.wire);
 

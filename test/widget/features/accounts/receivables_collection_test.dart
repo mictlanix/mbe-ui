@@ -123,7 +123,7 @@ void main() {
       tester,
       who: admin,
       surface: wide,
-      location: '/sales/receivables?al=2026-11-30',
+      location: '/sales/receivables?as-of=2026-11-30',
     );
     await tester.tap(key('receivables_filters_button'));
     await tester.pumpAndSettle();
@@ -164,7 +164,7 @@ void main() {
     await tester.tap(find.text('Últimos 3 meses').last);
     await tester.pumpAndSettle();
 
-    expect(path(router), '/sales/receivables?page=2&cobranza=3m');
+    expect(path(router), '/sales/receivables?page=2&collection=3m');
     expect(harness.analytics.collectionCalls, [
       const CollectionKey(),
       const CollectionKey(collectionPeriod: CollectionPeriod.lastMonths(3)),
@@ -200,12 +200,12 @@ void main() {
     expect(harness.analytics.collectionCalls, hasLength(1));
   });
 
-  testWidgets('a cobranza in the address is read', (tester) async {
+  testWidgets('a collection in the address is read', (tester) async {
     await harness.pump(
       tester,
       who: admin,
       surface: wide,
-      location: '/sales/receivables?cobranza=2026-03',
+      location: '/sales/receivables?collection=2026-03',
     );
 
     expect(

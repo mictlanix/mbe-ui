@@ -226,7 +226,7 @@ class ProductsListScreen extends ConsumerWidget {
                         Uri(
                           path: '/products/${p.productId}/pricing',
                           queryParameters: {
-                            'productDisplayText': '${p.code} — ${p.name}',
+                            'product-display-text': '${p.code} — ${p.name}',
                           },
                         ).toString(),
                       ),

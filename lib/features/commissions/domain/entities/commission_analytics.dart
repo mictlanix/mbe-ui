@@ -5,11 +5,11 @@ import 'package:mbe_ui/features/commissions/domain/entities/commission_period.da
 part 'commission_analytics.freezed.dart';
 
 /// What Comisiones del mes groups its table by (spec 090 research R6): a view
-/// choice, kept in the address as `agrupar`.
+/// choice, kept in the address as `group`.
 enum CommissionGroupBy {
-  agent('agente'),
-  label('etiqueta'),
-  participation('participacion');
+  agent('agent'),
+  label('label'),
+  participation('participation');
 
   const CommissionGroupBy(this.wire);
 
@@ -17,7 +17,7 @@ enum CommissionGroupBy {
   final String wire;
 
   /// [value] read from the address. Absent or unknown is [agent], or [label]
-  /// when an agent is chosen (one agent's own row says nothing); `agente`
+  /// when an agent is chosen (one agent's own row says nothing); `agent`
   /// with an agent chosen reads as [label] too.
   static CommissionGroupBy fromWire(
     String? value, {

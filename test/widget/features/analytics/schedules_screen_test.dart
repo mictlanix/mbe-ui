@@ -114,17 +114,17 @@ void main() {
     }
 
     await pick('no');
-    expect(location(router).queryParameters['activo'], 'no');
+    expect(location(router).queryParameters['active'], 'no');
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsOneWidget);
     expect(inTable(find.text('Lun y jue · 08:00')), findsNothing);
 
-    await pick('si');
-    expect(location(router).queryParameters['activo'], 'si');
+    await pick('yes');
+    expect(location(router).queryParameters['active'], 'yes');
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsNothing);
     expect(inTable(find.text('Lun y jue · 08:00')), findsOneWidget);
 
     await pick('all');
-    expect(location(router).queryParameters.containsKey('activo'), isFalse);
+    expect(location(router).queryParameters.containsKey('active'), isFalse);
     expect(inTable(find.text('Mensual · día 31 · 07:30')), findsOneWidget);
   });
 

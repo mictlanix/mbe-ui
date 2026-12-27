@@ -33,7 +33,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// it sent alerts: those go to the alerts area (research R3). Payables is
 /// always so, and so is inventory without cost.
 ///
-/// A KPI tile opens Explorar on its measure (FR-023, research R16).
+/// A KPI tile opens Explorar on its measure (FR-023, research R16), a chart
+/// card on the chart's own report (#511).
 class FamilySection extends ConsumerWidget {
   const FamilySection({
     super.key,
@@ -45,8 +46,8 @@ class FamilySection extends ConsumerWidget {
 
   final AnalyticsFamily family;
 
-  /// Tablero's choice, for the period, comparison and branch a KPI's
-  /// Explorar link carries.
+  /// Tablero's choice, for the period, comparison and branch the Explorar
+  /// links carry.
   final DashboardChoice choice;
   final AsyncValue<FamilyDashboardView> state;
   final VoidCallback onRetry;
@@ -98,12 +99,13 @@ class FamilySection extends ConsumerWidget {
   }
 }
 
-/// What a KPI tile opens in Explorar (research R16): the KPI's [drill] with
-/// Tablero's period (a preset stays a preset), comparison and branch when
+/// What a KPI tile or a chart opens in Explorar (research R16, #511): its
+/// [drill] with Tablero's period (a preset stays a preset), comparison and branch when
 /// the drill's dates equal [choice]'s resolved period against [today];
 /// otherwise the drill as the server sent it, a custom range of its own
-/// dates (collected_today on a month, for one).
-ExploreDefinition kpiExploreDefinition(
+/// dates (collected_today on a month, for one). A figure the server compares
+/// with nothing, such as the heatmap, stays without a comparison.
+ExploreDefinition dashboardExploreDefinition(
   ExploreDefinition drill,
   DashboardChoice choice,
   DateTime today,
@@ -116,10 +118,13 @@ ExploreDefinition kpiExploreDefinition(
   return drill.copyWith(
     period: choice.period,
     facility: choice.facilityId,
-    comparison: switch (choice.comparison) {
-      DashboardComparison.previousPeriod => ExploreComparison.previous,
-      DashboardComparison.samePeriodLastYear => ExploreComparison.lastYear,
-    },
+    comparison: drill.comparison == ExploreComparison.none
+        ? ExploreComparison.none
+        : switch (choice.comparison) {
+            DashboardComparison.previousPeriod => ExploreComparison.previous,
+            DashboardComparison.samePeriodLastYear =>
+              ExploreComparison.lastYear,
+          },
   );
 }
 
@@ -145,20 +150,27 @@ class _Figures extends ConsumerWidget {
     // 20, 75).
     final explores = kMeasureFamilyReadPairs.any((p) => access.can(p.$1, p.$2));
 
-    // The tile's tap: none without a drill, without Explorar's rights or
-    // when the catalog does not offer the drill's measure.
-    VoidCallback? onTap(KpiFigure kpi) {
-      final drill = kpi.drill;
+    // Opens Explorar on [drill]: null without one, without Explorar's rights
+    // or when the catalog does not offer all its measures and dimensions.
+    VoidCallback? open(ExploreDefinition? drill) {
       if (drill == null || !explores || catalog == null) return null;
-      if (!drill.measures.every((m) => catalog.measure(m) != null)) {
+      if (!drill.measures.every((m) => catalog.measure(m) != null) ||
+          !drill.dimensions.every(
+            (d) =>
+                catalog.dimensions.containsKey(d) &&
+                catalog.disabledReason(d, drill.measures) == null,
+          )) {
         return null;
       }
-      final target = kpiExploreDefinition(drill, choice, today);
+      final target = dashboardExploreDefinition(drill, choice, today);
       // `go`: the shell keeps Tablero's branch and URL, so its choices are
       // unchanged on the way back (US5 scenario 3).
       return () =>
           context.go(target.toQuery().toUri(analyticsExplorePath).toString());
     }
+
+    SeriesChartCard chartCard(SeriesFigure s) =>
+        SeriesChartCard(series: s, onOpenExplore: open(s.drill));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,7 +192,7 @@ class _Figures extends ConsumerWidget {
                     unitForKpi(kpi.key, units),
                     fmt,
                     l10n,
-                    onTap(kpi),
+                    open(kpi.drill),
                   ),
               ],
             ),
@@ -191,16 +203,16 @@ class _Figures extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: spacing.fieldGapHorizontal,
               children: [
-                Expanded(child: SeriesChartCard(series: series[i])),
+                Expanded(child: chartCard(series[i])),
                 Expanded(
                   child: i + 1 < series.length
-                      ? SeriesChartCard(series: series[i + 1])
+                      ? chartCard(series[i + 1])
                       : const SizedBox.shrink(),
                 ),
               ],
             )
         else
-          for (final s in series) SeriesChartCard(series: s),
+          for (final s in series) chartCard(s),
       ],
     );
   }

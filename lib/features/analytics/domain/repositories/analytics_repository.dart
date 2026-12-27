@@ -39,7 +39,7 @@ abstract class AnalyticsRepository {
   Future<Customer360> customer(Customer360Query query);
 
   /// Starts an export of [source]. The job's title is a stand-in (a
-  /// drill-down's alert key or kind, or `explorar`); the caller may replace
+  /// drill-down's alert key or kind, or `explore`); the caller may replace
   /// it with a label.
   Future<ExportJob> createExport(ExportSource source, ExportFormat format);
 

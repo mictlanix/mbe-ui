@@ -81,7 +81,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester, {TextSizeLevel? textSizeLevel}) async {
     // A real GoRouter, not a bare MaterialApp — the customers-row link
-    // (FR-006) calls context.go('/customers?priceList=<id>'), and the
+    // (FR-006) calls context.go('/customers?price-list=<id>'), and the
     // '/customers' stub route below lets a test assert the target it
     // actually navigated to.
     final router = GoRouter(
@@ -523,7 +523,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('price_list_delete_dialog')), findsNothing);
-        expect(find.text('/customers?priceList=7'), findsOneWidget);
+        expect(find.text('/customers?price-list=7'), findsOneWidget);
       },
     );
   });

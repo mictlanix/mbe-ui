@@ -29,7 +29,7 @@ abstract class CustomerFilter with _$CustomerFilter {
   }) = _CustomerFilter;
 
   factory CustomerFilter.fromQuery(ListQuery query) {
-    final priceListRaw = query.facet('priceList');
+    final priceListRaw = query.facet('price-list');
     final salespersonRaw = query.facet('salesperson');
     return CustomerFilter(
       search: query.search,

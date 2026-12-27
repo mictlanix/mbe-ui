@@ -102,7 +102,7 @@ void main() {
     h.stockAnalytics.listResult = aStockAnalyticsPage(
       items: [aStockPair(productName: name)],
     );
-    await h.pumpStock(tester, location: '/inventory/stock?almacen=3');
+    await h.pumpStock(tester, location: '/inventory/stock?warehouse=3');
 
     expect(tester.takeException(), isNull);
     final paragraph = paragraphOf(tester, find.text(name));

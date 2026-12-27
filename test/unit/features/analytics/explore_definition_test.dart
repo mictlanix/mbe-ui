@@ -92,6 +92,34 @@ void main() {
       expect(notes, isEmpty);
     });
 
+    test('a definition remembered with the Spanish names is still read '
+        '(#526)', () {
+      final (def, notes) = ExploreDefinition.fromJson(
+        {
+          'period': ['año'],
+          'm': ['on_hand'],
+          'd': ['warehouse'],
+          'otros': ['0'],
+          'vel': ['60'],
+          'vista': ['tabla'],
+        },
+        null,
+        _today,
+      );
+      expect(notes, isEmpty);
+      expect(
+        def,
+        const ExploreDefinition(
+          period: PresetPeriod(PeriodPreset.thisYear),
+          measures: [api.MeasureKey.onHand],
+          dimensions: [api.DimensionKey.warehouse],
+          showOthers: false,
+          stock: StockOptionsChoice(velocityDays: 60),
+          view: ExploreView.table,
+        ),
+      );
+    });
+
     test('stock options round trip through JSON', () {
       final def = ExploreDefinition(
         measures: const [api.MeasureKey.onHand],
@@ -143,9 +171,9 @@ void main() {
           .toQuery();
       expect(q.facet('vs'), 'none');
       expect(q.facet('vat'), '1');
-      expect(q.facet('otros'), '0');
+      expect(q.facet('others'), '0');
       expect(q.facet('top'), '5');
-      expect(q.facet('vista'), 'calor');
+      expect(q.facet('show'), 'heatmap');
       expect(q.facet('sort'), 'product');
     });
 
@@ -154,11 +182,11 @@ void main() {
         'zzz': ['1'],
         'm': ['net_sales', 'no_such_measure', 'net_sales'],
         'd': ['nope'],
-        'vista': ['weird'],
+        'show': ['weird'],
         'need': ['customer|stranger'],
         'top': ['0'],
         'sort': ['-units'],
-        'vel': ['5'],
+        'velocity': ['5'],
       });
       expect(def.measures, [api.MeasureKey.netSales]);
       expect(def.dimensions, isEmpty);

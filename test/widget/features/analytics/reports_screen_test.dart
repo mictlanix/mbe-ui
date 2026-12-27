@@ -688,7 +688,7 @@ void main() {
         'units_out',
       ]);
       expect(uri.queryParametersAll['d'], ['facility', 'movement_type']);
-      expect(uri.queryParameters['period'], 'mes-pasado');
+      expect(uri.queryParameters['period'], 'last-month');
     });
 
     testWidgets('Rotación opens Explorar over the last 12 months', (
@@ -749,15 +749,15 @@ void main() {
 
       for (final (id, query) in [
         (ids[0], null),
-        (ids[1], 'etiqueta'),
-        (ids[2], 'participacion'),
+        (ids[1], 'label'),
+        (ids[2], 'participation'),
       ]) {
         await tester.ensureVisible(key('reports_item_$id'));
         await tester.tap(key('reports_item_$id'));
         await tester.pumpAndSettle();
         final uri = router.routerDelegate.currentConfiguration.uri;
         expect(uri.path, '/commissions/2026/11', reason: id);
-        expect(uri.queryParameters['agrupar'], query, reason: id);
+        expect(uri.queryParameters['group'], query, reason: id);
         router.go(analyticsReportsPath);
         await tester.pumpAndSettle();
       }
