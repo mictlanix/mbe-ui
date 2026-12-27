@@ -106,6 +106,19 @@ void main() {
       }
     });
 
+    test('the profit reports sort by profit, highest first; customers and '
+        'products stop at 50 (#528)', () {
+      for (final (id, top) in [
+        ('profit_by_customer', 50),
+        ('profit_by_salesperson', null),
+        ('profit_by_product', 50),
+      ]) {
+        final t = (_byId(id).target as ExploreTarget).template;
+        expect(t.sort!.wire, '-gross_margin', reason: id);
+        expect(t.top, top, reason: id);
+      }
+    });
+
     test('the best sellers sort by units sold, descending', () {
       final t = _byId('best_sellers_of_customer').target as ExploreTarget;
       expect(t.template.sort!.wire, '-units_sold');

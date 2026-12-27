@@ -285,6 +285,9 @@ const _profit = [
   api.MeasureKey.marginPct,
   api.MeasureKey.costCoverage,
 ];
+// Highest profit first. With a Top the losses fall into Otros; sorting by
+// profit ascending in Explorar brings the worst ones up (#528).
+const _profitSort = ExploreSort(key: 'gross_margin', descending: true);
 const _bestSellersSort = ExploreSort(key: 'units_sold', descending: true);
 
 /// Warehouse stock report (67) read: Existencias's route gate.
@@ -563,6 +566,8 @@ const kReadyReports = <ReadyReport>[
       ExploreDefinition(
         measures: _profit,
         dimensions: [api.DimensionKey.customer],
+        top: 50,
+        sort: _profitSort,
       ),
     ),
   ),
@@ -573,6 +578,7 @@ const kReadyReports = <ReadyReport>[
       ExploreDefinition(
         measures: _profit,
         dimensions: [api.DimensionKey.salesperson],
+        sort: _profitSort,
       ),
     ),
   ),
@@ -583,6 +589,8 @@ const kReadyReports = <ReadyReport>[
       ExploreDefinition(
         measures: _profit,
         dimensions: [api.DimensionKey.product],
+        top: 50,
+        sort: _profitSort,
       ),
     ),
   ),

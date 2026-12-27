@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:data_table_2/data_table_2.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -195,18 +197,36 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           )
         : child;
 
+    // [measure] alone for its value; with [part] ("% del total"…), a second
+    // line says which of the measure's figures this is (#521).
     DataTableColumn<ExploreTableRow> figure(
-      String label,
+      String measure,
       String Function(ExploreTableRow r) text, {
+      String? part,
       Key Function(ExploreTableRow r)? key,
       DetailQuery? Function(ExploreTableRow r)? target,
     }) => DataTableColumn<ExploreTableRow>(
-      label: label,
+      label: part == null
+          ? measure
+          : l10n.analyticsExploreColumnPart(measure, part),
+      header: part == null
+          ? null
+          : _PartHeader(
+              measure: measure,
+              part: part,
+              tooltip: l10n.analyticsExploreColumnPart(measure, part),
+            ),
       numeric: true,
-      // As wide as its widest shown figure, measured bold, so none is cut.
-      fixedWidth: textColumnWidth(context, [
-        for (final r in shown) text(r),
-      ], style: boldCell),
+      // As wide as its widest shown figure, measured bold, and as the line of
+      // the heading that tells it apart, so neither is cut.
+      fixedWidth: math.max(
+        textColumnWidth(context, [
+          for (final r in shown) text(r),
+        ], style: boldCell),
+        textColumnWidth(context, [
+          part ?? measure,
+        ], style: tableHeadingStyle(context)),
+      ),
       cellBuilder: (context, r) {
         final cell = Text(
           text(r),
@@ -251,25 +271,44 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
             ),
             if (everyRow.any((r) => r.row.share.containsKey(wire)))
               figure(
-                l10n.analyticsExploreColumnShare(label),
+                label,
                 (r) => cells.value(MeasureUnit.ratio, r.row.share[wire]),
+                part: l10n.analyticsExploreColumnShare,
               ),
             if (withComparison) ...[
               figure(
-                l10n.analyticsExploreColumnComparison(label),
+                label,
                 (r) => cells.value(unit, r.row.comparison?[wire]),
+                part: l10n.analyticsExploreColumnComparison,
               ),
               figure(
-                l10n.analyticsExploreColumnChange(label),
+                label,
                 (r) => cells.change(unit, r.row, wire),
+                part: l10n.analyticsExploreColumnChange,
               ),
             ],
           ];
         }(),
     ];
 
-    return DataTableView<ExploreTableRow>(
+    // Every grouping stays in view while the figures scroll, unless they would
+    // leave no room for one figure: then only the first does (#542).
+    final scale = math.max(
+      1.0,
+      MediaQuery.textScalerOf(context).scale(100) / 100,
+    );
+    final groupings = math.max(1, definition.dimensions.length);
+    double width(DataTableColumn<ExploreTableRow> c) =>
+        (c.fixedWidth ?? c.minWidth!) * scale;
+    final needed =
+        columns.take(groupings).fold(0.0, (sum, c) => sum + width(c)) +
+        columns
+            .skip(groupings)
+            .fold(0.0, (widest, c) => math.max(widest, width(c)));
+
+    Widget table(int frozen) => DataTableView<ExploreTableRow>(
       key: const Key('explore_table'),
+      frozenColumns: frozen,
       shrinkWrap: true,
       margin: EdgeInsets.zero,
       columns: columns,
@@ -286,6 +325,10 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
             )
           : null,
       onPageChanged: paged ? (p) => setState(() => _page = p) : null,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          table(needed + kTableMargin <= constraints.maxWidth ? groupings : 1),
     );
   }
 
@@ -342,9 +385,8 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           ? textColumnWidth(context, [
               for (final r in shown) text(r),
             ], style: mono.copyWith(fontWeight: FontWeight.bold))
-          : position == 0
-          ? compactFrozenColumnWidth(context, [for (final r in shown) text(r)])
           : null,
+      minWidth: nameColumnMinWidth(context, [for (final r in shown) text(r)]),
       cellBuilder: (context, r) {
         final value = text(r);
         final customerId = customerLinks && !r.isSummary
@@ -357,7 +399,11 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
             child: customerId == null
                 ? Text(
                     value,
-                    style: date ? mono : null,
+                    style: !date
+                        ? null
+                        : r.isSummary
+                        ? mono.copyWith(fontWeight: FontWeight.bold)
+                        : mono,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   )
@@ -378,6 +424,38 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
       },
     );
   }
+}
+
+/// The heading of a measure's share, comparison or change: the measure, then
+/// which of its figures it is.
+class _PartHeader extends StatelessWidget {
+  const _PartHeader({
+    required this.measure,
+    required this.part,
+    required this.tooltip,
+  });
+
+  final String measure;
+  final String part;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final line in [measure, part])
+          Text(
+            line,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    ),
+  );
 }
 
 /// The customer id of [row]'s `customer` key when [dimension] is that key,

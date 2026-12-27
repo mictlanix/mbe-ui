@@ -20,6 +20,7 @@ class DataTableColumn<T> {
     this.numeric = false,
     this.size = ColumnSize.M,
     this.fixedWidth,
+    this.minWidth,
     this.header,
   }) : _fitText = null,
        _fitStyle = null;
@@ -35,6 +36,7 @@ class DataTableColumn<T> {
     this.numeric = false,
     this.size = ColumnSize.M,
   }) : fixedWidth = null,
+       minWidth = null,
        header = null,
        _fitText = fitText,
        _fitStyle = fitStyle;
@@ -179,6 +181,13 @@ class DataTableColumn<T> {
   /// columns that must never truncate (status, folio, amounts).
   final double? fixedWidth;
 
+  /// For a flexible column of names, its width when the table is too narrow and
+  /// scrolls sideways, padding included, at the normal text size ([DataTableView]
+  /// scales it); see [nameColumnMinWidth]. While the table fits, the column
+  /// takes its share of the space as usual. Null shrinks it to a few characters
+  /// by its [size]. Ignored when [fixedWidth] is set.
+  final double? minWidth;
+
   /// Optional custom header content, replacing the default `Text(label)`
   /// header — for a column whose header needs more than a single string
   /// (e.g. several tooltip-wrapped sub-labels for a merged column). [label]
@@ -199,9 +208,7 @@ class DataTableColumn<T> {
 /// (constitution §VI, #337). Measured at the normal text size; the table
 /// scales it.
 double statusColumnWidth(BuildContext context, Iterable<String> labels) =>
-    StatusChip.widthFor(context, labels) +
-    _columnSpacing / 2 +
-    _horizontalMargin;
+    StatusChip.widthFor(context, labels) + _columnSpacing / 2 + kTableMargin;
 
 /// The [DataTableColumn.fixedWidth] of a column of short identifiers that
 /// must not be cut (a product code the user checks against the goods): the
@@ -221,28 +228,32 @@ double textColumnWidth(
     final width = _textWidth(context, text, style);
     if (width > widest) widest = width;
   }
-  return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
+  return widest.ceilToDouble() + _columnSpacing / 2 + kTableMargin;
 }
 
-/// On Compact, the [DataTableColumn.fixedWidth] of a frozen first column of
-/// names: its widest text, set in bold for the summary rows, but at most 40% of
-/// the screen (spec 086 research R18). Flexible, it would take every leftover
-/// pixel of the table's scrolling width and overflow the screen. Null on wider
-/// screens, where it stays flexible.
-double? compactFrozenColumnWidth(BuildContext context, Iterable<String> texts) {
-  if (!LayoutBreakpoints.isCompact(context)) return null;
+/// The [DataTableColumn.minWidth] of a column of names: its widest text, set in
+/// bold for the summary rows, but at most 40% of a phone's screen or a quarter
+/// of a wider one, so that frozen it never covers the figures (spec 086
+/// research R18, #523).
+double nameColumnMinWidth(BuildContext context, Iterable<String> texts) {
   final theme = Theme.of(context);
   final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
-  final cap = MediaQuery.sizeOf(context).width * 0.4 / math.max(scale, 1);
-  return math.min(
-    cap,
-    textColumnWidth(
-      context,
-      texts,
-      style: (theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium)
-          ?.copyWith(fontWeight: FontWeight.bold),
-    ),
+  final share = LayoutBreakpoints.isCompact(context) ? 0.4 : 0.25;
+  final cap = MediaQuery.sizeOf(context).width * share / math.max(scale, 1);
+  final names = textColumnWidth(
+    context,
+    texts,
+    style: (theme.dataTableTheme.dataTextStyle ?? theme.textTheme.bodyMedium)
+        ?.copyWith(fontWeight: FontWeight.bold),
   );
+  // Values as short as "1" still leave room for some of the heading.
+  return math.min(cap, math.max(names, _minFlexibleWidth[ColumnSize.L]!));
+}
+
+/// The style of a table's headings, to measure one with [textColumnWidth].
+TextStyle? tableHeadingStyle(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.dataTableTheme.headingTextStyle ?? theme.textTheme.titleSmall;
 }
 
 /// [text]'s width on one line in [style], at the normal text size.
@@ -345,9 +356,8 @@ const _dividerThickness = 1.0;
 /// while columns sat far apart; 24 matches the table's own side margin.
 const _columnSpacing = 24.0;
 
-/// data_table_2's default outer margin, kept as is. Only needed here to size
-/// the row-actions column, which is always the last one.
-const _horizontalMargin = 24.0;
+/// data_table_2's default outer margin on each side, kept as is.
+const kTableMargin = 24.0;
 
 /// One row-action icon: an `IconButton` at `VisualDensity.compact`
 /// (`buildCatalogRowActions`), 48 less 2 × 4.
@@ -392,10 +402,20 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       ? 1
       : MediaQuery.textScalerOf(context).scale(100) / 100;
 
-  List<DataColumn> _buildColumns({required bool sortable}) {
+  List<DataColumn> _buildColumns({
+    required bool sortable,
+    required bool scrolls,
+  }) {
     final scale = _scale(context);
+    // With no flexible column nothing would take the space left over, and the
+    // table would stop short of its card (#524): the column that names the
+    // rows takes it.
+    final stretched =
+        !scrolls && widget.columns.every((c) => _widthOf(c) != null)
+        ? (widget.frozenColumns - 1).clamp(0, widget.columns.length - 1)
+        : null;
     return [
-      for (final column in widget.columns)
+      for (final (i, column) in widget.columns.indexed)
         DataColumn2(
           // One line, ellipsized, with the full label on hover (#330).
           label:
@@ -411,9 +431,10 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
               ),
           numeric: column.numeric,
           size: column.size,
-          fixedWidth: switch (_widthOf(column)) {
-            final width? => width * scale,
-            null => null,
+          fixedWidth: switch (_widthOf(column) ??
+              (scrolls ? column.minWidth : null)) {
+            final width? when i != stretched => width * scale,
+            _ => null,
           },
           onSort: !sortable || column.comparator == null
               ? null
@@ -436,8 +457,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     final fitText = column._fitText;
     if (fitText == null) return column.fixedWidth;
     final theme = Theme.of(context);
-    final heading =
-        theme.dataTableTheme.headingTextStyle ?? theme.textTheme.titleSmall;
+    final heading = tableHeadingStyle(context);
     final cellStyle =
         column._fitStyle?.call(theme) ?? theme.typeRoles.timestamp;
     var widest = _textWidth(context, column.label, heading);
@@ -445,7 +465,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       final width = _textWidth(context, fitText(item), cellStyle);
       if (width > widest) widest = width;
     }
-    return widest.ceilToDouble() + _columnSpacing / 2 + _horizontalMargin;
+    return widest.ceilToDouble() + _columnSpacing / 2 + kTableMargin;
   }
 
   /// The row-actions column, sized to the most icons any shown row has
@@ -459,7 +479,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       final count = builder(context, item).length;
       if (count > most) most = count;
     }
-    return most * _rowActionWidth + _columnSpacing / 2 + _horizontalMargin;
+    return most * _rowActionWidth + _columnSpacing / 2 + kTableMargin;
   }
 
   /// The narrowest the table can be without truncating a fixed-width column
@@ -467,12 +487,16 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
   /// scrolls sideways (constitution §VI). Never below the caller's
   /// [DataTableView.minWidth].
   double _minTableWidth(double scale) {
-    var width = 2 * _horizontalMargin;
+    var width = 2 * kTableMargin;
     for (final column in widget.columns) {
-      width +=
-          (_widthOf(column) ?? _minFlexibleWidth[column.size]!) * scale +
-          _columnSpacing;
+      // A declared width already includes the cell's padding (#523).
+      final declared = _widthOf(column) ?? column.minWidth;
+      width += declared != null
+          ? declared * scale
+          : _minFlexibleWidth[column.size]! * scale + _columnSpacing;
     }
+    // data_table_2 asks for more room than its fixed columns fill.
+    width += 1;
     if (widget.rowActionsBuilder != null) width += _actionsColumnWidth();
     final own = widget.minWidth;
     return own != null && own > width ? own : width;
@@ -532,7 +556,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       _source ??= _CatalogDataTableSource<T>(widget, _buildRow);
       final table = _scrollable(
         minWidth,
-        (frozen) => PaginatedDataTable2(
+        (scrolls, frozen) => PaginatedDataTable2(
           // PaginatedDataTable2 only reads `initialFirstRowIndex` once, at
           // first mount — it never re-seeds its internal row cursor from a
           // changed value on rebuild (the same "initialValue only seeds once"
@@ -546,12 +570,12 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           // `initialFirstRowIndex`) whenever the page actually changes,
           // whether from user navigation or from a post-mutation reset.
           key: ValueKey(pagination.pageIndex),
-          columns: _buildColumns(sortable: false),
+          columns: _buildColumns(sortable: false, scrolls: scrolls),
           headingRowHeight: headingRowHeight,
           dataRowHeight: dataRowHeight,
           dividerThickness: _dividerThickness,
           columnSpacing: _columnSpacing,
-          horizontalMargin: _horizontalMargin,
+          horizontalMargin: kTableMargin,
           minWidth: minWidth,
           fixedLeftColumns: frozen,
           fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
@@ -623,16 +647,16 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
       semanticContainer: false,
       child: _scrollable(
         minWidth,
-        (frozen) => DataTable2(
+        (scrolls, frozen) => DataTable2(
           showCheckboxColumn: false,
           sortColumnIndex: _sortColumnIndex,
           sortAscending: _sortAscending,
-          columns: _buildColumns(sortable: true),
+          columns: _buildColumns(sortable: true, scrolls: scrolls),
           headingRowHeight: headingRowHeight,
           dataRowHeight: dataRowHeight,
           dividerThickness: dividerThickness,
           columnSpacing: _columnSpacing,
-          horizontalMargin: _horizontalMargin,
+          horizontalMargin: kTableMargin,
           minWidth: minWidth,
           fixedLeftColumns: frozen,
           fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
@@ -659,15 +683,20 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
   /// the single-table layout, and one that scrolls keeps the column that
   /// identifies each row in view. The table keeps its own single vertical
   /// scroll either way (constitution §VI).
-  Widget _scrollable(double minWidth, Widget Function(int frozen) table) =>
-      LayoutBuilder(
-        builder: (context, constraints) => table(
-          constraints.maxWidth < minWidth &&
-                  widget.columns.length > widget.frozenColumns
-              ? widget.frozenColumns
-              : 0,
-        ),
+  Widget _scrollable(
+    double minWidth,
+    Widget Function(bool scrolls, int frozen) table,
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scrolls = constraints.maxWidth < minWidth;
+      return table(
+        scrolls,
+        scrolls && widget.columns.length > widget.frozenColumns
+            ? widget.frozenColumns
+            : 0,
       );
+    },
+  );
 
   /// The frozen columns' background. It is opaque, so the columns that
   /// scroll under them don't show through, and it is the heading row's

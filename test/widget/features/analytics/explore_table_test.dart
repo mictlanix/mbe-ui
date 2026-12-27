@@ -1,16 +1,21 @@
+import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_figures.dart';
+import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_result.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
 
 import '../../../unit/features/analytics/analytics_fixtures.dart';
+import '../../../golden/golden_harness.dart' show loadGoldenFonts;
 import 'analytics_harness.dart';
 
 const _tall = Size(1600, 6000);
@@ -101,9 +106,9 @@ void main() {
       fmt.display.currency('1200000.00'),
     );
     // Share, comparison and change (change_pct as a percentage, signed).
-    expect(find.text('Ventas netas · % del total'), findsOneWidget);
-    expect(find.text('Ventas netas · comparación'), findsOneWidget);
-    expect(find.text('Ventas netas · cambio'), findsOneWidget);
+    expect(find.byTooltip('Ventas netas · % del total'), findsOneWidget);
+    expect(find.byTooltip('Ventas netas · comparación'), findsOneWidget);
+    expect(find.byTooltip('Ventas netas · cambio'), findsOneWidget);
     expect(find.text(fmt.display.percent('0.5000')), findsNWidgets(2));
     expect(find.text(fmt.display.currency('500000.00')), findsOneWidget);
     expect(find.text('+${fmt.display.percent('0.2000')}'), findsNWidgets(2));
@@ -117,9 +122,9 @@ void main() {
       exploreResultFixture(comparison: false),
     );
 
-    expect(find.text('Ventas netas · comparación'), findsNothing);
-    expect(find.text('Ventas netas · cambio'), findsNothing);
-    expect(find.text('Ventas netas · % del total'), findsOneWidget);
+    expect(find.byTooltip('Ventas netas · comparación'), findsNothing);
+    expect(find.byTooltip('Ventas netas · cambio'), findsNothing);
+    expect(find.byTooltip('Ventas netas · % del total'), findsOneWidget);
   });
 
   testWidgets('Otros is hidden when showOthers is off', (tester) async {
@@ -131,6 +136,178 @@ void main() {
       findsNothing,
     );
     expect(find.text('Total'), findsOneWidget);
+  });
+
+  group('layout', () {
+    setUpAll(loadGoldenFonts);
+
+    /// One row and the totals over [dimensions], every measure in full.
+    (ExploreDefinition, ExploreResult) answer(
+      List<(api.DimensionKey, String)> dimensions,
+      List<api.MeasureKey> measures, {
+      ExploreComparison comparison = ExploreComparison.previous,
+    }) {
+      final values = {for (final m in measures) wireOf(m): '28552132.45'};
+      final share = {for (final m in measures) wireOf(m): '0.5000'};
+      return (
+        ExploreDefinition(
+          measures: measures,
+          dimensions: [for (final (d, _) in dimensions) d],
+          comparison: comparison,
+        ),
+        ExploreResult(
+          asOf: DateTime(2026, 12, 16, 10),
+          rows: [
+            ExploreRow(
+              keys: [
+                for (final (d, label) in dimensions)
+                  RowKey(dimension: d, value: label, label: label),
+              ],
+              values: values,
+              share: share,
+              comparison: values,
+              changePct: share,
+            ),
+          ],
+          totals: ExploreRow(values: values, share: share),
+        ),
+      );
+    }
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      (ExploreDefinition, ExploreResult) answer,
+      Size surface, {
+      double scale = 1,
+    }) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await harness.pumpChild(
+        tester,
+        ExploreTable(
+          definition: answer.$1,
+          result: answer.$2,
+          catalog: catalogFixture(),
+        ),
+        surface: surface,
+        appTheme: true,
+      );
+      expect(tester.takeException(), isNull);
+    }
+
+    DataTable2 dataTable(WidgetTester tester) =>
+        tester.widget<DataTable2>(find.byType(DataTable2));
+
+    final twelve = [
+      for (final m in catalogFixture().measures)
+        if (m.unit == MeasureUnit.money) m.key,
+    ].take(12).toList();
+    const facility = (api.DimensionKey.facility, 'ZUMPANGO');
+
+    for (final (name, surface, scale) in [
+      ('desktop', AnalyticsHarness.desktop, 1.0),
+      ('phone', AnalyticsHarness.phone, 1.0),
+      ('phone, largest text', AnalyticsHarness.phone, 1.3),
+    ]) {
+      testWidgets('$name: with many measures the names keep their width and '
+          'the last figure can be reached (#523)', (tester) async {
+        final a = answer([facility], twelve);
+        await pumpAt(tester, a, surface, scale: scale);
+
+        final table = dataTable(tester);
+        expect(table.fixedLeftColumns, 1);
+        final names = table.columns.first as DataColumn2;
+        expect(names.fixedWidth, isNotNull);
+        expect(names.fixedWidth!, lessThanOrEqualTo(surface.width * 0.4));
+
+        await tester.drag(
+          find.byKey(Key('explore_cell_0_${wireOf(a.$1.measures.first)}')),
+          const Offset(-20000, 0),
+        );
+        await tester.pumpAndSettle();
+        // The last measure's change is the table's last column.
+        final last = tester.getRect(find.text('cambio').last);
+        expect(last.left, greaterThan(names.fixedWidth!));
+        expect(last.right, lessThan(surface.width));
+      });
+
+      testWidgets('$name: each of a measure\'s headings says which figure it '
+          'is, uncut (#521)', (tester) async {
+        final a = answer([facility], twelve.take(2).toList());
+        await pumpAt(tester, a, surface, scale: scale);
+
+        for (final part in ['% del total', 'comparación', 'cambio']) {
+          final texts = find.text(part);
+          expect(texts, findsNWidgets(2), reason: part);
+          for (final e
+              in find
+                  .descendant(of: texts, matching: find.byType(RichText))
+                  .evaluate()) {
+            final box = e.renderObject! as RenderParagraph;
+            expect(box.didExceedMaxLines, isFalse, reason: part);
+          }
+        }
+      });
+    }
+
+    testWidgets('grouped by date alone it fills its card, with Total in bold '
+        '(#524)', (tester) async {
+      await pumpAt(
+        tester,
+        answer(
+          [(api.DimensionKey.date, '2026-11')],
+          [api.MeasureKey.netSales],
+          comparison: ExploreComparison.none,
+        ),
+        AnalyticsHarness.desktop,
+      );
+
+      final card = tester.getRect(find.byType(DataTable2));
+      final cells = find.descendant(
+        of: find.byType(DataTable2),
+        matching: find.byType(Table),
+      );
+      expect(tester.getRect(cells.first).width, closeTo(card.width, 1));
+      final total = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Total'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(total.text.style!.fontWeight, FontWeight.bold);
+    });
+
+    testWidgets('on a phone, short groupings all stay in view; long ones '
+        'leave only the first (#542)', (tester) async {
+      await pumpAt(
+        tester,
+        answer(
+          [(api.DimensionKey.weekday, '1'), (api.DimensionKey.hour, '17:00')],
+          [api.MeasureKey.netSales],
+        ),
+        AnalyticsHarness.phone,
+      );
+      expect(dataTable(tester).fixedLeftColumns, 2);
+
+      await pumpAt(
+        tester,
+        answer(
+          [
+            (api.DimensionKey.product, 'VARILLA CORRUGADA DOBLADA 12 42 3/8'),
+            (api.DimensionKey.salesperson, 'CHRISTIAN ALEJANDRO SALDAÑA'),
+          ],
+          [api.MeasureKey.netSales],
+        ),
+        AnalyticsHarness.phone,
+      );
+      expect(dataTable(tester).fixedLeftColumns, 1);
+      // One figure fits whole beside it.
+      final columns = dataTable(tester).columns.cast<DataColumn2>();
+      expect(
+        columns.first.fixedWidth! + columns[2].fixedWidth!,
+        lessThan(AnalyticsHarness.phone.width),
+      );
+    });
   });
 
   testWidgets('a hidden measure and a measure the server never sent get no '
@@ -145,7 +322,7 @@ void main() {
       exploreResultFixture(),
     );
 
-    expect(find.text('Ventas netas'), findsOneWidget);
+    expect(find.byTooltip('Ventas netas'), findsOneWidget);
     expect(find.textContaining('Cobertura'), findsNothing);
     expect(find.textContaining('Utilidad bruta'), findsNothing);
     expect(

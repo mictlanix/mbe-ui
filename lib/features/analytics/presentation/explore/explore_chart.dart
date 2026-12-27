@@ -93,7 +93,7 @@ class ExploreChart extends ConsumerWidget {
         for (final m in drawn)
           '${format.label(m)}: ${format.value(m, rows[i].values[wireOf(m)])}',
         if (hasComparison)
-          '${format.l10n.analyticsExploreColumnComparison(format.label(first))}'
+          '${format.l10n.analyticsExploreColumnPart(format.label(first), format.l10n.analyticsExploreColumnComparison)}'
               ': ${format.value(first, rows[i].comparison?[firstWire])}',
       ].join('\n'),
       emptyText: format.l10n.analyticsExploreEmptyResult,

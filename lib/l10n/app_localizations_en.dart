@@ -14130,19 +14130,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExploreNoValue => 'No value';
 
   @override
-  String analyticsExploreColumnShare(String measure) {
-    return '$measure · % of total';
+  String analyticsExploreColumnPart(String measure, String part) {
+    return '$measure · $part';
   }
 
   @override
-  String analyticsExploreColumnComparison(String measure) {
-    return '$measure · comparison';
-  }
+  String get analyticsExploreColumnShare => '% of total';
 
   @override
-  String analyticsExploreColumnChange(String measure) {
-    return '$measure · change';
-  }
+  String get analyticsExploreColumnComparison => 'comparison';
+
+  @override
+  String get analyticsExploreColumnChange => 'change';
 
   @override
   String analyticsExploreNoteDropped(String items) {
