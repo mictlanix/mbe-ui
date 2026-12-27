@@ -22194,11 +22194,11 @@ abstract class AppLocalizations {
   /// **'Others'**
   String get analyticsOthers;
 
-  /// spec 085: analytics
+  /// Analytics drill-down, what the count card counts
   ///
   /// In en, this message translates to:
-  /// **'Documents'**
-  String get analyticsDetailDocuments;
+  /// **'{noun, select, orders{Orders} lines{Lines} refunds{Refunds} products{Products} movements{Movements} payments{Payments} records{Records} other{Documents}}'**
+  String analyticsDetailRows(String noun);
 
   /// spec 085: analytics
   ///
@@ -22265,6 +22265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{period} · {branch} · {vat}'**
   String analyticsDetailScope(String period, String branch, String vat);
+
+  /// Analytics drill-down of overdue orders, a balance with no VAT treatment
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date} · {branch}'**
+  String analyticsDetailAsOfBalance(String date, String branch);
 
   /// spec 085: analytics
   ///
@@ -22503,8 +22509,8 @@ abstract class AppLocalizations {
   /// spec 085: analytics export dialog, the list's row count and the drill-down's scope line
   ///
   /// In en, this message translates to:
-  /// **'{count} documents · {scope}'**
-  String analyticsExportSummary(String count, String scope);
+  /// **'{count} {noun, select, orders{orders} lines{lines} refunds{refunds} products{products} movements{movements} payments{payments} records{records} other{documents}} · {scope}'**
+  String analyticsExportSummary(String count, String noun, String scope);
 
   /// spec 086: analytics export dialog for an Explorar result, its row count and scope line
   ///

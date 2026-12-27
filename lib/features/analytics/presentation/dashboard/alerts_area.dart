@@ -21,8 +21,8 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// Alertas: every loaded family's alerts in one row of alert tiles
 /// (FR-016), or as the rows of one card on a phone, where a tile per alert
-/// pushed the figures off the screen (#512), in the order given (the caller's: family order, then the
-/// server's). Each tile shows the alert's label, with the branch for a
+/// pushed the figures off the screen (#512), in the order given (the caller's:
+/// family order, then the server's). Each tile shows the alert's label, with the branch for a
 /// refund alert, and `count · amount` (the amount omitted when null).
 ///
 /// An alert with a `detail` whose documents the user may read
@@ -95,7 +95,7 @@ class AlertsArea extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.fieldGapVertical,
       children: [
-        Text(l10n.analyticsAlertsTitle, style: theme.textTheme.titleMedium),
+        Text(l10n.analyticsAlertsTitle, style: theme.typeRoles.sectionHeading),
         body,
       ],
     );

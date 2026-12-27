@@ -835,6 +835,7 @@ class _StockFiltersPanel extends ConsumerWidget {
           ),
         DropdownButtonFormField<StockSort>(
           key: const Key('stock_sort'),
+          style: Theme.of(context).dropdownValue,
           initialValue: q.sort,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.analyticsSortBy),

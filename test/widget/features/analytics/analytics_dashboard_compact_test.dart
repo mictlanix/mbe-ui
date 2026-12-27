@@ -384,6 +384,15 @@ void main() {
         'overflow or clipping', (tester) async {
       await pump(tester, surface);
 
+      // The scope line and Guardar vista share a row (#507).
+      expect(
+        tester.getCenter(key('analytics_scope_line')).dy,
+        moreOrLessEquals(
+          tester.getCenter(key('dashboard_save_view')).dy,
+          epsilon: 1,
+        ),
+      );
+
       for (final c in [
         for (final p in PeriodPreset.values) 'analytics_period_${p.name}',
         'analytics_period_custom',

@@ -259,10 +259,18 @@ collectionKpiTiles({
     < 0 => KpiChangeDirection.down,
     _ => KpiChangeDirection.flat,
   };
-  KpiChange? change(String? raw, String Function(Decimal d) text) {
+  KpiChange? change(
+    String? raw,
+    KpiTrend trend,
+    String Function(Decimal d) text,
+  ) {
     final parsed = raw == null ? null : Decimal.tryParse(raw);
     if (parsed == null) return null;
-    return KpiChange(text: text(parsed), direction: direction(parsed));
+    return KpiChange(
+      text: text(parsed),
+      direction: direction(parsed),
+      trend: trend,
+    );
   }
 
   final dso = perf?.dso;
@@ -294,6 +302,7 @@ collectionKpiTiles({
               : l10n.receivablesKpiDsoTooltip(from, to)),
       change: change(
         perf?.dsoChange,
+        KpiTrend.lowerIsBetter,
         (d) => l10n.receivablesKpiDaysChange(
           fmt.display.quantity(d.abs().toString()),
         ),
@@ -310,6 +319,7 @@ collectionKpiTiles({
           (perf == null ? null : l10n.receivablesKpiCeiTooltip(from, to)),
       change: change(
         perf?.ceiChange,
+        KpiTrend.higherIsBetter,
         (_) => l10n.receivablesKpiPointsChange(
           fmt.display.percentPoints(perf?.ceiChange),
         ),

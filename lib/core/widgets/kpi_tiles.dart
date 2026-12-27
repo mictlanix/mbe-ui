@@ -4,7 +4,9 @@ import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:flutter/material.dart';
 
 import 'package:mbe_ui/core/branding/brand_ink.dart';
+import 'package:mbe_ui/core/branding/semantic_colors.dart';
 import 'package:mbe_ui/core/design/design.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// One KPI tile: an icon, a large figure and its label. The Home dashboard's
@@ -50,19 +52,27 @@ class KpiTile {
   final VoidCallback? onTap;
 }
 
-/// Which way a [KpiChange] went. Direction only, never good or bad: a cost
-/// going up takes the same tone as sales going up.
+/// Which way a [KpiChange] went; [KpiTrend] says whether that is good.
 enum KpiChangeDirection { up, down, flat }
+
+/// What a figure going up means, which gives a [KpiChange] its tone (#531):
+/// good news for sales, bad news for refunds, neither for the stock's value.
+enum KpiTrend { higherIsBetter, lowerIsBetter, neutral }
 
 /// A [KpiTile]'s change against a comparison: [text] is the caller's
 /// formatted, unsigned magnitude, and [direction] its sign, which the card
 /// draws as an up or down arrow icon.
 @immutable
 class KpiChange {
-  const KpiChange({required this.text, required this.direction});
+  const KpiChange({
+    required this.text,
+    required this.direction,
+    required this.trend,
+  });
 
   final String text;
   final KpiChangeDirection direction;
+  final KpiTrend trend;
 }
 
 /// Tiles that share one card in a [KpiTileRow], shown one at a time: a
@@ -184,40 +194,63 @@ class KpiTileRow extends StatelessWidget {
           final last = group == null ? tiles.length - 1 : tiles.length;
           Widget sized(int i, Widget Function(double width) card) =>
               i == last ? Expanded(child: card(double.infinity)) : card(cell);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, tile) in tiles.indexed) ...[
-                if (i > 0) const SizedBox(width: spacing),
-                sized(i, (w) => KpiTileCard(tile: tile, width: w)),
-              ],
-              if (group != null) ...[
-                if (tiles.isNotEmpty) const SizedBox(width: spacing),
-                sized(
-                  last,
-                  (w) => _KpiPagedCard(key: group.key, group: group, width: w),
-                ),
-              ],
-            ],
-          );
+          return _line([
+            for (final (i, tile) in tiles.indexed)
+              sized(i, (w) => KpiTileCard(tile: tile, width: w)),
+            if (group != null)
+              sized(
+                last,
+                (w) => _KpiPagedCard(key: group.key, group: group, width: w),
+              ),
+          ]);
         }
-        final tileWidth = columns == 1 ? constraints.maxWidth : width;
+        // A lone tile keeps a tile's width where two would fit, except on a
+        // phone, where it fills the row (#507).
+        final fills =
+            columns == 1 &&
+            (fit < 2 || constraints.maxWidth < LayoutBreakpoints.compact);
+        final tileWidth = fills ? constraints.maxWidth : width;
         final groupColumns = math.min(span, columns);
-        final groupWidth = columns == 1
+        final groupWidth = fills
             ? constraints.maxWidth
             : groupColumns * width + (groupColumns - 1) * spacing;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final tile in tiles) KpiTileCard(tile: tile, width: tileWidth),
-            if (group != null)
+        final all = [
+          for (final tile in tiles)
+            (1, KpiTileCard(tile: tile, width: tileWidth)),
+          if (group != null)
+            (
+              groupColumns,
               _KpiPagedCard(key: group.key, group: group, width: groupWidth),
-          ],
+            ),
+        ];
+        final lines = <List<Widget>>[];
+        var used = columns;
+        for (final (span, card) in all) {
+          if (used + span > columns) {
+            lines.add([]);
+            used = 0;
+          }
+          lines.last.add(card);
+          used += span;
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing,
+          children: [for (final line in lines) _line(line)],
         );
       },
     );
   }
+
+  /// Cards side by side, each as tall as the tallest.
+  static Widget _line(List<Widget> cards) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing,
+      children: cards,
+    ),
+  );
 }
 
 /// One [KpiTile] drawn as a card [width] wide. The figure never wraps: when
@@ -341,8 +374,8 @@ class KpiTileCard extends StatelessWidget {
 }
 
 /// A [KpiChange] as one line: an up or down arrow and the text, in the
-/// tertiary tone going up, the error tone going down and the neutral tone
-/// when flat (no arrow). The arrow is an icon, not a ▲/▼ glyph, so it never
+/// success tone when the change is good, the error tone when it is bad and
+/// the neutral tone when it is neither or flat (no arrow). The arrow is an icon, not a ▲/▼ glyph, so it never
 /// depends on the font having that character.
 class _KpiChangeLine extends StatelessWidget {
   const _KpiChangeLine({required this.change});
@@ -353,10 +386,20 @@ class _KpiChangeLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final (arrow, color) = switch (change.direction) {
-      KpiChangeDirection.up => (Icons.arrow_upward, scheme.tertiary),
-      KpiChangeDirection.down => (Icons.arrow_downward, scheme.error),
-      KpiChangeDirection.flat => (null, scheme.onSurfaceVariant),
+    final arrow = switch (change.direction) {
+      KpiChangeDirection.up => Icons.arrow_upward,
+      KpiChangeDirection.down => Icons.arrow_downward,
+      KpiChangeDirection.flat => null,
+    };
+    final color = switch ((change.direction, change.trend)) {
+      (KpiChangeDirection.flat, _) ||
+      (_, KpiTrend.neutral) => scheme.onSurfaceVariant,
+      (KpiChangeDirection.up, KpiTrend.higherIsBetter) ||
+      (
+        KpiChangeDirection.down,
+        KpiTrend.lowerIsBetter,
+      ) => theme.semanticColors.success,
+      _ => scheme.error,
     };
     final style = theme.textTheme.bodySmall?.copyWith(color: color);
     final text = Text(change.text, style: style, maxLines: 1, softWrap: false);

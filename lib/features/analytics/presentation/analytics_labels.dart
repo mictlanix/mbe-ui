@@ -348,3 +348,23 @@ const IconData kKpiFallbackIcon = Icons.insights_outlined;
 
 /// A KPI's tile icon, [kKpiFallbackIcon] for an unknown key.
 IconData kpiIcon(String key) => kKpiIcons[key] ?? kKpiFallbackIcon;
+
+/// What a drill-down's rows are, as the `noun` of `analyticsDetailRows` and
+/// `analyticsExportSummary` (#508).
+String detailRowNoun(api.DetailKind kind, api.DetailFlag? flag) =>
+    switch (kind) {
+      api.DetailKind.orders || api.DetailKind.receivables => 'orders',
+      api.DetailKind.lines ||
+      api.DetailKind.uninvoicedLines ||
+      api.DetailKind.purchases ||
+      api.DetailKind.commissionLines => 'lines',
+      api.DetailKind.refunds => 'refunds',
+      api.DetailKind.stock => 'products',
+      api.DetailKind.movements => 'movements',
+      // The store credit issued and the refunds paid out are not payments.
+      api.DetailKind.payments =>
+        flag == null || flag == api.DetailFlag.collected
+            ? 'payments'
+            : 'records',
+      _ => 'documents',
+    };

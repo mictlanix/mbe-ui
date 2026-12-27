@@ -54,6 +54,25 @@ String _days(AppFormatters fmt, AppLocalizations l10n, String value) {
       : l10n.analyticsDays(quantity);
 }
 
+/// What each of Tablero's KPIs going up means (#531). A key this app doesn't
+/// know is neutral: no claim is better than a wrong one.
+KpiTrend kpiTrend(String key) => switch (key) {
+  'net_sales' ||
+  'margin_pct' ||
+  'cost_coverage' ||
+  'orders' ||
+  'average_ticket' ||
+  'collected' ||
+  'collected_today' => KpiTrend.higherIsBetter,
+  'refunds' ||
+  'receivable_overdue' ||
+  'dso' ||
+  'uninvoiced_sales' => KpiTrend.lowerIsBetter,
+  // More stock is neither good nor bad on its own.
+  'stock_value' => KpiTrend.neutral,
+  _ => KpiTrend.neutral,
+};
+
 /// The KPI's change against the comparison, or null when there is nothing to
 /// draw: no comparison (FR-010), or no readable change.
 ///
@@ -81,6 +100,7 @@ KpiChange? kpiChange(
       < 0 => KpiChangeDirection.down,
       _ => KpiChangeDirection.flat,
     },
+    trend: kpiTrend(kpi.key),
   );
 }
 

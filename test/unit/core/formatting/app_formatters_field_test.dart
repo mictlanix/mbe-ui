@@ -43,6 +43,11 @@ void main() {
   });
 
   group('field.quantity / parseQuantity', () {
+    test('is never grouped, so it parses back (#508)', () {
+      expect(field.quantity('404869.24030'), '404869.2403');
+      expect(field.parseQuantity(field.quantity('404869.2403')), '404869.2403');
+    });
+
     test('drops trailing zeros, matching display.quantity', () {
       expect(field.quantity('3.0000'), '3');
       expect(field.quantity('2.5000'), '2.5');

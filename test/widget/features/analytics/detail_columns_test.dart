@@ -533,6 +533,7 @@ void main() {
             ..kind = api.DetailKind.purchases
             ..id = 88076
             ..documentId = 11093
+            ..folio = '11344'
             ..date = DateTime(2026, 11, 28)
             ..productCode = '30733'
             ..productName = 'CLAVO'
@@ -644,6 +645,7 @@ void main() {
       );
 
       expect(labels, [
+        'Folio',
         'Fecha',
         'Proveedor',
         'Producto',
@@ -654,6 +656,7 @@ void main() {
         'Cambio',
         'Importe',
       ]);
+      expect(find.text('11344'), findsOneWidget);
       expect(find.text('DEACERO'), findsOneWidget);
       expect(find.text(r'$30.06'), findsNWidgets(2));
       expect(find.text(r'$10.12'), findsOneWidget);

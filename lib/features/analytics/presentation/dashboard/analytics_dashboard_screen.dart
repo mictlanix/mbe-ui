@@ -239,13 +239,22 @@ class _AnalyticsDashboardScreenState
                           saveButton,
                         ],
                       )
-                    else ...[
+                    else if (scopeLine == null)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: saveButton,
+                      )
+                    else
+                      // One row while both fit; the button drops under the
+                      // line when they don't (#507).
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: spacing.sm,
+                        runSpacing: spacing.xs,
+                        children: [scopeLine, saveButton],
                       ),
-                      ?scopeLine,
-                    ],
+                    SizedBox(height: spacing.sm),
                     if (allEmpty)
                       _NoData(request: request, families: families)
                     else ...[
@@ -296,18 +305,15 @@ class _ScopeLine extends ConsumerWidget {
         ? l10n.analyticsAllBranches
         : ref.watch(facilityDisplayNameProvider(id)).value ??
               entityRef(l10n, EntityKind.facility, id);
-    return Padding(
-      padding: EdgeInsets.only(bottom: theme.spacing.sm),
-      child: Text(
-        l10n.analyticsScopeLine(
-          range(dashboard.start, dashboard.end),
-          range(dashboard.comparisonStart, dashboard.comparisonEnd),
-          branch,
-          fmt.display.dateTime(dashboard.asOf),
-        ),
-        key: const Key('analytics_scope_line'),
-        style: theme.textTheme.bodyMedium,
+    return Text(
+      l10n.analyticsScopeLine(
+        range(dashboard.start, dashboard.end),
+        range(dashboard.comparisonStart, dashboard.comparisonEnd),
+        branch,
+        fmt.display.dateTime(dashboard.asOf),
       ),
+      key: const Key('analytics_scope_line'),
+      style: theme.textTheme.bodyMedium,
     );
   }
 }

@@ -25,10 +25,9 @@ import 'analytics_harness.dart';
 /// phone width (wireframes "Detalle de alerta" compact tier shows both cut),
 /// so the cut-text check skips them.
 
+// Not the overdue orders, which show only their balance (#509).
 final _query = DetailQuery(
-  alertKey: 'overdue_credit_orders',
   kind: api.DetailKind.orders,
-  flag: api.DetailFlag.overdue,
   start: DateTime(2026, 12, 1),
   end: DateTime(2026, 12, 16),
 );

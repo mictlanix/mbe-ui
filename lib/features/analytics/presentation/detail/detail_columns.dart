@@ -447,13 +447,14 @@ List<DataTableColumn<api.AnalyticsDetailItem>> detailColumns({
       String? figure(api.AnalyticsDetailItem i, String key) =>
           i.figures?.values[key];
       return [
+        folio(),
         date(),
         DataTableColumn<api.AnalyticsDetailItem>.text(
           label: l10n.fiscalFilterSupplier,
           size: ColumnSize.L,
           text: (i) => figure(i, 'supplier_name') ?? emptyValuePlaceholder,
         ),
-        product(first: true),
+        product(),
         quantity(l10n.analyticsDetailQuantity, (i) => i.quantity),
         quantity(l10n.fiscalColReceived, (i) => figure(i, 'received')),
         money(l10n.analyticsColUnitPrice, (i) => figure(i, 'unit_price')),

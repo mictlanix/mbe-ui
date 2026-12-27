@@ -145,7 +145,7 @@ class _ReportList extends ConsumerWidget {
                     ),
                     child: Text(
                       reportGroupTitle(group, l10n),
-                      style: theme.textTheme.titleMedium,
+                      style: theme.typeRoles.sectionHeading,
                     ),
                   ),
                   for (final report in items)

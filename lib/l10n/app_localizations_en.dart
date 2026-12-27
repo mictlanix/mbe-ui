@@ -13409,7 +13409,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsOthers => 'Others';
 
   @override
-  String get analyticsDetailDocuments => 'Documents';
+  String analyticsDetailRows(String noun) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'orders': 'Orders',
+      'lines': 'Lines',
+      'refunds': 'Refunds',
+      'products': 'Products',
+      'movements': 'Movements',
+      'payments': 'Payments',
+      'records': 'Records',
+      'other': 'Documents',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get analyticsDetailAmount => 'Amount';
@@ -13444,6 +13456,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String analyticsDetailScope(String period, String branch, String vat) {
     return '$period · $branch · $vat';
+  }
+
+  @override
+  String analyticsDetailAsOfBalance(String date, String branch) {
+    return 'As of $date · $branch';
   }
 
   @override
@@ -13584,8 +13601,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExportSaved => 'File saved.';
 
   @override
-  String analyticsExportSummary(String count, String scope) {
-    return '$count documents · $scope';
+  String analyticsExportSummary(String count, String noun, String scope) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'orders': 'orders',
+      'lines': 'lines',
+      'refunds': 'refunds',
+      'products': 'products',
+      'movements': 'movements',
+      'payments': 'payments',
+      'records': 'records',
+      'other': 'documents',
+    });
+    return '$count $_temp0 · $scope';
   }
 
   @override

@@ -462,7 +462,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
               controller: _controllerFor(line),
             ),
           )
-        : Text(fmt.field.quantity(line.quantity));
+        : Text(fmt.display.quantity(line.quantity));
 
     Widget warehouseCell(RefundLine line) => _WarehouseCell(
       facilityId: refund.facilityId,
@@ -543,7 +543,7 @@ class _RefundBodyState extends ConsumerState<_RefundBody> {
             numeric: true,
             size: ColumnSize.S,
             cellBuilder: (context, line) =>
-                Text(fmt.field.quantity(line.refundableQuantity)),
+                Text(fmt.display.quantity(line.refundableQuantity)),
           ),
         DataTableColumn(
           label: completed

@@ -52,7 +52,7 @@ class RefundLineBlock extends ConsumerWidget {
           Text(
             '${fmt.display.currency(line.price)} · '
             '${l10n.refundColumnRefundable} '
-            '${fmt.field.quantity(line.refundableQuantity)}',
+            '${fmt.display.quantity(line.refundableQuantity)}',
             style: theme.textTheme.bodySmall,
           ),
           SizedBox(height: spacing.xs),

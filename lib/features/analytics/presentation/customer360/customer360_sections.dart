@@ -80,6 +80,8 @@ KpiChange? _amountChange(AppFormatters fmt, String? change) {
       < 0 => KpiChangeDirection.down,
       _ => KpiChangeDirection.flat,
     },
+    // Only net sales has a change.
+    trend: KpiTrend.higherIsBetter,
   );
 }
 

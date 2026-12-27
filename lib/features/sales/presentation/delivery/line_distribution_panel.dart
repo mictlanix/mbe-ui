@@ -142,14 +142,14 @@ class LineDistributionPanel extends ConsumerWidget {
       if (isZeroAmount(entry.value)) continue;
       final badge = badges[entry.key];
       if (badge == null) continue;
-      chips.add('$badge ${fmt.field.quantity(entry.value)}');
+      chips.add('$badge ${fmt.display.quantity(entry.value)}');
     }
     final counterShare = counterDestination != null
         ? (line.perDestination[counterDestination!.id] ?? '0')
         : line.atCounter;
     if (!isZeroAmount(counterShare)) {
       chips.add(
-        l10n.posDestinationCounterChip(fmt.field.quantity(counterShare)),
+        l10n.posDestinationCounterChip(fmt.display.quantity(counterShare)),
       );
     }
 
@@ -215,7 +215,7 @@ class LineDistributionPanel extends ConsumerWidget {
               ),
             ),
           Text(
-            fmt.field.quantity(line.ordered),
+            fmt.display.quantity(line.ordered),
             style: typeRoles.tableCell.copyWith(
               color: overClaimed
                   ? theme.colorScheme.error
@@ -321,8 +321,8 @@ class LineDistributionFoot extends ConsumerWidget {
         children: [
           Text(
             l10n.posDeliveryAssignedUnits(
-              fmt.field.quantity(assigned),
-              fmt.field.quantity(total),
+              fmt.display.quantity(assigned),
+              fmt.display.quantity(total),
             ),
             style: theme.typeRoles.metricLabel,
           ),
