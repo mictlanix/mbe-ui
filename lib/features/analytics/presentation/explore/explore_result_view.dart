@@ -8,6 +8,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/formatting/entity_ref.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
@@ -25,6 +26,7 @@ import 'package:mbe_ui/features/analytics/domain/ready_reports.dart'
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_chart.dart';
+import 'package:mbe_ui/features/analytics/presentation/explore/explore_definition_button.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_scope_text.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_table.dart';
@@ -37,6 +39,10 @@ import 'package:mbe_ui/features/catalog/domain/entities/customer_list_item.dart'
 import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+
+/// Below this width, at the normal text size, the scope line goes under the
+/// "Definición" button instead of beside it.
+const _scopeRowMinWidth = 400.0;
 
 /// The view the result opens on: the chosen one when the definition's shape
 /// allows it, otherwise the table alone (research R6).
@@ -180,7 +186,12 @@ class _ExploreResultViewState extends ConsumerState<ExploreResultView> {
 
     final result = async.requireValue;
     children.add(
-      _ScopeLine(definition: definition, request: request, result: result),
+      _ScopeLine(
+        definition: definition,
+        catalog: widget.catalog,
+        request: request,
+        result: result,
+      ),
     );
     children.addAll(notes);
     children.addAll(_resultNotes(l10n, definition, result));
@@ -541,16 +552,20 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// The period, the comparison period, the branch, the VAT treatment and the
-/// time the server computed the answer (FR-012).
+/// The period, the comparison period, the branch, the filters, the VAT
+/// treatment and the time the server computed the answer (FR-012), after the
+/// "Definición" button (#562). A phone has no button: the one at the top of
+/// the screen already says and opens the definition.
 class _ScopeLine extends ConsumerWidget {
   const _ScopeLine({
     required this.definition,
+    required this.catalog,
     required this.request,
     required this.result,
   });
 
   final ExploreDefinition definition;
+  final ExploreCatalog catalog;
   final api.AnalyticsQueryRequest request;
   final ExploreResult result;
 
@@ -563,17 +578,44 @@ class _ScopeLine extends ConsumerWidget {
         ? l10n.analyticsAllBranches
         : ref.watch(facilityDisplayNameProvider(id)).value ??
               entityRef(l10n, EntityKind.facility, id);
-    return Text(
+    final text = Text(
       exploreScopeText(
         l10n: l10n,
         fmt: ref.watch(formattersProvider),
         definition: definition,
         today: ref.watch(analyticsTodayProvider),
         branch: branch,
+        filters: exploreFilterTexts(l10n, ref, definition),
         result: result,
       ),
       key: const Key('explore_scope'),
       style: theme.textTheme.bodyMedium,
+    );
+    if (LayoutBreakpoints.isCompact(context)) return text;
+    final button = ExploreDefinitionButton(
+      definition: definition,
+      catalog: catalog,
+      grain: result.effectiveGrain,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Beside the button the line needs room for a few words.
+        final stacked =
+            constraints.maxWidth <
+            MediaQuery.textScalerOf(context).scale(_scopeRowMinWidth);
+        return stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [button, text],
+              )
+            : Row(
+                spacing: theme.spacing.xs,
+                children: [
+                  button,
+                  Expanded(child: text),
+                ],
+              );
+      },
     );
   }
 }

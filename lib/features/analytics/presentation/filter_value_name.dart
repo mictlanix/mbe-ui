@@ -118,24 +118,28 @@ String filterValueName(
   return name ?? entityRef(l10n, kind, id);
 }
 
-/// A filter as a scope line names it: a record, brand, model or payment
-/// method by its name alone, anything else with its dimension, since "3" or
-/// "Sin valor" says nothing on its own.
-String filterScopeText(
+/// Whether [value]'s text says what it is without its dimension: a record,
+/// brand, model or payment method.
+bool _isNamed(api.DimensionKey dimension, String value) =>
+    value.isNotEmpty &&
+    (_entityKind(dimension) != null ||
+        dimension == api.DimensionKey.brand ||
+        dimension == api.DimensionKey.model ||
+        dimension == api.DimensionKey.paymentMethod);
+
+/// A filter's value alone: [name] when it is already known, the name read by
+/// id, or the dimension's own text for the value.
+String filterValueText(
   AppLocalizations l10n,
   WidgetRef ref,
   api.DimensionKey dimension,
-  String value,
-) {
-  final named =
-      _entityKind(dimension) != null ||
-      dimension == api.DimensionKey.brand ||
-      dimension == api.DimensionKey.model ||
-      dimension == api.DimensionKey.paymentMethod;
-  if (named && value.isNotEmpty) {
-    return filterValueName(l10n, ref, dimension, value);
+  String value, {
+  String? name,
+}) {
+  if (_isNamed(dimension, value)) {
+    return name ?? filterValueName(l10n, ref, dimension, value);
   }
-  final text = rowKeyLabel(
+  return rowKeyLabel(
     l10n,
     RowKey(
       dimension: dimension,
@@ -143,5 +147,20 @@ String filterScopeText(
       label: value,
     ),
   );
-  return '${dimensionLabel(l10n, wireOf(dimension))}: $text';
+}
+
+/// A filter as a scope line names it: a record, brand, model or payment
+/// method by its name alone, anything else with its dimension, since "3" or
+/// "Sin valor" says nothing on its own.
+String filterScopeText(
+  AppLocalizations l10n,
+  WidgetRef ref,
+  api.DimensionKey dimension,
+  String value, {
+  String? name,
+}) {
+  final text = filterValueText(l10n, ref, dimension, value, name: name);
+  return _isNamed(dimension, value)
+      ? text
+      : '${dimensionLabel(l10n, wireOf(dimension))}: $text';
 }

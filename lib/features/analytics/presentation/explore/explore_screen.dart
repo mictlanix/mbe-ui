@@ -278,6 +278,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final async = ref.watch(exploreResultProvider(request));
     if (!async.hasValue || async.isLoading || async.hasError) return null;
     final result = async.requireValue;
+    final filters = exploreFilterTexts(l10n, ref, definition);
     return () {
       final id = request.facility;
       final branch = id == null
@@ -297,6 +298,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           definition: definition,
           today: today,
           branch: branch,
+          filters: filters,
           result: result,
         ),
       );

@@ -23490,6 +23490,18 @@ abstract class AppLocalizations {
   /// **'Definition'**
   String get analyticsExploreSummary;
 
+  /// #562: the row limit in the definition window
+  ///
+  /// In en, this message translates to:
+  /// **'First {count}'**
+  String analyticsExploreDefinitionTop(int count);
+
+  /// #562: the row limit in the definition window
+  ///
+  /// In en, this message translates to:
+  /// **'First {count} + Others'**
+  String analyticsExploreDefinitionTopOthers(int count);
+
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
