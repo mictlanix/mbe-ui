@@ -71,7 +71,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubhead =>
-      'Catalogs, price lists, facilities, and sales for all your branches, synced in real time.';
+      'Catalogs, price lists, and sales for all your facilities, synced in real time.';
 
   @override
   String get changePasswordMenuTitle => 'Change password';
@@ -13265,10 +13265,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsCompareLastYear => 'Same period last year';
 
   @override
-  String get analyticsBranch => 'Branch';
+  String get analyticsBranch => 'Facility';
 
   @override
-  String get analyticsAllBranches => 'All branches';
+  String get analyticsAllBranches => 'All facilities';
 
   @override
   String analyticsScopeLine(
@@ -13365,7 +13365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsSeriesSalesOverTime => 'Sales over time';
 
   @override
-  String get analyticsSeriesSalesByFacility => 'Sales by branch';
+  String get analyticsSeriesSalesByFacility => 'Sales by facility';
 
   @override
   String get analyticsSeriesSalesByLabel => 'Sales by label';
@@ -13386,7 +13386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsSeriesHeatmap => 'Orders by day and hour';
 
   @override
-  String get analyticsSeriesStockValueByFacility => 'Value by branch';
+  String get analyticsSeriesStockValueByFacility => 'Value by facility';
 
   @override
   String get analyticsSeriesReceivableOverdueTrend => 'Overdue trend';
@@ -13949,7 +13949,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsDimensionHour => 'Hour';
 
   @override
-  String get analyticsDimensionFacility => 'Branch';
+  String get analyticsDimensionFacility => 'Facility';
 
   @override
   String get analyticsDimensionPointOfSale => 'Point of sale';
@@ -14822,7 +14822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentsSummaryByMethod => 'Payment method';
 
   @override
-  String get paymentsSummaryByFacility => 'Branch';
+  String get paymentsSummaryByFacility => 'Facility';
 
   @override
   String get paymentsKpiRefundsPaidOut => 'Refunds paid out';
@@ -14857,7 +14857,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentsSummaryFilterSearch => 'search';
 
   @override
-  String get paymentsSummaryBranchOnly => 'Your branch only.';
+  String get paymentsSummaryBranchOnly => 'Your facility only.';
 
   @override
   String get paymentsSummaryFailed => 'Could not load the summary.';
@@ -14895,15 +14895,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsDownloadsSalesHint =>
-      'Sales lines: order, date, branch, customer, salesperson, product, quantity and amount.';
+      'Sales lines: order, date, facility, customer, salesperson, product, quantity and amount.';
 
   @override
   String get analyticsDownloadsPaymentsHint =>
-      'Customer payments: number, date, branch, customer, salesperson, payment method and amount.';
+      'Customer payments: number, date, facility, customer, salesperson, payment method and amount.';
 
   @override
   String get analyticsDownloadsPurchasesHint =>
-      'Purchase order lines: date, branch, warehouse, product, quantity and amount.';
+      'Purchase order lines: date, facility, warehouse, product, quantity and amount.';
 
   @override
   String get analyticsDownloadsButton => 'Download CSV';
@@ -14968,7 +14968,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsReportPaymentsSummary =>
-      'Summary by payment method and branch';
+      'Summary by payment method and facility';
 
   @override
   String get analyticsReportCsvDownloads =>
@@ -14987,7 +14987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commissionColumnItems => 'Lines';
 
   @override
-  String get commissionBranchOnly => 'Only agents of your branch.';
+  String get commissionBranchOnly => 'Only agents of your facility.';
 
   @override
   String get commissionSeriesTitle => 'Last 6 months';
@@ -15088,10 +15088,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fiscalBranchOnly => 'Your branch only';
+  String get fiscalBranchOnly => 'Your facility only';
 
   @override
-  String get fiscalFilterBranch => 'Branch';
+  String get fiscalFilterBranch => 'Facility';
 
   @override
   String get fiscalFilterIssuer => 'Issuer';

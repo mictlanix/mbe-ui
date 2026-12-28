@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// XBE default-branding login screen subhead (spec 019 FR-014)
   ///
   /// In en, this message translates to:
-  /// **'Catalogs, price lists, facilities, and sales for all your branches, synced in real time.'**
+  /// **'Catalogs, price lists, and sales for all your facilities, synced in real time.'**
   String get loginSubhead;
 
   /// No description provided for @changePasswordMenuTitle.
@@ -21922,13 +21922,13 @@ abstract class AppLocalizations {
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'Branch'**
+  /// **'Facility'**
   String get analyticsBranch;
 
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'All branches'**
+  /// **'All facilities'**
   String get analyticsAllBranches;
 
   /// spec 085: analytics
@@ -22101,7 +22101,7 @@ abstract class AppLocalizations {
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'Sales by branch'**
+  /// **'Sales by facility'**
   String get analyticsSeriesSalesByFacility;
 
   /// spec 085: analytics
@@ -22143,7 +22143,7 @@ abstract class AppLocalizations {
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'Value by branch'**
+  /// **'Value by facility'**
   String get analyticsSeriesStockValueByFacility;
 
   /// spec 085: analytics
@@ -23127,7 +23127,7 @@ abstract class AppLocalizations {
   /// spec 086: Explorar and Reportes
   ///
   /// In en, this message translates to:
-  /// **'Branch'**
+  /// **'Facility'**
   String get analyticsDimensionFacility;
 
   /// spec 086: Explorar and Reportes
@@ -24606,7 +24606,7 @@ abstract class AppLocalizations {
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Branch'**
+  /// **'Facility'**
   String get paymentsSummaryByFacility;
 
   /// spec 089: payments analytics and CSV downloads
@@ -24666,7 +24666,7 @@ abstract class AppLocalizations {
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Your branch only.'**
+  /// **'Your facility only.'**
   String get paymentsSummaryBranchOnly;
 
   /// spec 089: payments analytics and CSV downloads
@@ -24738,19 +24738,19 @@ abstract class AppLocalizations {
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Sales lines: order, date, branch, customer, salesperson, product, quantity and amount.'**
+  /// **'Sales lines: order, date, facility, customer, salesperson, product, quantity and amount.'**
   String get analyticsDownloadsSalesHint;
 
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Customer payments: number, date, branch, customer, salesperson, payment method and amount.'**
+  /// **'Customer payments: number, date, facility, customer, salesperson, payment method and amount.'**
   String get analyticsDownloadsPaymentsHint;
 
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Purchase order lines: date, branch, warehouse, product, quantity and amount.'**
+  /// **'Purchase order lines: date, facility, warehouse, product, quantity and amount.'**
   String get analyticsDownloadsPurchasesHint;
 
   /// spec 089: payments analytics and CSV downloads
@@ -24870,7 +24870,7 @@ abstract class AppLocalizations {
   /// spec 089: payments analytics and CSV downloads
   ///
   /// In en, this message translates to:
-  /// **'Summary by payment method and branch'**
+  /// **'Summary by payment method and facility'**
   String get analyticsReportPaymentsSummary;
 
   /// spec 089: payments analytics and CSV downloads
@@ -24906,7 +24906,7 @@ abstract class AppLocalizations {
   /// spec 090: commissions analytics
   ///
   /// In en, this message translates to:
-  /// **'Only agents of your branch.'**
+  /// **'Only agents of your facility.'**
   String get commissionBranchOnly;
 
   /// spec 090: commissions analytics
@@ -25086,13 +25086,13 @@ abstract class AppLocalizations {
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'Your branch only'**
+  /// **'Your facility only'**
   String get fiscalBranchOnly;
 
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'Branch'**
+  /// **'Facility'**
   String get fiscalFilterBranch;
 
   /// spec 091: fiscal and supplier analytics

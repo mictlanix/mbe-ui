@@ -30,7 +30,7 @@ void main() {
     await pump(tester, const Locale('es'), EntityKind.warehouse);
     expect(find.text('Almacén #12'), findsOneWidget);
     await pump(tester, const Locale('es'), EntityKind.facility);
-    expect(find.text('Instalación #12'), findsOneWidget);
+    expect(find.text('Sucursal #12'), findsOneWidget);
   });
 
   test('every kind has its own word in both languages', () {

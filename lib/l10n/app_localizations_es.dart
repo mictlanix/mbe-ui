@@ -71,7 +71,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginSubhead =>
-      'Catálogos, precios, instalaciones y ventas de tus sucursales sincronizados en tiempo real.';
+      'Catálogos, precios y ventas de todas tus sucursales sincronizados en tiempo real.';
 
   @override
   String get changePasswordMenuTitle => 'Cambiar contraseña';
@@ -98,7 +98,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String userMenuFacilityFallback(int id) {
-    return 'Instalación $id';
+    return 'Sucursal $id';
   }
 
   @override
@@ -1928,7 +1928,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String entityRefLabel(String kind, String id) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'warehouse': 'Almacén',
-      'facility': 'Instalación',
+      'facility': 'Sucursal',
       'supplier': 'Proveedor',
       'customer': 'Cliente',
       'employee': 'Empleado',
@@ -1946,7 +1946,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get columnFacility => 'Instalación';
+  String get columnFacility => 'Sucursal';
 
   @override
   String get columnWarehouse => 'Almacén';
@@ -1967,13 +1967,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get columnLocation => 'Código postal';
 
   @override
-  String get facilityFieldLabel => 'Instalación';
+  String get facilityFieldLabel => 'Sucursal';
 
   @override
   String get warehouseFieldLabel => 'Almacén';
 
   @override
-  String get unknownFacilityLabel => 'Instalación desconocida';
+  String get unknownFacilityLabel => 'Sucursal desconocida';
 
   @override
   String get unknownWarehouseLabel => 'Almacén desconocido';
@@ -2035,7 +2035,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya no tienes permiso para eliminar almacenes.';
 
   @override
-  String get warehouseFacilityRequiredError => 'La instalación es obligatoria.';
+  String get warehouseFacilityRequiredError => 'La sucursal es obligatoria.';
 
   @override
   String get warehouseCodeRequiredError => 'El código es obligatorio.';
@@ -2100,8 +2100,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya no tienes permiso para eliminar cajas.';
 
   @override
-  String get cashDrawerFacilityRequiredError =>
-      'La instalación es obligatoria.';
+  String get cashDrawerFacilityRequiredError => 'La sucursal es obligatoria.';
 
   @override
   String get cashDrawerCodeRequiredError => 'El código es obligatorio.';
@@ -2169,7 +2168,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya no tienes permiso para eliminar puntos de venta.';
 
   @override
-  String get pointSaleFacilityRequiredError => 'La instalación es obligatoria.';
+  String get pointSaleFacilityRequiredError => 'La sucursal es obligatoria.';
 
   @override
   String get pointSaleCodeRequiredError => 'El código es obligatorio.';
@@ -2181,25 +2180,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pointSaleWarehouseRequiredError => 'El almacén es obligatorio.';
 
   @override
-  String get facilitiesMenuTitle => 'Instalaciones';
+  String get facilitiesMenuTitle => 'Sucursales';
 
   @override
   String get facilitiesSearchLabel => 'Buscar por código o nombre';
 
   @override
-  String get newFacilityTooltip => 'Nueva instalación';
+  String get newFacilityTooltip => 'Nueva sucursal';
 
   @override
-  String get noFacilitiesFound => 'No se encontraron instalaciones.';
+  String get noFacilitiesFound => 'No se encontraron sucursales.';
 
   @override
-  String get viewFacilityTitle => 'Ver Instalación';
+  String get viewFacilityTitle => 'Ver Sucursal';
 
   @override
-  String get editFacilityTitle => 'Editar Instalación';
+  String get editFacilityTitle => 'Editar Sucursal';
 
   @override
-  String get newFacilityTitle => 'Nueva Instalación';
+  String get newFacilityTitle => 'Nueva Sucursal';
 
   @override
   String get facilityReceiptMessageLabel => 'Mensaje del recibo';
@@ -2229,17 +2228,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get facilityLogoUploadFailedError =>
-      'La instalación se guardó, pero el logotipo no se pudo subir. Intenta de nuevo.';
+      'La sucursal se guardó, pero el logotipo no se pudo subir. Intenta de nuevo.';
 
   @override
   String get facilityLogoRemoveFailedError =>
-      'La instalación se guardó, pero el logotipo no se pudo quitar. Intenta de nuevo.';
+      'La sucursal se guardó, pero el logotipo no se pudo quitar. Intenta de nuevo.';
 
   @override
-  String get deleteFacilityButton => 'Eliminar instalación';
+  String get deleteFacilityButton => 'Eliminar sucursal';
 
   @override
-  String get deleteFacilityConfirmTitle => '¿Eliminar instalación?';
+  String get deleteFacilityConfirmTitle => '¿Eliminar sucursal?';
 
   @override
   String deleteFacilityConfirmMessage(String name) {
@@ -2247,29 +2246,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get facilityLoadFailedError => 'No se pudo cargar la instalación.';
+  String get facilityLoadFailedError => 'No se pudo cargar la sucursal.';
 
   @override
-  String get facilityCreateFailedError => 'No se pudo crear la instalación.';
+  String get facilityCreateFailedError => 'No se pudo crear la sucursal.';
 
   @override
-  String get facilityUpdateFailedError =>
-      'No se pudo actualizar la instalación.';
+  String get facilityUpdateFailedError => 'No se pudo actualizar la sucursal.';
 
   @override
-  String get facilityDeleteFailedError => 'No se pudo eliminar la instalación.';
+  String get facilityDeleteFailedError => 'No se pudo eliminar la sucursal.';
 
   @override
   String get facilityCreatePermissionDeniedError =>
-      'Ya no tienes permiso para crear instalaciones.';
+      'Ya no tienes permiso para crear sucursales.';
 
   @override
   String get facilityUpdatePermissionDeniedError =>
-      'Ya no tienes permiso para editar instalaciones.';
+      'Ya no tienes permiso para editar sucursales.';
 
   @override
   String get facilityDeletePermissionDeniedError =>
-      'Ya no tienes permiso para eliminar instalaciones.';
+      'Ya no tienes permiso para eliminar sucursales.';
 
   @override
   String get facilityCodeRequiredError => 'El código es obligatorio.';
@@ -2308,7 +2306,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noCashDrawersInFacility => 'Sin cajas registradas.';
 
   @override
-  String get pointSaleForeignFacilityBadge => 'Otra instalación';
+  String get pointSaleForeignFacilityBadge => 'Otra sucursal';
 
   @override
   String get newWarehouseInFacility => 'Almacén';
@@ -2321,11 +2319,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get facilityChildrenLoadFailed =>
-      'No se pudieron cargar los elementos de esta instalación.';
+      'No se pudieron cargar los elementos de esta sucursal.';
 
   @override
   String facilitiesPaginationSummary(int start, int end, int total) {
-    return '$start–$end de $total instalaciones';
+    return '$start–$end de $total sucursales';
   }
 
   @override
@@ -2483,7 +2481,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get paymentMethodOptionFacilityRequiredError =>
-      'La instalación es obligatoria.';
+      'La sucursal es obligatoria.';
 
   @override
   String get paymentMethodOptionNameRequiredError =>
@@ -2889,11 +2887,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta no tiene un punto de venta asignado, así que no puedes crear pedidos nuevos. Pide a tu administrador que configure uno en tu usuario.';
 
   @override
-  String get salesOrderNoFacilityTitle => 'No hay instalación configurada';
+  String get salesOrderNoFacilityTitle => 'No hay sucursal configurada';
 
   @override
   String get salesOrderNoFacilityMessage =>
-      'Tu cuenta no tiene una instalación asignada, así que los pedidos no se pueden listar. Pide a tu administrador que configure una en tu usuario.';
+      'Tu cuenta no tiene una sucursal asignada, así que los pedidos no se pueden listar. Pide a tu administrador que configure una en tu usuario.';
 
   @override
   String get salesOrderConfirmAction => 'Confirmar pedido';
@@ -2955,7 +2953,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get salesOrderCrossFacilityNotice =>
-      'El pedido se creará en tu propia instalación, sin importar la instalación que estés viendo.';
+      'El pedido se creará en tu propia sucursal, sin importar la sucursal que estés viendo.';
 
   @override
   String get cashSessionStatusOpen => 'Abierta';
@@ -6276,11 +6274,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deliveryOrdersSearchHint => 'Folio';
 
   @override
-  String get deliveryOrdersNoFacilityTitle => 'No hay instalación configurada';
+  String get deliveryOrdersNoFacilityTitle => 'No hay sucursal configurada';
 
   @override
   String get deliveryOrdersNoFacilityMessage =>
-      'Tu cuenta no tiene una instalación asignada, así que las órdenes de entrega no se pueden listar. Pide a tu administrador que configure una en tu usuario.';
+      'Tu cuenta no tiene una sucursal asignada, así que las órdenes de entrega no se pueden listar. Pide a tu administrador que configure una en tu usuario.';
 
   @override
   String get deliveryOrderBackToList => 'Volver a órdenes de entrega';

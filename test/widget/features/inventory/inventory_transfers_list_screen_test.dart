@@ -145,7 +145,7 @@ void main() {
 
     expect(find.text('Almacén #3'), findsNWidgets(4));
     expect(find.text('Almacén #4'), findsNWidgets(4));
-    expect(find.text('Instalación #2'), findsNWidgets(4));
+    expect(find.text('Sucursal #2'), findsNWidgets(4));
     expect(find.text('Empleado #5'), findsNWidgets(4));
   });
 
