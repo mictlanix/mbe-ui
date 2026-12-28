@@ -24,6 +24,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/catalog_search_bar.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/date_range_filter_chip.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
@@ -431,24 +432,14 @@ class _PaymentsExportButton extends ConsumerWidget {
         },
       _ => null,
     };
-    const key = Key('payments_export');
-    const icon = Icon(Icons.download_outlined);
     // Pagos' action row already holds the scope switch and Registrar pago:
     // with larger text the labelled button no longer fits beside them, so
     // it takes the compact form (icon and tooltip) there too.
-    if (LayoutBreakpoints.isCompact(context) ||
-        MediaQuery.textScalerOf(context).scale(1) > 1) {
-      return IconButton.outlined(
-        key: key,
-        icon: icon,
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return OutlinedButton.icon(
-      key: key,
-      icon: icon,
-      label: Text(l10n.analyticsExploreExport),
+    return ExportButton(
+      buttonKey: const Key('payments_export'),
+      compact:
+          LayoutBreakpoints.isCompact(context) ||
+          MediaQuery.textScalerOf(context).scale(1) > 1,
       onPressed: onPressed,
     );
   }

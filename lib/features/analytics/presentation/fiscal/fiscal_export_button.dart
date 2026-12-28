@@ -5,6 +5,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
@@ -78,7 +79,6 @@ class FiscalExportButton extends ConsumerWidget {
     );
 
     const key = Key('fiscal_export');
-    const icon = Icon(Icons.download_outlined);
     // The strip is narrow at phone width or with larger text: the compact
     // form (icon and tooltip), as Pagos and Comisiones.
     final compact =
@@ -88,20 +88,11 @@ class FiscalExportButton extends ConsumerWidget {
 
     if (sources.length == 1) {
       final only = sources.keys.single;
-      final VoidCallback? onPressed = ready(only) ? () => export(only) : null;
-      return compact
-          ? IconButton.outlined(
-              key: key,
-              icon: icon,
-              tooltip: l10n.analyticsExploreExport,
-              onPressed: onPressed,
-            )
-          : OutlinedButton.icon(
-              key: key,
-              icon: icon,
-              label: Text(l10n.analyticsExploreExport),
-              onPressed: onPressed,
-            );
+      return ExportButton(
+        buttonKey: key,
+        compact: compact,
+        onPressed: ready(only) ? () => export(only) : null,
+      );
     }
 
     // Both sections: the user picks which list to export.
@@ -120,16 +111,10 @@ class FiscalExportButton extends ConsumerWidget {
           ),
       ],
       child: IgnorePointer(
-        child: compact
-            ? IconButton.outlined(
-                icon: icon,
-                onPressed: anyReady ? () {} : null,
-              )
-            : OutlinedButton.icon(
-                icon: icon,
-                label: Text(l10n.analyticsExploreExport),
-                onPressed: anyReady ? () {} : null,
-              ),
+        child: ExportButton(
+          compact: compact,
+          onPressed: anyReady ? () {} : null,
+        ),
       ),
     );
   }

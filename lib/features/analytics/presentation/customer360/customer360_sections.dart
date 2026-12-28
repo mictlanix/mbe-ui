@@ -70,11 +70,17 @@ DetailQuery? _measureTarget(
 
 /// The server's absolute change as a tile's change line: the unsigned
 /// amount, and the direction its sign. Nothing is compared on the client.
-KpiChange? _amountChange(AppFormatters fmt, String? change) {
+KpiChange? _amountChange(
+  AppLocalizations l10n,
+  AppFormatters fmt,
+  String? change,
+) {
   final parsed = change == null ? null : Decimal.tryParse(change);
   if (parsed == null) return null;
   return KpiChange(
-    text: fmt.display.currency(parsed.abs().toString()),
+    text: l10n.customer360AmountChange(
+      fmt.display.currency(parsed.abs().toString()),
+    ),
     direction: switch (parsed.sign) {
       > 0 => KpiChangeDirection.up,
       < 0 => KpiChangeDirection.down,
@@ -132,7 +138,7 @@ class Customer360KpiRow extends ConsumerWidget {
           icon: Icons.point_of_sale_outlined,
           label: l10n.analyticsMeasureNetSales,
           value: d.currency(sales.netSales),
-          change: _amountChange(fmt, sales.netSalesChange),
+          change: _amountChange(l10n, fmt, sales.netSalesChange),
           onTap: tap(api.MeasureKey.netSales),
         ),
         KpiTile(
@@ -268,8 +274,8 @@ String _agingLabel(AppLocalizations l10n, AgingBucket bucket) =>
 /// ("(hoy)" and "Saldo actual" for today, "Saldo al" a past month-end,
 /// mbe-api#388) and the ranges the server sent, in fixed order (a range it
 /// left out is absent, never zero), each with the server's share where sent.
-/// With SalesOrders (7) and a receivables right (18 or 46), each range opens
-/// its orders at that day (spec 088 research R3).
+/// With SalesOrders (7) and a receivables right (18 or 46), each range
+/// that is not zero opens its orders at that day (spec 088 research R3).
 class Customer360AgingCard extends ConsumerWidget {
   const Customer360AgingCard({
     super.key,
@@ -291,12 +297,15 @@ class Customer360AgingCard extends ConsumerWidget {
     final past = aging.day.isBefore(
       DateTime(today.year, today.month, today.day),
     );
-    final linked = canOpenDetail(
+    final canOpen = canOpenDetail(
       ref.watch(accessControlProvider),
       api.DetailKind.receivables,
     );
 
     Widget row(AgingBucket bucket) {
+      // A range at zero has no orders to list (#600).
+      final amount = Decimal.tryParse(aging.ranges[bucket] ?? '');
+      final linked = canOpen && amount != Decimal.zero;
       final share = aging.shares[bucket];
       final content = Padding(
         padding: EdgeInsets.symmetric(vertical: spacing.xs),

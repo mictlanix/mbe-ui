@@ -12,6 +12,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/data/explore_definition_store.dart';
@@ -209,7 +210,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
         ),
-      _ExportAction(
+      ExportButton(
+        buttonKey: const Key('explore_export'),
+        compact: !LayoutBreakpoints.isExpanded(context),
         onPressed: catalog.hasValue && shown != null
             ? _exportAction(l10n, shown.definition, catalog.requireValue)
             : null,
@@ -296,6 +299,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           l10n: l10n,
           fmt: ref.read(formattersProvider),
           definition: definition,
+          catalog: catalog,
           today: today,
           branch: branch,
           filters: filters,
@@ -442,32 +446,4 @@ class _SummaryButton extends StatelessWidget {
       onPressed: onPressed,
     ),
   );
-}
-
-/// Exportar (`explore_export`): a tonal button on Expanded, an icon button
-/// otherwise, as on 085's drill-down.
-class _ExportAction extends StatelessWidget {
-  const _ExportAction({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    const key = Key('explore_export');
-    if (!LayoutBreakpoints.isExpanded(context)) {
-      return IconButton(
-        key: key,
-        icon: const Icon(Icons.download_outlined),
-        tooltip: l10n.analyticsExport,
-        onPressed: onPressed,
-      );
-    }
-    return FilledButton.tonalIcon(
-      key: key,
-      icon: const Icon(Icons.download_outlined),
-      label: Text(l10n.analyticsExport),
-      onPressed: onPressed,
-    );
-  }
 }

@@ -44,31 +44,39 @@ void main() {
     expect(body['filters'], anyOf(isNull, isEmpty));
   });
 
-  test('sends the branch and the agent filter, and the period range', () async {
-    final requests = <RequestOptions>[];
-    final repo = _repo((o) async {
-      requests.add(o);
-      return okJson(collectionResponseJson());
-    });
+  test(
+    'sends the branch, the agent and customer (#594) filters, and the period range',
+    () async {
+      final requests = <RequestOptions>[];
+      final repo = _repo((o) async {
+        requests.add(o);
+        return okJson(collectionResponseJson());
+      });
 
-    await repo.collection(
-      const CollectionPeriod.thisMonth(),
-      _today,
-      facilityId: 4,
-      salesAgentId: 12,
-    );
+      await repo.collection(
+        const CollectionPeriod.thisMonth(),
+        _today,
+        facilityId: 4,
+        salesAgentId: 12,
+        customerId: 4,
+      );
 
-    final body = requests.single.data as Map<String, Object?>;
-    expect(body['facility'], 4);
-    expect(body['start'], '2026-12-01');
-    expect(body['end'], '2026-12-18');
-    expect(body['filters'], [
-      {
-        'dimension': 'sales_agent',
-        'values': ['12'],
-      },
-    ]);
-  });
+      final body = requests.single.data as Map<String, Object?>;
+      expect(body['facility'], 4);
+      expect(body['start'], '2026-12-01');
+      expect(body['end'], '2026-12-18');
+      expect(body['filters'], [
+        {
+          'dimension': 'sales_agent',
+          'values': ['12'],
+        },
+        {
+          'dimension': 'customer',
+          'values': ['4'],
+        },
+      ]);
+    },
+  );
 
   test(
     'maps the figures, the changes and the range as the server sent',

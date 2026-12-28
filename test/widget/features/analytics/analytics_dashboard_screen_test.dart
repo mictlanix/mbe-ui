@@ -570,7 +570,7 @@ void main() {
     expect(
       _inCard(
         'analytics_alert_payables_overdue',
-        find.byIcon(Icons.chevron_right),
+        find.byIcon(Icons.arrow_outward),
       ),
       findsNothing,
     );

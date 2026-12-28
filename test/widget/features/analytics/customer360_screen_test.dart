@@ -286,6 +286,13 @@ void main() {
     expect(key('customer360_kpi_collected'), findsNothing);
   });
 
+  testWidgets('Ventas netas\' change says what it is against (#595)', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.textContaining(' vs periodo anterior'), findsOneWidget);
+  });
+
   testWidgets('aging rows in fixed order; a missing range is absent, not '
       'zero', (tester) async {
     await pump(tester);
@@ -515,6 +522,20 @@ void main() {
         (dimension: api.DimensionKey.agingBucket, value: '90+'),
       ]),
     );
+  });
+
+  testWidgets('a range at zero does not tap (#600)', (tester) async {
+    harness.repository.customerResult = aCustomer360(
+      aging: anAging(
+        ranges: {AgingBucket.current: '0.0000', AgingBucket.b90Plus: '3000.00'},
+      ),
+    );
+    await pump(tester);
+    expect(
+      tester.widget(key('customer360_aging_current')),
+      isA<KeyedSubtree>(),
+    );
+    expect(tester.widget(key('customer360_aging_90+')), isA<InkWell>());
   });
 
   testWidgets('without SalesOrders (7) the aging rows and the sales tiles do '

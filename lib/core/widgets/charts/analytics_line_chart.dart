@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:mbe_ui/core/widgets/charts/chart_legend_entry.dart';
 import 'package:mbe_ui/core/widgets/charts/chart_theme.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 
@@ -19,6 +20,7 @@ class AnalyticsLineChart extends StatelessWidget {
     super.key,
     required this.measures,
     this.comparison,
+    this.legend,
     this.positions,
     required this.xLabel,
     required this.yLabel,
@@ -36,6 +38,10 @@ class AnalyticsLineChart extends StatelessWidget {
   /// The first measure over the comparison period, dashed. `null` draws no
   /// comparison line.
   final List<double?>? comparison;
+
+  /// The lines' names, the measures' first and then the comparison's. With
+  /// more than one line they show as a legend above (#598); `null` shows none.
+  final List<String>? legend;
 
   /// Where each point sits on the date axis, ascending, in any unit: its day
   /// number, for one (mbe-ui#516). `null` spaces the points evenly.
@@ -134,7 +140,7 @@ class AnalyticsLineChart extends StatelessWidget {
     final minX = last > first ? first : first - 1;
     final maxX = last > first ? last : last + 1;
     final xLabels = [for (var i = 0; i < points; i++) xLabel(i)];
-    return SizedBox(
+    final plot = SizedBox(
       height: chart.plotHeight,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -224,6 +230,24 @@ class AnalyticsLineChart extends StatelessWidget {
           );
         },
       ),
+    );
+    final legend = this.legend;
+    if (legend == null || lines.length < 2) return plot;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: chart.spacing.xs,
+      children: [
+        Wrap(
+          spacing: chart.spacing.md,
+          runSpacing: chart.spacing.xxs,
+          children: [
+            for (final (i, line) in lines.indexed)
+              ChartLegendEntry(color: line.color!, label: legend[i]),
+          ],
+        ),
+        plot,
+      ],
     );
   }
 

@@ -24,6 +24,7 @@ import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
@@ -141,7 +142,9 @@ class _StockBody extends ConsumerWidget {
           onSubmitted: (text) => _goTo(context, query.withSearch(text)),
         ),
         actions: [
-          _StockExportButton(
+          ExportButton(
+            buttonKey: const Key('stock_export'),
+            compact: LayoutBreakpoints.isCompact(context),
             onPressed: page == null || pageAsync!.isLoading || page.total == 0
                 ? null
                 : () => showAnalyticsExportDialog(
@@ -219,35 +222,6 @@ class _StockBody extends ConsumerWidget {
         ...header,
         Expanded(child: content),
       ],
-    );
-  }
-}
-
-/// Exportar… (`stock_export`): a labelled button, or an icon button on a
-/// phone.
-class _StockExportButton extends StatelessWidget {
-  const _StockExportButton({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    const key = Key('stock_export');
-    const icon = Icon(Icons.download_outlined);
-    if (LayoutBreakpoints.isCompact(context)) {
-      return IconButton.outlined(
-        key: key,
-        icon: icon,
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return OutlinedButton.icon(
-      key: key,
-      icon: icon,
-      label: Text(l10n.analyticsExploreExport),
-      onPressed: onPressed,
     );
   }
 }

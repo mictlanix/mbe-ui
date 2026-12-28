@@ -38,7 +38,7 @@ void main() {
 
     expect(find.byKey(const Key('figure')), findsOneWidget);
     expect(find.text('Venta neta'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(Icons.arrow_outward), findsNothing);
     expect(find.byType(InkWell), findsNothing);
     expect(find.byType(Ink), findsNothing);
     expect(find.byIcon(Icons.arrow_upward), findsNothing);
@@ -198,7 +198,9 @@ void main() {
     );
   });
 
-  testWidgets('onTap shows a chevron and fires on a tap', (tester) async {
+  testWidgets('onTap shows an arrow of its own (#593) and fires on a tap', (
+    tester,
+  ) async {
     var taps = 0;
     await tester.pumpWidget(
       host([
@@ -211,7 +213,7 @@ void main() {
       ]),
     );
 
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_outward), findsOneWidget);
     await tester.tap(find.text('Vencidos'));
     expect(taps, 1);
   });

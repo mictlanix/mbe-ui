@@ -11,6 +11,7 @@ import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/features/analytics/domain/analytics_family.dart';
@@ -128,19 +129,9 @@ class KardexExportButton extends ConsumerWidget {
               ].join(' · '),
             );
           };
-    const key = Key('kardex_export');
-    if (!LayoutBreakpoints.isExpanded(context)) {
-      return IconButton.outlined(
-        key: key,
-        icon: const Icon(Icons.download_outlined),
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return FilledButton.tonalIcon(
-      key: key,
-      icon: const Icon(Icons.download_outlined),
-      label: Text(l10n.analyticsExploreExport),
+    return ExportButton(
+      buttonKey: const Key('kardex_export'),
+      compact: !LayoutBreakpoints.isExpanded(context),
       onPressed: onPressed,
     );
   }

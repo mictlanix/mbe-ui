@@ -389,7 +389,7 @@ as int,
 /// @nodoc
 mixin _$CollectionKey {
 
- CollectionPeriod get collectionPeriod; int? get facilityId; int? get salesAgentId;
+ CollectionPeriod get collectionPeriod; int? get facilityId; int? get salesAgentId; int? get customerId;
 /// Create a copy of CollectionKey
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -401,20 +401,20 @@ $CollectionKeyCopyWith<CollectionKey> get copyWith => _$CollectionKeyCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as CollectionKey;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionKey&&(identical(other.collectionPeriod, _this.collectionPeriod) || other.collectionPeriod == _this.collectionPeriod)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.salesAgentId, _this.salesAgentId) || other.salesAgentId == _this.salesAgentId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionKey&&(identical(other.collectionPeriod, _this.collectionPeriod) || other.collectionPeriod == _this.collectionPeriod)&&(identical(other.facilityId, _this.facilityId) || other.facilityId == _this.facilityId)&&(identical(other.salesAgentId, _this.salesAgentId) || other.salesAgentId == _this.salesAgentId)&&(identical(other.customerId, _this.customerId) || other.customerId == _this.customerId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CollectionKey;
-  return Object.hash(runtimeType,_this.collectionPeriod,_this.facilityId,_this.salesAgentId);
+  return Object.hash(runtimeType,_this.collectionPeriod,_this.facilityId,_this.salesAgentId,_this.customerId);
 }
 
 @override
 String toString() {
   final _this = this as CollectionKey;
-  return 'CollectionKey(collectionPeriod: ${_this.collectionPeriod}, facilityId: ${_this.facilityId}, salesAgentId: ${_this.salesAgentId})';
+  return 'CollectionKey(collectionPeriod: ${_this.collectionPeriod}, facilityId: ${_this.facilityId}, salesAgentId: ${_this.salesAgentId}, customerId: ${_this.customerId})';
 }
 
 
@@ -425,7 +425,7 @@ abstract mixin class $CollectionKeyCopyWith<$Res>  {
   factory $CollectionKeyCopyWith(CollectionKey value, $Res Function(CollectionKey) _then) = _$CollectionKeyCopyWithImpl;
 @useResult
 $Res call({
- CollectionPeriod collectionPeriod, int? facilityId, int? salesAgentId
+ CollectionPeriod collectionPeriod, int? facilityId, int? salesAgentId, int? customerId
 });
 
 
@@ -442,11 +442,12 @@ class _$CollectionKeyCopyWithImpl<$Res>
 
 /// Create a copy of CollectionKey
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? collectionPeriod = null,Object? facilityId = freezed,Object? salesAgentId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? collectionPeriod = null,Object? facilityId = freezed,Object? salesAgentId = freezed,Object? customerId = freezed,}) {
   return _then(CollectionKey(
 collectionPeriod: null == collectionPeriod ? _self.collectionPeriod : collectionPeriod // ignore: cast_nullable_to_non_nullable
 as CollectionPeriod,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,salesAgentId: freezed == salesAgentId ? _self.salesAgentId : salesAgentId // ignore: cast_nullable_to_non_nullable
+as int?,customerId: freezed == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -541,10 +542,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId,  int? customerId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollectionKey() when $default != null:
-return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case _:
+return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId,_that.customerId);case _:
   return orElse();
 
 }
@@ -562,10 +563,10 @@ return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId,  int? customerId)  $default,) {final _that = this;
 switch (_that) {
 case _CollectionKey():
-return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case _:
+return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId,_that.customerId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -582,10 +583,10 @@ return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CollectionPeriod collectionPeriod,  int? facilityId,  int? salesAgentId,  int? customerId)?  $default,) {final _that = this;
 switch (_that) {
 case _CollectionKey() when $default != null:
-return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case _:
+return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId,_that.customerId);case _:
   return null;
 
 }
@@ -597,12 +598,13 @@ return $default(_that.collectionPeriod,_that.facilityId,_that.salesAgentId);case
 
 
 class _CollectionKey implements CollectionKey {
-  const _CollectionKey({this.collectionPeriod = const CollectionPeriod.lastMonth(), this.facilityId, this.salesAgentId});
+  const _CollectionKey({this.collectionPeriod = const CollectionPeriod.lastMonth(), this.facilityId, this.salesAgentId, this.customerId});
   
 
 @override@JsonKey() final  CollectionPeriod collectionPeriod;
 @override final  int? facilityId;
 @override final  int? salesAgentId;
+@override final  int? customerId;
 
 /// Create a copy of CollectionKey
 /// with the given fields replaced by the non-null parameter values.
@@ -614,18 +616,18 @@ _$CollectionKeyCopyWith<_CollectionKey> get copyWith => __$CollectionKeyCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionKey&&(identical(other.collectionPeriod, collectionPeriod) || other.collectionPeriod == collectionPeriod)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.salesAgentId, salesAgentId) || other.salesAgentId == salesAgentId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionKey&&(identical(other.collectionPeriod, collectionPeriod) || other.collectionPeriod == collectionPeriod)&&(identical(other.facilityId, facilityId) || other.facilityId == facilityId)&&(identical(other.salesAgentId, salesAgentId) || other.salesAgentId == salesAgentId)&&(identical(other.customerId, customerId) || other.customerId == customerId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,collectionPeriod,facilityId,salesAgentId);
+    return Object.hash(runtimeType,collectionPeriod,facilityId,salesAgentId,customerId);
 }
 
 @override
 String toString() {
-    return 'CollectionKey(collectionPeriod: $collectionPeriod, facilityId: $facilityId, salesAgentId: $salesAgentId)';
+    return 'CollectionKey(collectionPeriod: $collectionPeriod, facilityId: $facilityId, salesAgentId: $salesAgentId, customerId: $customerId)';
 }
 
 
@@ -636,7 +638,7 @@ abstract mixin class _$CollectionKeyCopyWith<$Res> implements $CollectionKeyCopy
   factory _$CollectionKeyCopyWith(_CollectionKey value, $Res Function(_CollectionKey) _then) = __$CollectionKeyCopyWithImpl;
 @override @useResult
 $Res call({
- CollectionPeriod collectionPeriod, int? facilityId, int? salesAgentId
+ CollectionPeriod collectionPeriod, int? facilityId, int? salesAgentId, int? customerId
 });
 
 
@@ -653,11 +655,12 @@ class __$CollectionKeyCopyWithImpl<$Res>
 
 /// Create a copy of CollectionKey
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? collectionPeriod = null,Object? facilityId = freezed,Object? salesAgentId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? collectionPeriod = null,Object? facilityId = freezed,Object? salesAgentId = freezed,Object? customerId = freezed,}) {
   return _then(_CollectionKey(
 collectionPeriod: null == collectionPeriod ? _self.collectionPeriod : collectionPeriod // ignore: cast_nullable_to_non_nullable
 as CollectionPeriod,facilityId: freezed == facilityId ? _self.facilityId : facilityId // ignore: cast_nullable_to_non_nullable
 as int?,salesAgentId: freezed == salesAgentId ? _self.salesAgentId : salesAgentId // ignore: cast_nullable_to_non_nullable
+as int?,customerId: freezed == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }

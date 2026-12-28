@@ -52,6 +52,45 @@ List<api.MeasureKey> exploreShownMeasures(
   ];
 }
 
+/// The groupings whose values have an order of their own.
+final _orderedDimensions = {
+  api.DimensionKey.date,
+  api.DimensionKey.weekday,
+  api.DimensionKey.hour,
+  api.DimensionKey.agingBucket,
+  api.DimensionKey.dueBucket,
+};
+
+/// [result]'s rows as the table and the bars show them (#601): largest
+/// [measure] first when the user chose neither an order nor a Top. A grouping
+/// with an order of its own keeps it, and so do two or more groupings, whose
+/// rows the server keeps together (each customer's ranges, for one). A row
+/// without the figure goes last; equal ones keep the server's order.
+List<ExploreRow> exploreRowsInOrder(
+  ExploreDefinition definition,
+  ExploreResult result,
+  api.MeasureKey measure,
+) {
+  if (definition.sort != null ||
+      definition.top != null ||
+      definition.dimensions.length != 1 ||
+      _orderedDimensions.contains(definition.dimensions.single)) {
+    return result.rows;
+  }
+  Decimal? figure(ExploreRow r) =>
+      Decimal.tryParse(r.values[wireOf(measure)] ?? '');
+  final rows = [for (final (i, r) in result.rows.indexed) (figure(r), i, r)];
+  rows.sort(
+    (a, b) => switch ((a.$1, b.$1)) {
+      (final x?, final y?) when x != y => y.compareTo(x),
+      (null, _?) => 1,
+      (_?, null) => -1,
+      _ => a.$2.compareTo(b.$2),
+    },
+  );
+  return [for (final (_, _, r) in rows) r];
+}
+
 /// What a table row is: a received row, the Otros row or the Total row.
 enum ExploreRowKind { regular, others, total }
 
@@ -70,7 +109,7 @@ class ExploreTableRow {
 
   final ExploreRowKind kind;
 
-  /// The row's position in [ExploreResult.rows]; null for Otros and Total.
+  /// The row's position in [exploreRowsInOrder]; null for Otros and Total.
   final int? index;
   final ExploreRow row;
 
@@ -147,11 +186,15 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
         context.push(q.toUri(analyticsDetailPath).toString());
     final customerLinks = canOpenCustomer360(access);
     final grain = result.effectiveGrain;
+    final measures = exploreShownMeasures(definition, result, catalog);
+    final rows = measures.isEmpty
+        ? result.rows
+        : exploreRowsInOrder(definition, result, measures.first);
     DetailQuery? cellQuery(ExploreTableRow r, api.MeasureKey m) => r.isSummary
         ? null
         : cellTarget(r.row, m, definition, access, today: today, grain: grain);
     final rowQueries = [
-      for (final r in result.rows)
+      for (final r in rows)
         rowTarget(r, definition, access, today: today, grain: grain),
     ];
     DetailQuery? rowQuery(ExploreTableRow r) =>
@@ -161,7 +204,7 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     // last page.
     final others = result.others;
     final stream = [
-      for (final (i, r) in result.rows.indexed) ExploreTableRow.regular(i, r),
+      for (final (i, r) in rows.indexed) ExploreTableRow.regular(i, r),
       if (definition.showOthers && others != null)
         ExploreTableRow.others(others),
     ];
@@ -173,17 +216,14 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
     final pageCount = (stream.length / kExploreTablePageSize).ceil();
     final page = paged ? _page.clamp(0, pageCount - 1) : 0;
     final start = page * kExploreTablePageSize;
-    final shown = [
-      ...stream.sublist(
-        start,
-        paged
-            ? (start + kExploreTablePageSize).clamp(0, stream.length)
-            : stream.length,
-      ),
-      total,
-    ];
+    final pageRows = stream.sublist(
+      start,
+      paged
+          ? (start + kExploreTablePageSize).clamp(0, stream.length)
+          : stream.length,
+    );
+    final shown = [...pageRows, total];
 
-    final measures = exploreShownMeasures(definition, result, catalog);
     final everyRow = [...stream, total];
     final withComparison = definition.comparison != ExploreComparison.none;
     final cellStyle =
@@ -357,16 +397,16 @@ class _ExploreTableState extends ConsumerState<ExploreTable> {
           shrinkWrap: true,
           margin: EdgeInsets.zero,
           columns: fitted(available),
-          rows: shown,
+          rows: pageRows,
+          totalRow: total,
           onRowTap: (r) => open(rowQuery(r)!),
           rowTappable: (r) => rowQuery(r) != null,
           pagination: paged
               ? CatalogPage(
-                  items: shown,
-                  // Every page carries its Total row.
-                  total: stream.length + pageCount,
+                  items: pageRows,
+                  total: stream.length,
                   pageIndex: page,
-                  pageSize: kExploreTablePageSize + 1,
+                  pageSize: kExploreTablePageSize,
                 )
               : null,
           onPageChanged: paged ? (p) => setState(() => _page = p) : null,

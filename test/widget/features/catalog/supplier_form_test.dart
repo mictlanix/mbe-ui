@@ -882,11 +882,14 @@ void main() {
     testWidgets('false immediately after a create-mode form mounts', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
+      final sharedPreferences = await SharedPreferences.getInstance();
       final key = GlobalKey<SupplierFormPanelState>();
       await tester.pumpWidget(
         ProviderScope(
           retry: (_, _) => null,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(sharedPreferences),
             supplierRepositoryProvider.overrideWithValue(repository),
             accessControlProvider.overrideWithValue(
               _accessFor(_fullAccessUser),

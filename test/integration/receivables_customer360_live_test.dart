@@ -329,6 +329,25 @@ void main() {
             '${c.creditSales}';
       });
 
+      await step('collection: narrowed to one customer (#594)', () async {
+        const period = CollectionPeriod.lastMonth();
+        final row = (await admin.accounts.list(
+          facilityId: null,
+          skip: 0,
+          limit: 1,
+          overdueOnly: false,
+          sort: AccountsSort.owed,
+        )).items.first;
+        final c = await admin.receivables.collection(
+          period,
+          today,
+          customerId: row.partyId,
+        );
+        final all = await admin.receivables.collection(period, today);
+        expect(_d(c.dueInPeriod), lessThanOrEqualTo(_d(all.dueInPeriod)));
+        return 'due ${c.dueInPeriod} of ${all.dueInPeriod}';
+      });
+
       // ---- Refusals -------------------------------------------------------
       await step('a receivable balance before the history is '
           'refused', () async {

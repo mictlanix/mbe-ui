@@ -19,11 +19,13 @@ class FakeReceivablesAnalyticsRepository
     DateTime today, {
     int? facilityId,
     int? salesAgentId,
+    int? customerId,
   }) async {
     final key = CollectionKey(
       collectionPeriod: period,
       facilityId: facilityId,
       salesAgentId: salesAgentId,
+      customerId: customerId,
     );
     collectionCalls.add(key);
     final handler = collectionHandler;

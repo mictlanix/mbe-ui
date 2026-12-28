@@ -17,12 +17,13 @@ part 'collection_performance_provider.g.dart';
 bool canSeeCollection(AccessControlService access) =>
     heldFamilies(access).contains(AnalyticsFamily.receivables);
 
-/// The collection provider's key for [filter]: its period, branch and agent
-/// only, so paging, sorting and "Solo vencidos" do not ask again.
+/// The collection provider's key for [filter]: its period, branch, agent
+/// and customer only, so paging, sorting and "Solo vencidos" do not ask again.
 CollectionKey collectionKeyOf(AccountsFilter filter) => CollectionKey(
   collectionPeriod: filter.collectionPeriod,
   facilityId: filter.facilityId,
   salesAgentId: filter.salesAgentId,
+  customerId: filter.partyId,
 );
 
 /// Cuentas por cobrar's collection figures (spec 088 US1): one analytics query
@@ -53,5 +54,6 @@ Future<CollectionPerformance> collectionPerformance(
         ref.watch(analyticsTodayProvider),
         facilityId: facilityId,
         salesAgentId: key.salesAgentId,
+        customerId: key.customerId,
       );
 }

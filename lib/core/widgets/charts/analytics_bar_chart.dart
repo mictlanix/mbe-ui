@@ -83,6 +83,27 @@ class _AnalyticsBarChartState extends State<AnalyticsBarChart> {
     index == null ? _tooltip.hide() : _tooltip.show();
   }
 
+  /// The page's scroll position. The tooltip is drawn over the page, so it
+  /// would stay there while its bar scrolls away (#602).
+  ScrollPosition? _scroll;
+
+  void _hide() => _touch(null);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll == _scroll) return;
+    _scroll?.removeListener(_hide);
+    _scroll = scroll?..addListener(_hide);
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_hide);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final chart = ChartTheme.of(context);

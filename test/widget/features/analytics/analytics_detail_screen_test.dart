@@ -872,24 +872,26 @@ void main() {
     VoidCallback? onPressed(WidgetTester tester) =>
         tester.widget<ButtonStyleButton>(key('analytics_export')).onPressed;
 
-    testWidgets('a tonal button at desktop width that opens the dialog', (
-      tester,
-    ) async {
-      await pump(tester, _url(_overdue));
+    testWidgets(
+      'an outlined button at desktop width that opens the dialog (#591)',
+      (tester) async {
+        await pump(tester, _url(_overdue));
 
-      expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: key('analytics_export'),
-        ),
-        findsOne,
-      );
-      expect(onPressed(tester), isNotNull);
-      await tester.tap(key('analytics_export'));
-      await tester.pumpAndSettle();
-      expect(key('analytics_export_choose'), findsOne);
-      expect(find.text('Exportar «Pedidos a crédito vencidos»'), findsOne);
-    });
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: key('analytics_export'),
+          ),
+          findsOne,
+        );
+        expect(tester.widget(key('analytics_export')), isA<OutlinedButton>());
+        expect(onPressed(tester), isNotNull);
+        await tester.tap(key('analytics_export'));
+        await tester.pumpAndSettle();
+        expect(key('analytics_export_choose'), findsOne);
+        expect(find.text('Exportar «Pedidos a crédito vencidos»'), findsOne);
+      },
+    );
 
     testWidgets('an icon in the app bar at phone width', (tester) async {
       await pump(tester, _url(_overdue), surface: AnalyticsHarness.phone);

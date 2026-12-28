@@ -410,6 +410,104 @@ void main() {
     );
   });
 
+  testWidgets('the Total rows are not counted (#599)', (tester) async {
+    await pump(tester, _definition(), _many(100));
+    final info = MaterialLocalizations.of(
+      tester.element(find.byType(ExploreTable)),
+    );
+
+    expect(
+      find.text(info.pageRowsInfoTitle(1, 50, 101, false)),
+      findsOneWidget,
+    );
+    for (var i = 0; i < 2; i++) {
+      final next = find.byIcon(Icons.chevron_right);
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    expect(
+      find.text(info.pageRowsInfoTitle(101, 101, 101, false)),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('explore_cell_total_net_sales')),
+      findsOneWidget,
+    );
+  });
+
+  group('order without a sort or a Top (#601)', () {
+    ExploreRow row(Map<api.DimensionKey, String> keys, String? value) =>
+        ExploreRow(
+          keys: [
+            for (final MapEntry(:key, value: v) in keys.entries)
+              RowKey(dimension: key, value: v, label: v),
+          ],
+          values: {'net_sales': value},
+        );
+    List<String> order(ExploreDefinition definition, List<ExploreRow> rows) => [
+      for (final r in exploreRowsInOrder(
+        definition,
+        ExploreResult(
+          asOf: DateTime(2026, 12, 16),
+          rows: rows,
+          totals: const ExploreRow(),
+        ),
+        api.MeasureKey.netSales,
+      ))
+        [for (final k in r.keys) k.value].join('/'),
+    ];
+    ExploreDefinition by(List<api.DimensionKey> dimensions) =>
+        ExploreDefinition(
+          measures: const [api.MeasureKey.netSales],
+          dimensions: dimensions,
+        );
+    const customer = api.DimensionKey.customer;
+    final rows = [
+      row({customer: 'a'}, '9.00'),
+      row({customer: 'b'}, null),
+      row({customer: 'c'}, '10.00'),
+      row({customer: 'd'}, '9.00'),
+      row({customer: 'e'}, '-1.00'),
+    ];
+
+    test('largest first, ties as they came, no figure last', () {
+      expect(order(by([customer]), rows), ['c', 'a', 'd', 'e', 'b']);
+    });
+
+    test('the user\'s order or Top stays', () {
+      const asSent = ['a', 'b', 'c', 'd', 'e'];
+      expect(order(by([customer]).copyWith(top: 5), rows), asSent);
+      expect(
+        order(
+          by([customer]).copyWith(sort: ExploreSort.fromWire('customer')),
+          rows,
+        ),
+        asSent,
+      );
+    });
+
+    test('a grouping with its own order keeps it, and so do two groupings', () {
+      const hour = api.DimensionKey.hour;
+      const range = api.DimensionKey.agingBucket;
+      expect(
+        order(by([hour]), [
+          row({hour: '8'}, '1.00'),
+          row({hour: '9'}, '2.00'),
+        ]),
+        ['8', '9'],
+      );
+      expect(
+        order(by([customer, range]), [
+          row({customer: 'a', range: 'current'}, '1.00'),
+          row({customer: 'a', range: '90+'}, '3.00'),
+          row({customer: 'b', range: 'current'}, '2.00'),
+        ]),
+        ['a/current', 'a/90+', 'b/current'],
+      );
+    });
+  });
+
   testWidgets('50 rows or fewer are not paged', (tester) async {
     await pump(tester, _definition(showOthers: false), _many(50));
 

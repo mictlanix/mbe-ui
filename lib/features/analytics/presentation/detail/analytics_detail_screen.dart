@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/compact_field.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/fact_strip_row.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/kpi_tiles.dart';
@@ -98,19 +99,28 @@ class AnalyticsDetailScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(width: spacing.xs),
-          _ExportAction(
-            onPressed: switch (detail.value) {
-              final DetailPage page
-                  when !detail.isLoading && page.page.total > 0 =>
-                () => showAnalyticsExportDialog(
-                  context,
-                  source: DetailExportSource(q),
-                  title: _title(l10n, fmt, q, branch),
-                  total: page.page.total,
-                  scope: scope,
-                ),
-              _ => null,
-            },
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: LayoutBreakpoints.isExpanded(context)
+                  ? spacing.screenMargin
+                  : 0,
+            ),
+            child: ExportButton(
+              buttonKey: const Key('analytics_export'),
+              compact: !LayoutBreakpoints.isExpanded(context),
+              onPressed: switch (detail.value) {
+                final DetailPage page
+                    when !detail.isLoading && page.page.total > 0 =>
+                  () => showAnalyticsExportDialog(
+                    context,
+                    source: DetailExportSource(q),
+                    title: _title(l10n, fmt, q, branch),
+                    total: page.page.total,
+                    scope: scope,
+                  ),
+                _ => null,
+              },
+            ),
           ),
         ],
       ),
@@ -239,8 +249,8 @@ bool _isOverdueBalance(DetailQuery q) =>
 
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
 /// `overdue`, whose period the server ignores, and for receivables, a
-/// balance at their date), the branch, the list's filters by name and the VAT
-/// treatment. The "as of" date is the response's; until it arrives, today.
+/// balance at their date), the branch, the list's filters by name and, for a
+/// period, the VAT treatment. The "as of" date is the response's; until it arrives, today.
 String _scopeLine(
   AppLocalizations l10n,
   AppFormatters fmt,
@@ -254,16 +264,14 @@ String _scopeLine(
     ?_scopeBranch(l10n, ref, q, branch),
     for (final f in q.filters) filterScopeText(l10n, ref, f.dimension, f.value),
   ].join(' · ');
+  final date = q.asOfDate(asOf?.toLocal() ?? ref.watch(analyticsTodayProvider));
+  if (date != null) {
+    // A balance is the same with VAT or without (#509, #597).
+    return l10n.analyticsDetailAsOfBalance(d.date(date), branchText);
+  }
   final vat = q.vat == api.VatTreatment.included
       ? l10n.analyticsVatIncluded
       : l10n.analyticsVatExcluded;
-  final date = q.asOfDate(asOf?.toLocal() ?? ref.watch(analyticsTodayProvider));
-  if (date != null) {
-    if (_isOverdueBalance(q)) {
-      return l10n.analyticsDetailAsOfBalance(d.date(date), branchText);
-    }
-    return l10n.analyticsDetailAsOf(d.date(date), branchText, vat);
-  }
   final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
   return l10n.analyticsDetailScope(period, branchText, vat);
 }
@@ -521,39 +529,6 @@ class _SumsRow extends StatelessWidget {
                 ),
         );
       },
-    );
-  }
-}
-
-/// Exportar (FR-022): a tonal button at expanded width and up, an icon in
-/// narrower app bars. [onPressed] is null while loading or with no rows.
-class _ExportAction extends StatelessWidget {
-  const _ExportAction({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    const key = Key('analytics_export');
-    if (!LayoutBreakpoints.isExpanded(context)) {
-      return IconButton(
-        key: key,
-        icon: const Icon(Icons.download_outlined),
-        tooltip: l10n.analyticsExport,
-        onPressed: onPressed,
-      );
-    }
-    return Padding(
-      padding: EdgeInsetsDirectional.only(
-        end: Theme.of(context).spacing.screenMargin,
-      ),
-      child: FilledButton.tonalIcon(
-        key: key,
-        icon: const Icon(Icons.download_outlined),
-        label: Text(l10n.analyticsExport),
-        onPressed: onPressed,
-      ),
     );
   }
 }

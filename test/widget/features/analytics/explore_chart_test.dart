@@ -83,6 +83,10 @@ void main() {
     // The server's labels name the dates.
     expect(chart.xLabel(1), '2026-12-02');
     expect(chart.tooltip(0), contains('Ventas netas'));
+    // More than one line: each is named (#598).
+    expect(find.text('Ventas netas'), findsOneWidget);
+    expect(find.text('Ventas netas · Periodo anterior'), findsOneWidget);
+    expect(chart.legend, hasLength(3));
   });
 
   testWidgets('no comparison draws no comparison line', (tester) async {
@@ -98,6 +102,8 @@ void main() {
       find.byType(AnalyticsLineChart),
     );
     expect(chart.comparison, isNull);
+    // A single line needs no legend (#598).
+    expect(find.text('Ventas netas'), findsNothing);
   });
 
   testWidgets('one other dimension draws bars of the first measure with '
@@ -271,11 +277,13 @@ void main() {
       expect(tester.widget<Text>(note).data, contains('orden de la tabla'));
     });
 
-    testWidgets('as many as fit are drawn as they come, with Otros', (
+    testWidgets('as many as fit are drawn largest first, with Otros', (
       tester,
     ) async {
       await pump(tester, byLabel, labels(kMaxExploreBars - 1));
-      expect(bars(tester).values, hasLength(kMaxExploreBars - 1));
+      expect(bars(tester).values, [
+        for (var v = kMaxExploreBars - 2; v >= 0; v--) v.toDouble(),
+      ]);
       expect(bars(tester).others, 900);
       expect(note, findsNothing);
     });
@@ -289,12 +297,12 @@ void main() {
         labels(3),
       );
       final chart = bars(tester);
-      expect(chart.comparison!.values, [null, 5, 5]);
+      expect(chart.comparison!.values, [5, 5, null]);
       expect(find.text('Periodo actual'), findsOneWidget);
       expect(find.text('Mismo periodo del año anterior'), findsOneWidget);
       expect(
-        chart.tooltip(1),
-        'Etiqueta 1: \$1.00\nMismo periodo del año anterior: \$5.00',
+        chart.tooltip(0),
+        'Etiqueta 2: \$2.00\nMismo periodo del año anterior: \$5.00',
       );
 
       await pump(tester, byLabel, labels(3));

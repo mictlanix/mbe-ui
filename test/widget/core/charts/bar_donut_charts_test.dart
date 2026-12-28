@@ -116,6 +116,37 @@ void main() {
       return chart.topLeft + Offset(dx, (i + 0.5) * height);
     }
 
+    testWidgets('the tooltip goes away when the page scrolls (#602)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              AnalyticsBarChart(
+                values: const [3, 2, 1],
+                label: (i) => 'b$i',
+                tooltip: (i) => 'tip $i',
+                emptyText: '',
+                animate: false,
+              ),
+              const SizedBox(height: 2000),
+            ],
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(row(tester, 1));
+      await tester.pump();
+      expect(tip, findsOneWidget);
+
+      tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(5);
+      await tester.pump();
+      expect(tip, findsNothing);
+    });
+
     for (final (length, name) in [
       ('short', 'Ana'),
       ('long', 'JUAN ANDRES RAMOS GODINEZ DE LA CRUZ Y HERNANDEZ'),

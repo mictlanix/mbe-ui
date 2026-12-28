@@ -16,6 +16,7 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_pagination.dart';
 import 'package:mbe_ui/core/widgets/data_table_view.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
@@ -372,31 +373,17 @@ class _ReceivablesExportButton extends ConsumerWidget {
             source: DetailExportSource(query),
             title: l10n.receivablesDetailTitle(date),
             total: page.page.total,
-            scope: l10n.analyticsDetailAsOf(
+            scope: l10n.analyticsDetailAsOfBalance(
               date,
               _scopeFacilityName(ref, scope) ?? l10n.analyticsAllBranches,
-              query.vat == api.VatTreatment.included
-                  ? l10n.analyticsVatIncluded
-                  : l10n.analyticsVatExcluded,
             ),
           );
         },
       _ => null,
     };
-    const key = Key('receivables_export');
-    const icon = Icon(Icons.download_outlined);
-    if (LayoutBreakpoints.isCompact(context)) {
-      return IconButton.outlined(
-        key: key,
-        icon: icon,
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return OutlinedButton.icon(
-      key: key,
-      icon: icon,
-      label: Text(l10n.analyticsExploreExport),
+    return ExportButton(
+      buttonKey: const Key('receivables_export'),
+      compact: LayoutBreakpoints.isCompact(context),
       onPressed: onPressed,
     );
   }

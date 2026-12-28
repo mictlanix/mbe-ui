@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/record_form_actions.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/entity_status_controls.dart';
@@ -187,6 +188,7 @@ class CustomerFormPanelState extends ConsumerState<CustomerForm> {
     });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
+    final fmt = ref.watch(formattersProvider);
     final canSave = !readOnly && (_isEdit ? canUpdate : canCreate);
     final canDelete =
         _isEdit &&
@@ -208,11 +210,11 @@ class CustomerFormPanelState extends ConsumerState<CustomerForm> {
             span: FormGridSpan.full,
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
+              child: OutlinedButton.icon(
                 key: const Key('customer_view_analytics'),
                 onPressed: () => context.push(customer360Path(customerId)),
                 icon: const Icon(Icons.insights_outlined),
-                label: Text(l10n.customer360ViewAnalytics),
+                label: Text(l10n.customer360Title),
               ),
             ),
           ),
@@ -289,20 +291,30 @@ class CustomerFormPanelState extends ConsumerState<CustomerForm> {
           ),
         ),
         FormGridChild(
-          TextFormField(
-            key: const Key('credit_limit_field'),
-            initialValue: formState.creditLimit,
-            decoration: InputDecoration(
-              labelText: l10n.creditLimitLabel,
-              errorText: localizeCustomerFieldError(
-                l10n,
-                formState.fieldErrors['creditLimit'] ??
-                    formState.fieldErrors['credit_limit'],
+          // A new field once loaded and once editing: it seeds its text only
+          // once, and editing takes no symbol or grouping (#596). Untouched, the
+          // stored value is what is saved.
+          KeyedSubtree(
+            key: ValueKey((readOnly, _snapshot != null)),
+            child: TextFormField(
+              key: const Key('credit_limit_field'),
+              initialValue: readOnly
+                  ? fmt.display.currency(formState.creditLimit)
+                  : fmt.field.price(formState.creditLimit),
+              decoration: InputDecoration(
+                labelText: l10n.creditLimitLabel,
+                errorText: localizeCustomerFieldError(
+                  l10n,
+                  formState.fieldErrors['creditLimit'] ??
+                      formState.fieldErrors['credit_limit'],
+                ),
               ),
+              enabled: fieldsEnabled,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onChanged: controller.creditLimitChanged,
             ),
-            enabled: fieldsEnabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: controller.creditLimitChanged,
           ),
         ),
         FormGridChild(
