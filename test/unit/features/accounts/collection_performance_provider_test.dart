@@ -59,10 +59,12 @@ void main() {
       const AccountsFilter(collectionPeriod: CollectionPeriod.thisMonth()),
     );
     await _load(container, const AccountsFilter(salesAgentId: 3));
+    await _load(container, const AccountsFilter(partyId: 4));
     expect(repository.collectionCalls, [
       const CollectionKey(),
       const CollectionKey(collectionPeriod: CollectionPeriod.thisMonth()),
       const CollectionKey(salesAgentId: 3),
+      const CollectionKey(customerId: 4),
     ]);
   });
 

@@ -291,9 +291,14 @@ class DataTableView<T> extends StatefulWidget {
     this.margin,
     this.frozenColumns = 1,
     this.footer,
+    this.totalRow,
   }) : assert(
          pagination == null || onPageChanged != null,
          'onPageChanged is required when pagination is supplied',
+       ),
+       assert(
+         totalRow == null || pagination == null || shrinkWrap,
+         'a paginated table with a totalRow must be shrink-wrapped',
        );
 
   final List<DataTableColumn<T>> columns;
@@ -349,6 +354,10 @@ class DataTableView<T> extends StatefulWidget {
   /// row's tint (#583). Always whole and in view: it does not scroll with the
   /// rows.
   final Widget? footer;
+
+  /// A row of [columns] drawn last on every page and left out of the
+  /// paginator's count (#599). Unlike [footer] it lines up with the columns.
+  final T? totalRow;
 
   @override
   State<DataTableView<T>> createState() => _DataTableViewState<T>();
@@ -467,7 +476,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     final cellStyle =
         column._fitStyle?.call(theme) ?? theme.typeRoles.timestamp;
     var widest = _textWidth(context, column.label, heading);
-    for (final item in widget.rows) {
+    for (final item in [...widget.rows, ?widget.totalRow]) {
       final width = _textWidth(context, fitText(item), cellStyle);
       if (width > widest) widest = width;
     }
@@ -481,7 +490,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
   double _actionsColumnWidth() {
     final builder = widget.rowActionsBuilder!;
     var most = 1;
-    for (final item in widget.rows) {
+    for (final item in [...widget.rows, ?widget.totalRow]) {
       final count = builder(context, item).length;
       if (count > most) most = count;
     }
@@ -558,7 +567,9 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     final dataRowHeight = (density.tableDataRowHeight ?? 44) * scale;
     final minWidth = _minTableWidth(scale);
     final pagination = widget.pagination;
-    if (pagination != null) {
+    // PaginatedDataTable2 counts every row it draws, so a table with a
+    // totalRow is the plain one with a paginator of our own.
+    if (pagination != null && widget.totalRow == null) {
       _source ??= _CatalogDataTableSource<T>(widget, _buildRow);
       final table = _scrollable(
         minWidth,
@@ -630,7 +641,9 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
 
     final rows = [...widget.rows];
     final sortColumnIndex = _sortColumnIndex;
-    if (sortColumnIndex != null && sortColumnIndex < widget.columns.length) {
+    if (pagination == null &&
+        sortColumnIndex != null &&
+        sortColumnIndex < widget.columns.length) {
       final comparator = widget.columns[sortColumnIndex].comparator;
       if (comparator != null) {
         rows.sort(_sortAscending ? comparator : (a, b) => comparator(b, a));
@@ -647,39 +660,49 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     // of whether they paginate (constitution §VI: implemented once, shared).
     const dividerThickness = _dividerThickness;
     assert(widget.footer == null, 'footer needs pagination');
-    final card = Card(
-      margin: widget.margin,
-      semanticContainer: false,
-      child: _scrollable(
-        minWidth,
-        (scrolls, frozen) => DataTable2(
-          showCheckboxColumn: false,
-          sortColumnIndex: _sortColumnIndex,
-          sortAscending: _sortAscending,
-          columns: _buildColumns(sortable: true, scrolls: scrolls),
-          headingRowHeight: headingRowHeight,
-          dataRowHeight: dataRowHeight,
-          dividerThickness: dividerThickness,
-          columnSpacing: _columnSpacing,
-          horizontalMargin: kTableMargin,
-          minWidth: minWidth,
-          fixedLeftColumns: frozen,
-          fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
-          fixedCornerColor: frozen == 0 ? null : _frozenCornerColor(context),
-          border: frozen == 0 ? null : _frozenBorder(context),
-          rows: [for (final item in rows) _buildRow(item)],
-        ),
+    rows.addAll([?widget.totalRow]);
+    final table = _scrollable(
+      minWidth,
+      (scrolls, frozen) => DataTable2(
+        showCheckboxColumn: false,
+        sortColumnIndex: _sortColumnIndex,
+        sortAscending: _sortAscending,
+        columns: _buildColumns(sortable: pagination == null, scrolls: scrolls),
+        headingRowHeight: headingRowHeight,
+        dataRowHeight: dataRowHeight,
+        dividerThickness: dividerThickness,
+        columnSpacing: _columnSpacing,
+        horizontalMargin: kTableMargin,
+        minWidth: minWidth,
+        fixedLeftColumns: frozen,
+        fixedColumnsColor: frozen == 0 ? null : _frozenColor(context),
+        fixedCornerColor: frozen == 0 ? null : _frozenCornerColor(context),
+        border: frozen == 0 ? null : _frozenBorder(context),
+        rows: [for (final item in rows) _buildRow(item)],
       ),
     );
-    if (!widget.shrinkWrap) return card;
+    if (!widget.shrinkWrap) return _card(context, table, table);
 
+    final height =
+        headingRowHeight +
+        rows.length * dataRowHeight +
+        (rows.length + 1) * dividerThickness;
+    if (pagination != null) {
+      return Card(
+        margin: widget.margin,
+        semanticContainer: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: height, child: table),
+            _Paginator(page: pagination, onPageChanged: widget.onPageChanged!),
+          ],
+        ),
+      );
+    }
     return SizedBox(
-      height:
-          headingRowHeight +
-          rows.length * dataRowHeight +
-          (rows.length + 1) * dividerThickness +
-          _cardChrome(context),
-      child: card,
+      height: height + _cardChrome(context),
+      child: _card(context, table, table),
     );
   }
 
@@ -773,6 +796,59 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           Directionality.of(context),
         );
     return margin.vertical + (cardTheme.shape?.dimensions.vertical ?? 0);
+  }
+}
+
+/// `PaginatedDataTable2`'s footer, for a table that draws its own: the range
+/// of rows shown and the previous and next page.
+class _Paginator extends StatelessWidget {
+  const _Paginator({required this.page, required this.onPageChanged});
+
+  final CatalogPage<Object?> page;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = MaterialLocalizations.of(context);
+    final theme = Theme.of(context);
+    final first = page.pageIndex * page.pageSize;
+    final last = first + page.items.length;
+    return IconTheme.merge(
+      data: const IconThemeData(opacity: 0.54),
+      child: SizedBox(
+        height: _paginatorHeight,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Flexible(
+              child: Text(
+                l10n.pageRowsInfoTitle(first + 1, last, page.total, false),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(width: 32),
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              padding: EdgeInsets.zero,
+              tooltip: l10n.previousPageTooltip,
+              onPressed: page.pageIndex == 0
+                  ? null
+                  : () => onPageChanged(page.pageIndex - 1),
+            ),
+            const SizedBox(width: 24),
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              padding: EdgeInsets.zero,
+              tooltip: l10n.nextPageTooltip,
+              onPressed: last >= page.total
+                  ? null
+                  : () => onPageChanged(page.pageIndex + 1),
+            ),
+            const SizedBox(width: 14),
+          ],
+        ),
+      ),
+    );
   }
 }
 

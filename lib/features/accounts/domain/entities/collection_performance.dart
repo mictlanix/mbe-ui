@@ -101,8 +101,8 @@ sealed class CollectionPeriod with _$CollectionPeriod {
   }
 }
 
-/// What the collection provider is keyed on: the period, the branch and the
-/// agent. Paging, sorting and "Solo vencidos" are not part of it, so they do
+/// What the collection provider is keyed on: the period, the branch, the
+/// agent and the customer. Paging, sorting and "Solo vencidos" are not part of it, so they do
 /// not ask again.
 @freezed
 abstract class CollectionKey with _$CollectionKey {
@@ -110,6 +110,7 @@ abstract class CollectionKey with _$CollectionKey {
     @Default(CollectionPeriod.lastMonth()) CollectionPeriod collectionPeriod,
     int? facilityId,
     int? salesAgentId,
+    int? customerId,
   }) = _CollectionKey;
 }
 

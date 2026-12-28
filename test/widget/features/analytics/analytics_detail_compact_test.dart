@@ -243,7 +243,7 @@ void main() {
         expect(action, findsOne);
         expect(
           tester.widget(action),
-          tier == 'phone' ? isA<IconButton>() : isA<FilledButton>(),
+          tier == 'phone' ? isA<IconButton>() : isA<OutlinedButton>(),
         );
         final rect = tester.getRect(action);
         expect(rect.right, lessThanOrEqualTo(surface.width));

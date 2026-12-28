@@ -18,6 +18,7 @@ import 'package:mbe_ui/core/widgets/applied_filter_field.dart';
 import 'package:mbe_ui/core/widgets/catalog_entity_picker.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_bar.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/filter_field_grid.dart';
 import 'package:mbe_ui/core/widgets/info_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
@@ -106,7 +107,9 @@ class Customer360Screen extends ConsumerWidget {
             today: ref.watch(analyticsTodayProvider),
           ),
         ),
-        _ExportAction(
+        ExportButton(
+          buttonKey: const Key('customer360_export'),
+          compact: !LayoutBreakpoints.isExpanded(context),
           onPressed: data == null || state.isLoading
               ? null
               : () => _export(context, ref, q, data, header?.code),
@@ -503,34 +506,6 @@ class _BranchPanel extends ConsumerWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Exportar… `customer360_export`: a tonal button at expanded width and up,
-/// an icon below, as Explorar's. [onPressed] is null while loading.
-class _ExportAction extends StatelessWidget {
-  const _ExportAction({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    const key = Key('customer360_export');
-    if (!LayoutBreakpoints.isExpanded(context)) {
-      return IconButton(
-        key: key,
-        icon: const Icon(Icons.download_outlined),
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return FilledButton.tonalIcon(
-      key: key,
-      icon: const Icon(Icons.download_outlined),
-      label: Text(l10n.analyticsExploreExport),
-      onPressed: onPressed,
     );
   }
 }

@@ -30,6 +30,7 @@ class ReceivablesAnalyticsRepositoryImpl
     DateTime today, {
     int? facilityId,
     int? salesAgentId,
+    int? customerId,
   }) async {
     final range = period.range(today);
     final request = api.AnalyticsQueryRequest(
@@ -51,6 +52,12 @@ class ReceivablesAnalyticsRepositoryImpl
               (f) => f
                 ..dimension = api.DimensionKey.salesAgent
                 ..values.replace(['$salesAgentId']),
+            ),
+          if (customerId != null)
+            api.AnalyticsFilter(
+              (f) => f
+                ..dimension = api.DimensionKey.customer
+                ..values.replace(['$customerId']),
             ),
         ]),
     );

@@ -85,7 +85,7 @@ void main() {
     expect(
       text(tester, 'analytics_detail_scope'),
       'Al 2026-12-18 · Todas las sucursales · Cliente #4 · '
-      'Rango de antigüedad: 31–60 días · Sin IVA',
+      'Rango de antigüedad: 31–60 días',
     );
     expect(text(tester, 'analytics_detail_sum_amount'), r'$4,709.50');
     expect(text(tester, 'analytics_detail_sum_total'), '3');

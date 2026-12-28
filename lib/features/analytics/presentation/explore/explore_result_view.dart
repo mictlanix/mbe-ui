@@ -583,6 +583,7 @@ class _ScopeLine extends ConsumerWidget {
         l10n: l10n,
         fmt: ref.watch(formattersProvider),
         definition: definition,
+        catalog: catalog,
         today: ref.watch(analyticsTodayProvider),
         branch: branch,
         filters: exploreFilterTexts(l10n, ref, definition),

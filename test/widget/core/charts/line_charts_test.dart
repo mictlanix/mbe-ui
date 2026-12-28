@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mbe_ui/core/widgets/charts/analytics_line_chart.dart';
+import 'package:mbe_ui/core/widgets/charts/chart_legend_entry.dart';
 import 'package:mbe_ui/core/widgets/charts/chart_theme.dart';
 import 'package:mbe_ui/core/widgets/charts/kpi_sparkline.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -22,9 +23,11 @@ void main() {
       [10, null, 30, 25],
     ],
     List<double?>? comparison,
+    List<String>? legend,
   }) => AnalyticsLineChart(
     measures: measures,
     comparison: comparison,
+    legend: legend,
     xLabel: (i) => 'dia$i',
     yLabel: (v) => 'eje${v.round()}',
     tooltip: (i) => 'punto $i',
@@ -51,6 +54,25 @@ void main() {
       expect(find.byType(LineChart), findsOneWidget);
       expect(dataOf(tester).lineBarsData, hasLength(2));
       expect(find.text('Sin datos'), findsNothing);
+    });
+
+    testWidgets('a legend names the lines when there is more than one (#598)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(line(comparison: const [1, 2, 3, 4], legend: const ['A', 'B'])),
+      );
+      final colors = [
+        for (final e in tester.widgetList<ChartLegendEntry>(
+          find.byType(ChartLegendEntry),
+        ))
+          (e.label, e.color),
+      ];
+      final bars = dataOf(tester).lineBarsData;
+      expect(colors, [('A', bars[0].color), ('B', bars[1].color)]);
+
+      await tester.pumpWidget(host(line(legend: const ['A'])));
+      expect(find.byType(ChartLegendEntry), findsNothing);
     });
 
     testWidgets('a null value leaves a gap', (tester) async {

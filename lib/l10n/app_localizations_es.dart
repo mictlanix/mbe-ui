@@ -13566,11 +13566,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String analyticsDetailAsOf(String date, String branch, String vat) {
-    return 'Al $date · $branch · $vat';
-  }
-
-  @override
   String get analyticsVatExcluded => 'Sin IVA';
 
   @override
@@ -14401,6 +14396,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String analyticsExploreScopeVatOf(String vat, String measures) {
+    return '$vat ($measures)';
+  }
+
+  @override
   String analyticsExploreScopeComparison(String period) {
     return 'vs $period';
   }
@@ -14755,7 +14755,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String receivablesKpiCeiTooltip(String desde, String hasta) {
-    return '$desde – $hasta. Porcentaje de lo que vencía en el periodo que se cobró.';
+    return '$desde – $hasta. De lo que se podía cobrar en el periodo (el saldo inicial más las ventas a crédito, menos lo que aún no vence), el porcentaje que se cobró.';
   }
 
   @override
@@ -14807,6 +14807,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get customer360ViewAnalytics => 'Ver análisis';
+
+  @override
+  String customer360AmountChange(String amount) {
+    return '$amount vs periodo anterior';
+  }
 
   @override
   String get customer360OpenAccount => 'Ver cartera del cliente';

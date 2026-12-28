@@ -56,13 +56,13 @@ void main() {
     ],
   );
 
-  // A tile's key is on its figure; the card around it is an InkWell with a
-  // chevron only when it has an onTap.
+  // A tile's key is on its figure; the card around it is an InkWell with an
+  // arrow only when it has an onTap.
   Finder inkWellOf(String tileKey) =>
       find.ancestor(of: key(tileKey), matching: find.byType(InkWell));
-  Finder chevronIn(String tileKey) => find.descendant(
+  Finder arrowIn(String tileKey) => find.descendant(
     of: inkWellOf(tileKey),
-    matching: find.byIcon(Icons.chevron_right),
+    matching: find.byIcon(Icons.arrow_outward),
   );
 
   testWidgets('tapping an alert pushes its drill-down with every field and '
@@ -71,7 +71,7 @@ void main() {
       _overdueAlert(),
     ], who: AnalyticsHarness.admin());
 
-    expect(chevronIn('analytics_alert_overdue_credit_orders_12'), findsOne);
+    expect(arrowIn('analytics_alert_overdue_credit_orders_12'), findsOne);
     await tester.tap(key('analytics_alert_overdue_credit_orders_12'));
     await tester.pumpAndSettle();
 
@@ -100,7 +100,7 @@ void main() {
     expect(key('analytics_alert_payables_overdue'), findsOne);
     expect(find.textContaining('2 · '), findsOne);
     expect(inkWellOf('analytics_alert_payables_overdue'), findsNothing);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(Icons.arrow_outward), findsNothing);
     await tester.tap(key('analytics_alert_payables_overdue'));
     await tester.pumpAndSettle();
     expect(currentRouteUri(router).path, analyticsPath);
@@ -114,7 +114,7 @@ void main() {
 
     expect(find.textContaining('4 · '), findsOne);
     expect(inkWellOf('analytics_alert_overdue_credit_orders'), findsNothing);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(Icons.arrow_outward), findsNothing);
     await tester.tap(key('analytics_alert_overdue_credit_orders'));
     await tester.pumpAndSettle();
     expect(currentRouteUri(router).path, analyticsPath);
@@ -131,7 +131,7 @@ void main() {
       ),
     );
 
-    expect(chevronIn('analytics_alert_overdue_credit_orders'), findsOne);
+    expect(arrowIn('analytics_alert_overdue_credit_orders'), findsOne);
     await tester.tap(key('analytics_alert_overdue_credit_orders'));
     await tester.pumpAndSettle();
     expect(currentRouteUri(router).path, analyticsDetailPath);

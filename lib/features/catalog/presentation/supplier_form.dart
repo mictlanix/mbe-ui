@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/access/access_right.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/widgets/record_form_actions.dart';
 import 'package:mbe_ui/core/widgets/responsive_form_grid.dart';
 import 'package:mbe_ui/features/catalog/data/address_repository_impl.dart';
@@ -176,6 +177,7 @@ class SupplierFormPanelState extends ConsumerState<SupplierForm> {
     });
 
     final fieldsEnabled = !formState.submitting && !readOnly;
+    final fmt = ref.watch(formattersProvider);
     final canSave = !readOnly && (_isEdit ? canUpdate : canCreate);
     final canDelete =
         _isEdit &&
@@ -238,20 +240,30 @@ class SupplierFormPanelState extends ConsumerState<SupplierForm> {
           ),
         ),
         FormGridChild(
-          TextFormField(
-            key: const Key('credit_limit_field'),
-            initialValue: formState.creditLimit,
-            decoration: InputDecoration(
-              labelText: l10n.creditLimitLabel,
-              errorText: _localizeFieldError(
-                l10n,
-                formState.fieldErrors['creditLimit'] ??
-                    formState.fieldErrors['credit_limit'],
+          // A new field once loaded and once editing: it seeds its text only
+          // once, and editing takes no symbol or grouping (#596). Untouched, the
+          // stored value is what is saved.
+          KeyedSubtree(
+            key: ValueKey((readOnly, _snapshot != null)),
+            child: TextFormField(
+              key: const Key('credit_limit_field'),
+              initialValue: readOnly
+                  ? fmt.display.currency(formState.creditLimit)
+                  : fmt.field.price(formState.creditLimit),
+              decoration: InputDecoration(
+                labelText: l10n.creditLimitLabel,
+                errorText: _localizeFieldError(
+                  l10n,
+                  formState.fieldErrors['creditLimit'] ??
+                      formState.fieldErrors['credit_limit'],
+                ),
               ),
+              enabled: fieldsEnabled,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onChanged: controller.creditLimitChanged,
             ),
-            enabled: fieldsEnabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: controller.creditLimitChanged,
           ),
         ),
         FormGridChild(

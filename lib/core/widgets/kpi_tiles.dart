@@ -322,8 +322,9 @@ class KpiTileCard extends StatelessWidget {
               const Spacer(),
               ?headerTrailing,
               if (onTap != null)
+                // Not a chevron: a paged card's next page is one (#593).
                 Icon(
-                  Icons.chevron_right,
+                  Icons.arrow_outward,
                   size: _iconSize,
                   color: scheme.onSurfaceVariant,
                 ),

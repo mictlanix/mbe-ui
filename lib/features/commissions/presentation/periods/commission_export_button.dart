@@ -5,6 +5,7 @@ import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/features/analytics/domain/commission_detail_link.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_providers.dart';
@@ -52,23 +53,13 @@ class CommissionExportButton extends ConsumerWidget {
         },
       _ => null,
     };
-    const key = Key('commission_export');
-    const icon = Icon(Icons.download_outlined);
     // The strip is narrow at phone width or with larger text: the compact
     // form (icon and tooltip), as Pagos.
-    if (LayoutBreakpoints.isCompact(context) ||
-        MediaQuery.textScalerOf(context).scale(1) > 1) {
-      return IconButton.outlined(
-        key: key,
-        icon: icon,
-        tooltip: l10n.analyticsExploreExport,
-        onPressed: onPressed,
-      );
-    }
-    return OutlinedButton.icon(
-      key: key,
-      icon: icon,
-      label: Text(l10n.analyticsExploreExport),
+    return ExportButton(
+      buttonKey: const Key('commission_export'),
+      compact:
+          LayoutBreakpoints.isCompact(context) ||
+          MediaQuery.textScalerOf(context).scale(1) > 1,
       onPressed: onPressed,
     );
   }

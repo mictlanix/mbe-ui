@@ -22323,12 +22323,6 @@ abstract class AppLocalizations {
   /// spec 085: analytics
   ///
   /// In en, this message translates to:
-  /// **'As of {date} · {branch} · {vat}'**
-  String analyticsDetailAsOf(String date, String branch, String vat);
-
-  /// spec 085: analytics
-  ///
-  /// In en, this message translates to:
   /// **'Excl. VAT'**
   String get analyticsVatExcluded;
 
@@ -23754,6 +23748,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 filter} other{{count} filters}}'**
   String analyticsExploreDroppedFilters(int count);
 
+  /// Explorar's scope line: the VAT treatment and the only measures it changes
+  ///
+  /// In en, this message translates to:
+  /// **'{vat} ({measures})'**
+  String analyticsExploreScopeVatOf(String vat, String measures);
+
   /// spec 086: Explorar and Reportes, the comparison period in the scope line
   ///
   /// In en, this message translates to:
@@ -24348,7 +24348,7 @@ abstract class AppLocalizations {
   /// spec 088: receivables analytics and Cliente 360
   ///
   /// In en, this message translates to:
-  /// **'{desde} – {hasta}. Share of what fell due in the period that was collected.'**
+  /// **'{desde} – {hasta}. Share collected of what could be collected in the period: the opening balance plus credit sales, less what is not due yet.'**
   String receivablesKpiCeiTooltip(String desde, String hasta);
 
   /// spec 088: receivables analytics and Cliente 360
@@ -24446,6 +24446,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View analysis'**
   String get customer360ViewAnalytics;
+
+  /// Cliente 360: an amount's change
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} vs previous period'**
+  String customer360AmountChange(String amount);
 
   /// spec 088: receivables analytics and Cliente 360
   ///

@@ -34,6 +34,7 @@ import 'package:mbe_ui/features/catalog/domain/repositories/customer_repository.
 import 'package:mbe_ui/features/catalog/domain/repositories/employee_repository.dart';
 import 'package:mbe_ui/features/catalog/domain/repositories/taxpayer_recipient_repository.dart';
 import 'package:mbe_ui/features/catalog/presentation/customer_form.dart';
+import 'package:mbe_ui/features/catalog/presentation/customer_form_controller.dart';
 import 'package:mbe_ui/features/pricing/data/price_list_repository_impl.dart';
 import 'package:mbe_ui/features/pricing/domain/repositories/price_list_repository.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -461,15 +462,41 @@ void main() {
     );
   });
 
+  testWidgets('the credit limit is money to read and plain to edit, and an '
+      'untouched one is saved as stored (#596)', (tester) async {
+    await pumpScreen(
+      tester,
+      signedInAs: _fullAccessUser,
+      customerId: 1,
+      existing: _existingWithSalesperson.copyWith(creditLimit: '2000000.0000'),
+      forceReadOnly: true,
+    );
+    final field = find.byKey(const Key('credit_limit_field'));
+    Finder text(String t) => find.descendant(of: field, matching: find.text(t));
+    expect(text(r'$2,000,000.00'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('edit_customer_button')));
+    await tester.pumpAndSettle();
+    expect(text('2000000.00'), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(field));
+    expect(
+      container.read(customerFormControllerProvider(1)).creditLimit,
+      '2000000.0000',
+    );
+  });
+
   group('isDirty (spec 035 FR-032, data-model.md §3)', () {
     testWidgets('false immediately after a create-mode form mounts', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
       final key = GlobalKey<CustomerFormPanelState>();
       await tester.pumpWidget(
         ProviderScope(
           retry: (_, _) => null,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             customerRepositoryProvider.overrideWithValue(repository),
             priceListRepositoryProvider.overrideWithValue(priceListRepository),
             employeeRepositoryProvider.overrideWithValue(employeeRepository),
@@ -831,7 +858,7 @@ void main() {
   });
 
   // Spec 088 US3: Cliente 360 from the customer record.
-  group('Ver análisis', () {
+  group('Cliente 360', () {
     testWidgets('an existing customer, for a user who can open Cliente 360, '
         'offers it in the body and it opens the customer\'s 360', (
       tester,
