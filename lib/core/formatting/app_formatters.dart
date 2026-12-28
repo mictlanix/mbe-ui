@@ -50,6 +50,10 @@ class DisplayFormatters {
          locale: locale.toString(),
          decimalDigits: settings.percentDecimalDigits,
        ),
+       _times = NumberFormat.decimalPatternDigits(
+         locale: locale.toString(),
+         decimalDigits: 2,
+       ),
        _date = DateFormat(settings.datePattern, locale.toString()),
        _dateTime = DateFormat(settings.dateTimePattern, locale.toString()),
        _count = NumberFormat.decimalPattern(locale.toString()),
@@ -59,6 +63,7 @@ class DisplayFormatters {
   final FormattingSettings _settings;
   final NumberFormat _currency;
   final NumberFormat _percent;
+  final NumberFormat _times;
   final DateFormat _date;
   final DateFormat _dateTime;
   final NumberFormat _count;
@@ -90,6 +95,14 @@ class DisplayFormatters {
     if (parsed == null) return emptyValuePlaceholder;
     final asPercent = (parsed * Decimal.fromInt(100)).toDouble();
     return '${_percent.format(asPercent)} %';
+  }
+
+  /// How many times over, with two decimals, e.g. `"0.4091"` → `"0.41×"`.
+  /// `null` or unparseable → [emptyValuePlaceholder].
+  String times(String? value) {
+    final parsed = value == null ? null : Decimal.tryParse(value);
+    if (parsed == null) return emptyValuePlaceholder;
+    return '${_times.format(parsed.toDouble())}×';
   }
 
   /// A difference of two rates as unsigned percentage points, with

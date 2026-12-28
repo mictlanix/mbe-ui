@@ -27,6 +27,7 @@ class FactStripRow extends StatelessWidget {
     required this.facts,
     required this.trailing,
     this.trailingMaxShare = 0.4,
+    this.factsAlignment = WrapCrossAlignment.start,
   });
 
   final List<Widget> facts;
@@ -34,6 +35,10 @@ class FactStripRow extends StatelessWidget {
 
   /// The most of the row [trailing] may take.
   final double trailingMaxShare;
+
+  /// How facts of different heights line up: at the end, a bare text sits on
+  /// the line of the values beside it.
+  final WrapCrossAlignment factsAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +51,7 @@ class FactStripRow extends StatelessWidget {
             child: Wrap(
               spacing: spacing.lg,
               runSpacing: spacing.sm,
+              crossAxisAlignment: factsAlignment,
               children: facts,
             ),
           ),

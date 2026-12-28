@@ -15278,6 +15278,36 @@ abstract class AppLocalizations {
   /// **'Choose'**
   String get inventoryKardexIncompleteButton;
 
+  /// mbe-ui#582: why Existencias figures show a dash while searching
+  ///
+  /// In en, this message translates to:
+  /// **'Not calculated for a text search.'**
+  String get inventoryStockKpiNotSearched;
+
+  /// mbe-ui#580: why turnover shows a dash
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a year of history before this day.'**
+  String get inventoryStockKpiTurnoverNoYear;
+
+  /// mbe-ui#584: kardex without permission for either picker
+  ///
+  /// In en, this message translates to:
+  /// **'To choose a product and a warehouse you need permission to view Products and Warehouses. Ask your administrator for it.'**
+  String get inventoryKardexNoPickersMessage;
+
+  /// mbe-ui#584: kardex without permission for the product picker
+  ///
+  /// In en, this message translates to:
+  /// **'To choose a product you need permission to view Products. Ask your administrator for it.'**
+  String get inventoryKardexNoProductsMessage;
+
+  /// mbe-ui#584: kardex without permission for the warehouse picker
+  ///
+  /// In en, this message translates to:
+  /// **'To choose a warehouse you need permission to view Warehouses. Ask your administrator for it.'**
+  String get inventoryKardexNoWarehousesMessage;
+
   /// spec 071: client-side range check
   ///
   /// In en, this message translates to:
@@ -24213,7 +24243,7 @@ abstract class AppLocalizations {
   /// **'Movements summary'**
   String get analyticsReportMovementsSummary;
 
-  /// spec 087: a kardex row's Documento cell, the movement type's name then the document number
+  /// spec 087: what a screen reader says for a kardex row's document number
   ///
   /// In en, this message translates to:
   /// **'{type} {number}'**

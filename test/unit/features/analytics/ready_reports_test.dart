@@ -330,6 +330,8 @@ void main() {
 
     test('turnover is by branch over the last 12 months', () {
       final t = _byId('stock_turnover').target as ExploreTarget;
+      // The previous 12 months start before the history (#586).
+      expect(t.template.comparison, ExploreComparison.none);
       expect(t.template.measures, [
         api.MeasureKey.turnover,
         api.MeasureKey.daysOfInventory,

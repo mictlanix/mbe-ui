@@ -191,35 +191,44 @@ abstract class StockAnalyticsQuery with _$StockAnalyticsQuery {
     );
   }
 
-  /// The KPI query (research R2), over the 365 days ending on the day: all
-  /// five measures in one request, filtered by the warehouse when one is
-  /// chosen (turnover too, since mbe-api#387).
-  List<api.AnalyticsQueryRequest> kpiRequests(DateTime today) {
+  /// Whether the 365 days ending on the day are all in the stock history. The
+  /// server also reads the day before the first one, for its opening balance.
+  bool coversTurnoverYear(DateTime today) =>
+      _turnoverStart(today).isAfter(kStockHistoryStart);
+
+  DateTime _turnoverStart(DateTime today) {
     final end = day(today);
-    final start = DateTime(end.year, end.month, end.day - 365).toDate();
-    final endDate = end.toDate();
-    const stockMeasures = [
-      api.MeasureKey.stockValue,
-      api.MeasureKey.stockCostCoverage,
-      api.MeasureKey.onHand,
-      api.MeasureKey.suggestedQuantity,
-    ];
+    return DateTime(end.year, end.month, end.day - 365);
+  }
+
+  /// The KPI row's figures (FR-005), for the warehouse and the product
+  /// (#582). The balances ask for the day alone, so they show for any day in
+  /// the history; turnover needs the year before it, and is not asked for
+  /// when the history doesn't cover it (#580).
+  List<api.AnalyticsQueryRequest> kpiRequests(DateTime today) {
     api.AnalyticsQueryRequest request(
       List<api.MeasureKey> measures, {
-      api.AnalyticsFilter? filter,
+      required DateTime start,
     }) => api.AnalyticsQueryRequest(
       (b) => b
         ..measures.replace(measures)
-        ..start = start
-        ..end = endDate
-        ..filters.replace([?filter]),
+        ..start = start.toDate()
+        ..end = day(today).toDate()
+        ..filters.replace([
+          ?_filter(api.DimensionKey.warehouse, warehouseId),
+          ?_filter(api.DimensionKey.product, productId),
+        ]),
     );
 
     return [
-      request([
-        ...stockMeasures,
-        api.MeasureKey.turnover,
-      ], filter: _filter(api.DimensionKey.warehouse, warehouseId)),
+      request(const [
+        api.MeasureKey.stockValue,
+        api.MeasureKey.stockCostCoverage,
+        api.MeasureKey.onHand,
+        api.MeasureKey.suggestedQuantity,
+      ], start: day(today)),
+      if (coversTurnoverYear(today))
+        request(const [api.MeasureKey.turnover], start: _turnoverStart(today)),
     ];
   }
 }
@@ -336,7 +345,11 @@ abstract class StockRowLabels with _$StockRowLabels {
   factory StockRowLabels.of(StockPair pair, StockView view) {
     switch (view) {
       case StockView.reorder:
-        return const StockRowLabels(belowReorder: true);
+        // A row with nothing left still says so (#588).
+        return StockRowLabels(
+          stockOut: pair.flags.contains(api.DetailFlag.stockOut),
+          belowReorder: true,
+        );
       case StockView.stockOut:
         return const StockRowLabels(stockOut: true);
       case StockView.slow:

@@ -18,6 +18,10 @@ const _roomyOptions = 4;
 const _optionTextHeight = 20.0;
 const _optionPadding = 16.0;
 
+/// The part of the field's floating label drawn over its top edge, at the
+/// normal text size: a list opened upwards stays clear of it (#589).
+const _labelOverhang = 10.0;
+
 /// A generic single-select search-as-you-type picker for form fields backed
 /// by paginated server-side search (data-model.md `CatalogEntityPicker<T>`,
 /// plan.md — no new pub deps, uses Flutter's built-in [Autocomplete]).
@@ -113,6 +117,9 @@ class _CatalogEntityPickerState<T extends Object>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  double get _labelGap =>
+      widget.bare ? 0 : MediaQuery.textScalerOf(context).scale(_labelOverhang);
+
   /// The keyboard opening or closing moves the field and changes the room
   /// around it.
   @override
@@ -131,7 +138,7 @@ class _CatalogEntityPickerState<T extends Object>
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     final view = MediaQueryData.fromView(View.of(context));
     final top = box.localToGlobal(Offset.zero).dy;
-    final above = top - view.padding.top;
+    final above = top - view.padding.top - _labelGap;
     final below =
         view.size.height -
         math.max(view.viewInsets.bottom, view.padding.bottom) -
@@ -246,6 +253,7 @@ class _CatalogEntityPickerState<T extends Object>
           (widget.optionImageUrl == null && widget.optionSubtitle == null)
           ? (context, onSelected, options) => _PlainOptionsView<T>(
               opensUp: _opensUp,
+              labelGap: _labelGap,
               maxHeight: _maxHeight,
               options: options,
               onSelected: onSelected,
@@ -253,6 +261,7 @@ class _CatalogEntityPickerState<T extends Object>
             )
           : (context, onSelected, options) => _RichOptionsView<T>(
               opensUp: _opensUp,
+              labelGap: _labelGap,
               maxHeight: _maxHeight,
               options: options,
               onSelected: onSelected,
@@ -280,6 +289,7 @@ Widget _oneLine(String text, {TextStyle? style}) => Tooltip(
 class _PlainOptionsView<T extends Object> extends StatelessWidget {
   const _PlainOptionsView({
     required this.opensUp,
+    required this.labelGap,
     required this.maxHeight,
     required this.options,
     required this.onSelected,
@@ -287,6 +297,9 @@ class _PlainOptionsView<T extends Object> extends StatelessWidget {
   });
 
   final bool opensUp;
+
+  /// Left between the field and a list opened upwards.
+  final double labelGap;
   final double maxHeight;
   final Iterable<T> options;
   final AutocompleteOnSelected<T> onSelected;
@@ -300,41 +313,44 @@ class _PlainOptionsView<T extends Object> extends StatelessWidget {
       alignment: opensUp
           ? AlignmentDirectional.bottomStart
           : AlignmentDirectional.topStart,
-      child: Material(
-        elevation: 4,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: list.length,
-            // The Builder gives each option its own context: this one is the
-            // whole list's, and centring that hid the first options.
-            itemBuilder: (_, index) => Builder(
-              builder: (context) {
-                final option = list[index];
-                final selected = index == highlighted;
-                if (selected) {
-                  // Keep the highlighted option in view as the arrow keys
-                  // move it, as the default view does. Only this list moves,
-                  // not the page or panel the field is in.
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!context.mounted) return;
-                    Scrollable.of(context).position.ensureVisible(
-                      context.findRenderObject()!,
-                      alignment: 0.5,
-                    );
-                  });
-                }
-                return InkWell(
-                  onTap: () => onSelected(option),
-                  child: Container(
-                    color: selected ? Theme.of(context).focusColor : null,
-                    padding: const EdgeInsets.all(_optionPadding),
-                    child: _oneLine(displayStringForOption(option)),
-                  ),
-                );
-              },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: opensUp ? labelGap : 0),
+        child: Material(
+          elevation: 4,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              itemCount: list.length,
+              // The Builder gives each option its own context: this one is the
+              // whole list's, and centring that hid the first options.
+              itemBuilder: (_, index) => Builder(
+                builder: (context) {
+                  final option = list[index];
+                  final selected = index == highlighted;
+                  if (selected) {
+                    // Keep the highlighted option in view as the arrow keys
+                    // move it, as the default view does. Only this list moves,
+                    // not the page or panel the field is in.
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!context.mounted) return;
+                      Scrollable.of(context).position.ensureVisible(
+                        context.findRenderObject()!,
+                        alignment: 0.5,
+                      );
+                    });
+                  }
+                  return InkWell(
+                    onTap: () => onSelected(option),
+                    child: Container(
+                      color: selected ? Theme.of(context).focusColor : null,
+                      padding: const EdgeInsets.all(_optionPadding),
+                      child: _oneLine(displayStringForOption(option)),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -351,6 +367,7 @@ class _PlainOptionsView<T extends Object> extends StatelessWidget {
 class _RichOptionsView<T extends Object> extends StatelessWidget {
   const _RichOptionsView({
     required this.opensUp,
+    required this.labelGap,
     required this.maxHeight,
     required this.options,
     required this.onSelected,
@@ -361,6 +378,9 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
   });
 
   final bool opensUp;
+
+  /// Left between the field and a list opened upwards.
+  final double labelGap;
   final double maxHeight;
   final Iterable<T> options;
   final AutocompleteOnSelected<T> onSelected;
@@ -374,34 +394,37 @@ class _RichOptionsView<T extends Object> extends StatelessWidget {
     final list = options.toList(growable: false);
     return Align(
       alignment: opensUp ? Alignment.bottomLeft : Alignment.topLeft,
-      child: Material(
-        elevation: 4,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: list.length,
-            itemBuilder: (context, index) {
-              final option = list[index];
-              return ListTile(
-                leading: switch (optionIcon) {
-                  final icon? => CircleAvatar(child: Icon(icon)),
-                  null => ProductPhoto(
-                    photoUrl: optionImageUrl?.call(option),
-                    size: 40,
-                  ),
-                },
-                title: _oneLine(displayStringForOption(option)),
-                subtitle: switch (optionSubtitle?.call(option)) {
-                  final subtitle? when subtitle.isNotEmpty => _oneLine(
-                    subtitle,
-                  ),
-                  _ => null,
-                },
-                onTap: () => onSelected(option),
-              );
-            },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: opensUp ? labelGap : 0),
+        child: Material(
+          elevation: 4,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              itemCount: list.length,
+              itemBuilder: (context, index) {
+                final option = list[index];
+                return ListTile(
+                  leading: switch (optionIcon) {
+                    final icon? => CircleAvatar(child: Icon(icon)),
+                    null => ProductPhoto(
+                      photoUrl: optionImageUrl?.call(option),
+                      size: 40,
+                    ),
+                  },
+                  title: _oneLine(displayStringForOption(option)),
+                  subtitle: switch (optionSubtitle?.call(option)) {
+                    final subtitle? when subtitle.isNotEmpty => _oneLine(
+                      subtitle,
+                    ),
+                    _ => null,
+                  },
+                  onTap: () => onSelected(option),
+                );
+              },
+            ),
           ),
         ),
       ),

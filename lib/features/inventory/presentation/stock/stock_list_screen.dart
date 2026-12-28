@@ -312,26 +312,8 @@ class _StockListState extends ConsumerWidget {
           : message;
     }
     final page = state.value!;
-    final spacing = Theme.of(context).spacing;
     final table = _StockTable(query: query, page: page, shrinkWrap: scrolls);
-    final strip = _StockTotalStrip(query: query, page: page);
-    if (scrolls) {
-      return SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: spacing.sm,
-          children: [table, strip],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: spacing.sm,
-      children: [
-        Expanded(child: table),
-        strip,
-      ],
-    );
+    return scrolls ? SliverToBoxAdapter(child: table) : table;
   }
 
   /// What shows instead of the table, or null for the table.
@@ -469,7 +451,13 @@ class _StockKpiRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final d = ref.watch(formattersProvider).display;
-    final kpisAsync = ref.watch(stockKpisProvider(query.kpiKey));
+    // The figures can't be narrowed by text, so a search shows none rather
+    // than the whole warehouse's (#582).
+    final searching = query.search.isNotEmpty;
+    final kpisAsync = searching
+        ? const AsyncData<StockKpis?>(null)
+        : ref.watch(stockKpisProvider(query.kpiKey));
+    final noSearch = searching ? l10n.inventoryStockKpiNotSearched : null;
     if (kpisAsync.hasError && !kpisAsync.isLoading) {
       return ErrorBanner(
         key: const Key('stock_kpis_error'),
@@ -486,12 +474,14 @@ class _StockKpiRow extends ConsumerWidget {
         icon: Icons.inventory_2_outlined,
         value: d.currency(kpis?.stockValue),
         label: l10n.inventoryStockKpiValue,
+        tooltip: noSearch,
       ),
       KpiTile(
         key: const Key('stock_kpi_coverage'),
         icon: Icons.pie_chart_outline,
         value: d.percent(kpis?.costCoverage),
         label: l10n.analyticsMeasureCostCoverage,
+        tooltip: noSearch,
       ),
       KpiTile(
         key: const Key('stock_kpi_uncosted'),
@@ -504,8 +494,13 @@ class _StockKpiRow extends ConsumerWidget {
       KpiTile(
         key: const Key('stock_kpi_turnover'),
         icon: Icons.autorenew,
-        value: d.quantity(kpis?.turnover),
+        value: d.times(kpis?.turnover),
         label: l10n.inventoryStockKpiTurnover,
+        tooltip:
+            noSearch ??
+            (query.coversTurnoverYear(ref.watch(analyticsTodayProvider))
+                ? null
+                : l10n.inventoryStockKpiTurnoverNoYear),
       ),
     ];
     if (!LayoutBreakpoints.isCompact(context)) {
@@ -596,6 +591,7 @@ class _StockTable extends ConsumerWidget {
       shrinkWrap: shrinkWrap,
       pagination: page.page,
       onPageChanged: (i) => _goTo(context, query.copyWith(pageIndex: i)),
+      footer: _StockTotalStrip(query: query, page: page),
       columns: [
         DataTableColumn<StockPair>(
           label: l10n.inventoryStockColumnCode,
@@ -664,9 +660,9 @@ class _StockTable extends ConsumerWidget {
   }
 }
 
-/// The list's totals, under the table (FR-005): the server's pair count, its
-/// sums of Existencia, Valor (cost only) and Sugerido, and "N por pedir"
-/// (the Por reabastecer count).
+/// The list's totals, the last band of the table's card (FR-005, #583): the
+/// server's pair count, its sums of Existencia, Valor (cost only) and
+/// Sugerido, and "N por pedir" (the Por reabastecer count).
 class _StockTotalStrip extends ConsumerWidget {
   const _StockTotalStrip({required this.query, required this.page});
 
@@ -682,37 +678,39 @@ class _StockTotalStrip extends ConsumerWidget {
     final reorder = ref
         .watch(stockViewCountsProvider(query.countKey))[StockView.reorder]
         ?.value;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: theme.spacing.cardPadding),
-      child: FactStripRow(
-        key: const Key('stock_total'),
-        facts: [
+    final strong = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    return FactStripRow(
+      key: const Key('stock_total'),
+      factsAlignment: WrapCrossAlignment.end,
+      facts: [
+        Text(
+          l10n.inventoryStockTotalRow(d.count(page.total)),
+          key: const Key('stock_total_label'),
+          style: strong,
+        ),
+        CompactField(
+          label: l10n.inventoryStockColumnOnHand,
+          child: Text(d.quantity(page.sums['quantity']), style: strong),
+        ),
+        if (cost)
+          CompactField(
+            label: l10n.analyticsColStockValue,
+            child: Text(d.currency(page.sumValue), style: strong),
+          ),
+        CompactField(
+          label: l10n.analyticsColStockSuggested,
+          child: Text(d.quantity(page.sums['suggested']), style: strong),
+        ),
+        if (reorder != null)
           Text(
-            l10n.inventoryStockTotalRow(d.count(page.total)),
-            key: const Key('stock_total_label'),
-            style: theme.textTheme.titleSmall,
+            l10n.inventoryStockToReorder(d.count(reorder)),
+            key: const Key('stock_total_to_reorder'),
+            style: strong,
           ),
-          CompactField(
-            label: l10n.inventoryStockColumnOnHand,
-            child: Text(d.quantity(page.sums['quantity'])),
-          ),
-          if (cost)
-            CompactField(
-              label: l10n.analyticsColStockValue,
-              child: Text(d.currency(page.sumValue)),
-            ),
-          CompactField(
-            label: l10n.analyticsColStockSuggested,
-            child: Text(d.quantity(page.sums['suggested'])),
-          ),
-          if (reorder != null)
-            Text(
-              l10n.inventoryStockToReorder(d.count(reorder)),
-              key: const Key('stock_total_to_reorder'),
-            ),
-        ],
-        trailing: const SizedBox.shrink(),
-      ),
+      ],
+      trailing: const SizedBox.shrink(),
     );
   }
 }

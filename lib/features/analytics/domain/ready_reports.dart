@@ -696,6 +696,10 @@ const kReadyReports = <ReadyReport>[
       ExploreDefinition(
         measures: [api.MeasureKey.turnover, api.MeasureKey.daysOfInventory],
         dimensions: [api.DimensionKey.facility],
+        // No comparison: the 12 months before start before the stock history
+        // (2025-02-07), which the server refuses with
+        // analytics.before_history (#586).
+        comparison: ExploreComparison.none,
       ),
       lastMonths: 12,
     ),

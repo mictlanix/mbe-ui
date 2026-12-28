@@ -127,6 +127,8 @@ void main() {
         'net_sales': MeasureUnit.money,
         'orders': MeasureUnit.count,
         'margin_pct': MeasureUnit.ratio,
+        // The server's "ratio", but not a share (#587).
+        'turnover': MeasureUnit.times,
         'dso': MeasureUnit.days,
         'on_hand': MeasureUnit.unknown,
       });

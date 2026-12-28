@@ -237,7 +237,8 @@ void main() {
       expect(repository.kpisCalls, isEmpty);
     });
 
-    test('not asked again on a page, sort, product or view change', () async {
+    test('asked again for another product or day, not for a page, sort or '
+        'view (#582)', () async {
       final c = container();
       const q = StockAnalyticsQuery(warehouseId: 3);
       c.listen(stockKpisProvider(q.kpiKey), (_, _) {});
@@ -245,7 +246,6 @@ void main() {
       for (final other in [
         q.copyWith(pageIndex: 3),
         q.withSort(StockSort.onHandDesc),
-        q.withProduct(9),
         q.withView(StockView.dead),
       ]) {
         expect(other.kpiKey, q.kpiKey);
@@ -257,21 +257,11 @@ void main() {
         stockKpisProvider(q.withAsOf(DateTime(2026, 6, 30)).kpiKey).future,
       );
       expect(repository.kpisCalls, hasLength(2));
-    });
 
-    test(
-      'one warehouse asks one query, turnover included (mbe-api#387)',
-      () async {
-        final c = container();
-        const q = StockAnalyticsQuery(warehouseId: 3);
-        final kpis = await c.read(stockKpisProvider(q.kpiKey).future);
-        expect(kpis, repository.kpisResult);
-        expect(repository.kpisCalls.single, q.kpiKey);
-        final requests = q.kpiRequests(today);
-        expect(requests, hasLength(1));
-        expect(requests.single.measures, contains(api.MeasureKey.turnover));
-      },
-    );
+      await c.read(stockKpisProvider(q.withProduct(9).kpiKey).future);
+      expect(repository.kpisCalls, hasLength(3));
+      expect(repository.kpisCalls.last.productId, 9);
+    });
   });
 
   group('stockViewCountsProvider', () {

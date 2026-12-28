@@ -239,52 +239,62 @@ void main() {
   });
 
   group('kpiRequests', () {
-    test('with no warehouse chosen: one request, five measures', () {
-      final rs = const StockAnalyticsQuery(
+    const balances = [
+      api.MeasureKey.stockValue,
+      api.MeasureKey.stockCostCoverage,
+      api.MeasureKey.onHand,
+      api.MeasureKey.suggestedQuantity,
+    ];
+
+    test('the balances over the day, turnover over the 365 days ending on '
+        'it', () {
+      final rs = StockAnalyticsQuery(
         allWarehouses: true,
-      ).kpiRequests(today);
-      expect(rs, hasLength(1));
-      expect(rs.single.measures.toList(), [
-        api.MeasureKey.stockValue,
-        api.MeasureKey.stockCostCoverage,
-        api.MeasureKey.onHand,
-        api.MeasureKey.suggestedQuantity,
-        api.MeasureKey.turnover,
-      ]);
-      expect(rs.single.filters, isEmpty);
-      expect(rs.single.facility, isNull);
-    });
-
-    test('over the 365 days ending on the day', () {
-      final r = StockAnalyticsQuery(
         asOf: DateTime(2026, 12, 1),
-      ).kpiRequests(today).single;
-      expect(r.end, api.Date(2026, 12, 1));
-      expect(r.start, api.Date(2025, 12, 1));
+      ).kpiRequests(today);
+      expect(rs, hasLength(2));
+      expect(rs.first.measures.toList(), balances);
+      expect(rs.first.start, api.Date(2026, 12, 1));
+      expect(rs.first.end, api.Date(2026, 12, 1));
+      expect(rs.last.measures.toList(), [api.MeasureKey.turnover]);
+      expect(rs.last.start, api.Date(2025, 12, 1));
+      expect(rs.last.end, api.Date(2026, 12, 1));
+      for (final r in rs) {
+        expect(r.filters, isEmpty);
+        expect(r.facility, isNull);
+      }
     });
 
-    test('with a warehouse: one request, every measure by warehouse', () {
-      final r = const StockAnalyticsQuery(
+    test('no turnover before its year is in the history, whose first day the '
+        'server needs too (#580)', () {
+      final first = StockAnalyticsQuery(asOf: DateTime(2026, 2, 8));
+      expect(first.coversTurnoverYear(today), isTrue);
+      expect(first.kpiRequests(today), hasLength(2));
+
+      final before = StockAnalyticsQuery(asOf: DateTime(2026, 2, 7));
+      expect(before.coversTurnoverYear(today), isFalse);
+      expect(before.kpiRequests(today).single.measures.toList(), balances);
+    });
+
+    test('the warehouse and the product filter both requests (#582)', () {
+      final rs = const StockAnalyticsQuery(
         warehouseId: 7,
-      ).kpiRequests(today).single;
-      expect(r.measures.toList(), [
-        api.MeasureKey.stockValue,
-        api.MeasureKey.stockCostCoverage,
-        api.MeasureKey.onHand,
-        api.MeasureKey.suggestedQuantity,
-        api.MeasureKey.turnover,
-      ]);
-      expect(r.filters!.single.dimension, api.DimensionKey.warehouse);
-      expect(r.filters!.single.values.toList(), ['7']);
-      expect(r.facility, isNull);
+        productId: 5,
+      ).kpiRequests(today);
+      for (final r in rs) {
+        expect(
+          [for (final f in r.filters!) (f.dimension, f.values.toList().single)],
+          [(api.DimensionKey.warehouse, '7'), (api.DimensionKey.product, '5')],
+        );
+      }
     });
 
-    test('the view, the product and the page do not change them', () {
+    test('the view, the sort and the page do not change them', () {
       const a = StockAnalyticsQuery(warehouseId: 7);
       const b = StockAnalyticsQuery(
         warehouseId: 7,
-        productId: 5,
         view: StockView.slow,
+        sort: StockSort.onHandDesc,
         pageIndex: 2,
       );
       expect(b.kpiRequests(today), a.kpiRequests(today));
@@ -322,7 +332,8 @@ void main() {
       );
     });
 
-    test('the chosen view wins over the flags', () {
+    test('the chosen view wins over the flags, except that Por reabastecer '
+        'still says a row ran out (#588)', () {
       final p = aStockPair(
         flags: {
           api.DetailFlag.stockOut,
@@ -332,6 +343,10 @@ void main() {
       );
       expect(
         of(p, StockView.reorder),
+        const StockRowLabels(stockOut: true, belowReorder: true),
+      );
+      expect(
+        of(aStockPair(), StockView.reorder),
         const StockRowLabels(belowReorder: true),
       );
       expect(of(p, StockView.stockOut), const StockRowLabels(stockOut: true));

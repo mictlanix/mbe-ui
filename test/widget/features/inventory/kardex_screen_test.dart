@@ -97,6 +97,20 @@ void main() {
         ],
       );
 
+  /// A kardex reader who reads neither Productos nor Almacenes, plus
+  /// [objects].
+  User withoutPickers(List<SystemObject> objects) {
+    const pickers = [SystemObject.products, SystemObject.warehouses];
+    final user = InventoryHarness.kardexUser();
+    return user.copyWith(
+      privileges: [
+        for (final p in user.privileges)
+          if (!pickers.contains(p.systemObject)) p,
+        for (final o in objects) Privilege(systemObject: o, rawValue: 2),
+      ],
+    );
+  }
+
   /// A kardex reader holding the cost privilege (Gross profit by product,
   /// 39, read).
   User costReader() => readerOf([SystemObject.grossProfitsByProduct]);
@@ -143,6 +157,42 @@ void main() {
       expect(key('kardex_warehouse_filter'), findsOneWidget);
       expect(key('date_range_filter_chip'), findsOneWidget);
     });
+
+    for (final (missing, location, rights, message) in [
+      (
+        'both',
+        '/inventory/kardex',
+        <SystemObject>[],
+        (AppLocalizations l) => l.inventoryKardexNoPickersMessage,
+      ),
+      (
+        'Productos',
+        '/inventory/kardex?warehouse=3',
+        <SystemObject>[],
+        (AppLocalizations l) => l.inventoryKardexNoProductsMessage,
+      ),
+      (
+        'Almacenes',
+        '/inventory/kardex',
+        [SystemObject.products],
+        (AppLocalizations l) => l.inventoryKardexNoWarehousesMessage,
+      ),
+    ]) {
+      testWidgets('incomplete without the right to pick ($missing): the '
+          'message names the permission, with no button (#584)', (
+        tester,
+      ) async {
+        serve();
+        await h.pumpKardex(
+          tester,
+          who: withoutPickers(rights),
+          location: location,
+        );
+
+        expect(find.text(message(l10n)), findsOneWidget);
+        expect(key('list_state_empty_create_button'), findsNothing);
+      });
+    }
 
     testWidgets('a reversed range shows its text and makes no request', (
       tester,
@@ -624,24 +674,8 @@ void main() {
       expect(router.state.uri.queryParameters['page'], '2');
       expect(pageCalls.last.pageIndex, 1);
       expect(pageCalls.last.toKardexRequest().skip, 50);
-      expect(
-        inTable(
-          l10n.inventoryKardexDocumentRef(
-            l10n.inventoryKardexSourceWarehouseReceipt,
-            '51',
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        inTable(
-          l10n.inventoryKardexDocumentRef(
-            l10n.inventoryKardexSourceWarehouseReceipt,
-            '50',
-          ),
-        ),
-        findsNothing,
-      );
+      expect(inTable('51'), findsOneWidget);
+      expect(inTable('50'), findsNothing);
     });
   });
 
@@ -687,8 +721,8 @@ void main() {
       ('kardex_doc_4_57', 4, '57', '/inventory/receipts/57'),
       ('kardex_doc_1_88', 1, '88', '/sales/orders/88'),
     ]) {
-      testWidgets('a linked row ($path) reads "{tipo} {número}" as a link and '
-          'pushes its route', (tester) async {
+      testWidgets('a linked row ($path) reads its number as a link and pushes '
+          'its route', (tester) async {
         serve(page: (_) => aKardexPage(rows: linked));
         h.orderLinks[88] = '/sales/orders/88';
         final router = await h.pumpKardex(
@@ -700,8 +734,9 @@ void main() {
         final cell = key(cellKey);
         expect(cell, findsOneWidget);
         final text = tester.widget<Text>(cell);
+        expect(text.data, number);
         expect(
-          text.data,
+          text.semanticsLabel,
           l10n.inventoryKardexDocumentRef(_sourceLabel(l10n, type), number),
         );
         expect(text.style?.decoration, TextDecoration.underline);
@@ -742,14 +777,7 @@ void main() {
       ]) {
         expect(key(k), findsNothing);
       }
-      await tester.tap(
-        inTable(
-          l10n.inventoryKardexDocumentRef(
-            l10n.inventoryKardexSourceWarehouseReceipt,
-            '57',
-          ),
-        ),
-      );
+      await tester.tap(inTable('57'));
       await tester.pumpAndSettle();
 
       expect(router.state.uri.path, kardexPath);
@@ -770,10 +798,7 @@ void main() {
         location: ready,
       );
 
-      final label = l10n.inventoryKardexDocumentRef(
-        l10n.inventoryKardexSourceDeliveryItinerary,
-        '344',
-      );
+      final label = '344';
       expect(inTable(label), findsOneWidget);
       await tester.tap(inTable(label));
       await tester.pumpAndSettle();

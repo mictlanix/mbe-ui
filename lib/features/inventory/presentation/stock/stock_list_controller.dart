@@ -55,14 +55,15 @@ StockAnalyticsQuery? stockAnalyticsQuery(Ref ref, ListQuery query) {
   );
 }
 
-/// What the KPIs depend on: the warehouse and the day (data-model.md
-/// StockKpis). Pass it to [stockKpisProvider], so a page, sort, product or
-/// view change does not ask them again.
+/// What the KPIs depend on: the warehouse, the day and the product (#582).
+/// Pass it to [stockKpisProvider], so a page, sort or view change does not
+/// ask them again.
 extension StockQueryKeys on StockAnalyticsQuery {
   StockAnalyticsQuery get kpiKey => StockAnalyticsQuery(
     warehouseId: warehouseId,
     allWarehouses: allWarehouses,
     asOf: asOf,
+    productId: productId,
   );
 
   /// What the view counts depend on: the warehouse, the day, the product
@@ -94,7 +95,7 @@ Future<StockPage> stockPage(Ref ref, StockAnalyticsQuery query) => ref
 
 /// The KPI row (FR-005), keyed on [StockQueryKeys.kpiKey]. `null`, with no
 /// request, without the cost privilege (37/38/39 read, or administrator).
-/// For one warehouse, every figure, Rotación included, is that warehouse's.
+/// Every figure, Rotación included, is the chosen warehouse's and product's.
 @riverpod
 Future<StockKpis?> stockKpis(Ref ref, StockAnalyticsQuery key) async {
   if (!holdsCost(ref.watch(accessControlProvider))) return null;

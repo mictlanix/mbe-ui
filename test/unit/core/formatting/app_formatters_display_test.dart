@@ -111,6 +111,19 @@ void main() {
     });
   });
 
+  group('display.times (#587)', () {
+    test('two decimals, grouped, and the sign', () {
+      expect(display().times('0.4091'), '0.41×');
+      expect(display().times('87.3100'), '87.31×');
+      expect(display().times('1263.3284'), '1,263.33×');
+    });
+
+    test('null or unparseable renders the empty placeholder', () {
+      expect(display().times(null), emptyValuePlaceholder);
+      expect(display().times('nope'), emptyValuePlaceholder);
+    });
+  });
+
   group('display.percentPoints (spec 085 research R10)', () {
     test('a negative difference is the unsigned magnitude, no % sign', () {
       expect(

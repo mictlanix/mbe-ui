@@ -135,6 +135,7 @@ Map<String, Object?> catalogResponseJson() => {
     _measureJson('net_sales', 'money'),
     _measureJson('orders', 'count'),
     _measureJson('margin_pct', 'ratio'),
+    _measureJson('turnover', 'ratio'),
     _measureJson('dso', 'days'),
     _measureJson('on_hand', 'something-new'),
   ],

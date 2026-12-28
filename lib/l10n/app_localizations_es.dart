@@ -9200,6 +9200,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventoryKardexIncompleteButton => 'Elegir';
 
   @override
+  String get inventoryStockKpiNotSearched =>
+      'No se calcula con una búsqueda de texto.';
+
+  @override
+  String get inventoryStockKpiTurnoverNoYear =>
+      'Necesita un año de historial antes de este día.';
+
+  @override
+  String get inventoryKardexNoPickersMessage =>
+      'Para elegir un producto y un almacén necesitas permiso para consultar Productos y Almacenes. Pídelo a tu administrador.';
+
+  @override
+  String get inventoryKardexNoProductsMessage =>
+      'Para elegir un producto necesitas permiso para consultar Productos. Pídelo a tu administrador.';
+
+  @override
+  String get inventoryKardexNoWarehousesMessage =>
+      'Para elegir un almacén necesitas permiso para consultar Almacenes. Pídelo a tu administrador.';
+
+  @override
   String get inventoryKardexRangeReversed =>
       'La fecha final no puede ser anterior a la inicial.';
 

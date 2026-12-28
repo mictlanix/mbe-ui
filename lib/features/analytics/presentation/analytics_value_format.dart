@@ -33,6 +33,7 @@ String formatValue(
   return switch (unit) {
     MeasureUnit.money => fmt.display.currency(value),
     MeasureUnit.ratio => fmt.display.percent(value),
+    MeasureUnit.times => fmt.display.times(value),
     MeasureUnit.count => _count(fmt, value),
     MeasureUnit.quantity || MeasureUnit.unknown => fmt.display.quantity(value),
     MeasureUnit.days => _days(fmt, l10n, value),
