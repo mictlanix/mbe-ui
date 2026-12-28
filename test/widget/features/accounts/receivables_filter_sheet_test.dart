@@ -245,7 +245,7 @@ void main() {
 
       final applied = key('receivables_filter_facility_applied');
       expect(
-        find.descendant(of: applied, matching: find.text('Instalación #51')),
+        find.descendant(of: applied, matching: find.text('Sucursal #51')),
         findsOneWidget,
       );
       await tester.tap(

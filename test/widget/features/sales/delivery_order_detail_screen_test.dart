@@ -712,7 +712,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: facts, matching: find.text('Instalación #1')),
+      find.descendant(of: facts, matching: find.text('Sucursal #1')),
       findsOneWidget,
     );
     final band = key('delivery_order_detail_band');

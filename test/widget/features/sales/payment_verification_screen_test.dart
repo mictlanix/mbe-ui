@@ -192,7 +192,7 @@ void main() {
       stubQueue([_row(9131, facility: 4)]);
       await pump(tester, facilityName: (_) => null);
 
-      expect(find.text('Instalación #4'), findsOneWidget);
+      expect(find.text('Sucursal #4'), findsOneWidget);
     });
 
     testWidgets('a rejected payment carries a "Rechazado" chip, with date and '

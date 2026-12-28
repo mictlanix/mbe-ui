@@ -151,7 +151,7 @@ void main() {
     await h.pumpCounts(tester, namesFail: true);
 
     expect(find.text('Almacén #3'), findsNWidgets(3));
-    expect(find.text('Instalación #2'), findsNWidgets(3));
+    expect(find.text('Sucursal #2'), findsNWidgets(3));
     expect(find.text('Empleado #5'), findsNWidgets(3));
   });
 
