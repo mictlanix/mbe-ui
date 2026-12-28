@@ -25,6 +25,10 @@ void main() {
       formatValue(fmt, l10n, unit, value);
 
   group('formatValue', () {
+    test('times is a number of times, not a percentage (#587)', () {
+      expect(format(MeasureUnit.times, '0.4091'), '0.41×');
+    });
+
     test('a ratio is a percentage', () {
       expect(format(MeasureUnit.ratio, '0.2530'), '25.30 %');
     });
@@ -116,6 +120,20 @@ void main() {
       )!;
       expect(c.text, l10n.analyticsChangePoints('1.10'));
       expect(c.direction, KpiChangeDirection.down);
+    });
+
+    test('a times change is a percentage, from change_pct (#587)', () {
+      final c = change(
+        MeasureUnit.times,
+        const KpiFigure(
+          key: 'turnover',
+          value: '0.5',
+          comparison: '0.4',
+          change: '0.1',
+          changePct: '0.2500',
+        ),
+      )!;
+      expect(c.text, '25.00 %');
     });
 
     test('a null comparison gives no change', () {

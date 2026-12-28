@@ -123,7 +123,9 @@ ExploreCatalog mapExploreCatalog(api.AnalyticsCatalogResponse r) =>
             CatalogMeasure(
               key: m.key,
               fallbackLabel: m.label,
-              unit: MeasureUnit.fromWire(m.unit),
+              unit: m.key == api.MeasureKey.turnover
+                  ? MeasureUnit.times
+                  : MeasureUnit.fromWire(m.unit),
               family: family,
               isBalance: m.kind == 'balance',
               sensitive: m.sensitive,

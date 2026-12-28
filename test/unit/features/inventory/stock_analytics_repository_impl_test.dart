@@ -210,48 +210,51 @@ void main() {
   });
 
   group('kpis', () {
-    final stock = stockKpiResponseJson({
-      'stock_value': '6159998.60',
-      'stock_cost_coverage': '0.9589',
-      'on_hand': '159110.4251',
-      'suggested_quantity': '1044.1604',
-      'turnover': '2.1332',
-    });
+    /// Answers each request with the figures it asks for.
+    StockAnalyticsRepositoryImpl answering(List<RequestOptions> requests) =>
+        _repositoryWith((options) async {
+          requests.add(options);
+          final asked = (options.data as Map)['measures'] as List;
+          return _ok(
+            stockKpiResponseJson({
+              for (final e in const {
+                'stock_value': '6159998.60',
+                'stock_cost_coverage': '0.9589',
+                'on_hand': '159110.4251',
+                'suggested_quantity': '1044.1604',
+                'turnover': '2.1332',
+              }.entries)
+                if (asked.contains(e.key)) e.key: e.value,
+            }),
+          );
+        });
 
-    test('all warehouses is one request with the five measures', () async {
+    test('the balances and turnover, merged', () async {
       final requests = <RequestOptions>[];
-      final repository = _repositoryWith((options) async {
-        requests.add(options);
-        return _ok(
-          stockKpiResponseJson({
-            'stock_value': '6159998.60',
-            'stock_cost_coverage': '0.9589',
-            'on_hand': '159110.4251',
-            'suggested_quantity': '1044.1604',
-            'turnover': '2.1332',
-          }),
-        );
-      });
+      final kpis = await answering(
+        requests,
+      ).kpis(const StockAnalyticsQuery(allWarehouses: true), _today);
 
-      final kpis = await repository.kpis(
-        const StockAnalyticsQuery(allWarehouses: true),
-        _today,
-      );
-
-      expect(requests, hasLength(1));
-      expect(requests.single.path, '/api/v1/analytics/query');
-      final body = requests.single.data as Map<String, Object?>;
-      expect(body['measures'], [
+      expect(requests, hasLength(2));
+      final [balances, turnover] = [
+        for (final r in requests) r.data as Map<String, Object?>,
+      ];
+      expect(requests.first.path, '/api/v1/analytics/query');
+      expect(balances['measures'], [
         'stock_value',
         'stock_cost_coverage',
         'on_hand',
         'suggested_quantity',
-        'turnover',
       ]);
-      expect(body['start'], '2025-12-17');
-      expect(body['end'], '2026-12-17');
-      expect(body.containsKey('facility'), isFalse);
-      expect((body['filters'] as List), isEmpty);
+      expect(balances['start'], '2026-12-17');
+      expect(balances['end'], '2026-12-17');
+      expect(turnover['measures'], ['turnover']);
+      expect(turnover['start'], '2025-12-17');
+      expect(turnover['end'], '2026-12-17');
+      for (final body in [balances, turnover]) {
+        expect(body.containsKey('facility'), isFalse);
+        expect(body['filters'], isEmpty);
+      }
       expect(kpis.stockValue, '6159998.60');
       expect(kpis.costCoverage, '0.9589');
       expect(kpis.onHand, '159110.4251');
@@ -259,29 +262,35 @@ void main() {
       expect(kpis.turnover, '2.1332');
     });
 
-    test('one warehouse is one request, every measure by warehouse', () async {
+    test('one warehouse and one product filter both', () async {
       final requests = <RequestOptions>[];
-      final repository = _repositoryWith((options) async {
-        requests.add(options);
-        return _ok(stock);
-      });
+      await answering(
+        requests,
+      ).kpis(const StockAnalyticsQuery(warehouseId: 7, productId: 5), _today);
+      for (final r in requests) {
+        expect((r.data as Map)['filters'], [
+          {
+            'dimension': 'warehouse',
+            'values': ['7'],
+          },
+          {
+            'dimension': 'product',
+            'values': ['5'],
+          },
+        ]);
+      }
+    });
 
-      final kpis = await repository.kpis(
-        const StockAnalyticsQuery(warehouseId: 7),
+    test('a day with no year before it: the balances, no turnover '
+        '(#580)', () async {
+      final requests = <RequestOptions>[];
+      final kpis = await answering(requests).kpis(
+        StockAnalyticsQuery(warehouseId: 7, asOf: DateTime(2025, 6, 30)),
         _today,
       );
-
-      final body = requests.single.data as Map<String, Object?>;
-      expect(body['measures'], contains('turnover'));
-      expect(body['filters'], [
-        {
-          'dimension': 'warehouse',
-          'values': ['7'],
-        },
-      ]);
-      expect(body.containsKey('facility'), isFalse);
+      expect(requests, hasLength(1));
       expect(kpis.stockValue, '6159998.60');
-      expect(kpis.turnover, '2.1332');
+      expect(kpis.turnover, isNull);
     });
 
     test('a null figure stays null', () async {

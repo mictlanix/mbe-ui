@@ -11,6 +11,10 @@ enum MeasureUnit {
   count,
   quantity,
   ratio,
+
+  /// How many times something happens in the period, such as turnover
+  /// (#587). The server sends it as a [ratio]; it is not a share.
+  times,
   days,
   unknown;
 

@@ -140,6 +140,11 @@ void main() {
       final field = tester.getRect(find.byType(TextFormField));
       final first = tester.getRect(find.text('Sucursal 1'));
       expect(first.bottom, lessThan(field.top));
+      // Clear of the field's floating label (#589).
+      expect(
+        tester.getRect(find.byType(ListView)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Item')).top),
+      );
       expect(first.top, greaterThan(field.top - 340));
       expect(wholeOptions(tester), greaterThanOrEqualTo(4));
     });

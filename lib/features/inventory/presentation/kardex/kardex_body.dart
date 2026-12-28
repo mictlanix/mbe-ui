@@ -130,7 +130,7 @@ class KardexExportButton extends ConsumerWidget {
           };
     const key = Key('kardex_export');
     if (!LayoutBreakpoints.isExpanded(context)) {
-      return IconButton(
+      return IconButton.outlined(
         key: key,
         icon: const Icon(Icons.download_outlined),
         tooltip: l10n.analyticsExploreExport,
@@ -293,27 +293,34 @@ class _KardexBody extends ConsumerWidget {
                 label: l10n.inventoryKardexColumnDate,
                 text: (m) => fmt.display.dateTime(m.date),
               ),
-              DataTableColumn(
+              DataTableColumn.text(
                 label: l10n.inventoryKardexColumnSource,
-                size: ColumnSize.M,
-                cellBuilder: (context, m) =>
-                    Text(kardexSourceLabel(l10n, m.movementType)),
+                text: (m) => kardexSourceLabel(l10n, m.movementType),
               ),
-              DataTableColumn(
+              // The number alone, always whole: Origen, beside it, says the
+              // type (#585).
+              DataTableColumn.fitted(
                 label: l10n.inventoryKardexColumnDocument,
-                size: ColumnSize.M,
+                fitText: _documentNumber,
                 cellBuilder: (context, m) {
+                  final number = _documentNumber(m);
                   final label = _documentLabel(l10n, m);
                   if (isKardexSalesOrder(_documentRef(m))) {
                     return _SalesOrderDocumentCell(
                       entry: m,
+                      number: number,
                       label: label,
                       linkStyle: linkStyle,
                     );
                   }
                   return route(m) == null
-                      ? Text(label)
-                      : Text(label, key: _documentKey(m), style: linkStyle);
+                      ? Text(number, semanticsLabel: label)
+                      : Text(
+                          number,
+                          key: _documentKey(m),
+                          semanticsLabel: label,
+                          style: linkStyle,
+                        );
                 },
               ),
               // One of Entrada and Salida is filled per row, unsigned;
@@ -399,17 +406,21 @@ class _KardexBody extends ConsumerWidget {
   }
 }
 
-/// A sales order's "{tipo} {número}": a link once `orderLinkTargetProvider`
+/// A sales order's number: a link once `orderLinkTargetProvider`
 /// finds where the user can open it (the register for a register sale, else
 /// Pedidos), plain text otherwise (#344).
 class _SalesOrderDocumentCell extends ConsumerWidget {
   const _SalesOrderDocumentCell({
     required this.entry,
+    required this.number,
     required this.label,
     required this.linkStyle,
   });
 
   final KardexEntry entry;
+  final String number;
+
+  /// What a screen reader says: the type and the number.
   final String label;
   final TextStyle linkStyle;
 
@@ -417,8 +428,13 @@ class _SalesOrderDocumentCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final target = ref.watch(orderLinkTargetProvider(entry.documentId!)).value;
     return target == null
-        ? Text(label)
-        : Text(label, key: _documentKey(entry), style: linkStyle);
+        ? Text(number, semanticsLabel: label)
+        : Text(
+            number,
+            key: _documentKey(entry),
+            semanticsLabel: label,
+            style: linkStyle,
+          );
   }
 }
 
@@ -432,15 +448,20 @@ KardexDocumentRef? _documentRef(KardexEntry m) => switch (m.documentId) {
 Key _documentKey(KardexEntry m) =>
     Key('kardex_doc_${m.movementType}_${m.documentId}');
 
-/// "{tipo} {número}": the type's name and the document's number, else the
-/// row's reference when it has one, else "—".
+/// The document's number, else the row's reference when it has one, else "—".
+String _documentNumber(KardexEntry m) =>
+    (m.documentId ?? (m.reference != 0 ? m.reference : null))?.toString() ??
+    emptyValuePlaceholder;
+
+/// "{tipo} {número}", what a screen reader says for the number.
 String _documentLabel(AppLocalizations l10n, KardexEntry m) {
-  final number = m.documentId ?? (m.reference != 0 ? m.reference : null);
-  if (number == null) return emptyValuePlaceholder;
-  return l10n.inventoryKardexDocumentRef(
-    kardexSourceLabel(l10n, m.movementType),
-    '$number',
-  );
+  final number = _documentNumber(m);
+  return number == emptyValuePlaceholder
+      ? number
+      : l10n.inventoryKardexDocumentRef(
+          kardexSourceLabel(l10n, m.movementType),
+          number,
+        );
 }
 
 /// The movement's direction: 1 in, -1 out, 0 neither.

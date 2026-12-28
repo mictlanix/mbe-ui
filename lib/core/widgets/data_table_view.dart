@@ -290,6 +290,7 @@ class DataTableView<T> extends StatefulWidget {
     this.shrinkWrap = false,
     this.margin,
     this.frozenColumns = 1,
+    this.footer,
   }) : assert(
          pagination == null || onPageChanged != null,
          'onPageChanged is required when pagination is supplied',
@@ -343,6 +344,11 @@ class DataTableView<T> extends StatefulWidget {
   /// The first by default; e.g. 2 when a photo comes before the code. Has no
   /// effect while the table fits.
   final int frozenColumns;
+
+  /// The table's totals, drawn as the last band of its card, in the heading
+  /// row's tint (#583). Always whole and in view: it does not scroll with the
+  /// rows.
+  final Widget? footer;
 
   @override
   State<DataTableView<T>> createState() => _DataTableViewState<T>();
@@ -597,30 +603,28 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           renderEmptyRowsInTheEnd: false,
           // With a [margin] or shrink-wrapped, the Card is ours (below), so
           // [margin] applies; otherwise the library's Card has the theme's.
-          wrapInCard: !widget.shrinkWrap && widget.margin == null,
+          wrapInCard:
+              !widget.shrinkWrap &&
+              widget.margin == null &&
+              widget.footer == null,
         ),
       );
       if (!widget.shrinkWrap) {
-        if (widget.margin == null) return table;
-        return Card(
-          margin: widget.margin,
-          semanticContainer: false,
-          child: table,
-        );
+        if (widget.margin == null && widget.footer == null) return table;
+        return _card(context, Expanded(child: table), table);
       }
 
+      final height =
+          headingRowHeight +
+          pagination.items.length * dataRowHeight +
+          (pagination.items.length + 1) * _dividerThickness +
+          _paginatorHeight;
+      if (widget.footer != null) {
+        return _card(context, SizedBox(height: height, child: table), table);
+      }
       return SizedBox(
-        height:
-            headingRowHeight +
-            pagination.items.length * dataRowHeight +
-            (pagination.items.length + 1) * _dividerThickness +
-            _paginatorHeight +
-            _cardChrome(context),
-        child: Card(
-          margin: widget.margin,
-          semanticContainer: false,
-          child: table,
-        ),
+        height: height + _cardChrome(context),
+        child: _card(context, table, table),
       );
     }
 
@@ -642,6 +646,7 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
     // explicitly so all catalog/list tables render identically regardless
     // of whether they paginate (constitution §VI: implemented once, shared).
     const dividerThickness = _dividerThickness;
+    assert(widget.footer == null, 'footer needs pagination');
     final card = Card(
       margin: widget.margin,
       semanticContainer: false,
@@ -675,6 +680,47 @@ class _DataTableViewState<T> extends State<DataTableView<T>> {
           (rows.length + 1) * dividerThickness +
           _cardChrome(context),
       child: card,
+    );
+  }
+
+  /// The card around a paginated [table]; with a [DataTableView.footer],
+  /// around [sizedTable] and the footer's band under it.
+  Widget _card(BuildContext context, Widget sizedTable, Widget table) {
+    final footer = widget.footer;
+    if (footer == null) {
+      return Card(
+        margin: widget.margin,
+        semanticContainer: false,
+        child: table,
+      );
+    }
+    final theme = Theme.of(context);
+    return Card(
+      margin: widget.margin,
+      semanticContainer: false,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          sizedTable,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainer,
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: kTableMargin,
+                vertical: theme.spacing.md,
+              ),
+              child: footer,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,9 +1,11 @@
+import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
@@ -105,8 +107,14 @@ void main() {
   Finder inTotal(String text) =>
       find.descendant(of: key('stock_total'), matching: find.text(text));
 
-  Finder inTable(String text) =>
-      find.descendant(of: key('stock_table'), matching: find.text(text));
+  /// In the columns and rows, not in the totals under them.
+  Finder inTable(String text) => find.descendant(
+    of: find.descendant(
+      of: key('stock_table'),
+      matching: find.byType(PaginatedDataTable2),
+    ),
+    matching: find.text(text),
+  );
 
   Uri location(GoRouter router) =>
       router.routerDelegate.currentConfiguration.uri;
@@ -197,16 +205,65 @@ void main() {
         tester.widget<Text>(key('stock_kpi_uncosted')).data,
         l10n.inventoryStockKpiUncostedCount(fmt.count(283)),
       );
-      expect(
-        tester.widget<Text>(key('stock_kpi_turnover')).data,
-        fmt.quantity('2.1332'),
-      );
+      expect(tester.widget<Text>(key('stock_kpi_turnover')).data, '2.13×');
       // One warehouse: its own turnover, under the plain label.
       expect(find.text(l10n.inventoryStockKpiTurnover), findsOneWidget);
       expect(h.stockAnalytics.kpisCalls, hasLength(1));
       expect(
         tester.widget<Text>(key('stock_scope')).data,
         l10n.inventoryStockScope(date(DateTime(2026, 12, 17))),
+      );
+    });
+
+    testWidgets('a day with no year before it: Rotación is a dash that says '
+        'why, with no banner (#580)', (tester) async {
+      serve(pairs());
+      h.stockAnalytics.kpisHandler = (_) async =>
+          h.stockAnalytics.kpisResult.copyWith(turnover: null);
+      await h.pumpStock(
+        tester,
+        who: costUser,
+        location: '/inventory/stock?warehouse=3&as-of=2025-06-30',
+      );
+      expect(key('stock_kpis_error'), findsNothing);
+      expect(
+        tester.widget<Text>(key('stock_kpi_value')).data,
+        isNot(emptyValuePlaceholder),
+      );
+      expect(
+        tester.widget<Text>(key('stock_kpi_turnover')).data,
+        emptyValuePlaceholder,
+      );
+      expect(
+        find.byTooltip(l10n.inventoryStockKpiTurnoverNoYear),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a text search: the figures it cannot narrow are dashes, and '
+        'are not asked for (#582)', (tester) async {
+      serve(pairs());
+      h.stockAnalytics.countHandler = (_, _) async => 2;
+      await h.pumpStock(
+        tester,
+        who: costUser,
+        location: '/inventory/stock?warehouse=3&search=tubo',
+      );
+      expect(h.stockAnalytics.listCalls.last.search, 'tubo');
+      expect(h.stockAnalytics.kpisCalls, isEmpty);
+      for (final k in ['value', 'coverage', 'turnover']) {
+        expect(
+          tester.widget<Text>(key('stock_kpi_$k')).data,
+          emptyValuePlaceholder,
+        );
+      }
+      expect(
+        find.byTooltip(l10n.inventoryStockKpiNotSearched),
+        findsNWidgets(3),
+      );
+      expect(
+        tester.widget<Text>(key('stock_kpi_uncosted')).data,
+        l10n.inventoryStockKpiUncostedCount('2'),
       );
     });
 
@@ -228,14 +285,31 @@ void main() {
       expect(inTotal(l10n.inventoryStockColumnOnHand), findsOneWidget);
       expect(inTotal(l10n.analyticsColStockValue), findsOneWidget);
       expect(inTotal(l10n.analyticsColStockSuggested), findsOneWidget);
-      // Outside the table, below it.
+      // The last band of the table's card, with the page's margin under it
+      // (#583).
+      final card = find.descendant(
+        of: key('stock_table'),
+        matching: find.byType(Card),
+      );
       expect(
-        find.descendant(of: key('stock_table'), matching: key('stock_total')),
-        findsNothing,
+        find.descendant(of: card, matching: key('stock_total')),
+        findsOneWidget,
       );
       expect(
         tester.getTopLeft(key('stock_total')).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(key('stock_table')).dy),
+        greaterThan(
+          tester.getBottomLeft(find.byIcon(Icons.chevron_right).last).dy,
+        ),
+      );
+      final screen =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(
+        tester.getBottomLeft(key('stock_total')).dy,
+        lessThan(screen - 12),
+      );
+      expect(
+        tester.widget<Text>(key('stock_total_label')).style?.fontWeight,
+        FontWeight.w700,
       );
       expect(
         tester.widget<Text>(key('stock_total_to_reorder')).data,

@@ -38,6 +38,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(MaterialApp), findsOneWidget);
+
+    // Flutter's own texts, such as a table's counter, group numbers as the
+    // app's formatters do: es-MX, not Spain's "10.978" (#581).
+    final context = tester.element(find.byType(Scaffold).first);
+    expect(MaterialLocalizations.of(context).formatDecimal(10978), '10,978');
   });
 
   // #503: with the session still loading no facility or right is known, and a

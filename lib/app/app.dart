@@ -43,7 +43,10 @@ class App extends ConsumerWidget {
       darkTheme: appTheme.dark,
       themeMode: preferences.themeMode,
       locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
+      // The resolved locale first: the list has no regions, so without it
+      // Flutter's own texts would take Spain's formats for es-MX and a
+      // table's counter would read "10.978" (#581).
+      supportedLocales: [locale, ...AppLocalizations.supportedLocales],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // Resolves the width tier once, above the Navigator, and re-applies a
       // tier-resolved theme (spec 022 research R1) so every route/dialog/

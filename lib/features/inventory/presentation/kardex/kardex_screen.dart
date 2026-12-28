@@ -107,12 +107,20 @@ class _KardexScreenState extends ConsumerState<KardexScreen> {
       case KardexSelectionState.incomplete:
         // "Elegir" opens the sheet; it is absent when the sheet has no
         // picker for what is missing.
-        final canPick =
-            (selection.productId != null || canReadProducts) &&
-            (selection.warehouseId != null || canReadWarehouses);
+        final needsProducts = selection.productId == null && !canReadProducts;
+        final needsWarehouses =
+            selection.warehouseId == null && !canReadWarehouses;
         body = ListEmptyView(
-          message: l10n.inventoryKardexIncompletePrompt,
-          createLabel: canPick ? l10n.inventoryKardexIncompleteButton : null,
+          // What can't be picked names the missing permission (#584).
+          message: switch ((needsProducts, needsWarehouses)) {
+            (true, true) => l10n.inventoryKardexNoPickersMessage,
+            (true, false) => l10n.inventoryKardexNoProductsMessage,
+            (false, true) => l10n.inventoryKardexNoWarehousesMessage,
+            (false, false) => l10n.inventoryKardexIncompletePrompt,
+          },
+          createLabel: needsProducts || needsWarehouses
+              ? null
+              : l10n.inventoryKardexIncompleteButton,
           onCreate: _openSheet,
         );
       case KardexSelectionState.reversed:
