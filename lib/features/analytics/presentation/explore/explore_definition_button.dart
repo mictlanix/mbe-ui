@@ -16,7 +16,7 @@ const _maxWidth = 480.0;
 /// "Definición" beside the result's scope line (#562): a small read-only
 /// window with the measures, groupings, filters, order and row limit of the
 /// result on screen. What is not set has no row.
-class ExploreDefinitionButton extends ConsumerWidget {
+class ExploreDefinitionButton extends ConsumerStatefulWidget {
   const ExploreDefinitionButton({
     super.key,
     required this.definition,
@@ -31,7 +31,34 @@ class ExploreDefinitionButton extends ConsumerWidget {
   final api.Grain? grain;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ExploreDefinitionButton> createState() =>
+      _ExploreDefinitionButtonState();
+}
+
+class _ExploreDefinitionButtonState
+    extends ConsumerState<ExploreDefinitionButton> {
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// A click doesn't focus the button, and Escape closes the window only from
+  /// the focused button: the window itself has nothing to focus.
+  void _toggle(MenuController controller) {
+    if (controller.isOpen) {
+      controller.close();
+    } else {
+      _focusNode.requestFocus();
+      controller.open();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ExploreDefinitionButton(:definition, :catalog, :grain) = widget;
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final spacing = theme.spacing;
@@ -106,12 +133,13 @@ class ExploreDefinitionButton extends ConsumerWidget {
     ];
 
     return MenuAnchor(
+      childFocusNode: _focusNode,
       builder: (_, controller, _) => TextButton.icon(
         key: const Key('explore_definition'),
         icon: const Icon(Icons.tune),
         label: Text(l10n.analyticsExploreSummary),
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
+        focusNode: _focusNode,
+        onPressed: () => _toggle(controller),
       ),
       menuChildren: [
         ConstrainedBox(

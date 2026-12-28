@@ -647,6 +647,16 @@ void main() {
       expect(window, findsNothing);
     });
 
+    testWidgets('Escape closes it after a click opened it', (tester) async {
+      await pump(tester);
+      await open(tester);
+      expect(window, findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(window, findsNothing);
+    });
+
     testWidgets('it goes away while another request loads', (tester) async {
       await pump(tester);
       await open(tester);
