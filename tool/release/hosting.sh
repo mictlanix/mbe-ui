@@ -9,6 +9,8 @@ REPOSITORY="mbe-web"
 IMAGE_REPO="registry.digitalocean.com/$REGISTRY/$REPOSITORY"
 DEPLOY_TIMEOUT=300
 CONFIRM_TIMEOUT=120
+KEEP_RELEASES=3
+RECLAIM_ABOVE=400000000 # bytes; the free plan holds about 524 million
 SITE_URL=""
 
 # --- release tags: <deployment>-<x.y.z>-<build>[-dirty] ----------------------
@@ -33,6 +35,16 @@ find_tag() { # find_tag BUILD: the tag with that build, or return 1
     fi
   done
   return 1
+}
+
+# Tags (newest first) beyond the first KEEP, never the live one.
+releases_to_delete() { # releases_to_delete LIVE_TAG KEEP
+  local t n=0
+  while IFS= read -r t; do
+    [[ -n "$t" ]] || continue
+    n=$((n + 1))
+    if [[ $n -gt $2 && "$t" != "$1" ]]; then printf '%s\n' "$t"; fi
+  done
 }
 
 # --- deployment and app -----------------------------------------------------
@@ -184,13 +196,42 @@ confirm_live() { # confirm_live BUILD [PREVIOUS_BUILD]
   done
 }
 
-# Delete a release's image from the registry.
+# Delete a release's image from the registry, unless another tag shares it.
 delete_release() { # delete_release TAG
-  local digest
-  digest="$(doctl registry repository list-tags "$REPOSITORY" -o json |
-    jq -r --arg t "$1" '(. // [])[] | select(.tag == $t) | .manifest_digest')" || return 1
+  local json digest
+  json="$(doctl registry repository list-tags "$REPOSITORY" -o json)" || return 1
+  digest="$(jq -r --arg t "$1" '(. // [])[] | select(.tag == $t) | .manifest_digest' <<<"$json")" || return 1
   [[ -n "$digest" ]] || return 1
+  [[ "$(jq --arg d "$digest" '[.[] | select(.manifest_digest == $d)] | length' <<<"$json")" == "1" ]] || return 1
   doctl registry repository delete-manifest "$REPOSITORY" "$digest" --force >/dev/null
+}
+
+# Keep the newest releases and the live one. The release is already live, so
+# nothing here may fail it: every problem is a warning.
+clean_up_releases() {
+  local app live tags t used
+  app="$(app_json)" || app=""
+  [[ -z "$app" ]] || live="$(active_tag "$app")"
+  if [[ -z "${live:-}" ]]; then
+    warn "old releases not removed: could not tell which release is live"
+    return 0
+  fi
+  tags="$(registry_tags | release_tags "$DEPLOYMENT")" || tags=""
+  while IFS= read -r t; do
+    [[ -n "$t" ]] || continue
+    if delete_release "$t"; then info "removed old release $t"; else warn "could not remove old release $t"; fi
+  done <<<"$(releases_to_delete "$live" "$KEEP_RELEASES" <<<"$tags")"
+
+  # Deleting only unlists an image; reclaiming its storage blocks uploads for up
+  # to 15 minutes, so do it rarely. Never with --include-untagged-manifests.
+  used="$(doctl registry get -o json | jq -r '.[0].storage_usage_bytes // 0')" || used=0
+  if [[ "$used" =~ ^[0-9]+$ && $used -gt $RECLAIM_ABOVE ]]; then
+    if doctl registry garbage-collection start "$REGISTRY" --force >/dev/null; then
+      info "reclaiming registry storage; uploads are blocked for up to 15 minutes"
+    else
+      warn "could not start reclaiming registry storage"
+    fi
+  fi
 }
 
 publish_hosted() {
@@ -218,6 +259,7 @@ publish_hosted() {
 
   confirm_live "$BUILD" "$previous"
   DESTINATION="$SITE_URL"
+  clean_up_releases || warn "old releases were not cleaned up"
 }
 
 # --- list and restore -------------------------------------------------------

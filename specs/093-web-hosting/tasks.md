@@ -61,10 +61,10 @@
 **Goal**: old releases are removed automatically.
 **Independent test**: quickstart Q6.
 
-- [ ] T021 [US3] In `tool/release/hosting.sh` add the pure function `releases_to_delete LIVE_TAG KEEP`: reads a deployment's tags on stdin (newest first, from `release_tags`) and prints those after the first KEEP, never LIVE_TAG.
-- [ ] T022 [US3] In `tool/release/hosting_test.sh` cover T021: fewer than KEEP prints nothing; a live release older than the newest 3 is not printed; another deployment's tags never appear when piped through `release_tags`.
-- [ ] T023 [US3] In `tool/release/hosting.sh` add `clean_up_releases`: for each tag from `releases_to_delete <live> 3`, find its digest with `doctl registry repository list-manifests mbe-web -o json`, `doctl registry repository delete-manifest mbe-web <digest> --force`, and name it with `info`. Skip a digest that another tag also points to. Then, only if `doctl registry get -o json` shows `storage_usage_bytes` above 400000000, `doctl registry garbage-collection start mictlanix --force` (never `--include-untagged-manifests`). Every failure is a `warn`, never `die`.
-- [ ] T024 [US3] In `tool/release/web.sh`, call `clean_up_releases` in `publish_web` after `confirm_live` succeeds, so a failure there never fails the release (check it under `set -e`).
+- [x] T021 [US3] In `tool/release/hosting.sh` add the pure function `releases_to_delete LIVE_TAG KEEP`: reads a deployment's tags on stdin (newest first, from `release_tags`) and prints those after the first KEEP, never LIVE_TAG.
+- [x] T022 [US3] In `tool/release/hosting_test.sh` cover T021: fewer than KEEP prints nothing; a live release older than the newest 3 is not printed; another deployment's tags never appear when piped through `release_tags`.
+- [x] T023 [US3] In `tool/release/hosting.sh` add `clean_up_releases`: for each tag from `releases_to_delete <live> 3`, find its digest with `doctl registry repository list-manifests mbe-web -o json`, `doctl registry repository delete-manifest mbe-web <digest> --force`, and name it with `info`. Skip a digest that another tag also points to. Then, only if `doctl registry get -o json` shows `storage_usage_bytes` above 400000000, `doctl registry garbage-collection start mictlanix --force` (never `--include-untagged-manifests`). Every failure is a `warn`, never `die`.
+- [x] T024 [US3] In `tool/release/web.sh`, call `clean_up_releases` in `publish_web` after `confirm_live` succeeds, so a failure there never fails the release (check it under `set -e`).
 - [ ] T025 [US3] Run quickstart Q6.
 
 ## Phase 6: User Story 4 - Host another deployment (P3)

@@ -39,4 +39,19 @@ expect "version, dirty and dashed name" "$(tag_version demo-2-1.0.0-5-dirty)" "1
 expect "find a build" "$(find_tag 1000 <<<"$(release_tags demo <<<"$TAGS")")" "demo-1.0.0-1000-dirty"
 if find_tag 5 <<<"$(release_tags demo <<<"$TAGS")"; then die "test failed: found another deployment's build"; fi
 
+FIVE="demo-1.0.0-5
+demo-1.0.0-4
+demo-1.0.0-3
+demo-1.0.0-2
+demo-1.0.0-1"
+expect "delete beyond the newest 3" "$(releases_to_delete demo-1.0.0-5 3 <<<"$FIVE")" "demo-1.0.0-2
+demo-1.0.0-1"
+expect "never delete an old live release" "$(releases_to_delete demo-1.0.0-1 3 <<<"$FIVE")" "demo-1.0.0-2"
+expect "nothing to delete at the limit" "$(releases_to_delete demo-1.0.0-5 5 <<<"$FIVE")" ""
+expect "nothing to delete without releases" "$(releases_to_delete demo-1.0.0-5 3 <<<"")" ""
+expect "never another deployment's" "$(release_tags demo <<<"$FIVE
+cm-1.0.0-9
+demo-2-1.0.0-8
+cm-1.0.0-0" | releases_to_delete demo-1.0.0-5 4)" "demo-1.0.0-1"
+
 printf 'hosting_test: %d checks passed\n' "$((COUNT + 1))"
