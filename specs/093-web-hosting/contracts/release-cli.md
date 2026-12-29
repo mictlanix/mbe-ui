@@ -29,7 +29,7 @@ tool/release.sh web <deployment> --restore <build>  make an earlier release live
 - `DIGITALOCEAN_ACCESS_TOKEN` not set, or rejected
 - Docker, `doctl` or `jq` missing; Docker not running
 - `deploy/<deployment>.app.yaml` invalid, or breaking a rule in the data model
-- a registry clean-up is running (try again in up to 15 minutes)
+- a registry clean-up is running (try again in about 20 minutes)
 - this release's tag already exists, with or without `-dirty`
 
 ## Publish sequence

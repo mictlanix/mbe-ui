@@ -162,7 +162,7 @@ tool/release.sh web demo --restore <build>    # no rebuild; works from any branc
 
 Restoring changes only the web app, not the API or its data. The 3 newest releases
 are kept, plus the live one. When the registry passes 400 MB the script also
-reclaims storage, which blocks uploads (not the sites) for up to 15 minutes.
+reclaims storage, which blocks uploads (not the sites) for about 15 minutes.
 
 A deployment without `deploy/<deployment>.app.yaml` is built but not published. To
 serve it from your own web server, copy `build/web/`:
@@ -281,7 +281,7 @@ falls back to white-label artwork.
   only after checking they are overlay files.
 - *iOS export fails on the unsigned archive* — switch `tool/release/ios.sh` to
   sign at archive time (see `specs/045-deploy-scripts/research.md` R3).
-- *Web: a registry clean-up is running* — wait up to 15 minutes; the site is not
+- *Web: a registry clean-up is running* — wait about 15 minutes; the site is not
   affected, and `--restore` still works.
 - *Web: the registry refused the image* — storage is probably full. Check with
   `doctl registry get`, then `doctl registry garbage-collection start --force`.

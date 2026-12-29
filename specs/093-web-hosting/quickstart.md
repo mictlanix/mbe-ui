@@ -87,5 +87,5 @@ RELEASING.md to host a temporary deployment. Before that, for free, copy
 | Step | Result |
 |---|---|
 | Q4 | Pass. Build 521548 restored over 521568 in 41 s (SC-002). An unknown build exits 3 with the list; `~/.docker/config.json` has no registry entry. |
-| Q6 | Pass. Rolled back to 521548, then published two more: only 521548 was removed, after it stopped being live. Releases took 152–163 s. Each added 22.6 MB, so 15 in a row need about 370 MB with the shared layers (SC-005). Publishing during a reclaim stops in preflight. |
+| Q6 | Pass. Rolled back to 521548, then published two more: only 521548 was removed, after it stopped being live. Releases took 152–163 s. Each added 22.6 MB, so 15 in a row need about 370 MB with the shared layers (SC-005). Publishing during a reclaim stops in preflight. The reclaim took 16 minutes and freed 87 MB (183 to 96 MB); the 3 kept releases and the site were unaffected. |
 | Q7 | Free part passed (a copied file with another site's name is refused). The second $5 site is pending the user's approval. |

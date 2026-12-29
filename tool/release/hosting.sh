@@ -99,7 +99,7 @@ preflight_publish() {
   doctl apps spec validate --schema-only "$spec" >/dev/null 2>&1 || problem "$spec is not a valid app spec"
 
   if doctl registry garbage-collection get-active >/dev/null 2>&1; then
-    problem "a registry clean-up is running and blocks uploads; try again in up to 15 minutes"
+    problem "a registry clean-up is running and blocks uploads; try again in about 20 minutes"
   fi
   tag="$DEPLOYMENT-$(version_name)-$BUILD"
   tags="$(registry_tags)" || tags="" # nothing uploaded yet is not a problem
@@ -222,12 +222,12 @@ clean_up_releases() {
     if delete_release "$t"; then info "removed old release $t"; else warn "could not remove old release $t"; fi
   done <<<"$(releases_to_delete "$live" "$KEEP_RELEASES" <<<"$tags")"
 
-  # Deleting only unlists an image; reclaiming its storage blocks uploads for up
-  # to 15 minutes, so do it rarely. Never with --include-untagged-manifests.
+  # Deleting only unlists an image; reclaiming its storage blocks uploads for about
+  # 15 minutes, so do it rarely. Never with --include-untagged-manifests.
   used="$(doctl registry get -o json | jq -r '.[0].storage_usage_bytes // 0')" || used=0
   if [[ "$used" =~ ^[0-9]+$ && $used -gt $RECLAIM_ABOVE ]]; then
     if doctl registry garbage-collection start "$REGISTRY" --force >/dev/null; then
-      info "reclaiming registry storage; uploads are blocked for up to 15 minutes"
+      info "reclaiming registry storage; uploads are blocked for about 15 minutes"
     else
       warn "could not start reclaiming registry storage"
     fi
