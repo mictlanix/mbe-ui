@@ -39,7 +39,7 @@ part 'response_run_view_api_v1_analytics_views_analytics_view_id_run_post.g.dart
 /// * [alerts]
 /// * [items]
 /// * [total]
-/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
+/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413). Receivables: amount is null with `analytics.history_missing` (#435).
 /// * [start]
 /// * [end]
 /// * [customer]

@@ -20,7 +20,7 @@ class PayablesView {
   });
 
   final CatalogPage<PartyAccountSummary> page;
-  final AccountTotals totals;
+  final AccountTotals? totals;
 
   /// Only orders confirmed on or after it count. Null means balances start at
   /// go-live, so nothing is listed yet (spec 084 FR-007).

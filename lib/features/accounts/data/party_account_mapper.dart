@@ -43,6 +43,18 @@ PartyAccountSummary mapSummary(api.PartySummary s) => PartyAccountSummary(
   availableCredit: _amountOrNull(s.availableCredit),
 );
 
+/// The server sends the three figures together, or null for all of them when
+/// the month-end read was never recorded (mbe-api#435).
+AccountTotals? _totals(api.AccountTotals t) =>
+    switch ((t.owed, t.overdue, t.buckets)) {
+      (final owed?, final overdue?, final buckets?) => AccountTotals(
+        owed: _amount(owed),
+        overdue: _amount(overdue),
+        buckets: mapBuckets(buckets),
+      ),
+      _ => null,
+    };
+
 AccountsPage mapPage(api.AccountsSummaryResponse r) => AccountsPage(
   items: r.items.map(mapSummary).toList(),
   total: r.total,
@@ -50,11 +62,7 @@ AccountsPage mapPage(api.AccountsSummaryResponse r) => AccountsPage(
     facilityId: r.scope.facility,
     allFacilities: r.scope.allFacilities,
   ),
-  totals: AccountTotals(
-    owed: _amount(r.totals.owed),
-    overdue: _amount(r.totals.overdue),
-    buckets: mapBuckets(r.totals.buckets),
-  ),
+  totals: _totals(r.totals),
   cutoff: r.cutoff,
   asOf: r.asOf?.toDateTime(),
   missingMonthEnds: missingMonthEnds(r.warnings),

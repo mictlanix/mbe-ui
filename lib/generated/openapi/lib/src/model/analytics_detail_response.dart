@@ -18,7 +18,7 @@ part 'analytics_detail_response.g.dart';
 /// * [asOf] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.
 /// * [items]
 /// * [total]
-/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
+/// * [sums] - amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413). Receivables: amount is null with `analytics.history_missing` (#435).
 /// * [start] - The period's dates as run: the request's, or those a saved view's period resolved to (#400). Always present in the route and view answers.
 /// * [end]
 /// * [warnings] - Receivables: `analytics.history_missing` when the month-end listed was never written; the list is then empty (#414).
@@ -35,7 +35,7 @@ abstract class AnalyticsDetailResponse
   @BuiltValueField(wireName: r'total')
   int get total;
 
-  /// amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413).
+  /// amount, quantity, discount, and cost and margin for holders of the cost privilege, over every page: they equal the aggregate. Orders, lines and refunds add, for holders, amount_with_cost (the amount of the lines that have a cost) and cost_coverage (amount_with_cost ÷ amount, null when amount is 0) (#413). Receivables: amount is null with `analytics.history_missing` (#435).
   @BuiltValueField(wireName: r'sums')
   BuiltMap<String, String?> get sums;
 

@@ -103,6 +103,20 @@ void main() {
         both,
       );
     });
+
+    test('Cuentas por cobrar\'s null totals are no totals, not an error or 0 '
+        '(#607)', () {
+      final page = mapPage(
+        _wire<api.AccountsSummaryResponse>({
+          ...pageJson(items: [], total: 0),
+          'totals': {'owed': null, 'overdue': null, 'buckets': null},
+        }),
+      );
+
+      expect(page.totals, isNull);
+      expect(page.items, isEmpty);
+      expect(page.missingMonthEnds, both);
+    });
   });
 
   void expectNote(String k) => expect(
@@ -120,6 +134,7 @@ void main() {
         harness.repository.pageResult = harness.repository.pageResult.copyWith(
           items: [],
           total: 0,
+          totals: null,
           asOf: _november,
           missingMonthEnds: [_october, _november],
         );
@@ -131,6 +146,8 @@ void main() {
 
         expectNote('receivables_history_missing');
         expect(find.text('No hay cuentas por cobrar abiertas.'), findsNothing);
+        expect(key('receivables_totals'), findsNothing);
+        expect(find.text('Reintentar'), findsNothing);
       });
     }
 

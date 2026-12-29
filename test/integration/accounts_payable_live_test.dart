@@ -118,7 +118,7 @@ void main() {
         if (page?.cutoff != null) return 'cutoff is set';
         expect(page!.items, isEmpty);
         expect(page!.total, 0);
-        expect(page!.totals.owed, Decimal.zero);
+        expect(page!.totals!.owed, Decimal.zero);
         return 'cutoff null: empty, as expected';
       });
 

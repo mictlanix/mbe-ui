@@ -204,9 +204,9 @@ class ReceivablesSummaryScreen extends ConsumerWidget {
                     key: const Key('receivables_history_missing'),
                     monthEnds: missing,
                   ),
-                if (hasRows)
+                if (view.totals case final totals? when hasRows)
                   ReceivablesTotalsStrip(
-                    totals: view.totals,
+                    totals: totals,
                     collection: collection,
                     // The tiles sum the filter, so they carry its branch and
                     // agent, not a customer.

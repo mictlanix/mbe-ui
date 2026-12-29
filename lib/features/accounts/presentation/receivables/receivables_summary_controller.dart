@@ -27,7 +27,7 @@ class ReceivablesView {
 
   final CatalogPage<PartyAccountSummary> page;
   final AccountScope scope;
-  final AccountTotals totals;
+  final AccountTotals? totals;
 
   /// The day the balances are at, as the server answered (mbe-api#388).
   final DateTime? asOf;

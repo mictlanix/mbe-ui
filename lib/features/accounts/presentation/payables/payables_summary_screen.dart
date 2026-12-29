@@ -74,7 +74,8 @@ class PayablesSummaryScreen extends ConsumerWidget {
                       ? l10n.payablesCutoffNotSet
                       : l10n.payablesCutoffSince(fmt.display.date(view.cutoff)),
                 ),
-                if (hasRows) ReceivablesTotalsStrip(totals: view.totals),
+                if (view.totals case final totals? when hasRows)
+                  ReceivablesTotalsStrip(totals: totals),
               ],
             ),
           ),

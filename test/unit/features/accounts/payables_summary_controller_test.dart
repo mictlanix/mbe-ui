@@ -45,7 +45,7 @@ void main() {
     expect(call.skip, 0);
     expect(call.limit, payablesPageSize);
     expect(view.page.items, hasLength(2));
-    expect(view.totals.owed.toString(), '824450');
+    expect(view.totals!.owed.toString(), '824450');
   });
 
   test('paging maps to skip', () async {
