@@ -41,7 +41,8 @@ live again. Only a release that is not live can be deleted.
 | active deployment's image tag | which release is live |
 
 `demo` is the trial's app, renamed from `mbe-web-demo` to `xbe-app-test` on 2026-12-29.
-Its default address kept the old name; its own domain is `test.mbe.mictlanix.com`.
+Its default address kept the old name; its own domain is `test.mbe.mictlanix.com`. The
+same day it moved to the `cm` deployment, so that the site shows Casa Maestra's brand.
 
 ## Retention
 
