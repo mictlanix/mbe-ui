@@ -22,7 +22,7 @@ for re-litigation in clarify/plan:
    it to a web server (today: rsync to a private Mictlanix server) is outside
    the release tooling. The WebAssembly build is preferred for performance,
    with automatic fallback to the JavaScript build for browsers that cannot
-   run it.
+   run it. **Superseded 2026-12-28 by spec 093**, which publishes the web app.
 3. **iOS delivery stops at TestFlight.** Promoting a build to production
    remains a manual action in App Store Connect.
 3a. **Android is built, not shipped** (decided 2026-10-02). The Android
@@ -420,7 +420,7 @@ completes (or fails with a named reason) without waiting for input.
 
 - CI workflows (GitHub Actions or otherwise) — only CI-readiness is in scope.
 - Web hosting and publishing (DigitalOcean App Platform or any server); the
-  web script stops at the built bundle.
+  web script stops at the built bundle. *(Added later by spec 093.)*
 - macOS, Windows and Linux releases.
 - Any Google Play upload or publishing (internal testing, closed/open
   testing, production), and the Play Console app record. The Android build
