@@ -227,8 +227,6 @@ without changing any script.
 - Moving `test.mbe.mictlanix.com`, retiring its server, or the Android file it
   offers for download.
 - CI workflows, and an approval or promotion process between environments.
-- Hosting mbe-api, or the data behind the demo. The test API holds what looks
-  like real Casa Maestra data, so prospects should not get a sign-in until that
-  is settled; it needs its own issue.
+- Hosting mbe-api, or choosing the data behind the demo site.
 - Monitoring, alerts and automatic scaling.
 - Multi-threaded WebAssembly.
