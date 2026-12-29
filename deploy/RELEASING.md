@@ -4,7 +4,7 @@
 publishes it. One command per platform, or all three:
 
 ```bash
-tool/release.sh web     demo     # WebAssembly bundle in build/web/, NOT published
+tool/release.sh web     demo     # build, publish to its site and confirm it is live
 tool/release.sh ios     demo     # unsigned archive -> cloud-signed upload -> TestFlight
 tool/release.sh android demo     # signed .aab + .apk, NOT published
 tool/release.sh all     demo     # all three; one platform failing never hides the others
@@ -12,6 +12,8 @@ tool/release.sh all     demo     # all three; one platform failing never hides t
 tool/release.sh ios demo --build-only    # build, never upload/publish/tag
 tool/release.sh ios demo --allow-dirty   # release from an uncommitted tree (stated in output)
 tool/release.sh ios demo --push-tag      # also push the release tag to origin
+tool/release.sh web demo --releases      # web releases that can be restored
+tool/release.sh web demo --restore <build>  # make an earlier one live again
 tool/release.sh --list                   # valid deployments
 tool/release.sh --status                 # which brand the tree is configured for
 ```
@@ -24,7 +26,7 @@ never print a secret.
 
 Version name comes from `pubspec.yaml` (`1.0.0` of `1.0.0+1`; the `+n` is
 ignored). The build number is minutes since 2026-01-01 UTC, so it only ever
-goes up. A successful iOS upload is tagged `<deployment>/<platform>/v<version>-<build>`.
+goes up. A successful iOS upload or web release is tagged `<deployment>/<platform>/v<version>-<build>`.
 
 ## Files
 
@@ -32,6 +34,7 @@ goes up. A successful iOS upload is tagged `<deployment>/<platform>/v<version>-<
 |---|---|
 | `deploy/<deployment>.env` | app settings (`API_BASE_URL`, locale, formatting, brand tokens) passed with `--dart-define-from-file`; see `deploy/README.md` |
 | `deploy/<deployment>.release` | release settings: `BRAND` |
+| `deploy/<deployment>.app.yaml` | optional: hosting settings; its presence publishes the web app and starts a monthly charge |
 | `deploy/brands/<brand>/brand.properties` | native identity: bundle/application id, display name, iOS team, web title/short name/theme color |
 | `deploy/brands/<brand>/overlay/` | the brand's icons and splash (non-default brands only) |
 
@@ -67,7 +70,7 @@ export MBE_ANDROID_KEYSTORE_PASSWORD=...
 export MBE_ANDROID_KEY_ALIAS=upload
 export MBE_ANDROID_KEY_PASSWORD=...
 
-# DigitalOcean (doctl, Mictlanix team)
+# Web hosting (DigitalOcean, Mictlanix team)
 export DIGITALOCEAN_ACCESS_TOKEN=...
 ```
 
@@ -93,7 +96,7 @@ echo <KEYID> | pass insert -e mbe/ios/asc-key-id
 pass insert mbe/ios/asc-issuer-id
 pass insert -m mbe/ios/AuthKey_<KEYID>.p8 < ~/.private_keys/AuthKey_<KEYID>.p8
 
-pass insert mbe/digitalocean/api-token        # Mictlanix team token (app + account:read)
+pass insert mbe/digitalocean/api-token        # Mictlanix team token; scopes under One-time setup
 ```
 
 `~/.config/mbe/release.env` (mode 600) then becomes:
@@ -136,14 +139,36 @@ tool/release.sh android demo
 scp build/app/outputs/flutter-apk/app-release.apk <user>@<host>:/var/www/<site>/mbe-demo.apk
 ssh <user>@<host> chmod 644 /var/www/<site>/mbe-demo.apk
 
-# Web: build, then copy (keep the APK the --delete would otherwise remove)
+# Web: builds, publishes and confirms; needs Docker running
 tool/release.sh web demo
-rsync -av --delete --exclude mbe-demo.apk build/web/ <user>@<host>:/var/www/<site>/
 ```
 
-Then check the result: the build in App Store Connect → TestFlight,
-`curl -sI https://<site>/mbe-demo.apk` returns `200`, and the site loads with
-the new build number.
+Then check the result: the build in App Store Connect → TestFlight, and
+`curl -sI https://<site>/mbe-demo.apk` returns `200`. The web release checks its
+own build number on the public site before it reports success.
+
+### Web releases
+
+A release takes about 3 minutes and does not interrupt the site; for a few
+seconds visitors may get either version. If the new version cannot start,
+DigitalOcean keeps the previous one and the command exits `1`.
+
+To undo a release that went live but is wrong:
+
+```bash
+tool/release.sh web demo --releases           # * marks the live one
+tool/release.sh web demo --restore <build>    # no rebuild; works from any branch
+```
+
+Restoring changes only the web app, not the API or its data. The 3 newest releases
+are kept, plus the live one. When the registry passes 400 MB the script also
+reclaims storage, which blocks uploads (not the sites) for up to 15 minutes.
+
+A deployment without `deploy/<deployment>.app.yaml` is built but not published. To
+serve it from your own web server, copy `build/web/`:
+`rsync -av --delete --exclude mbe-demo.apk build/web/ <user>@<host>:/var/www/<site>/`
+(the exclude keeps an APK published there). For a hosted deployment, build with
+`--build-only` first.
 
 ## One-time setup
 
@@ -163,25 +188,43 @@ the new build number.
 3. Release builds fail without the four `MBE_ANDROID_*` variables; they are
    never signed with the debug key.
 
-**Web** (build only; hosting is not part of the release tooling)
-1. Build with `tool/release.sh web <deployment>`, then copy the bundle to your
-   web server, e.g.
-   `rsync -av --delete build/web/ <user>@<host>:/var/www/<site>/`.
-2. The server must send every unknown path to `index.html` so reloads and deep
-   links work (nginx: `try_files $uri $uri/ /index.html;`), and serve `.wasm`
-   as `application/wasm` and `.mjs` as JavaScript. Ubuntu's nginx `mime.types`
-   knows `.wasm` but not `.mjs`; without it Chrome refuses to start the
-   WebAssembly build and the PDF preview fails everywhere. Fix it once with
-   `sudo sed -i 's|^\(\s*application/javascript\s\+\)js;|\1js mjs;|' /etc/nginx/mime.types`
-   then `sudo nginx -t && sudo systemctl reload nginx`. Check:
-   `curl -sI https://<site>/main.dart.mjs` shows `application/javascript`.
-3. Optional: for multi-threaded WebAssembly, also send
-   `Cross-Origin-Opener-Policy: same-origin` and
-   `Cross-Origin-Embedder-Policy: require-corp` (then every cross-origin
-   resource, e.g. API product photos, must allow it). Without them the app runs
-   single-threaded WebAssembly, which is fine.
-4. The API must allow the web origin for cross-origin requests (CORS). If it
+**Web** (DigitalOcean App Platform)
+1. Get access to the Mictlanix team in DigitalOcean.
+2. API → Tokens → Generate New Token, with an expiry and these custom scopes:
+   `account` read; `app` create, read, update (add delete to take sites down);
+   `registry` create, read, update, delete. Scopes cannot be edited later. Store it
+   as shown under Credentials.
+3. Install `doctl` and Docker Desktop (`brew install doctl`; `jq` comes with macOS),
+   and keep Docker running while releasing.
+4. Once per team, already done:
+   `doctl registry create mictlanix --region sfo3 --subscription-tier starter`.
+5. The API must allow the web origin for cross-origin requests (CORS). If it
    does not, file an mbe-api issue; do not work around it in the client.
+
+*Host another deployment* (each site adds **$5 a month**: ask whoever pays):
+1. Copy `deploy/demo.app.yaml` to `deploy/<deployment>.app.yaml` and change `name` to
+   `mbe-web-<deployment>`. The preflight rejects any other name, so a copy can never
+   overwrite another site.
+2. Commit, then run `tool/release.sh web <deployment>`. It creates the site and prints
+   its address, which stays the same afterwards.
+
+A test and a production site for one customer are two deployments, each with its own
+`.env`, `.release` and `.app.yaml`.
+
+*Take a site down*: delete `deploy/<deployment>.app.yaml` and commit, then
+`doctl apps list` and `doctl apps delete <id>`. The charge stops with the app.
+
+*Costs*: $5 a month per site. The registry is on the free plan: one repository for
+the whole team and about 500 MB, enough for about five sites. The next plan is $5 a
+month. DigitalOcean can also reclaim storage without blocking uploads, a preview
+enabled in the console's Container Registry page; the script does not need it.
+
+*Your own web server instead*: it must serve `.wasm` as `application/wasm` and `.mjs`
+as JavaScript. Ubuntu's nginx `mime.types` lacks `.mjs`; without it Chrome refuses to
+start the WebAssembly build and the PDF preview fails everywhere. Fix it once with
+`sudo sed -i 's|^\(\s*application/javascript\s\+\)js;|\1js mjs;|' /etc/nginx/mime.types`
+then `sudo nginx -t && sudo systemctl reload nginx`. `tool/release/web/nginx.conf`
+is a working configuration.
 
 ## What the web build does
 
@@ -238,3 +281,9 @@ falls back to white-label artwork.
   only after checking they are overlay files.
 - *iOS export fails on the unsigned archive* — switch `tool/release/ios.sh` to
   sign at archive time (see `specs/045-deploy-scripts/research.md` R3).
+- *Web: a registry clean-up is running* — wait up to 15 minutes; the site is not
+  affected, and `--restore` still works.
+- *Web: the registry refused the image* — storage is probably full. Check with
+  `doctl registry get`, then `doctl registry garbage-collection start --force`.
+- *Web: not live after 300s* — look at the app's Activity in the DigitalOcean console;
+  the release may still go live. Running the command again is safe.
