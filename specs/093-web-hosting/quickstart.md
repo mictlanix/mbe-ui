@@ -88,4 +88,10 @@ RELEASING.md to host a temporary deployment. Before that, for free, copy
 |---|---|
 | Q4 | Pass. Build 521548 restored over 521568 in 41 s (SC-002). An unknown build exits 3 with the list; `~/.docker/config.json` has no registry entry. |
 | Q6 | Pass. Rolled back to 521548, then published two more: only 521548 was removed, after it stopped being live. Releases took 152–163 s. Each added 22.6 MB, so 15 in a row need about 370 MB with the shared layers (SC-005). Publishing during a reclaim stops in preflight. The reclaim took 16 minutes and freed 87 MB (183 to 96 MB); the 3 kept releases and the site were unaffected. |
-| Q7 | Free part passed (a copied file with another site's name is refused). The second $5 site is pending the user's approval. |
+| Q7 | Free part passed (a copied file with another site's name is refused). A temporary deployment, `hostcheck`, was hosted with three settings files and no script change (SC-006): published in 169 s at its own address, `demo` unaffected. Site, image and tag were deleted afterwards. |
+
+**2026-12-28, final check (T030)**
+
+- ShellCheck, `hosting_test.sh` (15 checks) and Q1 pass.
+- Publishing: 152–191 s (SC-001). Restoring: 41 s (SC-002). Registry: 22.6 MB per release on top of about 29 MB shared.
+- Q7 showed that `flutter build web` leaves files of earlier builds in `build/web`, so about 5 MB of an older SDK's files were being published. The build now empties that folder first; a clean bundle is 61 MB instead of 66.

@@ -74,12 +74,12 @@
 
 - [x] T026 [US4] In `deploy/RELEASING.md`: replace the "Web (build only…)" setup steps and the statements that web is not published (including the command block at the top) with: one-time setup (team access, token with `account:read`, `app` create/read/update, `registry` create/read/update/delete, kept in `pass`; `doctl`, `jq`, Docker running; registry `mictlanix`), publishing, `--releases`, `--restore`, what is kept and the 400 MB clean-up (optional console setting for automatic clean-up), hosting another deployment (copy `demo.app.yaml`, change `name`), taking a site down, and cost ($5 a month per site; free registry: one repository, about 500 MB). Keep the server-copy instructions only as the way to build without publishing.
 - [x] T027 [P] [US4] In `deploy/README.md`, add the optional `deploy/<deployment>.app.yaml` file and that it starts a monthly charge.
-- [ ] T028 [US4] Run quickstart Q7. The free part (copied file with the wrong name is rejected) first; **ask the user before creating the second $5 site**, and delete it afterwards.
+- [x] T028 [US4] Run quickstart Q7. The free part (copied file with the wrong name is rejected) first; **ask the user before creating the second $5 site**, and delete it afterwards.
 
 ## Phase 7: Polish
 
 - [x] T029 [P] Update `specs/045-deploy-scripts/spec.md` locked decision 2 and its "Out of Scope" web-hosting line with a one-line pointer: superseded by spec 093.
-- [ ] T030 Run `shellcheck`, `tool/release/hosting_test.sh` and quickstart Q1 once more; record the results, the publish and restore times (SC-001, SC-002) and the measured registry use per release in `specs/093-web-hosting/quickstart.md`.
+- [x] T030 Run `shellcheck`, `tool/release/hosting_test.sh` and quickstart Q1 once more; record the results, the publish and restore times (SC-001, SC-002) and the measured registry use per release in `specs/093-web-hosting/quickstart.md`.
 
 ## Dependencies
 

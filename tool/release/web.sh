@@ -9,6 +9,9 @@ preflight_web() {
 
 build_web() {
   info "building web (WebAssembly with JavaScript fallback)"
+  # Flutter leaves files of earlier builds (another brand or SDK) in place, and
+  # they would be published too.
+  rm -rf build/web
   flutter build web --release --wasm --no-web-resources-cdn \
     --build-name "$VERSION" --build-number "$BUILD" \
     --dart-define=BRAND_ID="$BRAND" \
