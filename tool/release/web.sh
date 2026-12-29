@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034,SC2154  # shares variables with tool/release.sh
 # Web build (spec 045 US1): WebAssembly bundle with JavaScript fallback.
-# Hosting is out of scope: copy build/web/ to the web server yourself.
+# Published when deploy/<deployment>.app.yaml exists (spec 093, hosting.sh).
 
-preflight_web() { :; }
+preflight_web() {
+  if [[ $BUILD_ONLY -eq 0 ]] && is_hosted; then preflight_publish; fi
+}
 
 build_web() {
   info "building web (WebAssembly with JavaScript fallback)"
@@ -24,5 +26,9 @@ build_web() {
 }
 
 publish_web() {
-  info "web is build-only: copy build/web/ to the web server (see deploy/RELEASING.md)"
+  if is_hosted; then
+    publish_hosted
+  else
+    info "not published: $(app_spec_file) does not exist (see deploy/RELEASING.md)"
+  fi
 }

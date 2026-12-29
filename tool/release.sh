@@ -14,6 +14,8 @@ SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]
 cd "$(dirname "$SELF")/.."
 # shellcheck source-path=SCRIPTDIR source=release/lib.sh
 source tool/release/lib.sh
+# shellcheck source-path=SCRIPTDIR source=release/hosting.sh
+source tool/release/hosting.sh
 
 BUILD_ONLY=0
 ALLOW_DIRTY=0
@@ -137,7 +139,7 @@ DESTINATION=""
 if [[ $BUILD_ONLY -eq 0 ]]; then
   "publish_$PLATFORM"
   TAG="$DEPLOYMENT/$PLATFORM/v$VERSION-$BUILD"
-  if [[ "$PLATFORM" == "ios" ]]; then
+  if [[ "$PLATFORM" == "ios" ]] || { [[ "$PLATFORM" == "web" ]] && is_hosted; }; then
     git tag -a "$TAG" -m "$DEPLOYMENT $PLATFORM $VERSION+$BUILD (commit $SHA)"
     info "tagged $TAG"
     [[ $PUSH_TAG -eq 1 ]] && git push origin "$TAG"

@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Web hosting on DigitalOcean App Platform",
   "branch": "093-web-hosting",
-  "currentStep": "tasks",
-  "status": "ready-to-implement",
+  "currentStep": "implement",
+  "status": "implementing",
   "history": [
     {
       "step": "specify",
@@ -46,6 +46,13 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-29T04:10:16.498Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T04:24:20.788Z"
     }
   ],
   "telemetryInstanceId": "2f9c07dd-f0ae-4cec-909b-147b04728168"
