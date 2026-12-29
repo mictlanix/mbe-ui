@@ -34,7 +34,9 @@ THEME="$(prop "$BRAND_PROPS" WEB_THEME_COLOR)"
 [[ "$THEME" =~ ^#[0-9A-Fa-f]{6}$ ]] || problem "$BRAND_PROPS: WEB_THEME_COLOR must be #RRGGBB"
 fail_if_problems
 
-WORK="$(make_tmp_dir)/tree"
+TMP_ROOT="$(mktemp -d)"
+TMP_DIRS+=("$TMP_ROOT")
+WORK="$TMP_ROOT/tree"
 trap 'git -C "$REPO_ROOT" worktree remove --force "$WORK" 2>/dev/null || true; cleanup' EXIT
 info "creating temporary worktree"
 git worktree add --detach -q "$WORK" HEAD

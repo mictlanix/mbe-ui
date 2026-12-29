@@ -7,7 +7,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUILD_EPOCH=1767225600 # 2026-01-01T00:00:00Z
 
 PROBLEMS=()
-TMP_DIRS=()
+TMP_DIRS=() # deleted by cleanup; add to it in the main shell, never inside $(...)
 
 info() { printf '[release] %s\n' "$*"; }
 warn() { printf '[release] warning: %s\n' "$*" >&2; }
@@ -174,13 +174,6 @@ XCC
 APPLICATION_ID=$APPLICATION_ID
 DISPLAY_NAME=$DISPLAY_NAME
 PROPS
-}
-
-make_tmp_dir() {
-  local d
-  d="$(mktemp -d)"
-  TMP_DIRS+=("$d")
-  printf '%s' "$d"
 }
 
 # Restore everything a release run changed in the tree or created in /tmp.
