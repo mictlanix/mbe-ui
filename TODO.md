@@ -129,3 +129,71 @@ Pos Sales
 ## 2026-10-22
 General
   - Text fields max size?
+
+
+## 2026-12-29
+
+campos de autocompletar
+
+Clientes:
+
+tipo de cliente
+    persona -> nombre y apellidos + telefono obligatorios
+
+- Deshabilitar convenios de proveedores
+
+
+Formas de pago
+    Precio  + 1.5%
+    Comision sólo para Reporte 
+    quitar formas de pago de infonavit
+
+
+
+Cerrar sesion de punto de venta después de n minutos de inactividad
++ PIN
+
+Timeout por perfil para requerir pin
+
+filtro de vendedor se ve raro
+
+empleados cambiar a perfilado + rol
+
+rh enviará datos para alta de empleados
++ gafete
+
+
+Sucursla
+    Mensaje de recibo multilinea
+    LOTE PREDETERMINADO?
+
+
+Acordiones
+Buscar en menu
+5 o N opciones de menu mas recurrente y/o favoritas
+
+cotizaciones:
+    filtro de cliente muestra id al seleccionar uno
+    agregar nuevo cliente pide código al principio y no al final
+    COMENTARIOS MULTILINEA EN COTIZACIONES
+    Pie de pagina de la cotizacion con datos de pago
+    Revisar navegacion, ej back me mandó a busqueda avanzada
+    Lista de cotizaciones no se actualizó
+    Columna de vencimiento
+    Templates de terminos y condiciones por producto y cada producto 
+    Catalogo de terminos y condiciones
+    Partidas no muestran imagenes?
+
+    Implementar compartir para apps y web?
+
+
+Busqueda de productos:
+    opciones empieza, contiene o no contiene
+    buscador de etiquetas
+    una linea por letra
+
+Cobro:
+    loop de cobro
+
+Entrega:
+    Eliminar renglon en lugar de capturar 0
