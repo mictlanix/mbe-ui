@@ -41,7 +41,8 @@ build_ios() {
 
 publish_ios() {
   local work options
-  work="$(make_tmp_dir)"
+  work="$(mktemp -d)"
+  TMP_DIRS+=("$work")
   options="$work/ExportOptions.plist"
   cat >"$options" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
