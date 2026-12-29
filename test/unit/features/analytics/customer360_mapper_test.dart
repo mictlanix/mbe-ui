@@ -35,6 +35,7 @@ void main() {
     expect(sales.collected, '98000.00');
     expect(sales.grossMargin, '31000.25');
     expect(sales.marginPct, '0.2480');
+    expect(sales.partialCostCoverage, '0.9000');
   });
 
   test('aging rows land in display order and a missing range is absent', () {

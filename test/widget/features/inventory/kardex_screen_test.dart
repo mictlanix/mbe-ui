@@ -674,8 +674,8 @@ void main() {
       expect(router.state.uri.queryParameters['page'], '2');
       expect(pageCalls.last.pageIndex, 1);
       expect(pageCalls.last.toKardexRequest().skip, 50);
-      expect(inTable('51'), findsOneWidget);
-      expect(inTable('50'), findsNothing);
+      expect(inTable('#51'), findsOneWidget);
+      expect(inTable('#50'), findsNothing);
     });
   });
 
@@ -708,7 +708,12 @@ void main() {
     final linked = [
       aKardexEntry(movementType: 12, documentId: 41, reference: 41),
       aKardexEntry(movementType: 4, documentId: 57, reference: 57),
-      aKardexEntry(movementType: 1, documentId: 88, reference: 88),
+      aKardexEntry(
+        movementType: 1,
+        documentId: 88,
+        folio: '703',
+        reference: 88,
+      ),
     ];
     final readsAll = [
       SystemObject.physicalCountAdjustment,
@@ -717,9 +722,9 @@ void main() {
     ];
 
     for (final (cellKey, type, number, path) in [
-      ('kardex_doc_12_41', 12, '41', '/inventory/counts/41'),
-      ('kardex_doc_4_57', 4, '57', '/inventory/receipts/57'),
-      ('kardex_doc_1_88', 1, '88', '/sales/orders/88'),
+      ('kardex_doc_12_41', 12, '#41', '/inventory/counts/41'),
+      ('kardex_doc_4_57', 4, '#57', '/inventory/receipts/57'),
+      ('kardex_doc_1_88', 1, '703', '/sales/orders/88'),
     ]) {
       testWidgets('a linked row ($path) reads its number as a link and pushes '
           'its route', (tester) async {
@@ -777,7 +782,7 @@ void main() {
       ]) {
         expect(key(k), findsNothing);
       }
-      await tester.tap(inTable('57'));
+      await tester.tap(inTable('#57'));
       await tester.pumpAndSettle();
 
       expect(router.state.uri.path, kardexPath);
@@ -798,7 +803,7 @@ void main() {
         location: ready,
       );
 
-      final label = '344';
+      final label = '#344';
       expect(inTable(label), findsOneWidget);
       await tester.tap(inTable(label));
       await tester.pumpAndSettle();

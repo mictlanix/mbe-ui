@@ -325,7 +325,9 @@ mixin _$KardexEntry {
 /// Wall-clock time (spec 043).
  DateTime get date;/// The transaction type number.
  int get movementType;/// Null means there is no document to link.
- int? get documentId; int get reference;/// Signed: an entry when positive, an exit when negative.
+ int? get documentId;/// The number the document's own screen shows; null when it has none or
+/// the document does not resolve (mbe-api#423).
+ String? get folio; int get reference;/// Signed: an entry when positive, an exit when negative.
  String get quantity; String get balance;/// The running balance at today's unit cost; null when uncosted, and
 /// not shown without the cost privilege.
  String? get balanceValue;/// The movement's own value at today's unit cost, signed like
@@ -342,20 +344,20 @@ $KardexEntryCopyWith<KardexEntry> get copyWith => _$KardexEntryCopyWithImpl<Kard
 @override
 bool operator ==(Object other) {
   final _this = this as KardexEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexEntry&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.movementType, _this.movementType) || other.movementType == _this.movementType)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.balanceValue, _this.balanceValue) || other.balanceValue == _this.balanceValue)&&(identical(other.movementValue, _this.movementValue) || other.movementValue == _this.movementValue));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is KardexEntry&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.movementType, _this.movementType) || other.movementType == _this.movementType)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.folio, _this.folio) || other.folio == _this.folio)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.balanceValue, _this.balanceValue) || other.balanceValue == _this.balanceValue)&&(identical(other.movementValue, _this.movementValue) || other.movementValue == _this.movementValue));
 }
 
 
 @override
 int get hashCode {
   final _this = this as KardexEntry;
-  return Object.hash(runtimeType,_this.date,_this.movementType,_this.documentId,_this.reference,_this.quantity,_this.balance,_this.balanceValue,_this.movementValue);
+  return Object.hash(runtimeType,_this.date,_this.movementType,_this.documentId,_this.folio,_this.reference,_this.quantity,_this.balance,_this.balanceValue,_this.movementValue);
 }
 
 @override
 String toString() {
   final _this = this as KardexEntry;
-  return 'KardexEntry(date: ${_this.date}, movementType: ${_this.movementType}, documentId: ${_this.documentId}, reference: ${_this.reference}, quantity: ${_this.quantity}, balance: ${_this.balance}, balanceValue: ${_this.balanceValue}, movementValue: ${_this.movementValue})';
+  return 'KardexEntry(date: ${_this.date}, movementType: ${_this.movementType}, documentId: ${_this.documentId}, folio: ${_this.folio}, reference: ${_this.reference}, quantity: ${_this.quantity}, balance: ${_this.balance}, balanceValue: ${_this.balanceValue}, movementValue: ${_this.movementValue})';
 }
 
 
@@ -366,7 +368,7 @@ abstract mixin class $KardexEntryCopyWith<$Res>  {
   factory $KardexEntryCopyWith(KardexEntry value, $Res Function(KardexEntry) _then) = _$KardexEntryCopyWithImpl;
 @useResult
 $Res call({
- DateTime date, int movementType, int? documentId, int reference, String quantity, String balance, String? balanceValue, String? movementValue
+ DateTime date, int movementType, int? documentId, String? folio, int reference, String quantity, String balance, String? balanceValue, String? movementValue
 });
 
 
@@ -383,12 +385,13 @@ class _$KardexEntryCopyWithImpl<$Res>
 
 /// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,Object? movementValue = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? folio = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,Object? movementValue = freezed,}) {
   return _then(KardexEntry(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,movementType: null == movementType ? _self.movementType : movementType // ignore: cast_nullable_to_non_nullable
 as int,documentId: freezed == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
-as int?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
+as int?,folio: freezed == folio ? _self.folio : folio // ignore: cast_nullable_to_non_nullable
+as String?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as String,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
 as String,balanceValue: freezed == balanceValue ? _self.balanceValue : balanceValue // ignore: cast_nullable_to_non_nullable
@@ -478,10 +481,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  String? folio,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _KardexEntry() when $default != null:
-return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
+return $default(_that.date,_that.movementType,_that.documentId,_that.folio,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
   return orElse();
 
 }
@@ -499,10 +502,10 @@ return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  int movementType,  int? documentId,  String? folio,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)  $default,) {final _that = this;
 switch (_that) {
 case _KardexEntry():
-return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
+return $default(_that.date,_that.movementType,_that.documentId,_that.folio,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -519,10 +522,10 @@ return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  int movementType,  int? documentId,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  int movementType,  int? documentId,  String? folio,  int reference,  String quantity,  String balance,  String? balanceValue,  String? movementValue)?  $default,) {final _that = this;
 switch (_that) {
 case _KardexEntry() when $default != null:
-return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
+return $default(_that.date,_that.movementType,_that.documentId,_that.folio,_that.reference,_that.quantity,_that.balance,_that.balanceValue,_that.movementValue);case _:
   return null;
 
 }
@@ -534,7 +537,7 @@ return $default(_that.date,_that.movementType,_that.documentId,_that.reference,_
 
 
 class _KardexEntry implements KardexEntry {
-  const _KardexEntry({required this.date, required this.movementType, this.documentId, required this.reference, required this.quantity, required this.balance, this.balanceValue, this.movementValue});
+  const _KardexEntry({required this.date, required this.movementType, this.documentId, this.folio, required this.reference, required this.quantity, required this.balance, this.balanceValue, this.movementValue});
   
 
 /// Wall-clock time (spec 043).
@@ -543,6 +546,9 @@ class _KardexEntry implements KardexEntry {
 @override final  int movementType;
 /// Null means there is no document to link.
 @override final  int? documentId;
+/// The number the document's own screen shows; null when it has none or
+/// the document does not resolve (mbe-api#423).
+@override final  String? folio;
 @override final  int reference;
 /// Signed: an entry when positive, an exit when negative.
 @override final  String quantity;
@@ -564,18 +570,18 @@ _$KardexEntryCopyWith<_KardexEntry> get copyWith => __$KardexEntryCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexEntry&&(identical(other.date, date) || other.date == date)&&(identical(other.movementType, movementType) || other.movementType == movementType)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.balanceValue, balanceValue) || other.balanceValue == balanceValue)&&(identical(other.movementValue, movementValue) || other.movementValue == movementValue));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KardexEntry&&(identical(other.date, date) || other.date == date)&&(identical(other.movementType, movementType) || other.movementType == movementType)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.folio, folio) || other.folio == folio)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.balanceValue, balanceValue) || other.balanceValue == balanceValue)&&(identical(other.movementValue, movementValue) || other.movementValue == movementValue));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,date,movementType,documentId,reference,quantity,balance,balanceValue,movementValue);
+    return Object.hash(runtimeType,date,movementType,documentId,folio,reference,quantity,balance,balanceValue,movementValue);
 }
 
 @override
 String toString() {
-    return 'KardexEntry(date: $date, movementType: $movementType, documentId: $documentId, reference: $reference, quantity: $quantity, balance: $balance, balanceValue: $balanceValue, movementValue: $movementValue)';
+    return 'KardexEntry(date: $date, movementType: $movementType, documentId: $documentId, folio: $folio, reference: $reference, quantity: $quantity, balance: $balance, balanceValue: $balanceValue, movementValue: $movementValue)';
 }
 
 
@@ -586,7 +592,7 @@ abstract mixin class _$KardexEntryCopyWith<$Res> implements $KardexEntryCopyWith
   factory _$KardexEntryCopyWith(_KardexEntry value, $Res Function(_KardexEntry) _then) = __$KardexEntryCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime date, int movementType, int? documentId, int reference, String quantity, String balance, String? balanceValue, String? movementValue
+ DateTime date, int movementType, int? documentId, String? folio, int reference, String quantity, String balance, String? balanceValue, String? movementValue
 });
 
 
@@ -603,12 +609,13 @@ class __$KardexEntryCopyWithImpl<$Res>
 
 /// Create a copy of KardexEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,Object? movementValue = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? movementType = null,Object? documentId = freezed,Object? folio = freezed,Object? reference = null,Object? quantity = null,Object? balance = null,Object? balanceValue = freezed,Object? movementValue = freezed,}) {
   return _then(_KardexEntry(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,movementType: null == movementType ? _self.movementType : movementType // ignore: cast_nullable_to_non_nullable
 as int,documentId: freezed == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
-as int?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
+as int?,folio: freezed == folio ? _self.folio : folio // ignore: cast_nullable_to_non_nullable
+as String?,reference: null == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as String,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
 as String,balanceValue: freezed == balanceValue ? _self.balanceValue : balanceValue // ignore: cast_nullable_to_non_nullable

@@ -75,7 +75,7 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
 - with cost: Costo unitario actual `kardex_unit_cost` ("Sin costo" when null).
 
 **Table** `kardex_table`:
-- Fecha (mono), Origen, Documento ("{tipo} {número}", linked as in 071);
+- Fecha (mono), Origen, Documento (the folio, else "#{id}", #585; linked as in 071);
 - Entrada, Salida, Saldo;
 - Saldo valor (cost only; empty when null).
 

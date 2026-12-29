@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mbe_api_client/mbe_api_client.dart' show DateTimeToDate;
@@ -128,7 +129,7 @@ abstract class Customer360Sales with _$Customer360Sales {
 
   const factory Customer360Sales({
     /// By wire measure key: `net_sales`, `refunds`, `collected`,
-    /// `gross_margin`, `margin_pct`.
+    /// `gross_margin`, `margin_pct`, `cost_coverage`.
     required Map<String, String?> values,
 
     /// Against the previous period, by measure key; empty without one.
@@ -142,6 +143,15 @@ abstract class Customer360Sales with _$Customer360Sales {
   String? get collected => values['collected'];
   String? get grossMargin => values['gross_margin'];
   String? get marginPct => values['margin_pct'];
+
+  /// The share of the net sales the margin covers, when it is not all of
+  /// them: the lines with no recorded cost are left out (#577).
+  String? get partialCostCoverage {
+    final coverage = values['cost_coverage'];
+    final parsed = coverage == null ? null : Decimal.tryParse(coverage);
+    return parsed != null && parsed < Decimal.one ? coverage : null;
+  }
+
   String? get netSalesChange => change['net_sales'];
 
   bool get hasCollected => has('collected');

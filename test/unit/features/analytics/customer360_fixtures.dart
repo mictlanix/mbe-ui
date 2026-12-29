@@ -37,13 +37,21 @@ Map<String, Object?> customerSalesJson({
   bool withMargin = true,
   bool withChange = true,
 }) => _query(
-  ['net_sales', 'refunds', 'collected', 'gross_margin', 'margin_pct'],
+  [
+    'net_sales',
+    'refunds',
+    'collected',
+    'gross_margin',
+    'margin_pct',
+    'cost_coverage',
+  ],
   totals: _row({
     'net_sales': '125000.50',
     'refunds': '1200.00',
     if (withCollected) 'collected': '98000.00',
     if (withMargin) 'gross_margin': '31000.25',
     if (withMargin) 'margin_pct': '0.2480',
+    if (withMargin) 'cost_coverage': '0.9000',
   }, change: withChange ? {'net_sales': '5000.00'} : null),
 );
 

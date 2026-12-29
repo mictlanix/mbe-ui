@@ -439,10 +439,13 @@ KardexDocumentRef? _documentRef(KardexEntry m) => switch (m.documentId) {
 Key _documentKey(KardexEntry m) =>
     Key('kardex_doc_${m.movementType}_${m.documentId}');
 
-/// The document's number, else the row's reference when it has one, else "—".
-String _documentNumber(KardexEntry m) =>
-    (m.documentId ?? (m.reference != 0 ? m.reference : null))?.toString() ??
-    emptyValuePlaceholder;
+/// The document's folio, else "#" and its id, or the row's reference when the
+/// document does not resolve, else "—" (#585).
+String _documentNumber(KardexEntry m) {
+  if (m.folio case final folio?) return folio;
+  final id = m.documentId ?? (m.reference != 0 ? m.reference : null);
+  return id == null ? emptyValuePlaceholder : '#$id';
+}
 
 /// "{tipo} {número}", what a screen reader says for the number.
 String _documentLabel(AppLocalizations l10n, KardexEntry m) {

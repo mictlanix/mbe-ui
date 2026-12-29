@@ -164,9 +164,28 @@ class Customer360KpiRow extends ConsumerWidget {
             label: l10n.customer360KpiMargin,
             value: margin,
             sparkline: sales.has('gross_margin') && sales.has('margin_pct')
-                ? Text(
-                    d.percent(sales.marginPct),
-                    key: const Key('customer360_kpi_margin_pct'),
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.percent(sales.marginPct),
+                        key: const Key('customer360_kpi_margin_pct'),
+                      ),
+                      if (sales.partialCostCoverage case final coverage?)
+                        Tooltip(
+                          message: l10n.customer360MarginCoverageTooltip,
+                          child: Text(
+                            l10n.customer360MarginCoverage(d.percent(coverage)),
+                            key: const Key('customer360_kpi_margin_coverage'),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                    ],
                   )
                 : null,
           ),
