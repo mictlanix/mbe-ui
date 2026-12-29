@@ -78,7 +78,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T029 [P] Update `specs/045-deploy-scripts/spec.md` locked decision 2 and its "Out of Scope" web-hosting line with a one-line pointer: superseded by spec 093.
+- [x] T029 [P] Update `specs/045-deploy-scripts/spec.md` locked decision 2 and its "Out of Scope" web-hosting line with a one-line pointer: superseded by spec 093.
 - [ ] T030 Run `shellcheck`, `tool/release/hosting_test.sh` and quickstart Q1 once more; record the results, the publish and restore times (SC-001, SC-002) and the measured registry use per release in `specs/093-web-hosting/quickstart.md`.
 
 ## Dependencies
