@@ -202,14 +202,19 @@ serve it from your own web server, copy `build/web/`:
    does not, file an mbe-api issue; do not work around it in the client.
 
 *Host another deployment* (each site adds **$5 a month**: ask whoever pays):
-1. Copy `deploy/demo.app.yaml` to `deploy/<deployment>.app.yaml` and change `name` to
-   `mbe-web-<deployment>`. The preflight rejects any other name, so a copy can never
-   overwrite another site.
+1. Copy `deploy/demo.app.yaml` to `deploy/<deployment>.app.yaml`, choose a new `name`
+   and change or remove `domains`. The preflight rejects a name that another
+   deployment uses, so a copy can never overwrite another site.
 2. Commit, then run `tool/release.sh web <deployment>`. It creates the site and prints
    its address, which stays the same afterwards.
 
 A test and a production site for one customer are two deployments, each with its own
 `.env`, `.release` and `.app.yaml`.
+
+*Rename a site or change its domain*: do it in the DigitalOcean console **and** in
+`deploy/<deployment>.app.yaml`, before the next release. The script finds the site by
+`name`: with a different one it would create a second, paid site. A release also
+removes a domain that is missing from the file.
 
 *Take a site down*: delete `deploy/<deployment>.app.yaml` and commit, then
 `doctl apps list` and `doctl apps delete <id>`. The charge stops with the app.

@@ -8,7 +8,8 @@ App Platform spec. Optional; its presence makes the deployment hosted.
 
 | Field | Rule |
 |---|---|
-| `name` | exactly `mbe-web-<deployment>` |
+| `name` | the app's name in DigitalOcean; unique among `deploy/*.app.yaml` |
+| `domains` | optional: the site's own domain |
 | `region` | `sfo` |
 | `services` | exactly one, named `web` |
 | `services[0].image.registry_type` | `DOCR` |
@@ -31,7 +32,7 @@ App Platform spec. Optional; its presence makes the deployment hosted.
 **States**: pushed → live → restorable → deleted. A restorable release can become
 live again. Only a release that is not live can be deleted.
 
-## Site — App Platform app `mbe-web-<deployment>`
+## Site — App Platform app
 
 | Attribute | Use |
 |---|---|
@@ -39,7 +40,8 @@ live again. Only a release that is not live can be deleted.
 | address (`default_ingress`) | printed and used for confirmation; stable across releases |
 | active deployment's image tag | which release is live |
 
-`demo` maps to the trial's app, already named `mbe-web-demo`, so it keeps its address.
+`demo` is the trial's app, renamed from `mbe-web-demo` to `xbe-app-test` on 2026-12-29.
+Its default address kept the old name; its own domain is `test.mbe.mictlanix.com`.
 
 ## Retention
 
