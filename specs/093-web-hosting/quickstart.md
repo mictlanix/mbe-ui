@@ -95,3 +95,4 @@ RELEASING.md to host a temporary deployment. Before that, for free, copy
 - ShellCheck, `hosting_test.sh` (15 checks) and Q1 pass.
 - Publishing: 152–191 s (SC-001). Restoring: 41 s (SC-002). Registry: 22.6 MB per release on top of about 29 MB shared.
 - Q7 showed that `flutter build web` leaves files of earlier builds in `build/web`, so about 5 MB of an older SDK's files were being published. The build now empties that folder first; a clean bundle is 61 MB instead of 66.
+- First release from `main` after merging: build 521614 in 170 s, a 61 MB bundle without the leftover files.
