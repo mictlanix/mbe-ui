@@ -49,6 +49,7 @@ void main() {
             'collected': '87654321.00',
             'gross_margin': '-12345678.90',
             'margin_pct': '-0.1250',
+            'cost_coverage': '0.0782',
           },
           change: {'net_sales': '-5432109.87'},
         ),

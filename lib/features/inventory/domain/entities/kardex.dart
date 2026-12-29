@@ -44,6 +44,10 @@ abstract class KardexEntry with _$KardexEntry {
 
     /// Null means there is no document to link.
     int? documentId,
+
+    /// The number the document's own screen shows; null when it has none or
+    /// the document does not resolve (mbe-api#423).
+    String? folio,
     required int reference,
 
     /// Signed: an entry when positive, an exit when negative.

@@ -44,7 +44,7 @@ part 'response_run_view_api_v1_analytics_views_analytics_view_id_run_post.g.dart
 /// * [end]
 /// * [customer]
 /// * [customerName]
-/// * [sales] - Net sales, refunds, collected (payments family) and margin (cost) for the period, with the previous period. Null without the sales family.
+/// * [sales] - Net sales, refunds, collected (payments family), and margin, margin % and cost coverage (cost) for the period, with the previous period; cost coverage is the share of net sales the margin covers, null without net sales. Null without the sales family.
 /// * [receivable] - Receivable, current and overdue at end, by aging bucket: now when end is today or later, else the stored month-end on or before end, which the definition shows. Null without the receivables family or when end is before 2025-01-31.
 /// * [topProducts] - The ten products with the most net sales in the period, with their units. Null without the sales family.
 /// * [lastPurchase] - Local wall-clock time in America/Mexico_City, with no UTC offset. A value sent with an offset is converted to America/Mexico_City; a value without one is taken as already local.

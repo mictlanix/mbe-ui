@@ -104,11 +104,12 @@ void main() {
         openingValue: '92.00',
         closingValue: '110.40',
         rows: [
-          aKardexEntry(),
+          aKardexEntry(folio: '57'),
           aKardexEntry(
             date: DateTime(2026, 11, 12, 16, 5),
             movementType: 8,
             documentId: 58,
+            folio: '58',
             reference: 58,
             quantity: '-3.0000',
             balance: '12.0000',

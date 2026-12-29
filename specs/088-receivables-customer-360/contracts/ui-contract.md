@@ -61,7 +61,8 @@ Spanish strings are the es_MX text; each has an English twin in `app_en.arb`. Ke
    - Ventas netas `customer360_kpi_net_sales` (change), which opens orders;
    - Devoluciones `customer360_kpi_refunds`, which opens refunds;
    - Pagos recibidos `customer360_kpi_collected`, when sent;
-   - Margen `customer360_kpi_margin`, when sent: amount, with "{pct}" under it;
+   - Margen `customer360_kpi_margin`, when sent: amount, with "{pct}" under it and, when the cost coverage is below
+     100 %, "Sobre el {pct} de las ventas" (#577);
    - the group: Última compra `customer360_kpi_last_purchase` (a mono date, or "Sin compras") and Pedidos por mes `customer360_kpi_orders_per_month`.
 6. **Two columns.**
    - **Left:**

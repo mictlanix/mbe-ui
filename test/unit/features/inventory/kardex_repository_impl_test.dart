@@ -89,7 +89,7 @@ void main() {
         (_) async => _ok(
           kardexResponseJson(
             rows: [
-              kardexRowJson(),
+              kardexRowJson(folio: '312'),
               kardexRowJson(
                 movementType: 1,
                 documentId: null,
@@ -109,6 +109,7 @@ void main() {
       expect(rows[0].date, DateTime(2026, 11, 10, 9, 30));
       expect(rows[0].movementType, 4);
       expect(rows[0].documentId, 57);
+      expect(rows[0].folio, '312');
       expect(rows[0].reference, 57);
       expect(rows[0].quantity, '5.0000');
       expect(rows[0].balance, '15.0000');
@@ -116,6 +117,7 @@ void main() {
       expect(rows[0].movementValue, '46.00');
       expect(rows[1].movementType, 1);
       expect(rows[1].documentId, isNull);
+      expect(rows[1].folio, isNull);
       expect(rows[1].quantity, '-3.0000');
       expect(rows[1].balance, '-2.0000');
       // Uncosted: null, not zero.

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/core/access/system_object.dart';
 import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
@@ -285,6 +286,35 @@ void main() {
     expect(key('customer360_kpi_margin'), findsNothing);
     expect(key('customer360_kpi_collected'), findsNothing);
   });
+
+  for (final (coverage, shown) in [
+    ('0.0782', true),
+    ('0.0000', true),
+    ('1.0000', false),
+    (null, false),
+  ]) {
+    testWidgets('the margin says its share of the sales only below 100 % '
+        '($coverage, #577)', (tester) async {
+      final base = aCustomer360();
+      harness.repository.customerResult = base.copyWith(
+        sales: base.sales!.copyWith(
+          values: {...base.sales!.values, 'cost_coverage': coverage},
+        ),
+      );
+      await pump(tester);
+
+      final line = key('customer360_kpi_margin_coverage');
+      expect(key('customer360_kpi_margin_pct'), findsOneWidget);
+      expect(line, shown ? findsOneWidget : findsNothing);
+      if (shown) {
+        final percent = harness.container
+            .read(formattersProvider)
+            .display
+            .percent(coverage);
+        expect(tester.widget<Text>(line).data, contains(percent));
+      }
+    });
+  }
 
   testWidgets('Ventas netas\' change says what it is against (#595)', (
     tester,

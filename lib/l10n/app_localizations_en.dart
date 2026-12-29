@@ -14758,6 +14758,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customer360KpiMargin => 'Margin';
 
   @override
+  String customer360MarginCoverage(String coverage) {
+    return 'On $coverage of sales';
+  }
+
+  @override
+  String get customer360MarginCoverageTooltip =>
+      'Only counts sales with a recorded cost.';
+
+  @override
   String get customer360KpiLastPurchase => 'Last purchase';
 
   @override

@@ -296,7 +296,7 @@ as int?,
 mixin _$Customer360Sales {
 
 /// By wire measure key: `net_sales`, `refunds`, `collected`,
-/// `gross_margin`, `margin_pct`.
+/// `gross_margin`, `margin_pct`, `cost_coverage`.
  Map<String, String?> get values;/// Against the previous period, by measure key; empty without one.
  Map<String, String?> get change;
 /// Create a copy of Customer360Sales
@@ -500,10 +500,10 @@ class _Customer360Sales extends Customer360Sales {
   
 
 /// By wire measure key: `net_sales`, `refunds`, `collected`,
-/// `gross_margin`, `margin_pct`.
+/// `gross_margin`, `margin_pct`, `cost_coverage`.
  final  Map<String, String?> _values;
 /// By wire measure key: `net_sales`, `refunds`, `collected`,
-/// `gross_margin`, `margin_pct`.
+/// `gross_margin`, `margin_pct`, `cost_coverage`.
 @override Map<String, String?> get values {
   if (_values is EqualUnmodifiableMapView) return _values;
   // ignore: implicit_dynamic_type

@@ -24483,6 +24483,18 @@ abstract class AppLocalizations {
   /// **'Margin'**
   String get customer360KpiMargin;
 
+  /// Cliente 360: the share of the net sales the margin covers, shown below 100 % (#577)
+  ///
+  /// In en, this message translates to:
+  /// **'On {coverage} of sales'**
+  String customer360MarginCoverage(String coverage);
+
+  /// Cliente 360: why the margin covers only part of the sales (#577)
+  ///
+  /// In en, this message translates to:
+  /// **'Only counts sales with a recorded cost.'**
+  String get customer360MarginCoverageTooltip;
+
   /// spec 088: receivables analytics and Cliente 360
   ///
   /// In en, this message translates to:

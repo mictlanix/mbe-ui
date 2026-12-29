@@ -16,6 +16,7 @@ part 'analytics_kardex_row.g.dart';
 /// * [source_]
 /// * [reference]
 /// * [documentId] - Null when the entry does not resolve.
+/// * [folio] - The document's folio, the number its own screen shows, as the movements detail gives it; null when the entry does not resolve or the document has none (a purchase order, an itinerary, a transfer never numbered).
 /// * [quantity] - Signed: positive in, negative out.
 /// * [balance]
 /// * [value] - Balance × unit_cost. Cost privilege only, absent otherwise; null when the product is uncosted.
@@ -39,6 +40,10 @@ abstract class AnalyticsKardexRow
   /// Null when the entry does not resolve.
   @BuiltValueField(wireName: r'document_id')
   int? get documentId;
+
+  /// The document's folio, the number its own screen shows, as the movements detail gives it; null when the entry does not resolve or the document has none (a purchase order, an itinerary, a transfer never numbered).
+  @BuiltValueField(wireName: r'folio')
+  String? get folio;
 
   /// Signed: positive in, negative out.
   @BuiltValueField(wireName: r'quantity')
@@ -108,6 +113,13 @@ class _$AnalyticsKardexRowSerializer
             object.documentId,
             specifiedType: const FullType.nullable(int),
           );
+    if (object.folio != null) {
+      yield r'folio';
+      yield serializers.serialize(
+        object.folio,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'quantity';
     yield serializers.serialize(
       object.quantity,
@@ -198,6 +210,16 @@ class _$AnalyticsKardexRowSerializer
                   as int?;
           if (valueDes == null) continue;
           result.documentId = valueDes;
+          break;
+        case r'folio':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.folio = valueDes;
           break;
         case r'quantity':
           final valueDes =

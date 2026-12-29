@@ -64,6 +64,7 @@ KardexPage mapKardexPage(
         date: row.date,
         movementType: row.movementType,
         documentId: row.documentId,
+        folio: row.folio,
         reference: row.reference,
         quantity: row.quantity,
         balance: row.balance,
