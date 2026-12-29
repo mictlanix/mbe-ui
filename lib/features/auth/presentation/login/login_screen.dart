@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/layout/breakpoints.dart';
+import 'package:mbe_ui/core/widgets/app_version_text.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/login/login_branding_pane.dart';
@@ -146,6 +147,7 @@ class _SignInForm extends ConsumerWidget {
                   onPressed: () => context.push('/auth/recover'),
                   child: Text(l10n.forgotPasswordLink),
                 ),
+                const AppVersionText(padding: EdgeInsets.only(top: 12)),
               ],
             ),
           ),
