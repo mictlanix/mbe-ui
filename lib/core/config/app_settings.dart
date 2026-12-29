@@ -39,6 +39,7 @@ class AppSettings {
     this.quantityCommitDebounce = const Duration(milliseconds: 400),
     this.productSearchMultiSelect = true,
     this.multiCurrencyEnabled = false,
+    this.appVersion = '',
   });
 
   /// mbe-api base URL. Mirrors `dio_client.dart`'s `apiBaseUrl` const.
@@ -101,6 +102,13 @@ class AppSettings {
   /// per-user preference.
   final bool multiCurrencyEnabled;
 
+  /// The running build's version, ready to show: `1.0.0 (521933)`. Set by
+  /// `tool/release.sh` (`APP_VERSION`), not by a deployment; empty in a
+  /// development run. Compiled in rather than read with `package_info_plus`,
+  /// which on the web asks the server and so reports the newest release, not
+  /// the one an open tab is running.
+  final String appVersion;
+
   /// Whether [customerId] is the generic walk-in customer
   /// ([posDefaultCustomerId]). The one, shared way to answer that question
   /// (spec 036 data-model.md §5) — the Sales Order customer picker and the
@@ -128,6 +136,8 @@ class AppSettings {
     'MULTI_CURRENCY_ENABLED',
     defaultValue: 'false',
   );
+
+  static const _appVersionEnv = String.fromEnvironment('APP_VERSION');
 
   /// Build-time source (FR-001). Every field has a documented default
   /// (FR-004) and a malformed value falls back rather than preventing
@@ -160,6 +170,7 @@ class AppSettings {
       ),
       productSearchMultiSelect: _parseBool(_productSearchMultiSelectEnv, true),
       multiCurrencyEnabled: _parseBool(_multiCurrencyEnabledEnv, false),
+      appVersion: _appVersionEnv,
     );
   }
 

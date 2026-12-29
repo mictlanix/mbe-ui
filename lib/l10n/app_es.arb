@@ -34,6 +34,7 @@
   "usersMenuTitle": "Usuarios",
 
   "userMenuLogout": "Salir",
+  "appVersion": "Versión {version}",
   "userMenuFacilityFallback": "Sucursal {id}",
   "userMenuPosFallback": "POS {id}",
   "userMenuDrawerFallback": "Drawer {id}",

@@ -97,6 +97,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userMenuLogout => 'Logout';
 
   @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String userMenuFacilityFallback(int id) {
     return 'Facility $id';
   }

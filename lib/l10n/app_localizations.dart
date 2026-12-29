@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get userMenuLogout;
 
+  /// Version of the running app, on the sign-in screen and in the user menu
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
   /// No description provided for @userMenuFacilityFallback.
   ///
   /// In en, this message translates to:

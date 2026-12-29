@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mbe_ui/core/access/user_settings.dart';
+import 'package:mbe_ui/core/widgets/app_version_text.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
@@ -61,6 +62,7 @@ class UserMenuButton extends ConsumerWidget {
           onPressed: () => ref.read(authProvider.notifier).signOut(),
           child: Text(l10n.userMenuLogout),
         ),
+        const AppVersionText(padding: EdgeInsets.fromLTRB(16, 8, 16, 8)),
       ],
     );
   }
