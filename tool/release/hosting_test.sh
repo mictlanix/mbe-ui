@@ -24,7 +24,7 @@ cm-1.0.0-2000
 demo-1.2.10-1001
 demo-latest"
 
-DEPLOYMENT=demo
+DEPLOYMENT=cm
 expect "app name comes from the settings file" "$(app_name)" "xbe-app-test"
 
 expect "own tags only, newest build first" "$(release_tags demo <<<"$TAGS")" "demo-1.2.10-1001

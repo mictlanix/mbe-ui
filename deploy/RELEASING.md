@@ -4,7 +4,7 @@
 publishes it. One command per platform, or all three:
 
 ```bash
-tool/release.sh web     demo     # build, publish to its site and confirm it is live
+tool/release.sh web     cm       # build, publish to its site and confirm it is live
 tool/release.sh ios     demo     # unsigned archive -> cloud-signed upload -> TestFlight
 tool/release.sh android demo     # signed .aab + .apk, NOT published
 tool/release.sh all     demo     # all three; one platform failing never hides the others
@@ -12,8 +12,8 @@ tool/release.sh all     demo     # all three; one platform failing never hides t
 tool/release.sh ios demo --build-only    # build, never upload/publish/tag
 tool/release.sh ios demo --allow-dirty   # release from an uncommitted tree (stated in output)
 tool/release.sh ios demo --push-tag      # also push the release tag to origin
-tool/release.sh web demo --releases      # web releases that can be restored
-tool/release.sh web demo --restore <build>  # make an earlier one live again
+tool/release.sh web cm --releases        # web releases that can be restored
+tool/release.sh web cm --restore <build>    # make an earlier one live again
 tool/release.sh --list                   # valid deployments
 tool/release.sh --status                 # which brand the tree is configured for
 ```
@@ -44,8 +44,9 @@ The white-label brand is `mbe` and the first deployment is `demo`
 
 The Casa Maestra brand is `xbe.cm` (spec 077) and its deployment is `cm`
 (a deployment name allows only `a-z`, `0-9` and `-`; a brand name may contain
-a dot). Its `API_BASE_URL` is a `.invalid` placeholder: the preflight refuses
-to release until you put the real URL in `deploy/cm.env`.
+a dot). It uses the test API too, and it owns the hosted site,
+https://test.mbe.mictlanix.com. `demo` web builds are not published. To give the site
+back to `demo`, rename `deploy/cm.app.yaml` to `deploy/demo.app.yaml`.
 
 `tool/release.sh` passes `--dart-define=BRAND_ID=<BRAND>` to every build, which
 is how the app picks its colors, fonts and logos (`mbe` resolves to the
@@ -140,7 +141,7 @@ scp build/app/outputs/flutter-apk/app-release.apk <user>@<host>:/var/www/<site>/
 ssh <user>@<host> chmod 644 /var/www/<site>/mbe-demo.apk
 
 # Web: builds, publishes and confirms; needs Docker running
-tool/release.sh web demo
+tool/release.sh web cm
 ```
 
 Then check the result: the build in App Store Connect → TestFlight, and
@@ -156,8 +157,8 @@ DigitalOcean keeps the previous one and the command exits `1`.
 To undo a release that went live but is wrong:
 
 ```bash
-tool/release.sh web demo --releases           # * marks the live one
-tool/release.sh web demo --restore <build>    # no rebuild; works from any branch
+tool/release.sh web cm --releases             # * marks the live one
+tool/release.sh web cm --restore <build>      # no rebuild; works from any branch
 ```
 
 Restoring changes only the web app, not the API or its data. The 3 newest releases
@@ -202,7 +203,7 @@ serve it from your own web server, copy `build/web/`:
    does not, file an mbe-api issue; do not work around it in the client.
 
 *Host another deployment* (each site adds **$5 a month**: ask whoever pays):
-1. Copy `deploy/demo.app.yaml` to `deploy/<deployment>.app.yaml`, choose a new `name`
+1. Copy `deploy/cm.app.yaml` to `deploy/<deployment>.app.yaml`, choose a new `name`
    and change or remove `domains`. The preflight rejects a name that another
    deployment uses, so a copy can never overwrite another site.
 2. Commit, then run `tool/release.sh web <deployment>`. It creates the site and prints
