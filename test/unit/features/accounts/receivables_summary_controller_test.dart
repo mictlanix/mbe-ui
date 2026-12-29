@@ -73,7 +73,7 @@ void main() {
       expect(call.skip, 0);
       expect(call.limit, receivablesPageSize);
       expect(view.page.items, hasLength(2));
-      expect(view.totals.owed.toString(), '147420');
+      expect(view.totals!.owed.toString(), '147420');
       expect(view.facilityRefused, isFalse);
     });
 

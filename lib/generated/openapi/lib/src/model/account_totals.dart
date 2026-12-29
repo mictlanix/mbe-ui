@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'account_totals.g.dart';
 
-/// AccountTotals
+/// Null each, with `analytics.history_missing`, when the month-end `as_of` read was never written: nothing to total is no 0.00 (#435).
 ///
 /// Properties:
 /// * [owed]
@@ -19,13 +19,13 @@ part 'account_totals.g.dart';
 abstract class AccountTotals
     implements Built<AccountTotals, AccountTotalsBuilder> {
   @BuiltValueField(wireName: r'owed')
-  String get owed;
+  String? get owed;
 
   @BuiltValueField(wireName: r'overdue')
-  String get overdue;
+  String? get overdue;
 
   @BuiltValueField(wireName: r'buckets')
-  Buckets get buckets;
+  Buckets? get buckets;
 
   AccountTotals._();
 
@@ -53,20 +53,26 @@ class _$AccountTotalsSerializer implements PrimitiveSerializer<AccountTotals> {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     yield r'owed';
-    yield serializers.serialize(
-      object.owed,
-      specifiedType: const FullType(String),
-    );
+    yield object.owed == null
+        ? null
+        : serializers.serialize(
+            object.owed,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'overdue';
-    yield serializers.serialize(
-      object.overdue,
-      specifiedType: const FullType(String),
-    );
+    yield object.overdue == null
+        ? null
+        : serializers.serialize(
+            object.overdue,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'buckets';
-    yield serializers.serialize(
-      object.buckets,
-      specifiedType: const FullType(Buckets),
-    );
+    yield object.buckets == null
+        ? null
+        : serializers.serialize(
+            object.buckets,
+            specifiedType: const FullType.nullable(Buckets),
+          );
   }
 
   @override
@@ -98,27 +104,30 @@ class _$AccountTotalsSerializer implements PrimitiveSerializer<AccountTotals> {
           final valueDes =
               serializers.deserialize(
                     value,
-                    specifiedType: const FullType(String),
+                    specifiedType: const FullType.nullable(String),
                   )
-                  as String;
+                  as String?;
+          if (valueDes == null) continue;
           result.owed = valueDes;
           break;
         case r'overdue':
           final valueDes =
               serializers.deserialize(
                     value,
-                    specifiedType: const FullType(String),
+                    specifiedType: const FullType.nullable(String),
                   )
-                  as String;
+                  as String?;
+          if (valueDes == null) continue;
           result.overdue = valueDes;
           break;
         case r'buckets':
           final valueDes =
               serializers.deserialize(
                     value,
-                    specifiedType: const FullType(Buckets),
+                    specifiedType: const FullType.nullable(Buckets),
                   )
-                  as Buckets;
+                  as Buckets?;
+          if (valueDes == null) continue;
           result.buckets.replace(valueDes);
           break;
         default:

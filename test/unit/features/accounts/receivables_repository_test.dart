@@ -32,8 +32,8 @@ void main() {
       expect(page.total, 2);
       expect(page.scope.allFacilities, isTrue);
       expect(page.scope.facilityId, isNull);
-      expect(page.totals.owed, Decimal.parse('147420.00'));
-      expect(page.totals.buckets.days1to30, Decimal.parse('30000.00'));
+      expect(page.totals!.owed, Decimal.parse('147420.00'));
+      expect(page.totals!.buckets.days1to30, Decimal.parse('30000.00'));
 
       final first = page.items.first;
       expect(first.partyId, 7);

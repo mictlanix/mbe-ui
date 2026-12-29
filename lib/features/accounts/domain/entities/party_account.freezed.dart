@@ -1185,7 +1185,9 @@ $AgingBucketsCopyWith<$Res> get buckets {
 mixin _$AccountsPage {
 
  List<PartyAccountSummary> get items;/// Rows across every page.
- int get total; AccountScope get scope; AccountTotals get totals;/// The supplier-balance cutoff (spec 032): only orders confirmed on or
+ int get total; AccountScope get scope;/// Null on receivables when the as-of month-end was never recorded:
+/// nothing to total, not 0 (mbe-api#435). Payables always send it.
+ AccountTotals? get totals;/// The supplier-balance cutoff (spec 032): only orders confirmed on or
 /// after it count. Always null on receivables. Null on payables means
 /// balances start at go-live, so there is nothing to list yet.
  DateTime? get cutoff;/// Receivables only: the day the balances are at, today or the stored
@@ -1227,11 +1229,11 @@ abstract mixin class $AccountsPageCopyWith<$Res>  {
   factory $AccountsPageCopyWith(AccountsPage value, $Res Function(AccountsPage) _then) = _$AccountsPageCopyWithImpl;
 @useResult
 $Res call({
- List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
+ List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals? totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
 });
 
 
-$AccountScopeCopyWith<$Res> get scope;$AccountTotalsCopyWith<$Res> get totals;
+$AccountScopeCopyWith<$Res> get scope;$AccountTotalsCopyWith<$Res>? get totals;
 
 }
 /// @nodoc
@@ -1244,13 +1246,13 @@ class _$AccountsPageCopyWithImpl<$Res>
 
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = freezed,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
   return _then(AccountsPage(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<PartyAccountSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
-as AccountScope,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
-as AccountTotals,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
+as AccountScope,totals: freezed == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
+as AccountTotals?,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
 as DateTime?,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,missingMonthEnds: null == missingMonthEnds ? _self.missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,
@@ -1269,9 +1271,12 @@ $AccountScopeCopyWith<$Res> get scope {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AccountTotalsCopyWith<$Res> get totals {
-  
-  return $AccountTotalsCopyWith<$Res>(_self.totals, (value) {
+$AccountTotalsCopyWith<$Res>? get totals {
+    if (_self.totals == null) {
+    return null;
+  }
+
+  return $AccountTotalsCopyWith<$Res>(_self.totals!, (value) {
     return _then(_self.copyWith(totals: value));
   });
 }
@@ -1356,7 +1361,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals? totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountsPage() when $default != null:
 return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
@@ -1377,7 +1382,7 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals? totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)  $default,) {final _that = this;
 switch (_that) {
 case _AccountsPage():
 return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
@@ -1397,7 +1402,7 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PartyAccountSummary> items,  int total,  AccountScope scope,  AccountTotals? totals,  DateTime? cutoff,  DateTime? asOf,  List<DateTime> missingMonthEnds)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountsPage() when $default != null:
 return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_that.asOf,_that.missingMonthEnds);case _:
@@ -1412,7 +1417,7 @@ return $default(_that.items,_that.total,_that.scope,_that.totals,_that.cutoff,_t
 
 
 class _AccountsPage implements AccountsPage {
-  const _AccountsPage({required  List<PartyAccountSummary> items, required this.total, required this.scope, required this.totals, this.cutoff, this.asOf,  List<DateTime> missingMonthEnds = const <DateTime>[]}): _items = items,_missingMonthEnds = missingMonthEnds;
+  const _AccountsPage({required  List<PartyAccountSummary> items, required this.total, required this.scope, this.totals, this.cutoff, this.asOf,  List<DateTime> missingMonthEnds = const <DateTime>[]}): _items = items,_missingMonthEnds = missingMonthEnds;
   
 
  final  List<PartyAccountSummary> _items;
@@ -1425,7 +1430,9 @@ class _AccountsPage implements AccountsPage {
 /// Rows across every page.
 @override final  int total;
 @override final  AccountScope scope;
-@override final  AccountTotals totals;
+/// Null on receivables when the as-of month-end was never recorded:
+/// nothing to total, not 0 (mbe-api#435). Payables always send it.
+@override final  AccountTotals? totals;
 /// The supplier-balance cutoff (spec 032): only orders confirmed on or
 /// after it count. Always null on receivables. Null on payables means
 /// balances start at go-live, so there is nothing to list yet.
@@ -1475,11 +1482,11 @@ abstract mixin class _$AccountsPageCopyWith<$Res> implements $AccountsPageCopyWi
   factory _$AccountsPageCopyWith(_AccountsPage value, $Res Function(_AccountsPage) _then) = __$AccountsPageCopyWithImpl;
 @override @useResult
 $Res call({
- List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
+ List<PartyAccountSummary> items, int total, AccountScope scope, AccountTotals? totals, DateTime? cutoff, DateTime? asOf, List<DateTime> missingMonthEnds
 });
 
 
-@override $AccountScopeCopyWith<$Res> get scope;@override $AccountTotalsCopyWith<$Res> get totals;
+@override $AccountScopeCopyWith<$Res> get scope;@override $AccountTotalsCopyWith<$Res>? get totals;
 
 }
 /// @nodoc
@@ -1492,13 +1499,13 @@ class __$AccountsPageCopyWithImpl<$Res>
 
 /// Create a copy of AccountsPage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = null,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? total = null,Object? scope = null,Object? totals = freezed,Object? cutoff = freezed,Object? asOf = freezed,Object? missingMonthEnds = null,}) {
   return _then(_AccountsPage(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<PartyAccountSummary>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
-as AccountScope,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
-as AccountTotals,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
+as AccountScope,totals: freezed == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
+as AccountTotals?,cutoff: freezed == cutoff ? _self.cutoff : cutoff // ignore: cast_nullable_to_non_nullable
 as DateTime?,asOf: freezed == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as DateTime?,missingMonthEnds: null == missingMonthEnds ? _self._missingMonthEnds : missingMonthEnds // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,
@@ -1518,9 +1525,12 @@ $AccountScopeCopyWith<$Res> get scope {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AccountTotalsCopyWith<$Res> get totals {
-  
-  return $AccountTotalsCopyWith<$Res>(_self.totals, (value) {
+$AccountTotalsCopyWith<$Res>? get totals {
+    if (_self.totals == null) {
+    return null;
+  }
+
+  return $AccountTotalsCopyWith<$Res>(_self.totals!, (value) {
     return _then(_self.copyWith(totals: value));
   });
 }

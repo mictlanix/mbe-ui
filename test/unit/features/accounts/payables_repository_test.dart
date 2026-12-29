@@ -35,7 +35,7 @@ void main() {
       expect(page.scope.allFacilities, isTrue);
       expect(page.scope.facilityId, isNull);
       expect(page.cutoff, DateTime(2027, 1, 4));
-      expect(page.totals.owed, Decimal.parse('824450.00'));
+      expect(page.totals!.owed, Decimal.parse('824450.00'));
 
       final first = page.items.first;
       expect(first.partyId, 318);

@@ -111,7 +111,10 @@ abstract class AccountsPage with _$AccountsPage {
     /// Rows across every page.
     required int total,
     required AccountScope scope,
-    required AccountTotals totals,
+
+    /// Null on receivables when the as-of month-end was never recorded:
+    /// nothing to total, not 0 (mbe-api#435). Payables always send it.
+    AccountTotals? totals,
 
     /// The supplier-balance cutoff (spec 032): only orders confirmed on or
     /// after it count. Always null on receivables. Null on payables means

@@ -265,7 +265,7 @@ void main() {
         );
         expect(page.asOf, monthEnd, reason: 'as_of');
         return 'as_of ${page.asOf?.toDate()}: ${page.total} customers, owed '
-            '${page.totals.owed}';
+            '${page.totals?.owed}';
       });
 
       await step('admin: the "(none)" agent row\'s drill [""] lists its '
