@@ -51,7 +51,7 @@ releases_to_delete() { # releases_to_delete LIVE_TAG KEEP
 
 app_spec_file() { printf 'deploy/%s.app.yaml' "$DEPLOYMENT"; }
 is_hosted() { [[ -f "$REPO_ROOT/$(app_spec_file)" ]]; }
-app_name() { printf 'mbe-web-%s' "$DEPLOYMENT"; }
+app_name() { sed -n 's/^name: *\([^ #]*\).*/\1/p' "$REPO_ROOT/$(app_spec_file)"; }
 
 app_json() { # the deployment's app, or nothing if it does not exist yet
   local apps
@@ -82,7 +82,7 @@ preflight_hosting_account() {
 }
 
 preflight_publish() {
-  local before=${#PROBLEMS[@]} spec tag tags
+  local before=${#PROBLEMS[@]} spec tag tags name same
   spec="$(app_spec_file)"
   preflight_hosting_account
   require_tool docker
@@ -92,7 +92,10 @@ preflight_publish() {
 
   # The name decides which site is updated: a file copied from another
   # deployment must not overwrite that deployment's site.
-  grep -qE "^name: *$(app_name) *$" "$spec" || problem "$spec: name must be $(app_name)"
+  name="$(app_name)"
+  [[ -n "$name" ]] || problem "$spec: name is missing"
+  same="$(grep -lE "^name: *$name *(#.*)?$" deploy/*.app.yaml | grep -vxF "$spec" || true)"
+  [[ -z "$same" ]] || problem "$spec: name $name is already used by $same"
   grep -qE "^ *repository: *$REPOSITORY *$" "$spec" || problem "$spec: repository must be $REPOSITORY"
   grep -qE '^ *tag: *__TAG__ *$' "$spec" || problem "$spec: tag must be __TAG__ (the script fills it in)"
   ! grep -qE '^ *deploy_on_push:' "$spec" || problem "$spec: remove deploy_on_push; only the release script deploys"

@@ -1,8 +1,14 @@
 # Hosting settings of the `demo` site on DigitalOcean App Platform (spec 093).
 # This file is what makes `tool/release.sh web demo` publish, and the site costs
 # $5 a month. The script fills in __TAG__. See deploy/RELEASING.md.
-name: mbe-web-demo
+# `name` and `domains` must match the app in the DigitalOcean console: a release
+# with another name creates a second app, and one without the domain removes it.
+name: xbe-app-test
 region: sfo
+domains:
+  - domain: test.mbe.mictlanix.com
+    type: PRIMARY
+    zone: mictlanix.com
 services:
   - name: web
     image:
