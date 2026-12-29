@@ -30,7 +30,7 @@ tool/release.sh web <deployment> --restore <build>  make an earlier release live
 - Docker, `doctl` or `jq` missing; Docker not running
 - `deploy/<deployment>.app.yaml` invalid, or breaking a rule in the data model
 - a registry clean-up is running (try again in up to 15 minutes)
-- this release's tag already exists
+- this release's tag already exists, with or without `-dirty`
 
 ## Publish sequence
 
@@ -39,6 +39,9 @@ build → package → push → deploy → confirm → delete old releases → gi
 A failure up to "confirm" exits `1` and names the step. If the new version is live
 but fails confirmation, the message includes the `--restore` command for the
 previous release. A failure while deleting old releases is a warning.
+
+If the host rejects the new version, its image is deleted from the registry. If the
+command only ran out of time, the image is kept, since it may still go live.
 
 `<deployment>/web/v<version>-<build>` is created locally, and pushed with
 `--push-tag`, as for iOS.
@@ -64,7 +67,8 @@ BUILD    VERSION  PUBLISHED             LIVE
 ```
 
 `--restore` with an unknown build changes nothing, prints that list and exits `3`.
-Restoring the live build confirms it and exits `0`.
+Restoring the live build reapplies its settings, confirms it and exits `0`; this also
+repairs an app whose settings still name a rejected release.
 
 ## Environment
 

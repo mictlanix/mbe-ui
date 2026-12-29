@@ -135,7 +135,8 @@ without changing any script.
 - **Site edited by hand in the hosting console**: the next release puts back the
   settings kept in the repository.
 - **Slow start**: the command stops waiting after a fixed limit and reports
-  failure instead of hanging.
+  failure instead of hanging. The stored release is kept, because the host may
+  still make it live.
 - **Releasing all platforms at once**: a hosted deployment's web app is
   published, as its iOS app is today; one platform failing never hides another.
 
@@ -149,7 +150,7 @@ without changing any script.
 - **FR-002**: The published app MUST be exactly the bundle the command built, not one rebuilt elsewhere.
 - **FR-003**: Before reporting success, the command MUST confirm from the public address that the site serves the build number just released and that every file type the app needs to start and to preview documents is served correctly.
 - **FR-004**: A release MUST NOT interrupt the site or change its address.
-- **FR-005**: A release that cannot start MUST NOT replace the live one. Any failure MUST end the command with a non-zero result and a message naming the step that failed.
+- **FR-005**: A release that cannot start MUST NOT replace the live one. Any failure MUST end the command with a non-zero result and a message naming the step that failed. A release the host rejected MUST be removed from storage, so it is never offered for restoring nor counted among the releases kept.
 - **FR-006**: Users MUST get a new release on their next page load.
 - **FR-007**: On success, the command MUST report the deployment, version, build number, commit and address, in the format releases already use.
 - **FR-008**: Each published web release MUST be traceable to its commit afterwards, under the naming spec 045 set for releases.
@@ -195,7 +196,7 @@ without changing any script.
 - **SC-002**: An operator restores an earlier release in under 5 minutes, without rebuilding.
 - **SC-003**: During a release, requests to the site every few seconds all succeed.
 - **SC-004**: In 100% of releases reported as successful, the public site serves the reported build number.
-- **SC-005**: 15 releases in a row of one deployment succeed on the free storage plan.
+- **SC-005**: The free storage plan has room for 15 releases in a row of one deployment, shown by the measured size per release.
 - **SC-006**: Hosting a second deployment takes only new settings and the documented steps, with no script change.
 - **SC-007**: Each hosted deployment costs no more than $5 a month at the starting size, and no deployment costs anything until someone adds its hosting settings.
 

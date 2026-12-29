@@ -6,6 +6,8 @@ clean tree. These steps publish to the real demo site. See the
 
 ## Q1. Local checks (nothing leaves the machine)
 
+Needs a clean, committed tree: with uncommitted changes every release command exits 3.
+
 ```bash
 shellcheck tool/release.sh tool/release/*.sh && tool/release/hosting_test.sh
 env -u DIGITALOCEAN_ACCESS_TOKEN tool/release.sh web demo               # exit 3, names the variable
@@ -49,8 +51,8 @@ tool/release.sh web demo --restore 1                    # exit 3, prints the lis
 ## Q5. A release that cannot start (US1, scenario 4)
 
 On a throwaway commit, break `nginx.conf` and release `demo`. Expect exit `1`
-naming the deploy step, and the site still serving the earlier build. Drop the
-commit.
+naming the deploy step, the site still serving the earlier build, and the rejected
+release gone from `doctl registry repository list-tags mbe-web`. Drop the commit.
 
 ## Q6. Clean-up (US3; SC-005)
 

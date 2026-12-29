@@ -71,7 +71,10 @@ format to invent and extend.
 
 **Decision**: `doctl apps create --spec - --upsert --update-sources`, then poll
 the app until the active deployment has our tag, up to 5 minutes. A deployment
-phase of `ERROR` or `CANCELED` fails at once.
+phase of `ERROR` or `CANCELED` fails at once, looking only at deployments that did
+not exist before this run: a restore reuses a tag, and an old failure with that tag
+must not count. A rejected release's image is then deleted; after a timeout it is
+kept, because it may still go live.
 
 **Rationale**: one command covers the first and later releases. The help text says
 an upsert without `--update-sources` does not pull changes from the registry, so
