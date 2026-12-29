@@ -219,3 +219,52 @@ publish_hosted() {
   confirm_live "$BUILD" "$previous"
   DESTINATION="$SITE_URL"
 }
+
+# --- list and restore -------------------------------------------------------
+
+list_releases() {
+  local app live="" json tags t at mark
+  app="$(app_json)" || die "could not read the app list"
+  [[ -z "$app" ]] || live="$(active_tag "$app")"
+  json="$(doctl registry repository list-tags "$REPOSITORY" -o json)" || die "could not read the registry"
+  tags="$(jq -r '(. // [])[] | .tag // empty' <<<"$json" | release_tags "$DEPLOYMENT")"
+  printf '%-8s %-8s %-21s %s\n' BUILD VERSION PUBLISHED LIVE
+  while IFS= read -r t; do
+    [[ -n "$t" ]] || continue
+    at="$(jq -r --arg t "$t" '[.[] | select(.tag == $t) | .updated_at][0]' <<<"$json")"
+    mark=""
+    [[ "$t" != "$live" ]] || mark="*"
+    printf '%-8s %-8s %-21s %s\n' "$(tag_build "$t")" "$(tag_version "$t")" "$at" "$mark"
+  done <<<"$tags"
+}
+
+# Make an earlier release live. Starts from the app's live settings and changes
+# only the image tag, so it works from any branch or a dirty tree.
+restore_release() { # restore_release BUILD
+  local build="$1" tags tag app id rc=0
+  tags="$(registry_tags | release_tags "$DEPLOYMENT")" || die "could not read the registry"
+  if ! tag="$(find_tag "$build" <<<"$tags")"; then
+    printf '[release] error: %s has no release with build %s; nothing changed. Available:\n' "$DEPLOYMENT" "$build" >&2
+    list_releases >&2
+    exit 3
+  fi
+  app="$(app_json)" || die "deploy: could not read the app list"
+  [[ -n "$app" ]] || die "deploy: $(app_name) does not exist; publish a release first"
+  id="$(jq -r .id <<<"$app")"
+
+  # This mode exits before release.sh installs its own cleanup trap.
+  RESTORE_DIR="$(mktemp -d)"
+  trap 'rm -rf "$RESTORE_DIR"' EXIT
+  doctl apps spec get "$id" --format json |
+    jq --arg t "$tag" '.services[0].image.tag = $t' >"$RESTORE_DIR/app.json" ||
+    die "deploy: could not read the app's settings"
+  deploy_tag "$tag" "$RESTORE_DIR/app.json" || rc=$?
+  case $rc in
+    0) ;;
+    2) die "deploy: $tag was not live after ${DEPLOY_TIMEOUT}s; it may still go live. Check the app in the DigitalOcean console" ;;
+    *) die "deploy: DigitalOcean rejected $tag; the site keeps its current release" ;;
+  esac
+  confirm_live "$build"
+  printf 'RESTORED deployment=%s platform=web version=%s build=%s destination=%s\n' \
+    "$DEPLOYMENT" "$(tag_version "$tag")" "$build" "$SITE_URL"
+}
