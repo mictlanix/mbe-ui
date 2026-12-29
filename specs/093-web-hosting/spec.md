@@ -87,7 +87,7 @@ and confirm the site reports the first build number.
 Every release is stored so it can be restored. Old ones are removed
 automatically so releases keep working on the free plan.
 
-**Why this priority**: without it, publishing stops working after about ten
+**Why this priority**: without it, publishing stops working after about twenty
 releases.
 
 **Independent Test**: publish more releases than are kept and confirm that
@@ -210,7 +210,7 @@ without changing any script.
 - Only `demo` gets hosting settings in this feature. Casa Maestra (`cm`) stays
   build-only until its owner asks for a site, because it adds a monthly charge.
 - Keeping 3 releases is a balance between rollback choice and free storage. It
-  suits up to about three hosted deployments; more would need fewer kept
+  suits up to about five hosted deployments; more would need fewer kept
   releases or the $5 a month registry plan.
 - Sites use the address the host assigns.
 - Everything in the web app is public, as in any website. Deployment settings
