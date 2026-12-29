@@ -24,7 +24,7 @@ docker build --platform linux/amd64 --provenance=false --sbom=false \
   the attestation, the last two untagged **[verified]**. Deleting the tagged one
   would leave the 43 MB image behind, and DigitalOcean's untagged clean-up could
   remove a part the live release needs. With attestations off, one release is one
-  manifest **[to verify: Q3]**.
+  manifest **[verified: Q3]**.
 - The bundle is the build context, so what ships is what was built (FR-002) and
   66 MB need not be copied. This form of build works locally **[verified]**.
 - The trial used nginx 1.27.5, now outdated; 1.30.9 is the current stable.
@@ -83,7 +83,12 @@ The trial went from create to active in 23 seconds **[verified]**.
 
 New containers receive traffic only after their health check passes, and old ones
 are drained **[docs]**, so a release that cannot start should leave the old one
-serving (FR-004/005) **[to verify: Q2, Q5]**.
+serving (FR-004/005) **[verified: Q2, Q5]**. Two details seen in practice:
+
+- For a few seconds during a changeover both versions answer.
+- After a rejected release App Platform redeploys the previous one by itself, but
+  the app's saved settings keep naming the rejected tag. The next release or restore
+  corrects them.
 
 ## R5. Confirmation from the public address
 
@@ -121,8 +126,8 @@ running.
 - Collection makes the registry read-only and first waits for earlier push
   credentials to expire, up to 15 minutes **[docs]**. Running it after every
   release would block the next one.
-- Sizes measured in the trial: about 21 MB of shared nginx layers plus 23 MB per
-  release **[verified]**. The 400 MB mark is reached after about 16 releases,
+- Sizes measured: about 29 MB of shared nginx 1.30.9 layers plus 23 MB per
+  release **[verified]**. A deleted manifest can stay listed for a short while. The 400 MB mark is reached after about 16 releases,
   leaving over 100 MB free, room for about five more.
 - Push credentials are issued for 15 minutes, not without expiry, so they never
   extend that wait.

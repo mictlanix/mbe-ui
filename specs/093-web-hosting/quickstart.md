@@ -70,3 +70,14 @@ SC-005 is accepted from these results plus the measured size per release.
 **Creates a second $5 a month app: ask first, delete it afterwards.** Follow only
 RELEASING.md to host a temporary deployment. Before that, for free, copy
 `demo.app.yaml` without changing its name and confirm that preflight rejects it.
+
+## Results
+
+**2026-12-28, phases 1–3**
+
+| Step | Result |
+|---|---|
+| Q1 | Pass. Also refused before building: a rejected token, a copied settings file with another site's name, an existing build number. |
+| Q2 | Pass. Build 521548 published in 191 s (SC-001). One request a second throughout: 197 of 197 answered `200` (SC-003), same address. The login screen renders in Chrome. **Still by hand**: reload a tab opened before a release; sign in; open a document preview. |
+| Q3 | Pass. One manifest, 51 MB. The trial's three manifests were removed. |
+| Q5 | Pass. Build 521554, with a broken nginx configuration, was rejected; exit 1 naming the deploy step; the site kept build 521548; the rejected image was deleted. |
