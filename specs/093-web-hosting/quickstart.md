@@ -78,6 +78,14 @@ RELEASING.md to host a temporary deployment. Before that, for free, copy
 | Step | Result |
 |---|---|
 | Q1 | Pass. Also refused before building: a rejected token, a copied settings file with another site's name, an existing build number. |
-| Q2 | Pass. Build 521548 published in 191 s (SC-001). One request a second throughout: 197 of 197 answered `200` (SC-003), same address. The login screen renders in Chrome. **Still by hand**: reload a tab opened before a release; sign in; open a document preview. |
+| Q2 | Pass. Build 521548 published in 191 s (SC-001). One request a second throughout: 197 of 197 answered `200` (SC-003), same address. The login screen renders in Chrome. By hand, passed: reload a tab opened before a release; sign in; open a document preview. |
 | Q3 | Pass. One manifest, 51 MB. The trial's three manifests were removed. |
 | Q5 | Pass. Build 521554, with a broken nginx configuration, was rejected; exit 1 naming the deploy step; the site kept build 521548; the rejected image was deleted. |
+
+**2026-12-28, phases 4–6**
+
+| Step | Result |
+|---|---|
+| Q4 | Pass. Build 521548 restored over 521568 in 41 s (SC-002). An unknown build exits 3 with the list; `~/.docker/config.json` has no registry entry. |
+| Q6 | Pass. Rolled back to 521548, then published two more: only 521548 was removed, after it stopped being live. Releases took 152–163 s. Each added 22.6 MB, so 15 in a row need about 370 MB with the shared layers (SC-005). Publishing during a reclaim stops in preflight. |
+| Q7 | Free part passed (a copied file with another site's name is refused). The second $5 site is pending the user's approval. |
