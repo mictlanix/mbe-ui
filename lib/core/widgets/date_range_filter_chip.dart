@@ -18,6 +18,10 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 /// range, since an unfiltered sales query has been measured at 19k+ rows for
 /// a single register.
 ///
+/// A screen whose default is another range (Pedidos, the current month) sets
+/// [isDefault] instead: the chip reads the range's dates, still unselected and
+/// with no clear affordance (#575).
+///
 /// A screen whose list has no default range (spec 054 Pagos) passes `null`
 /// for [from] and [to]: the chip then reads "any date", unselected and with no
 /// dismiss control, since there is nothing to clear.
@@ -29,12 +33,16 @@ class DateRangeFilterChip extends ConsumerWidget {
     required this.isToday,
     required this.onChanged,
     required this.onClear,
+    this.isDefault = false,
     this.firstDate,
   });
 
   final DateTime? from;
   final DateTime? to;
   final bool isToday;
+
+  /// Whether the range is the screen's default, when that isn't today.
+  final bool isDefault;
 
   /// Called with the picker's chosen range when the cashier picks one.
   final ValueChanged<DateTimeRange> onChanged;
@@ -62,18 +70,18 @@ class DateRangeFilterChip extends ConsumerWidget {
             fmt.display.date(from),
             fmt.display.date(to),
           );
-    final isDefault = isAny || isToday;
+    final unselected = isAny || isToday || isDefault;
 
     return FilterChip(
       key: const Key('date_range_filter_chip'),
       avatar: const Icon(Icons.calendar_month_outlined, size: 18),
       label: Text(label),
       tooltip: l10n.dateRangeFilterLabel,
-      selected: !isDefault,
+      selected: !unselected,
       showCheckmark: false,
       onSelected: (_) => _pick(context),
-      deleteIcon: isDefault ? null : const Icon(Icons.close, size: 18),
-      onDeleted: isDefault
+      deleteIcon: unselected ? null : const Icon(Icons.close, size: 18),
+      onDeleted: unselected
           ? null
           : () {
               onClear();

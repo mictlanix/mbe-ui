@@ -366,6 +366,17 @@ void main() {
       expect(badge.isLabelVisible, isFalse);
     });
 
+    testWidgets('the date filter reads "Hoy" for today', (tester) async {
+      stubListSales(salesOrders, page: testSalesPage(const []));
+      await pumpList(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('pos_sales_filter_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hoy'), findsOneWidget);
+    });
+
     testWidgets(
       'a date-range facet shows the shared generic filtered-empty message '
       'instead of the "no sales today" one',
