@@ -139,6 +139,67 @@ void main() {
     });
   }
 
+  for (final (id, what) in [(1, 'a report'), (2, 'a Tablero')]) {
+    testWidgets('after $what, the menu returns to the list, and a view opens '
+        'again', (tester) async {
+      fake.runResult = ViewRun(
+        query: appSerializers.deserializeWith(
+          api.AnalyticsQueryRequest.serializer,
+          {
+            'measures': ['net_sales'],
+            'start': '2026-11-01',
+            'end': '2026-11-30',
+          },
+        ),
+      );
+      late StatefulNavigationShell shell;
+      final router = await harness.pumpRouter(
+        tester,
+        location: analyticsViewsPath,
+        who: AnalyticsHarness.admin(),
+        extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, s) => Scaffold(body: shell = s),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: analyticsViewsPath,
+                    builder: (_, _) => const Text('lista'),
+                    routes: [
+                      GoRoute(
+                        path: ':viewId',
+                        builder: (_, state) => ViewOpenerScreen(
+                          viewId: int.parse(state.pathParameters['viewId']!),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              StatefulShellBranch(routes: [target(analyticsExplorePath)]),
+              StatefulShellBranch(routes: [target(analyticsPath)]),
+            ],
+          ),
+        ],
+      );
+      for (var i = 0; i < 2; i++) {
+        router.push<void>(analyticsViewPath(id));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('target'), findsOneWidget);
+        shell.goBranch(0); // the menu entry
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('lista'), findsOneWidget);
+        expect(key('view_opener_loading'), findsNothing);
+      }
+    });
+  }
+
   testWidgets('a refusal stays with the localized reason and Volver', (
     tester,
   ) async {
