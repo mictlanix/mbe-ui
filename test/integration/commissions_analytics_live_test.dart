@@ -27,8 +27,8 @@ import 'package:mbe_ui/features/commissions/domain/entities/commission_period.da
 ///   the summary names agent 17 only even when another is asked, and
 ///   `GET /commissions/periods` is refused;
 /// - `qa090commissions` (`QA090COMMISSIONS_*`, 112 read, branch 51): the
-///   summary is `branchOnly` and equals spec 078's month restricted to the
-///   agents it shows; another branch is `facility.other_facility`;
+///   summary covers every branch and equals spec 078's month, and naming
+///   another branch is allowed (mbe-api#395);
 /// - a `commission_lines` CSV's `row_count` equals the detail total, as
 ///   admin, as `qa090commissions` (112, no 113) and as `qa090agent`. A
 ///   refusal is recorded and reported, not worked around.
@@ -302,47 +302,35 @@ void main() {
       } else {
         final branch = await _signIn(_branchUser, _branchPassword);
 
-        await step(
-          'qa090commissions: branchOnly, equal to 078 restricted to the agents shown',
-          () async {
-            final s = await branch.commissions.summary(
-              const CommissionSummaryKey(
-                month: _august,
-                groupBy: CommissionGroupBy.agent,
-              ),
-            );
-            expect(s.branchOnly, isTrue);
-            final period = await branch.periods.getPeriod(_august);
-            final shown = s.rows.map((r) => int.parse(r.value!)).toSet();
-            var commission = Decimal.zero;
-            var lines = 0;
-            for (final t in period.totals) {
-              if (!shown.contains(t.agentId)) continue;
-              commission += t.commission;
-              lines += t.lines;
-            }
-            expect(_d(s.commission), commission);
-            expect(s.lines, lines);
-            return 'agents $shown';
-          },
-        );
-        await step(
-          'qa090commissions: another branch is facility.other_facility',
-          () async {
-            try {
-              await branch.analytics.detail(
-                commissionLinesDetailQuery(
-                  start: _augStart,
-                  end: _augEnd,
-                ).copyWith(facilityId: 52),
-              );
-            } on AppError catch (e) {
-              expect(_code(e), 'facility.other_facility');
-              return 'facility.other_facility';
-            }
-            fail('branch 52 was not refused');
-          },
-        );
+        await step('qa090commissions: every branch, equal to 078', () async {
+          final s = await branch.commissions.summary(
+            const CommissionSummaryKey(
+              month: _august,
+              groupBy: CommissionGroupBy.agent,
+            ),
+          );
+          expect(s.branchOnly, isFalse);
+          final period = await branch.periods.getPeriod(_august);
+          final shown = s.rows.map((r) => int.parse(r.value!)).toSet();
+          var commission = Decimal.zero;
+          var lines = 0;
+          for (final t in period.totals) {
+            commission += t.commission;
+            lines += t.lines;
+          }
+          expect(_d(s.commission), commission);
+          expect(s.lines, lines);
+          return 'agents $shown';
+        });
+        await step('qa090commissions: another branch is allowed', () async {
+          final page = await branch.analytics.detail(
+            commissionLinesDetailQuery(
+              start: _augStart,
+              end: _augEnd,
+            ).copyWith(facilityId: 52),
+          );
+          return '${page.page.total} lines';
+        });
         await step('qa090commissions: the CSV export (112, no 113)', () async {
           final source = commissionLinesExportSource(
             start: _augStart,

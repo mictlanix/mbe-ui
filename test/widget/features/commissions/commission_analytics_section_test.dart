@@ -503,8 +503,8 @@ void main() {
     });
 
     testWidgets('Abrir en Explorar opens the commission by month over the '
-        'six months', (tester) async {
-      await pumpAug(tester);
+        'six months, as the shell tab it is (#624)', (tester) async {
+      final router = await pumpAug(tester);
 
       await tester.tap(key('commission_series_explore'));
       await tester.pumpAndSettle();
@@ -515,6 +515,8 @@ void main() {
       expect(uri.toString(), contains('2026-03-01'));
       expect(uri.toString(), contains('2026-08-31'));
       expect(uri.toString(), isNot(contains('salesperson')));
+      // Pushing a shell tab over this page throws in the app.
+      expect(router.canPop(), isFalse);
     });
 
     testWidgets('with an agent chosen the chart and Explorar are theirs', (

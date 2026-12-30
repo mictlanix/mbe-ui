@@ -57,6 +57,26 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('a long empty message is centered, clear of the edges (#631)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final message = 'Todavía no se ha cerrado ningún mes. ' * 3;
+    await pumpState(
+      tester,
+      state: AsyncData(_page(const [])),
+      isFiltered: false,
+      emptyMessage: message,
+    );
+
+    final box = tester.getRect(find.text(message));
+    expect(box.left, greaterThanOrEqualTo(24));
+    expect(box.right, lessThanOrEqualTo(400 - 24));
+    expect(tester.widget<Text>(find.text(message)).textAlign, TextAlign.center);
+  });
+
   testWidgets('loading renders a centered progress indicator', (tester) async {
     await pumpState(
       tester,

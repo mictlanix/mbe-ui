@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/app/router/shell_safe_router.dart';
@@ -67,7 +68,13 @@ void main() {
     (brightness, width) {
       final router = ShellSafeGoRouter(
         initialLocation: location,
-        routes: [commissionMonthRoute(), myCommissionsRoute()],
+        routes: [
+          commissionMonthRoute(),
+          ShellRoute(
+            builder: (_, _, child) => Scaffold(body: child),
+            routes: [myCommissionsRoute()],
+          ),
+        ],
       );
       addTearDown(router.dispose);
       return Router.withConfig(

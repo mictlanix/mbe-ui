@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/presentation/shared/commission_lookups.dart';
@@ -62,6 +63,44 @@ void main() {
   });
 
   group('list providers', () {
+    test('a refusal does not carry over to the next session (#630)', () async {
+      var token = 'agent';
+      when(() => repo.listAgents()).thenThrow(Exception('forbidden'));
+      when(() => repo.listLabels()).thenThrow(Exception('forbidden'));
+      when(() => repo.listParticipations()).thenThrow(Exception('forbidden'));
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          commissionRepositoryProvider.overrideWithValue(repo),
+          sessionKeyProvider.overrideWith((ref) => token),
+        ],
+      );
+      addTearDown(container.dispose);
+      final lookups = [
+        commissionAgentsProvider,
+        commissionLabelsProvider,
+        commissionParticipationsProvider,
+      ];
+      for (final p in lookups) {
+        await expectLater(container.read(p.future), throwsException);
+      }
+
+      when(() => repo.listAgents()).thenAnswer((_) async => [anAgent()]);
+      when(() => repo.listLabels()).thenAnswer((_) async => [aLabel()]);
+      when(() => repo.listParticipations()).thenAnswer((_) async => []);
+      token = 'admin';
+      container.invalidate(sessionKeyProvider);
+
+      expect(await container.read(commissionAgentsProvider.future), [
+        anAgent(),
+      ]);
+      expect(await container.read(commissionLabelsProvider.future), [aLabel()]);
+      expect(
+        await container.read(commissionParticipationsProvider.future),
+        isEmpty,
+      );
+    });
+
     test('labels and participations read through the repository', () async {
       when(() => repo.listLabels()).thenAnswer((_) async => [aLabel()]);
       when(() => repo.listParticipations()).thenAnswer((_) async => []);

@@ -71,7 +71,14 @@ class _ExploreDefinitionButtonState
     final filters = <api.DimensionKey, List<String>>{};
     for (final f in definition.filters) {
       (filters[f.dimension] ??= []).add(
-        filterValueText(l10n, ref, f.dimension, f.value, name: f.label),
+        filterValueText(
+          l10n,
+          ref,
+          f.dimension,
+          f.value,
+          name: f.label,
+          commissions: definition.onlyCommissions,
+        ),
       );
     }
     final sort = definition.sort;

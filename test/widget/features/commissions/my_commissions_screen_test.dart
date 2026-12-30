@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 
+import '../../../unit/features/commissions/commission_analytics_fixtures.dart';
 import 'commission_harness.dart';
 
 const _august = '/my-commissions/2026/8';
@@ -29,11 +31,11 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.toString();
 
   group('the screen', () {
-    testWidgets('titled Mis comisiones, with the month and the server '
-        'figures', (tester) async {
+    testWidgets('the month and the server figures, with no title bar of its '
+        'own (#629)', (tester) async {
       await pump(tester);
 
-      expect(find.text('Mis comisiones'), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing);
       expect(find.text('Agosto de 2026'), findsOneWidget);
       expect(
         tester.widget<Text>(key('commission_kpi_commission')).data,
@@ -67,6 +69,24 @@ void main() {
       // The chart is theirs; Explorar is not.
       expect(key('commission_series'), findsOneWidget);
       expect(key('commission_series_explore'), findsNothing);
+    });
+
+    testWidgets('no branch caption, though the server names their branch '
+        '(#628)', (tester) async {
+      h.analytics.summaryResult = aSummaryByAgent(branchOnly: true);
+      await pump(tester);
+
+      expect(key('commission_kpis'), findsOneWidget);
+      expect(key('commission_branch_only'), findsNothing);
+    });
+
+    testWidgets('never asks for the agents, which they may not read (#630)', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(key('commission_groups_table'), findsOneWidget);
+      verifyNever(() => h.repo.listAgents());
     });
 
     testWidgets('the groupings are Etiqueta and Participación', (tester) async {

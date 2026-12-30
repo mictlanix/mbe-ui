@@ -81,39 +81,36 @@ class MyCommissionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final spacing = Theme.of(context).spacing;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.myCommissionsTitle)),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: spacing.fieldGapVertical,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(
-              left: spacing.cardPadding,
-              right: spacing.cardPadding,
-              top: spacing.sm,
-            ),
-            child: _Strip(month: month),
+    // The shell draws the title (#629).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: spacing.fieldGapVertical,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            left: spacing.cardPadding,
+            right: spacing.cardPadding,
+            top: spacing.sm,
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: spacing.cardPadding,
-                vertical: spacing.screenMargin,
-              ),
-              child: CommissionAnalyticsSection(
-                month: month,
-                groupBy: groupBy,
-                own: true,
-                onGroupBy: (g) =>
-                    context.replace(myCommissionsMonthPath(month, groupBy: g)),
-              ),
+          child: _Strip(month: month),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: spacing.cardPadding,
+              vertical: spacing.screenMargin,
+            ),
+            child: CommissionAnalyticsSection(
+              month: month,
+              groupBy: groupBy,
+              own: true,
+              onGroupBy: (g) =>
+                  context.replace(myCommissionsMonthPath(month, groupBy: g)),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

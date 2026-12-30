@@ -14,7 +14,6 @@ import 'package:mbe_ui/core/navigation/list_query.dart';
 import 'package:mbe_ui/core/widgets/catalog_filter_sheet.dart';
 import 'package:mbe_ui/core/widgets/export_button.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
-import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/data/explore_definition_store.dart';
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
@@ -22,6 +21,7 @@ import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_scope.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_definition_panel.dart';
@@ -132,7 +132,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     }
     return definition.toRequest(
       ref.read(analyticsTodayProvider),
-      ref.read(accountsScopeProvider),
+      ref.read(analyticsScopeProvider(definition.onlyCommissions)),
       catalog: catalog,
     );
   }
@@ -206,7 +206,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             target: ReportTarget.from(
               shown.definition,
               today: ref.watch(analyticsTodayProvider),
-              scope: ref.watch(accountsScopeProvider),
+              scope: ref.watch(
+                analyticsScopeProvider(shown.definition.onlyCommissions),
+              ),
             ),
           ),
         ),
@@ -274,7 +276,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final today = ref.watch(analyticsTodayProvider);
     final request = definition.toRequest(
       today,
-      ref.watch(accountsScopeProvider),
+      ref.watch(analyticsScopeProvider(definition.onlyCommissions)),
       catalog: catalog,
     );
     if (request == null) return null;
