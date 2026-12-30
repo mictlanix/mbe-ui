@@ -15123,7 +15123,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiscalIssuerCaption =>
-      'Unbilled sales, coverage and lag cover every issuer; they are not split by issuer.';
+      'Uninvoiced sales, coverage and lag cover every issuer; they are not split by issuer.';
 
   @override
   String get fiscalTypeColumn => 'Type';
@@ -15206,7 +15206,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsDetailKindInvoices => 'Fiscal documents';
 
   @override
-  String get analyticsDetailKindUninvoicedLines => 'Unbilled sales';
+  String get analyticsDetailKindUninvoicedLines => 'Uninvoiced sales';
 
   @override
   String get analyticsDetailKindPurchases => 'Purchase lines';

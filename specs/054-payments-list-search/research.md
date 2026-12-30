@@ -115,7 +115,7 @@ Every one of these falls back to the raw number when it resolves to `null` (Edge
 
 **Decision**:
 - Add `orderLinkTargetProvider(saleId)`, a family that calls `SalesOrderRepository.getById` and resolves the target with `isForeignOrder(sale, settings)`, which already handles the null-origin heuristic:
-  - **Foreign:** `/sales/pos/:id`, if the user can read POS (44).
+  - **Foreign:** `/sales/pos/:id`, if the user can read POS (44) and the register would open it: not a cancelled sale, nor one from a register other than the user's own (#635).
   - **Back-office:** `/sales/orders/:id`, if the user can read SalesOrders (7).
   - Otherwise, plain text.
 - If the user can't read SalesOrders, the order can't be fetched (the server requires it), so the cell is plain text. This also covers fetch errors.

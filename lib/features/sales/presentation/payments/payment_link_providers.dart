@@ -8,9 +8,11 @@ import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
 import 'package:mbe_ui/features/sales/data/cash_session_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/entities/cash_session.dart';
+import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
 import 'package:mbe_ui/features/sales/data/sales_order_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/cash_session_repository.dart';
 import 'package:mbe_ui/features/sales/presentation/orders/foreign_order_guard.dart';
+import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 
 /// A cash session's one-line label, `#id · cashier · date` — what the Pagos
 /// filter picker lists and what its selected value shows (spec 054 FR-006a).
@@ -77,6 +79,9 @@ Future<List<CashSession>> cashSessionPickerOptions(
 /// An order with no recorded origin (every order before mbe-api#209) goes
 /// through [isForeignOrder]'s own fallback, which reads a paid order as a
 /// register sale — the same call the order workspace makes when opened.
+///
+/// The register refuses a cancelled sale, and one from a register other than
+/// the user's own, so neither is a link (#635).
 final orderLinkTargetProvider = FutureProvider.family<String?, int>((
   ref,
   saleId,
@@ -92,9 +97,12 @@ final orderLinkTargetProvider = FutureProvider.family<String?, int>((
       settings: ref.watch(appSettingsProvider),
     );
     if (!foreign) return '/sales/orders/$saleId';
-    return access.can(SystemObject.pos, AccessRight.read)
-        ? '/sales/pos/$saleId'
-        : null;
+    if (!access.can(SystemObject.pos, AccessRight.read)) return null;
+    final myRegister = ref.watch(registerPointSaleProvider);
+    final refused =
+        sale.status == SaleStatus.cancelled ||
+        (myRegister != null && sale.pointSale != myRegister);
+    return refused ? null : '/sales/pos/$saleId';
   } catch (_) {
     return null;
   }

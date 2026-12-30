@@ -125,7 +125,7 @@ This is a spec change, and the gap goes to mbe-api (R14).
 **`uninvoiced_lines` joins too:**
 - **Columns:** Folio, Fecha, Cliente, Producto, Vendido, Facturado (quantity), Importe, Días.
 - **Sum tiles:** Importe and Cantidad.
-- **Rows:** a row opens its sales order with 7 read.
+- **Rows:** a row opens its sales order with 7 read. A cancelled register sale, or one from a register other than the user's own, is not a link (#635).
 
 **Read checks** (`canOpenDetail`):
 - `invoices`: FiscalDocuments (23) read;
@@ -148,7 +148,7 @@ A figure is tappable only when the user may open its kind, it is not zero, and i
 - `purchase_sale_spread_pct` (Diferencia, a percent, as the canvas draws it), only with the cost privilege, by product or month.
 
 **Grouping:**
-- by supplier: the dimension `supplier`;
+- by supplier: the dimension `supplier`, listed by purchases, largest first, with "Sin valor" last (#637; the server lists them by number);
 - by product: `product`, top 100 by purchases;
 - by month: `date` at the month grain.
 

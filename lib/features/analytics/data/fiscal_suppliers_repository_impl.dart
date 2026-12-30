@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
@@ -60,7 +61,14 @@ class FiscalSuppliersRepositoryImpl implements FiscalSuppliersRepository {
   Future<PurchasesTable> purchases(
     FiscalSuppliersQuery query, {
     required bool cost,
-  }) async => mapPurchases(await _query(query.purchasesRequest(cost: cost)));
+  }) async {
+    final table = mapPurchases(
+      await _query(query.purchasesRequest(cost: cost)),
+    );
+    return query.groupBy == PurchasesGroupBy.supplier
+        ? table.copyWith(rows: _byPurchases(table.rows))
+        : table;
+  }
 }
 
 /// A count the server sends as a string (`"17"`).
@@ -141,6 +149,17 @@ PurchasesRow _purchasesRow(api.AnalyticsRow x) => PurchasesRow(
       for (final v in f.values) (dimension: wireOf(f.dimension), value: v),
   ],
 );
+
+/// Largest first, the row without a supplier last. The server lists suppliers
+/// by their number, and sends them all (#637).
+List<PurchasesRow> _byPurchases(List<PurchasesRow> rows) {
+  Decimal amount(PurchasesRow r) =>
+      Decimal.tryParse(r.purchases ?? '') ?? Decimal.zero;
+  return [...rows]..sort((a, b) {
+    if ((a.value == null) != (b.value == null)) return a.value == null ? 1 : -1;
+    return amount(b).compareTo(amount(a));
+  });
+}
 
 /// The server's rows, others and totals, in its order and untouched.
 PurchasesTable mapPurchases(api.AnalyticsQueryResponse r) {

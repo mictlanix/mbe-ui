@@ -57,6 +57,13 @@ void main() {
         },
       ),
       GoRoute(
+        path: analyticsExplorePath,
+        builder: (context, state) {
+          opened = state.uri;
+          return const Text('explore');
+        },
+      ),
+      GoRoute(
         path: analyticsFiscalPath,
         // The app shell supplies the Scaffold the page sits in.
         builder: (context, state) => Scaffold(
@@ -337,6 +344,19 @@ void main() {
       await tapKey(tester, 'fiscal_kpi_invoiced');
       expect(opened?.queryParameters['kind'], 'invoices');
     });
+  });
+
+  testWidgets('Abrir en Explorar goes to Explorar, not over the page', (
+    tester,
+  ) async {
+    final router = await pump(tester);
+    await tester.ensureVisible(key('fiscal_purchases_explore'));
+    await tester.tap(key('fiscal_purchases_explore'));
+    await tester.pumpAndSettle();
+
+    expect(opened?.path, analyticsExplorePath);
+    // Pushed, the shell keeps this page's title (#636).
+    expect(router.canPop(), isFalse);
   });
 
   group('failures and rights', () {

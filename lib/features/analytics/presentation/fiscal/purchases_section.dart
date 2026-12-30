@@ -87,7 +87,7 @@ class PurchasesSection extends ConsumerWidget {
               key: const Key('fiscal_purchases_explore'),
               icon: const Icon(Icons.open_in_new),
               label: Text(l10n.fiscalOpenExplore),
-              onPressed: () => context.push(
+              onPressed: () => context.go(
                 query
                     .purchasesExplore(cost: cost)
                     .toQuery()
