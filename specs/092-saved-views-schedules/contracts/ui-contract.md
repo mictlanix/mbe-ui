@@ -63,7 +63,7 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 ## Opening a view (`/analytics/views/:viewId`; FR-006)
 
 - **Loading:** a centred progress indicator with "Abriendo «<name>»…". Before the list has loaded, it reads "Abriendo vista…".
-- **Success:** `Router.neglect(context, () => context.go(target))`, so the target replaces the opener's browser-history entry (R5). Back from the target returns to the list, never to the opener (which would run the view again). A drill-down or Cliente 360 opened from the list uses `pushReplacement` instead, so the list stays under it (#646). A Tablero and a Cliente 360 open without a run (#643).
+- **Success:** `Router.neglect(context, () => context.go(target))`, so the target replaces the opener's browser-history entry (R5). Back from the target returns to the list, never to the opener (which would run the view again). A drill-down or Cliente 360 opened from the list uses `pushReplacement` instead, so the list stays under it (#646). A Tablero and a Cliente 360 open without a run (#643). A Tablero or a report opens on another tab, so the opener stays behind on this one; returning to the tab shows the list.
 - **Refusal:** an `ErrorBanner` with the localized message.
   - Buttons: Volver a Vistas guardadas, plus Editar and Eliminar when the caller owns the view.
   - A 404 reads "La vista ya no existe" and offers only Volver.

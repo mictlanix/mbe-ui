@@ -28,6 +28,28 @@ class ViewOpenerScreen extends ConsumerStatefulWidget {
 class _ViewOpenerScreenState extends ConsumerState<ViewOpenerScreen> {
   bool _left = false;
 
+  /// Its tab was hidden after it left.
+  bool _hidden = false;
+
+  /// A Tablero and a report open on other tabs of the shell, so this page stays
+  /// behind on its own, hidden with its tickers off. When the user comes back
+  /// to the tab, the list takes its place.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (!_left) return;
+    if (!shown) {
+      _hidden = true;
+    } else if (_hidden) {
+      _hidden = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Router.neglect(context, () => context.go(analyticsViewsPath));
+      });
+    }
+  }
+
   void _leave(Uri target) {
     if (_left) return;
     _left = true;
