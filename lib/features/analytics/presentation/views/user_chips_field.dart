@@ -50,6 +50,30 @@ class _UserChipsFieldState extends ConsumerState<UserChipsField> {
   /// The last search failed: said here, since the picker shows only options.
   bool _searchFailed = false;
 
+  /// How many users were chosen: each choice makes a fresh picker, so its
+  /// text clears.
+  int _choices = 0;
+
+  /// Around the picker, to reach its field. Not a stop itself.
+  final _pickerFocus = FocusNode(canRequestFocus: false, skipTraversal: true);
+
+  @override
+  void dispose() {
+    _pickerFocus.dispose();
+    super.dispose();
+  }
+
+  void _choose(ViewRecipient user) {
+    setState(() => _choices++);
+    widget.onChanged([...widget.value, user.id]);
+    // The fresh field takes the focus, ready for the next search; otherwise it
+    // would go back to the field before this one (#640).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _pickerFocus.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
   Future<List<ViewRecipient>> _search(String text) async {
     final me = widget.offerMe ? null : ref.read(savedViewsUserIdProvider);
     var failed = false;
@@ -81,18 +105,20 @@ class _UserChipsFieldState extends ConsumerState<UserChipsField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.sm,
       children: [
-        CatalogEntityPicker<ViewRecipient>(
-          // A fresh picker after each choice, so its text clears.
-          key: ValueKey('${widget.keyPrefix}_picker_${value.length}'),
-          label: widget.label,
-          errorText:
-              widget.errorText ??
-              (_searchFailed ? l10n.savedViewUserSearchFailed : null),
-          displayStringForOption: (u) => u.id,
-          optionSubtitle: (u) => u.name,
-          optionIcon: Icons.person_outline,
-          optionsBuilder: _search,
-          onSelected: (u) => widget.onChanged([...value, u.id]),
+        Focus(
+          focusNode: _pickerFocus,
+          child: CatalogEntityPicker<ViewRecipient>(
+            key: ValueKey('${widget.keyPrefix}_picker_$_choices'),
+            label: widget.label,
+            errorText:
+                widget.errorText ??
+                (_searchFailed ? l10n.savedViewUserSearchFailed : null),
+            displayStringForOption: (u) => u.id,
+            optionSubtitle: (u) => u.name,
+            optionIcon: Icons.person_outline,
+            optionsBuilder: _search,
+            onSelected: _choose,
+          ),
         ),
         Text(l10n.savedViewUsersHint, style: theme.textTheme.bodySmall),
         if (value.isNotEmpty)

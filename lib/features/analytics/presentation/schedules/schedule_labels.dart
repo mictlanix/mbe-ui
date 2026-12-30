@@ -1,3 +1,4 @@
+import 'package:mbe_ui/core/formatting/app_formatters.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/schedule.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -43,11 +44,13 @@ String scheduleWhenLabel(AppLocalizations l10n, Schedule s) {
 );
 
 /// "Lun", "Lun y jue", "Lun, mar y jue": the first name capitalized, the
-/// rest in lower case, as a phrase.
+/// rest in lower case, as a phrase. English keeps its capitals: "Mon and Thu"
+/// (#645).
 String _days(AppLocalizations l10n, List<int> days) {
+  final capitals = l10n.localeName.startsWith('en');
   final names = [
     for (final (i, d) in days.indexed)
-      i == 0
+      i == 0 || capitals
           ? weekdayShortLabel(l10n, d)
           : weekdayShortLabel(l10n, d).toLowerCase(),
   ];
@@ -57,6 +60,11 @@ String _days(AppLocalizations l10n, List<int> days) {
     names.last,
   );
 }
+
+/// The next send's date and time; none while paused, although the server keeps
+/// one (#642).
+String scheduleNextRunLabel(AppFormatters fmt, Schedule s) =>
+    s.enabled ? fmt.display.dateTime(s.nextRunAt) : emptyValuePlaceholder;
 
 String scheduleFormatLabel(ScheduleFormat f) => f.wire.toUpperCase();
 

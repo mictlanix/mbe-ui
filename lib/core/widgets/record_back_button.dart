@@ -51,6 +51,9 @@ void backToList(BuildContext context, String fallback) {
   GoRouter.maybeOf(context)?.go(fallback);
 }
 
+/// Whether the top page was opened with `push`, so a page is underneath.
+bool topPageWasPushed(BuildContext context) => _pushedTop(context) != null;
+
 /// The top page's match when it was opened with `push`, else `null`.
 ImperativeRouteMatch? _pushedTop(BuildContext context) {
   final matches = GoRouter.maybeOf(

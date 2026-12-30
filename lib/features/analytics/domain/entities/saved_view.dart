@@ -104,6 +104,35 @@ abstract class ViewPeriod with _$ViewPeriod {
     return ViewPeriod.fromScreen(CustomPeriod(start, end));
   }
 
+  /// The dates the period covers on [today] (the business date), as the server
+  /// resolves them: a current period ends today, weeks start on Monday.
+  (DateTime, DateTime) resolve(DateTime today) {
+    final y = today.year, m = today.month, d = today.day;
+    final monday = d - (today.weekday - 1);
+    final quarter = m - (m - 1) % 3;
+    final day = DateTime(y, m, d);
+    return switch (key) {
+      ViewPeriodKey.today => (day, day),
+      ViewPeriodKey.yesterday => (DateTime(y, m, d - 1), DateTime(y, m, d - 1)),
+      ViewPeriodKey.thisWeek => (DateTime(y, m, monday), day),
+      ViewPeriodKey.thisMonth => (DateTime(y, m), day),
+      ViewPeriodKey.thisQuarter => (DateTime(y, quarter), day),
+      ViewPeriodKey.thisYear => (DateTime(y), day),
+      ViewPeriodKey.lastWeek => (
+        DateTime(y, m, monday - 7),
+        DateTime(y, m, monday - 1),
+      ),
+      ViewPeriodKey.lastMonth => (DateTime(y, m - 1), DateTime(y, m, 0)),
+      ViewPeriodKey.lastQuarter => (
+        DateTime(y, quarter - 3),
+        DateTime(y, quarter, 0),
+      ),
+      ViewPeriodKey.lastYear => (DateTime(y - 1), DateTime(y, 1, 0)),
+      ViewPeriodKey.lastNDays => (DateTime(y, m, d - (days! - 1)), day),
+      ViewPeriodKey.fixed => (start!, end!),
+    };
+  }
+
   /// Null when the period may be sent. The server answers a reversed range
   /// with an uncoded refusal, so this is checked first (research R1).
   ViewPeriodProblem? validate() {

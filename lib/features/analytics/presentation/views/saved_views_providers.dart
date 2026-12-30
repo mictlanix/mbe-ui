@@ -5,6 +5,7 @@ import 'package:mbe_ui/features/analytics/data/saved_views_repository_impl.dart'
 import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/saved_view.dart';
 import 'package:mbe_ui/features/analytics/domain/entities/schedule.dart';
+import 'package:mbe_ui/features/analytics/domain/entities/view_run.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
@@ -170,14 +171,24 @@ Future<SendPage> scheduleSends(Ref ref, int scheduleId, int page) => ref
     .watch(savedViewsRepositoryProvider)
     .listSends(scheduleId, skip: page * kSendsPageSize, limit: kSendsPageSize);
 
-/// Runs a view for today and returns the address of the screen it opens on
-/// (research R5). A view that is not in the fresh list reads as not found.
+/// The address of the screen a view opens on today (research R5). A report or
+/// a detail is run for its request and dates. A Tablero's or a Cliente 360's run
+/// computes every figure, which takes seconds, so their dates are worked out
+/// here (#643); one the server marks with a problem is still run, for its
+/// reason. A view that is not in the fresh list reads as not found.
 @riverpod
 Future<Uri> viewOpener(Ref ref, int viewId) async {
   final repo = ref.watch(savedViewsRepositoryProvider);
   final views = await repo.listViews();
   final view = views.where((v) => v.id == viewId).firstOrNull;
   if (view == null) throw const AppError.notFound();
-  final run = await repo.runView(view.id, view.kind);
-  return SavedViewTarget.openUri(view, run, ref.read(analyticsTodayProvider));
+  final today = ref.read(analyticsTodayProvider);
+  final needsRun =
+      view.problem != null ||
+      view.kind == SavedViewKind.report ||
+      view.kind == SavedViewKind.detail;
+  final run = needsRun
+      ? await repo.runView(view.id, view.kind)
+      : ViewRun.resolved(view, today);
+  return SavedViewTarget.openUri(view, run, today);
 }

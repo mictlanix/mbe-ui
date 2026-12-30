@@ -34,9 +34,10 @@ void main() {
     },
   );
 
-  Future<GoRouter> pump(WidgetTester tester, int id) => harness.pumpRouter(
+  /// Opens view [id] by its address; the list with null.
+  Future<GoRouter> pump(WidgetTester tester, int? id) => harness.pumpRouter(
     tester,
-    location: analyticsViewPath(id),
+    location: id == null ? analyticsViewsPath : analyticsViewPath(id),
     who: AnalyticsHarness.admin(),
     extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
     routes: [
@@ -81,16 +82,17 @@ void main() {
     expect(fake.calls, contains('runView 1'));
   });
 
-  testWidgets('a dashboard lands on the Tablero with the run\'s dates', (
+  testWidgets('a dashboard lands on the Tablero without running it (#643)', (
     tester,
   ) async {
-    fake.runResult = ViewRun(
-      start: DateTime(2026, 12, 1),
-      end: DateTime(2026, 12, 21),
-    );
-    await pump(tester, 2);
+    await pump(tester, 2); // Esta semana
     expect(landed?.path, analyticsPath);
-    expect(landed.toString(), contains('2026-12-01'));
+    final today = DateTime.parse(landed!.queryParameters['to']!);
+    expect(
+      DateTime.parse(landed!.queryParameters['from']!),
+      DateTime(today.year, today.month, today.day - today.weekday + 1),
+    );
+    expect(fake.callCount('runView'), 0);
   });
 
   testWidgets('a detail lands on the drill-down with the run\'s dates', (
@@ -106,14 +108,36 @@ void main() {
     expect(landed?.queryParameters['to'], '2026-12-16');
   });
 
-  testWidgets('a customer view lands on Cliente 360', (tester) async {
-    fake.runResult = ViewRun(
-      start: DateTime(2026, 1, 1),
-      end: DateTime(2026, 12, 21),
-    );
-    await pump(tester, 4);
-    expect(landed?.path, '$analyticsCustomersPath/1');
-  });
+  testWidgets(
+    'a customer view lands on Cliente 360 without running it (#643)',
+    (tester) async {
+      await pump(tester, 4);
+      expect(landed?.path, '$analyticsCustomersPath/1');
+      expect(landed?.queryParameters['from'], '2026-11-01');
+      expect(landed?.queryParameters['to'], '2026-11-05');
+      expect(fake.callCount('runView'), 0);
+    },
+  );
+
+  for (final (id, what) in [(3, 'a drill-down'), (4, 'Cliente 360')]) {
+    testWidgets('$what opened from the list has the list under it (#646)', (
+      tester,
+    ) async {
+      fake.runResult = ViewRun(
+        start: DateTime(2026, 12, 10),
+        end: DateTime(2026, 12, 16),
+      );
+      final router = await pump(tester, null);
+      router.push<void>(analyticsViewPath(id));
+      await tester.pumpAndSettle();
+      expect(find.text('target'), findsOneWidget);
+      // The phone's Back.
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('lista'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    });
+  }
 
   testWidgets('a refusal stays with the localized reason and Volver', (
     tester,
