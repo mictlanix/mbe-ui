@@ -89,14 +89,15 @@ void main() {
       }
     });
 
-    test('only the monthly sales, the movements summary and the month-end '
-        'receivables set a period', () {
+    test('only the monthly sales, the movements and payments summaries and '
+        'the month-end receivables set a period', () {
       for (final r in kReadyReports) {
         final target = r.target;
         if (target is! ExploreTarget) continue;
         expect(target.template.period, switch (r.id) {
           'sales_by_month' => const PresetPeriod(PeriodPreset.thisYear),
           'movements_summary' ||
+          'payments_summary' ||
           'receivables_month_end' => const PresetPeriod(PeriodPreset.lastMonth),
           _ => const PresetPeriod(PeriodPreset.thisMonth),
         }, reason: r.id);
@@ -223,6 +224,8 @@ void main() {
         ReportGroup.productos,
         ReportGroup.inventario,
         ReportGroup.cobranza,
+        // The payments summary, for the same reason (#621).
+        ReportGroup.pagos,
         // The six-month Explorar report needs only the measure in the
         // catalog (spec 090).
         ReportGroup.comisiones,
@@ -591,8 +594,17 @@ void main() {
     const pagos = ['payments_received', 'payments_summary'];
     const all = [...pagos, 'csv_downloads'];
 
-    Set<String> listed(AccessControlService access) =>
-        _listedIds(_catalog(), access).intersection({...all});
+    /// [family] is whether the server's catalog has the payments measures,
+    /// which it sends only to a holder of the payments family.
+    Set<String> listed(AccessControlService access, {bool family = false}) =>
+        _listedIds(
+          _catalog(
+            without: family
+                ? const {}
+                : const {api.MeasureKey.collected, api.MeasureKey.payments},
+          ),
+          access,
+        ).intersection({...all});
 
     test('two groups after Clientes y cobranza, in order', () {
       expect(ReportGroup.values.sublist(5, 7), [
@@ -615,24 +627,31 @@ void main() {
 
     test('Pagos opens the last complete month; in January, the previous '
         'December', () {
-      for (final id in pagos) {
-        final t = _byId(id).target as ScreenTarget;
-        expect(t.location, '/sales/payments', reason: id);
-        expect(
-          t.locationOn(DateTime(2026, 12, 18, 15)),
-          '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
-          reason: id,
-        );
-        expect(
-          t.locationOn(DateTime(2027, 1, 5)),
-          '/sales/payments?date-from=2026-12-01&date-to=2026-12-31',
-          reason: id,
-        );
-        expect(
-          paymentsLastMonthLocation(DateTime(2027, 1, 5)),
-          t.locationOn(DateTime(2027, 1, 5)),
-        );
-      }
+      final t = _byId('payments_received').target as ScreenTarget;
+      expect(t.location, '/sales/payments');
+      expect(
+        t.locationOn(DateTime(2026, 12, 18, 15)),
+        '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
+      );
+      expect(
+        t.locationOn(DateTime(2027, 1, 5)),
+        '/sales/payments?date-from=2026-12-01&date-to=2026-12-31',
+      );
+      expect(
+        paymentsLastMonthLocation(DateTime(2027, 1, 5)),
+        t.locationOn(DateTime(2027, 1, 5)),
+      );
+    });
+
+    test('the summary is Cobrado by method and branch in Explorar, for the '
+        'last complete month (#621)', () {
+      final t = (_byId('payments_summary').target as ExploreTarget).template;
+      expect(t.period, const PresetPeriod(PeriodPreset.lastMonth));
+      expect(t.measures, [api.MeasureKey.collected, api.MeasureKey.payments]);
+      expect(t.dimensions, [
+        api.DimensionKey.paymentMethod,
+        api.DimensionKey.facility,
+      ]);
     });
 
     test('Descargas has no period of its own and takes no choice', () {
@@ -643,7 +662,7 @@ void main() {
     });
 
     test('an administrator sees all three', () {
-      expect(listed(_admin), all.toSet());
+      expect(listed(_admin, family: true), all.toSet());
     });
 
     test('CustomerPayments (8) only: Pagos recibidos, not the summary', () {
@@ -659,19 +678,16 @@ void main() {
             SystemObject.customerPayments: _read,
             SystemObject.receivedPayments: _read,
           }),
+          family: true,
         ),
         pagos.toSet(),
       );
     });
 
-    test('the family without 8 lists no Pagos entry', () {
+    test('the family without 8: the summary, not Pagos', () {
       expect(
-        listed(accessFor({SystemObject.receivedPayments: _read})),
-        isNot(contains('payments_received')),
-      );
-      expect(
-        listed(accessFor({SystemObject.receivedPayments: _read})),
-        isNot(contains('payments_summary')),
+        listed(accessFor({SystemObject.receivedPayments: _read}), family: true),
+        {'payments_summary'},
       );
     });
 
@@ -685,7 +701,17 @@ void main() {
       final access = accessFor({});
       expect(listed(access), isEmpty);
       final grouped = groupReports(
-        kReadyReports.where((r) => r.listed(_catalog(), access)),
+        kReadyReports.where(
+          (r) => r.listed(
+            _catalog(
+              without: const {
+                api.MeasureKey.collected,
+                api.MeasureKey.payments,
+              },
+            ),
+            access,
+          ),
+        ),
       );
       expect(grouped.keys, isNot(contains(ReportGroup.pagos)));
       expect(grouped.keys, isNot(contains(ReportGroup.descargas)));

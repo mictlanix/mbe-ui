@@ -4,6 +4,7 @@ import 'package:data_table_2/data_table_2.dart' show ColumnSize;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/errors/localize_problem.dart';
 import 'package:mbe_ui/core/formatting/app_formatters.dart';
@@ -33,10 +34,15 @@ class RecentExportsTable extends ConsumerWidget {
     final jobs = ref.watch(exportTrackerProvider).values.toList()
       ..sort((a, b) => b.id.compareTo(a.id));
     if (jobs.isEmpty) {
-      return Text(
-        l10n.analyticsDownloadsRecentEmpty,
-        key: const Key('downloads_recent_empty'),
-        style: Theme.of(context).textTheme.bodyMedium,
+      final theme = Theme.of(context);
+      // The table's inset, its theme margin (#620).
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: theme.spacing.cardPadding),
+        child: Text(
+          l10n.analyticsDownloadsRecentEmpty,
+          key: const Key('downloads_recent_empty'),
+          style: theme.textTheme.bodyMedium,
+        ),
       );
     }
     final now = DateTime.now();

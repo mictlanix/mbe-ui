@@ -120,6 +120,30 @@ void main() {
       expect(key('downloads_no_files'), findsNothing);
     });
 
+    testWidgets('the cards of a row have one height and the page one leading '
+        'edge (#620)', (tester) async {
+      await pump(tester);
+
+      final cards = [
+        for (final f in CsvFile.values)
+          tester.getRect(
+            find
+                .descendant(
+                  of: key('downloads_card_${f.name}'),
+                  matching: find.byType(Material),
+                )
+                .first,
+          ),
+      ];
+      final firstRow = cards.where((r) => r.top == cards.first.top);
+      expect(firstRow.length, greaterThan(1));
+      expect(firstRow.map((r) => r.height).toSet(), hasLength(1));
+      expect(
+        tester.getRect(key('downloads_recent_empty')).left,
+        cards.first.left,
+      );
+    });
+
     testWidgets('qa089downloads (113, 8, 33) sees Pagos only', (tester) async {
       await pump(
         tester,

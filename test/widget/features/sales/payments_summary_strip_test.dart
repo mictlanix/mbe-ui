@@ -141,16 +141,15 @@ void main() {
       expect(find.text(l10n.paymentsKpiRefundsPaidOut), findsOneWidget);
     });
 
-    testWidgets('the group pages the rows in the server\'s order, the zero '
-        'row first and as sent', (tester) async {
+    testWidgets('the group pages the rows from the largest amount, without '
+        'the empty one (#619)', (tester) async {
       await pump(tester, summaryKey: key);
 
-      // Row 0: the zero row, labelled in the app's words, "No aplica".
-      expect(find.text(l10n.paymentMethodNa), findsOneWidget);
-      expect(find.text(r'$0.00'), findsOneWidget);
-      expect(find.byTooltip(l10n.paymentsSummaryRowCount('0')), findsOneWidget);
+      expect(find.text(r'$3,394,472.85'), findsOneWidget);
       expect(byKey('payments_summary_group_position'), findsOneWidget);
-      expect(find.text('1 / 4'), findsOneWidget);
+      expect(find.text('1 / 3'), findsOneWidget);
+      // No aplica has no payments and no amount.
+      expect(find.text(l10n.paymentMethodNa), findsNothing);
 
       await next(tester);
       expect(find.text(l10n.paymentMethodCash), findsOneWidget);
@@ -161,10 +160,8 @@ void main() {
       );
 
       await next(tester);
-      expect(find.text(r'$3,394,472.85'), findsOneWidget);
-      await next(tester);
       expect(find.text(r'$536,656.00'), findsOneWidget);
-      expect(find.text('4 / 4'), findsOneWidget);
+      expect(find.text('3 / 3'), findsOneWidget);
     });
 
     testWidgets('a method row is labelled by its code, not the server\'s '
@@ -192,7 +189,7 @@ void main() {
       await pump(tester, summaryKey: branchKey);
 
       expect(repository.calls.single.by, SummaryBy.facility);
-      expect(find.text('Sucursal 1'), findsOneWidget);
+      expect(find.text('Sucursal 3'), findsOneWidget);
       await next(tester);
       expect(find.text('Sucursal 2'), findsOneWidget);
       expect(find.text(r'$200.00'), findsOneWidget);
@@ -247,12 +244,12 @@ void main() {
       await pump(tester, summaryKey: branchKey);
 
       expect(find.text('1 / 12'), findsOneWidget);
-      expect(find.text('Sucursal 1'), findsOneWidget);
+      expect(find.text('Sucursal 12'), findsOneWidget);
       for (var i = 0; i < 11; i++) {
         await next(tester);
       }
       expect(find.text('12 / 12'), findsOneWidget);
-      expect(find.text('Sucursal 12'), findsOneWidget);
+      expect(find.text('Sucursal 1'), findsOneWidget);
       // The last page has no next.
       expect(
         tester
@@ -369,7 +366,7 @@ void main() {
 
       expect(byKey('payments_summary'), findsOneWidget);
       expect(find.text(r'$5,900,709.47'), findsOneWidget);
-      expect(find.text(l10n.paymentMethodNa), findsOneWidget);
+      expect(find.text(r'$3,394,472.85'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

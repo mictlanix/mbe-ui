@@ -90,7 +90,7 @@ Each card's description lists what the server's file holds today (R1), not the c
 ## R8. Reportes
 
 Two groups after Clientes y cobranza:
-- **Pagos recibidos:** "Pagos recibidos" → Pagos with the last complete month (needs 8 read); "Resumen por forma de pago y sucursal" → the same with `resumen=metodo` (needs 8 read + payments family).
+- **Pagos recibidos:** "Pagos recibidos" → Pagos with the last complete month (needs 8 read); "Resumen por forma de pago y sucursal" → Explorar, Cobrado and Pagos by payment method and branch (needs the payments family; #621).
 - **Descargas:** "Ventas, pagos y compras en CSV" → Descargas CSV (needs 113).
 
 Through 088's `ScreenTarget` with needs. Reportes itself stays gated on any measure family (086 R2): a user with only 8 and 113 reaches Pagos and Descargas from the menu, not Reportes.

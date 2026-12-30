@@ -79,6 +79,16 @@
             ]
         },
         {
+            "name": "mbe-ui Android Pixel 7 + driver",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "-d",
+                "32271FDH20022G",
+                "--dart-define-from-file=/Users/augusto/development/repos/mictlanix/mbe-ui/.env.settings"
+            ]
+        },
+        {
             "name": "mbe-ui macOS",
             "request": "launch",
             "type": "dart",

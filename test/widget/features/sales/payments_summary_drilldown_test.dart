@@ -177,16 +177,6 @@ void main() {
       ]);
     });
 
-    testWidgets('the zero row is inert', (tester) async {
-      final router = await pump(tester);
-
-      // The first tile is No aplica, 0 payments, 0.00.
-      await tapTile(tester, 'payments_summary_row_0');
-
-      expect(byKey('detail_stand_in'), findsNothing);
-      expect(currentRouteUri(router).path, '/sales/payments');
-    });
-
     testWidgets('a branch tile opens that branch, and no method filter', (
       tester,
     ) async {

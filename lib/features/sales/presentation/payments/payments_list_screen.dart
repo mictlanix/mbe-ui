@@ -281,10 +281,12 @@ class PaymentsListScreen extends ConsumerWidget {
                     name: p.customerName,
                   ),
                 ),
-                DataTableColumn(
+                // The amounts are as wide as the page's widest, so none is cut
+                // (#618).
+                DataTableColumn.fitted(
                   label: l10n.paymentsColumnAmount,
                   numeric: true,
-                  size: ColumnSize.M,
+                  fitText: (p) => paymentAmountLabel(fmt, p.amount, p.currency),
                   cellBuilder: (context, p) =>
                       Text(paymentAmountLabel(fmt, p.amount, p.currency)),
                 ),
@@ -304,10 +306,11 @@ class PaymentsListScreen extends ConsumerWidget {
                   cellBuilder: (context, p) =>
                       Text(paymentTypeLabel(l10n, p.type)),
                 ),
-                DataTableColumn(
+                DataTableColumn.fitted(
                   label: l10n.paymentsColumnUnapplied,
                   numeric: true,
-                  size: ColumnSize.M,
+                  fitText: (p) =>
+                      paymentAmountLabel(fmt, p.unapplied, p.currency),
                   cellBuilder: (context, p) =>
                       Text(paymentAmountLabel(fmt, p.unapplied, p.currency)),
                 ),
@@ -423,11 +426,10 @@ class _PaymentsExportButton extends ConsumerWidget {
             source: source,
             title: l10n.paymentsMenuTitle,
             total: page.page.total,
-            scope: l10n.analyticsDetailScope(
-              l10n.dateRangeFilterRange(d.date(k.start), d.date(k.end)),
-              branch,
-              l10n.analyticsVatExcluded,
-            ),
+            // No VAT text: it doesn't affect payments (#617).
+            scope:
+                '${l10n.dateRangeFilterRange(d.date(k.start), d.date(k.end))}'
+                ' · $branch',
           );
         },
       _ => null,

@@ -53,7 +53,7 @@ Button "Descargar CSV": busy while starting; ready → saved at once with a Snac
 
 ## Reportes
 
-- **Pagos recibidos:** "Pagos recibidos" (subtitle "Pagos"), "Resumen por forma de pago y sucursal" (subtitle "Pagos").
+- **Pagos recibidos:** "Pagos recibidos" (subtitle "Pagos"), "Resumen por forma de pago y sucursal" (opens Explorar, #621).
 - **Descargas:** "Ventas, pagos y compras en CSV" (subtitle "Descargas CSV").
 
 Each absent without its needs; empty groups absent.

@@ -247,10 +247,17 @@ String? _scopeBranch(
 bool _isOverdueBalance(DetailQuery q) =>
     q.kind == api.DetailKind.orders && q.flag == api.DetailFlag.overdue;
 
+/// The sums that say nothing about [q]'s documents, which the server sends as
+/// zeros that read as real figures: an overdue order is a balance (#509), and
+/// a payment has only its amount (#617).
+bool _hasOnlyAmount(DetailQuery q) =>
+    _isOverdueBalance(q) || q.kind == api.DetailKind.payments;
+
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
 /// `overdue`, whose period the server ignores, and for receivables, a
 /// balance at their date), the branch, the list's filters by name and, for a
-/// period, the VAT treatment. The "as of" date is the response's; until it arrives, today.
+/// period, the VAT treatment, except for payments, which VAT doesn't affect
+/// (#617). The "as of" date is the response's; until it arrives, today.
 String _scopeLine(
   AppLocalizations l10n,
   AppFormatters fmt,
@@ -269,10 +276,11 @@ String _scopeLine(
     // A balance is the same with VAT or without (#509, #597).
     return l10n.analyticsDetailAsOfBalance(d.date(date), branchText);
   }
+  final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
+  if (q.kind == api.DetailKind.payments) return '$period · $branchText';
   final vat = q.vat == api.VatTreatment.included
       ? l10n.analyticsVatIncluded
       : l10n.analyticsVatExcluded;
-  final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
   return l10n.analyticsDetailScope(period, branchText, vat);
 }
 
@@ -289,9 +297,7 @@ class _DetailBody extends ConsumerWidget {
     final spacing = Theme.of(context).spacing;
     final fmt = ref.watch(formattersProvider);
     final d = fmt.display;
-    // The overdue orders are a balance: the server's other sums are zeros that
-    // read as real figures (#509).
-    final sums = _isOverdueBalance(query)
+    final sums = _hasOnlyAmount(query)
         ? {
             for (final MapEntry(:key, :value) in page.sums.entries)
               if (key == 'amount') key: value,

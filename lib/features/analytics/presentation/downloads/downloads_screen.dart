@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,18 +68,10 @@ class DownloadsScreen extends ConsumerWidget {
     );
 
     final compact = LayoutBreakpoints.isCompact(context);
-    final cards = [
-      for (final f in files)
-        compact
-            ? _CsvFileCard(file: f, range: range)
-            : SizedBox(
-                width: _cardWidth,
-                child: _CsvFileCard(file: f, range: range),
-              ),
-    ];
+    final cards = [for (final f in files) _CsvFileCard(file: f, range: range)];
 
-    // The text and the range bar share the cards' and the table's inset
-    // (their theme margin), so the screen has one leading edge (#446).
+    // The text, the range bar and the cards share the table's inset (its
+    // theme margin), so the screen has one leading edge (#446).
     Widget inset(Widget child) => Padding(
       padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
       child: child,
@@ -86,6 +79,7 @@ class DownloadsScreen extends ConsumerWidget {
 
     return SingleChildScrollView(
       key: const Key('downloads_scroll'),
+      padding: EdgeInsets.only(top: spacing.fieldGapVertical),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
@@ -108,18 +102,15 @@ class DownloadsScreen extends ConsumerWidget {
               ),
             )
           else ...[
-            if (compact)
-              // The cards' theme margin already separates them.
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: cards,
-              )
-            else
-              Wrap(
-                spacing: spacing.fieldGapVertical,
-                runSpacing: spacing.fieldGapVertical,
-                children: cards,
-              ),
+            inset(
+              compact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: spacing.fieldGapVertical,
+                      children: cards,
+                    )
+                  : _CardRows(cards: cards),
+            ),
             inset(
               Text(
                 l10n.analyticsDownloadsNote(fmt.display.count(kCsvInstantRows)),
@@ -142,6 +133,45 @@ class DownloadsScreen extends ConsumerWidget {
           const RecentExportsTable(),
         ],
       ),
+    );
+  }
+}
+
+/// The cards in rows of as many as fit, each row as tall as its tallest card
+/// (#620).
+class _CardRows extends StatelessWidget {
+  const _CardRows({required this.cards});
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = Theme.of(context).spacing.fieldGapVertical;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow = math.max(
+          1,
+          ((constraints.maxWidth + gap) / (_cardWidth + gap)).floor(),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: gap,
+          children: [
+            for (var i = 0; i < cards.length; i += perRow)
+              IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    for (final card in cards.skip(i).take(perRow))
+                      SizedBox(width: _cardWidth, child: card),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -313,6 +343,8 @@ class _CsvFileCardState extends ConsumerState<_CsvFileCard> {
     final f = widget.file;
     return Card(
       key: Key('downloads_card_${f.name}'),
+      // The screen's inset and gaps place the cards.
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),
         child: Column(

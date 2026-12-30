@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -12,6 +13,7 @@ import 'package:mbe_ui/features/sales/domain/payment_type.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/customer_payment_repository.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
+import '../../../golden/golden_harness.dart' show loadGoldenFonts;
 import 'payments_list_screen_test.dart';
 
 /// Spec 054 FR-019 and constitution §VI: the Pagos table fits at the Expanded
@@ -73,11 +75,31 @@ List<double> _horizontalExtents(WidgetTester tester) => tester
     .map((s) => s.position.maxScrollExtent)
     .toList();
 
+/// Whether every shown amount fits its cell, none ellipsized (#618).
+void _expectAmountsWhole(WidgetTester tester) {
+  final amounts = find.text(r'$12,345,678.90 USD');
+  expect(amounts, findsNWidgets(2));
+  for (final e in amounts.evaluate()) {
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byWidget(e.widget),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(
+      paragraph.size.width,
+      greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity)),
+    );
+  }
+}
+
 void main() {
   late PaymentsMocks mocks;
   late AppLocalizations l10n;
 
   setUpAll(() async {
+    // The amounts' columns are sized to their text, so real widths matter.
+    await loadGoldenFonts();
     l10n = await AppLocalizations.delegate.load(const Locale('es'));
   });
 
@@ -97,7 +119,7 @@ void main() {
     expect(find.byKey(const Key('payments_table')), findsOneWidget);
     expect(_horizontalExtents(tester), everyElement(lessThan(0.5)));
     // Never ellipsized: the amount carries its currency code in full.
-    expect(find.text(r'$12,345,678.90 USD'), findsWidgets);
+    _expectAmountsWhole(tester);
   });
 
   testWidgets('Expanded width, all-facilities scope (one more column): the '
@@ -114,7 +136,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('payments_scope_switch')), findsOneWidget);
     expect(_horizontalExtents(tester), everyElement(lessThan(0.5)));
-    expect(find.text(r'$12,345,678.90 USD'), findsWidgets);
+    _expectAmountsWhole(tester);
   });
 
   for (final scope in ['', '?scope=all']) {

@@ -341,11 +341,6 @@ const _downloadsPath = '/analytics/downloads';
 bool _canReadPayments(AccessControlService access) =>
     access.can(SystemObject.customerPayments, AccessRight.read);
 
-/// Pagos also showing its summary: the payments family (33 or 109).
-bool _canReadPaymentsSummary(AccessControlService access) =>
-    _canReadPayments(access) &&
-    heldFamilies(access).contains(AnalyticsFamily.payments);
-
 /// CSV downloads (113) read: Descargas CSV's route gate.
 bool _canDownloadCsv(AccessControlService access) =>
     access.can(SystemObject.downloadCSVFiles, AccessRight.read);
@@ -787,10 +782,8 @@ const kReadyReports = <ReadyReport>[
       chosenLocation: _customer360Location,
     ),
   ),
-  // Pagos recibidos (spec 089 research R8). The summary entry opens the same
-  // view: "Resumen por: Forma de pago" is the default, so the address leaves
-  // it out. It stays its own entry, as legacy §36 and the canvas list it,
-  // and it needs the payments family besides Pagos.
+  // Pagos recibidos (spec 089 research R8). The summary opens in Explorar,
+  // the only view with both the payment method and the branch (#621).
   ReadyReport(
     id: 'payments_received',
     group: ReportGroup.pagos,
@@ -803,10 +796,13 @@ const kReadyReports = <ReadyReport>[
   ReadyReport(
     id: 'payments_summary',
     group: ReportGroup.pagos,
-    target: ScreenTarget(
-      location: _paymentsPath,
-      gate: _canReadPaymentsSummary,
-      datedLocation: paymentsLastMonthLocation,
+    target: ExploreTarget(
+      ExploreDefinition(
+        period: PresetPeriod(PeriodPreset.lastMonth),
+        comparison: ExploreComparison.none,
+        measures: [api.MeasureKey.collected, api.MeasureKey.payments],
+        dimensions: [api.DimensionKey.paymentMethod, api.DimensionKey.facility],
+      ),
     ),
   ),
   // Descargas (spec 089 research R8).
