@@ -3,7 +3,7 @@
   "specName": "Receivables analytics and Cliente 360 (collection performance, past balances and one customer's picture)",
   "branch": "088-receivables-customer-360",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -381,8 +381,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-18T20:13:01.044Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.004Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.004Z"
     }
   ],
   "telemetryInstanceId": "4bfd0c4d-da47-48d9-a695-cc925b9485a3",
-  "currentTask": "T042"
+  "currentTask": null,
+  "task_summaries": {
+    "T042": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#491; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }

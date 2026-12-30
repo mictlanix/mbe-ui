@@ -3,7 +3,7 @@
   "specName": "Fiscal and purchases-by-supplier analytics (Facturación and Compras por proveedor, with drill-down and export)",
   "branch": "091-fiscal-supplier-analytics",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -341,8 +341,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-19T22:36:05.575Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.945Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.945Z"
     }
   ],
   "telemetryInstanceId": "ea19c3bd-7779-47fc-ab05-e6c812e89b6a",
-  "currentTask": "T037"
+  "currentTask": null,
+  "task_summaries": {
+    "T037": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#499; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }

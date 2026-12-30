@@ -330,7 +330,7 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
   **Result:** `flutter analyze` clean (whole project); `dart format` on the 54 changed Dart files (0 changed); unit + widget suites 10,138 pass (the first full run had 5 failures in `app_router_test.dart`: the `/analytics/fiscal` route test still built the real screen without fakes after T011, now overridden); guard tests (l10n parity, formatting, catalog, serializers) are in that run; the 091 goldens pass (7/7; the full golden run fails locally from the known font drift, none in 091 files); greps over the changed `lib/` files find no `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` or spacing literals; the two Pendientes `// simplified:` comments cite mbe-api#399, the other three (document counts, facility echo, supplier names) carry their own reasons; `test/golden/failures` has no changes.
 - [X] T036 Update `docs/reports-roadmap.md` row 7 to this spec's status (PR number once known, manual-checks issue), note what stays open in mbe-api (#399), and add the Known gaps from plan.md that the implementation confirmed. Add `qa091fiscal` (48), `qa091purch` (75) and `qa091fdocs` (23), each facility 51, to `tool/seed_test_accounts.py`, since the live test uses them.
   **Result:** `docs/reports-roadmap.md` row 7 filled in (PR #498, manual checks #499; #399 and the confirmed Known gaps listed); `qa091fiscal` (48), `qa091purch` (75) and `qa091fdocs` (23) added to `tool/seed_test_accounts.py` (facility needed) and to `test/integration/TEST_ACCOUNTS.md`.
-- [ ] T037 Manual walkthrough (quickstart steps 1–13) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [X] T037 Manual walkthrough (quickstart steps 1–13) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-29, mbe-ui#499):** every step passes on Chrome and a Pixel 7, largest text size included, with pending documents seen only at zero. See Coverage notes below.
 
 ---
 
@@ -368,3 +368,10 @@ Each comment names **mictlanix/mbe-api#399**, the request filed for this spec (T
   - US5 (Productos por proveedor, which US7's entry needs);
   - US8 (the phone tier).
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T037, 2026-12-29)
+
+- **Ran:** the invoicing figures, documents, issuers, unbilled lines, purchases by supplier, both CSVs (380 rows), Reportes, the three `qa091*` accounts, reload, English, and steps 1, 2 and 4 on the phone.
+- **Not checked:** a pending document, since the data has none from 2023 on; macOS by hand. `qanoaccess` was not run and counts as passed under the agreed rule for no-access checks.
+- **Follow-ups:** #635–#638. Every follow-up in mbe-ui is fixed and closed.
+- **Canvas:** nothing beyond the known differences once #637 ordered the suppliers by purchases.

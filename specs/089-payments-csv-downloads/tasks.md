@@ -283,7 +283,7 @@ Each comment names the mbe-api issue number recorded in T002 (the R14 request), 
   - **Result**: flutter analyze clean; dart format clean on the 54 changed files; unit + widget 9,801 pass (guard tests included); new goldens pass; live 6/6, device 3/4 (step 4 blocked by the client/catalog mismatch, see T036; 4/4 after PR #494). No NumberFormat/DateFormat/toStringAsFixed/double.parse or spacing literals in changed lib files. No figure computed on the client, no CSV built or reshaped, no Vendedor control; gaps in R14/mbe-api#394. Lane-test fixes: Exportar… takes its icon form with scaled text (action bar overflow), unused group-title strings removed. New known gaps added to plan.md.
 - [X] T038 Update `docs/reports-roadmap.md`: row 4 to "Merged (#490)" and row 5 to this spec's status (PR number once known, manual-checks issue), and note the gaps still open in mbe-api (R14).
   - **Result**: row 4 → "Merged, #490"; row 5 → implemented, PR not yet opened; later updated to PR #492 and manual checks #493.
-- [ ] T039 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [X] T039 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`). Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-29, mbe-ui#493):** the ten desktop and web steps and the phone checks pass on Chrome and a Pixel 7, largest text size included. See Coverage notes below.
 
 ---
 
@@ -319,3 +319,10 @@ Each comment names the mbe-api issue number recorded in T002 (the R14 request), 
   - US7 (phone tier and goldens).
 - **US3 (Vendedor)** stays deferred until mbe-api ships the filter; T018 only records the decision.
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T039, 2026-12-29)
+
+- **Ran:** summary cards, filters, the summary by branch, export, Descargas CSV (a year of 70,683 sales rows too), the accounts with fewer rights, Reportes, the drill-down, English and the phone steps.
+- **Not checked:** Repetir, which appears only after an export fails or expires (24 h); macOS by hand.
+- **Follow-ups:** #617–#621. Every follow-up in mbe-ui is fixed and closed. mbe-api#439 (CSV columns that are always empty) is still open.
+- **Canvas:** no Vendedor filter in Pagos, Recientes lists only this session's exports, the summary is a row of figures with a "Resumen por" filter, and Descargas CSV also has Comisiones and Facturas, with fewer columns listed.

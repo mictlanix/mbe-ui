@@ -3,7 +3,7 @@
   "specName": "Explorar and Reportes (report builder and index of ready-made reports)",
   "branch": "086-explorar-reportes",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -349,8 +349,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-17T10:23:04.632Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.357Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.358Z"
     }
   ],
   "telemetryInstanceId": "f5d7b33e-348d-4e84-a385-3bb398aaa646",
-  "currentTask": "T038"
+  "currentTask": null,
+  "task_summaries": {
+    "T038": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#486; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }

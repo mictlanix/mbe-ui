@@ -282,7 +282,7 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
   - the failure folders are clean.
   **Result** (2026-12-21): `flutter analyze` clean across lib, test and integration_test. `flutter test test/unit test/widget` without the `.env` defines: 10,312 pass, guard tests included. 092 goldens 11/11; no tracked failure image changed. Changed files are formatted. The new 092 lib files have no `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` or spacing literals. Every 092 `// simplified:` cites mbe-api#400. `SaveViewButton` sits only on Explorar, Tablero, drill-down and Cliente 360. Deviations from the task text: list paging uses `?page=` (the app's `ListQuery` key), not `?pagina=`; the phone test runs at text scale 1.3 (T031); Tablero's Guardar vista sits in its own row above the scope line (the toolbar overflowed at large text); the shared mark is an icon; the shared `buildCatalogRowActions` menu labels now ellipsize.
 - [X] T036 Update `docs/reports-roadmap.md` row 8 to this spec's status (PR number once known, manual-checks issue, closes mbe-ui#238), note what stays open in mbe-api (#400), and add the Known gaps from plan.md that the implementation confirmed.
-- [ ] T037 Manual walkthrough (quickstart steps 1–9, including the timed checks of step 8) on desktop, web and phone, tracked in the manual-checks issue #502 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [X] T037 Manual walkthrough (quickstart steps 1–9, including the timed checks of step 8) on desktop, web and phone, tracked in the manual-checks issue #502 (label `test`). Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-29, mbe-ui#502):** every step that could run passes on Chrome and a Pixel 7, largest text size included. See Coverage notes below.
 
 ---
 
@@ -318,3 +318,10 @@ Each comment names **mictlanix/mbe-api#400**, the request filed for this spec (T
   - US6 (administrator oversight);
   - US7 (the phone tier).
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T037, 2026-12-29)
+
+- **Ran:** saving each kind of view, opening, editing, sharing, copying and deleting them, scheduling, an empty send history, the administrator's list, English and the phone steps, as `admin` and `qa085salesdetail`.
+- **Not checked:** the results of real sends (outcome chips, counts and reasons), since no send has ever run on the test server; macOS by hand. The timed checks of step 8 were not timed with a stopwatch: saving takes three actions and reopening two taps. `qanoaccess` was not run and counts as passed under the agreed rule for no-access checks.
+- **Follow-ups:** #640–#646, fixed in PR #647. Every follow-up in mbe-ui is fixed and closed. Those fixes were checked with automated tests, not in the running app.
+- **Canvas:** the row's actions are icons and a menu instead of text links, Envíos programados also has Propietario and Próximo envío, and no line explains relative periods above the list.

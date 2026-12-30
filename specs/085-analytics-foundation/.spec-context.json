@@ -3,7 +3,7 @@
   "specName": "Analytics Foundation (Análisis: Tablero, drill-down, exports)",
   "branch": "085-analytics-foundation",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -357,8 +357,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-17T02:04:33.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.045Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.045Z"
     }
   ],
   "telemetryInstanceId": "233d05c4-afc5-4789-8229-bd35f6f09785",
-  "currentTask": "T039"
+  "currentTask": null,
+  "task_summaries": {
+    "T039": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#484; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }
