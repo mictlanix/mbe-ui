@@ -807,6 +807,12 @@ void main() {
       expect(find.text('Efectivo'), findsOne);
       expect(find.text('Tarjeta de crédito'), findsOne);
       expect(text(tester, 'analytics_detail_sum_amount'), r'$1,510.50');
+      // The server's other sums are zeros, and VAT doesn't affect a payment
+      // (#617).
+      for (final sum in ['quantity', 'discount', 'cost', 'margin']) {
+        expect(key('analytics_detail_sum_$sum'), findsNothing, reason: sum);
+      }
+      expect(text(tester, 'analytics_detail_scope'), isNot(contains('IVA')));
       final call = harness.repository.detailCalls.single;
       expect(call.kind, api.DetailKind.payments);
       expect(call.flag, api.DetailFlag.collected);

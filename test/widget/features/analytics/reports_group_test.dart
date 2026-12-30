@@ -24,6 +24,31 @@ import 'analytics_harness.dart';
 
 class _MockCustomerRepository extends Mock implements CustomerRepository {}
 
+/// [base] plus the payments measures, as the server sends them to a holder of
+/// the payments family.
+ExploreCatalog _withPayments(ExploreCatalog base) => ExploreCatalog(
+  measures: [
+    for (final m in base.measures)
+      if (m.key != api.MeasureKey.collected && m.key != api.MeasureKey.payments)
+        m,
+    for (final (key, unit) in [
+      (api.MeasureKey.collected, 'money'),
+      (api.MeasureKey.payments, 'count'),
+    ])
+      CatalogMeasure(
+        key: key,
+        fallbackLabel: 'EN $key',
+        unit: MeasureUnit.fromWire(unit),
+        family: api.Family.payments,
+        dimensions: const {
+          api.DimensionKey.paymentMethod,
+          api.DimensionKey.facility,
+        },
+      ),
+  ],
+  dimensions: base.dimensions,
+);
+
 /// The fixture catalog plus the receivables measures and the aging range
 /// dimension, as the server sends them to a receivables reader.
 ExploreCatalog _receivablesCatalog() {
@@ -341,7 +366,7 @@ void main() {
     testWidgets('an administrator sees both groups with their entries', (
       tester,
     ) async {
-      await pump(tester);
+      await pump(tester, catalog: _withPayments(catalogFixture()));
 
       expect(itemsOf(tester, 'pagos'), [
         'payments_received',
@@ -372,6 +397,7 @@ void main() {
     ) async {
       await pump(
         tester,
+        catalog: _withPayments(catalogFixture()),
         who: withRights({
           ...AnalyticsHarness.paymentsOnly,
           SystemObject.customerPayments: 2,
@@ -406,23 +432,38 @@ void main() {
       expect(key('reports_group_descargas'), findsNothing);
     });
 
-    for (final id in ['payments_received', 'payments_summary']) {
-      testWidgets('$id opens Pagos over the last complete month', (
+    testWidgets('payments_received opens Pagos over the last complete month', (
+      tester,
+    ) async {
+      final router = await pump(tester);
+
+      await tester.tap(key('reports_item_payments_received'));
+      await tester.pumpAndSettle();
+
+      // The harness's today is 2026-12-16.
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
+      );
+      expect(find.text('pagos'), findsOne);
+    });
+
+    testWidgets('payments_summary opens Explorar by method and branch (#621)', (
+      tester,
+    ) async {
+      final router = await pump(
         tester,
-      ) async {
-        final router = await pump(tester);
+        catalog: _withPayments(catalogFixture()),
+      );
 
-        await tester.tap(key('reports_item_$id'));
-        await tester.pumpAndSettle();
+      await tester.tap(key('reports_item_payments_summary'));
+      await tester.pumpAndSettle();
 
-        // The harness's today is 2026-12-16.
-        expect(
-          router.routerDelegate.currentConfiguration.uri.toString(),
-          '/sales/payments?date-from=2026-11-01&date-to=2026-11-30',
-        );
-        expect(find.text('pagos'), findsOne);
-      });
-    }
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, analyticsExplorePath);
+      expect(uri.toString(), contains('payment_method'));
+      expect(uri.toString(), contains('facility'));
+    });
 
     testWidgets('Ventas, pagos y compras en CSV opens Descargas CSV', (
       tester,

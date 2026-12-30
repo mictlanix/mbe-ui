@@ -168,8 +168,9 @@ class PaymentsSummaryStrip extends ConsumerWidget {
 /// server's "none" value is labelled "Sin valor" and opens nothing.
 ///
 /// - main: Pagos and Cobrado (collected), Reembolsos pagados (paid out);
-/// - group: one tile per row in the server's order (Cobrado, the count in
-///   its tooltip), then Otros.
+/// - group: one tile per row, the largest Cobrado first and none for a row
+///   with no payments and no amount (#619), the count in its tooltip; then
+///   Otros.
 ({List<KpiTile> main, List<KpiTile> group}) paymentsSummaryTiles({
   required PaymentsSummary? summary,
   required SummaryBy by,
@@ -183,10 +184,9 @@ class PaymentsSummaryStrip extends ConsumerWidget {
 }) {
   final d = fmt.display;
   String count(int? n) => n == null ? emptyValuePlaceholder : d.count(n);
-  bool nonZero(String? amount) {
-    final value = amount == null ? null : Decimal.tryParse(amount);
-    return value != null && value != Decimal.zero;
-  }
+  Decimal amount(String? value) =>
+      (value == null ? null : Decimal.tryParse(value)) ?? Decimal.zero;
+  bool nonZero(String? value) => amount(value) != Decimal.zero;
 
   final dimension = by == SummaryBy.facility
       ? api.DimensionKey.facility
@@ -218,6 +218,12 @@ class PaymentsSummaryStrip extends ConsumerWidget {
     );
   }
 
+  final rows = [
+    for (final row in summary?.rows ?? const <SummaryRow>[])
+      if ((row.payments ?? 0) > 0 || nonZero(row.collected)) row,
+  ];
+  rows.sort((a, b) => amount(b.collected).compareTo(amount(a.collected)));
+
   final payments = summary?.payments;
   return (
     main: [
@@ -248,10 +254,8 @@ class PaymentsSummaryStrip extends ConsumerWidget {
       ),
     ],
     group: [
-      if (summary != null) ...[
-        for (final row in summary.rows) groupTile(row),
-        if (summary.others case final others?) groupTile(others, others: true),
-      ],
+      for (final row in rows) groupTile(row),
+      if (summary?.others case final others?) groupTile(others, others: true),
     ],
   );
 }

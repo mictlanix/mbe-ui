@@ -76,7 +76,7 @@ A store manager opens Pagos, chooses last week, and sees at the top how many pay
 **Acceptance Scenarios**:
 
 1. **Given** a user with the payments analytics right and a chosen period, **When** Pagos loads, **Then** the KPI row shows Pagos (count), Cobrado and Reembolsos pagados for that period, as the server sends them.
-2. **Given** the same, **When** they look at the breakdown, **Then** one paged group shows, for each payment method the server returns, its count and collected amount, in the server's order, with "Otros" or "Sin valor" as the server labels them.
+2. **Given** the same, **When** they look at the breakdown, **Then** one paged group shows, for each payment method with payments, its count and collected amount, the largest amount first (#619), with "Otros" or "Sin valor" as the server labels them.
 3. **Given** a summary that can span branches (the all-branches scope, for an admin or a holder of 101), **When** they choose "Resumen por: Sucursal" in the filter panel, **Then** the group shows each branch's count and collected amount instead, and the choice stays in the address.
 4. **Given** the list's other filters (branch scope, customer, payment method, cash session, salesperson), **When** any changes, **Then** the KPI row and breakdown follow it (salesperson only once Vendedor ships); a caption names any active list filter the summary doesn't apply (Verificación, the search box)
 6. **Given** no date range on the list, **When** Pagos loads, **Then** the KPI row and breakdown are replaced by "Elige un periodo para ver el resumen", and the list shows every payment as today.
@@ -166,7 +166,7 @@ A user opens Reportes and finds a Pagos recibidos group (Pagos recibidos; Resume
 **Acceptance Scenarios**:
 
 1. **Given** Reportes, **When** the user opens Pagos recibidos, **Then** Pagos opens for the last complete month.
-2. **Given** Reportes, **When** they open Resumen por forma de pago y sucursal, **Then** Pagos opens for the last complete month with the breakdown by payment method in view.
+2. **Given** Reportes, **When** they open Resumen por forma de pago y sucursal, **Then** Explorar opens with Cobrado and Pagos by payment method and branch for the last complete month (changed by #621: it opened the same view as Pagos recibidos).
 3. **Given** Reportes, **When** they open Ventas, pagos y compras en CSV, **Then** Descargas CSV opens.
 4. **Given** a user without an entry's rights, **When** Reportes shows, **Then** that entry is absent, and a group with no entries is absent.
 
@@ -230,7 +230,7 @@ A branch manager checks the day's collection on their phone: the totals, the pay
 
 **Reportes**
 
-- **FR-013**: Reportes MUST gain a Pagos recibidos group (Pagos recibidos; Resumen por forma de pago y sucursal), each opening Pagos for the last complete month, the second with the breakdown by payment method in view.
+- **FR-013**: Reportes MUST gain a Pagos recibidos group (Pagos recibidos; Resumen por forma de pago y sucursal), each for the last complete month: the first opens Pagos, the second Explorar by payment method and branch (#621).
 - **FR-014**: Reportes MUST gain a Descargas group with Ventas, pagos y compras en CSV, opening Descargas CSV.
 - **FR-015**: Each entry MUST be absent for a user without its target's rights, and a group with no entries MUST be absent.
 
