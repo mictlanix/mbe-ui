@@ -126,6 +126,52 @@ void main() {
       expect(t.totals.purchases, '1050.60');
     });
 
+    /// The response's rows in the server's order, each with its Compras.
+    Map<String, Object?> responseOf(
+      String dimension,
+      List<(String?, String)> rows,
+    ) {
+      final json = purchasesResponseJson(
+        dimension: dimension,
+        rows: [for (final (value, _) in rows) (value, value ?? 'Sin valor')],
+      );
+      for (final (i, row) in (json['rows']! as List).indexed) {
+        ((row as Map)['values'] as Map)['purchases'] = rows[i].$2;
+      }
+      return json;
+    }
+
+    test('by supplier: largest first, no supplier last (#637)', () async {
+      final repo = _repo(
+        (_) async => okJson(
+          responseOf('supplier', [
+            ('5', '90.00'),
+            (null, '0.00'),
+            ('15', '-10.00'),
+            ('126', '2283283.96'),
+            ('20', '608.65'),
+          ]),
+        ),
+      );
+
+      final t = await repo.purchases(_query(), cost: true);
+      expect([for (final r in t.rows) r.value], ['126', '20', '5', '15', null]);
+    });
+
+    test('by month: the server\'s order', () async {
+      final repo = _repo(
+        (_) async => okJson(
+          responseOf('date', [('2026-10-01', '1.00'), ('2026-11-01', '2.00')]),
+        ),
+      );
+
+      final t = await repo.purchases(
+        _query(groupBy: PurchasesGroupBy.month),
+        cost: true,
+      );
+      expect([for (final r in t.rows) r.value], ['2026-10-01', '2026-11-01']);
+    });
+
     test('by product with cost: sale price and the difference', () async {
       final repo = _repo(
         (_) async => okJson(

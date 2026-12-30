@@ -167,8 +167,8 @@ class _ReportList extends ConsumerWidget {
     );
   }
 
-  /// Opens [report] (research R9): Explorar, Existencias, the Kardex and
-  /// Cuentas por cobrar are shell branches, so they are gone to; the
+  /// Opens [report] (research R9): Explorar, Existencias, the Kardex, Cuentas
+  /// por cobrar and Productos are shell branches, so they are gone to; the
   /// drill-down and Cliente 360 are top-level routes, pushed as Tablero
   /// does.
   Future<void> _open(
@@ -195,7 +195,12 @@ class _ReportList extends ConsumerWidget {
               : l10n.customer360ViewAnalytics,
         );
         if (choice == null || !context.mounted) return;
-        unawaited(context.push(target.locationFor(choice)));
+        final location = target.locationFor(choice);
+        if (target.needs.contains(NeedChoice.supplier)) {
+          context.go(location);
+        } else {
+          unawaited(context.push(location));
+        }
       case DocumentTarget(:final kind, :final needs):
         final filters = <({api.DimensionKey dimension, String value})>[];
         if (needs.isNotEmpty) {

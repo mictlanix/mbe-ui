@@ -104,7 +104,7 @@ abstract class PurchasesRow with _$PurchasesRow {
   }) = _PurchasesRow;
 }
 
-/// Compras por proveedor's table: the rows in the server's order, the
+/// Compras por proveedor's table: the rows (suppliers largest first), the
 /// grand total and the measures asked for, which decide the columns.
 @freezed
 abstract class PurchasesTable with _$PurchasesTable {

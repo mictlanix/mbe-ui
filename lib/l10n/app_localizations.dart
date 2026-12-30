@@ -25140,7 +25140,7 @@ abstract class AppLocalizations {
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'Unbilled sales, coverage and lag cover every issuer; they are not split by issuer.'**
+  /// **'Uninvoiced sales, coverage and lag cover every issuer; they are not split by issuer.'**
   String get fiscalIssuerCaption;
 
   /// spec 091: fiscal and supplier analytics
@@ -25302,7 +25302,7 @@ abstract class AppLocalizations {
   /// spec 091: fiscal and supplier analytics
   ///
   /// In en, this message translates to:
-  /// **'Unbilled sales'**
+  /// **'Uninvoiced sales'**
   String get analyticsDetailKindUninvoicedLines;
 
   /// spec 091: fiscal and supplier analytics

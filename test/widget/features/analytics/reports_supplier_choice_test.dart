@@ -50,7 +50,7 @@ void main() {
   User who([Map<SystemObject, int> rights = const {}]) =>
       AnalyticsHarness.user(rights: {...AnalyticsHarness.salesOnly, ...rights});
 
-  Future<void> pump(WidgetTester tester, User user) => harness.pumpRouter(
+  Future<GoRouter> pump(WidgetTester tester, User user) => harness.pumpRouter(
     tester,
     location: analyticsReportsPath,
     who: user,
@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('the dialog offers the supplier picker alone, and confirm '
       'opens the Products list for the supplier', (tester) async {
-    await pump(tester, who(rights));
+    final router = await pump(tester, who(rights));
 
     await tester.tap(key('reports_item_products_by_supplier'));
     await tester.pumpAndSettle();
@@ -107,6 +107,8 @@ void main() {
 
     expect(products?.path, '/products');
     expect(products?.queryParameters['supplier'], '86');
+    // Gone to, not pushed: pushed, the shell keeps Reportes' title (#636).
+    expect(router.canPop(), isFalse);
   });
 
   testWidgets('without Suppliers (3) read the entry is not listed', (

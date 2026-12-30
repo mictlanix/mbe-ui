@@ -63,7 +63,7 @@ Keys are stable for tests.
 
 **Note** (`fiscal_purchases_note`): "Precios antes de impuestos. Las partidas a precio cero no cuentan en el precio promedio."
 
-**Abrir en Explorar:** `fiscal_purchases_explore` (R8).
+**Abrir en Explorar:** `fiscal_purchases_explore` (R8). It goes to Explorar rather than pushing it, so the shell shows its title (#636).
 
 ## Drill-down (085), new kinds
 
