@@ -333,7 +333,7 @@ Read each file's API before copying:
   - the live and device tests on their own.
 
   Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Confirm FR-022 and FR-023: no Guardar vista or scheduled-send control on any new screen, and no client-derived stand-in for a figure mbe-api#388 requests (no units, no frequency in days, no past-date 360 balance, no list "Saldo al"). Update plan.md's "Found during implementation" if anything new turns up.
-- [ ] T042 Manual walkthrough (quickstart steps 1–9) on desktop, web and phone, tracked in mbe-ui#491 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [X] T042 Manual walkthrough (quickstart steps 1–9) on desktop, web and phone, tracked in mbe-ui#491 (label `test`). Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-28, mbe-ui#491):** every step passes on Chrome and an Android phone, largest text size included. See Coverage notes below.
 
 ---
 
@@ -368,3 +368,10 @@ Read each file's API before copying:
   - US6 (Explorar taps);
   - US7 (phone tier and goldens).
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T042, 2026-12-28)
+
+- **Ran:** collection figures and their taps, export, the steps without right 7, Cliente 360 (also as `qa083receivables` and `qa085salesnocost`), Reportes, Explorar, English, reload and the phone steps. Figures were compared with the server the same day.
+- **Not checked:** "Sin agente", since no balance on the test tenant lacks an agent; macOS by hand.
+- **Follow-ups:** #591–#603. Every follow-up in mbe-ui is fixed and closed, as is mbe-api#427.
+- **Canvas:** the collection figures share the one KPI row, the choices are in the filter panel, "Este trimestre" became "Últimos 3 meses" (the server needs complete months), Vencido and Neto stay from spec 083, and the link to Cliente 360 is an icon. Cliente 360 adds Mes pasado, Pedidos por mes, the margin amount and the company-wide balance.

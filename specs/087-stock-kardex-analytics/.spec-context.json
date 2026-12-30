@@ -3,7 +3,7 @@
   "specName": "Stock and kardex analytics (valued stock, restock and history)",
   "branch": "087-stock-kardex-analytics",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -317,8 +317,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-17T17:21:35.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.678Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:01.678Z"
     }
   ],
   "telemetryInstanceId": "befc19fe-2af5-4132-ac8b-cbf4c1f068e9",
-  "currentTask": "T034"
+  "currentTask": null,
+  "task_summaries": {
+    "T034": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#488; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }

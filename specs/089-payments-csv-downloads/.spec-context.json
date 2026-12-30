@@ -3,7 +3,7 @@
   "specName": "Payments analytics and CSV downloads (Pagos summary by payment method, salesperson filter and the Descargas CSV screen)",
   "branch": "089-payments-csv-downloads",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -357,8 +357,34 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-19T13:47:37.962Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.319Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-30T03:55:02.319Z"
     }
   ],
   "telemetryInstanceId": "f918b80a-7e85-4bd2-91ba-618f81253d2e",
-  "currentTask": "T039"
+  "currentTask": null,
+  "task_summaries": {
+    "T039": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Manual walkthrough, mbe-ui#493; what could not be checked is in tasks.md, Coverage notes",
+      "result": "pass"
+    }
+  ]
 }

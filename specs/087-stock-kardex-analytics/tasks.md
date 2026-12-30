@@ -455,7 +455,7 @@ Read each file's API before copying:
   - the live and device tests on their own.
 
   Grep the changed files for `NumberFormat`, `DateFormat`, `toStringAsFixed`, `double.parse` on server figures, and spacing literals. Update plan.md's "Found during implementation" if anything new turns up.
-- [ ] T034 Manual walkthrough (quickstart steps 1–12) on desktop, web and phone, tracked in mbe-ui#488 (label `test`). Tick this task when the issue closes, with a **Coverage** note.
+- [X] T034 Manual walkthrough (quickstart steps 1–12) on desktop, web and phone, tracked in mbe-ui#488 (label `test`). Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-27, mbe-ui#488):** all the checks ran on Chrome and an Android phone, largest text size included; the problems found were filed. See Coverage notes below.
 
 ---
 
@@ -487,3 +487,11 @@ Read each file's API before copying:
   - US7 (Explorar taps);
   - US8 (phone tier and goldens).
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T034, 2026-12-27)
+
+- **Ran:** Existencias and Kardex with and without cost, quick views, past days, Documento links, Reportes › Inventario, Explorar taps, exports, English, reload and the phone steps.
+- **Not checked:** a full two-year Kardex range, since the history starts on 2025-02-07; macOS by hand.
+- **Follow-ups:** #580–#589. Every follow-up in mbe-ui is fixed and closed, as are mbe-api#422–#425.
+- **Canvas, Existencias:** one chip for Por reabastecer and Bajo reorden, no "Mostrar sin existencia" or "Guardar vista", totals in a strip without Apartado, Disponible or Por recibir.
+- **Canvas, Kardex:** no unit cost column (the current cost is on a card), and no money value on Entradas and Salidas.

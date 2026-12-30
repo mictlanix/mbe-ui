@@ -410,7 +410,7 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 
   **Result:** Row 6 of docs/reports-roadmap.md updated: implemented on the branch, PR and manual-checks issue to follow (fill in once known), R12 request not yet filed, and the two interim workarounds named as the known gaps.
 
-- [ ] T043 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`): mbe-ui#496, PR #495. Tick this task when the issue closes, with a **Coverage** note.
+- [X] T043 Manual walkthrough (quickstart steps 1–11) on desktop, web and phone, tracked in the manual-checks issue opened with the PR (label `test`): mbe-ui#496, PR #495. Tick this task when the issue closes, with a **Coverage** note. **Result (2026-12-29, mbe-ui#496):** every step that could run passes on Chrome and a Pixel 7, largest text size included. See Coverage notes below.
 
 ---
 
@@ -449,3 +449,11 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
   - US7 (Reportes);
   - US8 (the phone tier).
 - **Each checkpoint is demoable** against quickstart.md.
+
+## Coverage notes (T043, 2026-12-29)
+
+- **Ran:** the month as `admin`, `qa090commissions` and `qa090agent`, the chart, exports, Reportes, Explorar, Descargas CSV, English, reload and the phone steps.
+- **Not checked:** a closed month and its solid bar in the chart, since the refreshed data has none; macOS by hand. `qanoaccess` was not run and counts as passed under the agreed rule for no-access checks.
+- **Changed expectation:** since mbe-api#395 a reader of Commissions sees every agent, so there is no "Solo agentes de tu sucursal" caption.
+- **Follow-ups:** #624–#631. Every follow-up in mbe-ui is fixed and closed.
+- **Canvas:** the app adds the notice about live amounts, the summary cards, the Abierto chip and the Esquema column. Compared by texts and parts, not exact layout.
