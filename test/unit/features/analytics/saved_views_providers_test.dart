@@ -183,20 +183,58 @@ void main() {
         ..runResult = ViewRun(
           start: DateTime(2026, 12, 14),
           end: DateTime(2026, 12, 20),
-          comparison: DashboardComparison.previousPeriod,
         );
-      final uri = await _container(fake).read(viewOpenerProvider(2).future);
-      expect(uri.path, analyticsPath);
-      expect(uri.queryParameters['from'], '2026-12-14');
-      expect(uri.queryParameters['to'], '2026-12-20');
-      final customer = await _container(
-        fake,
-      ).read(viewOpenerProvider(4).future);
-      expect(customer.path, '$analyticsCustomersPath/1');
       final detail = await _container(fake).read(viewOpenerProvider(3).future);
       expect(detail.path, analyticsDetailPath);
       expect(detail.queryParameters['from'], '2026-12-14');
       expect(detail.queryParameters['to'], '2026-12-20');
+    });
+
+    test('a Tablero and a Cliente 360 open without a run (#643)', () async {
+      final fake = FakeSavedViewsRepository(
+        views: [
+          aSavedView(
+            id: 2,
+            kind: SavedViewKind.dashboard,
+            definition: {'comparison': 'same_period_last_year', 'facility': 3},
+            period: ViewPeriod(
+              key: ViewPeriodKey.fixed,
+              start: DateTime(2026, 12, 14),
+              end: DateTime(2026, 12, 20),
+            ),
+          ),
+          ...someSavedViews().where((v) => v.id == 4),
+        ],
+      );
+      final c = _container(fake);
+      final uri = await c.read(viewOpenerProvider(2).future);
+      expect(uri.path, analyticsPath);
+      expect(uri.queryParameters['from'], '2026-12-14');
+      expect(uri.queryParameters['to'], '2026-12-20');
+      expect(uri.queryParameters['vs'], 'ly');
+      expect(uri.queryParameters['facility'], '3');
+      final customer = await c.read(viewOpenerProvider(4).future);
+      expect(customer.path, '$analyticsCustomersPath/1');
+      expect(customer.queryParameters['from'], '2026-11-01');
+      expect(fake.callCount('runView'), 0);
+    });
+
+    test('one the server marks with a problem still runs, for its reason '
+        '(#643)', () async {
+      final fake = FakeSavedViewsRepository(
+        views: [
+          aSavedView(
+            id: 2,
+            kind: SavedViewKind.dashboard,
+            problem: 'analytics.view_invalid',
+          ),
+        ],
+      )..failures['runView'] = aRefusal(422, 'analytics.view_invalid');
+      await expectLater(
+        _container(fake).read(viewOpenerProvider(2).future),
+        throwsA(isA<AppError>()),
+      );
+      expect(fake.callCount('runView'), 1);
     });
 
     test('a view that is not there is not found', () async {

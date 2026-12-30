@@ -42,8 +42,12 @@ void main() {
     extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
   );
 
-  Future<void> type(WidgetTester tester, String text) async {
-    await tester.enterText(find.byType(TextFormField), text);
+  Future<void> type(WidgetTester tester, String text, {Finder? of}) async {
+    final field = find.byType(TextFormField);
+    await tester.enterText(
+      of == null ? field : find.descendant(of: of, matching: field),
+      text,
+    );
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
   }
@@ -77,6 +81,55 @@ void main() {
       expect(key('share_ana'), findsNothing);
     });
   }
+
+  testWidgets('after a choice the focus stays in the field, not in the one '
+      'before it (#640)', (tester) async {
+    final name = FocusNode();
+    addTearDown(name.dispose);
+    await harness.pumpChild(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Column(
+          children: [
+            TextField(key: const Key('name'), focusNode: name),
+            UserChipsField(
+              viewId: 7,
+              label: 'Compartir con',
+              value: value,
+              keyPrefix: 'share',
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ],
+        ),
+      ),
+      who: AnalyticsHarness.user(),
+      extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+    );
+    EditableText field() => tester.widget(
+      find.descendant(
+        of: find.byType(UserChipsField),
+        matching: find.byType(EditableText),
+      ),
+    );
+    await tester.tap(key('name'));
+    await tester.pump();
+    for (final id in ['ana', 'beto']) {
+      await type(tester, 'a', of: find.byType(UserChipsField));
+      await tester.tap(find.text(id));
+      await tester.pumpAndSettle();
+      expect(name.hasFocus, isFalse);
+      expect(field().focusNode.hasFocus, isTrue);
+      expect(field().controller.text, isEmpty);
+    }
+    expect(value, ['ana', 'beto']);
+
+    // Removing a user leaves the search as it is.
+    await type(tester, 'xyz', of: find.byType(UserChipsField));
+    tester.widget<InputChip>(key('share_ana')).onDeleted!();
+    await tester.pumpAndSettle();
+    expect(field().focusNode.hasFocus, isTrue);
+    expect(field().controller.text, 'xyz');
+  });
 
   testWidgets('a send may go to the signed-in user too', (tester) async {
     await pump(tester, offerMe: true);

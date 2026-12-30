@@ -44,9 +44,13 @@ void main() {
             routes: [
               GoRoute(
                 path: ':scheduleId',
-                builder: (_, state) => ScheduleHistoryScreen(
-                  scheduleId: int.parse(state.pathParameters['scheduleId']!),
-                  query: ListQuery.fromUri(state.uri),
+                // The shell's title bar.
+                builder: (_, state) => Scaffold(
+                  appBar: AppBar(title: const Text('Envíos programados')),
+                  body: ScheduleHistoryScreen(
+                    scheduleId: int.parse(state.pathParameters['scheduleId']!),
+                    query: ListQuery.fromUri(state.uri),
+                  ),
                 ),
               ),
             ],
@@ -66,6 +70,42 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('one title bar, with space under it, and an arrow back to the '
+      'list (#641)', (tester) async {
+    await pump(tester);
+    expect(find.byType(AppBar), findsOneWidget);
+    final bar = tester.getRect(find.byType(AppBar));
+    expect(
+      tester.getRect(key('schedule_history_facts')).top,
+      greaterThan(bar.bottom),
+    );
+    await tester.tap(key('record_back_button'));
+    await tester.pumpAndSettle();
+    expect(find.text('lista'), findsOneWidget);
+  });
+
+  testWidgets('a schedule that is gone keeps the arrow back (#641)', (
+    tester,
+  ) async {
+    await pump(tester, location: analyticsSchedulePath(42));
+    await tester.tap(key('record_back_button'));
+    await tester.pumpAndSettle();
+    expect(find.text('lista'), findsOneWidget);
+  });
+
+  testWidgets('a paused send has no next date (#642)', (tester) async {
+    await pump(tester, location: analyticsSchedulePath(2));
+    final facts = key('schedule_history_facts');
+    expect(
+      find.descendant(of: facts, matching: find.text('—')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: facts, matching: find.text('2026-12-21 08:00')),
+      findsNothing,
+    );
   });
 
   testWidgets('each outcome with its columns and localized reasons', (

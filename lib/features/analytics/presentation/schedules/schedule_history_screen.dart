@@ -62,8 +62,9 @@ class ScheduleHistoryScreen extends ConsumerWidget {
     final row = rows.value
         ?.where((r) => r.schedule.id == scheduleId)
         .firstOrNull;
-    final title = row == null ? l10n.schedulesTitle : row.schedule.viewName;
 
+    // The shell draws the title; the facts name the view (#641).
+    const back = RecordBackButton(fallback: analyticsSchedulesPath);
     final Widget body;
     if (rows.hasError) {
       body = ListFailedView(
@@ -83,8 +84,19 @@ class ScheduleHistoryScreen extends ConsumerWidget {
         spacing: spacing.fieldGapVertical,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing.cardPadding),
-            child: _Header(row: row),
+            padding: EdgeInsets.only(
+              left: spacing.sm,
+              right: spacing.cardPadding,
+              top: spacing.sm,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: spacing.sm,
+              children: [
+                back,
+                Expanded(child: _Header(row: row)),
+              ],
+            ),
           ),
           Expanded(
             child: _Sends(scheduleId: scheduleId, query: query),
@@ -92,13 +104,17 @@ class ScheduleHistoryScreen extends ConsumerWidget {
         ],
       );
     }
+    if (row != null && !rows.hasError) return body;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const RecordBackButton(fallback: analyticsSchedulesPath),
-        title: Text(title, key: const Key('schedule_history_title')),
-      ),
-      body: body,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(left: spacing.sm, top: spacing.sm),
+          child: back,
+        ),
+        Expanded(child: Center(child: body)),
+      ],
     );
   }
 }
@@ -129,7 +145,7 @@ class _Header extends ConsumerWidget {
         ),
         CompactField(
           label: l10n.schedulesColumnNextRun,
-          child: Text(fmt.display.dateTime(s.nextRunAt)),
+          child: Text(scheduleNextRunLabel(fmt, s)),
         ),
         CompactField(
           label: l10n.schedulesColumnActive,

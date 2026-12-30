@@ -146,6 +146,10 @@ The drill-down and Cliente 360 presets map the same way. A custom range defaults
 - Render the run's answer directly (rejected: it would duplicate four screens).
 - Resolve every period on the client (rejected: every date comes from the server where it can).
 
+**Changed on 2026-12-29 (#643, #646):**
+- A Tablero's and a Cliente 360's run computes every figure (7.2 s and 3.9 s on test.api), so these two no longer run. The app works out their dates (`ViewPeriod.resolve`) and takes the comparison and facility from the definition; the live test compares every period key with the server's dates. A view the server lists with a `problem` still runs, for the reason. Reports and details run as before.
+- A drill-down and a Cliente 360 opened from the list are placed over it (`pushReplacement`), so the phone's Back and the page's arrow return to Vistas guardadas.
+
 ## R6. Vistas guardadas
 
 - **Data:** one `GET /analytics/views`. The server returns the whole list by name, unpaged.

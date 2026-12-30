@@ -82,6 +82,50 @@ void main() {
     expect(inTable(find.text('2026-12-21 08:00')), findsWidgets);
   });
 
+  testWidgets('a paused send has no next date until it is resumed (#642)', (
+    tester,
+  ) async {
+    fake.schedules.removeWhere((s) => s.id != 2);
+    await pump(tester);
+    expect(inTable(find.text('2026-12-21 08:00')), findsNothing);
+    await tester.tap(key('schedule_enabled_2'));
+    await tester.pumpAndSettle();
+    expect(inTable(find.text('2026-12-21 08:00')), findsOneWidget);
+  });
+
+  testWidgets('an administrator reads the Propietario heading and the names '
+      'whole, with the Edit icon in view (#644)', (tester) async {
+    await harness.pumpChild(
+      tester,
+      const SizedBox(height: 800, child: SchedulesScreen(query: ListQuery())),
+      // Beside the menu in a 1512 px window.
+      surface: const Size(1272, 800),
+      appTheme: true,
+      who: AnalyticsHarness.user(
+        rights: AnalyticsHarness.none,
+        administrator: true,
+        userId: 'admin',
+      ),
+      extraOverrides: [savedViewsRepositoryProvider.overrideWithValue(fake)],
+    );
+    for (final t in ['Propietario', 'Olga Torres', 'Formato', 'XLSX']) {
+      final box = tester.renderObject<RenderParagraph>(
+        find
+            .descendant(
+              of: inTable(find.text(t)).first,
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      expect(
+        box.size.width + 0.01,
+        greaterThanOrEqualTo(box.getMaxIntrinsicWidth(double.infinity)),
+        reason: t,
+      );
+    }
+    expect(key('schedule_edit_1').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('the recipient count with the names in a tooltip', (
     tester,
   ) async {

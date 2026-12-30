@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,7 +153,16 @@ class SchedulesScreen extends ConsumerWidget {
                 if (admin)
                   DataTableColumn.text(
                     label: l10n.savedViewsColumnOwner,
-                    size: ColumnSize.S,
+                    // The heading and the names whole, up to a quarter of a
+                    // wide screen (#644).
+                    fixedWidth: math.max(
+                      textColumnWidth(context, [
+                        l10n.savedViewsColumnOwner,
+                      ], style: tableHeadingStyle(context)),
+                      nameColumnMinWidth(context, [
+                        for (final r in page.items) _ownerLabel(l10n, r),
+                      ]),
+                    ),
                     text: (r) => _ownerLabel(l10n, r),
                   ),
                 DataTableColumn(
@@ -193,7 +204,7 @@ class SchedulesScreen extends ConsumerWidget {
                 ),
                 DataTableColumn.timestamp(
                   label: l10n.schedulesColumnNextRun,
-                  text: (r) => fmt.display.dateTime(r.schedule.nextRunAt),
+                  text: (r) => scheduleNextRunLabel(fmt, r.schedule),
                 ),
                 // The result of the last send; its date and a failure's reason
                 // are in the tooltip, and the row opens the history.

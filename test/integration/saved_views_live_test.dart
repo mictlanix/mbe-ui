@@ -249,6 +249,33 @@ void main() {
           return '${run.start}..${run.end}';
         });
 
+        await step(
+          'the app\'s dates for each period are the server\'s (#643)',
+          () async {
+            final keys = [
+              for (final k in ViewPeriodKey.values)
+                if (k != ViewPeriodKey.fixed) k,
+            ];
+            for (final key in keys) {
+              final period = ViewPeriod(
+                key: key,
+                days: key == ViewPeriodKey.lastNDays ? 30 : null,
+              );
+              await admin.views.updateView(reportView.id, period: period);
+              final run = await admin.views.runView(
+                reportView.id,
+                reportView.kind,
+              );
+              expect(
+                (run.start, run.end),
+                period.resolve(today),
+                reason: key.wire,
+              );
+            }
+            return '${keys.length} periods';
+          },
+        );
+
         await step('the screen settings come back as saved', () async {
           final t = ReportTarget.from(
             const ExploreDefinition(

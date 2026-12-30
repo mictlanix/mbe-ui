@@ -63,7 +63,7 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 ## Opening a view (`/analytics/views/:viewId`; FR-006)
 
 - **Loading:** a centred progress indicator with "Abriendo «<name>»…". Before the list has loaded, it reads "Abriendo vista…".
-- **Success:** `Router.neglect(context, () => context.go(target))`, so the target replaces the opener's browser-history entry (R5). Back from the target returns to the list, never to the opener (which would run the view again).
+- **Success:** `Router.neglect(context, () => context.go(target))`, so the target replaces the opener's browser-history entry (R5). Back from the target returns to the list, never to the opener (which would run the view again). A drill-down or Cliente 360 opened from the list uses `pushReplacement` instead, so the list stays under it (#646). A Tablero and a Cliente 360 open without a run (#643).
 - **Refusal:** an `ErrorBanner` with the localized message.
   - Buttons: Volver a Vistas guardadas, plus Editar and Eliminar when the caller owns the view.
   - A 404 reads "La vista ya no existe" and offers only Volver.
@@ -78,7 +78,7 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 | Cuándo | e.g. "Lun y jue · 08:00", "Diario · 07:30", "Mensual · día 31 · 07:30". |
 | Formato | PDF, XLSX or CSV. |
 | Destinatarios | The count; a tooltip lists the ids. "—" when none. |
-| Próximo envío | `TimestampText`. |
+| Próximo envío | `TimestampText`; "—" while paused (#642). |
 | Activo | A `Switch` (`schedule_enabled_<id>`) on own schedules, a `StatusChip` otherwise. |
 | Propietario | Administrators only: "Yo" or "Otro usuario" (G2). |
 | *(actions)* | `buildCatalogRowActions`: the shared Edit icon (`schedule_edit_<id>`) on own schedules only; no overflow menu. The row click opens the history. |
@@ -103,7 +103,7 @@ It is absent when the screen has nothing to save: Explorar with no runnable defi
 
 ## Send history (`/analytics/schedules/:scheduleId`; FR-012)
 
-**Header:** the view's name, Cuándo, Formato, Próximo envío and the Activo state, using `FactStripRow`. A `RecordBackButton` returns to the list. **Actions** (own schedules only): Eliminar (`schedule_delete`) at the leading edge in the error style, and Editar (`schedule_history_edit`) at the trailing edge. On a deleted schedule the page returns to the list.
+**Header:** the view's name, Cuándo, Formato, Próximo envío and the Activo state, using `FactStripRow`. A `RecordBackButton` beside the facts returns to the list; the shell draws the only title bar (#641). **Actions** (own schedules only): Eliminar (`schedule_delete`) at the leading edge in the error style, and Editar (`schedule_history_edit`) at the trailing edge. On a deleted schedule the page returns to the list.
 
 **Table** (`DataTableView`, `CatalogPagination` at 20):
 

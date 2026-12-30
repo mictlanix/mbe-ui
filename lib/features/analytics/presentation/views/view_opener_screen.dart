@@ -6,6 +6,7 @@ import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/error_banner.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
+import 'package:mbe_ui/core/widgets/record_back_button.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/saved_views_providers.dart';
 import 'package:mbe_ui/features/analytics/presentation/views/view_actions.dart';
@@ -32,7 +33,19 @@ class _ViewOpenerScreenState extends ConsumerState<ViewOpenerScreen> {
     _left = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Router.neglect(context, () => context.go(target.toString()));
+      // A drill-down and Cliente 360 are pages of their own, over the shell:
+      // each takes this page's place on the list, so Back and its arrow return
+      // there (#646). `go` would leave nothing under it. A pasted address has
+      // no list underneath, and the other two are tabs of the shell.
+      final overList =
+          (target.path == analyticsDetailPath ||
+              target.path.startsWith('$analyticsCustomersPath/')) &&
+          topPageWasPushed(context);
+      final address = target.toString();
+      Router.neglect(
+        context,
+        () => overList ? context.pushReplacement(address) : context.go(address),
+      );
     });
   }
 
