@@ -312,7 +312,8 @@ class _SalesOrdersFiltersPanel extends ConsumerWidget {
             DateRangeFilterChip(
               from: filter.from,
               to: filter.to,
-              isToday: filter.isDefaultRange(today),
+              isToday: false,
+              isDefault: filter.isDefaultRange(today),
               onChanged: (range) => onChanged(
                 query
                     .withFacet(

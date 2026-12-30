@@ -9,6 +9,8 @@ import 'package:mbe_ui/core/access/user.dart';
 import 'package:mbe_ui/core/access/user_settings.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
 import 'package:mbe_ui/core/navigation/list_query.dart';
+import 'package:mbe_ui/features/analytics/domain/dashboard_choice.dart'
+    show formatIsoDate;
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
 import 'package:mbe_ui/features/auth/presentation/session/auth_notifier.dart';
 import 'package:mbe_ui/features/sales/domain/entities/sale.dart';
@@ -101,6 +103,35 @@ void main() {
       ),
     );
     expect(badge.isLabelVisible, isTrue);
+  });
+
+  testWidgets('the default month reads as its dates, not "Hoy", unselected, '
+      'with no clear button and not counted in the badge (#575)', (
+    tester,
+  ) async {
+    stubListOrders(salesOrders, page: testSalesPage(const []));
+
+    await pumpListRouted(tester);
+    await tester.tap(find.byKey(const Key('sales_orders_filter_button')));
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    final from = formatIsoDate(DateTime(now.year, now.month));
+    final to = formatIsoDate(DateTime(now.year, now.month + 1, 0));
+    expect(find.text('$from – $to'), findsOneWidget);
+    expect(find.text('Hoy'), findsNothing);
+    final chip = tester.widget<FilterChip>(
+      find.byKey(const Key('date_range_filter_chip')),
+    );
+    expect(chip.selected, isFalse);
+    expect(chip.onDeleted, isNull);
+    final badge = tester.widget<Badge>(
+      find.ancestor(
+        of: find.byKey(const Key('sales_orders_filter_button')),
+        matching: find.byType(Badge),
+      ),
+    );
+    expect(badge.isLabelVisible, isFalse);
   });
 
   testWidgets('the date-range facet narrows the request and lands in the '
