@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/features/catalog/data/label_repository_impl.dart';
 
@@ -193,6 +194,40 @@ void main() {
   });
 
   group('allLabelsProvider', () {
+    test('a refusal does not carry over to the next session (#633)', () async {
+      var token = 'without-labels';
+      final repository = _repositoryWith(
+        (options) async => token == 'without-labels'
+            ? ResponseBody.fromString('{}', 403, headers: _jsonHeaders)
+            : ResponseBody.fromString(
+                jsonEncode({
+                  'items': [_labelJson(id: 1, name: 'PLOMERIA')],
+                  'total': 1,
+                }),
+                200,
+                headers: _jsonHeaders,
+              ),
+      );
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          labelRepositoryProvider.overrideWithValue(repository),
+          sessionKeyProvider.overrideWith((ref) => token),
+        ],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(allLabelsProvider.future),
+        throwsA(isA<AppError>()),
+      );
+
+      token = 'admin';
+      container.invalidate(sessionKeyProvider);
+
+      final labels = await container.read(allLabelsProvider.future);
+      expect(labels.single.name, 'PLOMERIA');
+    });
+
     test('reflects a repository change after invalidation (FR-014)', () async {
       final repository = _repositoryWith(
         (options) async => ResponseBody.fromString(

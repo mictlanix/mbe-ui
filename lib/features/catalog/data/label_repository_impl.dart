@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mbe_api_client/mbe_api_client.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/network/api_serializers.dart';
 import 'package:mbe_ui/core/network/auth_interceptor.dart';
@@ -16,8 +17,10 @@ final labelRepositoryProvider = Provider<LabelRepository>((ref) {
 
 /// All labels loaded once, cached by Riverpod for the widget subtree that
 /// watches it (form open and products list). Invalidated on provider disposal
-/// and after any create/update/delete in the Labels catalog (FR-014).
+/// and after any create/update/delete in the Labels catalog (FR-014), and
+/// fresh with each sign-in (#633).
 final allLabelsProvider = FutureProvider<List<LabelItem>>((ref) async {
+  ref.watch(sessionKeyProvider);
   final repo = ref.watch(labelRepositoryProvider);
   final result = await repo.list(limit: 100);
   return result.items;
