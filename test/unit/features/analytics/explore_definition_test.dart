@@ -575,6 +575,50 @@ void main() {
       expect(fill(const [api.DimensionKey.product]), isFalse);
     });
 
+    group('commission measures (#626)', () {
+      const commission = api.MeasureKey.commission;
+      const label = ExploreFilter(
+        dimension: api.DimensionKey.label,
+        value: '1',
+        label: 'PLOMERIA',
+      );
+      const customer = ExploreFilter(
+        dimension: api.DimensionKey.customer,
+        value: '7',
+      );
+
+      test('onlyCommissions: every measure, and at least one', () {
+        expect(const ExploreDefinition().onlyCommissions, isFalse);
+        expect(_def(measures: const [commission]).onlyCommissions, isTrue);
+        expect(
+          _def(
+            measures: const [commission, api.MeasureKey.netSales],
+          ).onlyCommissions,
+          isFalse,
+        );
+      });
+
+      test('changing whose labels they are drops only the label filters', () {
+        final sales = _def(
+          measures: const [api.MeasureKey.netSales],
+        ).copyWith(filters: const [label, customer]);
+        expect(sales.addMeasure(api.MeasureKey.orders).filters, [
+          label,
+          customer,
+        ]);
+        final emptied = sales.removeMeasure(api.MeasureKey.netSales);
+        expect(emptied.filters, [label, customer]);
+        expect(emptied.addMeasure(commission).filters, [customer]);
+
+        final commissions = _def(
+          measures: const [commission],
+        ).copyWith(filters: const [label, customer]);
+        expect(commissions.addMeasure(api.MeasureKey.netSales).filters, [
+          customer,
+        ]);
+      });
+    });
+
     test('no comparison and no date leave those fields out', () {
       final r = _def()
           .copyWith(comparison: ExploreComparison.none)

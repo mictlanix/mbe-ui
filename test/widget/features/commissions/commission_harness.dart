@@ -145,7 +145,11 @@ class CommissionHarness {
         // Declared before the month route, as in the app.
         commissionSettingsRoute(),
         commissionMonthRoute(),
-        myCommissionsRoute(),
+        // A shell tab in the app: the shell brings the Scaffold and title.
+        ShellRoute(
+          builder: (_, _, child) => Scaffold(body: child),
+          routes: [myCommissionsRoute()],
+        ),
       ],
     );
     await tester.pumpWidget(

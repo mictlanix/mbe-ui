@@ -25,6 +25,7 @@ import 'package:mbe_ui/features/analytics/domain/detail_query.dart';
 import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope.dart';
 import 'package:mbe_ui/features/analytics/domain/export_job.dart';
 import 'package:mbe_ui/features/analytics/domain/saved_view_target.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_scope.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/detail_columns.dart';
@@ -94,7 +95,7 @@ class AnalyticsDetailScreen extends ConsumerWidget {
             key: const Key('detail_save_view'),
             target: DetailTarget.from(
               q,
-              scope: ref.watch(accountsScopeProvider),
+              scope: ref.watch(analyticsScopeProvider(_isCommissions(q))),
               today: ref.watch(analyticsTodayProvider),
             ),
           ),
@@ -234,7 +235,7 @@ String? _scopeBranch(
     return null;
   }
   // Their own branch: read without Facilities (29), as Explorar does.
-  return switch (ref.watch(accountsScopeProvider)) {
+  return switch (ref.watch(analyticsScopeProvider(_isCommissions(q)))) {
     ScopedAccountsScope(:final facilityId) =>
       ref.watch(facilityDisplayNameProvider(facilityId)).value ??
           entityRef(l10n, EntityKind.facility, facilityId),
@@ -253,11 +254,14 @@ bool _isOverdueBalance(DetailQuery q) =>
 bool _hasOnlyAmount(DetailQuery q) =>
     _isOverdueBalance(q) || q.kind == api.DetailKind.payments;
 
+bool _isCommissions(DetailQuery q) => q.kind == api.DetailKind.commissionLines;
+
 /// What the server applied (FR-020): the period (or "Al {fecha}" for
 /// `overdue`, whose period the server ignores, and for receivables, a
 /// balance at their date), the branch, the list's filters by name and, for a
-/// period, the VAT treatment, except for payments, which VAT doesn't affect
-/// (#617). The "as of" date is the response's; until it arrives, today.
+/// period, the VAT treatment, except for payments (#617) and commissions
+/// (#625), which VAT doesn't affect. The "as of" date is the response's; until
+/// it arrives, today.
 String _scopeLine(
   AppLocalizations l10n,
   AppFormatters fmt,
@@ -269,7 +273,14 @@ String _scopeLine(
   final d = fmt.display;
   final branchText = [
     ?_scopeBranch(l10n, ref, q, branch),
-    for (final f in q.filters) filterScopeText(l10n, ref, f.dimension, f.value),
+    for (final f in q.filters)
+      filterScopeText(
+        l10n,
+        ref,
+        f.dimension,
+        f.value,
+        commissions: _isCommissions(q),
+      ),
   ].join(' · ');
   final date = q.asOfDate(asOf?.toLocal() ?? ref.watch(analyticsTodayProvider));
   if (date != null) {
@@ -277,7 +288,9 @@ String _scopeLine(
     return l10n.analyticsDetailAsOfBalance(d.date(date), branchText);
   }
   final period = l10n.dateRangeFilterRange(d.date(q.start), d.date(q.end));
-  if (q.kind == api.DetailKind.payments) return '$period · $branchText';
+  if (q.kind == api.DetailKind.payments || _isCommissions(q)) {
+    return '$period · $branchText';
+  }
   final vat = q.vat == api.VatTreatment.included
       ? l10n.analyticsVatIncluded
       : l10n.analyticsVatExcluded;

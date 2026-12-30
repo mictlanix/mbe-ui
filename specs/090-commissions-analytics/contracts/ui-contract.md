@@ -6,7 +6,7 @@ Top to bottom, one vertical scroll at every width (the strip stays above):
 
 1. **Strip** (spec 078's `FactStripRow`): ‹ month ›, the status chip, **Provisional** (`StatusChip`, warning tone, key `commission_provisional`) when the month is open, the agent chip; trailing: **Exportar…** (`commission_export`; icon form at compact width or scaled text) and the filters button.
 2. **Audit line** and the live-calculation banner (spec 078, unchanged).
-3. **KPI row** (`KpiTileRow`, key `commission_kpis`): Comisión (tap → drill-down, inert at zero), Base, Partidas. Caption under it when `branchOnly`: "Solo agentes de tu sucursal."
+3. **KPI row** (`KpiTileRow`, key `commission_kpis`): Comisión (tap → drill-down, inert at zero), Base, Partidas. Caption under it when `branchOnly`, except in Mis comisiones (#628): "Solo agentes de tu sucursal."
 4. **Agrupar por** (`SegmentedButton`, key `commission_group_by`): Agente (absent with an agent chosen), Etiqueta, Participación; URL `agrupar`.
 5. **Table** (`DataTableView`, shrink-wrapped; compact: name + commission rows in a `Card`), key `commission_groups_table`:
    - Agente: Agente, Esquema, Base, Partidas, Comisión; row tap chooses the agent.

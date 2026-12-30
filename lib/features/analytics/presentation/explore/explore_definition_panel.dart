@@ -16,6 +16,7 @@ import 'package:mbe_ui/features/accounts/presentation/receivables/accounts_scope
 import 'package:mbe_ui/features/analytics/domain/detail_query.dart' show wireOf;
 import 'package:mbe_ui/features/analytics/domain/explore_catalog.dart';
 import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
+import 'package:mbe_ui/features/analytics/presentation/analytics_scope.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_labels.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/explore/explore_filter_section.dart';
@@ -210,7 +211,7 @@ class _ExploreDefinitionPanelState
   /// Read on Facilities (29) the picker plus "Todas las sucursales"; without
   /// it, a chosen branch shows read-only with a ✕. Null for a scoped user.
   Widget? _facility(AppLocalizations l10n) {
-    final scope = ref.watch(accountsScopeProvider);
+    final scope = ref.watch(analyticsScopeProvider(_def.onlyCommissions));
     if (scope is! WideAccountsScope) return null;
     final access = ref.watch(accessControlProvider);
     final canPick =

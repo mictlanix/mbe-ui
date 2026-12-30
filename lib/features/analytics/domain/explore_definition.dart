@@ -14,6 +14,13 @@ part 'explore_definition.freezed.dart';
 const kMaxExploreMeasures = 12;
 const kMaxExploreDimensions = 3;
 
+/// The measures of the commissions family.
+const kCommissionMeasures = {
+  api.MeasureKey.commission,
+  api.MeasureKey.commissionBase,
+  api.MeasureKey.commissionLines,
+};
+
 /// Top N bounds (FR-003).
 const kMinTop = 1;
 const kMaxTop = 100;
@@ -205,6 +212,12 @@ abstract class ExploreDefinition with _$ExploreDefinition {
       measures.isNotEmpty &&
       needs.every((n) => filters.any((f) => f.dimension == n.dimension));
 
+  /// Whether every chosen measure is a commission: the labels are then the
+  /// commission labels, not the products' (#626), and a reader of Commissions
+  /// (112) gets every branch (#627).
+  bool get onlyCommissions =>
+      measures.isNotEmpty && measures.every(kCommissionMeasures.contains);
+
   /// The chart the definition's shape allows (research R6).
   ChartShape get chartShape {
     if (dimensions.length == 1) {
@@ -248,18 +261,30 @@ abstract class ExploreDefinition with _$ExploreDefinition {
   ExploreDefinition addMeasure(api.MeasureKey key) =>
       measures.contains(key) || measures.length >= kMaxExploreMeasures
       ? this
-      : copyWith(measures: [...measures, key]);
+      : _withMeasures([...measures, key]);
 
   /// Removes [key], and the sort and filters that no longer apply.
   ExploreDefinition removeMeasure(
     api.MeasureKey key, [
     ExploreCatalog? catalog,
-  ]) => copyWith(
-    measures: [
-      for (final m in measures)
-        if (m != key) m,
-    ],
-  ).normalized(catalog);
+  ]) => _withMeasures([
+    for (final m in measures)
+      if (m != key) m,
+  ]).normalized(catalog);
+
+  /// A label's id names another label once the labels change between the
+  /// products' and the commissions', so its filters go (#626).
+  ExploreDefinition _withMeasures(List<api.MeasureKey> chosen) {
+    final next = copyWith(measures: chosen);
+    return next.onlyCommissions == onlyCommissions
+        ? next
+        : next.copyWith(
+            filters: [
+              for (final f in filters)
+                if (f.dimension != api.DimensionKey.label) f,
+            ],
+          );
+  }
 
   /// Adds [key]; unchanged when it is already chosen, 3 are, or [catalog]
   /// says a chosen measure rejects it.

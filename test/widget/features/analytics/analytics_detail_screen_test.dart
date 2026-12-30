@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,10 @@ import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/analytics/presentation/dashboard/analytics_period_chips.dart';
 import 'package:mbe_ui/features/analytics/presentation/detail/analytics_detail_screen.dart';
 import 'package:mbe_ui/features/catalog/data/customer_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/data/label_repository_impl.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/label_item.dart';
+import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
+import 'package:mbe_ui/features/commissions/presentation/shared/commission_lookups.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payment_link_providers.dart'
     show orderLinkTargetProvider;
 
@@ -954,6 +959,39 @@ void main() {
       expect(find.text('Agente'), findsOneWidget);
       final call = harness.repository.detailCalls.single;
       expect(call.kind, api.DetailKind.commissionLines);
+    });
+
+    testWidgets('every branch for a 112 holder of one branch, the commission '
+        'label\'s name, and no VAT (#625, #626, #627)', (tester) async {
+      await pump(
+        tester,
+        _url(
+          query.copyWith(
+            filters: const [(dimension: api.DimensionKey.label, value: '1')],
+          ),
+        ),
+        who: AnalyticsHarness.user(
+          rights: const {
+            SystemObject.commissionsBySalesPerson: 2,
+            SystemObject.labels: 2,
+          },
+        ),
+        overrides: [
+          commissionLabelsProvider.overrideWith(
+            (_) async => [
+              CommissionLabel(id: 1, name: 'CONCRETOS', rate: Decimal.zero),
+            ],
+          ),
+          allLabelsProvider.overrideWith(
+            (_) async => const [LabelItem(labelId: 1, name: 'PLOMERIA')],
+          ),
+        ],
+      );
+
+      expect(
+        text(tester, 'analytics_detail_scope'),
+        '2026-08-01 – 2026-08-31 · Todas las sucursales · CONCRETOS',
+      );
     });
 
     testWidgets('an agent without 112 opens it too, without the Agente '

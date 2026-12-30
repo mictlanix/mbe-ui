@@ -19,7 +19,14 @@ List<String> exploreFilterTexts(
   ExploreDefinition definition,
 ) => [
   for (final f in definition.filters)
-    filterScopeText(l10n, ref, f.dimension, f.value, name: f.label),
+    filterScopeText(
+      l10n,
+      ref,
+      f.dimension,
+      f.value,
+      name: f.label,
+      commissions: definition.onlyCommissions,
+    ),
 ];
 
 /// Explorar's scope line (FR-012): the period, the comparison period,

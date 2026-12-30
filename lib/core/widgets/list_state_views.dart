@@ -141,7 +141,14 @@ class ListEmptyView extends StatelessWidget {
             color: theme.colorScheme.outline,
           ),
           const SizedBox(height: 12),
-          Text(message, style: theme.textTheme.bodyLarge),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              message,
+              style: theme.textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+          ),
           if (createLabel != null && onCreate != null) ...[
             const SizedBox(height: 16),
             FilledButton(

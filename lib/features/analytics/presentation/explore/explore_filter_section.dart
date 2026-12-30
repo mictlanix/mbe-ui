@@ -25,6 +25,8 @@ import 'package:mbe_ui/features/catalog/domain/entities/employee_list_item.dart'
 import 'package:mbe_ui/features/catalog/domain/entities/product_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/supplier_list_item.dart';
 import 'package:mbe_ui/features/catalog/domain/entities/warehouse.dart';
+import 'package:mbe_ui/features/catalog/domain/entities/label_item.dart';
+import 'package:mbe_ui/features/commissions/presentation/shared/commission_lookups.dart';
 import 'package:mbe_ui/features/inventory/presentation/shared/inventory_warehouse_options.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -112,7 +114,9 @@ class _ExploreFilterSectionState extends ConsumerState<ExploreFilterSection> {
 
     final addable = {
       for (final d in kExploreFilterDimensions)
-        if (applies(d) && canListFilterValues(access, d)) d,
+        if (applies(d) &&
+            canListFilterValues(access, d, commissions: _def.onlyCommissions))
+          d,
     };
     // Every dimension with a picker or a value, picker dimensions first.
     final rows = <api.DimensionKey>[
@@ -165,7 +169,13 @@ class _ExploreFilterSectionState extends ConsumerState<ExploreFilterSection> {
                   label: title(d),
                   value:
                       f.label ??
-                      filterValueName(l10n, ref, f.dimension, f.value),
+                      filterValueName(
+                        l10n,
+                        ref,
+                        f.dimension,
+                        f.value,
+                        commissions: _def.onlyCommissions,
+                      ),
                   removeTooltip: l10n.removeFilterTooltip,
                   onRemove: () => _remove(f),
                 ),
@@ -293,7 +303,13 @@ class _ExploreFilterSectionState extends ConsumerState<ExploreFilterSection> {
           onSelected: (w) => _add(d, '${w.warehouseId}', w.name),
         );
       case api.DimensionKey.label:
-        final labels = ref.watch(allLabelsProvider).value ?? const [];
+        final List<LabelItem> labels = _def.onlyCommissions
+            ? [
+                for (final l
+                    in ref.watch(commissionLabelsProvider).value ?? const [])
+                  LabelItem(labelId: l.id, name: l.name),
+              ]
+            : ref.watch(allLabelsProvider).value ?? const [];
         final selected = [
           for (final f in _def.filters)
             if (f.dimension == d) ?int.tryParse(f.value),

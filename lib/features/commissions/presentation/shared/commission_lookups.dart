@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mbe_ui/core/access/access_control.dart';
 import 'package:mbe_ui/features/catalog/data/employee_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/data/commission_repository_impl.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
@@ -8,21 +9,25 @@ import 'package:mbe_ui/l10n/app_localizations.dart';
 
 /// The commission agents (spec 078 research R3), read once and shared by the
 /// month, the settings sections and the pickers. A screen that changes an
-/// agent invalidates it. Commissions (112) read is the right it needs.
-final commissionAgentsProvider = FutureProvider<List<CommissionAgent>>(
-  (ref) => ref.watch(commissionRepositoryProvider).listAgents(),
-);
+/// agent invalidates it. Commissions (112) read is the right it needs. Like
+/// the two below, it starts fresh with each sign-in (#630).
+final commissionAgentsProvider = FutureProvider<List<CommissionAgent>>((ref) {
+  ref.watch(sessionKeyProvider);
+  return ref.watch(commissionRepositoryProvider).listAgents();
+});
 
 /// The commission labels, shared like [commissionAgentsProvider].
-final commissionLabelsProvider = FutureProvider<List<CommissionLabel>>(
-  (ref) => ref.watch(commissionRepositoryProvider).listLabels(),
-);
+final commissionLabelsProvider = FutureProvider<List<CommissionLabel>>((ref) {
+  ref.watch(sessionKeyProvider);
+  return ref.watch(commissionRepositoryProvider).listLabels();
+});
 
 /// The participation types, shared like [commissionAgentsProvider].
 final commissionParticipationsProvider =
-    FutureProvider<List<CommissionParticipation>>(
-      (ref) => ref.watch(commissionRepositoryProvider).listParticipations(),
-    );
+    FutureProvider<List<CommissionParticipation>>((ref) {
+      ref.watch(sessionKeyProvider);
+      return ref.watch(commissionRepositoryProvider).listParticipations();
+    });
 
 /// An agent's display name (research R3): the agents list first, then the
 /// employee's own name (a former agent is no longer on the list, but a month

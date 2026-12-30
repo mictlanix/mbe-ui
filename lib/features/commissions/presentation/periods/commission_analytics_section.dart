@@ -26,6 +26,7 @@ import 'package:mbe_ui/features/analytics/domain/explore_definition.dart';
 import 'package:mbe_ui/features/analytics/presentation/analytics_paths.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_analytics.dart';
 import 'package:mbe_ui/features/commissions/domain/entities/commission_period.dart';
+import 'package:mbe_ui/features/commissions/domain/entities/commission_settings.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_analytics_providers.dart';
 import 'package:mbe_ui/features/commissions/presentation/periods/commission_line_panel.dart'
     show commissionSchemeLabel;
@@ -103,7 +104,8 @@ class CommissionAnalyticsSection extends ConsumerWidget {
           )
         else ...[
           _Kpis(summary: summary, onOpen: canOpen ? () => open() : null),
-          if (summary?.branchOnly ?? false)
+          // An agent's own figures are only theirs (#628).
+          if (!own && (summary?.branchOnly ?? false))
             Text(
               l10n.commissionBranchOnly,
               key: const Key('commission_branch_only'),
@@ -297,7 +299,10 @@ class _GroupTable extends ConsumerWidget {
         key: const Key('commission_month_empty'),
       );
     }
-    final agents = ref.watch(commissionAgentsProvider).value ?? const [];
+    // Only for the scheme: an agent without 112 may not read the list (#630).
+    final agents = showScheme
+        ? ref.watch(commissionAgentsProvider).value ?? const []
+        : const <CommissionAgent>[];
 
     String nameOf(CommissionGroupRow r) => r.value == null
         ? (groupBy == CommissionGroupBy.label
@@ -623,7 +628,7 @@ class _SeriesCard extends ConsumerWidget {
                 if (explore && series != null)
                   TextButton(
                     key: const Key('commission_series_explore'),
-                    onPressed: () => context.push(_exploreLocation(key)),
+                    onPressed: () => context.go(_exploreLocation(key)),
                     child: Text(l10n.commissionSeriesOpenExplore),
                   ),
               ],
