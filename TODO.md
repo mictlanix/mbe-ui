@@ -197,3 +197,22 @@ Cobro:
 
 Entrega:
     Eliminar renglon en lugar de capturar 0
+
+## 2026-12-30
+
+Delivery Orders
+  Agregar campo para liga de google maps +qr
+
+  Aprobacion aparece conforme a configuracion de api
+
+  Mejorar pantalla de itinerarios
+  filtros rapidos para itinerarios de hoy, mañana...
+  Itinerarios -> despachos
+
+  pagos y verificacion de pago
+    iconos en verde
+    campo de referencia obligatorio
+
+    participacion a tipo de cliente
+
+    ocultar tasa
