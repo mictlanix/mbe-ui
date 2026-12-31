@@ -83,8 +83,8 @@ Future<bool> showRemoveInvoiceRelationDialog(
   return result != null && result.error == null;
 }
 
-/// Asks before confirming (sealing) draft [document] (C13): a folio of its
-/// series will be used, and it can only be reopened while it isn't stamped.
+/// Asks before confirming (sealing) draft [document] (C13): the next folio of
+/// its series will be used, unless it was reopened and has one, and it can only be reopened while it isn't stamped.
 /// Any refusal closes the dialog and is answered to the caller to show above
 /// its action area (each confirm-validation code has its own message). `null`
 /// when the user backed out.
@@ -97,8 +97,11 @@ Future<FiscalDocumentActionResult?> showConfirmInvoiceDialog(
     dialogKey: const Key('invoice_confirm_dialog'),
     submitKey: const Key('invoice_confirm_submit'),
     title: (l10n) => l10n.fiscalDocumentConfirmTitle,
-    body: (l10n) =>
-        l10n.fiscalDocumentConfirmBody(document.summary.series ?? ''),
+    body: (l10n) => switch (document.summary.folioLabel) {
+      // A reopened document keeps the folio it already has (#655).
+      final folio? => l10n.fiscalDocumentConfirmBodyKeepsFolio(folio),
+      null => l10n.fiscalDocumentConfirmBody(document.summary.series ?? ''),
+    },
     actionLabel: (l10n) => l10n.fiscalDocumentConfirmAction,
     run: (actions) => actions.confirm(document.id),
   ),

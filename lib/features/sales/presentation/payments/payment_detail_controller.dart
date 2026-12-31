@@ -23,22 +23,23 @@ import 'package:mbe_ui/features/sales/presentation/register_controller.dart';
 ///
 /// Don't relax this to "the server will check": until #271 ships this is the
 /// only protection, and afterwards it stays as defence in depth.
-final paymentDetailProvider = FutureProvider.family<CustomerPayment, int>((
-  ref,
-  customerPaymentId,
-) async {
-  final payment = await ref
-      .watch(customerPaymentRepositoryProvider)
-      .get(customerPaymentId: customerPaymentId);
-  final ownFacility = ref.watch(userFacilityIdProvider);
-  final canSeeAnyFacility = ref
-      .watch(accessControlProvider)
-      .can(SystemObject.paymentsEditor, AccessRight.read);
-  if (payment.facilityId != ownFacility && !canSeeAnyFacility) {
-    throw const AppError.notFound();
-  }
-  return payment;
-});
+///
+/// Dropped with its last screen, so a refusal isn't kept for the next user to
+/// sign in, nor a failed load for the next visit (#651).
+final paymentDetailProvider = FutureProvider.autoDispose
+    .family<CustomerPayment, int>((ref, customerPaymentId) async {
+      final payment = await ref
+          .watch(customerPaymentRepositoryProvider)
+          .get(customerPaymentId: customerPaymentId);
+      final ownFacility = ref.watch(userFacilityIdProvider);
+      final canSeeAnyFacility = ref
+          .watch(accessControlProvider)
+          .can(SystemObject.paymentsEditor, AccessRight.read);
+      if (payment.facilityId != ownFacility && !canSeeAnyFacility) {
+        throw const AppError.notFound();
+      }
+      return payment;
+    });
 
 /// The payment's applications, reversed ones included.
 ///
@@ -47,11 +48,8 @@ final paymentDetailProvider = FutureProvider.family<CustomerPayment, int>((
 /// to the screen remembering to check first. It is also a separate provider
 /// so that a failure here leaves the payment's own fields on screen, with only
 /// the applications section in its error state.
-final paymentApplicationsProvider =
-    FutureProvider.family<List<PaymentApplication>, int>((
-      ref,
-      customerPaymentId,
-    ) async {
+final paymentApplicationsProvider = FutureProvider.autoDispose
+    .family<List<PaymentApplication>, int>((ref, customerPaymentId) async {
       await ref.watch(paymentDetailProvider(customerPaymentId).future);
       return ref
           .watch(customerPaymentRepositoryProvider)

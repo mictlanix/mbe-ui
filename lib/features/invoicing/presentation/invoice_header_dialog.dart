@@ -79,8 +79,9 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
   late String? _usage = _doc.usage;
   late InvoicePaymentTerms _terms = _doc.paymentTerms;
   late int? _form =
-      (_isNote || _isReceipt) &&
-          _doc.paymentForm == PaymentMethod.toBeDefined.code
+      _doc.paymentForm == PaymentMethod.na.code ||
+          (_isNote || _isReceipt) &&
+              _doc.paymentForm == PaymentMethod.toBeDefined.code
       ? null
       : _doc.paymentForm;
   late DateTime? _paymentDate = _doc.paymentDate;
@@ -359,7 +360,8 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
 
     final forms = [
       for (final m in PaymentMethod.values)
-        if (m != PaymentMethod.governmentFunding &&
+        if (m != PaymentMethod.na &&
+            m != PaymentMethod.governmentFunding &&
             !((_isNote || _isReceipt) && m == PaymentMethod.toBeDefined))
           m.code,
       if (_doc.paymentForm == PaymentMethod.governmentFunding.code)
@@ -527,7 +529,11 @@ class _HeaderDialogState extends ConsumerState<_HeaderDialog> {
                 for (final code in forms)
                   DropdownMenuItem(
                     value: code,
-                    child: Text('$code — ${paymentMethodLabel(l10n, code)}'),
+                    // The SAT writes its codes with two digits.
+                    child: Text(
+                      '${'$code'.padLeft(2, '0')} — '
+                      '${paymentMethodLabel(l10n, code)}',
+                    ),
                   ),
               ],
               onChanged: _busy ? null : (v) => setState(() => _form = v),

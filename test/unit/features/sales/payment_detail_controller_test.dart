@@ -148,6 +148,29 @@ void main() {
       );
     });
 
+    test('a refusal is not kept once its screen closes (#651)', () async {
+      var visible = false;
+      when(() => repository.get(customerPaymentId: 18342)).thenAnswer(
+        (_) async => visible ? _payment() : throw const AppError.notFound(),
+      );
+      final container = _containerFor(_reader, repository);
+      addTearDown(container.dispose);
+
+      final first = container.listen(paymentDetailProvider(18342), (_, _) {});
+      await expectLater(
+        container.read(paymentDetailProvider(18342).future),
+        throwsA(isA<NotFoundError>()),
+      );
+      first.close();
+      await container.pump();
+
+      visible = true;
+      final second = container.listen(paymentDetailProvider(18342), (_, _) {});
+      addTearDown(second.close);
+      final payment = await container.read(paymentDetailProvider(18342).future);
+      expect(payment.customerPaymentId, 18342);
+    });
+
     test('a missing payment surfaces the server\'s not-found', () async {
       when(
         () => repository.get(customerPaymentId: 99999),

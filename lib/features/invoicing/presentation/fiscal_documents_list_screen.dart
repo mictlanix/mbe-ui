@@ -57,6 +57,12 @@ class FiscalDocumentsListScreen extends ConsumerWidget {
     final fmt = ref.watch(formattersProvider);
     final compact = LayoutBreakpoints.isCompact(context);
     final clearedPath = const ListQuery().toUri(fiscalDocumentsPath).toString();
+    String folioOf(FiscalDocumentSummary d) =>
+        d.folioLabel ?? l10n.fiscalDocumentTitleDraft(d.id);
+    String typeOf(FiscalDocumentSummary d) => switch (d.kind) {
+      final kind? => fiscalDocumentKindLabel(l10n, kind),
+      null => l10n.fiscalDocumentKindUnknown(d.typeCode),
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,27 +157,30 @@ class FiscalDocumentsListScreen extends ConsumerWidget {
                 DataTableColumn(
                   label: l10n.fiscalDocumentColFolio,
                   size: ColumnSize.S,
-                  cellBuilder: (context, d) => RecordIdText(
-                    d.folioLabel ?? l10n.fiscalDocumentTitleDraft(d.id),
-                  ),
+                  // "Borrador #id" tells drafts apart only when it is whole.
+                  fixedWidth: compact
+                      ? null
+                      : textColumnWidth(context, [
+                          for (final d in page.items) folioOf(d),
+                        ], style: Theme.of(context).typeRoles.recordId),
+                  cellBuilder: (context, d) => RecordIdText(folioOf(d)),
                 ),
                 if (!compact)
                   DataTableColumn(
                     label: l10n.fiscalDocumentColType,
-                    size: ColumnSize.S,
-                    cellBuilder: (context, d) {
-                      final kind = d.kind;
-                      return Text(
-                        kind == null
-                            ? l10n.fiscalDocumentKindUnknown(d.typeCode)
-                            : fiscalDocumentKindLabel(l10n, kind),
-                      );
-                    },
+                    fixedWidth: textColumnWidth(context, [
+                      l10n.fiscalDocumentColType,
+                      for (final d in page.items) typeOf(d),
+                    ]),
+                    cellBuilder: (context, d) => Text(typeOf(d)),
                   ),
                 if (!compact)
                   DataTableColumn(
                     label: l10n.fiscalDocumentColIssuer,
-                    size: ColumnSize.S,
+                    fixedWidth: textColumnWidth(context, [
+                      l10n.fiscalDocumentColIssuer,
+                      for (final d in page.items) d.issuerRfc,
+                    ], style: Theme.of(context).typeRoles.recordId),
                     cellBuilder: (context, d) => Tooltip(
                       message: d.issuerName ?? d.issuerRfc,
                       child: RecordIdText(d.issuerRfc),

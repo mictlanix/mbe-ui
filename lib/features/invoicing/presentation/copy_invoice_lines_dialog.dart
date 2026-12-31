@@ -205,7 +205,7 @@ class _CopyInvoiceLinesDialogState
       key: const Key('copy_invoice_lines_dialog'),
       title: l10n.fiscalDocumentCopyInvoiceLinesTitle(folio),
       dismissible: !_busy,
-      maxWidth: 840,
+      maxWidth: 1080,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.fieldGapVertical,
@@ -456,6 +456,7 @@ class _Lines extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               line.productName,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

@@ -150,6 +150,7 @@ class _AddPaidInvoiceDialogState extends ConsumerState<_AddPaidInvoiceDialog> {
             decoration: InputDecoration(
               labelText: l10n.addPaidInvoiceAmountLabel,
               helperText: l10n.addPaidInvoiceAmountHelper,
+              helperMaxLines: 3,
               errorText: _amountValid
                   ? null
                   : l10n.editPaidInvoiceAmountPositive,

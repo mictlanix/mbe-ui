@@ -4547,6 +4547,8 @@
   "@fiscalDocumentConfirmTitle": {"description": "spec 066: fiscalDocumentConfirmTitle"},
   "fiscalDocumentConfirmBody": "The next folio of series {series} will be assigned and the document will be sealed. After that it can only be reopened while it is not stamped.",
   "@fiscalDocumentConfirmBody": {"description": "spec 066: fiscalDocumentConfirmBody", "placeholders": {"series": {"type": "String"}}},
+  "fiscalDocumentConfirmBodyKeepsFolio": "The document keeps folio {folio} and will be sealed. After that it can only be reopened while it is not stamped.",
+  "@fiscalDocumentConfirmBodyKeepsFolio": {"description": "#655: confirming a reopened document", "placeholders": {"folio": {"type": "String"}}},
   "fiscalDocumentConfirmed": "{kind} {folio} sealed.",
   "@fiscalDocumentConfirmed": {"description": "spec 066: fiscalDocumentConfirmed (spec 073: kind placeholder)", "placeholders": {"kind": {"type": "String"}, "folio": {"type": "String"}}},
   "fiscalDocumentReopenTitle": "Reopen document",

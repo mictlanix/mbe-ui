@@ -12511,6 +12511,12 @@ abstract class AppLocalizations {
   /// **'The next folio of series {series} will be assigned and the document will be sealed. After that it can only be reopened while it is not stamped.'**
   String fiscalDocumentConfirmBody(String series);
 
+  /// #655: confirming a reopened document
+  ///
+  /// In en, this message translates to:
+  /// **'The document keeps folio {folio} and will be sealed. After that it can only be reopened while it is not stamped.'**
+  String fiscalDocumentConfirmBodyKeepsFolio(String folio);
+
   /// spec 066: fiscalDocumentConfirmed (spec 073: kind placeholder)
   ///
   /// In en, this message translates to:

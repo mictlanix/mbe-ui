@@ -14,6 +14,7 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/documents/data/document_source_impl.dart';
 import 'package:mbe_ui/core/documents/data/printing_document_output.dart';
 import 'package:mbe_ui/core/domain/entity_status.dart';
+import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/files/file_saver.dart';
 import 'package:mbe_ui/core/storage/shared_preferences_provider.dart';
 import 'package:mbe_ui/features/auth/domain/entities/auth_session.dart';
@@ -34,6 +35,8 @@ import 'package:mbe_ui/features/invoicing/presentation/fiscal_document_detail_sc
 import 'package:mbe_ui/features/sales/data/sales_order_repository_impl.dart';
 import 'package:mbe_ui/features/sales/domain/repositories/sales_order_repository.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
+import 'package:mbe_ui/features/sales/domain/entities/customer_payment.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_detail_controller.dart';
 
 import '../../../unit/core/documents/document_fakes.dart';
 import '../../../unit/features/invoicing/fiscal_document_fixtures.dart';
@@ -135,6 +138,9 @@ class InvoiceHarness {
     WidgetTester tester, {
     FiscalDocument? document,
     Override? who,
+
+    /// The payment a receipt came from; null is one the user can't open.
+    CustomerPayment? sourcePayment,
     Size surface = const Size(1400, 1000),
 
     /// `false` when the test stubs `getById` itself (a document that changes
@@ -168,6 +174,9 @@ class InvoiceHarness {
         documentOutputProvider.overrideWithValue(FakeDocumentOutput()),
         inputDebounceProvider.overrideWithValue(
           const Duration(milliseconds: 100),
+        ),
+        paymentDetailProvider.overrideWith(
+          (ref, id) async => sourcePayment ?? (throw const AppError.notFound()),
         ),
         customerDisplayNameProvider.overrideWith(
           (ref, id) async => 'Cliente $id',

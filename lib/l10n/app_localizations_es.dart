@@ -7535,6 +7535,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String fiscalDocumentConfirmBodyKeepsFolio(String folio) {
+    return 'El documento conserva el folio $folio y se sellará. Después solo podrá reabrirse mientras no esté timbrado.';
+  }
+
+  @override
   String fiscalDocumentConfirmed(String kind, String folio) {
     return 'Documento sellado: $kind $folio.';
   }

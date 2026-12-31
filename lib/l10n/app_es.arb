@@ -2303,6 +2303,7 @@
   "fiscalDocumentRemoveRelationBody": "¿Quitar este documento relacionado?",
   "fiscalDocumentConfirmTitle": "Confirmar documento",
   "fiscalDocumentConfirmBody": "Se asignará el siguiente folio de la serie {series} y se sellará el documento. Después solo podrá reabrirse mientras no esté timbrado.",
+  "fiscalDocumentConfirmBodyKeepsFolio": "El documento conserva el folio {folio} y se sellará. Después solo podrá reabrirse mientras no esté timbrado.",
   "fiscalDocumentConfirmed": "Documento sellado: {kind} {folio}.",
   "fiscalDocumentReopenTitle": "Reabrir documento",
   "fiscalDocumentReopenBody": "El documento vuelve a borrador y conserva el folio {folio}. El sello se descarta.",

@@ -1395,7 +1395,7 @@ class _LinesSection extends ConsumerWidget {
             if (onAddOrder != null ||
                 onCopyInvoiceLines != null ||
                 onAddProduct != null)
-              Flexible(
+              Expanded(
                 child: Wrap(
                   alignment: WrapAlignment.end,
                   spacing: spacing.sm,

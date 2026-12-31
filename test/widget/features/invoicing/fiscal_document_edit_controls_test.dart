@@ -45,6 +45,16 @@ void main() {
     expectControls(controls.toSet());
   });
 
+  testWidgets('the add buttons end at the right edge of their section (#654)', (
+    tester,
+  ) async {
+    await h.pump(tester);
+
+    final edge = tester.getRect(key('fiscal_document_lines')).right;
+    expect(tester.getRect(key('fiscal_document_add_product')).right, edge);
+    expect(tester.getRect(key('fiscal_document_add_relation')).right, edge);
+  });
+
   testWidgets('without FiscalDocuments update none shows', (tester) async {
     await h.pump(tester, who: InvoiceHarness.access(fiscalDocuments: 2));
     expectControls({});

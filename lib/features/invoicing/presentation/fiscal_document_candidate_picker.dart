@@ -7,6 +7,7 @@ import 'package:mbe_ui/core/config/app_settings_provider.dart';
 import 'package:mbe_ui/core/design/design.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/formatting/formatters_provider.dart';
+import 'package:mbe_ui/core/layout/breakpoints.dart';
 import 'package:mbe_ui/core/widgets/list_state_views.dart';
 import 'package:mbe_ui/core/widgets/record_id_text.dart';
 import 'package:mbe_ui/features/invoicing/data/fiscal_document_repository_impl.dart';
@@ -153,6 +154,7 @@ class _FiscalDocumentCandidatePickerState
     final theme = Theme.of(context);
     final spacing = theme.spacing;
     final fmt = ref.watch(formattersProvider);
+    final compact = LayoutBreakpoints.isCompact(context);
     final prefix = widget.keyPrefix;
     final fetched = _fetched;
     final documents = fetched
@@ -203,21 +205,47 @@ class _FiscalDocumentCandidatePickerState
           ),
         ),
       );
+      // On a phone four columns split folios and dates in the middle, so a
+      // document takes two lines: folio and total, then date and UUID (#657).
+      Widget stackedRow(List<Widget> cells) => Padding(
+        padding: EdgeInsets.all(spacing.sm),
+        child: Column(
+          spacing: spacing.xs,
+          children: [
+            Row(
+              spacing: spacing.md,
+              children: [
+                Expanded(child: cells[0]),
+                cells[3],
+              ],
+            ),
+            Row(
+              spacing: spacing.md,
+              children: [
+                cells[1],
+                Expanded(child: cells[2]),
+              ],
+            ),
+          ],
+        ),
+      );
       list = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          row([
-            Text(l10n.fiscalDocumentColFolio),
-            Text(l10n.fiscalDocumentColIssued),
-            Text(l10n.fiscalDocumentFactUuid),
-            Text(l10n.fiscalDocumentColTotal),
-          ], style: theme.textTheme.labelMedium),
-          const Divider(height: 1),
+          if (!compact) ...[
+            row([
+              Text(l10n.fiscalDocumentColFolio),
+              Text(l10n.fiscalDocumentColIssued),
+              Text(l10n.fiscalDocumentFactUuid),
+              Text(l10n.fiscalDocumentColTotal),
+            ], style: theme.textTheme.labelMedium),
+            const Divider(height: 1),
+          ],
           for (final d in documents)
             InkWell(
               key: Key('${prefix}_row_${d.id}'),
               onTap: widget.enabled ? () => widget.onPicked(d) : null,
-              child: row([
+              child: (compact ? stackedRow : row)([
                 RecordIdText(d.folioLabel ?? '#${d.id}'),
                 Text(fmt.display.date(d.issued)),
                 RecordIdText(
