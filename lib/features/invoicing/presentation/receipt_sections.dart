@@ -20,6 +20,7 @@ import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/presentation/fiscal_documents_list_screen.dart';
+import 'package:mbe_ui/features/sales/presentation/payments/payment_detail_controller.dart';
 import 'package:mbe_ui/features/sales/presentation/payments/payments_list_screen.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
@@ -59,6 +60,12 @@ class ReceiptPaymentSection extends ConsumerWidget {
 
     final amount = document.paymentAmount;
     final sourceId = document.customerPaymentId;
+    // The receipt carries only the payment's id; its folio is on the payment.
+    // One the user may not open keeps the id, as plain text (#651).
+    final source = sourceId != null && canOpenPayment
+        ? ref.watch(paymentDetailProvider(sourceId))
+        : null;
+    final sourceFolio = source?.value?.serial;
     return Column(
       key: const Key('fiscal_document_receipt_payment'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,19 +110,23 @@ class ReceiptPaymentSection extends ConsumerWidget {
             if (sourceId != null)
               CompactField(
                 label: l10n.fiscalDocumentReceiptSourcePayment,
-                child: canOpenPayment
+                child: sourceFolio != null
                     ? RecordLink(
                         key: const Key(
                           'fiscal_document_receipt_source_payment',
                         ),
                         label: l10n.fiscalDocumentReceiptSourcePaymentValue(
-                          sourceId,
+                          sourceFolio,
                         ),
                         onPressed: () =>
                             context.push('$paymentsPath/$sourceId'),
                       )
                     : Text(
-                        l10n.fiscalDocumentReceiptSourcePaymentValue(sourceId),
+                        source?.isLoading ?? false
+                            ? emptyValuePlaceholder
+                            : l10n.fiscalDocumentReceiptSourcePaymentValue(
+                                sourceId,
+                              ),
                         key: const Key(
                           'fiscal_document_receipt_source_payment',
                         ),
@@ -298,12 +309,15 @@ class PaidInvoicesSection extends ConsumerWidget {
               ),
             ),
             if (onAdd != null)
-              Flexible(
-                child: OutlinedButton.icon(
-                  key: const Key('fiscal_document_add_paid_invoice'),
-                  onPressed: onAdd,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.fiscalDocumentAddPaidInvoiceAction),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: OutlinedButton.icon(
+                    key: const Key('fiscal_document_add_paid_invoice'),
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.fiscalDocumentAddPaidInvoiceAction),
+                  ),
                 ),
               ),
           ],

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -273,6 +274,30 @@ void main() {
       expect(find.text(l10n.fiscalDocumentTitleDraft(9)), findsOneWidget);
       expect(key('fiscal_document_status_chip_draft'), findsOneWidget);
       expect(find.text(r'$0.00'), findsNothing);
+    });
+
+    testWidgets('a draft\'s number, type and issuer are not cut (#656)', (
+      tester,
+    ) async {
+      serve([row(65144, type: 200, status: FiscalDocumentStatus.draft)]);
+      await pumpList(tester);
+
+      for (final text in [
+        l10n.fiscalDocumentTitleDraft(65144),
+        l10n.fiscalDocumentKindPaymentReceipt,
+        row(65144).issuerRfc,
+      ]) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        );
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity).floorToDouble(),
+          ),
+          reason: text,
+        );
+      }
     });
 
     testWidgets('a row tap opens the document', (tester) async {

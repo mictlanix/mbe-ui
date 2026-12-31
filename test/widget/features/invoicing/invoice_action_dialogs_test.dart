@@ -162,6 +162,20 @@ void main() {
       });
     }
 
+    testWidgets('on a reopened draft its dialog says the folio is kept '
+        '(#655)', (tester) async {
+      await h.pump(tester, document: aDocument(series: 'GR', serial: 12));
+
+      await tester.tap(key('fiscal_document_confirm'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.fiscalDocumentConfirmBodyKeepsFolio('GR12')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.fiscalDocumentConfirmBody('GR')), findsNothing);
+    });
+
     testWidgets('the next action clears an old refusal', (tester) async {
       when(() => h.documents.confirm(7)).thenThrow(
         _refusal(

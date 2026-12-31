@@ -82,8 +82,9 @@ void main() {
     String? recipientRfc,
     bool enabled = true,
     String keyPrefix = 'candidate',
+    Size surface = const Size(1000, 1000),
   }) async {
-    tester.view.physicalSize = const Size(1000, 1000);
+    tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
@@ -153,6 +154,28 @@ void main() {
       ),
     ).captured;
     expect(call, [null, 'XAXX010101000', FiscalDocumentStatus.cancelled]);
+  });
+
+  testWidgets('on a phone a document takes two lines, folio and total above '
+      'the date and UUID (#657)', (tester) async {
+    stub((_, _) => [row(1)]);
+    await pump(tester, surface: const Size(412, 900));
+
+    double top(int i) => tester
+        .getRect(
+          find
+              .descendant(
+                of: key('candidate_row_1'),
+                matching: find.byType(Text),
+              )
+              .at(i),
+        )
+        .top;
+    expect(top(1), closeTo(top(0), 4));
+    expect(top(2), greaterThan(top(0) + 10));
+    expect(top(3), closeTo(top(2), 4));
+    expect(find.text('UUID'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('never offers the excluded document', (tester) async {

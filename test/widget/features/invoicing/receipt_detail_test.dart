@@ -6,12 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mbe_api_client/mbe_api_client.dart' as api;
 import 'package:mocktail/mocktail.dart';
 
+import 'package:mbe_ui/core/domain/currency.dart';
+import 'package:mbe_ui/features/sales/domain/payment_type.dart';
 import 'package:mbe_ui/core/errors/api_problem.dart';
 import 'package:mbe_ui/core/errors/app_error.dart';
 import 'package:mbe_ui/core/widgets/record_link.dart';
 import 'package:mbe_ui/core/widgets/timestamp_text.dart';
 import 'package:mbe_ui/features/invoicing/domain/entities/fiscal_document.dart';
 import 'package:mbe_ui/features/invoicing/domain/repositories/fiscal_document_repository.dart';
+import 'package:mbe_ui/features/sales/domain/entities/customer_payment.dart';
 import 'package:mbe_ui/l10n/app_localizations.dart';
 
 import '../../../unit/features/invoicing/fiscal_document_fixtures.dart';
@@ -153,11 +156,25 @@ void main() {
     });
   });
 
+  testWidgets('Agregar factura ends at the right edge (#654)', (tester) async {
+    await h.pump(
+      tester,
+      document: aPaymentReceipt(status: FiscalDocumentStatus.draft),
+    );
+
+    expect(
+      tester.getRect(key('fiscal_document_add_paid_invoice')).right,
+      tester.getRect(key('fiscal_document_paid_invoices')).right,
+    );
+  });
+
   group('the source payment (FR-015)', () {
-    testWidgets('is a link with Read on customer payments', (tester) async {
+    testWidgets('is a link with the payment\'s folio, with Read on customer '
+        'payments', (tester) async {
       await h.pump(
         tester,
         document: aPaymentReceipt(),
+        sourcePayment: _payment(serial: 58082),
         who: InvoiceHarness.access(customerPaymentsRead: true),
       );
 
@@ -165,7 +182,7 @@ void main() {
         find.descendant(
           of: key('fiscal_document_receipt_source_payment'),
           matching: find.text(
-            l10n.fiscalDocumentReceiptSourcePaymentValue(4127),
+            l10n.fiscalDocumentReceiptSourcePaymentValue(58082),
           ),
         ),
         findsOneWidget,
@@ -178,6 +195,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('payment 4127'), findsOneWidget);
+    });
+
+    testWidgets('keeps the id as plain text when the payment cannot be '
+        'opened, such as another facility\'s', (tester) async {
+      await h.pump(
+        tester,
+        document: aPaymentReceipt(),
+        who: InvoiceHarness.access(customerPaymentsRead: true),
+      );
+
+      final value = tester.widget(
+        key('fiscal_document_receipt_source_payment'),
+      );
+      expect(value, isA<Text>());
+      expect(
+        (value as Text).data,
+        l10n.fiscalDocumentReceiptSourcePaymentValue(4127),
+      );
     });
 
     testWidgets('is plain text without that right', (tester) async {
@@ -831,3 +866,17 @@ void main() {
 
 Color _error(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme.error;
+
+CustomerPayment _payment({required int serial}) => CustomerPayment(
+  customerPaymentId: 4127,
+  serial: serial,
+  customerId: 77,
+  amount: '4250.00',
+  currency: Currency.mxn,
+  methodCode: 3,
+  date: DateTime(2026, 11, 13),
+  facilityId: 3,
+  type: PaymentType.creditPayment,
+  verifierId: null,
+  unapplied: '0.00',
+);

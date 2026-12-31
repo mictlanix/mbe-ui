@@ -440,6 +440,9 @@ void main() {
 
       expect(find.textContaining('28 —'), findsWidgets);
       expect(find.textContaining('99 —'), findsNothing);
+      // 0 is refused by the server; the SAT writes two digits (#652).
+      expect(find.textContaining('0 — No aplica'), findsNothing);
+      expect(find.textContaining('01 — '), findsWidgets);
     });
 
     testWidgets('a stored 99 opens with no form chosen, and Guardar waits for '
@@ -591,6 +594,9 @@ void main() {
 
       expect(find.textContaining('28 —'), findsWidgets);
       expect(find.textContaining('99 —'), findsNothing);
+      // 0 is refused by the server; the SAT writes two digits (#652).
+      expect(find.textContaining('0 — No aplica'), findsNothing);
+      expect(find.textContaining('01 — '), findsWidgets);
     });
 
     testWidgets('a stored 99 opens with no form chosen, and Guardar waits for '

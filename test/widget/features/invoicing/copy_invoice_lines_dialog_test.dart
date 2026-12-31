@@ -347,6 +347,18 @@ void main() {
     expect(fieldText(tester, 'copy_invoice_line_qty_31'), '10');
   });
 
+  testWidgets('on a wide screen the product name gets the free width (#653)', (
+    tester,
+  ) async {
+    await open(tester);
+
+    final name = find.descendant(
+      of: key('copy_invoice_line_31'),
+      matching: find.text('Tornillo 1/2 caja'),
+    );
+    expect(tester.getSize(name).width, greaterThan(200));
+  });
+
   group('the control band (constitution §VI)', () {
     double baselineY(WidgetTester tester, Finder finder) {
       final box = tester.renderObject<RenderBox>(finder);

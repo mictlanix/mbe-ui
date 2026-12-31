@@ -7481,6 +7481,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fiscalDocumentConfirmBodyKeepsFolio(String folio) {
+    return 'The document keeps folio $folio and will be sealed. After that it can only be reopened while it is not stamped.';
+  }
+
+  @override
   String fiscalDocumentConfirmed(String kind, String folio) {
     return '$kind $folio sealed.';
   }
